@@ -1,0 +1,25 @@
+# Gemini'nin taramaması gereken klasörler (Hız için)
+.dart_tool/
+.gradle/
+.idea/
+.vscode/
+build/
+node_modules/
+
+# Sistem ve kaynak dosyaları
+android/
+ios/
+linux/
+macos/
+windows/
+assets/
+
+# Otomatik üretilen ve Gemini'nin kafasını karıştıran dosyalar
+lib/generated/
+lib/gen_l10n/
+*.g.dart
+*.freezed.dart
+
+# Geçici dosyalar ve loglar
+*.log
+pubspec.lock

@@ -1,0 +1,124 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:home_widget/home_widget.dart';
+
+/// Manages syncing data to Android and iOS home screen widgets.
+class HomeWidgetService {
+  HomeWidgetService._();
+  static final HomeWidgetService instance = HomeWidgetService._();
+
+  static const String appGroupId = 'group.com.codex.story.official';
+  static const String androidWidgetName = 'CodexContinueWidgetProvider';
+  static const String iOSWidgetName = 'CodexContinueWidget';
+
+  bool _initialized = false;
+
+  Future<void> initialize() async {
+    if (_initialized || kIsWeb) return;
+    try {
+      await HomeWidget.setAppGroupId(appGroupId);
+      _initialized = true;
+    } catch (e) {
+      debugPrint('HomeWidgetService.initialize error: $e');
+    }
+  }
+
+  /// Updates all widget data with current streak and latest read chapter.
+  Future<void> updateWidgetData() async {
+    if (kIsWeb) return;
+    await initialize();
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      await _clearWidget();
+      return;
+    }
+
+    try {
+      // 1. Fetch user streak & today minutes
+      final userDoc =
+          await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final userData = userDoc.data() ?? {};
+      final streak = (userData['readingStreak'] ?? userData['streak'] as num?)?.toInt() ?? 0;
+      final todayMinutes =
+          (userData['dailyReadingMinutes'] ?? userData['todayMinutes'] as num?)?.toInt() ?? 0;
+      const targetMinutes = 25;
+
+      // 2. Fetch last read story from library
+      final librarySnap = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('library')
+          .orderBy('lastReadAt', descending: true)
+          .limit(1)
+          .get();
+
+      String storyId = '';
+      String chapterId = '';
+      String storyTitle = '';
+      String chapterTitle = '';
+      String coverUrl = '';
+      int progressPercent = 0;
+
+      if (librarySnap.docs.isNotEmpty) {
+        final libData = librarySnap.docs.first.data();
+        storyId = libData['storyId'] as String? ?? librarySnap.docs.first.id;
+        chapterId = libData['lastChapterId'] as String? ?? '';
+        storyTitle = libData['title'] as String? ?? '';
+        chapterTitle = libData['lastChapterTitle'] as String? ?? '';
+        coverUrl = libData['coverUrl'] as String? ?? '';
+
+        final readChapters = (libData['readChapters'] as List?)?.length ?? 0;
+        final totalChapters = (libData['totalChapters'] as num?)?.toInt() ?? 0;
+        if (totalChapters > 0) {
+          progressPercent = ((readChapters / totalChapters) * 100).clamp(0, 100).toInt();
+        } else {
+          progressPercent = (libData['progress'] != null)
+              ? ((libData['progress'] as num) * 100).clamp(0, 100).toInt()
+              : 0;
+        }
+      }
+
+      // Save keys for WidgetKit (iOS) and AppWidgetProvider (Android)
+      await HomeWidget.saveWidgetData<int>('streak', streak);
+      await HomeWidget.saveWidgetData<int>('todayMinutes', todayMinutes);
+      await HomeWidget.saveWidgetData<int>('targetMinutes', targetMinutes);
+      await HomeWidget.saveWidgetData<String>('storyId', storyId);
+      await HomeWidget.saveWidgetData<String>('chapterId', chapterId);
+      await HomeWidget.saveWidgetData<String>('storyTitle', storyTitle);
+      await HomeWidget.saveWidgetData<String>('chapterTitle', chapterTitle);
+      await HomeWidget.saveWidgetData<String>('coverUrl', coverUrl);
+      await HomeWidget.saveWidgetData<int>('progress', progressPercent);
+
+      final deepLink = storyId.isNotEmpty && chapterId.isNotEmpty
+          ? 'codexapp://read/$storyId/$chapterId'
+          : 'codexapp://home';
+      await HomeWidget.saveWidgetData<String>('deepLink', deepLink);
+
+      // Trigger native widget refresh
+      await HomeWidget.updateWidget(
+        name: androidWidgetName,
+        iOSName: iOSWidgetName,
+      );
+    } catch (e) {
+      debugPrint('HomeWidgetService.updateWidgetData error: $e');
+    }
+  }
+
+  Future<void> _clearWidget() async {
+    try {
+      await HomeWidget.saveWidgetData<int>('streak', 0);
+      await HomeWidget.saveWidgetData<int>('todayMinutes', 0);
+      await HomeWidget.saveWidgetData<String>('storyId', '');
+      await HomeWidget.saveWidgetData<String>('chapterId', '');
+      await HomeWidget.saveWidgetData<String>('storyTitle', '');
+      await HomeWidget.saveWidgetData<String>('chapterTitle', '');
+      await HomeWidget.saveWidgetData<String>('deepLink', 'codexapp://home');
+      await HomeWidget.updateWidget(
+        name: androidWidgetName,
+        iOSName: iOSWidgetName,
+      );
+    } catch (_) {}
+  }
+}

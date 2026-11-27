@@ -1,0 +1,619 @@
+{
+  "memory_leaks": [
+    {
+      "file": "lib/screens/edit_profile_screen.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/match/edit_match_profile_screen.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/web/codys/web_codys_screen.dart",
+      "type": "TextEditingController",
+      "var": "commentController"
+    },
+    {
+      "file": "lib/screens/web/create/web_create_story_modal.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/web/create/web_create_story_modal.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/web/dashboard/web_story_dashboard_screen.dart",
+      "type": "TextEditingController",
+      "var": "titleController"
+    },
+    {
+      "file": "lib/screens/web/dashboard/web_story_dashboard_screen.dart",
+      "type": "TextEditingController",
+      "var": "blurbController"
+    },
+    {
+      "file": "lib/screens/web/dashboard/web_story_dashboard_screen.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/web/profile/web_profile_screen.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/screens/web/story_detail/web_reading_screen.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/widgets/dashboard/edit_story_modal.dart",
+      "type": "TextEditingController",
+      "var": "get"
+    },
+    {
+      "file": "lib/widgets/dashboard/edit_story_modal.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/widgets/dashboard/edit_story_modal.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/widgets/match/match_dialog.dart",
+      "type": "AnimationController",
+      "var": "animationController"
+    },
+    {
+      "file": "lib/widgets/podcast/script_editor_panel.dart",
+      "type": "ScrollController",
+      "var": "scrollController"
+    },
+    {
+      "file": "lib/widgets/reading/appearance_settings_sheet.dart",
+      "type": "ScrollController",
+      "var": "scrollController"
+    },
+    {
+      "file": "lib/widgets/reading/comments_bottom_sheet.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/widgets/reading/comments_bottom_sheet.dart",
+      "type": "TextEditingController",
+      "var": "editController"
+    },
+    {
+      "file": "lib/widgets/reading/comments_bottom_sheet.dart",
+      "type": "TextEditingController",
+      "var": "controller"
+    },
+    {
+      "file": "lib/widgets/reading/paragraph_reactions_overlay.dart",
+      "type": "ScrollController",
+      "var": "scrollController"
+    },
+    {
+      "file": "lib/widgets/story_world/characters_tab.dart",
+      "type": "TextEditingController",
+      "var": "ctrl"
+    },
+    {
+      "file": "lib/widgets/story_world/character_relation_map.dart",
+      "type": "TextEditingController",
+      "var": "ctrl"
+    },
+    {
+      "file": "lib/widgets/story_world/factions_tab.dart",
+      "type": "TextEditingController",
+      "var": "ctrl"
+    },
+    {
+      "file": "lib/widgets/story_world/glossary_tab.dart",
+      "type": "TextEditingController",
+      "var": "ctrl"
+    },
+    {
+      "file": "lib/widgets/story_world/timeline_tab.dart",
+      "type": "TextEditingController",
+      "var": "ctrl"
+    }
+  ],
+  "unmounted_context": [],
+  "raw_prints": [],
+  "deprecated_apis": [],
+  "hardcoded_secrets": [
+    {
+      "file": "lib/firebase_options.dart",
+      "line": 31,
+      "code": "apiKey: 'AIzaSyC7kWbnvqh9SQGNtmx6d1sBDzkB1ODY0vw',"
+    },
+    {
+      "file": "lib/firebase_options.dart",
+      "line": 41,
+      "code": "apiKey: 'AIzaSyDNLP3IND4JpBZ0dfEZZadbvNc3-lewef8',"
+    },
+    {
+      "file": "lib/firebase_options.dart",
+      "line": 49,
+      "code": "apiKey: 'AIzaSyC7kWbnvqh9SQGNtmx6d1sBDzkB1ODY0vw',"
+    },
+    {
+      "file": "lib/firebase_options.dart",
+      "line": 59,
+      "code": "apiKey: 'AIzaSyD34ZWUyShrkpaiK24QtOx3Zo3ge0XLtZg',"
+    },
+    {
+      "file": "lib/firebase_options.dart",
+      "line": 70,
+      "code": "apiKey: 'AIzaSyD34ZWUyShrkpaiK24QtOx3Zo3ge0XLtZg',"
+    }
+  ],
+  "empty_catch_blocks": [
+    {
+      "file": "lib/database/models/cached_chapter.dart",
+      "line": 47,
+      "code": "} catch (e) {}"
+    },
+    {
+      "file": "lib/providers/home_provider.dart",
+      "line": 123,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/providers/locale_provider.dart",
+      "line": 113,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/providers/locale_provider.dart",
+      "line": 124,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/providers/locale_provider.dart",
+      "line": 133,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/character_chat_screen.dart",
+      "line": 231,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/coin_store_screen.dart",
+      "line": 157,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/complete_profile_screen.dart",
+      "line": 213,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/edit_profile_screen.dart",
+      "line": 125,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/interactive_story_reader_screen.dart",
+      "line": 127,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/podcast_studio_screen.dart",
+      "line": 225,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/search_screen.dart",
+      "line": 110,
+      "code": "} catch (e) {}"
+    },
+    {
+      "file": "lib/screens/search_screen.dart",
+      "line": 960,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/story_editor_screen.dart",
+      "line": 144,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/web_chat_screen.dart",
+      "line": 185,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/web_main_screen.dart",
+      "line": 90,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/codys/web_codys_screen.dart",
+      "line": 142,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/codys/web_codys_screen.dart",
+      "line": 346,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/profile/web_public_profile_screen.dart",
+      "line": 79,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/profile/web_public_profile_screen.dart",
+      "line": 92,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/profile/web_public_profile_screen.dart",
+      "line": 109,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/profile/web_public_profile_screen.dart",
+      "line": 117,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/profile/web_public_profile_screen.dart",
+      "line": 205,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/story_detail/web_story_detail_screen.dart",
+      "line": 351,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/story_detail/web_story_detail_screen.dart",
+      "line": 365,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/screens/web/story_detail/web_story_detail_screen.dart",
+      "line": 384,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/export_service.dart",
+      "line": 114,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/firestore_helper.dart",
+      "line": 61,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/local_ai_service.dart",
+      "line": 155,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/message_cache_service.dart",
+      "line": 41,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/message_cache_service.dart",
+      "line": 48,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/message_cache_service.dart",
+      "line": 60,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/popup_announcement_service.dart",
+      "line": 237,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/popup_announcement_service.dart",
+      "line": 254,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/popup_announcement_service.dart",
+      "line": 270,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/services/popup_announcement_service.dart",
+      "line": 279,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/author_resolver.dart",
+      "line": 119,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/micro_interaction_helper.dart",
+      "line": 9,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/micro_interaction_helper.dart",
+      "line": 34,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 12,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 27,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 33,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 77,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 83,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 94,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 102,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 113,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 126,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 177,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 297,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/utils/web_url_helper_web.dart",
+      "line": 308,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 86,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 90,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 208,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/profile/profile_header.dart",
+      "line": 608,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/profile/public_profile_header.dart",
+      "line": 708,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/profile/tabs/boards_tab.dart",
+      "line": 425,
+      "code": "} catch (_) {}"
+    },
+    {
+      "file": "lib/widgets/search/explore_categories_grid.dart",
+      "line": 85,
+      "code": "} catch (e) {}"
+    },
+    {
+      "file": "lib/widgets/web/web_native_ad_widget.dart",
+      "line": 39,
+      "code": "} catch (_) {}"
+    }
+  ],
+  "hardcoded_strings": [],
+  "unbounded_queries": [
+    {
+      "file": "lib/screens/complete_profile_screen.dart",
+      "line": 67,
+      "code": "final countSnap = await firestore.collection('users').count().get();"
+    },
+    {
+      "file": "lib/screens/complete_profile_screen.dart",
+      "line": 85,
+      "code": "final countSnap = await firestore.collection('users').count().get();"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 602,
+      "code": "storyRef.collection('characters').get(),"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 603,
+      "code": "storyRef.collection('glossary').get(),"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 604,
+      "code": "storyRef.collection('timeline').get(),"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 605,
+      "code": "storyRef.collection('factions').get(),"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 606,
+      "code": "storyRef.collection('character_relations').get(),"
+    },
+    {
+      "file": "lib/screens/story_world_screen.dart",
+      "line": 607,
+      "code": "storyRef.collection('map_pins').get(),"
+    },
+    {
+      "file": "lib/screens/voice_mapping_screen.dart",
+      "line": 44,
+      "code": ".collection('characters').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 20,
+      "code": "final usersSnap = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 21,
+      "code": "final storiesSnap = await _firestore.collection('stories').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 48,
+      "code": "final followersSnap = await userRef.collection('followers').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 59,
+      "code": "final followingSnap = await userRef.collection('following').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 99,
+      "code": "final discussionsSnap = await _firestore.collection('discussions').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 114,
+      "code": "final readingListsSnap = await _firestore.collection('reading_lists').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 246,
+      "code": "final usersSnapshot = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 247,
+      "code": "final storiesSnapshot = await _firestore.collection('stories').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 383,
+      "code": "final usersSnapshot = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 384,
+      "code": "final storiesSnapshot = await _firestore.collection('stories').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 471,
+      "code": "final snapshot = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 581,
+      "code": "final usersSnap = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 670,
+      "code": "final usersSnap = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 955,
+      "code": "final existingChapters = await storyRef.collection('chapters').get();"
+    },
+    {
+      "file": "lib/services/admin_service.dart",
+      "line": 980,
+      "code": "final chapters = await storyRef.collection('chapters').get();"
+    },
+    {
+      "file": "lib/services/auth_service.dart",
+      "line": 162,
+      "code": "final countSnap = await _firestore.collection('users').count().get();"
+    },
+    {
+      "file": "lib/services/auth_service.dart",
+      "line": 180,
+      "code": "final countSnap = await _firestore.collection('users').count().get();"
+    },
+    {
+      "file": "lib/services/story_service.dart",
+      "line": 264,
+      "code": "final chapters = await docRef.collection('chapters').get();"
+    },
+    {
+      "file": "lib/services/user_repair_service.dart",
+      "line": 178,
+      "code": "final usersSnap = await _firestore.collection('users').get();"
+    },
+    {
+      "file": "lib/services/user_repair_service.dart",
+      "line": 179,
+      "code": "final storiesSnap = await _firestore.collection('stories').get();"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 84,
+      "code": "final discSnap = await _firestore.collection('discussion_posts').count().get();"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 88,
+      "code": "final codySnap = await _firestore.collection('codys').count().get();"
+    },
+    {
+      "file": "lib/widgets/admin/tabs/admin_stats_tab.dart",
+      "line": 351,
+      "code": "final uSnap = await _firestore.collection('users').where(FieldPath.documentId, whereIn: chunk).get();"
+    }
+  ]
+}

@@ -1,0 +1,962 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- YARDIMCI FONKSİYONLAR ---
+    
+    // Kullanıcı giriş yapmış mı?
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // İstek yapan kişi dökümanın sahibi mi?
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // İstek yapan kişi mevcut dökümanın içindeki sahiplik alanlarıyla eşleşiyor mu?
+    function isResourceOwner() {
+      return isSignedIn() && (
+        (resource.data.keys().hasAll(['authorId']) && resource.data.authorId == request.auth.uid) ||
+        (resource.data.keys().hasAll(['userId']) && resource.data.userId == request.auth.uid) ||
+        (resource.data.keys().hasAll(['creatorId']) && resource.data.creatorId == request.auth.uid)
+      );
+    }
+
+    // Admin kontrolü (Custom claims, role alanı veya isAdmin alanı)
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.get('admin', false) == true) ||
+        (request.auth.token.get('role', '') == 'admin') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+        ))
+      );
+    }
+
+    // Kanal Sahibi kontrolü
+    function isChannelOwner(channelId) {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid;
+    }
+
+    // Kanal Admini kontrolü (Üye ekleme/çıkarma işlemleri için)
+    function isChannelAdmin(channelId) {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Hikaye Sahibi veya Ortağı mı? (Duet Mode)
+    function isStoryAuthorOrCoauthor(storyId) {
+      let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
+      return isSignedIn() && (
+        story.authorId == request.auth.uid || 
+        (story.keys().hasAll(['coAuthorIds']) && request.auth.uid in story.coAuthorIds)
+      );
+    }
+
+    // --- 1. KULLANICILAR VE PROFİLLER ---
+    match /users/{userId} {
+      // User documents currently contain both public profile data and private
+      // fields. Require authentication until private fields are migrated out.
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || (isOwner(userId) &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
+        (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false) &&
+        (!('isPremium' in request.resource.data) || request.resource.data.isPremium == false) &&
+        (!('isVerified' in request.resource.data) || request.resource.data.isVerified == false) &&
+        (!('isFounder' in request.resource.data) || request.resource.data.isFounder == false) &&
+        (!('codexCoins' in request.resource.data) || request.resource.data.codexCoins == 0) &&
+        (!('stats' in request.resource.data) ||
+          request.resource.data.stats.get('earnedCoins', 0) == 0) &&
+        !request.resource.data.keys().hasAny(['email', 'birthDate']) &&
+        !request.resource.data.keys().hasAny(['premiumExpiryDate', 'subscriptionId', 'subscriptionPlatform']));
+      
+      allow update: if 
+        (isOwner(userId) && 
+          !request.resource.data.keys().hasAny(['email', 'birthDate']) &&
+          (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) ||
+            (!('role' in resource.data) && request.resource.data.role == 'user')
+          ) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isVerified', 'isFounder', 'isPremium', 'premiumExpiryDate', 'subscriptionId', 'subscriptionPlatform', 'isAdmin', 'unlockedChapters']) &&
+          !(request.resource.data.diff(resource.data).affectedKeys().hasAny(['stats']) &&
+            request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasAny(['earnedCoins'])) &&
+          (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['codexCoins']) 
+            ||
+            (request.resource.data.codexCoins is int && resource.data.codexCoins is int &&
+             request.resource.data.codexCoins >= 0 &&
+             request.resource.data.codexCoins < resource.data.codexCoins)
+          )
+        ) 
+        || isAdmin()
+        // Cross-user writes may only adjust notification counters one step at a time.
+        || (isSignedIn() && 
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCount', 'unreadMessagesCount']) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['unreadCount']) ||
+              (request.resource.data.get('unreadCount', 0) is int &&
+               request.resource.data.get('unreadCount', 0) >= 0 &&
+               (request.resource.data.get('unreadCount', 0) == resource.data.get('unreadCount', 0) + 1 ||
+                request.resource.data.get('unreadCount', 0) == resource.data.get('unreadCount', 0) - 1))) &&
+            (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['unreadMessagesCount']) ||
+              (request.resource.data.get('unreadMessagesCount', 0) is int &&
+               request.resource.data.get('unreadMessagesCount', 0) >= 0 &&
+               (request.resource.data.get('unreadMessagesCount', 0) == resource.data.get('unreadMessagesCount', 0) + 1 ||
+                request.resource.data.get('unreadMessagesCount', 0) == resource.data.get('unreadMessagesCount', 0) - 1)))
+           )
+        // Takip etme/bırakma işlemi için özel kural (followerCount ve stats.followers değişimi)
+        || (isSignedIn() && 
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followerCount', 'stats']) &&
+            request.resource.data.keys().hasAll(['stats']) &&
+            request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasOnly(['followers']) &&
+            request.resource.data.followerCount is int && resource.data.followerCount is int &&
+            (request.resource.data.followerCount == resource.data.followerCount + 1 ||
+             request.resource.data.followerCount == resource.data.followerCount - 1) &&
+            request.resource.data.stats.followers is int && resource.data.stats.followers is int &&
+            (request.resource.data.stats.followers == resource.data.stats.followers + 1 ||
+             request.resource.data.stats.followers == resource.data.stats.followers - 1)
+           );
+
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Contact details and demographics are not part of the public profile.
+      match /private/{privateDocId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // -- Alt Koleksiyon: Bildirimler --
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+        allow update, delete: if isOwner(userId);
+        allow create: if isAdmin() || (isSignedIn() &&
+          request.resource.data.isRead == false &&
+          request.resource.data.senderId == request.auth.uid);
+      }
+
+      // -- Alt Koleksiyon: Kütüphane --
+      match /library/{docId} { 
+        allow read, write: if isOwner(userId);
+        allow list: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Panolar --
+      match /boards/{document=**} { 
+        allow read: if true;
+        allow write: if isOwner(userId); 
+      }
+
+      // -- Alt Koleksiyon: Takipçiler --
+      match /followers/{followerId} { 
+        allow read: if true;
+        allow create, update, delete: if isOwner(followerId);
+      }
+
+      // -- Alt Koleksiyon: Takip Edilenler --
+      match /following/{followingId} { 
+        allow read: if true;
+        allow write: if isOwner(userId); 
+      }
+
+      // -- Alt Koleksiyon: Swipe'lar --
+      match /swipes/{targetUserId} {
+        allow write: if isOwner(userId);
+        allow read: if isOwner(userId) || (isSignedIn() && request.auth.uid == targetUserId);
+      }
+      
+      // -- Alt Koleksiyon: Engellenen Kullanıcılar --
+      match /blocked_users/{blockedId} {
+        // Kullanıcı kendi koleksiyonunu okuyup yazabilir
+        // Ayrıca başka bir kullanıcı kendi ID'sini bu koleksiyonda arayabilir (engellenip engellenmediğini kontrol için)
+        allow read: if isOwner(userId) || (isSignedIn() && request.auth.uid == blockedId);
+        allow write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Tutorial Progress --
+      match /tutorials/{tutorialId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Downloaded Narrations (Sesli Hikayeler) --
+      match /downloaded_narrations/{narrationId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Sesli Hikaye Yer İmleri (Bookmarks) --
+      match /bookmarks/{bookmarkId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Katıldığı Kanallar --
+      match /myChannels/{channelId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) || isChannelAdmin(channelId) ||
+          (isSignedIn() &&
+           getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid);
+      }
+
+      // -- Alt Koleksiyon: Kaydedilen Teaser'lar (BookTok) --
+      match /saved_teasers/{teaserId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Görülen Pop-up'lar (Seen Popups) --
+      match /seen_popups/{popupId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // -- Alt Koleksiyon: Okuma İlerlemesi (Reading Progress) --
+      match /reading_progress/{storyId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Aktif Aboneliklerim (Okuyucu Tarafı) --
+      match /activeSubscriptions/{writerId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Abonelerim (Yazar Tarafı) --
+      match /subscribers/{subscriberId} {
+        allow read: if isOwner(userId) || (isSignedIn() && request.auth.uid == subscriberId) || isAdmin();
+        allow write: if (isSignedIn() && request.auth.uid == subscriberId) || isAdmin();
+      }
+
+      // -- Alt Koleksiyon: Yazma Günleri (Writing Streak) --
+      match /writing_days/{dayId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Okuma Hedefleri (Reading Challenges) --
+      match /challenges/{challengeId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Koleksiyonlar --
+      match /collections/{collectionId} {
+        allow read: if true;
+        allow write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Sesli Notlar --
+      match /voice_notes/{noteId} {
+        allow read: if true;
+        allow write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: XP Geçmişi (Reader XP / Level System) --
+      // Her kullanıcı kendi XP geçmişini okuyup yazabilir.
+      // Bu koleksiyona yazma, XpService.awardXp() transaction'ı ile yapılır.
+      match /xp_history/{logId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        // Geçmiş kayıtlar değiştirilemez/silinemez (audit trail)
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // --- 1.1 KULLANICI İSTATİSTİKLERİ (USER STATS) ---
+    match /user_stats/{userId} {
+      allow read: if true;
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // --- 2. HİKAYELER (STORIES) ---
+    match /stories/{storyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && (
+        (request.resource.data.authorId != "codex_library_official") || 
+        isAdmin()
+      );
+      
+      allow update: if 
+        (isSignedIn() && (resource.data.authorId == request.auth.uid || (resource.data.keys().hasAll(['coAuthorIds']) && request.auth.uid in resource.data.coAuthorIds))) || 
+        isAdmin() ||
+        (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'views', 'likes', 'popularityScore']));
+
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      // -- Alt Koleksiyon: Okuyucular (Readers Also Liked / Collaborative Filtering) --
+      // Bir hikayeyi okuyan kullanıcıların listesi. AlsoReadSection widget'ı bu
+      // koleksiyondan benzer hikayeler önerisi yapar.
+      match /readers/{readerId} {
+        allow read: if true;
+        // Sadece kullanıcı kendi okuma kaydını oluşturabilir/güncelleyebilir
+        allow write: if isOwner(readerId);
+      }
+
+      // -- Alt Koleksiyon: Hikaye Destekçileri (Story Patrons) --
+      match /patrons/{patronUserId} {
+        allow read: if true;
+        allow write: if isSignedIn() && (request.auth.uid == patronUserId || isAdmin());
+      }
+
+      // -- Alt Koleksiyon: Karakterler --
+      match /characters/{characterId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Sözlük --
+      match /glossary/{termId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Zaman Çizelgesi --
+      match /timeline/{eventId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Fraksiyonlar --
+      match /factions/{factionId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Karakter İlişkileri --
+      match /character_relations/{relationId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Soy Ağaçları --
+      match /family_trees/{treeId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Harita Pinleri --
+      match /map_pins/{pinId} {
+        allow read: if true;
+        allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Günlük İstatistikler --
+      match /daily_stats/{dateId} {
+        allow read: if true;
+        allow create: if isSignedIn() &&
+          request.resource.data.keys().hasOnly(['views', 'date']) &&
+          request.resource.data.views == 1 && request.resource.data.date == request.time;
+        allow update: if isSignedIn() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'date']) &&
+          request.resource.data.views is int && resource.data.views is int &&
+          request.resource.data.views == resource.data.views + 1 &&
+          request.resource.data.date == request.time;
+        allow delete: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+      }
+
+      // -- Alt Koleksiyon: Yorumlar --
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      }
+
+      // -- Alt Koleksiyon: Beğeniler --
+      match /likes/{userId} {
+        allow read: if true;
+        allow write: if isOwner(userId);
+      }
+
+      // -- Alt Koleksiyon: Bölümler --
+      match /chapters/{chapterId} {
+        allow read: if true;
+        allow create: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+        
+        allow update: if 
+          isAdmin() || 
+          isStoryAuthorOrCoauthor(storyId) ||
+          (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'views', 'comments', 'stats', 'pollVotes']));
+          
+        allow delete: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+
+        // Bölüm Yorumları
+        match /comments/{commentId} {
+          allow read: if true;
+          allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+          allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+        }
+
+        // Satır İçi Yorumlar
+        match /inline_comments/{inlineCommentId} {
+          allow read: if true;
+          allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+          allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+        }
+
+        // Bölüm Beğenileri
+        match /chapter_likes/{userId} {
+          allow read: if true;
+          allow write: if isOwner(userId);
+        }
+
+        // Bölüm Puanlamaları
+        match /ratings/{ratingId} {
+          allow read: if true;
+          allow write: if isOwner(ratingId);
+        }
+
+        // Sesli Anlatımlar (Narrations/Podcasts)
+        match /narrations/{narrationId} {
+          // Herkes okuyabilir
+          allow read: if true;
+          
+          // Giriş yapmış kullanıcılar kendi narasyonlarını oluşturabilir
+          allow create: if isSignedIn() && request.resource.data.narratorId == request.auth.uid;
+          
+          // Sadece narasyonun sahibi veya hikaye yazarı güncelleyebilir/silebilir
+          allow update, delete: if isSignedIn() && (
+            resource.data.narratorId == request.auth.uid || 
+            get(/databases/$(database)/documents/stories/$(storyId)).data.authorId == request.auth.uid ||
+            isAdmin()
+          );
+
+          // Narasyon Oyları (Votes)
+          match /votes/{voteUserId} {
+            allow read: if true;
+            allow write: if isOwner(voteUserId);
+          }
+        }
+
+        // Bölüm Anketleri (Community Polls)
+        match /polls/{pollId} {
+          allow read: if true;
+          allow create, delete: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+          allow update: if isAdmin() || isStoryAuthorOrCoauthor(storyId) ||
+            (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasAny(['votesA', 'votesB', 'votesC', 'votesD', 'votes', 'totalVotes', 'userVotes']));
+        }
+
+        // Satır İçi Emoji Tepkileri (Emoji Reactions)
+        match /reactions/{reactionId} {
+          allow read: if true;
+          allow create, update: if isSignedIn() &&
+            request.resource.data.userId == request.auth.uid &&
+            request.resource.data.paragraphIndex is int &&
+            request.resource.data.paragraphIndex >= 0 &&
+            reactionId == request.auth.uid + '_' + string(request.resource.data.paragraphIndex) &&
+            ['😍', '🔥', '😢', '😱', '❤️', '😂', '👏', '🤯'].hasAny([request.resource.data.emoji]);
+          allow delete: if isSignedIn() && resource.data.userId == request.auth.uid &&
+            resource.data.paragraphIndex is int &&
+            reactionId == request.auth.uid + '_' + string(resource.data.paragraphIndex);
+        }
+
+        // Isı Haritası ve Okuma Analitiği (Reader Heatmap Analytics)
+        match /analytics/{docId} {
+          allow read: if true;
+          allow write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+        }
+
+        // Sürüm Geçmişi (Chapter Version History) - Sadece yazar, ortak yazar ve admin erişebilir
+        match /versions/{versionId} {
+          allow read, write: if isAdmin() || isStoryAuthorOrCoauthor(storyId);
+        }
+      }
+    }
+
+    // --- 3. MÜNAKAŞALAR (DISCUSSIONS / POSTS) ---
+    match /discussions/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      allow update: if 
+        (isSignedIn() && resource.data.authorId == request.auth.uid) ||
+        isAdmin() ||
+        (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'reposts', 'commentCount', 'popularityScore', 'views']));
+      
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      // -- Alt Koleksiyon: Yorumlar --
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        allow update: if 
+          (isSignedIn() && resource.data.authorId == request.auth.uid) ||
+          (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'replyCount']));
+        allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+        // Yanıtlar
+        match /replies/{replyId} {
+          allow read: if true;
+          allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+          allow update: if (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']));
+          allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+        }
+      }
+    }
+
+    // --- 4. STORY TEASERS (BOOKTOK) ---
+    match /story_teasers/{teaserId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid) || 
+                      isAdmin() ||
+                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'viewsCount']));
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      // Likes sub-collection
+      match /likes/{userId} {
+        allow read: if true;
+        allow write: if isOwner(userId);
+      }
+
+      // Comments sub-collection
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // --- 5. SOHBETLER ---
+    match /chats/{chatId} {
+      // Chat oluşturulurken kullanıcı participants içinde olmalı
+      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participants;
+      
+      // Okuma kuralı: Sadece katılımcılar veya admin okuyabilir
+      allow read: if isSignedIn() && (
+        resource == null ||
+        request.auth.uid in resource.data.participants ||
+        isAdmin()
+      );
+      
+      // Güncelleme: Sadece katılımcı veya admin
+      allow update: if isSignedIn() && (
+        request.auth.uid in resource.data.participants ||
+        isAdmin()
+      );
+      
+      // -- Alt Koleksiyon: Mesajlar --
+      match /messages/{messageId} {
+        // Okuma: Sadece sohbet katılımcıları veya admin okuyabilir
+        allow read: if isSignedIn() && (
+          resource == null ||
+          request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants ||
+          isAdmin()
+        );
+        
+        // Oluşturma: Sadece sohbet katılımcısı ve gönderen kendisi olmalı
+        allow create: if isSignedIn() && 
+          request.resource.data.senderId == request.auth.uid && (
+            request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants ||
+            isAdmin()
+          );
+        
+        // Silme: Sadece mesajı gönderen silebilir
+        allow delete: if isSignedIn() && resource.data.senderId == request.auth.uid;
+        
+        // Güncelleme: Gönderen her şeyi güncelleyebilir, diğerleri sadece isRead alanını
+        allow update: if isSignedIn() && (
+          resource.data.senderId == request.auth.uid || 
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) ||
+          isAdmin()
+        );
+      }
+    }
+
+    // --- 11. KANALLAR (CHANNELS) ---
+    match /channels/{channelId} {
+      // Herkese açık kanallar olduğu için giriş yapan herkes okuyabilir
+      // list izni: ownerId ile filtrelenen sorgular için (ör: kendi kanallarımı getir)
+      allow read, list: if isSignedIn() || isAdmin();
+      // Kanal oluşturma izni
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)).data.role == 'admin';
+      
+      // Kanal güncelleme:
+      // 1. Sahip veya Admin detayları (isim, resim, açıklama) güncelleyebilir.
+      // 2. Diğerleri sadece membersCount ve lastMessage güncelleyebilir (katılma/ayrılma/mesajlaşma için).
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        isOwner(resource.data.ownerId) || 
+        isChannelAdmin(channelId) || 
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membersCount']) &&
+          request.resource.data.membersCount is int && resource.data.membersCount is int &&
+          ((request.resource.data.membersCount == resource.data.membersCount + 1 &&
+            !exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid))) ||
+           (request.resource.data.membersCount == resource.data.membersCount - 1 &&
+            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+            !existsAfter(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid))))) ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']) &&
+          isSignedIn() &&
+          exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+          request.resource.data.lastMessage.senderId == request.auth.uid)
+      );
+      
+      // Kanal silme (Sadece kurucu silebilir)
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      
+      // -- Alt Koleksiyon: Üyeler --
+      match /members/{memberId} {
+        allow read: if isSignedIn();
+        // Katılma (create), Ayrılma (delete - kendi kendisi)
+        allow create: if isSignedIn() && request.resource.data.userId == memberId &&
+          ((request.auth.uid == memberId &&
+            (!('role' in request.resource.data) || request.resource.data.role == 'member' ||
+             (request.resource.data.role == 'admin' &&
+              getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid))) ||
+           ((isChannelAdmin(channelId) || isChannelOwner(channelId) ||
+             getAfter(/databases/$(database)/documents/channels/$(channelId)).data.ownerId == request.auth.uid) &&
+            request.resource.data.role == 'member'));
+        
+        // Güncelleme (Mute veya Adminlik Rolü Değişimi):
+        // 1. Rol değişimi (adminlik verme/alma) SADECE kanal sahibi tarafından yapılabilir.
+        // 2. Mute (sessize alma) admin veya sahibi tarafından yapılabilir.
+        allow update: if isSignedIn() && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) && isChannelOwner(channelId)) ||
+          isChannelAdmin(channelId) || 
+          isChannelOwner(channelId)
+        );
+        
+        // Çıkarma (Kick): Üyenin kendisi veya yetkili biri (Sahip/Admin) silebilir.
+        allow delete: if isSignedIn() && (
+          request.auth.uid == memberId || 
+          isChannelAdmin(channelId) || 
+          isChannelOwner(channelId)
+        );
+      }
+
+      // -- Alt Koleksiyon: Kategoriler (Categories) --
+      match /categories/{categoryId} {
+        allow read: if isSignedIn();
+        // Sadece Sahip veya Admin kategorileri yönetebilir
+        allow create, update, delete: if isChannelOwner(channelId) || isChannelAdmin(channelId);
+      }
+
+      // -- Alt Koleksiyon: Yasaklılar (Bans) --
+      match /bans/{userId} {
+        allow read: if isSignedIn();
+        allow write: if isChannelAdmin(channelId) || isOwner(get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId);
+      }
+
+      // -- Alt Koleksiyon: Mesajlar --
+      match /messages/{messageId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid &&
+          exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+          !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid));
+        allow update: if isSignedIn() && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) ||
+          isOwner(resource.data.senderId)
+        );
+        allow delete: if isSignedIn() && (
+          isOwner(resource.data.senderId) || 
+          isChannelAdmin(channelId) || 
+          isChannelOwner(channelId)
+        );
+      }
+
+      // -- Alt Koleksiyon: Odalar (Sub-Channels/Rooms) --
+      match /rooms/{roomId} {
+        // Odaları listeleme
+        allow read: if isSignedIn();
+        
+        // Oda Oluşturma, Güncelleme (Şifre Değişimi) ve Silme: Sadece Kanal Sahibi veya Admin
+        allow create, update, delete: if isSignedIn() && (
+          isChannelOwner(channelId) ||
+          isChannelAdmin(channelId)
+        );
+
+        // -- Oda Mesajları --
+        match /messages/{messageId} {
+          allow read: if isSignedIn();
+          allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid &&
+            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+            !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid)) &&
+            (!exists(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid)) ||
+             get(/databases/$(database)/documents/channels/$(channelId)/rooms/$(roomId)/members/$(request.auth.uid)).data.userId == request.auth.uid);
+          allow update: if isSignedIn() && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) ||
+            isOwner(resource.data.senderId)
+          );
+          allow delete: if isSignedIn() && (
+            isOwner(resource.data.senderId) || 
+            isChannelAdmin(channelId) || 
+            isOwner(get(/databases/$(database)/documents/channels/$(channelId)).data.ownerId)
+          );
+        }
+
+        // -- Oda Üyeleri (Odaya özel erişim listesi varsa) --
+        match /members/{uId} {
+          allow read: if isSignedIn();
+          allow create, update: if isOwner(uId) &&
+            request.resource.data.userId == request.auth.uid &&
+            (!('role' in request.resource.data) || request.resource.data.role == 'member');
+          allow delete: if isOwner(uId) || isChannelAdmin(channelId) || isChannelOwner(channelId);
+        }
+
+        // -- WebRTC Sinyalleşme (Peer-to-Peer Sesli Sohbet) --
+        match /webrtc_signaling/{uId} {
+          // Herkes odadaki diğer katılımcıları görebilmeli
+          allow read: if isSignedIn();
+          // Sadece kendisi varlığını duyurabilir veya silebilir
+          allow write: if isOwner(uId);
+
+          match /messages/{msgId} {
+            // Herkes başkasına sinyalleşme mesajı (offer/answer/candidate) gönderebilir
+            allow create: if isSignedIn();
+            // Sadece mesajın hedefi olan kişi okuyabilir ve silebilir
+            allow read, delete: if isOwner(uId);
+          }
+        }
+      }
+    }
+
+    // --- 5. OKUMA LİSTELERİ ---
+    match /reading_lists/{listId} {
+      allow read: if resource.data.isPublic == true || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.creatorId == request.auth.uid;
+    }
+
+    // --- 6. HİKAYE DÜNYASI VE KATEGORİLER ---
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /genres/{genreId} { 
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /showcase/{docId} { 
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /story_selections/{docId} { 
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /hashtags/{tag} {
+      allow read: if true;
+      allow write: if isAdmin(); 
+    }
+
+    // --- 7. RAPORLAR ---
+    match /reports/{reportId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // --- 8. FİNANS VE SİSTEM ---
+    match /withdrawal_requests/{requestId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+    
+    match /coin_packages/{packageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /store_sales/{saleId} {
+      allow read: if isAdmin();
+      allow create: if false; 
+    }
+    
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && (resource.data.readerId == request.auth.uid || resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if false; 
+    }
+
+    // --- 9. SİSTEM LOGLARI ---
+    match /system_logs/{logId} {
+      allow create: if isSignedIn();
+      allow read: if isAdmin();
+    }
+    
+    // --- 9.1 ADMIN LOGLARI (Admin Panelinden gelenler) ---
+    match /admin_logs/{logId} {
+      allow create, read: if isAdmin();
+    }
+
+    // --- 10. KULLANICI GERİ BİLDİRİMLERİ ---
+    match /user_feedback/{feedbackId} {
+      // Tüm giriş yapmış kullanıcılar feedback oluşturabilir (kendi userId'leri ile)
+      allow create: if isSignedIn() 
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0;
+      
+      // Adminler tüm feedback'leri okuyabilir
+      // Kullanıcılar sadece kendi feedback'lerini okuyabilir (yanıtları görmek için)
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      
+      // Sadece adminler güncelleyebilir (yanıt vermek, okundu işaretlemek için)
+      // VEYA kullanıcı kendi feedback'inin 'userRead' alanını güncelleyebilir
+      allow update: if isAdmin() || (
+        isSignedIn() && resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userRead'])
+      );
+      
+      // Sadece adminler silebilir
+      allow delete: if isAdmin();
+    }
+
+    // --- 12. ETKİNLİKLER (WRITING MARATHON / EVENTS) ---
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if isAdmin();
+      // Users may only add or remove themselves from the participant list.
+      allow update: if isAdmin() || (
+        isSignedIn() && 
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants']) &&
+        request.resource.data.participants is list && resource.data.participants is list &&
+        ((request.resource.data.participants.size() == resource.data.participants.size() + 1 &&
+          request.resource.data.participants.hasAll(resource.data.participants) &&
+          !resource.data.participants.hasAny([request.auth.uid]) &&
+          request.resource.data.participants.hasAny([request.auth.uid])) ||
+         (request.resource.data.participants.size() == resource.data.participants.size() - 1 &&
+          resource.data.participants.hasAll(request.resource.data.participants) &&
+          resource.data.participants.hasAny([request.auth.uid]) &&
+          !request.resource.data.participants.hasAny([request.auth.uid])))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // --- 13. KİTAP KULÜPLERİ (BOOK CLUBS) ---
+    match /book_clubs/{clubId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.createdBy == request.auth.uid;
+      // Kulüp sahibi her şeyi güncelleyebilir; diğerleri sadece members listesine katılma/ayrılma
+      allow update: if isSignedIn() && (
+        resource.data.createdBy == request.auth.uid ||
+        isAdmin() ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
+          request.resource.data.members is list && resource.data.members is list &&
+          ((request.resource.data.members.size() == resource.data.members.size() + 1 &&
+            request.resource.data.members.hasAll(resource.data.members) &&
+            !resource.data.members.hasAny([request.auth.uid]) &&
+            request.resource.data.members.hasAny([request.auth.uid])) ||
+           (request.resource.data.members.size() == resource.data.members.size() - 1 &&
+            resource.data.members.hasAll(request.resource.data.members) &&
+            resource.data.members.hasAny([request.auth.uid]) &&
+            !request.resource.data.members.hasAny([request.auth.uid])))
+        )
+      );
+      allow delete: if isSignedIn() && (resource.data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    // --- 14. CANLI OKUMA OTURUMLARI (LIVE READING) ---
+    match /live_sessions/{sessionId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.hostId == request.auth.uid;
+      // Host oturumu güncelleyebilir; diğerleri sadece dinleyici sayaçlarını
+      allow update: if isSignedIn() && (
+        resource.data.hostId == request.auth.uid ||
+        isAdmin() ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listeners', 'listenerCount']) &&
+          request.resource.data.listeners is list && resource.data.listeners is list &&
+          request.resource.data.listenerCount is int && resource.data.listenerCount is int &&
+          ((request.resource.data.listeners.size() == resource.data.listeners.size() + 1 &&
+            request.resource.data.listeners.hasAll(resource.data.listeners) &&
+            !resource.data.listeners.hasAny([request.auth.uid]) &&
+            request.resource.data.listeners.hasAny([request.auth.uid]) &&
+            request.resource.data.listenerCount == resource.data.listenerCount + 1) ||
+           (request.resource.data.listeners.size() == resource.data.listeners.size() - 1 &&
+            resource.data.listeners.hasAll(request.resource.data.listeners) &&
+            resource.data.listeners.hasAny([request.auth.uid]) &&
+            !request.resource.data.listeners.hasAny([request.auth.uid]) &&
+            request.resource.data.listenerCount == resource.data.listenerCount - 1)))
+      );
+      allow delete: if isSignedIn() && (resource.data.hostId == request.auth.uid || isAdmin());
+
+      // -- Alt Koleksiyon: Canlı Sohbet --
+      match /chat/{messageId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // --- 15. BAHŞİŞLER (TIPS) ---
+    match /tips/{tipId} {
+      allow read: if isSignedIn() && (
+        resource.data.senderId == request.auth.uid || 
+        resource.data.authorId == request.auth.uid || 
+        isAdmin()
+      );
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // --- 16. SATIN ALMALAR (PURCHASES) ---
+    match /purchases/{purchaseId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || 
+        resource.data.authorId == request.auth.uid || 
+        isAdmin()
+      );
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    // --- 17. EDİTÖR SEÇKİSİ PLAYLIST'LERİ (FEATURED PLAYLISTS) ---
+    // Editör/admin tarafından oluşturulan küratörlü okuma listeleri.
+    // Home sayfasındaki "Editör Seçkisi" carousel'inde gösterilir.
+    match /featured_playlists/{playlistId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- 18. HEDİYE İŞLEMLERİ (GIFT TRANSACTIONS) ---
+    match /gift_transactions/{txId} {
+      allow read: if isSignedIn() && (
+        resource.data.senderId == request.auth.uid || 
+        resource.data.recipientId == request.auth.uid || 
+        isAdmin()
+      );
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    // --- 19. HİKAYE EVRENİ HARİTASI (STORYVERSE PINS) ---
+    match /storyverse_pins/{pinId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
+    }
+
+    // --- 20. UYGULAMA YAPILANDIRMASI VE SAYAÇLAR (APP CONFIG) ---
+    match /app_config/{configId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- 21. POP-UP VE DUYURULAR (APP POPUPS) ---
+    match /app_popups/{popupId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- 22. TARTIŞMA GÖNDERİLERİ & CODY İSTATİSTİKLERİ (AGGREGATIONS) ---
+    match /discussion_posts/{postId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /codys/{codyId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- 23. GÜNÜN ALINTILARI (DAILY QUOTES) ---
+    match /daily_quotes/{quoteId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

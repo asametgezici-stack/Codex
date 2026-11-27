@@ -1,0 +1,36 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Story Covers: Public Read, Auth Write
+    match /story_covers/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Story Audio: Public Read (for players), Auth Write (for creators)
+    match /story_audio/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Narrations: Public Read, Auth Write
+    match /narrations/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Match Profiles: Public Read, Owner Write, Validations
+    match /match_profiles/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null 
+                   && request.auth.uid == userId
+                   && request.resource.contentType.matches('image/.*')
+                   && request.resource.size < 2 * 1024 * 1024; // 5MB
+    }
+
+    // General Fallback: Auth Only
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

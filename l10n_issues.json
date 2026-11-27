@@ -1,0 +1,22 @@
+{
+  "ja": [
+    {
+      "key": "@errorOccurred",
+      "placeholder": "error"
+    },
+    {
+      "key": "@paymentError",
+      "placeholder": "error"
+    }
+  ],
+  "fr": [
+    {
+      "key": "@errorOccurred",
+      "placeholder": "error"
+    },
+    {
+      "key": "@paymentError",
+      "placeholder": "error"
+    }
+  ]
+}

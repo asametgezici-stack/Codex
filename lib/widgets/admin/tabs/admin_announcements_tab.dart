@@ -1,0 +1,1201 @@
+import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+
+import '../../../services/popup_announcement_service.dart';
+import '../../../providers/locale_provider.dart';
+import '../../announcement/popup_announcement_dialog.dart';
+
+class AdminAnnouncementsTab extends StatefulWidget {
+  const AdminAnnouncementsTab({super.key});
+
+  @override
+  State<AdminAnnouncementsTab> createState() => _AdminAnnouncementsTabState();
+}
+
+class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
+  final PopupAnnouncementService _service = PopupAnnouncementService.instance;
+
+  void _showFormDialog({PopupAnnouncement? existing}) {
+    // Multi-language storage maps
+    final Map<String, String> titlesMap = Map<String, String>.from(existing?.titles ?? {});
+    final Map<String, String> messagesMap = Map<String, String>.from(existing?.messages ?? {});
+    final Map<String, String> buttonsMap = Map<String, String>.from(existing?.actionButtonTexts ?? {});
+
+    // Ensure default language exists
+    if (existing != null) {
+      if (!titlesMap.containsKey('tr') && existing.title.isNotEmpty) titlesMap['tr'] = existing.title;
+      if (!messagesMap.containsKey('tr') && existing.message.isNotEmpty) messagesMap['tr'] = existing.message;
+      if (!buttonsMap.containsKey('tr') && (existing.actionButtonText?.isNotEmpty ?? false)) {
+        buttonsMap['tr'] = existing.actionButtonText!;
+      }
+    }
+
+    String selectedLangTab = 'tr';
+    final titleController = TextEditingController(text: titlesMap[selectedLangTab] ?? existing?.title ?? '');
+    final messageController = TextEditingController(text: messagesMap[selectedLangTab] ?? existing?.message ?? '');
+    final actionButtonTextController = TextEditingController(text: buttonsMap[selectedLangTab] ?? existing?.actionButtonText ?? 'Hemen İncele');
+    
+    final imageUrlController = TextEditingController(text: existing?.imageUrl ?? '');
+    final actionUrlController = TextEditingController(text: existing?.actionUrl ?? '');
+    
+    int activeDays = existing?.activeDays ?? 7;
+    String targetPlatform = existing?.targetPlatform ?? 'all';
+    bool isActive = existing?.isActive ?? true;
+    bool isTranslating = false;
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final l10n = AppLocalizations.of(context)!;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+
+          void switchLanguage(String newLang) {
+            // Save current fields into map before switching
+            titlesMap[selectedLangTab] = titleController.text.trim();
+            messagesMap[selectedLangTab] = messageController.text.trim();
+            buttonsMap[selectedLangTab] = actionButtonTextController.text.trim();
+
+            setDialogState(() {
+              selectedLangTab = newLang;
+              titleController.text = titlesMap[newLang] ?? '';
+              messageController.text = messagesMap[newLang] ?? '';
+              actionButtonTextController.text = buttonsMap[newLang] ?? (buttonsMap['tr'] ?? 'Hemen İncele');
+            });
+          }
+
+          Future<void> performAutoTranslate() async {
+              final l10n = AppLocalizations.of(context)!;
+            // First save active tab input
+            titlesMap[selectedLangTab] = titleController.text.trim();
+            messagesMap[selectedLangTab] = messageController.text.trim();
+            buttonsMap[selectedLangTab] = actionButtonTextController.text.trim();
+
+            final sourceTitle = titlesMap[selectedLangTab] ?? '';
+            final sourceMessage = messagesMap[selectedLangTab] ?? '';
+            final sourceButton = buttonsMap[selectedLangTab] ?? 'Hemen İncele';
+
+            if (sourceTitle.isEmpty || sourceMessage.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(l10n.lutfenOnceBirDilde),
+                  backgroundColor: Colors.orange,
+                ),
+              );
+              return;
+            }
+
+            final messenger = ScaffoldMessenger.of(context);
+            setDialogState(() => isTranslating = true);
+
+            try {
+              final result = await PopupAnnouncementService.autoTranslateAllLanguages(
+                title: sourceTitle,
+                message: sourceMessage,
+                actionButtonText: sourceButton,
+                sourceLang: selectedLangTab,
+              );
+
+              final Map<String, String> newTitles = Map<String, String>.from(result['titles'] ?? {});
+              final Map<String, String> newMessages = Map<String, String>.from(result['messages'] ?? {});
+              final Map<String, String> newButtons = Map<String, String>.from(result['actionButtonTexts'] ?? {});
+
+              titlesMap.addAll(newTitles);
+              messagesMap.addAll(newMessages);
+              buttonsMap.addAll(newButtons);
+
+              titleController.text = titlesMap[selectedLangTab] ?? '';
+              messageController.text = messagesMap[selectedLangTab] ?? '';
+              actionButtonTextController.text = buttonsMap[selectedLangTab] ?? '';
+
+              if (context.mounted) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.popupAutoTranslateSuccess),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            } catch (e) {
+              if (context.mounted) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.ceviriHatasiE), backgroundColor: Colors.red),
+                );
+              }
+            } finally {
+              setDialogState(() => isTranslating = false);
+            }
+          }
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.campaign_rounded, color: Color(0xFF6C5CE7), size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    existing == null ? "Yeni Pop-up Duyuru" : "Duyuruyu Düzenle",
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
+                  ),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: 640,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Multi-Language Header Banner & Auto-Translate Action
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF6C5CE7).withValues(alpha: 0.15),
+                            Colors.indigo.withValues(alpha: 0.08),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFF6C5CE7).withValues(alpha: 0.3)),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, bannerConstraints) {
+                          final isCompact = bannerConstraints.maxWidth < 440;
+                          final infoSection = Row(
+                            children: [
+                              const Icon(Icons.g_translate_rounded, color: Color(0xFF6C5CE7), size: 24),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.cokDilliDuyuruSistemi,
+                                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13.5),
+                                    ),
+                                    Text(
+                                      l10n.birDildeYazinTek,
+                                      style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
+
+                          final translateButton = ElevatedButton.icon(
+                            onPressed: isTranslating ? null : performAutoTranslate,
+                            icon: isTranslating
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Icon(Icons.auto_awesome_rounded, size: 16),
+                            label: Text(isTranslating ? "Çevriliyor..." : "Tüm Dillere Çevir"),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF6C5CE7),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              textStyle: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                          );
+
+                          if (isCompact) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                infoSection,
+                                const SizedBox(height: 10),
+                                translateButton,
+                              ],
+                            );
+                          }
+
+                          return Row(
+                            children: [
+                              Expanded(child: infoSection),
+                              const SizedBox(width: 10),
+                              translateButton,
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 2. Horizontal Language Tabs Bar
+                    SizedBox(
+                      height: 40,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: kSupportedLanguageCodes.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 6),
+                        itemBuilder: (context, idx) {
+                          final code = kSupportedLanguageCodes[idx];
+                          final name = kLanguageNames[code] ?? code.toUpperCase();
+                          final isSelected = selectedLangTab == code;
+                          final bool hasContent = (titlesMap[code]?.trim().isNotEmpty ?? false) ||
+                              (selectedLangTab == code && titleController.text.trim().isNotEmpty);
+
+                          return InkWell(
+                            onTap: () => switchLanguage(code),
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFF6C5CE7)
+                                    : (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: isSelected ? const Color(0xFF6C5CE7) : (isDark ? Colors.white12 : Colors.black12),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    name,
+                                    style: GoogleFonts.outfit(
+                                      color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  if (hasContent) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        color: isSelected ? Colors.amberAccent : Colors.green,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 3. Localized Title Field
+                    TextField(
+                      controller: titleController,
+                      onChanged: (val) {
+                        titlesMap[selectedLangTab] = val;
+                      },
+                      decoration: InputDecoration(
+                        labelText: l10n.baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase,
+                        hintText: l10n.ornCodex32Buyuk,
+                        border: const OutlineInputBorder(),
+                        prefixIcon: const Icon(Icons.title_rounded),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 4. Localized Message Field
+                    TextField(
+                      controller: messageController,
+                      onChanged: (val) {
+                        messagesMap[selectedLangTab] = val;
+                      },
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        labelText: l10n.duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()),
+                        hintText: l10n.kullanicilaraGosterilecekDuyuruMetni,
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 5. Button Text & Action URL
+                    LayoutBuilder(
+                      builder: (context, btnConstraints) {
+                        final isCompact = btnConstraints.maxWidth < 420;
+                        final btnTextField = TextField(
+                          controller: actionButtonTextController,
+                          onChanged: (val) {
+                            buttonsMap[selectedLangTab] = val;
+                          },
+                          decoration: InputDecoration(
+                            labelText: "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
+                            hintText: l10n.ornIncele,
+                            border: const OutlineInputBorder(),
+                          ),
+                        );
+
+                        final urlField = TextField(
+                          controller: actionUrlController,
+                          decoration: InputDecoration(
+                            labelText: l10n.popupActionUrl,
+                            hintText: "https://...",
+                            prefixIcon: const Icon(Icons.link_rounded),
+                            border: const OutlineInputBorder(),
+                          ),
+                        );
+
+                        if (isCompact) {
+                          return Column(
+                            children: [
+                              btnTextField,
+                              const SizedBox(height: 12),
+                              urlField,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: btnTextField),
+                            const SizedBox(width: 12),
+                            Expanded(flex: 2, child: urlField),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 6. Image URL
+                    TextField(
+                      controller: imageUrlController,
+                      onChanged: (val) => setDialogState(() {}),
+                      decoration: InputDecoration(
+                        labelText: l10n.popupImageUrl,
+                        hintText: "https://...",
+                        prefixIcon: const Icon(Icons.image_outlined),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (imageUrlController.text.trim().isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.network(
+                          imageUrlController.text.trim(),
+                          height: 100,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 60,
+                            color: Colors.red.withValues(alpha: 0.1),
+                            alignment: Alignment.center,
+                            child: Text(l10n.invalidImageUrlWarning, style: const TextStyle(color: Colors.red)),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+
+                    // 7. Options Row (Duration, Platform, Active)
+                    LayoutBuilder(
+                      builder: (context, optConstraints) {
+                        final isCompact = optConstraints.maxWidth < 400;
+                        final durationField = DropdownButtonFormField<int>(
+                          isExpanded: true,
+                          initialValue: activeDays,
+                          decoration: InputDecoration(
+                            labelText: l10n.popupActiveDays,
+                            border: const OutlineInputBorder(),
+                          ),
+                          items: [
+                            DropdownMenuItem(value: 1, child: Text(l10n.str1Gun)),
+                            DropdownMenuItem(value: 3, child: Text(l10n.str3Gun)),
+                            DropdownMenuItem(value: 7, child: Text(l10n.str7Gun1Hafta)),
+                            DropdownMenuItem(value: 14, child: Text(l10n.str14Gun2Hafta)),
+                            DropdownMenuItem(value: 30, child: Text(l10n.str30Gun1Ay)),
+                            DropdownMenuItem(value: 90, child: Text(l10n.str90Gun3Ay)),
+                            DropdownMenuItem(value: 365, child: Text(l10n.str365Gun1Yil)),
+                            DropdownMenuItem(value: 0, child: Text(l10n.popupUnlimited)),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) setDialogState(() => activeDays = val);
+                          },
+                        );
+
+                        final platformField = DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: targetPlatform,
+                          decoration: InputDecoration(
+                            labelText: l10n.popupPlatform,
+                            border: const OutlineInputBorder(),
+                          ),
+                          items: [
+                            DropdownMenuItem(value: 'all', child: Text(l10n.popupAllPlatforms)),
+                            DropdownMenuItem(value: 'mobile', child: Text(l10n.popupOnlyMobile)),
+                            DropdownMenuItem(value: 'web', child: Text(l10n.popupOnlyWeb)),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) setDialogState(() => targetPlatform = val);
+                          },
+                        );
+
+                        if (isCompact) {
+                          return Column(
+                            children: [
+                              durationField,
+                              const SizedBox(height: 12),
+                              platformField,
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: durationField),
+                            const SizedBox(width: 12),
+                            Expanded(child: platformField),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Active Switch
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.popupPublishNow, style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        isActive ? "Aktif (Kullanıcılar görecek)" : "Pasif (Gizli)",
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: isActive ? Colors.green : Colors.grey,
+                        ),
+                      ),
+                      value: isActive,
+                      onChanged: (val) => setDialogState(() => isActive = val),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              // Preview button
+              OutlinedButton.icon(
+                onPressed: () {
+                  titlesMap[selectedLangTab] = titleController.text.trim();
+                  messagesMap[selectedLangTab] = messageController.text.trim();
+                  buttonsMap[selectedLangTab] = actionButtonTextController.text.trim();
+
+                  final previewTitle = titlesMap[selectedLangTab] ?? titlesMap['tr'] ?? titleController.text.trim();
+                  final previewMessage = messagesMap[selectedLangTab] ?? messagesMap['tr'] ?? messageController.text.trim();
+
+                  if (previewTitle.isEmpty || previewMessage.isEmpty) return;
+
+                  final previewPopup = PopupAnnouncement(
+                    id: 'preview',
+                    title: previewTitle,
+                    message: previewMessage,
+                    imageUrl: imageUrlController.text.trim().isNotEmpty ? imageUrlController.text.trim() : null,
+                    actionButtonText: actionButtonTextController.text.trim().isNotEmpty ? actionButtonTextController.text.trim() : null,
+                    actionUrl: actionUrlController.text.trim().isNotEmpty ? actionUrlController.text.trim() : null,
+                    isActive: isActive,
+                    activeDays: activeDays,
+                    createdAt: DateTime.now(),
+                    titles: titlesMap,
+                    messages: messagesMap,
+                    actionButtonTexts: buttonsMap,
+                  );
+
+                  showDialog(
+                    context: context,
+                    builder: (c) => PopupAnnouncementDialog(
+                      popup: previewPopup,
+                      onActionTap: () {},
+                      isPreview: true,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.visibility_outlined, size: 16),
+                label: Text(l10n.onizleTest),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              ElevatedButton(
+                onPressed: isTranslating || isSaving
+                    ? null
+                    : () async {
+                        // 1. Önce aktif sekmedeki son metinleri haritaya kaydet
+                        final activeTitle = titleController.text.trim();
+                        final activeMessage = messageController.text.trim();
+                        final activeButton = actionButtonTextController.text.trim();
+
+                        if (activeTitle.isNotEmpty) titlesMap[selectedLangTab] = activeTitle;
+                        if (activeMessage.isNotEmpty) messagesMap[selectedLangTab] = activeMessage;
+                        if (activeButton.isNotEmpty) buttonsMap[selectedLangTab] = activeButton;
+
+                        // 2. Birincil başlık ve mesajı güvenle belirle
+                        String primaryTitle = (titlesMap['tr']?.trim().isNotEmpty == true)
+                            ? titlesMap['tr']!.trim()
+                            : (titlesMap['en']?.trim().isNotEmpty == true
+                                ? titlesMap['en']!.trim()
+                                : (titlesMap.values.firstWhere((v) => v.trim().isNotEmpty, orElse: () => activeTitle)));
+
+                        String primaryMessage = (messagesMap['tr']?.trim().isNotEmpty == true)
+                            ? messagesMap['tr']!.trim()
+                            : (messagesMap['en']?.trim().isNotEmpty == true
+                                ? messagesMap['en']!.trim()
+                                : (messagesMap.values.firstWhere((v) => v.trim().isNotEmpty, orElse: () => activeMessage)));
+
+                        if (primaryTitle.isEmpty || primaryMessage.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Lütfen en az bir dilde başlık ve mesaj giriniz.'),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                          return;
+                        }
+
+                        // Eğer tr veya en haritada eksikse birincil metinle doldur
+                        titlesMap.putIfAbsent('tr', () => primaryTitle);
+                        messagesMap.putIfAbsent('tr', () => primaryMessage);
+                        titlesMap.putIfAbsent('en', () => primaryTitle);
+                        messagesMap.putIfAbsent('en', () => primaryMessage);
+
+                        final messenger = ScaffoldMessenger.of(context);
+                        setDialogState(() => isSaving = true);
+
+                        try {
+                          if (existing == null) {
+                            await _service.createAnnouncement(
+                              title: primaryTitle,
+                              message: primaryMessage,
+                              imageUrl: imageUrlController.text.trim(),
+                              actionButtonText: buttonsMap['tr'] ?? (buttonsMap['en'] ?? (activeButton.isNotEmpty ? activeButton : 'İncele')),
+                              actionUrl: actionUrlController.text.trim(),
+                              activeDays: activeDays,
+                              targetLanguage: 'all',
+                              targetPlatform: targetPlatform,
+                              isActive: isActive,
+                              titles: titlesMap,
+                              messages: messagesMap,
+                              actionButtonTexts: buttonsMap,
+                            );
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('🎉 Pop-up duyuru tüm dillerle birlikte başarıyla yayınlandı!'),
+                                backgroundColor: Colors.green,
+                                duration: Duration(seconds: 4),
+                              ),
+                            );
+                          } else {
+                            await _service.updateAnnouncement(
+                              id: existing.id,
+                              title: primaryTitle,
+                              message: primaryMessage,
+                              imageUrl: imageUrlController.text.trim(),
+                              actionButtonText: buttonsMap['tr'] ?? (buttonsMap['en'] ?? (activeButton.isNotEmpty ? activeButton : 'İncele')),
+                              actionUrl: actionUrlController.text.trim(),
+                              activeDays: activeDays,
+                              targetLanguage: 'all',
+                              targetPlatform: targetPlatform,
+                              isActive: isActive,
+                              createdAt: existing.createdAt,
+                              titles: titlesMap,
+                              messages: messagesMap,
+                              actionButtonTexts: buttonsMap,
+                            );
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('✅ Pop-up duyuru başarıyla güncellendi!'),
+                                backgroundColor: Colors.green,
+                                duration: Duration(seconds: 4),
+                              ),
+                            );
+                          }
+                          PopupAnnouncementService.resetSessionCheck();
+                        } catch (e) {
+                          setDialogState(() => isSaving = false);
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text('Yayınlama hatası: $e'),
+                              backgroundColor: Colors.red,
+                              duration: const Duration(seconds: 5),
+                            ),
+                          );
+                        }
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6C5CE7),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+                child: isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      )
+                    : Text(existing == null ? "YAYINLA" : "GÜNCELLE"),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _confirmDelete(PopupAnnouncement item) {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.duyuruyuSil),
+        content: Text("'${item.title}' başlıklı duyuruyu kalıcı olarak silmek istediğinizden emin misiniz?"),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _service.deleteAnnouncement(item.id);
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.duyuruSilindi), backgroundColor: Colors.red),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(l10n.editorPicksDeleteButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmResetStats(PopupAnnouncement item) {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.popupResetStats),
+        content: Text("'${item.title}' başlıklı duyurunun görüntülenme (${item.viewCount}) ve tıklama (${item.clickCount}) sayaçları sıfırlanacak. Onaylıyor musunuz?"),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _service.resetStats(item.id);
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.istatistiklerSifirlandi), backgroundColor: Colors.orange),
+              );
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
+            child: const Text("SIFIRLA"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return StreamBuilder<List<PopupAnnouncement>>(
+      stream: _service.getAnnouncementsStream(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final items = snapshot.data ?? [];
+
+        return LayoutBuilder(
+          builder: (context, screenConstraints) {
+            final isMobile = screenConstraints.maxWidth < 600;
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(isMobile ? 16 : 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header Card
+                  Container(
+                    padding: EdgeInsets.all(isMobile ? 16 : 20),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: isDark
+                            ? [const Color(0xFF1E1B4B), const Color(0xFF13141F)]
+                            : [const Color(0xFFEEF2FF), Colors.white],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFF6C5CE7).withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: LayoutBuilder(
+                      builder: (context, headerConstraints) {
+                        final isHeaderCompact = headerConstraints.maxWidth < 540;
+                        if (isHeaderCompact) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(Icons.campaign_rounded, color: Color(0xFF6C5CE7), size: 28),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.popupAnnouncements,
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? Colors.white : Colors.black87,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          l10n.kullanicilarUygulamayiVeyaWeb,
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 12,
+                                            color: isDark ? Colors.white60 : Colors.black54,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => _showFormDialog(),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(l10n.yeniDuyuru),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF6C5CE7),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.campaign_rounded, color: Color(0xFF6C5CE7), size: 32),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.popupAnnouncements,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark ? Colors.white : Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    l10n.kullanicilarUygulamayiVeyaWeb,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 13,
+                                      color: isDark ? Colors.white60 : Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            ElevatedButton.icon(
+                              onPressed: () => _showFormDialog(),
+                              icon: const Icon(Icons.add_rounded),
+                              label: Text(l10n.yeniDuyuru),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF6C5CE7),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+              // Empty state
+              if (items.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(48),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF13141F) : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(Icons.campaign_outlined, size: 64, color: Colors.grey.shade400),
+                      const SizedBox(height: 16),
+                      Text(l10n.henuzAktifVeyaKayitli, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Uygulamayı açan kullanıcılara özel duyuru göstermek için yukarıdaki 'YENİ DUYURU' butonuna tıklayın.",
+                        style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Announcements List
+              ...items.map((item) => _buildAnnouncementCard(item, isDark, isMobile)),
+            ],
+          ),
+        );
+      },
+    );
+  },
+);
+}
+
+  Widget _buildAnnouncementCard(PopupAnnouncement item, bool isDark, [bool isMobile = false]) {
+    final bool isExpired = item.isExpired;
+    final bool isActive = item.isActive && !isExpired;
+
+    Color statusColor = isActive ? Colors.green : (isExpired ? Colors.orange : Colors.grey);
+    String statusText = isActive ? "YAYINDA" : (isExpired ? "SÜRESİ DOLDU" : "PASİF");
+
+    final availableLangs = item.availableLanguages;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.all(isMobile ? 14 : 20),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isActive
+              ? const Color(0xFF6C5CE7).withValues(alpha: 0.3)
+              : (isDark ? Colors.white10 : Colors.black12),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top Badges & Actions Row (Responsive Wrap to prevent overflow)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    // Status Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(width: 7, height: 7, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                          const SizedBox(width: 5),
+                          Text(
+                            statusText,
+                            style: GoogleFonts.outfit(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Multi-language pills
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFF6C5CE7).withValues(alpha: 0.25)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.language_rounded, size: 13, color: Color(0xFF6C5CE7)),
+                          const SizedBox(width: 4),
+                          Text(
+                            availableLangs.length > 3
+                                ? "${availableLangs.take(3).map((l) => l.toUpperCase()).join(', ')} +${availableLangs.length - 3} Dil"
+                                : availableLangs.map((l) => l.toUpperCase()).join(', '),
+                            style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF6C5CE7)),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Platform Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white10 : Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        item.targetPlatform == 'all' ? "Tüm Platformlar" : (item.targetPlatform == 'web' ? "Web" : "Mobil"),
+                        style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // Switch status
+              Switch(
+                value: item.isActive,
+                onChanged: (val) => _service.toggleStatus(item.id, val),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Title & Message snippet
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    item.imageUrl!,
+                    width: 90,
+                    height: 70,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 90,
+                      height: 70,
+                      color: Colors.grey.withValues(alpha: 0.2),
+                      child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.message,
+                      style: GoogleFonts.outfit(
+                        fontSize: 13.5,
+                        color: isDark ? Colors.white70 : Colors.black54,
+                        height: 1.45,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (item.actionUrl != null && item.actionUrl!.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.link_rounded, size: 14, color: Color(0xFF6C5CE7)),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              "${item.actionButtonText ?? 'İncele'}: ${item.actionUrl}",
+                              style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF6C5CE7)),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+
+          // Live Statistics & Action Row (Responsive Layout)
+          LayoutBuilder(
+            builder: (context, bottomConstraints) {
+              final isWide = bottomConstraints.maxWidth >= 720;
+              final statsWidget = SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildStatChip(Icons.visibility_outlined, "${item.viewCount}", "Görüntülenme", Colors.blue, isDark),
+                    const SizedBox(width: 8),
+                    _buildStatChip(Icons.touch_app_outlined, "${item.clickCount}", "Tıklama", Colors.purple, isDark),
+                    const SizedBox(width: 8),
+                    _buildStatChip(Icons.percent_rounded, item.clickThroughRate, "CTR Oranı", Colors.green, isDark),
+                    const SizedBox(width: 8),
+                    _buildStatChip(
+                      Icons.schedule_rounded,
+                      item.activeDays == 0
+                          ? "Süresiz"
+                          : (isExpired ? "Doldu" : "${item.remainingDays} gün"),
+                      item.expiresAt != null ? DateFormat('dd/MM/yyyy').format(item.expiresAt!) : "Limitsiz",
+                      Colors.orange,
+                      isDark,
+                    ),
+                  ],
+                ),
+              );
+
+              final actionsWidget = Row(
+                mainAxisSize: isWide ? MainAxisSize.min : MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.visibility_outlined, size: 20),
+                    tooltip: l10n.previewAction,
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (c) => PopupAnnouncementDialog(
+                          popup: item,
+                          onActionTap: () {},
+                          isPreview: true,
+                        ),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    tooltip: l10n.editorPicksEdit,
+                    onPressed: () => _showFormDialog(existing: item),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.restart_alt_rounded, size: 20),
+                    tooltip: l10n.popupResetStats,
+                    onPressed: () => _confirmResetStats(item),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                    tooltip: l10n.deleteAction,
+                    onPressed: () => _confirmDelete(item),
+                  ),
+                ],
+              );
+
+              if (isWide) {
+                return Row(
+                  children: [
+                    Expanded(child: statsWidget),
+                    const SizedBox(width: 12),
+                    actionsWidget,
+                  ],
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  statsWidget,
+                  const SizedBox(height: 6),
+                  actionsWidget,
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatChip(IconData icon, String value, String label, Color color, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: color),
+              ),
+              Text(
+                label,
+                style: GoogleFonts.outfit(fontSize: 10, color: isDark ? Colors.white60 : Colors.black54),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

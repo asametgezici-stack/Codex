@@ -1,0 +1,128 @@
+﻿warning - The value of the field '_lastSavedChapterId' isn't used - lib\providers\audio_player_provider.dart:114:11 - unused_field
+warning - The value of the field '_reverb' isn't used - lib\screens\audio_chapter_editor_screen.dart:43:8 - unused_field
+warning - The value of the field '_isAiReady' isn't used - lib\screens\character_chat_screen.dart:40:8 - unused_field
+warning - The value of the local variable 'isDarkMode' isn't used - lib\screens\chat\channels\create_channel_screen.dart:148:11 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\chat\channels\create_channel_screen.dart:200:53 - dead_null_aware_expression
+warning - The declaration '_buildCoinPackageCard' isn't referenced - lib\screens\coin_store_screen.dart:502:10 - unused_element
+warning - The value of the local variable 'audienceOptions' isn't used - lib\screens\create_story_screen.dart:155:11 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:429:33 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:471:48 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:483:45 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:528:46 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:540:47 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\create_story_screen.dart:629:44 - dead_null_aware_expression
+warning - The value of the local variable 'size' isn't used - lib\screens\interactive_story_reader_screen.dart:323:11 - unused_local_variable
+warning - The value of the local variable 'coverUrl' isn't used - lib\screens\interactive_story_reader_screen.dart:324:11 - unused_local_variable
+warning - The declaration '_buildChatIcon' isn't referenced - lib\screens\main_screen.dart:412:10 - unused_element
+warning - The value of the field '_currentIndex' isn't used - lib\screens\match_screen.dart:43:7 - unused_field
+warning - The value of the local variable 'c1' isn't used - lib\screens\match_screen.dart:383:17 - unused_local_variable
+warning - The value of the local variable 'c2' isn't used - lib\screens\match_screen.dart:384:17 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:362:41 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:386:33 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:399:41 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:448:46 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:449:55 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:455:42 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:469:50 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:483:50 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:560:42 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:562:83 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:814:45 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:822:47 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:830:45 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:850:43 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:851:51 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:861:47 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:1107:30 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\narration_player_screen.dart:1118:61 - dead_null_aware_expression
+warning - The value of the field '_editedContent' isn't used - lib\screens\podcast_studio_screen.dart:72:10 - unused_field
+warning - The value of the field '_timestamps' isn't used - lib\screens\podcast_studio_screen.dart:73:25 - unused_field
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\podcast_studio_screen.dart:143:52 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\podcast_studio_screen.dart:404:50 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\podcast_studio_screen.dart:433:48 - dead_null_aware_expression
+warning - The value of the local variable 'primaryColor' isn't used - lib\screens\profile_screen.dart:196:11 - unused_local_variable
+warning - The value of the field '_isDark' isn't used - lib\screens\public_profile_screen.dart:667:14 - unused_field
+warning - The value of the field '_activeTheme' isn't used - lib\screens\reading_screen.dart:74:16 - unused_field
+warning - The value of the field '_lineHeight' isn't used - lib\screens\reading_screen.dart:86:10 - unused_field
+warning - The value of the field '_isFinished' isn't used - lib\screens\reading_screen.dart:92:14 - unused_field
+warning - The value of the field '_isLoadingChapters' isn't used - lib\screens\reading_screen.dart:104:8 - unused_field
+warning - The value of the field '_isBannerAdLoaded' isn't used - lib\screens\reading_screen.dart:109:8 - unused_field
+warning - The value of the field '_selectedParagraphIndex' isn't used - lib\screens\reading_screen.dart:117:8 - unused_field
+warning - The value of the field '_hasSavedProgress' isn't used - lib\screens\reading_screen.dart:121:8 - unused_field
+warning - The declaration '_saveTtsProgress' isn't referenced - lib\screens\reading_screen.dart:219:16 - unused_element
+warning - The value of the local variable 'chapterDoc' isn't used - lib\screens\reading_screen.dart:257:15 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\screens\reading_screen.dart:491:11 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\screens\reading_screen.dart:1449:11 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\screens\reading_screen.dart:1465:13 - unused_local_variable
+warning - The declaration '_SliverAppBarDelegate' isn't referenced - lib\screens\reading_screen.dart:1736:7 - unused_element
+warning - The value of the field '_isDark' isn't used - lib\screens\reading_screen.dart:1739:14 - unused_field
+warning - The value of the field '_isLoadingAge' isn't used - lib\screens\search_screen.dart:46:8 - unused_field
+warning - The declaration '_onTagSelected' isn't referenced - lib\screens\search_screen.dart:224:8 - unused_element
+warning - The declaration '_showLanguageDialog' isn't referenced - lib\screens\settings_screen.dart:435:8 - unused_element
+warning - The declaration '_getLanguageName' isn't referenced - lib\screens\settings_screen.dart:517:10 - unused_element
+warning - The value of the local variable 'data' isn't used - lib\screens\story_dashboard_screen.dart:1476:15 - unused_local_variable
+warning - The value of the field '_coverImage' isn't used - lib\screens\story_editor_screen.dart:40:9 - unused_field
+warning - The value of the field '_lastEditedTime' isn't used - lib\screens\story_editor_screen.dart:63:13 - unused_field
+warning - The declaration '_changeCoverImage' isn't referenced - lib\screens\story_editor_screen.dart:331:16 - unused_element
+warning - The value of the local variable 'isAudio' isn't used - lib\screens\swipeable_story_details_screen.dart:626:18 - unused_local_variable
+warning - The value of the local variable 'isAudio' isn't used - lib\screens\swipeable_story_details_screen.dart:656:18 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\screens\web\dashboard\web_story_dashboard_screen.dart:206:11 - unused_local_variable
+warning - The value of the local variable 'headerColor' isn't used - lib\screens\web\home\web_home_screen.dart:18:11 - unused_local_variable
+warning - The value of the local variable 'editorsChoice' isn't used - lib\screens\web\home\web_home_screen.dart:32:11 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\screens\web\profile\web_public_profile_screen.dart:367:75 - dead_null_aware_expression
+warning - The value of the local variable 'isDark' isn't used - lib\screens\web\story_detail\web_reading_screen.dart:219:11 - unused_local_variable
+warning - The value of the local variable 'isDark' isn't used - lib\screens\web\story_detail\web_reading_screen.dart:292:11 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\screens\web\write\web_story_editor_screen.dart:116:11 - unused_local_variable
+warning - The declaration '_chapBadge' isn't referenced - lib\screens\web\write\web_write_screen.dart:562:10 - unused_element
+warning - The declaration '_getStoriesStream' isn't referenced - lib\screens\web\write\web_write_screen.dart:589:25 - unused_element
+warning - The declaration '_buildComingSoon' isn't referenced - lib\screens\web\write\web_write_screen.dart:639:10 - unused_element
+warning - The declaration '_loadPopularStories' isn't referenced - lib\services\preload_service.dart:298:23 - unused_element
+warning - The declaration '_loadDailyStories' isn't referenced - lib\services\preload_service.dart:354:23 - unused_element
+warning - The value of the local variable 'followerCount' isn't used - lib\utils\badge_helper.dart:60:9 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\auth\login_dialog.dart:54:40 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\auth\login_dialog.dart:64:43 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\auth\login_dialog.dart:98:46 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\auth\login_dialog.dart:120:43 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\auth\login_dialog.dart:131:32 - dead_null_aware_expression
+warning - The value of the local variable 'maxCapacity' isn't used - lib\widgets\chat\channel_drawer.dart:34:15 - unused_local_variable
+warning - The value of the local variable 'currentCount' isn't used - lib\widgets\chat\channel_drawer.dart:35:15 - unused_local_variable
+warning - The value of the local variable 'isRead' isn't used - lib\widgets\chat\chat_bubble.dart:55:16 - unused_local_variable
+warning - The declaration '_buildLinkPreview' isn't referenced - lib\widgets\chat\glass_chat_list_item.dart:239:10 - unused_element
+warning - The value of the field '_displayName' isn't used - lib\widgets\discussion\create_post_sheet.dart:28:17 - unused_field
+warning - The value of the local variable 'podcast' isn't used - lib\widgets\home\home_view.dart:432:33 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\widgets\leaderboard\leaderboard_tile.dart:26:11 - unused_local_variable
+warning - The value of the local variable 'glassColor' isn't used - lib\widgets\match\match_action_buttons.dart:17:11 - unused_local_variable
+warning - The declaration '_buildGlassInfo' isn't referenced - lib\widgets\match\user_card_widget.dart:372:10 - unused_element
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\audio_editor_panel.dart:121:39 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\audio_editor_panel.dart:403:64 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\audio_editor_panel.dart:411:45 - dead_null_aware_expression
+warning - The declaration '_formatDuration' isn't referenced - lib\widgets\podcast\audio_editor_panel.dart:464:10 - unused_element
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\equalizer_panel.dart:75:35 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\equalizer_panel.dart:147:33 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\equalizer_panel.dart:161:35 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\equalizer_panel.dart:183:39 - dead_null_aware_expression
+warning - The declaration '_addTimestamp' isn't referenced - lib\widgets\podcast\script_editor_panel.dart:64:8 - unused_element
+warning - The declaration '_formatTime' isn't referenced - lib\widgets\podcast\script_editor_panel.dart:82:10 - unused_element
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\script_editor_panel.dart:154:49 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\script_editor_panel.dart:155:49 - dead_null_aware_expression
+warning - The declaration '_buildIconButton' isn't referenced - lib\widgets\podcast\script_editor_panel.dart:193:10 - unused_element
+warning - The value of the local variable 'timestamp' isn't used - lib\widgets\podcast\script_editor_panel.dart:232:17 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\script_editor_panel.dart:276:47 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\podcast\script_editor_panel.dart:306:53 - dead_null_aware_expression
+warning - The value of the local variable 'statusIcon' isn't used - lib\widgets\podcast\studio_control_deck.dart:122:18 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\widgets\poster_card.dart:50:11 - unused_local_variable
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\profile\public_profile_header.dart:121:50 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\profile\public_profile_header.dart:122:47 - dead_null_aware_expression
+warning - The left operand can't be null, so the right operand is never executed - lib\widgets\profile\public_profile_header.dart:131:46 - dead_null_aware_expression
+warning - The value of the field '_isUploading' isn't used - lib\widgets\profile\tabs\boards_tab.dart:24:8 - unused_field
+warning - The value of the field '_currentVoice' isn't used - lib\widgets\reading\appearance_settings_sheet.dart:42:16 - unused_field
+warning - The value of the local variable 'txtColor' isn't used - lib\widgets\reading\premium_author_voice_note.dart:72:11 - unused_local_variable
+warning - The value of the local variable 'isDark' isn't used - lib\widgets\reading\voice_note_player.dart:258:11 - unused_local_variable
+warning - The declaration '_buildBadge' isn't referenced - lib\widgets\search\story_search_card.dart:269:10 - unused_element
+warning - The value of the local variable 'l10n' isn't used - lib\widgets\search\trending_preview_section.dart:115:11 - unused_local_variable
+warning - The declaration '_formatDate' isn't referenced - lib\widgets\story\chapter_list_view.dart:284:10 - unused_element
+warning - A value for optional parameter 'isDragging' isn't ever given - lib\widgets\story_world\character_relation_map.dart:27:10 - unused_element_parameter
+warning - The value of the field '_draggingNodeId' isn't used - lib\widgets\story_world\character_relation_map.dart:76:11 - unused_field
+warning - The value of the local variable 'chars' isn't used - lib\widgets\story_world\character_relation_map.dart:827:51 - unused_local_variable
+warning - The value of the local variable 'theme' isn't used - lib\widgets\writer\story_settings_section.dart:28:11 - unused_local_variable
+warning - The value of the local variable 'l10n' isn't used - lib\widgets\writer\writer_stats_card.dart:13:11 - unused_local_variable

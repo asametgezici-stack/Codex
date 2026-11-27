@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codex - Hikaye Oku & Yaz | Resmi Geliştirici Sayfası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --secondary: #3b82f6;
+            --accent: #f472b6;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Abstract Background Elements */
+        .bg-blob {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            filter: blur(80px);
+            opacity: 0.2;
+            z-index: -1;
+            animation: move 20s infinite alternate;
+        }
+
+        .blob-1 {
+            top: -100px;
+            left: -100px;
+            background: var(--primary);
+        }
+
+        .blob-2 {
+            bottom: -100px;
+            right: -100px;
+            background: var(--secondary);
+            animation-delay: -5s;
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(100px, 100px) scale(1.2);
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 0 4rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            max-width: 700px;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 35px -5px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-glass {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: white;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Mockup Placeholder */
+        .mockup-container {
+            margin-top: 5rem;
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: float 6s infinite ease-in-out;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .mockup-content {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .mockup-content h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Features */
+        .features {
+            padding: 8rem 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .feature-card {
+            padding: 3rem;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        /* Detail Section */
+        .details-section {
+            padding: 6rem 0;
+            text-align: center;
+        }
+
+        .details-grid {
+            margin-top: 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .detail-item h4 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-item p {
+            color: #94a3b8;
+        }
+
+        /* Footer */
+        footer {
+            padding: 6rem 0 3rem;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 5rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 1rem;
+        }
+
+        .footer-col ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-col ul li a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--glass-border);
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .mockup-container {
+                height: 350px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="container">
+        <nav>
+            <div class="logo">Codex</div>
+            <a href="mailto:hello@codexstories.com" class="btn btn-glass">İletişim</a>
+        </nav>
+
+        <section class="hero">
+            <h1>Hayal Gücünün <br><span style="color: var(--primary);">Yeni Evi.</span></h1>
+            <p>Kendi kitabını yazıp yayınla, binlerce hikayeyi çevrimdışı oku ve okurlarından hediye kazan.</p>
+            <div class="cta-buttons">
+                <a href="https://play.google.com/store/apps/details?id=com.codex.story.official&hl=tr"
+                    class="btn btn-primary" target="_blank">Google Play Marketi</a>
+                <a href="#ozellikler" class="btn btn-glass">Keşfet</a>
+            </div>
+
+            <div class="mockup-container">
+                <div class="mockup-content">
+                    <h3>Hikaye Dünyasına Adım At 🚀</h3>
+                    <p style="color: #94a3b8;">Premium Okuma ve Yazma Deneyimi</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="ozellikler" class="features">
+            <div class="feature-card" style="animation: fadeInUp 1s ease-out 0.6s backwards;">
+                <span style="font-size: 3rem;">📖</span>
+                <h3>Çevrimdışı Oku</h3>
+                <p>İnternetin olmasa bile favori hikayelerini dilediğin her yerde okumaya devam et.</p>
+            </div>
+            <div class="feature-card" style="animation: fadeInUp 1s ease-out 0.8s backwards;">
+                <span style="font-size: 3rem;">✍️</span>
+                <h3>Hediye Kazan</h3>
+                <p>Kendi hikayeni yayınla, okuyucularından hediye ve destek kazanarak yazarlığını geliştir.</p>
+            </div>
+            <div class="feature-card" style="animation: fadeInUp 1s ease-out 1s backwards;">
+                <span style="font-size: 3rem;">✨</span>
+                <h3>Özel Editör</h3>
+                <p>Modern ve kullanımı kolay hikaye editörü ile yaratıcılığını en üst seviyeye çıkart.</p>
+            </div>
+        </section>
+
+        <section class="details-section">
+            <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;">Codex Topluluğu</h2>
+            <p style="color: #94a3b8; max-height: 500px;">Biyomedit Studio tarafından geliştirilen modern hikaye
+                platformu.</p>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <h4>10k+</h4>
+                    <p>Aktif Okuyucu</p>
+                </div>
+                <div class="detail-item">
+                    <h4>5k+</h4>
+                    <p>Yayınlanmış Hikaye</p>
+                </div>
+                <div class="detail-item">
+                    <h4>4.8</h4>
+                    <p>Kullanıcı Puanı</p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo" style="margin-bottom: 1.5rem;">Codex</div>
+                    <p style="color: #94a3b8;">Okumayı ve yazmayı herkes için erişilebilir hale getiriyoruz.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Hızlı Menü</h4>
+                    <ul>
+                        <li><a href="#">Anasayfa</a></li>
+                        <li><a href="#ozellikler">Özellikler</a></li>
+                        <li><a href="https://play.google.com/store/apps/details?id=com.codex.story.official&hl=tr">Uygulamayı
+                                İndir</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Yasal</h4>
+                    <ul>
+                        <li><a href="https://docs.google.com/document/d/11EwSrvhB_pUxuAASok841rQBM7lvCUcDzNco3MBVLwo/edit?usp=sharing"
+                                target="_blank">Gizlilik Politikası</a></li>
+                        <li><a href="#">Kullanım Şartları</a></li>
+                        <li><a
+                                href="c:/flutter_projeler/hikaye_uygulamasi/hikaye_uygulamasi/developer_site/app-ads.txt">app-ads.txt</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2026 Biyomedit Studio. Tüm hakları saklıdır.
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

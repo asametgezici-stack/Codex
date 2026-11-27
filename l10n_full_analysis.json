@@ -1,0 +1,222 @@
+{
+  "ar": {
+    "missing_count": 4,
+    "extra_count": 1,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "typeTermLabel",
+      "readyToRecord",
+      "sponsoredAd",
+      "typeLocationLabel"
+    ],
+    "mismatched_metadata": []
+  },
+  "de": {
+    "missing_count": 265,
+    "extra_count": 1,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "en": {
+    "missing_count": 2,
+    "extra_count": 0,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "giftSent",
+      "selectGift"
+    ],
+    "mismatched_metadata": []
+  },
+  "es": {
+    "missing_count": 6,
+    "extra_count": 1,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "downloading",
+      "reverb",
+      "downloadForOffline",
+      "noiseReduction",
+      "readyToRecord",
+      "bookmarks"
+    ],
+    "mismatched_metadata": []
+  },
+  "fr": {
+    "missing_count": 278,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "hi": {
+    "missing_count": 264,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "it": {
+    "missing_count": 275,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "ja": {
+    "missing_count": 270,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "ko": {
+    "missing_count": 264,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  },
+  "pt": {
+    "missing_count": 270,
+    "extra_count": 5,
+    "mismatched_metadata_count": 56,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": [
+      "@withdrawableAmount",
+      "@minutesLabel",
+      "@showcaseNumber",
+      "@giftReceivedBody",
+      "@socialCommentNotifBody",
+      "@socialQuoteNotifBody",
+      "@readingListShareMessage",
+      "@readingListShareSubject",
+      "@lastSeen",
+      "@sharePlaylistMsg"
+    ]
+  },
+  "ru": {
+    "missing_count": 283,
+    "extra_count": 5,
+    "mismatched_metadata_count": 56,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": [
+      "@withdrawableAmount",
+      "@minutesLabel",
+      "@showcaseNumber",
+      "@giftReceivedBody",
+      "@socialCommentNotifBody",
+      "@socialQuoteNotifBody",
+      "@readingListShareMessage",
+      "@readingListShareSubject",
+      "@lastSeen",
+      "@sharePlaylistMsg"
+    ]
+  },
+  "zh": {
+    "missing_count": 268,
+    "extra_count": 5,
+    "mismatched_metadata_count": 0,
+    "missing_keys": [
+      "createTextChannel",
+      "narrationPublishedDesc",
+      "moodSad",
+      "editMatchProfile",
+      "studioRecording",
+      "joinRoom",
+      "viewProfile",
+      "audioEditor",
+      "createReadingList",
+      "@pinnedBy"
+    ],
+    "mismatched_metadata": []
+  }
+}

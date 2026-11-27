@@ -1,0 +1,1311 @@
+[
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\profile_screen.dart",
+    "time": "2026-02-16 14:23:42.092000",
+    "id": "BC0t.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2a6f0961",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\discussion_detail_screen.dart",
+    "time": "2026-01-09 08:11:09.897000",
+    "id": "4q3R.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3e6baa42",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\offline_service.dart",
+    "time": "2026-01-06 15:22:59.487000",
+    "id": "ZJTA.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\-4f1f5cff",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\match_service.dart",
+    "time": "2026-01-06 15:54:43.748000",
+    "id": "4nyo.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-51f9ea61",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\story_dashboard_screen.dart",
+    "time": "2026-01-10 08:58:37.037000",
+    "id": "uxQK.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-531880c0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\story_editor_screen.dart",
+    "time": "2026-01-10 08:58:37.687000",
+    "id": "hRdb.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-583e487b",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\gemini_service.dart",
+    "time": "2026-01-07 07:29:56.144000",
+    "id": "J9HP.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-59d707cb",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\main_screen.dart",
+    "time": "2026-02-16 14:23:58.951000",
+    "id": "SO93.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5f21b9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\auth_screen.dart",
+    "time": "2026-01-17 16:43:55.305000",
+    "id": "5XhC.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-709bb84a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\match_screen.dart",
+    "time": "2026-02-16 14:27:17.534000",
+    "id": "tbEH.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7477645",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\comment_tile.dart",
+    "time": "2026-01-06 15:23:31.047000",
+    "id": "BOBh.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\-7ebf4285",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\discussion_screen.dart",
+    "time": "2026-02-16 14:23:46.686000",
+    "id": "427K.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-9dc56ca",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\photo_detail_screen.dart",
+    "time": "2026-01-10 08:58:37.043000",
+    "id": "Gyks.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-9e7d7f4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\search_screen.dart",
+    "time": "2026-02-06 01:22:16.082000",
+    "id": "z8F7.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-a8a034a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\settings_screen.dart",
+    "time": "2026-01-06 15:20:31.921000",
+    "id": "WVCc.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\-aa4a04f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\firestore.rules",
+    "time": "2026-02-14 14:48:12.986000",
+    "id": "Xdqv.rules",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\13135f3a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\web\\web_main_screen.dart",
+    "time": "2026-01-10 08:58:37.004000",
+    "id": "4L5H.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\15809fad",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\story_world_screen.dart",
+    "time": "2026-01-08 01:29:40.421000",
+    "id": "SSFH.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\2289083e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\public_profile_screen.dart",
+    "time": "2026-02-04 03:26:11.641000",
+    "id": "TZpa.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\39af4c61",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\admin_screen.dart",
+    "time": "2026-02-16 14:23:21.325000",
+    "id": "xTaG.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\42bcb445",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\discussion_search_delegate.dart",
+    "time": "2026-01-06 15:20:43.021000",
+    "id": "dFl4.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\44339e1c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\follow_list_screen.dart",
+    "time": "2026-01-10 07:55:35.538000",
+    "id": "wESS.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\46bedae2",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\wallet_screen.dart",
+    "time": "2026-01-06 15:22:51.668000",
+    "id": "6U1x.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History\\4d15f987",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Cursor\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\tabs\\reading_lists_tab.dart",
+    "time": "2026-02-06 20:18:25.686000",
+    "id": "xCpD.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6ccad462",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\write_screen.dart",
+    "time": "2026-01-10 10:07:15.731000",
+    "id": "jLUx.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\71ceb0d5",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\notification_screen.dart",
+    "time": "2026-02-16 14:27:20.788000",
+    "id": "KvOx.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-10b3a587",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_localizations_en.dart",
+    "time": "2025-12-09 12:28:31.520000",
+    "id": "mnkw.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-11029b87",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\version_service.dart",
+    "time": "2026-01-12 07:40:23.510000",
+    "id": "JEhp.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1139b5d4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\match\\user_card_widget.dart",
+    "time": "2026-02-07 02:18:01.932000",
+    "id": "hBMi.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-123e9b00",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\firebase.json",
+    "time": "2025-12-10 11:20:17.763000",
+    "id": "9UeT.json",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1325048b",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\l10n.yaml",
+    "time": "2026-01-05 16:41:50.232000",
+    "id": "h52n.yaml",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1510a288",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\discussion_card.dart",
+    "time": "2026-01-05 15:46:02.278000",
+    "id": "GElU.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-158109d6",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\reading_screen.dart",
+    "time": "2026-02-10 19:36:06.747000",
+    "id": "stRq.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-162f00fe",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\reading\\paragraph_with_comments.dart",
+    "time": "2026-02-03 16:54:23.103000",
+    "id": "Dc1w.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-199d3b88",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\admin_ghost_story_screen.dart",
+    "time": "2026-01-01 22:53:20.872000",
+    "id": "SNGh.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1a81f3b5",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_zh.arb",
+    "time": "2026-02-07 04:08:53.650000",
+    "id": "MkxP.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1ae2d249",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\podcast_studio_screen.dart",
+    "time": "2026-02-03 03:39:46.732000",
+    "id": "0a25.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1c2b2301",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\data_seeder_service.dart",
+    "time": "2026-01-02 16:17:25.908000",
+    "id": "DC5L.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1caf6caf",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\chat_seeder_service.dart",
+    "time": "2025-12-23 17:29:46.949000",
+    "id": "DIwf.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1de86c01",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\native_ad_widget.dart",
+    "time": "2026-01-08 03:09:51.484000",
+    "id": "eebk.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1e610d6f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\coin_store_screen.dart",
+    "time": "2026-01-10 08:26:19.925000",
+    "id": "kOlO.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-1fa16dbf",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\main\\main_drawer.dart",
+    "time": "2026-01-10 08:58:35.131000",
+    "id": "Yd1T.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-21c586f8",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\admin\\tabs\\admin_featured_tab.dart",
+    "time": "2026-01-18 17:40:37.500000",
+    "id": "MpbS.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2278efb4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\firestore_helper.dart",
+    "time": "2026-01-02 16:17:25.907000",
+    "id": "0g0J.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-24077182",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_tr.arb",
+    "time": "2026-02-14 00:25:25.175000",
+    "id": "ORhc.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2492faf9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\theme\\app_theme.dart",
+    "time": "2026-01-12 07:49:04.702000",
+    "id": "42fG.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-26087f14",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_ru.arb",
+    "time": "2026-02-07 03:29:49.881000",
+    "id": "fK4e.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-27d265b4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\.aiexclude",
+    "time": "2026-01-05 04:23:13.668000",
+    "id": "KSI9",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-27d7a502",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\gen_l10n\\app_localizations_en.dart",
+    "time": "2026-01-05 04:33:45.163000",
+    "id": "23SE.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-289e26b8",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\firebase_options.dart",
+    "time": "2026-01-05 00:33:17.428000",
+    "id": "XxLG.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-294d69fd",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\database\\models\\cached_story.dart",
+    "time": "2026-02-12 14:27:50.530000",
+    "id": "XY43.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-29e9de40",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_pt.arb",
+    "time": "2026-02-07 04:08:53.648000",
+    "id": "JY5t.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2b4a2e73",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\writer\\tag_and_character_input.dart",
+    "time": "2026-01-10 08:58:35.035000",
+    "id": "0HiX.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2f78d1e2",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\Banner_Ad_Widget.dart",
+    "time": "2026-01-02 16:17:25.898000",
+    "id": "F689.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-2ff2544",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\chat\\tabs\\channels_tab.dart",
+    "time": "2026-02-07 03:18:43.457000",
+    "id": "e5Jx.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-301ea57f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\database\\models\\cached_user.dart",
+    "time": "2026-02-12 14:23:41.574000",
+    "id": "BGHq.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3247a26",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_ko.arb",
+    "time": "2026-02-07 03:53:05.089000",
+    "id": "uuy2.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3418df13",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\music_service.dart",
+    "time": "2026-01-08 04:10:04.951000",
+    "id": "DHi6.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3476e2c1",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\discussion\\feed_tab.dart",
+    "time": "2026-01-10 08:58:35.155000",
+    "id": "7X4z.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-364c620a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_ja.arb",
+    "time": "2026-02-07 03:55:05.899000",
+    "id": "3hAJ.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-369300c0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\category_stories_screen.dart",
+    "time": "2026-01-10 08:05:22.222000",
+    "id": "XeOA.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-36ddb0e0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_it.arb",
+    "time": "2026-02-07 03:57:10.577000",
+    "id": "t7vk.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-373c1acc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_hi.arb",
+    "time": "2026-02-07 04:07:23.342000",
+    "id": "Ok2F.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-398bf5f6",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\public_profile_header.dart",
+    "time": "2026-02-06 20:36:47.621000",
+    "id": "R4RX.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3afb1f22",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\match_seeder_service.dart",
+    "time": "2025-12-23 17:25:15.848000",
+    "id": "V0Jg.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3b7a958e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_fr.arb",
+    "time": "2026-02-07 03:59:15.575000",
+    "id": "EW33.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3c76d3ab",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\change_room_password_dialog.dart",
+    "time": "2026-02-06 20:09:21.482000",
+    "id": "yPsd.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3dd4cbb7",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_es.arb",
+    "time": "2026-02-07 04:05:13.677000",
+    "id": "ZRM6.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3e1d94c9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_en.arb",
+    "time": "2026-02-07 02:47:38.721000",
+    "id": "j4bx.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3e640a4e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\create_story_screen.dart",
+    "time": "2026-01-10 08:58:37.622000",
+    "id": "fLmj.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3e943100",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\app\\src\\main\\AndroidManifest.xml",
+    "time": "2026-01-04 23:24:56.862000",
+    "id": "ZBvW.xml",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-3fdba9bc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\playlist_detail_screen.dart",
+    "time": "2026-01-10 08:58:37.043000",
+    "id": "EUBE.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-4035eb2c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_de.arb",
+    "time": "2026-02-07 04:02:49.131000",
+    "id": "iCIa.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-4097b676",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_ar.arb",
+    "time": "2026-02-07 02:57:52.078000",
+    "id": "qy9k.arb",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-44ff0ec6",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\story\\story_detail_header.dart",
+    "time": "2026-01-10 09:08:05.492000",
+    "id": "yr18.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-4be7c466",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chapter_content_view.dart",
+    "time": "2026-01-10 08:58:35.497000",
+    "id": "5aw8.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-4cf69f4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\story_provider.dart",
+    "time": "2026-02-07 04:53:06.591000",
+    "id": "O7dG.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-51905b5f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\firestore.indexes.json",
+    "time": "2025-12-02 17:57:07.968000",
+    "id": "7eTH.json",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-52609a8d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\web\\index.html",
+    "time": "2025-12-28 18:20:58.774000",
+    "id": "qaiZ.html",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-54e70564",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\continue_reading_card.dart",
+    "time": "2026-01-02 16:17:25.898000",
+    "id": "5FCY.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-569a410a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\store_provider.dart",
+    "time": "2026-01-12 09:09:08.026000",
+    "id": "dpzj.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-56b4a873",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\chat\\channels\\channel_chat_screen.dart",
+    "time": "2026-02-07 01:05:30.424000",
+    "id": "gz9K.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-56d70776",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\channel_service.dart",
+    "time": "2026-02-06 17:56:16.746000",
+    "id": "xOIO.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-58b3381f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\chat_service.dart",
+    "time": "2026-02-10 16:35:04.213000",
+    "id": "ZSMk.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-59601f4e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\story_world\\glossary_tab.dart",
+    "time": "2026-01-10 08:58:35.044000",
+    "id": "Zrtu.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-599ac8b2",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\key.properties",
+    "time": "2026-01-01 00:13:51.392000",
+    "id": "K9Ev.properties",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5b6e2884",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\admin_service.dart",
+    "time": "2026-01-09 08:04:44.303000",
+    "id": "6a92.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5b78c3ab",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\storage.rules",
+    "time": "2026-01-05 11:13:35.764000",
+    "id": "qoH9.rules",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5c7af536",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\author_avatar.dart",
+    "time": "2026-01-02 16:17:25.898000",
+    "id": "kAB3.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5cbf3adc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\channel_member_drawer.dart",
+    "time": "2026-02-06 20:17:26.653000",
+    "id": "wklb.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-5d044e5a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\user_badge_widget.dart",
+    "time": "2026-01-05 04:26:09.952000",
+    "id": "ILVe.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-63505c43",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\cinematic_home_slider.dart",
+    "time": "2026-01-11 12:19:59.503000",
+    "id": "1Ehs.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-65ee5826",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\tutorial_service.dart",
+    "time": "2026-01-16 17:28:04.586000",
+    "id": "Bn0B.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-66c93f14",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\admin\\tabs\\admin_dashboard_tab.dart",
+    "time": "2026-02-10 12:23:54.806000",
+    "id": "ktNG.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-69552140",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\profile_header.dart",
+    "time": "2026-01-10 08:58:35.088000",
+    "id": "BaZo.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-6adc6720",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\pubspec.yaml",
+    "time": "2026-02-07 14:43:09.629000",
+    "id": "DbJr.yaml",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-6d936129",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\auth\\register_form.dart",
+    "time": "2026-01-10 08:58:35.143000",
+    "id": "ivt4.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7069a4d0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\auth_service.dart",
+    "time": "2026-01-17 16:20:13.255000",
+    "id": "UJ8P.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7168279e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\reading\\voice_note_recorder.dart",
+    "time": "2026-01-17 15:20:19.269000",
+    "id": "WU9H.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-72fad0aa",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\story\\chapter_list_view.dart",
+    "time": "2026-02-06 13:11:05.976000",
+    "id": "Ds1u.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-75cf86c9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\reading_list_service.dart",
+    "time": "2026-01-02 16:17:25.905000",
+    "id": "7LYw.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7c510c7",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\functions\\index.js",
+    "time": "2026-01-09 08:07:35.724000",
+    "id": "72My.js",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7e98e76d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\swipeable_story_details_screen.dart",
+    "time": "2026-01-10 08:58:37.013000",
+    "id": "f6lc.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-7ef43d7d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\gen_l10n\\app_localizations_tr.dart",
+    "time": "2026-01-05 05:26:01.135000",
+    "id": "kCgJ.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-84d4b6d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\search\\trending_preview_section.dart",
+    "time": "2026-02-06 00:58:56.212000",
+    "id": "z3Ag.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-9c9fd6a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\gen_l10n\\app_localizations.dart",
+    "time": "2026-01-05 05:25:03.878000",
+    "id": "vKSp.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-a458956",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\main_screens.dart",
+    "time": "2025-11-26 17:01:16.931000",
+    "id": "iVgW.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-f23ebb8",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\currency_service.dart",
+    "time": "2026-01-05 10:49:19.459000",
+    "id": "fVao.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\-f5d88e7",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\home_section.dart",
+    "time": "2026-02-06 02:07:10.289000",
+    "id": "4HXB.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\104b3bfc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\story\\story_information_section.dart",
+    "time": "2026-01-10 08:50:51.678000",
+    "id": "gnbT.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\11087763",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\premium_provider.dart",
+    "time": "2026-02-07 04:11:35.242000",
+    "id": "4Xet.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\12f55ec3",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\leaderboard_screen.dart",
+    "time": "2026-01-02 16:17:25.930000",
+    "id": "Q15d.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\19565c73",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\gradle.properties",
+    "time": "2025-12-28 12:23:16.960000",
+    "id": "8owa.properties",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1bbaaba0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\.clineignore",
+    "time": "2026-01-09 02:47:15.758000",
+    "id": "2fx9",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1c56aab5",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\user_provider.dart",
+    "time": "2026-01-17 16:29:20.867000",
+    "id": "OmAO.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1c6018f9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\responsive_layout.dart",
+    "time": "2026-01-02 16:17:25.854000",
+    "id": "OkIL.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1cf029c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\tabs\\boards_tab.dart",
+    "time": "2026-01-10 08:58:35.152000",
+    "id": "B8jV.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1d5b11e3",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\app\\src\\main\\kotlin\\com\\example\\codex_app\\MainActivity.kt",
+    "time": "2026-01-04 23:25:50.869000",
+    "id": "IPPq.kt",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\1f5ef72f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\story_service.dart",
+    "time": "2026-02-12 14:30:53.459000",
+    "id": "tqsa.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\21c9246f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\create_room_dialog.dart",
+    "time": "2026-02-07 01:14:50.853000",
+    "id": "XMeB.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2363e011",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\utils\\quote_share_helper.dart",
+    "time": "2026-01-05 07:20:03.462000",
+    "id": "f5vL.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\24e6a0fa",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\build.gradle.kts",
+    "time": "2026-01-02 16:17:25.475000",
+    "id": "m0CY.kts",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2804ae5d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\glass_category_rail.dart",
+    "time": "2026-01-15 22:56:19.872000",
+    "id": "ZUzb.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\29f5c9c9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\edit_channel_dialog.dart",
+    "time": "2026-02-06 20:18:26.723000",
+    "id": "OXnn.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2a55ee7",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\data\\global_data.dart",
+    "time": "2026-01-02 16:17:25.859000",
+    "id": "1HWM.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2bfda368",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\firestore_notification_service.dart",
+    "time": "2025-11-30 22:08:00.494000",
+    "id": "EVLd.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2c4f606b",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\chat_screen.dart",
+    "time": "2026-01-06 11:00:11.446000",
+    "id": "foJo.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2d11f566",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_localizations.dart",
+    "time": "2025-12-09 12:25:45.298000",
+    "id": "W5Pb.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2ed92119",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\discussion\\create_post_sheet.dart",
+    "time": "2026-01-10 08:58:35.160000",
+    "id": "44br.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\2fc018cd",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\reading_provider.dart",
+    "time": "2026-01-17 16:24:17.069000",
+    "id": "D5Rv.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\3035e38",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\utils\\main_screen.dart",
+    "time": "2026-01-09 08:22:26.787000",
+    "id": "JCOF.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\30f1e55d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\assets\\animations\\splash.json",
+    "time": "2026-01-12 09:09:02.170000",
+    "id": "gNLT.json",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\3559a281",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\search\\mood_selector.dart",
+    "time": "2026-02-06 00:47:03.706000",
+    "id": "Bvuw.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\391c4549",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\cinematic_poster_card.dart",
+    "time": "2026-02-06 02:17:53.184000",
+    "id": "dka3.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\39a29f9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\reading\\paragraph_reactions_overlay.dart",
+    "time": "2026-01-17 15:11:27.603000",
+    "id": "vueE.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\3e87660a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\utils\\home_widgets.dart",
+    "time": "2026-01-09 08:19:15",
+    "id": "bKY9.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\3f6887dc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\complete_profile_screen.dart",
+    "time": "2026-02-14 00:42:12.815000",
+    "id": "8rCI.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\40d03031",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\match\\match_action_buttons.dart",
+    "time": "2026-02-07 02:04:40.156000",
+    "id": "8766.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4373238d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\story_card.dart",
+    "time": "2026-02-06 02:09:42.937000",
+    "id": "o5e7.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4378406f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\splash_screen.dart",
+    "time": "2026-01-08 03:15:30.668000",
+    "id": "uVSX.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\44519af5",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\index.js",
+    "time": "2026-01-09 08:11:10.867000",
+    "id": "9qaw.js",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\45c34ff1",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\dashboard\\edit_story_modal.dart",
+    "time": "2026-01-10 08:58:37.687000",
+    "id": "t1E6.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\47b6afa0",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\app\\google-services.json",
+    "time": "2026-01-05 00:25:31.133000",
+    "id": "tQYo.json",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\48e2c1ec",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\reading\\appearance_settings_sheet.dart",
+    "time": "2026-02-07 14:25:54.095000",
+    "id": "kdzm.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4c2be4b6",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\poster_card.dart",
+    "time": "2026-01-05 10:15:49.501000",
+    "id": "TE2G.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4c5ae30f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\chat\\chat_list_screen.dart",
+    "time": "2026-02-06 13:37:50.594000",
+    "id": "sa4H.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4cd4e93c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\wallet_service.dart",
+    "time": "2026-01-10 08:58:35.552000",
+    "id": "gwCL.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4e6434f1",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\library_screen.dart",
+    "time": "2026-01-04 10:28:07.344000",
+    "id": "Tlwd.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\4e9086b1",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\home_view.dart",
+    "time": "2026-02-07 04:37:21.075000",
+    "id": "6b6F.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5072ba94",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\refreshing_message_tile.dart",
+    "time": "2026-02-06 18:40:06.480000",
+    "id": "JV93.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5163c562",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\.gitignore",
+    "time": "2026-01-04 23:47:59.208000",
+    "id": "JfeV",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\51e0ee70",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\reading_provider.g.dart",
+    "time": "2026-02-07 04:39:27.173000",
+    "id": "do7C.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\51edf51f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\app\\build.gradle.kts",
+    "time": "2026-01-21 01:37:36.073000",
+    "id": "3ilu.kts",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\52265f8b",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\ios\\Runner\\Info.plist",
+    "time": "2025-12-28 11:08:20.111000",
+    "id": "WuNm.plist",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\52308791",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\discussion_service.dart",
+    "time": "2026-02-06 18:37:43.113000",
+    "id": "MY2Q.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5673f3a2",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\story_detail_screen.dart",
+    "time": "2026-02-12 14:03:16.344000",
+    "id": "wBAF.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\57907869",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\app_config_service.dart",
+    "time": "2026-01-02 16:17:25.854000",
+    "id": "gEAN.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\58b6afaa",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\ad_helper.dart",
+    "time": "2026-01-02 16:17:25.908000",
+    "id": "z4r1.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5a8a470",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\providers\\home_provider.dart",
+    "time": "2026-02-08 22:38:32.815000",
+    "id": "7QMv.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5abaaf0d",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\custom_image.dart",
+    "time": "2025-12-06 09:15:01.837000",
+    "id": "zSZl.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5b01b65c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\services\\notification_service.dart",
+    "time": "2026-02-03 17:16:58.101000",
+    "id": "eSfP.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5b090eff",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\web\\write\\web_write_screen.dart",
+    "time": "2026-02-14 00:25:24.315000",
+    "id": "7B0n.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5bc1973f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\web\\home\\widgets\\web_hero_slider.dart",
+    "time": "2026-02-14 00:25:23.759000",
+    "id": "9gsq.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5c61773b",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\character_chat_screen.dart",
+    "time": "2025-12-19 19:15:48.629000",
+    "id": "x7u9.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5e1794bc",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\tabs\\reading_lists_tab.dart",
+    "time": "2026-02-10 19:16:17.222000",
+    "id": "b8Xb.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\5fa0759c",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\blocked_users_screen.dart",
+    "time": "2026-01-08 16:42:17.976000",
+    "id": "1fT9.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6012e5eb",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\android\\app\\proguard-rules.pro",
+    "time": "2026-01-21 01:15:56.576000",
+    "id": "4iA0.pro",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\605551c9",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\chat\\chat_detail_screen.dart",
+    "time": "2026-02-06 13:06:13.585000",
+    "id": "BpWn.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6132e56f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\reading\\voice_note_player.dart",
+    "time": "2026-01-17 15:29:21.638000",
+    "id": "1vEB.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\63e418d3",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\search\\explore_categories_grid.dart",
+    "time": "2026-02-06 00:58:17.307000",
+    "id": "JNF4.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\66b01d93",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\.vscode\\extensions.json",
+    "time": "2025-12-08 17:43:50.820000",
+    "id": "wMjt.json",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6824f9d1",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\podcast\\narration_list.dart",
+    "time": "2026-01-17 15:19:21.368000",
+    "id": "Ztbv.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\69951883",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\home\\featured_slider.dart",
+    "time": "2026-01-10 08:58:35.131000",
+    "id": "DGbA.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6a4a01a7",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\edit_profile_header.dart",
+    "time": "2026-02-14 00:17:36.724000",
+    "id": "jfQX.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6cdfbc7f",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\web\\write\\web_story_dashboard_screen.dart",
+    "time": "2026-02-15 19:38:17.250000",
+    "id": "wv5s.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6fa4e92a",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\l10n\\l10n.yaml",
+    "time": "2025-12-06 10:26:44.451000",
+    "id": "M3Zq.yaml",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\6fcdf860",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\podcast\\karaoke_script_view.dart",
+    "time": "2026-02-02 21:40:22.378000",
+    "id": "HsV6.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\719ffc3e",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\chat\\discord_message_tile.dart",
+    "time": "2026-02-06 16:47:42.364000",
+    "id": "ZCl4.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\73a36d21",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\notification\\notification_tile.dart",
+    "time": "2026-01-11 12:40:10.203000",
+    "id": "TVGO.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\77a4ebab",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\utils\\category_helper.dart",
+    "time": "2026-01-10 09:33:13.793000",
+    "id": "kiJ5.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\78426620",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\profile\\tabs\\my_stories_tab.dart",
+    "time": "2026-01-10 08:58:35.060000",
+    "id": "TFLF.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\7a29c450",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\dashboard\\analytics_card.dart",
+    "time": "2026-01-10 08:58:35.496000",
+    "id": "SPGN.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\7c3c54c5",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\edit_profile_screen.dart",
+    "time": "2026-01-05 10:03:45.126000",
+    "id": "iFvF.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\7fd3c082",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\widgets\\writer\\story_settings_section.dart",
+    "time": "2026-01-10 08:58:35.041000",
+    "id": "4Kps.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\a1702",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\main.dart",
+    "time": "2026-02-07 13:48:31.254000",
+    "id": "igj5.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\b6f2e90",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\screens\\web\\story_detail\\web_reading_screen.dart",
+    "time": "2026-02-13 23:17:08.435000",
+    "id": "1StL.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\c787bd6",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  },
+  {
+    "path": "c:\\flutter_projeler\\hikaye_uygulamasi\\hikaye_uygulamasi\\lib\\l10n\\app_localizations_tr.dart",
+    "time": "2025-12-09 12:25:59.957000",
+    "id": "B7t1.dart",
+    "folder": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History\\f4e3fc4",
+    "source": "C:\\Users\\aahme\\AppData\\Roaming\\Code\\User\\History"
+  }
+]

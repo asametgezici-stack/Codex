@@ -1,0 +1,59 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "codex-dd290",
+          "appId": "1:643595869247:android:58c080b8645cd54663ec8a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "codex-dd290",
+          "configurations": {
+            "android": "1:643595869247:android:58c080b8645cd54663ec8a",
+            "ios": "1:643595869247:ios:1fdd2a69260f02cb63ec8a",
+            "macos": "1:643595869247:ios:3a67bbc3bf1bd9e963ec8a",
+            "web": "1:643595869247:web:28397ba0f472626863ec8a",
+            "windows": "1:643595869247:web:98657ee4db32568163ec8a"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": {
+    "codebase": "default",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "firebase-debug.log",
+      "firebase-debug.*.log"
+    ],
+    "source": "functions"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "site": "codex-dd290",
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

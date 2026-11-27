@@ -1,0 +1,1190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../services/notification_service.dart';
+import 'package:codex_app/services/story_service.dart';
+
+import 'interactive_node_editor_screen.dart';
+
+class InteractiveStoryDashboardScreen extends StatefulWidget {
+  final Map<String, dynamic> storyData;
+  final String storyId;
+  final bool isPublished;
+
+  const InteractiveStoryDashboardScreen({
+    super.key,
+    required this.storyData,
+    required this.storyId,
+    required this.isPublished,
+  });
+
+  @override
+  State<InteractiveStoryDashboardScreen> createState() =>
+      _InteractiveStoryDashboardScreenState();
+}
+
+class _InteractiveStoryDashboardScreenState
+    extends State<InteractiveStoryDashboardScreen>
+    with SingleTickerProviderStateMixin {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
+
+  late TabController _tabController;
+  bool _showGuide = true;
+  late bool _isPublished;
+
+  @override
+  void initState() {
+    super.initState();
+    _isPublished = widget.isPublished;
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      backgroundColor:
+          isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF5F5FA),
+      appBar: AppBar(
+        automaticallyImplyLeading: !kIsWeb,
+        title: Text(
+          widget.storyData['title'] ??
+              AppLocalizations.of(context)!.formatInteractive,
+          style:
+              GoogleFonts.montserrat(fontSize: 16, fontWeight: FontWeight.bold),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+        elevation: 0,
+        bottom: TabBar(
+          controller: _tabController,
+          indicatorColor: Colors.orange,
+          labelColor: Colors.orange,
+          unselectedLabelColor: Colors.grey,
+          tabs: [
+            Tab(
+                icon: const Icon(Icons.list_alt_rounded),
+                text: AppLocalizations.of(context)!.nodes),
+            Tab(
+                icon: const Icon(Icons.account_tree_rounded),
+                text: AppLocalizations.of(context)!.roadmap),
+          ],
+        ),
+        actions: [
+          if (!_isPublished)
+            TextButton.icon(
+              onPressed: _publishStory,
+              icon: const Icon(Icons.rocket_launch_rounded,
+                  color: Colors.orange, size: 20),
+              label: Text(
+                AppLocalizations.of(context)!.publishNow,
+                style: const TextStyle(
+                    color: Colors.orange, fontWeight: FontWeight.bold),
+              ),
+            ),
+          IconButton(
+            icon: const Icon(Icons.help_outline_rounded, color: Colors.orange),
+            onPressed: () => _showTutorialDialog(context),
+            tooltip: l10n.nasilYapilir,
+          ),
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'delete') _deleteEntireStory();
+            },
+            icon: const Icon(Icons.more_vert_rounded),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    const Icon(Icons.delete_forever_rounded, color: Colors.red),
+                    const SizedBox(width: 8),
+                    Text(AppLocalizations.of(context)!.delete,
+                        style: const TextStyle(color: Colors.red)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openNodeEditor(null),
+        backgroundColor: Colors.orange,
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: Text(AppLocalizations.of(context)!.addNode,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold)),
+      ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('stories')
+            .doc(widget.storyId)
+            .collection('chapters')
+            .orderBy('createdAt', descending: false)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+                child: CircularProgressIndicator(color: Colors.orange));
+          }
+
+          final nodes = snapshot.data?.docs ?? [];
+
+          return TabBarView(
+            controller: _tabController,
+            children: [
+              _buildNodeListTab(nodes, isDark),
+              _buildTreeMapTab(nodes, isDark),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // ==================== SEKME 1: DÜĞÜM LİSTESİ ====================
+  Widget _buildNodeListTab(List<QueryDocumentSnapshot> nodes, bool isDark) {
+    return CustomScrollView(
+      slivers: [
+        // Rehber Kartı
+        if (_showGuide)
+          SliverToBoxAdapter(child: _buildGuideCard(isDark, nodes.isEmpty)),
+
+        // İstatistik Özeti
+        if (nodes.isNotEmpty)
+          SliverToBoxAdapter(child: _buildStatsBar(nodes, isDark)),
+
+        // Düğüm Listesi
+        if (nodes.isEmpty)
+          SliverFillRemaining(child: _buildEmptyState())
+        else
+          SliverPadding(
+            padding:
+                const EdgeInsets.only(bottom: 80, top: 8, left: 16, right: 16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) =>
+                    _buildNodeCard(nodes[index], index, nodes, isDark),
+                childCount: nodes.length,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildGuideCard(bool isDark, bool isEmpty) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF2D1B69), const Color(0xFF1A1A2E)]
+              : [const Color(0xFFEDE7F6), const Color(0xFFF3E5F5)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.lightbulb_rounded,
+                  color: Colors.amber, size: 24),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.howToWriteInteractive,
+                  style: GoogleFonts.montserrat(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: isDark ? Colors.white : const Color(0xFF2C1810)),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () => setState(() => _showGuide = false),
+                color: Colors.grey,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildGuideStep(
+              "1",
+              AppLocalizations.of(context)!.howToWriteStep1Title,
+              AppLocalizations.of(context)!.howToWriteStep1Desc,
+              Icons.play_arrow_rounded,
+              Colors.green),
+          _buildGuideStep(
+              "2",
+              AppLocalizations.of(context)!.howToWriteStep2Title,
+              AppLocalizations.of(context)!.howToWriteStep2Desc,
+              Icons.edit_note_rounded,
+              Colors.blue),
+          _buildGuideStep(
+              "3",
+              AppLocalizations.of(context)!.howToWriteStep3Title,
+              AppLocalizations.of(context)!.howToWriteStep3Desc,
+              Icons.call_split_rounded,
+              Colors.orange),
+          _buildGuideStep(
+              "4",
+              AppLocalizations.of(context)!.howToWriteStep4Title,
+              AppLocalizations.of(context)!.howToWriteStep4Desc,
+              Icons.link_rounded,
+              Colors.orange),
+          _buildGuideStep(
+              "5",
+              AppLocalizations.of(context)!.howToWriteStep5Title,
+              AppLocalizations.of(context)!.howToWriteStep5Desc,
+              Icons.flag_rounded,
+              Colors.red),
+          if (!isEmpty) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton(
+                onPressed: () => setState(() => _showGuide = false),
+                child: Text(AppLocalizations.of(context)!.gotItClose,
+                    style: const TextStyle(color: Colors.orange)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuideStep(
+      String number, String title, String desc, IconData icon, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+              radius: 14,
+              backgroundColor: color,
+              child: Text(number,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(desc,
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsBar(List<QueryDocumentSnapshot> nodes, bool isDark) {
+    int totalNodes = nodes.length;
+    int endNodes = 0;
+    int unlinkedOptions = 0;
+    int noOptionNodes = 0;
+
+    for (var doc in nodes) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data['isEndNode'] == true) {
+        endNodes++;
+      } else {
+        final options = data['options'] as List? ?? [];
+        if (options.isEmpty) {
+          noOptionNodes++;
+        } else {
+          for (var opt in options) {
+            if (opt['targetNodeId'] == null) unlinkedOptions++;
+          }
+        }
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[900] : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8)
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildStatChip("$totalNodes",
+              AppLocalizations.of(context)!.totalNodes, Colors.orange),
+          _buildStatChip(
+              "$endNodes", AppLocalizations.of(context)!.endPoints, Colors.red),
+          _buildStatChip(
+              "$noOptionNodes",
+              AppLocalizations.of(context)!.noChoiceNodes,
+              noOptionNodes > 0 ? Colors.orange : Colors.green),
+          _buildStatChip(
+              "$unlinkedOptions",
+              AppLocalizations.of(context)!.unlinkedOptions,
+              unlinkedOptions > 0 ? Colors.red : Colors.green),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatChip(String value, String label, Color color) {
+    return Column(
+      children: [
+        Text(value,
+            style: GoogleFonts.montserrat(
+                fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+        Text(label, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState() {
+      final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.auto_awesome_rounded,
+              size: 64, color: Colors.orange.withValues(alpha: 0.5)),
+          const SizedBox(height: 24),
+          Text(l10n.henuzBirBolumYok, textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+                color: Colors.grey[600],
+                fontSize: 18,
+                fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(l10n.sifirdanBaslayabilirVeyaHazir, textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[500], fontSize: 13),
+            ),
+          ),
+          const SizedBox(height: 32),
+          ElevatedButton.icon(
+            onPressed: _setupBinaryTemplate,
+            icon: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
+            label: Text(l10n.sihirbazlaBaslaGiris2, style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orange,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              elevation: 4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: () => _openNodeEditor(null),
+            icon: const Icon(Icons.add_rounded, color: Colors.orange),
+            label: Text(l10n.bosBolumEkle, style: TextStyle(color: Colors.orange)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNodeCard(QueryDocumentSnapshot doc, int index,
+      List<QueryDocumentSnapshot> allNodes, bool isDark) {
+    final data = doc.data() as Map<String, dynamic>;
+    final String title = data['title'] ?? l10n.isimsizDugum;
+    final String content = data['content'] ?? '';
+    final bool isRoot = data['isRoot'] == true || index == 0;
+    final bool isEndNode = data['isEndNode'] == true;
+    final List options = data['options'] ?? [];
+
+    // Bağlantı durumu hesapla
+    String statusText;
+    Color statusColor;
+    IconData statusIcon;
+
+    if (isEndNode) {
+      statusText = "🏁 ${l10n.storyEnd}";
+      statusColor = Colors.redAccent;
+      statusIcon = Icons.flag_circle_rounded;
+    } else if (options.isEmpty) {
+      statusText = "❗ ${l10n.secenekEklenmemisYolKesik}";
+      statusColor = Colors.orange;
+      statusIcon = Icons.warning_amber_rounded;
+    } else {
+      int unlinked = options.where((o) => o['targetNodeId'] == null).length;
+      if (unlinked > 0) {
+        statusText =
+            "⚠️ $unlinked ${l10n.missingLink}";
+        statusColor = Colors.orange;
+        statusIcon = Icons.link_off_rounded;
+      } else {
+        statusText =
+            "✅ ${l10n.fullyLinked} (${options.length})";
+        statusColor = Colors.green;
+        statusIcon = Icons.check_circle_outline_rounded;
+      }
+    }
+
+    return Dismissible(
+      key: Key(doc.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+            color: Colors.red, borderRadius: BorderRadius.circular(16)),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: const Icon(Icons.delete_forever, color: Colors.white, size: 32),
+      ),
+      confirmDismiss: (direction) async {
+        return await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(
+                "${l10n.deleteNodeWarning.split('?')[0]}?"),
+            content: Text(
+                l10n.dugumuSilmekIstediginizeEminMisiniz(title)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l10n.cancel)),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                child: Text(l10n.yesDelete,
+                    style: const TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        );
+      },
+      onDismissed: (_) async {
+        await doc.reference.delete();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(l10n.dugumSilindi(title)),
+              backgroundColor: Colors.red));
+        }
+      },
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
+        elevation: 2,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openNodeEditor(doc),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: isRoot
+                          ? Colors.green
+                          : (isEndNode ? Colors.red : Colors.orange),
+                      child: Icon(
+                        isRoot
+                            ? Icons.play_arrow_rounded
+                            : (isEndNode
+                                ? Icons.stop_rounded
+                                : Icons.route_rounded),
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (isRoot)
+                                Container(
+                                  margin: const EdgeInsets.only(right: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: Colors.green,
+                                      borderRadius: BorderRadius.circular(4)),
+                                  child: Text(l10n.str1BuradanBasla, style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 8,
+                                          fontWeight: FontWeight.bold)),
+                                ),
+                              Expanded(
+                                child: Text(title,
+                                    style: GoogleFonts.montserrat(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            content.isEmpty ? "İçerik boş..." : content,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: isDark ? Colors.white54 : Colors.black45,
+                                fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                  ],
+                ),
+                const Divider(height: 20),
+                Row(
+                  children: [
+                    Icon(statusIcon, size: 16, color: statusColor),
+                    const SizedBox(width: 8),
+                    Text(statusText,
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: statusColor,
+                            fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    Text(l10n.detayIcinTikla, style: TextStyle(fontSize: 9, color: Colors.grey[500])),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==================== SEKME 2: YOL HARİTASI ====================
+  Widget _buildTreeMapTab(List<QueryDocumentSnapshot> nodes, bool isDark) {
+      final l10n = AppLocalizations.of(context)!;
+    if (nodes.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.account_tree_rounded, size: 64, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text(l10n.dugumEkledikcenyolHaritasiOtomatik, textAlign: TextAlign.center,
+                style:
+                    GoogleFonts.outfit(color: Colors.grey[600], fontSize: 16)),
+          ],
+        ),
+      );
+    }
+
+    // Düğüm verilerini haritaya dönüştür
+    final nodeDataList = nodes.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return {
+        'id': doc.id,
+        'title': data['title'] ?? 'İsimsiz',
+        'isRoot': data['isRoot'] == true,
+        'isEndNode': data['isEndNode'] == true,
+        'options': (data['options'] as List? ?? []),
+      };
+    }).toList();
+
+    // Root'u en başa taşı
+    nodeDataList.sort((a, b) {
+      if (a['isRoot'] == true) return -1;
+      if (b['isRoot'] == true) return 1;
+      return 0;
+    });
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Başlık
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Row(
+              children: [
+                const Icon(Icons.map_rounded, color: Colors.orange),
+                const SizedBox(width: 8),
+                Text(l10n.hikayeDallanmaHaritasi, style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.bold, fontSize: 16)),
+              ],
+            ),
+          ),
+          // Renk açıklaması
+          _buildLegend(isDark),
+          const SizedBox(height: 16),
+          // Ağaç yapısı
+          ...nodeDataList
+              .map((node) => _buildTreeNode(node, nodeDataList, isDark, 0)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegend(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.grey[900] : Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _legendItem(Colors.green, l10n.baslangic),
+          _legendItem(Colors.orange, l10n.dugum),
+          _legendItem(Colors.red, l10n.son),
+          _legendItem(Colors.orange, l10n.eksik),
+        ],
+      ),
+    );
+  }
+
+  Widget _legendItem(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(label, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
+      ],
+    );
+  }
+
+  Widget _buildTreeNode(Map<String, dynamic> node,
+      List<Map<String, dynamic>> allNodes, bool isDark, int depth) {
+    final bool isRoot = node['isRoot'] == true;
+    final bool isEndNode = node['isEndNode'] == true;
+    final List options = node['options'] as List;
+
+    Color nodeColor = isRoot
+        ? Colors.green
+        : (isEndNode ? Colors.redAccent : Colors.orangeAccent);
+
+    return Padding(
+      padding: EdgeInsets.only(left: depth * 28.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // --- Düğüm Kartı (Premium Görünüm) ---
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: isDark ? nodeColor.withValues(alpha: 0.12) : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: nodeColor.withValues(alpha: isDark ? 0.4 : 0.6), width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: nodeColor.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: nodeColor.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isRoot
+                        ? Icons.play_circle_fill_rounded
+                        : (isEndNode
+                            ? Icons.emoji_events_rounded
+                            : Icons.auto_awesome_motion_rounded),
+                    color: nodeColor,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isRoot
+                            ? l10n.buradanBaslaUst
+                            : (isEndNode ? l10n.hikayeSonuUst : l10n.kararNoktasiUst),
+                        style: TextStyle(
+                            color: nodeColor,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2),
+                      ),
+                      Text(
+                        node['title'] as String,
+                        style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: isDark ? Colors.white : Colors.black87),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // --- Dallanma (Seçenekler) ---
+          if (!isEndNode && options.isNotEmpty)
+            ...options.map((opt) {
+              final targetId = opt['targetNodeId'];
+              final targetNode = targetId != null
+                  ? allNodes.where((n) => n['id'] == targetId).toList()
+                  : [];
+
+              return Padding(
+                padding: const EdgeInsets.only(left: 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Bağlantı Çizgisi ve Seçenek Butonu
+                    Row(
+                      children: [
+                        // L-şeklinde çizgi simülasyonu
+                        Container(
+                          width: 2,
+                          height: 40,
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                        Container(
+                          width: 20,
+                          height: 2,
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                        const SizedBox(width: 8),
+                        // Seçenek Baloncuğu
+                        Flexible(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.orange.withValues(alpha: 0.1)
+                                  : Colors.orange.withValues(alpha: 0.05),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                  color: Colors.orange.withValues(alpha: 0.2)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.touch_app_rounded,
+                                    size: 14, color: Colors.orange),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    opt['text']?.toString().isEmpty ?? true
+                                        ? "???"
+                                        : "${opt['text']}",
+                                    style: GoogleFonts.outfit(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? Colors.white70
+                                            : Colors.black54),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    // Hedef Düğüm
+                    if (targetNode.isNotEmpty)
+                      _buildTreeNode(
+                          targetNode.first, allNodes, isDark, depth + 1)
+                    else
+                      Padding(
+                        padding: const EdgeInsets.only(left: 30, bottom: 16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(
+                                color: Colors.orange.withValues(alpha: 0.5),
+                                width: 2),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.link_off_rounded,
+                                  size: 18, color: Colors.orange),
+                              const SizedBox(width: 8),
+                              Text(l10n.burasiHenuzBaglanmadi, style: GoogleFonts.outfit(
+                                      fontSize: 12,
+                                      color: Colors.orange,
+                                      fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  // ==================== ORTAK ====================
+  void _openNodeEditor(DocumentSnapshot? existingNode) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => InteractiveNodeEditorScreen(
+          storyId: widget.storyId,
+          nodeDoc: existingNode,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setupBinaryTemplate() async {
+    final batch = FirebaseFirestore.instance.batch();
+    final chaptersRef = FirebaseFirestore.instance
+        .collection('stories')
+        .doc(widget.storyId)
+        .collection('chapters');
+
+    try {
+      // --- SEVİYE 3: SONLAR (4 Adet) ---
+      final end1 = chaptersRef.doc();
+      batch.set(end1, {
+        'title': 'Efsanevi Hazine',
+        'content':
+            'Tebrikler! Ormanın derinliklerinde kayıp hazineyi buldun ve zengin oldun.',
+        'isEndNode': true,
+        'options': [],
+        'isRoot': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      final end2 = chaptersRef.doc();
+      batch.set(end2, {
+        'title': 'Gizli Şehir',
+        'content':
+            'Tuzağa düştüğünü sanmıştın ama kendini gelişmiş bir yer altı şehrinde buldun...',
+        'isEndNode': true,
+        'options': [],
+        'isRoot': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      final end3 = chaptersRef.doc();
+      batch.set(end3, {
+        'title': 'Mutlu Dönüş',
+        'content': 'Gemi seni fark etti! Ailene ve evine sağ salim kavuştun.',
+        'isEndNode': true,
+        'options': [],
+        'isRoot': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      final end4 = chaptersRef.doc();
+      batch.set(end4, {
+        'title': 'Adada Mahsur',
+        'content':
+            'Fırtına her şeyi yok etti. Artık bu adanın yeni hükümdarı sensin...',
+        'isEndNode': true,
+        'options': [],
+        'isRoot': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      // --- SEVİYE 2: ARA YOLLAR (2 Adet) ---
+      final pathForest = chaptersRef.doc();
+      batch.set(pathForest, {
+        'title': 'Derin Orman',
+        'content':
+            'Ağaçların arasından gelen tuhaf sesler seni korkutuyor. Ne yapacaksın?',
+        'isEndNode': false,
+        'isRoot': false,
+        'options': [
+          {'id': 'f1', 'text': 'Sesi takip et', 'targetNodeId': end1.id},
+          {'id': 'f2', 'text': 'Mağaraya saklan', 'targetNodeId': end2.id}
+        ],
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      final pathBeach = chaptersRef.doc();
+      batch.set(pathBeach, {
+        'title': 'Issız Sahil',
+        'content':
+            'Sıcak kumlar ve uçsuz bucaksız deniz... Ufukta bir karaltı var.',
+        'isEndNode': false,
+        'isRoot': false,
+        'options': [
+          {'id': 'b1', 'text': 'Yardım çağır', 'targetNodeId': end3.id},
+          {'id': 'b2', 'text': 'Sandala bin', 'targetNodeId': end4.id}
+        ],
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      // --- SEVİYE 1: BAŞLANGIÇ ---
+      final start = chaptersRef.doc();
+      batch.set(start, {
+        'title': 'Gizemli Ada: İlk Adım',
+        'content':
+            'Gözlerini açtığında kendini tanımadığın bir adada buldun. Önünde iki yol var...',
+        'isEndNode': false,
+        'isRoot': true,
+        'options': [
+          {'id': 's1', 'text': 'Ormana gir', 'targetNodeId': pathForest.id},
+          {'id': 's2', 'text': 'Sahile in', 'targetNodeId': pathBeach.id}
+        ],
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      await batch.commit();
+
+      if (mounted) {
+        _showTutorialDialog(context);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.sihirbazMaceraniziHazirladi),
+          backgroundColor: Colors.green,
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.hataE),
+          backgroundColor: Colors.red,
+        ));
+      }
+    }
+  }
+
+  void _showTutorialDialog(BuildContext context) {
+      final l10n = AppLocalizations.of(context)!;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Row(
+          children: [
+            const Icon(Icons.auto_awesome_rounded, color: Colors.orange),
+            const SizedBox(width: 12),
+            Text(l10n.harikaBirHikayeYaz),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _tutorialStep("1", "Buradan Başla",
+                "İlk bölüme tıkla ve hikayeni anlatmaya başla."),
+            const SizedBox(height: 12),
+            _tutorialStep("2", "Seçenekleri Yaz",
+                "Okurun yapabileceği 2 farklı kararı düzenle."),
+            const SizedBox(height: 12),
+            _tutorialStep("3", "Sonları Ayarla",
+                "Okurun seçimine göre varacağı 2 farklı sonu yaz."),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.lightbulb_outline, color: Colors.orange, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l10n.isaretledigimizYerlereDokunarakHemen, style:
+                          const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orange,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(l10n.hemenBaslayalim, style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tutorialStep(String num, String title, String desc) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 12,
+          backgroundColor: Colors.orange,
+          child: Text(num,
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(desc,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _publishStory() async {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    if (currentUserId == null) return;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .update({
+        'isPublished': true,
+        'publishedDate': FieldValue.serverTimestamp()
+      });
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUserId)
+          .update({"stats.works": FieldValue.increment(1)});
+
+      // Notify Followers
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        NotificationService.notifyFollowersOfNewStory(
+          authorId: currentUserId,
+          authorName: user.displayName ?? "Bir Yazar",
+          storyId: widget.storyId,
+          storyTitle: widget.storyData['title'] ?? "İsimsiz",
+          authorImg: user.photoURL,
+        );
+      }
+
+      if (mounted) {
+          final l10n = AppLocalizations.of(context)!;
+        setState(() {
+          _isPublished = true;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(l10n.storyPublishedSuccess),
+            backgroundColor: Colors.green));
+      }
+    } catch (e) {
+      if (mounted) {
+          final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red));
+      }
+    }
+  }
+
+  Future<void> _deleteEntireStory() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+                  title: Text(l10n.deleteStoryQuestion,
+                      style: const TextStyle(color: Colors.red)),
+                  content: Text(l10n.deleteStoryWarning),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(l10n.cancel.toUpperCase())),
+                    ElevatedButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white),
+                        child: Text(l10n.yesDelete)),
+                  ],
+                )) ??
+        false;
+    if (!confirm) return;
+
+    try {
+      // Use centralized service logic
+      await StoryService.instance.deleteStory(widget.storyId);
+
+      if (mounted) {
+        Navigator.pop(context); // Go back to Write screen
+      }
+    } catch (e) {
+      if (mounted) {
+          final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
+      }
+    }
+  }
+}

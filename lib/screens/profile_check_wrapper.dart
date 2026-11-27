@@ -1,0 +1,360 @@
+import '../gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:app_badge_plus/app_badge_plus.dart';
+
+import 'main_screen.dart';
+import 'complete_profile_screen.dart';
+import 'auth_screen.dart';
+import 'verify_email_screen.dart';
+import '../services/version_service.dart';
+import '../services/user_repair_service.dart';
+import '../services/notification_service.dart';
+import '../services/popup_announcement_service.dart';
+
+class ProfileCheckWrapper extends StatefulWidget {
+  final String? userId;
+  final bool isDarkMode;
+  final VoidCallback toggleTheme;
+
+  const ProfileCheckWrapper(
+    this.userId,
+    this.isDarkMode,
+    this.toggleTheme, {
+    super.key,
+  });
+
+  @override
+  State<ProfileCheckWrapper> createState() => _ProfileCheckWrapperState();
+}
+
+class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
+  bool _isProfileLoaded = false;
+  Map<String, dynamic>? _profileData;
+  String? _loadedUid;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfileAndInit();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await VersionService.checkUpdate(context);
+      if (mounted) {
+        PopupAnnouncementService.checkAndShowPopup(context);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileCheckWrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final currentUid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+    if (oldWidget.userId != widget.userId || _loadedUid != currentUid) {
+      setState(() {
+        _isProfileLoaded = false;
+        _profileData = null;
+        _loadedUid = null;
+      });
+      _loadProfileAndInit();
+    }
+  }
+
+  Future<void> _loadProfileAndInit() async {
+    final uid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      if (mounted) {
+        setState(() {
+          _loadedUid = null;
+          _profileData = null;
+          _isProfileLoaded = true;
+        });
+      }
+      return;
+    }
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get()
+          .timeout(const Duration(seconds: 8));
+
+      final data = Map<String, dynamic>.from(doc.data() ?? {});
+
+      // Private dokümanını güvenli şekilde al (hata durumunda ana profili engellemesin)
+      try {
+        final privateDoc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .collection('private')
+            .doc('account')
+            .get()
+            .timeout(const Duration(seconds: 4));
+        if (privateDoc.exists && privateDoc.data() != null) {
+          data.addAll(privateDoc.data()!);
+        }
+      } catch (e) {
+        debugPrint("Private account doc read non-fatal: $e");
+      }
+
+      if (mounted) {
+        setState(() {
+          _loadedUid = uid;
+          _profileData = data;
+          _isProfileLoaded = true;
+        });
+      }
+
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        _syncDeviceInfo(uid, data);
+        _updateDailyStreak(user, data);
+        _resetNotificationBadge(user);
+        NotificationService.saveTokenToDatabase();
+
+        // Firebase Auth bilgileriyle Firestore profilini senkronize et
+        // (User_xxx kalan profilleri otomatik düzeltir)
+        UserRepairService.instance.repairCurrentUserProfile();
+      }
+    } catch (e) {
+      debugPrint("Profile init error: $e");
+      if (mounted) {
+        setState(() {
+          _loadedUid = uid;
+          _isProfileLoaded = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _syncDeviceInfo(String uid, Map<String, dynamic>? data) async {
+    try {
+      final locale = WidgetsBinding.instance.platformDispatcher.locale;
+      final deviceLang = locale.languageCode;
+      final platformName = kIsWeb ? 'Web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android');
+
+      Map<String, dynamic> syncMap = {};
+      if (data != null) {
+        if (data['username'] != null && (data['username'] as String).trim().isNotEmpty) {
+          if (data['isProfileSetupDone'] != true) {
+            syncMap['isProfileSetupDone'] = true;
+          }
+        }
+        if (data['deviceLanguage'] != deviceLang || data['language'] == null) {
+          syncMap['deviceLanguage'] = deviceLang;
+          syncMap['language'] = deviceLang;
+        }
+        if (data['platform'] != platformName) {
+          syncMap['platform'] = platformName;
+        }
+        if (data['country'] == null || data['country'].toString().isEmpty || data['country'] == 'Belirtilmemiş') {
+          syncMap['country'] = _getFallbackCountry(locale.countryCode);
+        }
+
+        if (syncMap.isNotEmpty) {
+          await FirebaseFirestore.instance.collection('users').doc(uid).set(syncMap, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+      debugPrint("Error syncing device language/platform info: $e");
+    }
+  }
+
+  String _getFallbackCountry(String? countryCode) {
+    if (countryCode == null || countryCode.isEmpty) return 'Türkiye';
+    switch (countryCode.toUpperCase()) {
+      case 'TR': return 'Türkiye';
+      case 'US': return 'Amerika Birleşik Devletleri';
+      case 'DE': return 'Almanya';
+      case 'AZ': return 'Azerbaycan';
+      case 'GB': case 'UK': return 'İngiltere';
+      case 'FR': return 'Fransa';
+      case 'NL': return 'Hollanda';
+      case 'RU': return 'Rusya';
+      case 'IT': return 'İtalya';
+      case 'ES': return 'İspanya';
+      case 'AT': return 'Avusturya';
+      case 'CH': return 'İsviçre';
+      case 'BE': return 'Belçika';
+      case 'CA': return 'Kanada';
+      case 'KZ': return 'Kazakistan';
+      default: return 'Türkiye';
+    }
+  }
+
+  Future<void> _resetNotificationBadge(User user) async {
+    if (kIsWeb) return;
+    try {
+      if (await AppBadgePlus.isSupported()) {
+        AppBadgePlus.updateBadge(0);
+      }
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({'unreadCount': 0});
+    } catch (e) {
+      debugPrint("Badge reset error: $e");
+    }
+  }
+
+  Future<void> _updateDailyStreak(User user, [Map<String, dynamic>? initialData]) async {
+    try {
+      final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+      Map<String, dynamic>? data = initialData;
+      if (data == null) {
+        final doc = await userRef.get().timeout(const Duration(seconds: 8));
+        if (!doc.exists) return;
+        data = doc.data();
+      }
+      if (data == null) return;
+
+      final stats = data['stats'] as Map<String, dynamic>? ?? {};
+      Timestamp? lastActive = stats['last_active_date'];
+      int currentStreak = stats['streak'] ?? 0;
+      int maxStreak = stats['max_streak'] ?? 0;
+
+      DateTime now = DateTime.now();
+      DateTime today = DateTime(now.year, now.month, now.day);
+
+      bool shouldUpdate = true;
+      if (lastActive != null) {
+        DateTime lastDateFull = lastActive.toDate();
+        DateTime lastDate = DateTime(lastDateFull.year, lastDateFull.month, lastDateFull.day);
+        final difference = today.difference(lastDate).inDays;
+        
+        if (difference == 0) {
+          shouldUpdate = false; // Already active today
+        } else if (difference == 1) {
+          currentStreak++;
+        } else {
+          currentStreak = 1;
+        }
+      } else {
+        currentStreak = 1;
+      }
+
+      if (shouldUpdate) {
+        if (currentStreak > maxStreak) maxStreak = currentStreak;
+        await userRef.set({
+          'stats': {
+            'last_active_date': FieldValue.serverTimestamp(),
+            'streak': currentStreak,
+            'max_streak': maxStreak,
+            'days_active': FieldValue.increment(1),
+          },
+        }, SetOptions(merge: true)).timeout(const Duration(seconds: 5));
+      }
+    } catch (e) {
+      debugPrint("Streak update error: $e");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final user = FirebaseAuth.instance.currentUser;
+    final currentUid = widget.userId ?? user?.uid;
+
+    if (user == null || currentUid == null) {
+      if (kIsWeb) {
+        return MainScreen(
+          toggleTheme: widget.toggleTheme,
+          isDarkMode: widget.isDarkMode,
+        );
+      }
+      return AuthScreen(
+        isDarkMode: widget.isDarkMode,
+        toggleTheme: widget.toggleTheme,
+        onLoginSuccess: () {
+          setState(() {
+            _isProfileLoaded = false;
+            _profileData = null;
+            _loadedUid = null;
+          });
+          _loadProfileAndInit();
+        },
+      );
+    }
+
+    // Profil yüklenirken veya henüz bu kullanıcıya ait veri gelmemişse yükleniyor göster
+    if (!_isProfileLoaded || _loadedUid != currentUid || _profileData == null) {
+      return Scaffold(
+        backgroundColor: widget.isDarkMode ? Colors.black : Colors.white,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(
+                l10n.uploading,
+                style: TextStyle(
+                    color: widget.isDarkMode ? Colors.white : Colors.black),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final isEmailUser = currentUser?.providerData
+            .any((p) => p.providerId == 'password') ?? false;
+
+    if (currentUser != null && isEmailUser && !currentUser.emailVerified) {
+      return VerifyEmailScreen(
+        user: currentUser,
+        onVerified: () {
+          setState(() {
+            _isProfileLoaded = false;
+            _profileData = null;
+            _loadedUid = null;
+          });
+          _loadProfileAndInit();
+        },
+      );
+    }
+
+    final isProfileSetupDone = _profileData?['isProfileSetupDone'] == true;
+
+    final rawUsername = _profileData?['username']?.toString().trim() ?? '';
+    final hasUsername = rawUsername.isNotEmpty &&
+        !rawUsername.contains('user_') &&
+        rawUsername != '@okur' &&
+        rawUsername != '@new_user';
+
+    final rawName = _profileData?['name']?.toString().trim() ?? '';
+    final hasName = rawName.isNotEmpty &&
+        rawName.toLowerCase() != 'user' &&
+        !rawName.startsWith('user_') &&
+        rawName != 'Okur' &&
+        rawName != 'Codex Üyesi';
+
+    // Kullanıcı profil kurulumunu tamamlamışsa VEYA
+    // geçerli bir isim ve kullanıcı adı zaten mevcutsa (eski/mevcut kullanıcılar) geçişe izin ver
+    final bool canProceed = isProfileSetupDone || (hasName && hasUsername);
+
+    if (!canProceed) {
+      debugPrint('🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning CompleteProfileScreen (Incomplete Profile: username=$rawUsername, name=$rawName, isDone=$isProfileSetupDone)');
+      return CompleteProfileScreen(
+        onComplete: () {
+          setState(() {
+            _isProfileLoaded = false;
+            _profileData = null;
+            _loadedUid = null;
+          });
+          _loadProfileAndInit();
+        },
+      );
+    }
+
+    debugPrint('🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning MainScreen!');
+    return MainScreen(
+      toggleTheme: widget.toggleTheme,
+      isDarkMode: widget.isDarkMode,
+    );
+  }
+}
+
