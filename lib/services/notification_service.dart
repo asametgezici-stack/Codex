@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:firebase_core/firebase_core.dart';
 import '../firebase_options.dart';
@@ -28,9 +29,23 @@ class NotificationService {
       FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
+  static StreamSubscription<String>? _tokenRefreshSubscription;
+
+  static bool get _isApplePlatform =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
 
   static Future<void> initialize() async {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+    if (_isApplePlatform) {
+      await _firebaseMessaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    }
 
     NotificationSettings settings = await _firebaseMessaging.requestPermission(
       alert: true,
@@ -39,7 +54,8 @@ class NotificationService {
       provisional: false,
     );
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional) {
       debugPrint('Bildirim izni verildi!');
       await saveTokenToDatabase();
     }
@@ -93,11 +109,49 @@ class NotificationService {
     });
   }
 
+  static Future<void> _persistFcmToken(String userId, String token) async {
+    final langCode = ui.PlatformDispatcher.instance.locale.languageCode;
+    await FirebaseFirestore.instance.collection('users').doc(userId).set(
+      {
+        'fcmToken': token,
+        'deviceLanguage': langCode,
+        'language': langCode,
+      },
+      SetOptions(merge: true),
+    );
+  }
+
+  static void _ensureTokenRefreshListener() {
+    _tokenRefreshSubscription ??=
+        _firebaseMessaging.onTokenRefresh.listen((newToken) {
+      final currentUid = FirebaseAuth.instance.currentUser?.uid;
+      if (currentUid == null || newToken.isEmpty) return;
+      _persistFcmToken(currentUid, newToken).catchError((e) {
+        debugPrint("Token yenileme kayıt hatası: $e");
+      });
+    });
+  }
+
   static Future<void> saveTokenToDatabase() async {
     String? userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
 
+    _ensureTokenRefreshListener();
+
     try {
+      if (_isApplePlatform) {
+        // Wait briefly for APNs registration on iOS/macOS so getToken() avoids apns-token-not-set.
+        String? apnsToken = await _firebaseMessaging.getAPNSToken();
+        for (int i = 0; i < 3 && apnsToken == null; i++) {
+          await Future.delayed(const Duration(milliseconds: 500));
+          apnsToken = await _firebaseMessaging.getAPNSToken();
+        }
+        if (apnsToken == null) {
+          debugPrint("APNs token henüz hazır değil; onTokenRefresh bekleniyor.");
+          return;
+        }
+      }
+
       String? token = await _firebaseMessaging.getToken(
         // TODO: Web için VAPID Key gereklidir. Lütfen 'fcm_setup_guide.md' dosyasındaki adımları takip edin.
         // Firebase Console -> Project Settings -> Cloud Messaging -> Web Configuration -> Generate Key Pair
@@ -106,26 +160,7 @@ class NotificationService {
             : null,
       );
       if (token != null) {
-        final langCode = ui.PlatformDispatcher.instance.locale.languageCode;
-        await FirebaseFirestore.instance.collection('users').doc(userId).set(
-          {
-            'fcmToken': token,
-            'deviceLanguage': langCode,
-            'language': langCode,
-          },
-          SetOptions(merge: true),
-        );
-
-        _firebaseMessaging.onTokenRefresh.listen((newToken) {
-          FirebaseFirestore.instance.collection('users').doc(userId).set(
-            {
-              'fcmToken': newToken,
-              'deviceLanguage': langCode,
-              'language': langCode,
-            },
-            SetOptions(merge: true),
-          );
-        });
+        await _persistFcmToken(userId, token);
       }
     } catch (e) {
       debugPrint("Token hatası: $e");
@@ -163,6 +198,9 @@ class NotificationService {
   }
 
   static Future<void> showForegroundNotification(RemoteMessage message) async {
+    // iOS/macOS displays foreground alerts via setForegroundNotificationPresentationOptions.
+    if (_isApplePlatform) return;
+
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
 

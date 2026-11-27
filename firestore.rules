@@ -904,6 +904,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    match /subscriptions/{subId} {
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
     // --- 17. EDİTÖR SEÇKİSİ PLAYLIST'LERİ (FEATURED PLAYLISTS) ---
     // Editör/admin tarafından oluşturulan küratörlü okuma listeleri.
     // Home sayfasındaki "Editör Seçkisi" carousel'inde gösterilir.

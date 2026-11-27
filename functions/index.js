@@ -1,5 +1,9 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
+const {
+  onDocumentCreated,
+  onDocumentUpdated,
+  onDocumentDeleted,
+} = require("firebase-functions/v2/firestore");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
@@ -227,9 +231,305 @@ const COIN_AMOUNTS = {
   coin_1000: 1000,
 };
 
+const APPLE_BUNDLE_ID = "com.codex.story.official";
+const APPLE_ROOT_CA_G3_SHA256 =
+  "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179";
+const APPLE_VERIFY_RECEIPT_PROD = "https://buy.itunes.apple.com/verifyReceipt";
+const APPLE_VERIFY_RECEIPT_SANDBOX =
+  "https://sandbox.itunes.apple.com/verifyReceipt";
+
+/**
+ * Normalizes a certificate SHA-256 fingerprint to lowercase hex.
+ * @param {string} fingerprint Raw colon-separated fingerprint.
+ * @return {string} Normalized lowercase hex fingerprint.
+ */
+function normalizeFingerprint(fingerprint) {
+  return String(fingerprint || "").replace(/:/g, "").toLowerCase();
+}
+
+/**
+ * Verifies an Apple StoreKit 2 JWS transaction against Apple Root CA - G3.
+ * @param {string} jws Compact JWS token from StoreKit 2.
+ * @param {string} expectedProductId Expected App Store product ID.
+ * @param {object} options Verification options ({isSubscription}).
+ * @return {object} Verified transaction metadata.
+ */
+function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
+  const parts = jws.split(".");
+  if (parts.length !== 3 || parts.some((p) => !p)) {
+    throw new HttpsError("invalid-argument", "Apple JWS verisi geçersiz.");
+  }
+
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  } catch (err) {
+    throw new HttpsError("invalid-argument", "Apple JWS içeriği çözümlenemedi.");
+  }
+
+  if (
+    !header ||
+    header.alg !== "ES256" ||
+    !Array.isArray(header.x5c) ||
+    header.x5c.length < 2
+  ) {
+    throw new HttpsError(
+      "permission-denied",
+      "Apple işlem sertifika zinciri eksik veya geçersiz.",
+    );
+  }
+
+  let certs;
+  try {
+    certs = header.x5c.map(
+      (derBase64) => new crypto.X509Certificate(Buffer.from(derBase64, "base64")),
+    );
+  } catch (err) {
+    throw new HttpsError("invalid-argument", "Apple x5c sertifikaları okunamadı.");
+  }
+
+  const checkTimeMs =
+    typeof payload.signedDate === "number" ? payload.signedDate : Date.now();
+  for (let i = 0; i < certs.length; i++) {
+    const validFromMs = Date.parse(certs[i].validFrom);
+    const validToMs = Date.parse(certs[i].validTo);
+    if (
+      !Number.isFinite(validFromMs) ||
+      !Number.isFinite(validToMs) ||
+      checkTimeMs < validFromMs ||
+      checkTimeMs > validToMs
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "Apple sertifikası geçerlilik süresi dışında.",
+      );
+    }
+    if (i < certs.length - 1) {
+      const parent = certs[i + 1];
+      if (!certs[i].verify(parent.publicKey) || !certs[i].checkIssued(parent)) {
+        throw new HttpsError(
+          "permission-denied",
+          "Apple sertifika zinciri doğrulanamadı.",
+        );
+      }
+    }
+  }
+
+  const rootCert = certs[certs.length - 1];
+  if (normalizeFingerprint(rootCert.fingerprint256) !== APPLE_ROOT_CA_G3_SHA256) {
+    throw new HttpsError(
+      "permission-denied",
+      "Apple Root CA - G3 parmak izi eşleşmiyor.",
+    );
+  }
+
+  const signedContent = Buffer.from(`${parts[0]}.${parts[1]}`, "utf8");
+  const signature = Buffer.from(parts[2], "base64url");
+  const isSignatureValid = crypto.verify(
+    "sha256",
+    signedContent,
+    {key: certs[0].publicKey, dsaEncoding: "ieee-p1363"},
+    signature,
+  );
+  if (!isSignatureValid) {
+    throw new HttpsError(
+      "permission-denied",
+      "Apple JWS imzası doğrulanamadı.",
+    );
+  }
+
+  if (payload.bundleId !== APPLE_BUNDLE_ID) {
+    throw new HttpsError(
+      "permission-denied",
+      "Satın alma farklı bir uygulamaya ait.",
+    );
+  }
+
+  if (payload.productId !== expectedProductId) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Satın alınan ürün kimliği eşleşmiyor.",
+    );
+  }
+
+  if (payload.revocationDate != null) {
+    throw new HttpsError("failed-precondition", "Bu satın alma iptal/iade edilmiş.");
+  }
+
+  let expiresAtMs = null;
+  if (options.isSubscription && payload.expiresDate != null) {
+    expiresAtMs = Number(payload.expiresDate);
+    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Abonelik süresi dolmuş görünüyor.",
+      );
+    }
+  }
+
+  return {
+    verified: true,
+    format: "storekit2_jws",
+    transactionId: payload.transactionId ? String(payload.transactionId) : null,
+    originalTransactionId: payload.originalTransactionId ?
+      String(payload.originalTransactionId) :
+      null,
+    environment: payload.environment || null,
+    expiresAtMs,
+  };
+}
+
+/**
+ * Posts a base64 receipt payload to Apple verifyReceipt endpoint.
+ * @param {string} url Apple verifyReceipt URL.
+ * @param {object} body Request body.
+ * @return {Promise<object>} Parsed JSON response.
+ */
+async function postAppleVerifyReceipt(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new HttpsError(
+      "unavailable",
+      `Apple doğrulama sunucusu yanıt vermedi (${response.status}).`,
+    );
+  }
+  return response.json();
+}
+
+/**
+ * Verifies a legacy StoreKit 1 base64 receipt against Apple servers.
+ * @param {string} receiptData Base64 encoded App Store receipt.
+ * @param {string} expectedProductId Expected product ID.
+ * @param {object} options Verification options ({isSubscription}).
+ * @return {Promise<object>} Verified transaction metadata.
+ */
+async function verifyAppleLegacyReceipt(
+  receiptData,
+  expectedProductId,
+  options = {},
+) {
+  const sharedSecret = process.env.APPLE_SHARED_SECRET;
+  const requestBody = {
+    "receipt-data": receiptData,
+    "exclude-old-transactions": true,
+  };
+  if (sharedSecret) {
+    requestBody.password = sharedSecret;
+  }
+
+  let result = await postAppleVerifyReceipt(
+    APPLE_VERIFY_RECEIPT_PROD,
+    requestBody,
+  );
+  if (result.status === 21007) {
+    result = await postAppleVerifyReceipt(
+      APPLE_VERIFY_RECEIPT_SANDBOX,
+      requestBody,
+    );
+  } else if (result.status === 21008) {
+    result = await postAppleVerifyReceipt(
+      APPLE_VERIFY_RECEIPT_PROD,
+      requestBody,
+    );
+  }
+
+  if (result.status === 21004 && !sharedSecret) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Sunucu üzerinde APPLE_SHARED_SECRET yapılandırılmamış.",
+    );
+  }
+
+  if (result.status !== 0) {
+    throw new HttpsError(
+      "permission-denied",
+      `Apple makbuz doğrulaması başarısız (status: ${result.status}).`,
+    );
+  }
+
+  if (result.receipt?.bundle_id !== APPLE_BUNDLE_ID) {
+    throw new HttpsError(
+      "permission-denied",
+      "Makbuz farklı bir uygulamaya ait.",
+    );
+  }
+
+  const allItems = [
+    ...(Array.isArray(result.latest_receipt_info) ?
+      result.latest_receipt_info :
+      []),
+    ...(Array.isArray(result.receipt?.in_app) ? result.receipt.in_app : []),
+  ].filter(
+    (item) =>
+      item &&
+      item.product_id === expectedProductId &&
+      !item.cancellation_date_ms,
+  );
+
+  if (allItems.length === 0) {
+    throw new HttpsError(
+      "permission-denied",
+      "Makbuzda geçerli ürün satın alması bulunamadı.",
+    );
+  }
+
+  allItems.sort(
+    (a, b) =>
+      Number(b.expires_date_ms || b.purchase_date_ms || 0) -
+      Number(a.expires_date_ms || a.purchase_date_ms || 0),
+  );
+  const latestItem = allItems[0];
+
+  let expiresAtMs = null;
+  if (options.isSubscription && latestItem.expires_date_ms != null) {
+    expiresAtMs = Number(latestItem.expires_date_ms);
+    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Abonelik süresi dolmuş görünüyor.",
+      );
+    }
+  }
+
+  return {
+    verified: true,
+    format: "storekit1_receipt",
+    transactionId: latestItem.transaction_id ?
+      String(latestItem.transaction_id) :
+      null,
+    originalTransactionId: latestItem.original_transaction_id ?
+      String(latestItem.original_transaction_id) :
+      null,
+    environment: result.environment || null,
+    expiresAtMs,
+  };
+}
+
+/**
+ * Verifies an Apple App Store purchase token (SK2 JWS or SK1 base64 receipt).
+ * @param {string} purchaseToken StoreKit verification data.
+ * @param {string} expectedProductId Expected product identifier.
+ * @param {object} options Verification options.
+ * @return {Promise<object>} Verified transaction details.
+ */
+async function verifyApplePurchase(purchaseToken, expectedProductId, options = {}) {
+  const trimmed = purchaseToken.trim();
+  if (trimmed.split(".").length === 3) {
+    return verifyAppleStoreKit2Jws(trimmed, expectedProductId, options);
+  }
+  return verifyAppleLegacyReceipt(trimmed, expectedProductId, options);
+}
+
 exports.buyCoins = onCall(async (request) => {
   const uid = verifyUser(request);
-  const { purchaseToken, productId, platform } = request.data || {};
+  const {purchaseToken, productId, platform} = request.data || {};
 
   if (!purchaseToken || typeof purchaseToken !== "string") {
     throw new HttpsError("invalid-argument", "Satın alma doğrulama verisi (purchaseToken) eksik.");
@@ -244,8 +544,22 @@ exports.buyCoins = onCall(async (request) => {
     throw new HttpsError("invalid-argument", `Geçersiz ürün kimliği: ${productId}`);
   }
 
-  // Güvenli Firestore belge ID'si oluştur (SHA-256 hash)
-  const safeToken = crypto.createHash("sha256").update(purchaseToken).digest("hex");
+  const normalizedPlatform =
+    typeof platform === "string" ? platform.toLowerCase() : "android";
+  let appleVerification = null;
+  if (normalizedPlatform === "ios" || normalizedPlatform === "macos") {
+    appleVerification = await verifyApplePurchase(purchaseToken, productId, {
+      isSubscription: false,
+    });
+  }
+
+  const idempotencySource = appleVerification?.transactionId ?
+    `ios_tx_${appleVerification.transactionId}` :
+    purchaseToken;
+  const safeToken = crypto
+    .createHash("sha256")
+    .update(idempotencySource)
+    .digest("hex");
   const purchaseRef = db.collection("purchases").doc(safeToken);
   const userRef = db.collection("users").doc(uid);
 
@@ -276,9 +590,14 @@ exports.buyCoins = onCall(async (request) => {
       userId: uid,
       productId: productId,
       amount: coinAmount,
-      platform: platform || "android",
+      platform: normalizedPlatform,
       type: "coins",
       purchaseToken: purchaseToken,
+      ...(appleVerification?.transactionId ? {
+        appleTransactionId: appleVerification.transactionId,
+        appleEnvironment: appleVerification.environment,
+        verificationFormat: appleVerification.format,
+      } : {}),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -296,7 +615,7 @@ exports.buyCoins = onCall(async (request) => {
       type: "coin_purchase",
       productId: productId,
       amount: coinAmount,
-      platform: platform || "android",
+      platform: normalizedPlatform,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -318,7 +637,7 @@ exports.rewardAdCoin = onCall(async (request) => {
     "stats.lastAdRewardAt": admin.firestore.FieldValue.serverTimestamp(),
   });
 
-  return { success: true, coinsAdded: 1 };
+  return {success: true, coinsAdded: 1};
 });
 
 // ==========================================
@@ -331,7 +650,7 @@ exports.rewardAdCoin = onCall(async (request) => {
  */
 exports.verifySubscription = onCall(async (request) => {
   const uid = verifyUser(request);
-  const { purchaseToken, productId, platform } = request.data || {};
+  const {purchaseToken, productId, platform} = request.data || {};
 
   if (!purchaseToken || typeof purchaseToken !== "string") {
     throw new HttpsError("invalid-argument", "Abonelik doğrulama verisi (purchaseToken) eksik.");
@@ -341,36 +660,68 @@ exports.verifySubscription = onCall(async (request) => {
     throw new HttpsError("invalid-argument", `Geçersiz abonelik kimliği: ${productId}`);
   }
 
-  const safeToken = crypto.createHash("sha256").update(purchaseToken).digest("hex");
+  const normalizedPlatform =
+    typeof platform === "string" ? platform.toLowerCase() : "android";
+  let appleVerification = null;
+  if (normalizedPlatform === "ios" || normalizedPlatform === "macos") {
+    appleVerification = await verifyApplePurchase(purchaseToken, productId, {
+      isSubscription: true,
+    });
+  }
+
+  const idempotencySource = appleVerification?.transactionId ?
+    `ios_sub_${appleVerification.transactionId}` :
+    purchaseToken;
+  const safeToken = crypto
+    .createHash("sha256")
+    .update(idempotencySource)
+    .digest("hex");
   const subRef = db.collection("subscriptions").doc(safeToken);
   const userRef = db.collection("users").doc(uid);
 
-  // 31 günlük abonelik süresi
-  const expiryDate = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
+  const expiryDate = appleVerification?.expiresAtMs ?
+    new Date(appleVerification.expiresAtMs) :
+    new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
 
   return await db.runTransaction(async (transaction) => {
-    const userDoc = await transaction.get(userRef);
+    const [userDoc, subDoc] = await Promise.all([
+      transaction.get(userRef),
+      transaction.get(subRef),
+    ]);
     if (!userDoc.exists) {
       throw new HttpsError("not-found", "Kullanıcı profili bulunamadı.");
+    }
+
+    if (subDoc.exists && subDoc.data()?.userId && subDoc.data().userId !== uid) {
+      throw new HttpsError(
+        "already-exists",
+        "Bu abonelik başka bir kullanıcı hesabına tanımlı.",
+      );
     }
 
     // Abonelik makbuzunu kaydet
     transaction.set(subRef, {
       userId: uid,
       productId: productId,
-      platform: platform || "android",
+      platform: normalizedPlatform,
       type: "subscription",
       purchaseToken: purchaseToken,
+      ...(appleVerification?.transactionId ? {
+        appleTransactionId: appleVerification.transactionId,
+        appleOriginalTransactionId: appleVerification.originalTransactionId,
+        appleEnvironment: appleVerification.environment,
+        verificationFormat: appleVerification.format,
+      } : {}),
       expiryDate: admin.firestore.Timestamp.fromDate(expiryDate),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, {merge: true});
 
     // Kullanıcı belgesini güncelle
     transaction.update(userRef, {
       isPremium: true,
       premiumExpiryDate: admin.firestore.Timestamp.fromDate(expiryDate),
       subscriptionId: productId,
-      subscriptionPlatform: platform || "android",
+      subscriptionPlatform: normalizedPlatform,
       lastSubscriptionCheck: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -384,12 +735,16 @@ exports.verifySubscription = onCall(async (request) => {
 
 /**
  * Abonelik yenileme işlemi
- * Manuel olarak veya Pub/Sub webhook ile çağrılabilir
+ * Yalnızca yönetici tarafından manuel yenileme için çağrılabilir
  * Her yenilemede 45 coin ekler
  */
 exports.renewSubscription = onCall(async (request) => {
-  const uid = verifyUser(request);
-  const userRef = db.collection("users").doc(uid);
+  const adminUid = await requireAdmin(request);
+  const targetUid =
+    typeof request.data?.targetUid === "string" && request.data.targetUid ?
+      request.data.targetUid :
+      adminUid;
+  const userRef = db.collection("users").doc(targetUid);
   const newExpiry = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
 
   await userRef.update({
@@ -399,7 +754,7 @@ exports.renewSubscription = onCall(async (request) => {
     lastSubscriptionRenew: admin.firestore.FieldValue.serverTimestamp(),
   });
 
-  return { success: true, renewed: true, expiryDate: newExpiry.toISOString() };
+  return {success: true, renewed: true, expiryDate: newExpiry.toISOString()};
 });
 
 /**
@@ -775,53 +1130,99 @@ exports.sendPushNotification = onDocumentCreated("users/{userId}/notifications/{
 });
 
 /**
- * Kullanıcı silindiğinde tüm referansları ve içerikleri temizleyen tetikleyici (v2).
+ * Kullanıcı silindiğinde veya silindi olarak işaretlendiğinde tüm referansları ve içerikleri temizler.
+ * @param {string} userId Cleaned user UID.
+ * @return {Promise<void>} Resolves when all batched updates complete.
+ */
+async function cleanupUserContent(userId) {
+  const [followingSnap, followersSnap, storiesSnap, discussionsSnap, readingListsSnap] =
+    await Promise.all([
+      db.collection("users").doc(userId).collection("following").get(),
+      db.collection("users").doc(userId).collection("followers").get(),
+      db.collection("stories").where("authorId", "==", userId).get(),
+      db.collection("discussions").where("authorId", "==", userId).get(),
+      db.collection("reading_lists").where("creatorId", "==", userId).get(),
+    ]);
+
+  const ops = [];
+
+  if (!followingSnap.empty) {
+    const targetRefs = followingSnap.docs.map((d) => db.collection("users").doc(d.id));
+    const targetDocs = await db.getAll(...targetRefs);
+    targetDocs.forEach((targetDoc) => {
+      if (targetDoc.exists) {
+        ops.push((batch) => {
+          batch.update(targetDoc.ref, {
+            followerCount: admin.firestore.FieldValue.increment(-1),
+            "stats.followers": admin.firestore.FieldValue.increment(-1),
+          });
+          batch.delete(targetDoc.ref.collection("followers").doc(userId));
+        });
+      }
+    });
+  }
+
+  if (!followersSnap.empty) {
+    const followerRefs = followersSnap.docs.map((d) => db.collection("users").doc(d.id));
+    const followerDocs = await db.getAll(...followerRefs);
+    followerDocs.forEach((followerDoc) => {
+      if (followerDoc.exists) {
+        ops.push((batch) => {
+          batch.update(followerDoc.ref, {
+            "stats.following": admin.firestore.FieldValue.increment(-1),
+          });
+          batch.delete(followerDoc.ref.collection("following").doc(userId));
+        });
+      }
+    });
+  }
+
+  storiesSnap.forEach((doc) => {
+    ops.push((batch) => batch.delete(doc.ref));
+  });
+
+  discussionsSnap.forEach((doc) => {
+    ops.push((batch) => batch.delete(doc.ref));
+  });
+
+  readingListsSnap.forEach((doc) => {
+    ops.push((batch) => batch.delete(doc.ref));
+  });
+
+  // Firestore WriteBatch limit is 500 operations; commit in safe chunks of 200 items (~400 ops max).
+  for (let i = 0; i < ops.length; i += 200) {
+    const chunk = ops.slice(i, i + 200);
+    const batch = db.batch();
+    chunk.forEach((applyOp) => applyOp(batch));
+    await batch.commit();
+  }
+}
+
+/**
+ * Kullanıcı belgesi silindiğinde tüm referansları ve içerikleri temizleyen tetikleyici (v2).
  */
 exports.onUserDelete = onDocumentDeleted("users/{userId}", async (event) => {
-  const userId = event.params.userId;
-  const batch = db.batch();
+  return cleanupUserContent(event.params.userId);
+});
 
-  // 1. Kullanıcının takip ettiği kişilerin takipçi sayısını düşür
-  const followingSnap = await db.collection("users").doc(userId).collection("following").get();
-  followingSnap.forEach((doc) => {
-    const targetRef = db.collection("users").doc(doc.id);
-    batch.update(targetRef, {
-      "followerCount": admin.firestore.FieldValue.increment(-1),
-      "stats.followers": admin.firestore.FieldValue.increment(-1),
-    });
-    batch.delete(targetRef.collection("followers").doc(userId));
-  });
-
-  // 2. Kullanıcıyı takip edenlerin takip edilen sayısını düşür
-  const followersSnap = await db.collection("users").doc(userId).collection("followers").get();
-  followersSnap.forEach((doc) => {
-    const followerRef = db.collection("users").doc(doc.id);
-    batch.update(followerRef, {
-      "stats.following": admin.firestore.FieldValue.increment(-1),
-    });
-    batch.delete(followerRef.collection("following").doc(userId));
-  });
-
-  // 3. Kullanıcının yazdığı tüm hikayeleri sil
-  const storiesSnap = await db.collection("stories").where("authorId", "==", userId).get();
-  storiesSnap.forEach((doc) => batch.delete(doc.ref));
-
-  // 4. Kullanıcının başlattığı tüm tartışmaları sil
-  const discussionsSnap = await db.collection("discussions").where("authorId", "==", userId).get();
-  discussionsSnap.forEach((doc) => batch.delete(doc.ref));
-
-  // 5. Okuma listelerinden kullanıcıyı sil
-  const readingListsSnap = await db.collection("reading_lists").where("creatorId", "==", userId).get();
-  readingListsSnap.forEach((doc) => batch.delete(doc.ref));
-
-  return batch.commit();
+/**
+ * Kullanıcı hesabı silindi (isDeleted: true) olarak işaretlendiğinde içerik ve takipçi temizliği yapar.
+ */
+exports.onUserMarkedDeleted = onDocumentUpdated("users/{userId}", async (event) => {
+  const beforeData = event.data?.before?.data();
+  const afterData = event.data?.after?.data();
+  if (!beforeData || !afterData) return null;
+  if (beforeData.isDeleted === true || afterData.isDeleted !== true) {
+    return null;
+  }
+  return cleanupUserContent(event.params.userId);
 });
 
 /**
  * Yeni bir eşleşme (Chat) oluştuğunda her iki tarafa bildirim gönderir.
  */
 exports.onMatchCreated = onDocumentCreated("chats/{chatId}", async (event) => {
-  const chatData = event.data.data();
+  const chatData = event.data?.data();
 
   // Sadece eşleşme ise ve katılımcılar varsa çalış
   if (!chatData || !chatData.isMatch || !chatData.participants || chatData.participants.length < 2) {
@@ -838,38 +1239,79 @@ exports.onMatchCreated = onDocumentCreated("chats/{chatId}", async (event) => {
     db.collection("users").doc(user2Id).get(),
   ]);
 
-  const user1Data = user1Doc.data();
-  const user2Data = user2Doc.data();
+  const user1Data = user1Doc.data() || {};
+  const user2Data = user2Doc.data() || {};
 
   const notifications = [];
 
   // User 1'e bildirim (User 2 ile eşleşti)
-  if (user1Data && user1Data.fcmToken) {
+  if (user1Data.fcmToken) {
     notifications.push({
       token: user1Data.fcmToken,
       notification: {
         title: "Yeni Eşleşme! 🎉",
         body: `${user2Data.name || "Biri"} ile eşleştin! Hemen sohbet et.`,
       },
-      data: { type: "chat", chatId: chatId, userId: user2Id, userImage: user2Data.profilePic || "" },
+      data: {
+        type: "chat",
+        chatId: String(chatId),
+        userId: String(user2Id),
+        userImage: String(user2Data.profilePic || ""),
+      },
+      apns: {
+        payload: {
+          aps: {
+            badge: (user1Data.unreadCount || 0) + 1,
+            sound: "default",
+          },
+        },
+      },
+      android: {
+        priority: "high",
+        notification: {
+          sound: "default",
+          channelId: "high_importance_channel",
+        },
+      },
     });
   }
 
   // User 2'ye bildirim (User 1 ile eşleşti)
-  if (user2Data && user2Data.fcmToken) {
+  if (user2Data.fcmToken) {
     notifications.push({
       token: user2Data.fcmToken,
       notification: {
         title: "Yeni Eşleşme! 🎉",
         body: `${user1Data.name || "Biri"} ile eşleştin! Hemen sohbet et.`,
       },
-      data: { type: "chat", chatId: chatId, userId: user1Id, userImage: user1Data.profilePic || "" },
+      data: {
+        type: "chat",
+        chatId: String(chatId),
+        userId: String(user1Id),
+        userImage: String(user1Data.profilePic || ""),
+      },
+      apns: {
+        payload: {
+          aps: {
+            badge: (user2Data.unreadCount || 0) + 1,
+            sound: "default",
+          },
+        },
+      },
+      android: {
+        priority: "high",
+        notification: {
+          sound: "default",
+          channelId: "high_importance_channel",
+        },
+      },
     });
   }
 
   if (notifications.length > 0) {
     await admin.messaging().sendEach(notifications);
   }
+  return null;
 });
 
 // ==========================================
