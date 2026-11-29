@@ -41,8 +41,54 @@ jobs:
           FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.FIREBASE_OPTIONS_DART_BASE64 }}
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
         run: |
-          printf '%s' "$FIREBASE_OPTIONS_DART_BASE64" | tr -d ' \r\n' | base64 --decode > lib/firebase_options.dart
-          printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | tr -d ' \r\n' | base64 --decode > ios/Runner/GoogleService-Info.plist
+          python3 - <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+
+          def decode_secret(var_name, out_path, raw_markers):
+              val = os.environ.get(var_name, "")
+              stripped = val.strip()
+              if any(marker in stripped for marker in raw_markers):
+                  data = stripped.encode("utf-8")
+              else:
+                  compact = re.sub(r"\s+", "", stripped)
+                  if compact.startswith('"') and compact.endswith('"') and len(compact) >= 2:
+                      compact = compact[1:-1]
+                  if compact.startswith("'") and compact.endswith("'") and len(compact) >= 2:
+                      compact = compact[1:-1]
+                  pad = (-len(compact)) % 4
+                  compact_padded = compact + ("=" * pad)
+                  try:
+                      data = base64.b64decode(compact_padded, validate=True)
+                  except (binascii.Error, ValueError):
+                      raise SystemExit(
+                          f"ERROR: Secret '{var_name}' is neither valid Base64 nor valid raw file content (char_len={len(stripped)}). Please re-copy and re-save this GitHub Secret."
+                      )
+              os.makedirs(os.path.dirname(out_path), exist_ok=True)
+              with open(out_path, "wb") as f:
+                  f.write(data)
+              print(f"Restored {out_path} ({len(data)} bytes) from {var_name}")
+
+          decode_secret(
+              "FIREBASE_OPTIONS_DART_BASE64",
+              "lib/firebase_options.dart",
+              ("class DefaultFirebaseOptions", "import 'package:firebase_core/"),
+          )
+          decode_secret(
+              "GOOGLE_SERVICE_INFO_PLIST_BASE64",
+              "ios/Runner/GoogleService-Info.plist",
+              ("<plist", "<key>GOOGLE_APP_ID</key>"),
+          )
+
+          dart_text = open("lib/firebase_options.dart", "r", encoding="utf-8", errors="replace").read()
+          if "DefaultFirebaseOptions" not in dart_text:
+              raise SystemExit(
+                  "ERROR: FIREBASE_OPTIONS_DART_BASE64 decoded, but does not contain DefaultFirebaseOptions (wrong file pasted?)."
+              )
+          PY
+          plutil -lint ios/Runner/GoogleService-Info.plist
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -70,8 +116,8 @@ jobs:
           PROFILE_PLIST=$RUNNER_TEMP/profile.plist
           KEYCHAIN_PATH=$RUNNER_TEMP/signing.keychain-db
 
-          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d ' \r\n' | base64 --decode > "$CERT_PATH"
-          printf '%s' "$PROVISIONING_PROFILE_BASE64" | tr -d ' \r\n' | base64 --decode > "$PROFILE_PATH"
+          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d ' \r\n' | python3 -c "import base64, sys; s = sys.stdin.read(); sys.stdout.buffer.write(base64.b64decode(s + '=' * ((-len(s)) % 4)))" > "$CERT_PATH"
+          printf '%s' "$PROVISIONING_PROFILE_BASE64" | tr -d ' \r\n' | python3 -c "import base64, sys; s = sys.stdin.read(); sys.stdout.buffer.write(base64.b64decode(s + '=' * ((-len(s)) % 4)))" > "$PROFILE_PATH"
 
           security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PROFILE_PLIST")
@@ -156,7 +202,18 @@ jobs:
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$APPSTORE_API_KEY_BASE64" | tr -d ' \r\n' | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_KEY_ID}.p8
+          python3 - <<'PY'
+          import base64, os, re
+          raw = os.environ["APPSTORE_API_KEY_BASE64"].strip()
+          if "BEGIN PRIVATE KEY" in raw:
+              data = raw.encode("utf-8")
+          else:
+              compact = re.sub(r"\s+", "", raw)
+              data = base64.b64decode(compact + "=" * ((-len(compact)) % 4))
+          out = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{os.environ['APPSTORE_KEY_ID'].strip()}.p8")
+          with open(out, "wb") as f:
+              f.write(data)
+          PY
 
           IPA_FILE=$(find build/ios/ipa -name "*.ipa" | head -n 1)
           test -n "$IPA_FILE"
