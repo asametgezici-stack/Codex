@@ -141,6 +141,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   bool _isDarkMode = false;
   bool _configLoaded = false;
   bool _isInitialized = false;
+  bool _adsInitStarted = false;
   User? _currentUser;
   late AppLinks _appLinks;
 
@@ -375,6 +376,13 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       if (mounted) {
         setState(() => _isInitialized = true);
       }
+      if (!kIsWeb && !_adsInitStarted) {
+        _adsInitStarted = true;
+        Future.delayed(
+          const Duration(milliseconds: 600),
+          _initializeAdsWithPrivacyConsent,
+        );
+      }
     }
   }
 
@@ -456,13 +464,25 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       }
     }
 
-    // 3. Reklam SDK'sını başlat
+    // 3. Reklam SDK'sını başlat (başarısız olursa bir kez tekrar dene)
     try {
-      await MobileAds.instance.initialize();
+      await MobileAds.instance
+          .initialize()
+          .timeout(const Duration(seconds: 10));
       debugPrint("✅ MobileAds SDK initialized.");
-      adSdkReady.value = true;
     } catch (e) {
-      debugPrint("⚠️ MobileAds initialization error: $e");
+      debugPrint("⚠️ MobileAds initialization error (retrying): $e");
+      await Future.delayed(const Duration(seconds: 4));
+      try {
+        await MobileAds.instance
+            .initialize()
+            .timeout(const Duration(seconds: 10));
+        debugPrint("✅ MobileAds SDK initialized on retry.");
+      } catch (e2) {
+        debugPrint("⚠️ MobileAds retry initialization error: $e2");
+      }
+    } finally {
+      adSdkReady.value = true;
     }
   }
 
@@ -480,12 +500,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       SmartRetentionNotificationService.recordAppOpen();
     }
 
-    // 3. Ads + UMP & iOS ATT Consent (App Store Guideline 5.1.2)
-    if (!kIsWeb) {
-      _initializeAdsWithPrivacyConsent();
-    }
-
-    // 4. Background sync
+    // 3. Background sync
     Future.delayed(const Duration(seconds: 10), () async {
       try {
         await SyncService.initializeBackgroundSync();

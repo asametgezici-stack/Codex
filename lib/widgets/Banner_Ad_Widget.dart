@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/premium_provider.dart';
+import '../services/ad_helper.dart';
 import '../main.dart' show adSdkReady;
 
 class BannerAdWidget extends ConsumerStatefulWidget {
@@ -23,52 +25,64 @@ class BannerAdWidget extends ConsumerStatefulWidget {
 }
 
 class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
+  static const int _maxRetries = 2;
+
   BannerAd? _bannerAd;
   bool _isAdLoaded = false;
   bool _isAdLoading = false;
+  int _retryCount = 0;
   AdSize? _adaptiveSize;
-  VoidCallback? _adSdkListener;
+  VoidCallback? _cancelSdkListener;
+  Timer? _retryTimer;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (widget.preloadedAd != null) return;
-    if (!_isAdLoading && !_isAdLoaded) {
+    if (!_isAdLoading && !_isAdLoaded && _cancelSdkListener == null) {
       _tryLoadAd();
     }
   }
 
-  void _tryLoadAd() {
-    if (adSdkReady.value) {
-      if (widget.isAdaptive) {
-        _loadAdaptiveAd();
-      } else {
-        _loadAd();
-      }
+  void _startLoad() {
+    if (!mounted || _isAdLoading || _isAdLoaded) return;
+    if (widget.isAdaptive) {
+      _loadAdaptiveAd();
     } else {
-      // SDK not ready yet — listen for it
-      _adSdkListener = () {
-        if (adSdkReady.value && mounted && !_isAdLoading && !_isAdLoaded) {
-          adSdkReady.removeListener(_adSdkListener!);
-          _adSdkListener = null;
-          if (widget.isAdaptive) {
-            _loadAdaptiveAd();
-          } else {
-            _loadAd();
-          }
-        }
-      };
-      adSdkReady.addListener(_adSdkListener!);
+      _loadAd();
     }
+  }
+
+  void _tryLoadAd() {
+    _cancelSdkListener?.call();
+    _cancelSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+      _cancelSdkListener = null;
+      _startLoad();
+    });
   }
 
   @override
   void dispose() {
-    if (_adSdkListener != null) {
-      adSdkReady.removeListener(_adSdkListener!);
-    }
+    _cancelSdkListener?.call();
+    _cancelSdkListener = null;
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
+  }
+
+  void _handleLoadFailure(Ad ad, LoadAdError err, String label) {
+    ad.dispose();
+    if (_bannerAd == ad) {
+      _bannerAd = null;
+    }
+    _isAdLoading = false;
+    debugPrint('$label failed to load: $err');
+    if (mounted && !_isAdLoaded && _retryCount < _maxRetries) {
+      _retryCount++;
+      final delay = Duration(seconds: 8 * _retryCount);
+      _retryTimer?.cancel();
+      _retryTimer = Timer(delay, _startLoad);
+    }
   }
 
   void _loadAd() {
@@ -88,11 +102,8 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
             });
           }
         },
-        onAdFailedToLoad: (ad, err) {
-          ad.dispose();
-          _isAdLoading = false;
-          debugPrint('BannerAd failed to load: $err');
-        },
+        onAdFailedToLoad: (ad, err) =>
+            _handleLoadFailure(ad, err, 'BannerAd'),
       ),
     )..load();
   }
@@ -104,7 +115,13 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
     try {
       // Get adaptive size safely after dependencies change
       final width = MediaQuery.of(context).size.width.truncate();
-      final AdSize? size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+      if (width <= 0) {
+        _isAdLoading = false;
+        _loadAd();
+        return;
+      }
+      final AdSize? size =
+          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
 
       if (size == null) {
         _isAdLoading = false;
@@ -112,7 +129,10 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
         return;
       }
 
-      if (!mounted) return;
+      if (!mounted) {
+        _isAdLoading = false;
+        return;
+      }
 
       setState(() {
         _adaptiveSize = size;
@@ -131,11 +151,8 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
               });
             }
           },
-          onAdFailedToLoad: (ad, err) {
-            ad.dispose();
-            _isAdLoading = false;
-            debugPrint('Adaptive BannerAd failed to load: $err');
-          },
+          onAdFailedToLoad: (ad, err) =>
+              _handleLoadFailure(ad, err, 'Adaptive BannerAd'),
         ),
       )..load();
     } catch (e) {

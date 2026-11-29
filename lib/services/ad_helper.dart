@@ -56,4 +56,24 @@ class AdHelper {
   static String get readingScreenInterstitialId => _interstitialId;
   static String get bannerAdUnitId => _bannerId;
   static String get interstitialAdUnitId => _interstitialId;
+
+  /// Invokes [onReady] once [sdkReady] becomes true, returning a disposer
+  /// callback to cancel the pending listener if the caller unmounts early.
+  static VoidCallback? runWhenSdkReady(
+    ValueNotifier<bool> sdkReady,
+    VoidCallback onReady,
+  ) {
+    if (sdkReady.value) {
+      onReady();
+      return null;
+    }
+    late final VoidCallback listener;
+    listener = () {
+      if (!sdkReady.value) return;
+      sdkReady.removeListener(listener);
+      onReady();
+    };
+    sdkReady.addListener(listener);
+    return () => sdkReady.removeListener(listener);
+  }
 }

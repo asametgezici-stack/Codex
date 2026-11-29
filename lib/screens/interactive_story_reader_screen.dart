@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/ad_helper.dart';
+import '../main.dart' show adSdkReady;
 import '../widgets/story/tip_dialog.dart';
 import '../providers/premium_provider.dart';
 
@@ -38,6 +39,7 @@ class _InteractiveStoryReaderScreenState
 
   // Reklam
   InterstitialAd? _interstitialAd;
+  VoidCallback? _cancelAdSdkListener;
 
   // Sosyal
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -55,6 +57,8 @@ class _InteractiveStoryReaderScreenState
 
   @override
   void dispose() {
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = null;
     _interstitialAd?.dispose();
     super.dispose();
   }
@@ -62,14 +66,27 @@ class _InteractiveStoryReaderScreenState
   // ==================== REKLAM ====================
   void _loadInterstitialAd() {
     if (kIsWeb) return;
-    InterstitialAd.load(
-      adUnitId: AdHelper.readingScreenInterstitialId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitialAd = ad,
-        onAdFailedToLoad: (_) {},
-      ),
-    );
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+      _cancelAdSdkListener = null;
+      if (!mounted) return;
+      InterstitialAd.load(
+        adUnitId: AdHelper.readingScreenInterstitialId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (!mounted) {
+              ad.dispose();
+              return;
+            }
+            _interstitialAd?.dispose();
+            _interstitialAd = ad;
+          },
+          onAdFailedToLoad: (err) =>
+              debugPrint('Interactive InterstitialAd failed to load: $err'),
+        ),
+      );
+    });
   }
 
   void _showAdThenNavigate(String targetNodeId) {
@@ -79,7 +96,9 @@ class _InteractiveStoryReaderScreenState
 
     // Her 3 geçişte bir reklam göster (Premium değilse)
     if (!isPremium && _nodeTransitionCount % 3 == 0 && _interstitialAd != null) {
-      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+      final adToShow = _interstitialAd!;
+      _interstitialAd = null;
+      adToShow.fullScreenContentCallback = FullScreenContentCallback(
         onAdDismissedFullScreenContent: (ad) {
           ad.dispose();
           _loadNodeById(targetNodeId);
@@ -89,7 +108,7 @@ class _InteractiveStoryReaderScreenState
           _loadNodeById(targetNodeId);
         },
       );
-      _interstitialAd!.show();
+      adToShow.show();
       _loadInterstitialAd(); // Sonraki için yenisi yükle
     } else {
       _loadNodeById(targetNodeId);

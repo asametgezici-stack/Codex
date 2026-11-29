@@ -30,35 +30,46 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   bool _hasMore = true;
   DocumentSnapshot? _lastDoc;
   final Map<int, BannerAd> _preloadedAds = {};
+  final Set<int> _loadingAdIndices = {};
+  VoidCallback? _cancelAdSdkListener;
 
   @override
   void initState() {
     super.initState();
     _fetchTeasers();
-    adSdkReady.addListener(_onAdSdkReady);
-    if (adSdkReady.value) {
-      _preloadAdForIndex(2);
-    }
-  }
-
-  void _onAdSdkReady() {
-    if (adSdkReady.value) {
-      _preloadAdForIndex(2);
-    }
+    _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+      _cancelAdSdkListener = null;
+      if (mounted) _preloadAdForIndex(2);
+    });
   }
 
   void _preloadAdForIndex(int index) {
-    if (_preloadedAds.containsKey(index)) return;
+    if (kIsWeb ||
+        !adSdkReady.value ||
+        _preloadedAds.containsKey(index) ||
+        _loadingAdIndices.contains(index)) {
+      return;
+    }
+    _loadingAdIndices.add(index);
 
-    final bannerAd = BannerAd(
+    late final BannerAd bannerAd;
+    bannerAd = BannerAd(
       adUnitId: AdHelper.munakasaFeedBannerId,
       request: const AdRequest(),
       size: AdSize.mediumRectangle,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          if (mounted) setState(() {});
+          _loadingAdIndices.remove(index);
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+          setState(() {
+            _preloadedAds[index] = bannerAd;
+          });
         },
         onAdFailedToLoad: (ad, err) {
+          _loadingAdIndices.remove(index);
           ad.dispose();
           _preloadedAds.remove(index);
           debugPrint('Preloaded BannerAd failed to load: $err');
@@ -66,7 +77,6 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       ),
     );
     bannerAd.load();
-    _preloadedAds[index] = bannerAd;
   }
 
   void _cleanupAds(int currentIndex) {
@@ -82,7 +92,8 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
 
   @override
   void dispose() {
-    adSdkReady.removeListener(_onAdSdkReady);
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = null;
     for (var ad in _preloadedAds.values) {
       ad.dispose();
     }

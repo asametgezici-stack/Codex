@@ -15,6 +15,7 @@ import 'create_teaser_screen.dart';
 import '../services/notification_service.dart';
 import '../services/smart_retention_notification_service.dart';
 import '../services/ad_helper.dart';
+import '../main.dart' show adSdkReady;
 import '../services/edge_tts_service.dart';
 import '../services/xp_service.dart';
 import '../widgets/banner_ad_widget.dart';
@@ -129,6 +130,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   // Reklamlar
   InterstitialAd? _interstitialAd;
+  VoidCallback? _cancelAdSdkListener;
   DocumentSnapshot? _nextChapterDocToNavigate;
   int? _nextChapterIndexToNavigate;
   String? _authorVoiceNoteUrl;
@@ -237,6 +239,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _editorState.dispose();
     _scrollController.dispose();
     _focusNode.dispose();
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = null;
     _interstitialAd?.dispose();
     super.dispose();
   }
@@ -1049,12 +1053,28 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   // --- Reklam ve Navigasyon Mantığı ---
 
   void _loadInterstitialAd() {
-    InterstitialAd.load(
+    if (kIsWeb) return;
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+      _cancelAdSdkListener = null;
+      if (!mounted) return;
+      InterstitialAd.load(
         adUnitId: AdHelper.readingScreenInterstitialId,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
-            onAdLoaded: (ad) => _interstitialAd = ad,
-            onAdFailedToLoad: (_) {}));
+          onAdLoaded: (ad) {
+            if (!mounted) {
+              ad.dispose();
+              return;
+            }
+            _interstitialAd?.dispose();
+            _interstitialAd = ad;
+          },
+          onAdFailedToLoad: (err) =>
+              debugPrint('Reading InterstitialAd failed to load: $err'),
+        ),
+      );
+    });
   }
 
   // OPTIMIZED: Skip Firestore if chapter list was passed from previous screen
@@ -1085,7 +1105,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _nextChapterDocToNavigate = doc;
     _nextChapterIndexToNavigate = index;
     if (_interstitialAd != null) {
-      _interstitialAd!.fullScreenContentCallback =
+      final adToShow = _interstitialAd!;
+      _interstitialAd = null;
+      adToShow.fullScreenContentCallback =
           FullScreenContentCallback(onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         _handleNextNavigation();
@@ -1093,7 +1115,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         ad.dispose();
         _handleNextNavigation();
       });
-      _interstitialAd!.show();
+      adToShow.show();
     } else {
       _handleNextNavigation();
     }
