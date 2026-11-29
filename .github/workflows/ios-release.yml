@@ -30,27 +30,40 @@ jobs:
             APPSTORE_API_KEY_BASE64 \
             APPSTORE_KEY_ID \
             APPSTORE_ISSUER_ID; do
-            if [ -z "${!var}" ]; then
+            if [ -z "$(printf '%s' "${!var}" | tr -d ' \r\n')" ]; then
               echo "ERROR: Missing required GitHub Secret: $var"
               exit 1
             fi
           done
 
-      - name: Restore Firebase config files
+      - name: Restore and validate config, API key, and signing secrets
         env:
           FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.FIREBASE_OPTIONS_DART_BASE64 }}
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          APPSTORE_API_KEY_BASE64: ${{ secrets.APPSTORE_API_KEY_BASE64 }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
         run: |
-          python3 - <<'PY'
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+
+          python3 - "$CERT_PATH" "$PROFILE_PATH" <<'PY'
           import base64
           import binascii
           import os
           import re
+          import sys
 
-          def decode_secret(var_name, out_path, raw_markers):
+          cert_path, profile_path = sys.argv[1], sys.argv[2]
+
+          def decode_secret(var_name, out_path, raw_markers=()):
               val = os.environ.get(var_name, "")
               stripped = val.strip()
-              if any(marker in stripped for marker in raw_markers):
+              if raw_markers and any(marker in stripped for marker in raw_markers):
                   data = stripped.encode("utf-8")
               else:
                   compact = re.sub(r"\s+", "", stripped)
@@ -58,8 +71,7 @@ jobs:
                       compact = compact[1:-1]
                   if compact.startswith("'") and compact.endswith("'") and len(compact) >= 2:
                       compact = compact[1:-1]
-                  pad = (-len(compact)) % 4
-                  compact_padded = compact + ("=" * pad)
+                  compact_padded = compact + ("=" * ((-len(compact)) % 4))
                   try:
                       data = base64.b64decode(compact_padded, validate=True)
                   except (binascii.Error, ValueError):
@@ -70,25 +82,124 @@ jobs:
               with open(out_path, "wb") as f:
                   f.write(data)
               print(f"Restored {out_path} ({len(data)} bytes) from {var_name}")
+              return data
 
-          decode_secret(
+          def verify_dart_balanced(source):
+              in_single = False
+              in_double = False
+              escape = False
+              paren = 0
+              brace = 0
+              i = 0
+              n = len(source)
+              while i < n:
+                  ch = source[i]
+                  if escape:
+                      escape = False
+                  elif in_single:
+                      if ch == "\\":
+                          escape = True
+                      elif ch == "'":
+                          in_single = False
+                  elif in_double:
+                      if ch == "\\":
+                          escape = True
+                      elif ch == '"':
+                          in_double = False
+                  elif ch == "/" and i + 1 < n and source[i + 1] == "/":
+                      nl = source.find("\n", i)
+                      i = n if nl == -1 else nl
+                  elif ch == "'":
+                      in_single = True
+                  elif ch == '"':
+                      in_double = True
+                  elif ch == "(":
+                      paren += 1
+                  elif ch == ")":
+                      paren -= 1
+                  elif ch == "{":
+                      brace += 1
+                  elif ch == "}":
+                      brace -= 1
+                  if paren < 0 or brace < 0:
+                      return False, f"unexpected closing delimiter (paren={paren}, brace={brace})"
+                  i += 1
+              if in_single or in_double:
+                  return False, "unterminated string literal"
+              if paren != 0 or brace != 0:
+                  return False, f"unclosed delimiters (unclosed '('={paren}, unclosed '{{'={brace})"
+              if not source.rstrip().endswith("}"):
+                  return False, "file does not end with '}'"
+              return True, "ok"
+
+          dart_bytes = decode_secret(
               "FIREBASE_OPTIONS_DART_BASE64",
               "lib/firebase_options.dart",
               ("class DefaultFirebaseOptions", "import 'package:firebase_core/"),
           )
+          dart_text = dart_bytes.decode("utf-8", errors="replace")
+          if "DefaultFirebaseOptions" not in dart_text or "static const FirebaseOptions ios" not in dart_text:
+              raise SystemExit(
+                  "ERROR: FIREBASE_OPTIONS_DART_BASE64 decoded, but does not contain DefaultFirebaseOptions / ios config."
+              )
+          ok, reason = verify_dart_balanced(dart_text)
+          if not ok:
+              raise SystemExit(
+                  f"ERROR: Secret 'FIREBASE_OPTIONS_DART_BASE64' produced an incomplete or truncated lib/firebase_options.dart "
+                  f"({len(dart_bytes)} bytes, {reason}). Re-copy the FULL file Base64 and re-save this secret."
+              )
+
           decode_secret(
               "GOOGLE_SERVICE_INFO_PLIST_BASE64",
               "ios/Runner/GoogleService-Info.plist",
               ("<plist", "<key>GOOGLE_APP_ID</key>"),
           )
 
-          dart_text = open("lib/firebase_options.dart", "r", encoding="utf-8", errors="replace").read()
-          if "DefaultFirebaseOptions" not in dart_text:
+          api_key_id = re.sub(r"\s+", "", os.environ["APPSTORE_KEY_ID"])
+          p8_out = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{api_key_id}.p8")
+          p8_bytes = decode_secret(
+              "APPSTORE_API_KEY_BASE64",
+              p8_out,
+              ("-----BEGIN PRIVATE KEY-----",),
+          )
+          os.chmod(p8_out, 0o600)
+          p8_text = p8_bytes.decode("utf-8", errors="replace")
+          if "-----BEGIN PRIVATE KEY-----" not in p8_text or "-----END PRIVATE KEY-----" not in p8_text:
               raise SystemExit(
-                  "ERROR: FIREBASE_OPTIONS_DART_BASE64 decoded, but does not contain DefaultFirebaseOptions (wrong file pasted?)."
+                  "ERROR: Secret 'APPSTORE_API_KEY_BASE64' is missing BEGIN/END PRIVATE KEY markers (truncated or wrong file)."
               )
+
+          decode_secret("BUILD_CERTIFICATE_BASE64", cert_path)
+          decode_secret("PROVISIONING_PROFILE_BASE64", profile_path)
           PY
+
           plutil -lint ios/Runner/GoogleService-Info.plist
+
+          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PROFILE_PLIST")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$PROFILE_PLIST")
+          echo "Using Provisioning Profile: $PROFILE_NAME ($PROFILE_UUID)"
+
+          security create-keychain -p "$P12_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -s "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$P12_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -t 7200 -u "$KEYCHAIN_PATH"
+
+          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -A
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$P12_PASSWORD" "$KEYCHAIN_PATH"
+
+          IDENTITY_OUTPUT=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH")
+          echo "$IDENTITY_OUTPUT"
+          if echo "$IDENTITY_OUTPUT" | grep -q "0 valid identities found"; then
+            echo "ERROR: No valid code signing identity imported into signing keychain."
+            exit 1
+          fi
+
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+          cp "$PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"${PROFILE_UUID}.mobileprovision"
+          cp "$PROFILE_PATH" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"${PROFILE_UUID}.mobileprovision"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -102,42 +213,17 @@ jobs:
           flutter config --no-enable-swift-package-manager
           flutter precache --ios
           flutter pub get
+          dart analyze lib/firebase_options.dart
           cd ios
           pod install --repo-update
 
-      - name: Install Certificate and Provisioning Profile
+      - name: Configure Xcode signing and entitlements
         env:
-          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
         run: |
-          CERT_PATH=$RUNNER_TEMP/certificate.p12
-          PROFILE_PATH=$RUNNER_TEMP/profile.mobileprovision
-          PROFILE_PLIST=$RUNNER_TEMP/profile.plist
-          KEYCHAIN_PATH=$RUNNER_TEMP/signing.keychain-db
-
-          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d ' \r\n' | python3 -c "import base64, sys; s = sys.stdin.read(); sys.stdout.buffer.write(base64.b64decode(s + '=' * ((-len(s)) % 4)))" > "$CERT_PATH"
-          printf '%s' "$PROVISIONING_PROFILE_BASE64" | tr -d ' \r\n' | python3 -c "import base64, sys; s = sys.stdin.read(); sys.stdout.buffer.write(base64.b64decode(s + '=' * ((-len(s)) % 4)))" > "$PROFILE_PATH"
-
-          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
-          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PROFILE_PLIST")
+          security unlock-keychain -p "$P12_PASSWORD" "$RUNNER_TEMP/signing.keychain-db"
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$PROFILE_PLIST")
-          echo "Using Provisioning Profile: $PROFILE_NAME ($PROFILE_UUID)"
-
-          security create-keychain -p "$P12_PASSWORD" "$KEYCHAIN_PATH"
-          security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
-          security default-keychain -s "$KEYCHAIN_PATH"
-          security unlock-keychain -p "$P12_PASSWORD" "$KEYCHAIN_PATH"
-          security set-keychain-settings -t 3600 -u "$KEYCHAIN_PATH"
-
-          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -A
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$P12_PASSWORD" "$KEYCHAIN_PATH"
-          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
-
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
-          cp "$PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"${PROFILE_UUID}.mobileprovision"
-          cp "$PROFILE_PATH" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"${PROFILE_UUID}.mobileprovision"
 
           python3 - "$PROFILE_PLIST" "$PROFILE_NAME" <<'PY'
           import plistlib
@@ -152,6 +238,17 @@ jobs:
           print("Provisioning profile entitlements:", sorted(entitlements.keys()))
           if "aps-environment" not in entitlements:
               print("WARNING: Provisioning profile is missing aps-environment (Push Notifications).")
+
+          aps_env = entitlements.get("aps-environment")
+          if isinstance(aps_env, str) and aps_env:
+              ent_path = "ios/Runner/Runner.entitlements"
+              with open(ent_path, "rb") as f:
+                  ent_plist = plistlib.load(f)
+              if ent_plist.get("aps-environment") != aps_env:
+                  print(f"Syncing {ent_path} aps-environment: {ent_plist.get('aps-environment')} -> {aps_env}")
+                  ent_plist["aps-environment"] = aps_env
+                  with open(ent_path, "wb") as f:
+                      plistlib.dump(ent_plist, f)
 
           team_ids = profile_data.get("TeamIdentifier") or []
           team_id = team_ids[0] if team_ids else "T7484L9YLH"
@@ -176,52 +273,61 @@ jobs:
           if not match:
               raise RuntimeError("Runner Release XCBuildConfiguration not found")
 
-          settings = re.sub(
-              r'DEVELOPMENT_TEAM = [^;]+;',
-              f'DEVELOPMENT_TEAM = {team_id};',
-              match.group(2),
-          )
-          extra = (
-              '\n\t\t\t\tCODE_SIGN_STYLE = Manual;'
-              '\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";'
-              f'\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile_name}";'
-          )
-          updated = content[:match.start(2)] + settings + extra + content[match.end(2):]
+          cleaned_lines = [
+              line for line in match.group(2).splitlines()
+              if not any(
+                  key in line
+                  for key in (
+                      "DEVELOPMENT_TEAM =",
+                      "CODE_SIGN_STYLE =",
+                      "CODE_SIGN_IDENTITY",
+                      "PROVISIONING_PROFILE_SPECIFIER =",
+                  )
+              )
+          ]
+          cleaned_lines.extend([
+              f"\t\t\t\tDEVELOPMENT_TEAM = {team_id};",
+              "\t\t\t\tCODE_SIGN_STYLE = Manual;",
+              '\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";',
+              f'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile_name}";',
+          ])
+          updated = content[:match.start(2)] + "\n".join(cleaned_lines) + content[match.end(2):]
           with open(pbxproj_path, "w", encoding="utf-8") as f:
               f.write(updated)
           PY
 
       - name: Build and Export IPA
         run: |
-          flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
+          set -o pipefail
+          BUILD_LOG="$RUNNER_TEMP/flutter_build_ipa.log"
+          if ! flutter build ipa --release --export-options-plist=ios/ExportOptions.plist 2>&1 | tee "$BUILD_LOG"; then
+            echo "================ BUILD FAILURE SUMMARY ================"
+            grep -n -E "(^| )([Ee]rror:|fatal error:|ARCHIVE FAILED|EXPORT FAILED|PhaseScriptExecution failed|kernel_snapshot_program failed|CodeSign failed|Provisioning profile)" "$BUILD_LOG" | tail -n 80 || true
+            echo "======================================================="
+            exit 1
+          fi
 
       - name: Upload IPA to App Store Connect
         env:
-          APPSTORE_API_KEY_BASE64: ${{ secrets.APPSTORE_API_KEY_BASE64 }}
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          python3 - <<'PY'
-          import base64, os, re
-          raw = os.environ["APPSTORE_API_KEY_BASE64"].strip()
-          if "BEGIN PRIVATE KEY" in raw:
-              data = raw.encode("utf-8")
-          else:
-              compact = re.sub(r"\s+", "", raw)
-              data = base64.b64decode(compact + "=" * ((-len(compact)) % 4))
-          out = os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{os.environ['APPSTORE_KEY_ID'].strip()}.p8")
-          with open(out, "wb") as f:
-              f.write(data)
-          PY
+          API_KEY_ID=$(printf '%s' "$APPSTORE_KEY_ID" | tr -d ' \r\n')
+          API_ISSUER_ID=$(printf '%s' "$APPSTORE_ISSUER_ID" | tr -d ' \r\n')
+          P8_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+          test -s "$P8_PATH"
 
           IPA_FILE=$(find build/ios/ipa -name "*.ipa" | head -n 1)
-          test -n "$IPA_FILE"
+          if [ -z "$IPA_FILE" ]; then
+            echo "ERROR: No .ipa file found in build/ios/ipa"
+            exit 1
+          fi
+          echo "Uploading IPA: $IPA_FILE"
           xcrun altool --upload-app \
             -f "$IPA_FILE" \
             -t ios \
-            --apiKey "$APPSTORE_KEY_ID" \
-            --apiIssuer "$APPSTORE_ISSUER_ID"
+            --apiKey "$API_KEY_ID" \
+            --apiIssuer "$API_ISSUER_ID"
 
       - name: Cleanup Keychain
         if: always()
