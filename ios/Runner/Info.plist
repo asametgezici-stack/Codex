@@ -60,7 +60,7 @@
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Profilinizi düzenlerken konumunuzu otomatik belirleyebilmeniz için izin gereklidir.</string>
 		<key>GADApplicationIdentifier</key>
-		<string>ca-app-pub-4348464336484193~1827025826</string>
+		<string>ca-app-pub-4348464336484193~6892572670</string>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
 		<key>NSUserTrackingUsageDescription</key>

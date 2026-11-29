@@ -1,9 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 class AdHelper {
-  static const _productionBannerId = 'ca-app-pub-4348464336484193/8200862488';
-  static const _productionInterstitialId =
+  static const _androidProductionBannerId =
+      'ca-app-pub-4348464336484193/8200862488';
+  static const _androidProductionInterstitialId =
       'ca-app-pub-4348464336484193/6478563180';
+
+  static const _iosProductionBannerId =
+      'ca-app-pub-4348464336484193/9631637847';
+  static const _iosProductionInterstitialId =
+      'ca-app-pub-4348464336484193/9440066157';
 
   static const _androidTestBannerId =
       'ca-app-pub-3940256099942544/6300978111';
@@ -17,42 +23,37 @@ class AdHelper {
   static String _platformUnitId({
     required String androidTestId,
     required String iosTestId,
-    required String productionId,
+    required String androidProductionId,
+    required String iosProductionId,
   }) {
     if (kIsWeb) return '';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return kDebugMode ? androidTestId : productionId;
+      return kDebugMode ? androidTestId : androidProductionId;
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
-      return kDebugMode ? iosTestId : productionId;
+      return kDebugMode ? iosTestId : iosProductionId;
     }
     return '';
   }
 
-  static String get munakasaFeedBannerId => _platformUnitId(
+  static String get _bannerId => _platformUnitId(
         androidTestId: _androidTestBannerId,
         iosTestId: _iosTestBannerId,
-        productionId: _productionBannerId,
+        androidProductionId: _androidProductionBannerId,
+        iosProductionId: _iosProductionBannerId,
       );
 
-  static String get readingScreenBannerId => _platformUnitId(
-        androidTestId: _androidTestBannerId,
-        iosTestId: _iosTestBannerId,
-        productionId: _productionBannerId,
-      );
-
-  static String get storyDetailBannerId => _platformUnitId(
-        androidTestId: _androidTestBannerId,
-        iosTestId: _iosTestBannerId,
-        productionId: _productionBannerId,
-      );
-
-  static String get readingScreenInterstitialId => _platformUnitId(
+  static String get _interstitialId => _platformUnitId(
         androidTestId: _androidTestInterstitialId,
         iosTestId: _iosTestInterstitialId,
-        productionId: _productionInterstitialId,
+        androidProductionId: _androidProductionInterstitialId,
+        iosProductionId: _iosProductionInterstitialId,
       );
 
-  static String get bannerAdUnitId => readingScreenBannerId;
-  static String get interstitialAdUnitId => readingScreenInterstitialId;
+  static String get munakasaFeedBannerId => _bannerId;
+  static String get readingScreenBannerId => _bannerId;
+  static String get storyDetailBannerId => _bannerId;
+  static String get readingScreenInterstitialId => _interstitialId;
+  static String get bannerAdUnitId => _bannerId;
+  static String get interstitialAdUnitId => _interstitialId;
 }
