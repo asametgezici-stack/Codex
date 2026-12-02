@@ -1,15 +1,15 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/firestore_constants.dart';
+import '../common/codex_cached_image.dart';
 
 /// Tam genişlik spotlight kartı — öne çıkan tek bir hikayeyi
 /// sinematik bir şekilde sergiler. Glassmorphic overlay,
 /// bulanık arka plan, ve animasyonlu gradient border ile.
-class SpotlightStoryCard extends StatefulWidget {
+class SpotlightStoryCard extends StatelessWidget {
   final Map<String, dynamic> storyData;
   final String storyId;
 
@@ -20,33 +20,10 @@ class SpotlightStoryCard extends StatefulWidget {
   });
 
   @override
-  State<SpotlightStoryCard> createState() => _SpotlightStoryCardState();
-}
-
-class _SpotlightStoryCardState extends State<SpotlightStoryCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _shimmerController;
-
-  @override
-  void initState() {
-    super.initState();
-    _shimmerController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _shimmerController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final data = widget.storyData;
+    final data = storyData;
 
     final title = data['title'] ?? '';
     final author = data['realAuthorName'] ?? data['authorName'] ?? '';
@@ -66,7 +43,7 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
           builder: (c) => StoryDetailScreen(
             storyTitle: title,
             imageUrl: coverUrl,
-            storyId: widget.storyId,
+            storyId: storyId,
           ),
         ),
       ),
@@ -77,9 +54,9 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.5 : 0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.18),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -88,39 +65,30 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Blurred background image
-              CachedNetworkImage(
+              // 1. Static full-bleed cover with blur-free editorial scrim
+              CodexCachedImage(
                 imageUrl: coverUrl,
                 fit: BoxFit.cover,
-                memCacheHeight: 400,
-                errorWidget: (c, u, e) => Container(color: Colors.grey[900]),
+                memCacheWidth: 320,
+                memCacheHeight: 420,
+                errorWidget: Container(color: CodexTokens.dark.bgCanvas),
               ),
-              BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                child: Container(
-                  color: Colors.black.withOpacity(0.5),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      CodexTokens.dark.bgCanvas.withValues(alpha: 0.78),
+                      CodexTokens.dark.bgCanvas.withValues(alpha: 0.94),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: CodexTokens.dark.accentPrimary.withValues(alpha: 0.32),
+                    width: 1.2,
+                  ),
                 ),
-              ),
-
-              // 2. Animated gradient shimmer border
-              AnimatedBuilder(
-                animation: _shimmerController,
-                builder: (context, child) {
-                  final l10n = AppLocalizations.of(context)!;
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: Color.lerp(
-                          Colors.orange.withOpacity(0.3),
-                          Colors.purple.withOpacity(0.3),
-                          _shimmerController.value,
-                        )!,
-                        width: 1.5,
-                      ),
-                    ),
-                  );
-                },
               ),
 
               // 3. Content
@@ -131,27 +99,28 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
                   children: [
                     // Cover image
                     Hero(
-                      tag: 'spotlight_${widget.storyId}',
+                      tag: 'spotlight_$storyId',
                       child: Container(
                         width: 120,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.5),
-                              blurRadius: 12,
-                              offset: const Offset(4, 4),
+                              color: Colors.black.withValues(alpha: 0.45),
+                              blurRadius: 10,
+                              offset: const Offset(3, 4),
                             ),
                           ],
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: CachedNetworkImage(
+                          child: CodexCachedImage(
                             imageUrl: coverUrl,
                             fit: BoxFit.cover,
-                            memCacheHeight: 500,
-                            errorWidget: (c, u, e) =>
-                                Container(color: Colors.grey[800]),
+                            memCacheWidth: 300,
+                            memCacheHeight: 450,
+                            errorWidget: Container(
+                                color: CodexTokens.dark.surfaceElevated),
                           ),
                         ),
                       ),
@@ -175,11 +144,11 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: Colors.orange.withOpacity(0.2),
+                                      color: Colors.orange.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
                                           color:
-                                              Colors.orange.withOpacity(0.3)),
+                                              Colors.orange.withValues(alpha: 0.3)),
                                     ),
                                     child: Text(
                                       cat,
@@ -253,7 +222,7 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.orange.withOpacity(0.3),
+                                      color: Colors.orange.withValues(alpha: 0.3),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -295,7 +264,7 @@ class _SpotlightStoryCardState extends State<SpotlightStoryCard>
                               ),
                               const SizedBox(width: 8),
                               Icon(Icons.star_rounded,
-                                  color: Colors.amber.withOpacity(0.5),
+                                  color: Colors.amber.withValues(alpha: 0.5),
                                   size: 12),
                               const SizedBox(width: 4),
                               Text(

@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'dart:io' show Platform;
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,9 +17,11 @@ import '../providers/store_provider.dart';
 import '../providers/premium_provider.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../services/notification_service.dart';
+import '../services/user_session_stream.dart';
 
 class CoinStoreScreen extends ConsumerStatefulWidget {
-  const CoinStoreScreen({super.key});
+  final bool initialFocusPremium;
+  const CoinStoreScreen({super.key, this.initialFocusPremium = false});
 
   @override
   ConsumerState<CoinStoreScreen> createState() => _CoinStoreScreenState();
@@ -224,53 +230,42 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final codex = CodexTokens.of(context);
     if (kIsWeb) {
       return Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+        backgroundColor: codex.bgCanvas,
         appBar: AppBar(
           title: Text(l10n.codexStore,
               style: GoogleFonts.outfit(fontWeight: FontWeight.w800)),
         ),
         body: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 40),
-                padding: const EdgeInsets.all(40),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.white.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.05),
-                  ),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 40),
+            padding: const EdgeInsets.all(40),
+            decoration: BoxDecoration(
+              color: codex.surfaceCard,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: codex.borderSubtle),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.shopping_bag_outlined,
+                    size: 64, color: codex.accentPrimary.withValues(alpha: 0.6)),
+                const SizedBox(height: 20),
+                Text(
+                  l10n.webPaymentNotSupported,
+                  style: GoogleFonts.outfit(
+                      fontSize: 18, fontWeight: FontWeight.w700, color: codex.textPrimary),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.shopping_bag_outlined,
-                        size: 64, color: Colors.orange.withValues(alpha: 0.4)),
-                    const SizedBox(height: 20),
-                    Text(
-                      l10n.webPaymentNotSupported,
-                      style: GoogleFonts.outfit(
-                          fontSize: 18, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      l10n.useMobileForCoins,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.outfit(
-                          color: Colors.grey, fontSize: 14),
-                    ),
-                  ],
+                const SizedBox(height: 10),
+                Text(
+                  l10n.useMobileForCoins,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                      color: codex.textSecondary, fontSize: 14),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -290,109 +285,118 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
       {'amount': 1000, 'price': isLocalUser ? "₺349.99" : "\$24.99", 'id': 'coin_1000'},
     ];
 
+    final t = context.folio;
     final storeBody = CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
         // App Bar
         SliverAppBar(
-          expandedHeight: 120,
+          expandedHeight: 112,
           pinned: true,
           stretch: true,
-          backgroundColor: isDark
-              ? const Color(0xFF0D0D1A).withValues(alpha: 0.95)
-              : Colors.white.withValues(alpha: 0.95),
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : Colors.black87,
-              size: 20,
+          backgroundColor: t.bgCanvas,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leadingWidth: 58,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              size: 40,
+              onPressed: () => Navigator.of(context).pop(),
             ),
-            onPressed: () => Navigator.of(context).pop(),
           ),
           flexibleSpace: FlexibleSpaceBar(
-            titlePadding: const EdgeInsets.only(left: 56, bottom: 14, right: 16),
-            title: Text(
-              l10n.codexStore,
-              style: GoogleFonts.outfit(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
+            titlePadding: const EdgeInsetsDirectional.only(
+              start: 64,
+              bottom: 14,
+              end: 16,
             ),
-            background: Stack(
-              fit: StackFit.expand,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.orange.withValues(alpha: isDark ? 0.18 : 0.08),
-                        Colors.amber.withValues(alpha: isDark ? 0.08 : 0.03),
-                        isDark ? const Color(0xFF0D0D1A) : Colors.white,
-                      ],
+                Flexible(
+                  child: FolioMonoBadge(
+                    label: folioUpper(context, l10n.codexStore),
+                    backgroundColor: t.surfaceElevated,
+                    textColor: t.inkPrimary,
+                    borderColor: t.borderSubtle,
+                    fontSize: 12.5,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
                     ),
                   ),
                 ),
               ],
             ),
+            background: Container(color: t.bgCanvas),
           ),
         ),
 
-        // 1. Current Coin Balance Header
-        SliverToBoxAdapter(
-          child: _buildUserBalanceCard(context, isDark, premiumState.isActive, l10n),
-        ),
-
-        // 2. VIP Codex Premium Subscription Card
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: _buildPremiumCard(
-              context,
-              l10n,
-              storeState,
-              storeNotifier,
-              premiumState,
-              isDark,
+        if (widget.initialFocusPremium) ...[
+          // 1. VIP Codex Premium Subscription Card (Prioritized)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
+              child: _buildPremiumCard(
+                context,
+                l10n,
+                storeState,
+                storeNotifier,
+                premiumState,
+                isDark,
+              ),
             ),
           ),
-        ),
+          // 2. Current Coin Balance Header
+          SliverToBoxAdapter(
+            child: _buildUserBalanceCard(context, isDark, premiumState.isActive, l10n),
+          ),
+        ] else ...[
+          // 1. Current Coin Balance Header
+          SliverToBoxAdapter(
+            child: _buildUserBalanceCard(context, isDark, premiumState.isActive, l10n),
+          ),
+          // 2. VIP Codex Premium Subscription Card
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: _buildPremiumCard(
+                context,
+                l10n,
+                storeState,
+                storeNotifier,
+                premiumState,
+                isDark,
+              ),
+            ),
+          ),
+        ],
 
         // Section Title: Jeton Paketleri
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
             child: Row(
               children: [
-                Container(
-                  width: 4,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: Colors.amber,
-                    borderRadius: BorderRadius.circular(2),
+                Expanded(
+                  child: FolioSectionHeader(
+                    title: l10n.localeName == 'tr'
+                        ? "Jeton Paketleri"
+                        : "Coin Packages",
+                    padding: EdgeInsets.zero,
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  (l10n.localeName == 'tr' ? "Jeton Paketleri" : "Coin Packages").toUpperCase(),
-                  style: GoogleFonts.outfit(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                FolioMonoBadge(
+                  label: folioUpper(
+                    context,
+                    l10n.localeName == 'tr' ? "Tek Seferlik" : "One-Time",
                   ),
-                ),
-                const Spacer(),
-                Text(
-                  l10n.localeName == 'tr' ? "Tek Seferlik" : "One-Time",
-                  style: GoogleFonts.outfit(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white38 : Colors.black38,
-                  ),
+                  backgroundColor: t.surfaceElevated,
+                  textColor: t.inkMuted,
+                  borderColor: t.borderSubtle,
                 ),
               ],
             ),
@@ -403,8 +407,8 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
         if (storeState.isLoading)
           const SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: WalletSkeleton(),
             ),
           )
         else
@@ -413,9 +417,9 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: isDesktop ? 4 : 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: isDesktop ? 0.85 : 0.68,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: isDesktop ? 0.85 : 0.70,
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
@@ -462,7 +466,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(l10n.storeConnectionFailed),
-                              backgroundColor: Colors.orange,
+                              backgroundColor: t.signalCoral,
                             ),
                           );
                         }
@@ -489,7 +493,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     );
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : const Color(0xFFF8F9FA),
+      backgroundColor: t.bgCanvas,
       body: isDesktop
           ? Center(
               child: ConstrainedBox(
@@ -510,9 +514,10 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
   ) {
     final currentUser = FirebaseAuth.instance.currentUser;
     if (currentUser == null) return const SizedBox.shrink();
+    final t = context.folio;
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').doc(currentUser.uid).snapshots(),
+      stream: UserSessionStream.instance.streamFor(currentUser.uid),
       builder: (context, snapshot) {
         int userCoins = 0;
         if (snapshot.hasData && snapshot.data?.data() != null) {
@@ -520,126 +525,83 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
           userCoins = (data['codexCoins'] as num?)?.toInt() ?? 0;
         }
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [const Color(0xFF1E1B2E), const Color(0xFF141220)]
-                  : [Colors.white, const Color(0xFFFFF9F0)],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.amber.withValues(alpha: isDark ? 0.3 : 0.4),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.amber.withValues(alpha: isDark ? 0.08 : 0.12),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFB300), Color(0xFFFF6F00)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withValues(alpha: 0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.diamond_rounded, color: Colors.white, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.localeName == 'tr' ? "Mevcut Bakiyeniz" : "Current Balance",
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white60 : Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          "$userCoins",
-                          style: GoogleFonts.outfit(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.localeName == 'tr' ? "Codex Jeton" : "Codex Coins",
-                          style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFFFF9800),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (isPremium)
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: FolioBentoCard(
+            padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
+            child: Row(
+              children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFD700), Color(0xFFFFA000)],
+                    color: t.signalCoral.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.signalCoral.withValues(alpha: 0.3),
+                      width: FolioMetrics.hairline,
                     ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.amber.withValues(alpha: 0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Icon(
+                    Icons.diamond_rounded,
+                    color: t.signalCoral,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.workspace_premium, size: 14, color: Colors.black87),
-                      const SizedBox(width: 4),
                       Text(
-                        "VIP",
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.black87,
+                        (l10n.localeName == 'tr'
+                                ? "Mevcut Bakiyeniz"
+                                : "Current Balance")
+                            .toUpperCase(),
+                        style: FolioTypography.mono(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                          color: t.inkMuted,
                         ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            "$userCoins",
+                            style: FolioTypography.display(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.6,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            l10n.localeName == 'tr' ? "Codex Jeton" : "Codex Coins",
+                            style: FolioTypography.mono(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.signalCoral,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-            ],
+                if (isPremium)
+                  FolioMonoBadge(
+                    label: 'VIP',
+                    icon: Icons.workspace_premium,
+                    backgroundColor: t.contrastBlock,
+                    textColor: t.contrastInk,
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -657,243 +619,253 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
   ) {
     final isPremium = premiumState.isActive;
     final subscription = storeState.subscriptionProduct;
+    final t = context.folio;
+    final accent = isPremium ? t.statusSuccess : t.signalCoral;
 
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isPremium
-              ? [const Color(0xFF1B4332), const Color(0xFF081C15)]
-              : isDark
-                  ? [const Color(0xFF2E190E), const Color(0xFF1C1014), const Color(0xFF131024)]
-                  : [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2), Colors.white],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
         border: Border.all(
-          color: isPremium
-              ? Colors.greenAccent.withValues(alpha: 0.4)
-              : Colors.amber.withValues(alpha: isDark ? 0.35 : 0.5),
-          width: 1.5,
+          color: accent.withValues(alpha: 0.45),
+          width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: (isPremium ? Colors.green : Colors.orange).withValues(alpha: isDark ? 0.2 : 0.15),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: isPremium
-                          ? [Colors.greenAccent, Colors.teal]
-                          : [const Color(0xFFFFD700), const Color(0xFFFF8C00)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (isPremium ? Colors.green : Colors.amber).withValues(alpha: 0.4),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    isPremium ? Icons.verified : Icons.workspace_premium,
-                    color: isPremium ? Colors.white : Colors.black87,
-                    size: 28,
-                  ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -24,
+            top: -24,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.22),
+                  width: 14,
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            "Codex Premium",
-                            style: GoogleFonts.outfit(
-                              color: isDark || isPremium ? Colors.white : Colors.black87,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 20,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (isPremium)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.greenAccent.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.greenAccent, width: 0.8),
-                              ),
-                              child: Text(
-                                l10n.premiumActive.toUpperCase(),
-                                style: GoogleFonts.outfit(
-                                  color: Colors.greenAccent,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isPremium && premiumState.premiumExpiryDate != null
-                            ? l10n.premiumExpiryDate(_formatDate(premiumState.premiumExpiryDate!))
-                            : (l10n.localeName == 'tr' ? "Ayrıcalıklı okuma ve AI deneyimi" : "Exclusive reading & AI experience"),
-                        style: GoogleFonts.outfit(
-                          color: isDark || isPremium ? Colors.white70 : Colors.black54,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.16),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.4),
+                          width: FolioMetrics.hairline,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            // Feature rows
-            _buildFeatureRow(Icons.block_rounded, l10n.premiumFeatureNoAds, isDark || isPremium),
-            const SizedBox(height: 8),
-            _buildFeatureRow(Icons.diamond_rounded, l10n.premiumFeatureMonthlyCoins, isDark || isPremium),
-            const SizedBox(height: 8),
-            _buildFeatureRow(Icons.verified_rounded, l10n.premiumFeatureBadge, isDark || isPremium),
-            const SizedBox(height: 8),
-            _buildFeatureRow(Icons.smart_toy_rounded, l10n.localeName == 'tr' ? "Codex AI Karakter Sohbeti" : "Codex AI Character Chat", isDark || isPremium),
-
-            const SizedBox(height: 18),
-
-            if (!isPremium) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
+                      child: Icon(
+                        isPremium ? Icons.verified_rounded : Icons.workspace_premium,
+                        color: accent,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            l10n.localeName == 'tr' ? "AYLIK ABONELİK" : "MONTHLY PASS",
-                            style: GoogleFonts.outfit(
-                              color: isDark ? Colors.amber.shade300 : Colors.amber.shade900,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 10,
-                              letterSpacing: 1.0,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  "Codex Premium",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FolioTypography.display(
+                                    color: t.contrastInk,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 20,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (isPremium)
+                                FolioMonoBadge(
+                                  label: l10n.premiumActive.toUpperCase(),
+                                  backgroundColor:
+                                      t.statusSuccess.withValues(alpha: 0.2),
+                                  textColor: t.statusSuccess,
+                                  borderColor:
+                                      t.statusSuccess.withValues(alpha: 0.4),
+                                ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 3),
                           Text(
-                            subscription?.price ?? (isLocalUser ? '139,00 ₺ / ay' : '\$7.90 / mo'),
-                            style: GoogleFonts.outfit(
-                              color: isDark ? Colors.white : Colors.black87,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 18,
-                              letterSpacing: -0.5,
+                            isPremium && premiumState.premiumExpiryDate != null
+                                ? l10n.premiumExpiryDate(
+                                    _formatDate(premiumState.premiumExpiryDate!),
+                                  )
+                                : (l10n.localeName == 'tr'
+                                    ? "Ayrıcalıklı okuma ve AI deneyimi"
+                                    : "Exclusive reading & AI experience"),
+                            style: FolioTypography.body(
+                              color: t.contrastInk.withValues(alpha: 0.72),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    ElevatedButton(
-                      onPressed: storeState.isPurchasing
-                          ? null
-                          : () {
-                              if (subscription != null) {
-                                storeNotifier.purchaseSubscription();
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(l10n.storeConnectionFailed),
-                                    backgroundColor: Colors.orange,
-                                  ),
-                                );
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFFB300),
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: storeState.isPurchasing
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                            )
-                          : Text(
-                              l10n.purchaseButton,
-                              style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
-                              ),
-                            ),
-                    ),
                   ],
                 ),
-              ),
-            ] else
-              Center(
-                child: TextButton.icon(
-                  onPressed: _handleRestorePurchases,
-                  icon: const Icon(Icons.refresh_rounded, size: 16, color: Colors.white70),
-                  label: Text(
-                    l10n.restorePurchases,
-                    style: GoogleFonts.outfit(color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13),
-                  ),
+                const SizedBox(height: 18),
+
+                // Feature rows
+                _buildFeatureRow(Icons.block_rounded, l10n.premiumFeatureNoAds, true),
+                const SizedBox(height: 8),
+                _buildFeatureRow(Icons.diamond_rounded, l10n.premiumFeatureMonthlyCoins, true),
+                const SizedBox(height: 8),
+                _buildFeatureRow(Icons.verified_rounded, l10n.premiumFeatureBadge, true),
+                const SizedBox(height: 8),
+                _buildFeatureRow(
+                  Icons.smart_toy_rounded,
+                  l10n.localeName == 'tr'
+                      ? "Codex AI Karakter Sohbeti"
+                      : "Codex AI Character Chat",
+                  true,
                 ),
-              ),
-          ],
-        ),
+
+                const SizedBox(height: 18),
+
+                if (!isPremium) ...[
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: t.contrastInk.withValues(alpha: 0.06),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                        color: t.contrastInk.withValues(alpha: 0.12),
+                        width: FolioMetrics.hairline,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.localeName == 'tr'
+                                    ? "AYLIK ABONELİK"
+                                    : "MONTHLY PASS",
+                                style: FolioTypography.mono(
+                                  color: t.signalCoral,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                subscription?.price ??
+                                    (storeState.isLoading
+                                        ? (l10n.localeName == 'tr'
+                                            ? 'Fiyat yükleniyor...'
+                                            : 'Loading price...')
+                                        : (l10n.localeName == 'tr'
+                                            ? 'Fiyat alınamadı'
+                                            : 'Price unavailable')),
+                                style: FolioTypography.display(
+                                  color: t.contrastInk,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 18,
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        FolioTactileButton(
+                          label: l10n.purchaseButton,
+                          height: 44,
+                          variant: FolioButtonVariant.primaryCoral,
+                          phase: storeState.isPurchasing
+                              ? FolioButtonPhase.loading
+                              : FolioButtonPhase.idle,
+                          onPressed: storeState.isPurchasing
+                              ? null
+                              : () {
+                                  if (subscription != null) {
+                                    storeNotifier.purchaseSubscription();
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.storeConnectionFailed),
+                                        backgroundColor: t.signalCoral,
+                                      ),
+                                    );
+                                  }
+                                },
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: _handleRestorePurchases,
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        size: 16,
+                        color: t.contrastInk.withValues(alpha: 0.78),
+                      ),
+                      label: Text(
+                        l10n.restorePurchases,
+                        style: FolioTypography.body(
+                          color: t.contrastInk.withValues(alpha: 0.78),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildFeatureRow(IconData icon, String text, bool isLightText) {
+    final t = context.folio;
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(4),
+          width: 22,
+          height: 22,
           decoration: BoxDecoration(
-            color: Colors.amber.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
+            color: t.signalCoral.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
           ),
-          child: const Icon(Icons.check_rounded, color: Colors.amber, size: 14),
+          child: Icon(Icons.check_rounded, color: t.signalCoral, size: 14),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: GoogleFonts.outfit(
-              color: isLightText ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
-              fontSize: 12.5,
+            style: FolioTypography.body(
+              color: t.contrastInk.withValues(alpha: 0.9),
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -910,92 +882,88 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     required String priceLabel,
     required VoidCallback onBuy,
   }) {
+    final t = context.folio;
     final Color tierColor;
-    final Color tierBg;
     final String tierBadge;
     final IconData tierIcon;
 
     if (amount >= 1000) {
-      tierColor = const Color(0xFFB388FF); // Royal Amethyst
-      tierBg = const Color(0xFF7C4DFF);
+      tierColor = t.signalCoral;
       tierBadge = "+%40 BONUS";
       tierIcon = Icons.auto_awesome_rounded;
     } else if (amount >= 500) {
-      tierColor = const Color(0xFFFFB300); // Gold
-      tierBg = const Color(0xFFFF8F00);
+      tierColor = t.petrolTeal;
       tierBadge = "ÇOK SATAN";
       tierIcon = Icons.stars_rounded;
     } else if (amount >= 100) {
-      tierColor = const Color(0xFF00E676); // Emerald
-      tierBg = const Color(0xFF00C853);
+      tierColor = t.statusSuccess;
       tierBadge = "POPÜLER";
       tierIcon = Icons.diamond_rounded;
     } else {
-      tierColor = const Color(0xFF00E5FF); // Cyan
-      tierBg = const Color(0xFF00B0FF);
+      tierColor = t.inkPrimary;
       tierBadge = "BAŞLANGIÇ";
       tierIcon = Icons.diamond_outlined;
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161524) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
         border: Border.all(
-          color: tierColor.withValues(alpha: isDark ? 0.25 : 0.35),
-          width: 1.2,
+          color: amount >= 500
+              ? tierColor.withValues(alpha: 0.45)
+              : t.borderSubtle,
+          width: amount >= 500 ? 1.2 : FolioMetrics.hairline,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: tierColor.withValues(alpha: isDark ? 0.08 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Top Tier Badge
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: BoxDecoration(
-              color: tierColor.withValues(alpha: isDark ? 0.15 : 0.12),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              color: tierColor.withValues(alpha: 0.1),
+              border: Border(
+                bottom: BorderSide(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
             ),
             child: Text(
               tierBadge,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                color: isDark ? tierColor : tierBg,
+              style: FolioTypography.mono(
+                color: tierColor,
                 fontWeight: FontWeight.w800,
                 fontSize: 10,
-                letterSpacing: 0.8,
+                letterSpacing: 0.9,
               ),
             ),
           ),
 
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  // Icon with soft glowing background
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [
-                          tierColor.withValues(alpha: 0.28),
-                          tierColor.withValues(alpha: 0.04),
-                        ],
+                      color: tierColor.withValues(alpha: 0.12),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                        color: tierColor.withValues(alpha: 0.25),
+                        width: FolioMetrics.hairline,
                       ),
-                      shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: Icon(tierIcon, color: tierColor, size: 28),
+                      child: Icon(tierIcon, color: tierColor, size: 24),
                     ),
                   ),
 
@@ -1005,49 +973,35 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                     children: [
                       Text(
                         "$amount",
-                        style: GoogleFonts.outfit(
+                        style: FolioTypography.display(
                           fontSize: 24,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.5,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: t.inkPrimary,
                         ),
                       ),
                       Text(
                         "CODEX JETON",
-                        style: GoogleFonts.outfit(
+                        style: FolioTypography.mono(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: isDark ? Colors.white54 : Colors.black54,
+                          letterSpacing: 0.7,
+                          color: t.inkMuted,
                         ),
                       ),
                     ],
                   ),
 
                   // Price Button
-                  SizedBox(
-                    width: double.infinity,
+                  FolioTactileButton(
+                    label: priceLabel,
+                    expanded: true,
                     height: 38,
-                    child: ElevatedButton(
-                      onPressed: onBuy,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: tierColor.withValues(alpha: isDark ? 0.2 : 0.12),
-                        foregroundColor: isDark ? tierColor : tierBg,
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: tierColor.withValues(alpha: 0.5), width: 1),
-                        ),
-                      ),
-                      child: Text(
-                        priceLabel,
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
+                    padding: EdgeInsets.zero,
+                    variant: amount >= 1000
+                        ? FolioButtonVariant.primaryCoral
+                        : FolioButtonVariant.contrastSolid,
+                    onPressed: onBuy,
                   ),
                 ],
               ),
@@ -1060,37 +1014,32 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
 
   /// 4. Platform Security & Restore Section
   Widget _buildTrustInfoSection(BuildContext context, bool isDark, AppLocalizations l10n) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Column(
-        children: [
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(18.0),
+        child: Column(
+          children: [
           Row(
             children: [
               Icon(
                 isApplePlatform ? Icons.apple : Icons.shop_two_rounded,
                 size: 20,
-                color: isApplePlatform ? (isDark ? Colors.white : Colors.black) : Colors.green,
+                color: isApplePlatform ? t.inkPrimary : t.statusSuccess,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   isApplePlatform ? "Apple App Store Güvencesi" : "Google Play Güvenli Ödeme",
-                  style: GoogleFonts.outfit(
-                    fontSize: 13,
+                  style: FolioTypography.display(
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: t.inkPrimary,
                   ),
                 ),
               ),
-              const Icon(Icons.verified_user_rounded, color: Colors.green, size: 16),
+              Icon(Icons.verified_user_rounded, color: t.statusSuccess, size: 17),
             ],
           ),
           const SizedBox(height: 8),
@@ -1098,33 +1047,37 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
             l10n.localeName == 'tr'
                 ? "Tüm ödeme işlemleri doğrudan Google Play / Apple Store üzerinden uçtan uca şifrelenmiş olarak gerçekleşir. Jetonlar satın alma anında hesabınıza otomatik tanımlanır."
                 : "All payments are processed securely through Google Play / Apple Store. Coins are automatically credited to your account upon purchase.",
-            style: GoogleFonts.outfit(
-              fontSize: 11,
-              height: 1.4,
-              color: isDark ? Colors.white60 : Colors.black54,
+            style: FolioTypography.body(
+              fontSize: 11.5,
+              height: 1.45,
+              color: t.inkSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Center(
             child: TextButton.icon(
               onPressed: _handleRestorePurchases,
-              icon: const Icon(Icons.restore_rounded, size: 16),
+              icon: Icon(Icons.restore_rounded, size: 16, color: t.signalCoral),
               label: Text(
                 l10n.restorePurchases,
-                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600),
+                style: FolioTypography.body(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: t.signalCoral,
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             l10n.localeName == 'tr'
                 ? "Aylık Premium abonelik (1 Ay) süre bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. Mağaza hesap ayarlarından yönetilebilir."
                 : "Monthly Premium subscription (1 Month) auto-renews unless cancelled at least 24 hours before the end of the current period. Manage in your store account settings.",
             textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
+            style: FolioTypography.body(
               fontSize: 10.5,
               height: 1.4,
-              color: isDark ? Colors.white38 : Colors.black45,
+              color: t.inkMuted,
             ),
           ),
           const SizedBox(height: 6),
@@ -1142,11 +1095,10 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 ),
                 child: Text(
                   l10n.privacyPolicyTitle,
-                  style: GoogleFonts.outfit(
+                  style: FolioTypography.body(
                     fontSize: 11,
-                    decoration: TextDecoration.underline,
-                    color: isDark ? Colors.white60 : Colors.black54,
-                  ),
+                    color: t.inkSecondary,
+                  ).copyWith(decoration: TextDecoration.underline),
                 ),
               ),
               TextButton(
@@ -1159,17 +1111,17 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 ),
                 child: Text(
                   l10n.termsOfUseTitle,
-                  style: GoogleFonts.outfit(
+                  style: FolioTypography.body(
                     fontSize: 11,
-                    decoration: TextDecoration.underline,
-                    color: isDark ? Colors.white60 : Colors.black54,
-                  ),
+                    color: t.inkSecondary,
+                  ).copyWith(decoration: TextDecoration.underline),
                 ),
               ),
             ],
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1180,35 +1132,42 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     String content,
     String closeLabel,
   ) {
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Text(
           title,
-          style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 17),
+          style: FolioTypography.display(
+            fontWeight: FontWeight.w800,
+            fontSize: 17,
+            color: t.inkPrimary,
+          ),
         ),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
             child: Text(
               content,
-              style: GoogleFonts.outfit(
-                fontSize: 13,
-                height: 1.5,
-                color: isDark ? Colors.white70 : Colors.black87,
+              style: FolioTypography.body(
+                fontSize: 13.5,
+                height: 1.55,
+                color: t.inkSecondary,
               ),
             ),
           ),
         ),
         actions: [
-          TextButton(
+          FolioTactileButton(
+            label: closeLabel.toUpperCase(),
+            height: 38,
+            variant: FolioButtonVariant.tonalSurface,
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              closeLabel.toUpperCase(),
-              style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: Colors.orange),
-            ),
           ),
         ],
       ),

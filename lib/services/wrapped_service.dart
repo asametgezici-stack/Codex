@@ -35,8 +35,6 @@ class WrappedService {
       // Count stories read this year
       int storiesRead = 0;
       int chaptersRead = 0;
-      Map<String, int> genreCounts = {};
-      Map<String, int> authorCounts = {};
       
       for (final doc in librarySnap.docs) {
         final data = doc.data();

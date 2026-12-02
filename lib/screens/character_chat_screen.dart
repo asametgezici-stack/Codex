@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -7,6 +6,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../services/local_ai_service.dart';
 import '../services/app_config_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 class CharacterChatScreen extends StatefulWidget {
   final String storyId;
@@ -491,7 +493,7 @@ class _CharacterChatScreenState extends State<CharacterChatScreen>
             : chapSnap.docs;
         for (int i = 0; i < docs.length; i++) {
           final data = docs[i].data();
-          final title = data['title'] ?? 'Bölüm';
+          final title = data['title'] ?? (mounted ? AppLocalizations.of(context)?.chapter : null) ?? 'Chapter';
           final content = (data['content'] ?? '') as String;
           final trimmedContent = content.length > 350
               ? '${content.substring(0, 350)}...'
@@ -634,31 +636,53 @@ Karakter: ${d['name']}
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leadingWidth: 58,
+        leading: Center(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+              size: 38,
+              backgroundColor: t.surfaceCard,
+              iconColor: t.inkPrimary,
+            ),
+          ),
+        ),
+        titleSpacing: 6,
         title: Row(
           children: [
-            _buildCharacterAvatar(28),
+            _buildCharacterAvatar(32),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.characterName,
-                      style: GoogleFonts.merriweather(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white)),
+                  Text(
+                    widget.characterName,
+                    style: FolioTypography.display(
+                      fontSize: 16,
+                      color: t.inkPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Text(
                     _backendInfo.isNotEmpty
-                        ? '⚡ ${AppLocalizations.of(context)!.appName} AI'
-                        : AppLocalizations.of(context)!.codexPreparing,
-                    style:
-                        GoogleFonts.outfit(fontSize: 11, color: Colors.white70),
+                        ? 'LIVE // ${AppLocalizations.of(context)!.appName.toUpperCase()} AI'
+                        : AppLocalizations.of(context)!.codexPreparing.toUpperCase(),
+                    style: FolioTypography.mono(
+                      fontSize: 10,
+                      color: t.signalCoral,
+                    ),
                   ),
                 ],
               ),
@@ -666,30 +690,24 @@ Karakter: ${d['name']}
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline, color: Colors.white70),
-            onPressed: _showInfoDialog,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FolioIconButton(
+              icon: Icons.info_outline_rounded,
+              onPressed: _showInfoDialog,
+              size: 38,
+              backgroundColor: t.surfaceCard,
+              iconColor: t.inkPrimary,
+            ),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: FolioMetrics.hairline, color: t.borderSubtle),
+        ),
       ),
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? [
-                    const Color(0xFF0D0D1A),
-                    const Color(0xFF1A1A2E),
-                    const Color(0xFF16213E)
-                  ]
-                : [
-                    const Color(0xFF2C3E50),
-                    const Color(0xFF3498DB),
-                    const Color(0xFF2980B9)
-                  ],
-          ),
-        ),
+        color: t.bgCanvas,
         child: _isLoading && _messages.isEmpty
             ? _buildMessageList()
             : SafeArea(
@@ -721,213 +739,163 @@ Karakter: ${d['name']}
 
   Widget _buildDownloadView() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return SizedBox.expand(
       child: Center(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildCharacterAvatar(80),
-                const SizedBox(height: 20),
-                Text(widget.characterName,
-                    style: GoogleFonts.merriweather(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
-                const SizedBox(height: 8),
-                Text(l10n.codexToChatWith,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 13)),
-                const SizedBox(height: 32),
-
-                // Main Download Card
-                RepaintBoundary(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                      child: Container(
-                        padding: const EdgeInsets.all(28),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(24),
-                          border:
-                              Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              _isDownloading
-                                  ? Icons.downloading_rounded
-                                  : Icons.auto_awesome,
-                              color: Colors.orangeAccent,
-                              size: 56,
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              _isDownloading
-                                  ? l10n.codexPreparing
-                                  : l10n.codexActivate,
-                              style: GoogleFonts.merriweather(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _isDownloading
-                                  ? l10n.codexLoadingInfo
-                                  : l10n.codexFirstTimeInfo,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
-                                  fontSize: 13.5,
-                                  color: Colors.white70,
-                                  height: 1.5),
-                            ),
-                            const SizedBox(height: 30),
-                            if (_isDownloading) ...[
-                              // Progress Section
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: LinearProgressIndicator(
-                                  value: _downloadProgress >= 0
-                                      ? _downloadProgress / 100.0
-                                      : null,
-                                  minHeight: 10,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.1),
-                                  valueColor: const AlwaysStoppedAnimation(
-                                      Colors.orangeAccent),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    _downloadProgress >= 0
-                                        ? '%$_downloadProgress'
-                                        : '...',
-                                    style: GoogleFonts.outfit(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.orangeAccent),
-                                  ),
-                                  Text(
-                                    '~2.5 GB',
-                                    style: GoogleFonts.outfit(
-                                        fontSize: 13, color: Colors.white38),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 24),
-                              // Cancel Button
-                              SizedBox(
-                                width: double.infinity,
-                                height: 50,
-                                child: OutlinedButton.icon(
-                                  onPressed: _cancelDownload,
-                                  icon: const Icon(Icons.stop_circle_outlined,
-                                      size: 22),
-                                  label: Text(l10n.stopDownload,
-                                      style: GoogleFonts.outfit(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 15)),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.redAccent,
-                                    side: BorderSide(
-                                        color:
-                                            Colors.redAccent.withValues(alpha: 0.5)),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(16)),
-                                  ),
-                                ),
-                              ),
-                            ] else ...[
-                              // Start Button
-                              SizedBox(
-                                width: double.infinity,
-                                height: 56,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF7C3AED),
-                                        Color(0xFF6D28D9)
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:
-                                            Colors.orange.withValues(alpha: 0.4),
-                                        blurRadius: 16,
-                                        offset: const Offset(0, 6),
-                                      ),
-                                    ],
-                                  ),
-                                  child: ElevatedButton.icon(
-                                    onPressed: _startDownload,
-                                    icon: const Icon(Icons.download_rounded,
-                                        color: Colors.white),
-                                    label: Text(l10n.codexActivate,
-                                        style: GoogleFonts.outfit(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16)),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      foregroundColor: Colors.white,
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(16)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
+                _buildCharacterAvatar(78),
+                const SizedBox(height: 18),
+                Text(
+                  widget.characterName,
+                  style: FolioTypography.display(
+                    fontSize: 26,
+                    color: t.inkPrimary,
                   ),
+                  textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.codexToChatWith,
+                  style: FolioTypography.body(
+                    fontSize: 13,
+                    color: t.inkSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
 
-                const SizedBox(height: 40),
-                // Footer Details
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                FolioBentoCard(
+                  borderRadius: FolioMetrics.outerRadius,
+                  padding: const EdgeInsets.all(24),
+                  backgroundColor: t.surfaceCard,
+                  borderColor: t.borderSubtle,
                   child: Column(
                     children: [
-                      _infoRow(l10n.codexLabelEngine, 'Codex AI v1.0'),
-                      _infoRow(
-                          l10n.codexLabelPrivacy, l10n.codexStatusPrivacyInfo),
-                      _infoRow(
-                          l10n.codexLabelInternet, l10n.codexStatusNoInternet),
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: t.signalCoral.withValues(alpha: 0.14),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                        ),
+                        child: Icon(
+                          _isDownloading
+                              ? Icons.downloading_rounded
+                              : Icons.auto_awesome_rounded,
+                          color: t.signalCoral,
+                          size: 30,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        _isDownloading
+                            ? l10n.codexPreparing
+                            : l10n.codexActivate,
+                        style: FolioTypography.display(
+                          fontSize: 19,
+                          color: t.inkPrimary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _isDownloading
+                            ? l10n.codexLoadingInfo
+                            : l10n.codexFirstTimeInfo,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      if (_isDownloading) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: _downloadProgress >= 0
+                                ? _downloadProgress / 100.0
+                                : null,
+                            minHeight: 8,
+                            backgroundColor: t.surfaceElevated,
+                            valueColor: AlwaysStoppedAnimation(t.signalCoral),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _downloadProgress >= 0
+                                  ? '%$_downloadProgress'
+                                  : '...',
+                              style: FolioTypography.mono(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: t.signalCoral,
+                              ),
+                            ),
+                            Text(
+                              '~2.5 GB',
+                              style: FolioTypography.mono(color: t.inkMuted),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        FolioTactileButton(
+                          label: l10n.stopDownload,
+                          leadingIcon: Icons.stop_circle_outlined,
+                          variant: FolioButtonVariant.outlineHairline,
+                          expanded: true,
+                          onPressed: _cancelDownload,
+                        ),
+                      ] else
+                        FolioTactileButton(
+                          label: l10n.codexActivate,
+                          leadingIcon: Icons.download_rounded,
+                          variant: FolioButtonVariant.primaryCoral,
+                          expanded: true,
+                          trailingArrow: true,
+                          onPressed: _startDownload,
+                        ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
+
+                const SizedBox(height: 28),
+                FolioBentoCard(
+                  borderRadius: FolioMetrics.midRadius,
+                  padding: const EdgeInsets.all(14),
+                  backgroundColor: t.surfaceCard,
+                  borderColor: t.borderSubtle,
+                  child: Column(
+                    children: [
+                      _infoRow(l10n.codexLabelEngine, 'Codex AI v1.0'),
+                      _infoRow(l10n.codexLabelPrivacy,
+                          l10n.codexStatusPrivacyInfo),
+                      _infoRow(l10n.codexLabelInternet,
+                          l10n.codexStatusNoInternet),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.auto_awesome,
-                        size: 14,
-                        color: Colors.orangeAccent.withValues(alpha: 0.6)),
+                    Icon(Icons.auto_awesome, size: 14, color: t.signalCoral),
                     const SizedBox(width: 8),
-                    Text(l10n.poweredByCodex,
-                        style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            color: Colors.orangeAccent.withValues(alpha: 0.6),
-                            fontWeight: FontWeight.w500)),
+                    Text(
+                      l10n.poweredByCodex,
+                      style: FolioTypography.mono(color: t.inkMuted),
+                    ),
                   ],
                 ),
               ],
@@ -941,6 +909,7 @@ Karakter: ${d['name']}
   // ─── Chat UI ───
 
   Widget _buildCharacterAvatar(double size) {
+    final t = context.folio;
     Widget baseAvatar;
     if (widget.characterImageUrl != null &&
         widget.characterImageUrl!.isNotEmpty) {
@@ -951,63 +920,59 @@ Karakter: ${d['name']}
     } else {
       baseAvatar = CircleAvatar(
         radius: size / 2,
-        backgroundColor: Colors.orange.withValues(alpha: 0.6),
+        backgroundColor: t.signalCoral.withValues(alpha: 0.16),
         child: Text(
           widget.characterName.isNotEmpty
               ? widget.characterName[0].toUpperCase()
               : '?',
-          style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: size * 0.4),
+          style: FolioTypography.display(
+            color: t.signalCoral,
+            fontSize: size * 0.42,
+          ),
         ),
       );
     }
 
-    return AnimatedBuilder(
-      animation: _pulseController,
-      builder: (context, child) {
-        final glowOpacity = (0.2 + (_pulseController.value * 0.35)).clamp(0.0, 1.0);
-        return Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFFF9800).withValues(alpha: glowOpacity),
-                blurRadius: 10 + (_pulseController.value * 6),
-                spreadRadius: 1 + (_pulseController.value * 2),
-              ),
-            ],
-          ),
-          child: baseAvatar,
-        );
-      },
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: _isLoading ? t.signalCoral : t.borderSubtle,
+          width: 1.5,
+        ),
+      ),
+      child: baseAvatar,
     );
   }
 
   Widget _buildMessageList() {
+    final t = context.folio;
     if (_messages.isEmpty && _isLoading) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildCharacterAvatar(80),
+            _buildCharacterAvatar(78),
+            const SizedBox(height: 18),
+            Text(
+              widget.characterName,
+              style: FolioTypography.display(fontSize: 24, color: t.inkPrimary),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _statusText,
+              style: FolioTypography.body(color: t.inkSecondary),
+            ),
             const SizedBox(height: 20),
-            Text(widget.characterName,
-                style: GoogleFonts.merriweather(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white)),
-            const SizedBox(height: 12),
-            Text(_statusText,
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
-            const SizedBox(height: 20),
-            const SizedBox(
-                width: 36,
-                height: 36,
-                child: CircularProgressIndicator(
-                    color: Colors.orangeAccent, strokeWidth: 3)),
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: CircularProgressIndicator(
+                color: t.signalCoral,
+                strokeWidth: 2.5,
+              ),
+            ),
           ],
         ),
       );
@@ -1016,7 +981,7 @@ Karakter: ${d['name']}
     return RepaintBoundary(
       child: ListView.builder(
         controller: _scrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         itemCount: _messages.length,
         addAutomaticKeepAlives: false,
         addRepaintBoundaries: true,
@@ -1035,30 +1000,34 @@ Karakter: ${d['name']}
   }
 
   void _showInfoDialog() {
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(
+              color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.orange, Colors.orangeAccent],
-                ),
-                borderRadius: BorderRadius.circular(10),
+                color: t.signalCoral,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
               ),
-              child:
-                  const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
+              child: const Icon(Icons.auto_awesome_rounded,
+                  color: Colors.white, size: 18),
             ),
             const SizedBox(width: 12),
-            Text(AppLocalizations.of(context)!.aboutCodex,
-                style: GoogleFonts.merriweather(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white)),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context)!.aboutCodex,
+                style: FolioTypography.display(fontSize: 17, color: t.inkPrimary),
+              ),
+            ),
           ],
         ),
         content: Column(
@@ -1067,8 +1036,10 @@ Karakter: ${d['name']}
           children: [
             Text(
               AppLocalizations.of(context)!.codexDescription,
-              style: GoogleFonts.outfit(
-                  fontSize: 13, color: Colors.white70, height: 1.5),
+              style: FolioTypography.body(
+                color: t.inkSecondary,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 16),
             _infoRow(AppLocalizations.of(context)!.codexLabelEngine,
@@ -1084,10 +1055,13 @@ Karakter: ${d['name']}
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context)!.ok,
-                style: GoogleFonts.outfit(
-                    color: Colors.orangeAccent,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              AppLocalizations.of(context)!.ok,
+              style: FolioTypography.body(
+                fontWeight: FontWeight.w700,
+                color: t.signalCoral,
+              ),
+            ),
           ),
         ],
       ),
@@ -1095,18 +1069,24 @@ Karakter: ${d['name']}
   }
 
   Widget _infoRow(String label, String value) {
+    final t = context.folio;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  color: Colors.white)),
-          Text(value,
-              style: GoogleFonts.outfit(fontSize: 13, color: Colors.white54)),
+          Text(
+            label,
+            style: FolioTypography.body(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: t.inkPrimary,
+            ),
+          ),
+          Text(
+            value,
+            style: FolioTypography.mono(color: t.inkSecondary),
+          ),
         ],
       ),
     );
@@ -1120,27 +1100,21 @@ class TypingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     return RepaintBoundary(
       child: Padding(
-        padding: const EdgeInsets.only(left: 24, bottom: 8),
+        padding: const EdgeInsets.only(left: 18, bottom: 8),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF161826).withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(18),
+              color: t.surfaceCard,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
               border: Border.all(
-                color: const Color(0xFFFF9800).withValues(alpha: 0.3),
-                width: 1.0,
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1157,16 +1131,8 @@ class TypingIndicator extends StatelessWidget {
                       height: 7,
                       margin: EdgeInsets.only(left: i > 0 ? 5 : 0),
                       decoration: BoxDecoration(
-                        color:
-                            const Color(0xFFFF9800).withValues(alpha: alpha),
+                        color: t.signalCoral.withValues(alpha: alpha),
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFF9800)
-                                .withValues(alpha: alpha * 0.6),
-                            blurRadius: 4,
-                          ),
-                        ],
                       ),
                     );
                   },
@@ -1196,69 +1162,57 @@ class ChatInputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: ClipRRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-                16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              border:
-                  Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white, fontSize: 15),
-                    decoration: InputDecoration(
-                      hintText: hintText,
-                      hintStyle: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 14),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.08),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => onSend(),
-                  ),
+    final t = context.folio;
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+          16, 10, 16, MediaQuery.of(context).padding.bottom + 10),
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        border: Border(
+          top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              style: FolioTypography.body(fontSize: 15, color: t.inkPrimary),
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: FolioTypography.body(color: t.inkMuted),
+                filled: true,
+                fillColor: t.bgCanvas,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
                 ),
-                const SizedBox(width: 10),
-                GestureDetector(
-                  onTap: onSend,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.orange, Colors.orangeAccent],
-                      ),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(Icons.send_rounded,
-                        color: Colors.white, size: 22),
-                  ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
                 ),
-              ],
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+                ),
+              ),
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => onSend(),
             ),
           ),
-        ),
+          const SizedBox(width: 8),
+          FolioIconButton(
+            icon: Icons.send_rounded,
+            onPressed: onSend,
+            size: 46,
+            backgroundColor: t.signalCoral,
+            iconColor: Colors.white,
+          ),
+        ],
       ),
     );
   }
@@ -1282,19 +1236,25 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
+
     if (isSystem) {
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.orange.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+          color: t.signalCoral.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: t.signalCoral.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
+          ),
         ),
-        child: Text(text,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-                fontSize: 13, color: Colors.orange.shade200)),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: FolioTypography.body(fontSize: 12.5, color: t.inkPrimary),
+        ),
       );
     }
 
@@ -1303,7 +1263,6 @@ class MessageBubble extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.78,
-          // Limit height to prevent huge bubbles? No, text can be long.
         ),
         margin: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
@@ -1311,35 +1270,34 @@ class MessageBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (!isUser) ...[
-              _buildAvatar(30),
+              _buildAvatar(30, t),
               const SizedBox(width: 8),
             ],
             Flexible(
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                 decoration: BoxDecoration(
-                  color: isUser
-                      ? Colors.orange.withValues(alpha: 0.5)
-                      : Colors.white.withValues(alpha: 0.12),
+                  color: isUser ? t.contrastBlock : t.surfaceCard,
                   borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(18),
-                    topRight: const Radius.circular(18),
-                    bottomLeft: Radius.circular(isUser ? 18 : 4),
-                    bottomRight: Radius.circular(isUser ? 4 : 18),
+                    topLeft: const Radius.circular(FolioMetrics.midRadius),
+                    topRight: const Radius.circular(FolioMetrics.midRadius),
+                    bottomLeft: Radius.circular(
+                        isUser ? FolioMetrics.midRadius : FolioMetrics.innerRadius),
+                    bottomRight: Radius.circular(
+                        isUser ? FolioMetrics.innerRadius : FolioMetrics.midRadius),
                   ),
                   border: Border.all(
-                    color: isUser
-                        ? Colors.orangeAccent.withValues(alpha: 0.3)
-                        : Colors.white.withValues(alpha: 0.1),
+                    color: isUser ? t.contrastBlock : t.borderSubtle,
+                    width: FolioMetrics.hairline,
                   ),
                 ),
                 child: Text(
                   text,
-                  style: GoogleFonts.outfit(
+                  style: FolioTypography.body(
                     fontSize: 14.5,
-                    color: Colors.white.withValues(alpha: 0.92),
-                    height: 1.4,
+                    color: isUser ? t.contrastInk : t.inkPrimary,
+                    height: 1.45,
                   ),
                 ),
               ),
@@ -1350,7 +1308,7 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(double size) {
+  Widget _buildAvatar(double size, FolioTokens t) {
     if (characterImageUrl != null && characterImageUrl!.isNotEmpty) {
       return CircleAvatar(
         radius: size / 2,
@@ -1359,15 +1317,16 @@ class MessageBubble extends StatelessWidget {
     }
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: Colors.orange.withValues(alpha: 0.6),
+      backgroundColor: t.signalCoral.withValues(alpha: 0.16),
       child: Text(
         characterName != null && characterName!.isNotEmpty
             ? characterName![0].toUpperCase()
             : '?',
-        style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: size * 0.4),
+        style: FolioTypography.mono(
+          color: t.signalCoral,
+          fontWeight: FontWeight.w700,
+          fontSize: size * 0.4,
+        ),
       ),
     );
   }

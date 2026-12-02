@@ -1,7 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class GlassMessageInput extends StatelessWidget {
   final TextEditingController controller;
@@ -32,155 +31,168 @@ class GlassMessageInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDarkMode ? Colors.white : Colors.black87;
-    final subtitleColor = isDarkMode ? Colors.white60 : Colors.grey[700];
-    
-    final inputBgColor = isDarkMode ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.04);
-    final inputBorderColor = isDarkMode ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.08);
+    final t = context.folio;
 
-    final bannerBgColor = isDarkMode ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.03);
-    final bannerBorderColor = isDarkMode ? Colors.white.withOpacity(0.10) : Colors.black.withOpacity(0.06);
-
-    return Column(
-      children: [
-        if (replyMessage != null || isEditing)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(15),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: bannerBgColor,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: bannerBorderColor),
-                  ),
-                  child: Row(
-                    children: [
-                      // Premium Vertical Left Gradient Accent Bar
-                      Container(
-                        width: 3,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(isEditing ? Icons.edit_outlined : Icons.reply_outlined,
-                          color: const Color(0xFFDD2476), size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                isEditing
-                                    ? l10n.editMessage
-                                    : "${l10n.replyMessage}: ${replyMessage!['senderId'] == currentUserId ? l10n.you : otherUserName}",
-                                style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                    color: textColor)),
-                            const SizedBox(height: 2),
-                            Text(
-                                isEditing
-                                    ? ""
-                                    : (replyMessage!['type'] == 'image'
-                                        ? l10n.photoMessage
-                                        : replyMessage!['content']),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(color: subtitleColor, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                          icon: Icon(Icons.close, color: isDarkMode ? Colors.white60 : Colors.grey, size: 20),
-                          onPressed: onCancelReplyOrEdit)
-                    ],
+    return Container(
+      decoration: BoxDecoration(
+        color: t.bgCanvas,
+        border: Border(
+          top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (replyMessage != null || isEditing)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: t.surfaceCard,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.borderSubtle,
+                    width: FolioMetrics.hairline,
                   ),
                 ),
-              ),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 32,
                       decoration: BoxDecoration(
-                        color: inputBgColor,
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: inputBorderColor),
+                        color: isEditing ? t.petrolTeal : t.signalCoral,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      child: Row(
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      isEditing ? Icons.edit_outlined : Icons.reply_rounded,
+                      color: isEditing ? t.petrolTeal : t.signalCoral,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconButton(
-                              onPressed: isUploading ? null : onPickImage,
-                              icon: Icon(Icons.image_outlined, color: isDarkMode ? Colors.white70 : Colors.black54)),
-                          Expanded(
-                            child: TextField(
-                              controller: controller,
-                              onChanged: onChanged,
-                              style: GoogleFonts.outfit(color: Theme.of(context).textTheme.bodyLarge?.color),
-                              decoration: InputDecoration(
-                                  hintText: l10n.writeMessage, 
-                                  hintStyle: GoogleFonts.outfit(color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.4)),
-                                  border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 8)
-                                  ),
-                              minLines: 1,
-                              maxLines: 3,
+                          Text(
+                            isEditing
+                                ? l10n.editMessage
+                                : "${l10n.replyMessage}: ${replyMessage!['senderId'] == currentUserId ? l10n.you : otherUserName}",
+                            style: FolioTypography.body(
+                              color: t.inkPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isEditing
+                                ? ""
+                                : (replyMessage!['type'] == 'image'
+                                    ? l10n.photoMessage
+                                    : (replyMessage!['content'] ?? '')),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FolioTypography.body(
+                              color: t.inkSecondary,
+                              fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              GestureDetector(
-                onTap: onSendMessage,
-                child: Container(
-                  height: 50,
-                  width: 50,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                       colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                       begin: Alignment.topLeft,
-                       end: Alignment.bottomRight,
+                    IconButton(
+                      icon: Icon(Icons.close_rounded, color: t.inkMuted, size: 18),
+                      onPressed: onCancelReplyOrEdit,
+                      visualDensity: VisualDensity.compact,
                     ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFDD2476).withOpacity(0.4),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      )
-                    ]
-                  ),
-                  child: Icon(isEditing ? Icons.check : Icons.send,
-                      color: Colors.white, size: 24),
+                  ],
                 ),
               ),
-            ],
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: t.surfaceCard,
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                        color: t.borderSubtle,
+                        width: FolioMetrics.hairline,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          onPressed: isUploading ? null : onPickImage,
+                          icon: Icon(
+                            Icons.image_outlined,
+                            color: isUploading ? t.inkMuted : t.inkSecondary,
+                            size: 20,
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: controller,
+                            onChanged: onChanged,
+                            style: FolioTypography.body(
+                              color: t.inkPrimary,
+                              fontSize: 14.5,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: l10n.writeMessage,
+                              hintStyle: FolioTypography.body(
+                                color: t.inkMuted,
+                                fontSize: 14.5,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
+                            ),
+                            minLines: 1,
+                            maxLines: 4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: onSendMessage,
+                  child: Container(
+                    height: 48,
+                    width: 48,
+                    decoration: BoxDecoration(
+                      color: isEditing ? t.petrolTeal : t.signalCoral,
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                        color: t.contrastBlock,
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Icon(
+                      isEditing ? Icons.check_rounded : Icons.arrow_upward_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

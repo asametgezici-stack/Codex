@@ -6877,7 +6877,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get ornCodex32Buyuk => 'ምሳሌ፡ Codex 3.2 ዋና ዝመና!';
 
   @override
-  String get yeniBolumOlusturVe => 'አዲስ ክፍልፍል ይፍጠሩ እና ይጫኑ';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'በራስ-ሰር ረቂቆችን ይፈጥራል';

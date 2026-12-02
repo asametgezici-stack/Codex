@@ -92,7 +92,7 @@ class RegisterForm extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: selectedGender,
+          initialValue: selectedGender,
           dropdownColor: Colors.white,
           style: const TextStyle(color: Colors.black),
           decoration: InputDecoration(

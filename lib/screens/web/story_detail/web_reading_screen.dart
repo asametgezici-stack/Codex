@@ -3,12 +3,14 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../services/notification_service.dart';
 import '../../../../services/xp_service.dart';
 import '../../../../utils/web_url_helper.dart';
 import '../../../../widgets/auth/login_dialog.dart';
+import '../../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../../widgets/story/add_to_playlist_sheet.dart';
 import '../profile/web_public_profile_screen.dart';
 
@@ -56,7 +58,7 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
   double _fontSize = 20.0;
   bool _isSerif = true;
   double _lineHeight = 1.8;
-  double _contentWidth = 800.0;
+  double _contentWidth = 740.0;
   ReadingTheme _theme = ReadingTheme.paper;
 
   bool _showLeftSidebar = true;
@@ -204,10 +206,39 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
     }
   }
 
+  Future<String> _resolveChapterContent(
+    DocumentReference<Map<String, dynamic>> chapterRef,
+    Map<String, dynamic> cData,
+  ) async {
+    final direct = _parseCleanContent(cData['content']);
+    if (direct.isNotEmpty) return direct;
+    final bool hasPrivate =
+        cData['hasPrivateContent'] == true || cData['isPaidLocked'] == true;
+    if (!hasPrivate) return direct;
+    try {
+      final privateDoc =
+          await chapterRef.collection('private').doc('content').get();
+      final resolved = _parseCleanContent(privateDoc.data()?['content']);
+      if (resolved.isNotEmpty) return resolved;
+    } catch (_) {
+      try {
+        final res = await FirebaseFunctions.instance
+            .httpsCallable('getChapterContent')
+            .call({
+          'storyId': widget.storyId,
+          'chapterId': chapterRef.id,
+        });
+        return _parseCleanContent((res.data as Map?)?['content']);
+      } catch (_) {}
+    }
+    return '';
+  }
+
   Future<void> _loadInitialData() async {
     try {
       if (_storyTitle.isEmpty || _authorId.isEmpty) {
         final storyDoc = await FirebaseFirestore.instance.collection('stories').doc(widget.storyId).get();
+        if (!mounted) return;
         if (storyDoc.exists) {
           final sData = storyDoc.data() ?? {};
           setState(() {
@@ -224,11 +255,14 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
             .collection('chapters').doc(_currentChapterId).get();
         if (chapterDoc.exists) {
           final cData = chapterDoc.data() ?? {};
+          final resolvedContent =
+              await _resolveChapterContent(chapterDoc.reference, cData);
+          if (!mounted) return;
           setState(() {
             _title = cData['title'] ?? "";
-            _content = _parseCleanContent(cData['content']);
-            _likesCount = (cData['likes'] ?? 0) as int;
-            _commentsCount = (cData['comments'] ?? 0) as int;
+            _content = resolvedContent;
+            _likesCount = (cData['likes'] as num?)?.toInt() ?? 0;
+            _commentsCount = (cData['comments'] as num?)?.toInt() ?? 0;
           });
         }
       }
@@ -236,7 +270,7 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
       if (widget.chapterIndex == null && _allChapters.isNotEmpty) {
         for (int i = 0; i < _allChapters.length; i++) {
           if (_allChapters[i].id == _currentChapterId) {
-            setState(() => _currentIndex = i);
+            if (mounted) setState(() => _currentIndex = i);
             break;
           }
         }
@@ -256,19 +290,26 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
   Future<void> _loadChapter(int index) async {
     if (index < 0 || index >= _allChapters.length) return;
     setState(() => _isLoading = true);
-    _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    }
 
     try {
       final doc = _allChapters[index];
       final data = doc.data() as Map<String, dynamic>;
       final newChapterId = doc.id;
+      final resolvedContent = await _resolveChapterContent(
+        doc.reference as DocumentReference<Map<String, dynamic>>,
+        data,
+      );
+      if (!mounted) return;
       setState(() {
         _currentIndex = index;
         _currentChapterId = newChapterId;
         _title = data['title'] ?? "";
-        _content = _parseCleanContent(data['content']);
-        _likesCount = (data['likes'] ?? 0) as int;
-        _commentsCount = (data['comments'] ?? 0) as int;
+        _content = resolvedContent;
+        _likesCount = (data['likes'] as num?)?.toInt() ?? 0;
+        _commentsCount = (data['comments'] as num?)?.toInt() ?? 0;
       });
       WebUrlHelper.replaceUrl('/read?storyId=${widget.storyId}&chapterId=$newChapterId');
       WebUrlHelper.setTitle('${data['title'] ?? ""} - $_storyTitle - Codex');
@@ -296,8 +337,8 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
         final cData = cDoc.data() ?? {};
         setState(() {
           _isLiked = likeDoc.exists;
-          _likesCount = (cData['likes'] ?? 0) as int;
-          _commentsCount = (cData['comments'] ?? 0) as int;
+          _likesCount = (cData['likes'] as num?)?.toInt() ?? 0;
+          _commentsCount = (cData['comments'] as num?)?.toInt() ?? 0;
         });
       }
     } catch (e) {
@@ -690,43 +731,68 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return _buildLoginRequiredView();
     }
 
-    return Scaffold(
-      backgroundColor: _bgColor,
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.orange))
-          : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1600),
-                child: Row(
-                  children: [
-                    // 1. LEFT SIDEBAR: Navigation / Chapters List
-                    _buildNavigationSidebar(),
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (event is KeyDownEvent &&
+            FocusManager.instance.primaryFocus?.context?.widget is! EditableText) {
+          if (event.logicalKey == LogicalKeyboardKey.arrowLeft && _currentIndex > 0) {
+            _loadChapter(_currentIndex - 1);
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.arrowRight &&
+              _currentIndex + 1 < _allChapters.length) {
+            _loadChapter(_currentIndex + 1);
+            return KeyEventResult.handled;
+          }
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Scaffold(
+        backgroundColor: _bgColor,
+        body: _isLoading
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 740),
+                  child: const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: ChapterListSkeleton(count: 6),
+                  ),
+                ),
+              )
+            : Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1600),
+                  child: Row(
+                    children: [
+                      // 1. LEFT SIDEBAR: Navigation / Chapters List
+                      _buildNavigationSidebar(),
 
-                    // 2. MAIN READER COLUMN
-                    Expanded(
-                      child: Column(
-                        children: [
-                          _buildProgressBar(),
-                          _buildToolbar(),
-                          Expanded(
-                            child: _buildReaderArea(),
-                          ),
-                        ],
+                      // 2. MAIN READER COLUMN
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _buildProgressBar(),
+                            _buildToolbar(),
+                            Expanded(
+                              child: _buildReaderArea(),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    // 3. RIGHT SIDEBAR: Appearance or Comments
-                    _buildRightSidebar(),
-                  ],
+                      // 3. RIGHT SIDEBAR: Appearance or Comments
+                      _buildRightSidebar(),
+                    ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 
@@ -831,19 +897,23 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
   }
 
   Widget _buildProgressBar() {
-    return ValueListenableBuilder<double>(
-      valueListenable: _scrollProgressNotifier,
-      builder: (context, progress, _) {
-        return Container(
-          height: 3,
-          width: double.infinity,
-          alignment: Alignment.centerLeft,
-          color: Colors.black.withValues(alpha: 0.05),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 100),
-            width: MediaQuery.of(context).size.width * progress,
-            color: Colors.orange,
-          ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return ValueListenableBuilder<double>(
+          valueListenable: _scrollProgressNotifier,
+          builder: (context, progress, _) {
+            return Container(
+              height: 3,
+              width: double.infinity,
+              alignment: Alignment.centerLeft,
+              color: Colors.black.withValues(alpha: 0.05),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 100),
+                width: constraints.maxWidth * progress.clamp(0.0, 1.0),
+                color: Colors.orange,
+              ),
+            );
+          },
         );
       },
     );
@@ -1060,19 +1130,21 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
   }
 
   Widget _buildReaderArea() {
+    final l10n = AppLocalizations.of(context)!;
+    final hPad = MediaQuery.sizeOf(context).width < 700 ? 20.0 : 48.0;
     return SingleChildScrollView(
       controller: _scrollController,
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Center(
         child: Container(
           constraints: BoxConstraints(maxWidth: _contentWidth),
-          padding: const EdgeInsets.symmetric(horizontal: 48),
+          padding: EdgeInsets.symmetric(horizontal: hPad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Chapter counter
               Text(
-                "${_currentIndex + 1}. BÖLÜM",
+                l10n.storyChapter(_currentIndex + 1).toUpperCase(),
                 style: GoogleFonts.outfit(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -1432,8 +1504,8 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 32),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Colors.orange)),
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: CommentListSkeleton(count: 4),
                 );
               }
 
@@ -1632,6 +1704,7 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
   }
 
   Widget _navFooterBtn(bool isNext, VoidCallback onTap) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -1646,7 +1719,7 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
           crossAxisAlignment: isNext ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
             Text(
-              isNext ? "SONRAKİ BÖLÜM" : "ÖNCEKİ BÖLÜM",
+              isNext ? l10n.nextChapter : l10n.prevChapter,
               style: GoogleFonts.outfit(
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
@@ -1824,7 +1897,10 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Colors.orange));
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CommentListSkeleton(count: 4),
+                );
               }
 
               final docs = snapshot.data?.docs ?? [];
@@ -1938,25 +2014,25 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
           const SizedBox(height: 32),
 
           // Themes
-          _label("Tema"),
+          _label(l10n.themeTitle),
           const SizedBox(height: 16),
           _buildThemeGrid(),
           const SizedBox(height: 36),
 
           // Font Type
-          _label("Yazı Tipi"),
+          _label(l10n.fontType),
           const SizedBox(height: 16),
           Row(
             children: [
-              _toggleBtn("Serif", _isSerif, () => setState(() => _isSerif = true)),
+              _toggleBtn(l10n.serifFont, _isSerif, () => setState(() => _isSerif = true)),
               const SizedBox(width: 12),
-              _toggleBtn("Sans", !_isSerif, () => setState(() => _isSerif = false)),
+              _toggleBtn(l10n.defaultFont, !_isSerif, () => setState(() => _isSerif = false)),
             ],
           ),
           const SizedBox(height: 36),
 
           // Font Size
-          _sliderLabel("Yazı Boyutu", "${_fontSize.toInt()}px"),
+          _sliderLabel(l10n.fontSize, "${_fontSize.toInt()}px"),
           Slider(
             value: _fontSize,
             min: 14,
@@ -1967,7 +2043,10 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
           const SizedBox(height: 24),
 
           // Line Height
-          _sliderLabel("Satır Aralığı", _lineHeight.toStringAsFixed(1)),
+          _sliderLabel(
+            l10n.localeName == 'tr' ? 'Satır Aralığı' : 'Line Spacing',
+            _lineHeight.toStringAsFixed(1),
+          ),
           Slider(
             value: _lineHeight,
             min: 1.2,
@@ -1978,7 +2057,10 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
           const SizedBox(height: 24),
 
           // Content Width
-          _sliderLabel("Okuma Alanı Genişliği", "${_contentWidth.toInt()}px"),
+          _sliderLabel(
+            l10n.localeName == 'tr' ? 'Okuma Alanı Genişliği' : 'Reading Width',
+            "${_contentWidth.toInt()}px",
+          ),
           Slider(
             value: _contentWidth,
             min: 500,
@@ -2005,6 +2087,7 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
       );
 
   Widget _buildThemeGrid() {
+    final l10n = AppLocalizations.of(context)!;
     return GridView.count(
       shrinkWrap: true,
       crossAxisCount: 2,
@@ -2012,10 +2095,10 @@ class _WebReadingScreenState extends State<WebReadingScreen> {
       crossAxisSpacing: 10,
       childAspectRatio: 2.2,
       children: [
-        _themeBtn("Parlak", ReadingTheme.light, const Color(0xFFFFFFFF), Colors.black87),
-        _themeBtn("Kağıt", ReadingTheme.paper, const Color(0xFFF8F5F2), const Color(0xFF2C2C2C)),
-        _themeBtn("Sepya", ReadingTheme.sepia, const Color(0xFFF4ECD8), const Color(0xFF5B4636)),
-        _themeBtn("Gece", ReadingTheme.dark, const Color(0xFF1A1A1A), Colors.white70),
+        _themeBtn(l10n.themeLight, ReadingTheme.light, const Color(0xFFFFFFFF), Colors.black87),
+        _themeBtn(l10n.kagit1, ReadingTheme.paper, const Color(0xFFF8F5F2), const Color(0xFF2C2C2C)),
+        _themeBtn(l10n.sepiaTheme, ReadingTheme.sepia, const Color(0xFFF4ECD8), const Color(0xFF5B4636)),
+        _themeBtn(l10n.nightTheme, ReadingTheme.dark, const Color(0xFF1A1A1A), Colors.white70),
       ],
     );
   }

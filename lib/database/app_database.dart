@@ -31,26 +31,44 @@ class AppDatabase {
   static Box<dynamic>? _categoriesBox;
   static Box<String>? _searchHistoryBox;
   static Box<int>? _categoryCountsBox;
+  static Box<dynamic>? _offlineStoriesBox;
+  static Future<void>? _remainingInitFuture;
 
   /// Initialize Hive and register adapters (Staggered for Performance)
-  static Future<void> initialize() async {
+  static Future<void> initialize({bool openAllSynchronously = false}) async {
     try {
       debugPrint('🗄️ Initializing AppDatabase (Staggered)...');
-      
+
       // 1. Register type adapters
       _registerAdapters();
 
       // 2. Open CRITICAL boxes first (required for Splash/Home startup)
       await _openCriticalBoxes();
-      
-      // 3. Open REMAINING boxes in background (non-blocking)
-      _openRemainingBoxesInBackground();
 
-      debugPrint('✅ AppDatabase partial init (Critical boxes ready)');
+      // 3. Open REMAINING boxes (await in background isolates / when requested)
+      _remainingInitFuture ??= _openRemainingBoxesInBackground(
+        delay: openAllSynchronously
+            ? Duration.zero
+            : const Duration(milliseconds: 500),
+      );
+      if (openAllSynchronously) {
+        await _remainingInitFuture;
+      }
+
+      debugPrint('✅ AppDatabase init (${openAllSynchronously ? "all" : "critical"} boxes ready)');
     } catch (e) {
       debugPrint('❌ AppDatabase initialization error: $e');
       rethrow;
     }
+  }
+
+  /// Awaits full initialization of all staggered Hive boxes.
+  static Future<void> ensureInitialized() async {
+    if (_syncBox == null || !_syncBox!.isOpen) {
+      await _openCriticalBoxes();
+    }
+    _remainingInitFuture ??= _openRemainingBoxesInBackground(delay: Duration.zero);
+    await _remainingInitFuture;
   }
 
   static void _registerAdapters() {
@@ -69,13 +87,17 @@ class AppDatabase {
     final results = await Future.wait(criticalFutures);
     _syncBox = results[0] as Box<SyncStatus>;
     _categoriesBox = results[1];
+    _offlineStoriesBox = results[2];
   }
 
-  static Future<void> _openRemainingBoxesInBackground() async {
+  static Future<void> _openRemainingBoxesInBackground({
+    Duration delay = const Duration(milliseconds: 500),
+  }) async {
     try {
-      // Small delay to let the UI finish splash transitions
-      await Future.delayed(const Duration(milliseconds: 500));
-      
+      if (delay > Duration.zero) {
+        await Future.delayed(delay);
+      }
+
       final remainingFutures = [
         Hive.openBox<CachedStory>(_storiesBoxName),
         Hive.openBox<CachedChapter>(_chaptersBoxName),
@@ -87,7 +109,7 @@ class AppDatabase {
       ];
 
       final results = await Future.wait(remainingFutures);
-      
+
       _storiesBox = results[0] as Box<CachedStory>;
       _chaptersBox = results[1] as Box<CachedChapter>;
       _usersBox = results[2] as Box<CachedUser>;
@@ -100,7 +122,42 @@ class AppDatabase {
       debugPrint('📊 Stats: Stories(${_storiesBox?.length}), Chapters(${_chaptersBox?.length}), Users(${_usersBox?.length})');
     } catch (e) {
       debugPrint('❌ Error opening remaining boxes: $e');
+      _remainingInitFuture = null;
     }
+  }
+
+  static Future<Box<CachedStory>> _ensureStoriesBox() async {
+    if (_storiesBox != null && _storiesBox!.isOpen) return _storiesBox!;
+    _storiesBox = await Hive.openBox<CachedStory>(_storiesBoxName);
+    return _storiesBox!;
+  }
+
+  static Future<Box<CachedChapter>> _ensureChaptersBox() async {
+    if (_chaptersBox != null && _chaptersBox!.isOpen) return _chaptersBox!;
+    _chaptersBox = await Hive.openBox<CachedChapter>(_chaptersBoxName);
+    return _chaptersBox!;
+  }
+
+  static Future<Box<CachedUser>> _ensureUsersBox() async {
+    if (_usersBox != null && _usersBox!.isOpen) return _usersBox!;
+    _usersBox = await Hive.openBox<CachedUser>(_usersBoxName);
+    return _usersBox!;
+  }
+
+  static Future<Box<int>> _ensureCategoryCountsBox() async {
+    if (_categoryCountsBox != null && _categoryCountsBox!.isOpen) {
+      return _categoryCountsBox!;
+    }
+    _categoryCountsBox = await Hive.openBox<int>(_categoryCountsBoxName);
+    return _categoryCountsBox!;
+  }
+
+  static Future<Box<Map>> _ensureDiscussionsBox() async {
+    if (_discussionsBox != null && _discussionsBox!.isOpen) {
+      return _discussionsBox!;
+    }
+    _discussionsBox = await Hive.openBox<Map>(_discussionsBoxName);
+    return _discussionsBox!;
   }
 
   // ==================== STORIES ====================
@@ -108,7 +165,8 @@ class AppDatabase {
   /// Save or update a story in cache
   static Future<void> saveStory(CachedStory story) async {
     try {
-      await _storiesBox?.put(story.id, story);
+      final box = await _ensureStoriesBox();
+      await box.put(story.id, story);
     } catch (e) {
       debugPrint('❌ Error saving story: $e');
     }
@@ -117,18 +175,13 @@ class AppDatabase {
   /// Save multiple stories at once (Performance optimized)
   static Future<void> saveStories(List<CachedStory> stories) async {
     if (stories.isEmpty) return;
-    
-    // Fallback: If storiesBox is not ready, wait a bit or open it
-    if (_storiesBox == null) {
-      debugPrint('⏳ storiesBox not ready, opening manually...');
-      _storiesBox = await Hive.openBox<CachedStory>(_storiesBoxName);
-    }
 
     try {
+      final box = await _ensureStoriesBox();
       final Map<String, CachedStory> entries = {
         for (var s in stories) s.id: s
       };
-      await _storiesBox!.putAll(entries);
+      await box.putAll(entries);
       debugPrint('💾 ${stories.length} stories cached (batch)');
     } catch (e) {
       debugPrint('❌ Error saving stories batch: $e');
@@ -171,11 +224,20 @@ class AppDatabase {
 
   // ==================== CHAPTERS ====================
 
+  static Future<Box<String>> _ensureSearchHistoryBox() async {
+    if (_searchHistoryBox != null && _searchHistoryBox!.isOpen) {
+      return _searchHistoryBox!;
+    }
+    _searchHistoryBox = await Hive.openBox<String>(_searchHistoryBoxName);
+    return _searchHistoryBox!;
+  }
+
   /// Save or update a chapter in cache
   static Future<void> saveChapter(CachedChapter chapter) async {
     try {
+      final box = await _ensureChaptersBox();
       final key = '${chapter.storyId}_${chapter.id}';
-      await _chaptersBox?.put(key, chapter);
+      await box.put(key, chapter);
     } catch (e) {
       debugPrint('❌ Error saving chapter: $e');
     }
@@ -183,12 +245,13 @@ class AppDatabase {
 
   /// Save multiple chapters at once (Performance optimized)
   static Future<void> saveChapters(List<CachedChapter> chapters) async {
-    if (chapters.isEmpty || _chaptersBox == null) return;
+    if (chapters.isEmpty) return;
     try {
+      final box = await _ensureChaptersBox();
       final Map<String, CachedChapter> entries = {
         for (var c in chapters) '${c.storyId}_${c.id}': c
       };
-      await _chaptersBox!.putAll(entries);
+      await box.putAll(entries);
       debugPrint('💾 ${chapters.length} chapters cached (batch)');
     } catch (e) {
       debugPrint('❌ Error saving chapters batch: $e');
@@ -237,7 +300,8 @@ class AppDatabase {
   /// Save or update a user in cache
   static Future<void> saveUser(CachedUser user) async {
     try {
-      await _usersBox?.put(user.uid, user);
+      final box = await _ensureUsersBox();
+      await box.put(user.uid, user);
     } catch (e) {
       debugPrint('❌ Error saving user: $e');
     }
@@ -245,12 +309,13 @@ class AppDatabase {
 
   /// Save multiple users at once (Performance optimized)
   static Future<void> saveUsers(List<CachedUser> users) async {
-    if (users.isEmpty || _usersBox == null) return;
+    if (users.isEmpty) return;
     try {
+      final box = await _ensureUsersBox();
       final Map<String, CachedUser> entries = {
         for (var u in users) u.uid: u
       };
-      await _usersBox!.putAll(entries);
+      await box.putAll(entries);
       debugPrint('💾 ${users.length} users cached (batch)');
     } catch (e) {
       debugPrint('❌ Error saving users batch: $e');
@@ -316,7 +381,15 @@ class AppDatabase {
 
   /// Save category count
   static Future<void> saveCategoryCount(String category, int count) async {
-    await _categoryCountsBox?.put(category, count);
+    final box = await _ensureCategoryCountsBox();
+    await box.put(category, count);
+  }
+
+  /// Save multiple category counts at once
+  static Future<void> saveCategoryCounts(Map<String, int> counts) async {
+    if (counts.isEmpty) return;
+    final box = await _ensureCategoryCountsBox();
+    await box.putAll(counts);
   }
 
   /// Get cached category count
@@ -326,22 +399,23 @@ class AppDatabase {
 
   /// Save a search term to history (keeps max 10)
   static Future<void> addSearchToHistory(String query) async {
-    if (query.trim().isEmpty || _searchHistoryBox == null) return;
-    
+    if (query.trim().isEmpty) return;
+    final box = await _ensureSearchHistoryBox();
+
     final currentHistory = getSearchHistory();
     // Remove if already exists to move to top
     if (currentHistory.contains(query)) {
       currentHistory.remove(query);
     }
-    
+
     currentHistory.insert(0, query);
-    
+
     // Keep only last 10
     final limitedHistory = currentHistory.take(10).toList();
-    
+
     // Clear and rewrite (Hive indexes)
-    await _searchHistoryBox!.clear();
-    await _searchHistoryBox!.addAll(limitedHistory);
+    await box.clear();
+    await box.addAll(limitedHistory);
   }
 
   /// Get search history
@@ -361,10 +435,10 @@ class AppDatabase {
 
   /// Save a list of discussions (feed)
   static Future<void> saveDiscussions(String feedKey, List<Map<String, dynamic>> discussions) async {
-    if (_discussionsBox == null) return;
-    
+    final box = await _ensureDiscussionsBox();
+
     // Store as a list under the feed key
-    await _discussionsBox!.put(feedKey, {
+    await box.put(feedKey, {
       'timestamp': DateTime.now().millisecondsSinceEpoch,
       'data': discussions,
     });
@@ -415,17 +489,17 @@ class AppDatabase {
     debugPrint('✅ All caches cleared');
   }
 
-  /// Clear old/stale items (LRU strategy)
+  /// Clear old/stale items (batch deletes)
   static Future<void> evictStaleItems() async {
     debugPrint('🧹 Evicting stale cache items...');
-    
+
     // Remove stale stories
     final staleStories = _storiesBox?.values
         .where((story) => story.isStale())
         .map((story) => story.id)
         .toList() ?? [];
-    for (var id in staleStories) {
-      await _storiesBox?.delete(id);
+    if (staleStories.isNotEmpty) {
+      await _storiesBox?.deleteAll(staleStories);
     }
 
     // Remove stale chapters
@@ -435,8 +509,8 @@ class AppDatabase {
           return chapter != null && chapter.isStale();
         })
         .toList() ?? [];
-    for (var key in staleChapters) {
-      await _chaptersBox?.delete(key);
+    if (staleChapters.isNotEmpty) {
+      await _chaptersBox?.deleteAll(staleChapters);
     }
 
     // Remove stale users
@@ -444,8 +518,8 @@ class AppDatabase {
         .where((user) => user.isStale())
         .map((user) => user.uid)
         .toList() ?? [];
-    for (var uid in staleUsers) {
-      await _usersBox?.delete(uid);
+    if (staleUsers.isNotEmpty) {
+      await _usersBox?.deleteAll(staleUsers);
     }
 
     debugPrint('✅ Evicted ${staleStories.length} stories, ${staleChapters.length} chapters, ${staleUsers.length} users');
@@ -459,7 +533,21 @@ class AppDatabase {
     await _syncBox?.close();
     await _trendingBox?.close();
     await _categoriesBox?.close();
+    await _searchHistoryBox?.close();
+    await _categoryCountsBox?.close();
     await _discussionsBox?.close();
+    await _offlineStoriesBox?.close();
+    _storiesBox = null;
+    _chaptersBox = null;
+    _usersBox = null;
+    _syncBox = null;
+    _trendingBox = null;
+    _categoriesBox = null;
+    _searchHistoryBox = null;
+    _categoryCountsBox = null;
+    _discussionsBox = null;
+    _offlineStoriesBox = null;
+    _remainingInitFuture = null;
     debugPrint('📴 AppDatabase closed');
   }
 

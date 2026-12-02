@@ -1,18 +1,20 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../models/story_teaser.dart';
 import 'story_detail_screen.dart';
 import 'public_profile_screen.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/teaser/teaser_comments_sheet.dart';
 import '../widgets/teaser/friend_selection_sheet.dart';
 import '../services/notification_service.dart';
+import '../theme/mobile_folio_theme.dart';
 import '../utils/category_helper.dart';
 
 class DiscoverFeedItem extends StatefulWidget {
@@ -29,8 +31,7 @@ class DiscoverFeedItem extends StatefulWidget {
   State<DiscoverFeedItem> createState() => _DiscoverFeedItemState();
 }
 
-class _DiscoverFeedItemState extends State<DiscoverFeedItem>
-    with SingleTickerProviderStateMixin {
+class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
   bool _isLiked = false;
   int _likesCount = 0;
   bool _showHeartAnimation = false;
@@ -38,11 +39,6 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
   bool _isFollowing = false;
   int? _storyReadingMinutes;
   String? _storyCategory;
-
-  // Ken Burns animation
-  late AnimationController _kenBurnsController;
-  late Animation<double> _scaleAnimation;
-  late Animation<Alignment> _alignAnimation;
 
   @override
   void initState() {
@@ -52,27 +48,6 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
     _checkIfSaved();
     _checkIfFollowing();
     _loadStoryDetails();
-
-    // Ken Burns: slow zoom + pan over 12 seconds
-    _kenBurnsController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 12),
-    )..repeat(reverse: true);
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
-      CurvedAnimation(parent: _kenBurnsController, curve: Curves.easeInOut),
-    );
-    _alignAnimation = AlignmentTween(
-      begin: Alignment.center,
-      end: const Alignment(0.3, -0.2),
-    ).animate(
-      CurvedAnimation(parent: _kenBurnsController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _kenBurnsController.dispose();
-    super.dispose();
   }
 
   void _checkIfLiked() async {
@@ -305,46 +280,35 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
       colors.add(colors.first); // Need at least 2 for linear gradient
     }
 
+    const tDark = FolioTokens.dark;
     return GestureDetector(
       onDoubleTap: _onDoubleTap,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Background Image with Ken Burns Effect
-          if (widget.teaser.backgroundImageUrl != null &&
-              widget.teaser.backgroundImageUrl!.isNotEmpty)
-            AnimatedBuilder(
-              animation: _kenBurnsController,
-              builder: (context, child) => ClipRect(
-                child: Transform.scale(
-                  scale: _scaleAnimation.value,
-                  alignment: _alignAnimation.value,
-                  child: child,
-                ),
-              ),
-              child: CachedNetworkImage(
-                imageUrl: widget.teaser.backgroundImageUrl!,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                memCacheWidth: 400,
-                memCacheHeight: 800,
-                placeholder: (context, url) => Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: colors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+          if (CodexCachedImage.isValidUrl(widget.teaser.backgroundImageUrl))
+            CodexCachedImage(
+              imageUrl: widget.teaser.backgroundImageUrl!,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              memCacheWidth: 540,
+              memCacheHeight: 960,
+              placeholder: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: colors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
-                errorWidget: (context, url, error) => Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: colors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+              ),
+              errorWidget: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: colors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
               ),
@@ -360,15 +324,15 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
               ),
             ),
 
-          // 2. Cinematic Gradient Overlay (Header protection + Center readability + Bottom deep darkness)
+          // Obsidian scrim preserving clean contrast
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.black.withValues(alpha: 0.5),
-                    Colors.black.withValues(alpha: 0.2),
-                    Colors.black.withValues(alpha: 0.8),
+                    tDark.bgCanvas.withValues(alpha: 0.68),
+                    tDark.bgCanvas.withValues(alpha: 0.44),
+                    tDark.bgCanvas.withValues(alpha: 0.94),
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -378,135 +342,78 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
             ),
           ),
 
-          // 3. Center Text (The Teaser Quote with Cinematic Typography)
+          // Center Editorial Quote Stage
           Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              padding: const EdgeInsets.fromLTRB(26, 86, 78, 190),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    "❝",
-                    style: GoogleFonts.playfairDisplay(
-                      color: Colors.orangeAccent.withValues(alpha: 0.6),
-                      fontSize: 44,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(0.8, 0.8)),
-                  const SizedBox(height: 8),
+                  Container(
+                    width: 28,
+                    height: 3,
+                    color: tDark.signalCoral,
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     widget.teaser.teaserText,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.playfairDisplay(
-                      color: Colors.white,
-                      fontSize: 22,
-                      height: 1.5,
+                    maxLines: 8,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.merriweather(
+                      color: tDark.inkPrimary,
+                      fontSize: 20.5,
+                      height: 1.55,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.8),
-                          blurRadius: 15,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
-                  )
-                      .animate()
-                      .fadeIn(duration: 800.ms)
-                      .moveY(begin: 30, end: 0, curve: Curves.easeOutQuad),
+                  ),
                   const SizedBox(height: 16),
-                  Text(
-                    "❞",
-                    style: GoogleFonts.playfairDisplay(
-                      color: Colors.orangeAccent.withValues(alpha: 0.6),
-                      fontSize: 44,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ).animate().fadeIn(duration: 600.ms, delay: 300.ms).scale(begin: const Offset(0.8, 0.8)),
-                ],
-              ),
-            ),
-          ),
-
-          // 4. Double Tap Heart Animation
-          if (_showHeartAnimation)
-            Center(
-              child: Icon(
-                Icons.favorite,
-                color: Colors.white.withValues(alpha: 0.85),
-                size: 100,
-              )
-                  .animate()
-                  .scale(
-                      begin: const Offset(0.5, 0.5),
-                      end: const Offset(1.5, 1.5),
-                      duration: 200.ms,
-                      curve: Curves.easeOutBack)
-                  .fadeOut(delay: 500.ms, duration: 300.ms),
-            ),
-
-          // 5. Sleek Floating Left Progress Indicator
-          Positioned(
-            left: 8,
-            top: 150,
-            bottom: 250,
-            width: 2,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(1),
-              ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    bottom: 120,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Colors.orangeAccent, Colors.pinkAccent],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(1),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.orangeAccent.withValues(alpha: 0.6),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ),
+                  Container(
+                    width: 28,
+                    height: 3,
+                    color: tDark.signalCoral,
                   ),
                 ],
               ),
             ),
           ),
 
-          // 6. Right Side Action Bar (Glassmorphic Buttons)
+          if (_showHeartAnimation)
+            Center(
+              child: Icon(
+                Icons.favorite_rounded,
+                color: tDark.signalCoral,
+                size: 84,
+              ),
+            ),
+
+          // Right Side Tactile Action Rail
           Positioned(
-            right: 16,
-            bottom: 180 + MediaQuery.of(context).padding.bottom,
+            right: 12,
+            bottom: 168 + MediaQuery.of(context).padding.bottom,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 _buildProfileAvatar(),
-                const SizedBox(height: 18),
-                _buildGlassActionButton(
-                  icon: _isLiked ? Icons.favorite : Icons.favorite_border,
-                  iconColor: _isLiked ? Colors.redAccent : Colors.white,
+                const SizedBox(height: 16),
+                _buildRailActionButton(
+                  icon: _isLiked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  iconColor: _isLiked ? tDark.signalCoral : tDark.inkPrimary,
                   label: _formatCount(_likesCount),
-                  onTap: _toggleLikeTeaser,
-                  isPulse: !_isLiked,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    _toggleLikeTeaser();
+                  },
                 ),
-                const SizedBox(height: 18),
-                _buildGlassActionButton(
-                  icon: Icons.chat_bubble_outline,
+                const SizedBox(height: 12),
+                _buildRailActionButton(
+                  icon: Icons.chat_bubble_outline_rounded,
                   label: l10n.comments,
                   onTap: () {
+                    HapticFeedback.selectionClick();
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -516,67 +423,56 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
                     );
                   },
                 ),
-                const SizedBox(height: 18),
-                _buildGlassActionButton(
-                  icon: _isSaved ? Icons.bookmark : Icons.bookmark_border,
-                  iconColor: _isSaved ? Colors.orangeAccent : Colors.white,
+                const SizedBox(height: 12),
+                _buildRailActionButton(
+                  icon: _isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  iconColor: _isSaved ? tDark.signalCoral : tDark.inkPrimary,
                   label: l10n.saved,
-                  onTap: _toggleSaveTeaser,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    _toggleSaveTeaser();
+                  },
                 ),
-                const SizedBox(height: 18),
-                _buildGlassActionButton(
+                const SizedBox(height: 12),
+                _buildRailActionButton(
                   icon: Icons.send_rounded,
                   label: l10n.send,
                   onTap: _showShareOptions,
                 ),
               ],
-            ).animate().slideX(
-                begin: 1.0,
-                end: 0,
-                duration: 600.ms,
-                curve: Curves.easeOutExpo),
+            ),
           ),
 
-          // 7. Bottom Info Area (Glassmorphism Info Card)
+          // Bottom Kinetic Folio Obsidian Info Bento Card
           Positioned(
-            left: 16,
-            right: 80,
-            bottom: 16 + MediaQuery.of(context).padding.bottom,
-            child: _buildInfoCard(l10n)
-                .animate()
-                .slideY(
-                    begin: 0.5,
-                    end: 0,
-                    duration: 500.ms,
-                    curve: Curves.easeOutExpo),
+            left: 14,
+            right: 72,
+            bottom: 14 + MediaQuery.of(context).padding.bottom,
+            child: _buildInfoCard(l10n),
           ),
 
-          // 8. Swipe Hint Overlay (only for first teaser item to guide user)
           if (widget.isFirstItem)
             Positioned(
-              bottom: 240 + MediaQuery.of(context).padding.bottom,
+              bottom: 248 + MediaQuery.of(context).padding.bottom,
               left: 0,
-              right: 0,
+              right: 70,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.keyboard_double_arrow_up_rounded,
-                      color: Colors.white70,
-                      size: 32,
-                    )
-                        .animate(onPlay: (controller) => controller.repeat())
-                        .moveY(begin: 10, end: -10, duration: 1000.ms, curve: Curves.easeInOut)
-                        .fadeOut(duration: 1000.ms),
-                    const SizedBox(height: 4),
+                      color: tDark.signalCoral,
+                      size: 24,
+                    ),
+                    const SizedBox(height: 2),
                     Text(
-                      l10n.swipeUpDiscover,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 1,
+                      l10n.swipeUpDiscover.toUpperCase(),
+                      style: FolioTypography.mono(
+                        color: tDark.inkSecondary,
+                        fontSize: 10,
                       ),
                     ),
                   ],
@@ -589,330 +485,266 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
   }
 
   Widget _buildInfoCard(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    const tDark = FolioTokens.dark;
     final List<String> genres = [];
     final bool isTurkish = Localizations.localeOf(context).languageCode == 'tr';
-    
+
     if (_storyCategory != null && _storyCategory!.isNotEmpty) {
       genres.add(CategoryHelper.getTranslatedCategory(context, _storyCategory!));
     } else if (widget.teaser.storyId != null) {
-      // Linked to a story, but category not yet loaded or missing
       genres.add(isTurkish ? 'Hikaye' : 'Story');
     } else {
-      // Independent post/Cody
       genres.add(l10n.independentPost);
     }
 
     final int fallbackMinutes = 3 + (widget.teaser.teaserText.length % 12);
     final int readingMinutes = _storyReadingMinutes ?? fallbackMinutes;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tDark.surfaceCard.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(
+          color: tDark.borderSubtle,
+          width: FolioMetrics.hairline,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             children: [
-              // Genre Tags + Reading Time + Views
-              Row(
-                children: [
-                  ...genres.map((genre) => Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.orangeAccent.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Colors.orangeAccent.withValues(alpha: 0.4),
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      genre,
-                      style: GoogleFonts.outfit(
-                        color: Colors.orangeAccent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  )),
-                  const Spacer(),
-                  // Views & Reading Time Info
-                  Row(
-                    children: [
-                      const Icon(Icons.remove_red_eye_outlined, color: Colors.white70, size: 12),
-                      const SizedBox(width: 4),
-                      Text(
-                        _formatCount(widget.teaser.viewsCount),
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(Icons.access_time_rounded, color: Colors.white70, size: 12),
-                      const SizedBox(width: 4),
-                      Text(
-                        "$readingMinutes ${l10n.readingTime}",
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
-                      ),
-                    ],
+              ...genres.map(
+                (genre) => Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FolioMonoBadge(
+                    label: genre.toUpperCase(),
+                    backgroundColor: tDark.signalCoral.withValues(alpha: 0.16),
+                    textColor: tDark.signalCoral,
+                    borderColor: tDark.signalCoral.withValues(alpha: 0.35),
+                    fontSize: 9,
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
+              const Spacer(),
+              FolioMonoBadge(
+                icon: Icons.visibility_outlined,
+                label: _formatCount(widget.teaser.viewsCount),
+                backgroundColor: tDark.surfaceElevated,
+                textColor: tDark.inkSecondary,
+                borderColor: tDark.borderSubtle,
+                fontSize: 9.5,
+              ),
+              const SizedBox(width: 6),
+              FolioMonoBadge(
+                icon: Icons.schedule_rounded,
+                label: '$readingMinutes ${l10n.readingTime}',
+                backgroundColor: tDark.surfaceElevated,
+                textColor: tDark.inkSecondary,
+                borderColor: tDark.borderSubtle,
+                fontSize: 9.5,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
 
-              // Title (Story or Teaser Title)
-              if (widget.teaser.storyTitle != null) ...[
-                Text(
-                  widget.teaser.storyTitle!,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    shadows: [const Shadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 1))],
-                  ),
-                ),
-                const SizedBox(height: 4),
-              ],
+          if (widget.teaser.storyTitle != null) ...[
+            Text(
+              widget.teaser.storyTitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.display(
+                color: tDark.inkPrimary,
+                fontSize: 18,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const SizedBox(height: 3),
+          ],
 
-              // Description / Comment
-              if (widget.teaser.description != null && widget.teaser.description!.isNotEmpty) ...[
-                Text(
-                  widget.teaser.description!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 14,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
+          if (widget.teaser.description != null &&
+              widget.teaser.description!.isNotEmpty) ...[
+            Text(
+              widget.teaser.description!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.body(
+                color: tDark.inkSecondary,
+                fontSize: 13,
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
 
-              // Author Line + Follow / Unfollow pill + Read Now
-              Row(
-                children: [
-                  // Author Info
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => PublicProfileScreen(userId: widget.teaser.authorId),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(1.5),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Colors.orangeAccent, Colors.pinkAccent],
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PublicProfileScreen(
+                          userId: widget.teaser.authorId,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      CodexAvatar(
+                        imageUrl: widget.teaser.authorPic,
+                        name: widget.teaser.storyAuthorName ??
+                            widget.teaser.authorName ??
+                            l10n.unknown,
+                        radius: 15,
+                        showBorder: true,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.teaser.storyAuthorName ??
+                                  widget.teaser.authorName ??
+                                  l10n.unknown,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.display(
+                                color: tDark.inkPrimary,
+                                fontSize: 13,
+                                letterSpacing: -0.2,
                               ),
                             ),
-                            child: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: Colors.black87,
-                              backgroundImage: widget.teaser.authorPic != null
-                                  ? NetworkImage(widget.teaser.authorPic!)
-                                  : null,
-                              child: widget.teaser.authorPic == null
-                                  ? const Icon(Icons.person, size: 14, color: Colors.white)
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.teaser.storyAuthorName ?? widget.teaser.authorName ?? l10n.unknown,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  "@${widget.teaser.authorName?.replaceAll(' ', '').toLowerCase() ?? 'user'}",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white60,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Follow / Following Action pill
-                  if (FirebaseAuth.instance.currentUser != null &&
-                      FirebaseAuth.instance.currentUser!.uid != widget.teaser.authorId)
-                    GestureDetector(
-                      onTap: _toggleFollowAuthor,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _isFollowing ? Colors.transparent : Colors.orangeAccent.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _isFollowing ? Colors.white60 : Colors.transparent,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _isFollowing ? Icons.check : Icons.add,
-                              color: Colors.white,
-                              size: 10,
-                            ),
-                            const SizedBox(width: 4),
                             Text(
-                              _isFollowing ? l10n.following : l10n.follow,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
+                              "@${widget.teaser.authorName?.replaceAll(' ', '').toLowerCase() ?? 'user'}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.mono(
+                                color: tDark.inkMuted,
+                                fontSize: 9.5,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
-
-              // READ NOW Button (if linked to a story) - Full-Width premium call to action
-              if (widget.teaser.storyId != null) ...[
-                const SizedBox(height: 12),
+              const SizedBox(width: 8),
+              if (FirebaseAuth.instance.currentUser != null &&
+                  FirebaseAuth.instance.currentUser!.uid !=
+                      widget.teaser.authorId)
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (c) => StoryDetailScreen(
-                          storyId: widget.teaser.storyId!,
-                          storyTitle: widget.teaser.storyTitle!,
-                          imageUrl: widget.teaser.backgroundImageUrl ?? 'https://picsum.photos/150',
-                        ),
-                      ),
-                    );
+                    HapticFeedback.selectionClick();
+                    _toggleFollowAuthor();
                   },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Colors.orangeAccent, Colors.deepOrange],
+                      color:
+                          _isFollowing ? Colors.transparent : tDark.signalCoral,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                      border: Border.all(
+                        color: _isFollowing
+                            ? tDark.borderSubtle
+                            : tDark.signalCoral,
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orangeAccent.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.menu_book, color: Colors.white, size: 14),
-                        const SizedBox(width: 6),
+                        Icon(
+                          _isFollowing ? Icons.check_rounded : Icons.add_rounded,
+                          color: Colors.white,
+                          size: 12,
+                        ),
+                        const SizedBox(width: 4),
                         Text(
-                          l10n.readNow,
-                          style: GoogleFonts.outfit(
+                          _isFollowing ? l10n.following : l10n.follow,
+                          style: FolioTypography.mono(
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ).animate(onPlay: (controller) => controller.repeat(reverse: true))
-                    .scale(end: const Offset(1.02, 1.02), duration: 1000.ms, curve: Curves.easeInOut),
-              ],
+                ),
             ],
           ),
-        ),
+
+          if (widget.teaser.storyId != null) ...[
+            const SizedBox(height: 12),
+            FolioTactileButton(
+              label: l10n.readNow,
+              leadingIcon: Icons.menu_book_rounded,
+              trailingArrow: true,
+              expanded: true,
+              height: 42,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (c) => StoryDetailScreen(
+                      storyId: widget.teaser.storyId!,
+                      storyTitle: widget.teaser.storyTitle ?? l10n.untitled,
+                      imageUrl: widget.teaser.backgroundImageUrl ?? '',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _buildGlassActionButton({
+  Widget _buildRailActionButton({
     required IconData icon,
     required String label,
     required VoidCallback onTap,
     Color iconColor = Colors.white,
-    bool isPulse = false,
   }) {
-    Widget button = ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
-              width: 1.5,
-            ),
-          ),
-          child: Icon(icon, color: iconColor, size: 24),
-        ),
-      ),
-    );
-
-    if (isPulse) {
-      button = button.animate(onPlay: (controller) => controller.repeat(reverse: true))
-          .scale(end: const Offset(1.06, 1.06), duration: 1200.ms, curve: Curves.easeInOut);
-    }
-
+    const tDark = FolioTokens.dark;
     return Column(
       children: [
         GestureDetector(
           onTap: onTap,
-          child: button,
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: tDark.surfaceCard.withValues(alpha: 0.90),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: tDark.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.9),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              const Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1)),
-            ],
+          style: FolioTypography.mono(
+            color: tDark.inkPrimary,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -920,6 +752,7 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
   }
 
   Widget _buildProfileAvatar() {
+    const tDark = FolioTokens.dark;
     final user = FirebaseAuth.instance.currentUser;
     final isSelf = user?.uid == widget.teaser.authorId;
 
@@ -933,170 +766,125 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem>
           ),
         );
       },
-      child: Container(
-        width: 52,
-        height: 52,
-        padding: const EdgeInsets.all(2),
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [Colors.orangeAccent, Colors.pinkAccent],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CodexAvatar(
+            imageUrl: widget.teaser.authorPic,
+            name: widget.teaser.authorName ?? 'Codex',
+            radius: 21,
+            showBorder: true,
           ),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: Colors.black87,
-              backgroundImage: widget.teaser.authorPic != null
-                  ? NetworkImage(widget.teaser.authorPic!)
-                  : const NetworkImage("https://picsum.photos/150"),
-            ),
-            if (!isSelf)
-              Positioned(
-                bottom: -4,
-                left: 0,
-                right: 0,
-                child: GestureDetector(
-                  onTap: _toggleFollowAuthor,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      height: 18,
-                      width: 18,
-                      decoration: BoxDecoration(
-                        color: _isFollowing ? Colors.green : Colors.orangeAccent,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.black87, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        _isFollowing ? Icons.check : Icons.add,
-                        color: Colors.white,
-                        size: 11,
-                      ),
+          if (!isSelf)
+            Positioned(
+              bottom: -5,
+              left: 0,
+              right: 0,
+              child: GestureDetector(
+                onTap: _toggleFollowAuthor,
+                child: Center(
+                  child: Container(
+                    height: 18,
+                    width: 18,
+                    decoration: BoxDecoration(
+                      color: _isFollowing
+                          ? tDark.statusSuccess
+                          : tDark.signalCoral,
+                      borderRadius: BorderRadius.circular(5),
+                      border: Border.all(color: tDark.bgCanvas, width: 1.5),
+                    ),
+                    child: Icon(
+                      _isFollowing ? Icons.check : Icons.add,
+                      color: Colors.white,
+                      size: 11,
                     ),
                   ),
                 ),
-              )
-          ],
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }
 
   void _showShareOptions() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: EdgeInsets.only(
+          left: 18,
+          right: 18,
+          top: 12,
+          bottom: MediaQuery.of(context).padding.bottom + 18,
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 4,
+              decoration: BoxDecoration(
+                color: t.borderSubtle,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.share,
+              style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+            ),
+            const SizedBox(height: 16),
+            Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
+                Expanded(
+                  child: FolioTactileButton(
+                    label: l10n.sendMessage,
+                    leadingIcon: Icons.people_alt_rounded,
+                    variant: FolioButtonVariant.petrolSecondary,
+                    expanded: true,
+                    onPressed: () {
+                      Navigator.pop(context);
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) =>
+                            FriendSelectionSheet(teaser: widget.teaser),
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  l10n.share,
-                  style: GoogleFonts.outfit(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FolioTactileButton(
+                    label: l10n.share,
+                    leadingIcon: Icons.share_rounded,
+                    expanded: true,
+                    onPressed: () {
+                      Navigator.pop(context);
+                      final String shareText =
+                          l10n.codyShareText(widget.teaser.teaserText);
+                      SharePlus.instance.share(ShareParams(text: shareText));
+                    },
                   ),
                 ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildShareOption(
-                      icon: Icons.people_alt_rounded,
-                      label: l10n.sendMessage,
-                      color: Colors.blueAccent,
-                      onTap: () {
-                        Navigator.pop(context);
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) =>
-                              FriendSelectionSheet(teaser: widget.teaser),
-                        );
-                      },
-                    ),
-                    _buildShareOption(
-                      icon: Icons.share_rounded,
-                      label: l10n.share,
-                      color: Colors.orangeAccent,
-                      onTap: () {
-                        Navigator.pop(context);
-                        final String shareText =
-                            l10n.codyShareText(widget.teaser.teaserText);
-                        // ignore: deprecated_member_use
-                        Share.share(shareText);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
               ],
             ),
-          ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildShareOption({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 32),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
       ),
     );
   }

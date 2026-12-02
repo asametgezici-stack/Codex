@@ -140,11 +140,25 @@ class StoryDetails extends _$StoryDetails {
           }
         }
 
+        dynamic chapterContent = '';
+        if (!isChapterLocked) {
+          chapterContent = data['content'] ?? '';
+          final bool hasPrivate =
+              data['hasPrivateContent'] == true || data['isPaidLocked'] == true;
+          if ((chapterContent.toString().trim().isEmpty) && hasPrivate) {
+            final privateDoc = await doc.reference
+                .collection('private')
+                .doc('content')
+                .get();
+            chapterContent = privateDoc.data()?['content'] ?? '';
+          }
+        }
+
         await OfflineService.saveChapter(
           storyId: storyId,
           chapterId: doc.id,
           title: data['title'] ?? "BÖLÜM",
-          content: data['content'] ?? "",
+          content: chapterContent,
           isLocked: isChapterLocked,
         );
         if (!ref.mounted) return;

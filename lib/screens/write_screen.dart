@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/story_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'story_dashboard_screen.dart';
 import 'interactive_story_dashboard_screen.dart';
@@ -19,6 +22,7 @@ import 'web/write/web_write_screen.dart';
 import '../widgets/writer/author_story_card.dart';
 import '../widgets/writer/writer_stats_card.dart';
 import '../services/hive_cache_service.dart';
+import '../services/user_session_stream.dart';
 
 class WriteScreen extends ConsumerStatefulWidget {
   const WriteScreen({super.key});
@@ -73,8 +77,6 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     if (profile != null) {
       _cachedProfile = profile;
     }
-    
-    if (mounted) setState(() {});
   }
 
   void _cacheStories(List<DocumentSnapshot> docs) {
@@ -183,18 +185,25 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
-    if (currentUserId == null) return Center(child: Text(l10n.mustLogin));
+    if (currentUserId == null) {
+      return Center(
+        child: Text(
+          l10n.mustLogin,
+          style: FolioTypography.body(color: t.inkSecondary),
+        ),
+      );
+    }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = kIsWeb || screenWidth >= 900;
+    final isDesktop = screenWidth >= 900;
 
     final scrollBody = CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        // 1. Premium Hero Header (Clean padding without double margin)
-        _buildHeroHeader(isDark, l10n),
+        // 1. Editorial Studio Header
+        _buildHeroHeader(context, l10n),
 
         // 2. Interactive Statistics Card (Stories, Reads, Streak, Followers)
         SliverToBoxAdapter(
@@ -206,11 +215,11 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
         // 3. Writer Studio Hub: Quick Creative Tools Rail
         SliverToBoxAdapter(
-          child: _buildWriterStudioRail(isDark, l10n),
+          child: _buildWriterStudioRail(context, l10n),
         ),
 
-        // 4. Stories Stream & Content (Includes Quick Draft Resume + Search + Filter + Story List)
-        _buildSliverStorySection(isDark, l10n),
+        // 4. Stories Stream & Content (Quick Draft Resume + Search + Filter + Story List)
+        _buildSliverStorySection(context, l10n),
 
         // 5. Bottom padding for Floating Bottom Nav Bar
         const SliverPadding(padding: EdgeInsets.only(bottom: 120)),
@@ -218,7 +227,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     );
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F16) : const Color(0xFFF7F8FC),
+      backgroundColor: t.bgCanvas,
       body: isDesktop
           ? Center(
               child: ConstrainedBox(
@@ -231,17 +240,21 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
   }
 
   // ─── 1. Hero Header ───────────────────────────────────────────────
-  Widget _buildHeroHeader(bool isDark, AppLocalizations l10n) {
+  Widget _buildHeroHeader(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       sliver: SliverToBoxAdapter(
         child: StreamBuilder<DocumentSnapshot>(
-          stream: FirebaseFirestore.instance.collection('users').doc(currentUserId).snapshots(),
+          stream: (currentUserId == null || currentUserId!.isEmpty)
+              ? const Stream.empty()
+              : UserSessionStream.instance.streamFor(currentUserId!),
           builder: (context, snapshot) {
             String userName = l10n.author;
             String? profilePic;
-            
-            if (snapshot.connectionState == ConnectionState.waiting && _cachedProfile != null) {
+
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                _cachedProfile != null) {
               userName = _cachedProfile!['name'] ?? l10n.author;
               profilePic = _cachedProfile!['profilePic'];
             } else if (snapshot.hasData && snapshot.data!.exists) {
@@ -250,113 +263,90 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               profilePic = data['profilePic'];
             }
 
-            return Row(
-              children: [
-                // Avatar with Gradient Ring
-                Container(
-                  padding: const EdgeInsets.all(2.5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFF9800), Color(0xFFFF5722)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF9800).withValues(alpha: 0.25),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
+            return FolioBentoCard(
+              padding: const EdgeInsets.all(14),
+              borderRadius: FolioMetrics.outerRadius,
+              child: Row(
+                children: [
+                  // Avatar with Kinetic Coral Hairline Frame
+                  Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: t.signalCoral,
+                        width: 1.5,
                       ),
-                    ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: CodexAvatar(
+                        imageUrl: profilePic,
+                        name: userName,
+                        radius: 24,
+                      ),
+                    ),
                   ),
-                  child: CircleAvatar(
-                    radius: 26,
-                    backgroundColor: isDark ? const Color(0xFF1E1C28) : Colors.white,
-                    child: ClipOval(
-                      child: (profilePic != null && profilePic.isNotEmpty)
-                          ? CachedNetworkImage(
-                              imageUrl: profilePic,
-                              width: 52,
-                              height: 52,
-                              fit: BoxFit.cover,
-                              placeholder: (c, u) => Container(color: Colors.grey[300]),
-                              errorWidget: (c, u, e) => Text(
-                                userName.isNotEmpty ? userName.substring(0, 1).toUpperCase() : 'A',
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFFF9800),
-                                  fontSize: 20,
+                  const SizedBox(width: 12),
+
+                  // Editorial Greeting & Author Tag
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                userName,
+                                style: FolioTypography.display(
+                                  fontSize: 19,
+                                  color: t.inkPrimary,
                                 ),
-                              ),
-                            )
-                          : Text(
-                              userName.isNotEmpty ? userName.substring(0, 1).toUpperCase() : 'A',
-                              style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFFF9800),
-                                fontSize: 20,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            const SizedBox(width: 6),
+                            FolioMonoBadge(
+                              label: l10n.author.toUpperCase(),
+                              backgroundColor:
+                                  t.signalCoral.withValues(alpha: 0.12),
+                              textColor: t.signalCoral,
+                              borderColor:
+                                  t.signalCoral.withValues(alpha: 0.28),
+                              fontSize: 9.5,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          l10n.writeJourneyReady,
+                          style: FolioTypography.body(
+                            fontSize: 12.5,
+                            color: t.inkSecondary,
+                            height: 1.25,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 14),
+                  const SizedBox(width: 10),
 
-                // Welcome Texts & Badge
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              userName,
-                              style: GoogleFonts.outfit(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                                color: isDark ? Colors.white : Colors.black87,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'YAZAR',
-                              style: GoogleFonts.outfit(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFFFF9800),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.writeJourneyReady,
-                        style: GoogleFonts.outfit(
-                          fontSize: 12.5,
-                          color: isDark ? Colors.white60 : Colors.black54,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                  // Primary "+ Yeni Eser" Tactile Action
+                  FolioTactileButton(
+                    label: l10n.write,
+                    leadingIcon: Icons.add_rounded,
+                    variant: FolioButtonVariant.primaryCoral,
+                    height: 42,
+                    borderRadius: FolioMetrics.midRadius,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    onPressed: _openCreateStoryScreen,
                   ),
-                ),
-
-                // Primary "+ Yeni Eser" Button
-                _buildNewStoryButton(l10n),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -364,59 +354,15 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     );
   }
 
-  Widget _buildNewStoryButton(AppLocalizations l10n) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFF9800), Color(0xFFF57C00)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF9800).withValues(alpha: 0.35),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _openCreateStoryScreen,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.add_rounded, size: 20, color: Colors.white),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.write,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // ─── 2. Writer Studio Quick Rail ──────────────────────────────────
-  Widget _buildWriterStudioRail(bool isDark, AppLocalizations l10n) {
+  Widget _buildWriterStudioRail(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     final tools = [
       _WriterStudioTool(
         title: l10n.streakTitle,
-        subtitle: 'Günlük Seri',
+        subtitle: 'GÜNLÜK SERİ',
         icon: Icons.local_fire_department_rounded,
-        color: const Color(0xFFFF5722),
+        color: t.signalCoral,
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const WritingStreakScreen()),
@@ -424,9 +370,9 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
       ),
       _WriterStudioTool(
         title: l10n.marathonTitle,
-        subtitle: 'Sprint & Yarış',
+        subtitle: 'SPRİNT & YARIŞ',
         icon: Icons.timer_outlined,
-        color: const Color(0xFF6366F1),
+        color: t.petrolTeal,
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const WritingMarathonScreen()),
@@ -434,11 +380,12 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
       ),
       _WriterStudioTool(
         title: l10n.quoteStudioTitle,
-        subtitle: 'Alıntı Kartı',
+        subtitle: 'ALINTI KARTI',
         icon: Icons.format_quote_rounded,
-        color: const Color(0xFFEC4899),
+        color: t.contrastBlock,
         onTap: () {
-          final firstStory = _cachedStories.isNotEmpty ? _cachedStories.first : null;
+          final firstStory =
+              _cachedStories.isNotEmpty ? _cachedStories.first : null;
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -454,17 +401,17 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
       ),
       _WriterStudioTool(
         title: 'İnteraktif',
-        subtitle: 'Dallanan Kurgu',
+        subtitle: 'DALLANAN KURGU',
         icon: Icons.account_tree_rounded,
-        color: const Color(0xFF06B6D4),
+        color: t.petrolTeal,
         onTap: _openCreateStoryScreen,
       ),
     ];
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 6),
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
       child: SizedBox(
-        height: 72,
+        height: 74,
         child: ListView.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           scrollDirection: Axis.horizontal,
@@ -473,39 +420,39 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           separatorBuilder: (_, __) => const SizedBox(width: 10),
           itemBuilder: (context, index) {
             final tool = tools[index];
-            return InkWell(
-              onTap: tool.onTap,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                width: 138,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF161722) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.05),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
+            final bool isContrast = tool.color == t.contrastBlock;
+            return SizedBox(
+              width: 152,
+              child: FolioBentoCard(
+                onTap: tool.onTap,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                borderRadius: FolioMetrics.midRadius,
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(7),
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
-                        color: tool.color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
+                        color: isContrast
+                            ? t.contrastBlock
+                            : tool.color.withValues(alpha: 0.12),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                        border: isContrast
+                            ? null
+                            : Border.all(
+                                color: tool.color.withValues(alpha: 0.25),
+                                width: FolioMetrics.hairline,
+                              ),
                       ),
-                      child: Icon(tool.icon, size: 18, color: tool.color),
+                      child: Icon(
+                        tool.icon,
+                        size: 18,
+                        color: isContrast ? t.contrastInk : tool.color,
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -513,20 +460,20 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                         children: [
                           Text(
                             tool.title,
-                            style: GoogleFonts.outfit(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black87,
+                            style: FolioTypography.display(
+                              fontSize: 12.5,
+                              color: t.inkPrimary,
+                              height: 1.15,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             tool.subtitle,
-                            style: GoogleFonts.outfit(
-                              fontSize: 10,
-                              color: isDark ? Colors.white54 : Colors.black45,
-                              fontWeight: FontWeight.w500,
+                            style: FolioTypography.mono(
+                              fontSize: 9.5,
+                              color: t.inkMuted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -545,7 +492,8 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
   }
 
   // ─── 3. Story Stream, Filter, Search & List ───────────────────────
-  Widget _buildSliverStorySection(bool isDark, AppLocalizations l10n) {
+  Widget _buildSliverStorySection(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: _storyService.getAuthorStories(currentUserId!),
       builder: (context, snapshot) {
@@ -557,11 +505,10 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
             storiesData = _cachedStories;
             usingCache = true;
           } else {
-            return const SliverFillRemaining(
-              child: Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF9800)),
-                ),
+            return const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: SearchResultSkeleton(count: 4),
               ),
             );
           }
@@ -572,7 +519,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           } else {
             return SliverFillRemaining(
               hasScrollBody: false,
-              child: _buildCreativeEmptyState(isDark, l10n),
+              child: _buildCreativeEmptyState(context, l10n),
             );
           }
         } else {
@@ -587,9 +534,14 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
         // Calculate dynamic counts for tab badges
         final totalCount = storiesData.length;
-        final ongoingCount = storiesData.where((d) => d['isCompleted'] != true && d['isPublished'] == true).length;
-        final completedCount = storiesData.where((d) => d['isCompleted'] == true && d['isPublished'] == true).length;
-        final draftCount = storiesData.where((d) => d['isPublished'] != true).length;
+        final ongoingCount = storiesData
+            .where((d) => d['isCompleted'] != true && d['isPublished'] == true)
+            .length;
+        final completedCount = storiesData
+            .where((d) => d['isCompleted'] == true && d['isPublished'] == true)
+            .length;
+        final draftCount =
+            storiesData.where((d) => d['isPublished'] != true).length;
 
         // Find last draft for quick resume card
         Map<String, dynamic>? lastDraft;
@@ -602,11 +554,19 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
         // Filter stories
         var filteredStories = storiesData;
         if (_selectedFilter == 'ongoing') {
-          filteredStories = filteredStories.where((data) => data['isCompleted'] != true && data['isPublished'] == true).toList();
+          filteredStories = filteredStories
+              .where((data) =>
+                  data['isCompleted'] != true && data['isPublished'] == true)
+              .toList();
         } else if (_selectedFilter == 'completed') {
-          filteredStories = filteredStories.where((data) => data['isCompleted'] == true && data['isPublished'] == true).toList();
+          filteredStories = filteredStories
+              .where((data) =>
+                  data['isCompleted'] == true && data['isPublished'] == true)
+              .toList();
         } else if (_selectedFilter == 'draft') {
-          filteredStories = filteredStories.where((data) => data['isPublished'] != true).toList();
+          filteredStories = filteredStories
+              .where((data) => data['isPublished'] != true)
+              .toList();
         }
 
         // Search stories
@@ -632,32 +592,35 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
             final bTitle = (b['title'] ?? "").toString().toLowerCase();
             return aTitle.compareTo(bTitle);
           } else {
-            // Default: updatedAt or publishedDate
             final aTime = (a['updatedAt'] ?? a['publishedDate'] ?? 0);
             final bTime = (b['updatedAt'] ?? b['publishedDate'] ?? 0);
-            if (aTime is Timestamp && bTime is Timestamp) return bTime.compareTo(aTime);
+            if (aTime is Timestamp && bTime is Timestamp) {
+              return bTime.compareTo(aTime);
+            }
             return 0;
           }
         });
 
         return SliverMainAxisGroup(
           slivers: [
-            // Quick Resume Last Draft (if exists and on "all" or "draft" tab)
-            if (lastDraft != null && (_selectedFilter == 'all' || _selectedFilter == 'draft') && _searchQuery.isEmpty)
+            // Quick Resume Last Draft
+            if (lastDraft != null &&
+                (_selectedFilter == 'all' || _selectedFilter == 'draft') &&
+                _searchQuery.isEmpty)
               SliverToBoxAdapter(
-                child: _buildQuickResumeDraftCard(lastDraft, isDark, l10n),
+                child: _buildQuickResumeDraftCard(context, lastDraft, l10n),
               ),
 
             // Search Bar & Filter Header
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Column(
                   children: [
-                    _buildSearchBar(isDark, l10n),
+                    _buildSearchBar(context, l10n),
                     const SizedBox(height: 12),
                     _buildFilterTabsWithSort(
-                      isDark: isDark,
+                      context: context,
                       l10n: l10n,
                       totalCount: totalCount,
                       ongoingCount: ongoingCount,
@@ -674,38 +637,51 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search_off_rounded, size: 64, color: Colors.grey.withValues(alpha: 0.3)),
-                      const SizedBox(height: 12),
-                      Text(
-                        l10n.noResultsFound,
-                        style: GoogleFonts.outfit(
-                          color: Colors.grey,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 44,
+                            color: t.inkMuted,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.noResultsFound,
+                            style: FolioTypography.body(
+                              color: t.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final data = filteredStories[index];
                       final docId = data['id'];
                       return Opacity(
-                        opacity: usingCache ? 0.7 : 1.0,
+                        opacity: usingCache ? 0.72 : 1.0,
                         child: AuthorStoryCard(
                           data: data,
-                          textColor: isDark ? Colors.white : Colors.black87,
+                          textColor: t.inkPrimary,
                           isPublished: data['isPublished'] ?? false,
-                          onTap: () => _openStoryDashboard(docId, data, data['isPublished'] ?? false),
+                          onTap: () => _openStoryDashboard(
+                              docId, data, data['isPublished'] ?? false),
                         ),
                       );
                     },
@@ -721,156 +697,109 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
   // ─── 4. Quick Resume Draft Card ───────────────────────────────────
   Widget _buildQuickResumeDraftCard(
+    BuildContext context,
     Map<String, dynamic> draftData,
-    bool isDark,
     AppLocalizations l10n,
   ) {
+    final t = context.folio;
     final title = draftData['title'] ?? l10n.untitled;
     final docId = draftData['id'] ?? '';
     final coverUrl = draftData['coverUrl'] ?? '';
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [
-                  const Color(0xFF2A1C12),
-                  const Color(0xFF19131C),
-                ]
-              : [
-                  const Color(0xFFFFF7ED),
-                  Colors.white,
-                ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFFF9800).withValues(alpha: 0.25),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.12 : 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Mini Cover
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: coverUrl.isNotEmpty
-                ? CachedNetworkImage(
-                    imageUrl: coverUrl,
-                    width: 44,
-                    height: 58,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => Container(
-                      width: 44,
-                      height: 58,
-                      color: const Color(0xFFFF9800).withValues(alpha: 0.2),
-                      child: const Icon(Icons.edit_note_rounded, color: Color(0xFFFF9800)),
-                    ),
-                  )
-                : Container(
-                    width: 44,
-                    height: 58,
-                    color: const Color(0xFFFF9800).withValues(alpha: 0.2),
-                    child: const Icon(Icons.edit_note_rounded, color: Color(0xFFFF9800)),
-                  ),
-          ),
-          const SizedBox(width: 12),
-
-          // Texts
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.flash_on_rounded, size: 14, color: Color(0xFFFF9800)),
-                    const SizedBox(width: 3),
-                    Text(
-                      'YAZMAYA DEVAM ET',
-                      style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFF9800),
-                        letterSpacing: 0.6,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: FolioBentoCard(
+        backgroundColor: t.contrastBlock,
+        borderColor: t.contrastBlock,
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.all(14),
+        onTap: () => _openStoryDashboard(docId, draftData, false),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+              child: coverUrl.isNotEmpty
+                  ? CodexCachedImage(
+                      imageUrl: coverUrl,
+                      width: 46,
+                      height: 62,
+                      fit: BoxFit.cover,
+                    )
+                  : Container(
+                      width: 46,
+                      height: 62,
+                      color: t.signalCoral.withValues(alpha: 0.2),
+                      child: Icon(
+                        Icons.edit_note_rounded,
+                        color: t.signalCoral,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  title,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FolioMonoBadge(
+                    icon: Icons.flash_on_rounded,
+                    label: folioUpper(
+                      context,
+                      AppLocalizations.of(context)!.localeName == 'tr'
+                          ? 'Yazmaya Devam Et'
+                          : AppLocalizations.of(context)!.continueReading,
+                    ),
+                    backgroundColor: t.signalCoral.withValues(alpha: 0.2),
+                    textColor: t.signalCoral,
+                    borderColor: t.signalCoral.withValues(alpha: 0.4),
+                    fontSize: 9.5,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    style: FolioTypography.display(
+                      fontSize: 15,
+                      color: t.contrastInk,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-
-          // Direct Edit Action
-          ElevatedButton.icon(
-            onPressed: () => _openStoryDashboard(docId, draftData, false),
-            icon: const Icon(Icons.edit_rounded, size: 14),
-            label: Text(
-              l10n.write,
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12),
+            const SizedBox(width: 10),
+            FolioTactileButton(
+              label: l10n.write,
+              leadingIcon: Icons.edit_rounded,
+              variant: FolioButtonVariant.primaryCoral,
+              height: 38,
+              borderRadius: FolioMetrics.midRadius,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              onPressed: () => _openStoryDashboard(docId, draftData, false),
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF9800),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   // ─── 5. Search Bar ────────────────────────────────────────────────
-  Widget _buildSearchBar(bool isDark, AppLocalizations l10n) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161722) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+  Widget _buildSearchBar(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
+    return FolioBentoCard(
+      padding: EdgeInsets.zero,
+      borderRadius: FolioMetrics.midRadius,
       child: TextField(
         controller: _searchController,
-        onChanged: (val) => setState(() => _searchQuery = val.toLowerCase().trim()),
-        style: GoogleFonts.outfit(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+        onChanged: (val) =>
+            setState(() => _searchQuery = val.toLowerCase().trim()),
+        style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
         decoration: InputDecoration(
           hintText: l10n.searchInStories,
-          hintStyle: GoogleFonts.outfit(color: Colors.grey, fontSize: 13.5),
-          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFFF9800), size: 20),
+          hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 13.5),
+          prefixIcon: Icon(Icons.search_rounded, color: t.signalCoral, size: 20),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 18, color: Colors.grey),
+                  icon: Icon(Icons.close_rounded, size: 18, color: t.inkMuted),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = "");
@@ -886,7 +815,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
   // ─── 6. Filter Tabs with Sort Dropdown ────────────────────────────
   Widget _buildFilterTabsWithSort({
-    required bool isDark,
+    required BuildContext context,
     required AppLocalizations l10n,
     required int totalCount,
     required int ongoingCount,
@@ -895,29 +824,30 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
   }) {
     return Row(
       children: [
-        // Horizontal Tabs
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
-                _buildTabItem(l10n.all, 'all', totalCount, isDark),
-                _buildTabItem(l10n.ongoing, 'ongoing', ongoingCount, isDark),
-                _buildTabItem(l10n.completed, 'completed', completedCount, isDark),
-                _buildTabItem(l10n.draft, 'draft', draftCount, isDark),
+                _buildTabItem(context, l10n.all, 'all', totalCount),
+                _buildTabItem(context, l10n.ongoing, 'ongoing', ongoingCount),
+                _buildTabItem(
+                    context, l10n.completed, 'completed', completedCount),
+                _buildTabItem(context, l10n.draft, 'draft', draftCount),
               ],
             ),
           ),
         ),
-
-        // Sort Button
-        _buildSortButton(isDark, l10n),
+        const SizedBox(width: 8),
+        _buildSortButton(context, l10n),
       ],
     );
   }
 
-  Widget _buildTabItem(String label, String value, int count, bool isDark) {
+  Widget _buildTabItem(
+      BuildContext context, String label, String value, int count) {
+    final t = context.folio;
     final isSelected = _selectedFilter == value;
     return GestureDetector(
       onTap: () => setState(() => _selectedFilter = value),
@@ -926,13 +856,11 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFFF9800).withValues(alpha: 0.15)
-              : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? t.contrastBlock : t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
           border: Border.all(
-            color: isSelected ? const Color(0xFFFF9800) : Colors.transparent,
-            width: 1.1,
+            color: isSelected ? t.contrastBlock : t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
         ),
         child: Row(
@@ -940,27 +868,24 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           children: [
             Text(
               label,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.body(
                 fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? const Color(0xFFFF9800) : (isDark ? Colors.white70 : Colors.black54),
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                color: isSelected ? t.contrastInk : t.inkSecondary,
               ),
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 6),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? const Color(0xFFFF9800)
-                    : (isDark ? Colors.white12 : Colors.black12),
-                borderRadius: BorderRadius.circular(8),
+                color: isSelected ? t.signalCoral : t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
               ),
               child: Text(
                 '$count',
-                style: GoogleFonts.outfit(
+                style: FolioTypography.mono(
                   fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black54),
+                  color: isSelected ? Colors.white : t.inkSecondary,
                 ),
               ),
             ),
@@ -970,19 +895,31 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     );
   }
 
-  Widget _buildSortButton(bool isDark, AppLocalizations l10n) {
+  Widget _buildSortButton(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     return PopupMenuButton<String>(
       onSelected: (val) => setState(() => _sortBy = val),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      color: isDark ? const Color(0xFF1E1C28) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      color: t.surfaceCard,
       itemBuilder: (context) => [
         PopupMenuItem(
           value: 'updatedAt',
           child: Row(
             children: [
-              Icon(Icons.history_rounded, size: 16, color: _sortBy == 'updatedAt' ? const Color(0xFFFF9800) : Colors.grey),
+              Icon(Icons.history_rounded,
+                  size: 16,
+                  color: _sortBy == 'updatedAt' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('Son Güncelleme', style: GoogleFonts.outfit(fontSize: 13, fontWeight: _sortBy == 'updatedAt' ? FontWeight.bold : FontWeight.normal)),
+              Text('Son Güncelleme',
+                  style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 13,
+                      fontWeight: _sortBy == 'updatedAt'
+                          ? FontWeight.w700
+                          : FontWeight.w500)),
             ],
           ),
         ),
@@ -990,9 +927,17 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           value: 'views',
           child: Row(
             children: [
-              Icon(Icons.visibility_rounded, size: 16, color: _sortBy == 'views' ? const Color(0xFFFF9800) : Colors.grey),
+              Icon(Icons.visibility_rounded,
+                  size: 16,
+                  color: _sortBy == 'views' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('En Çok Okunan', style: GoogleFonts.outfit(fontSize: 13, fontWeight: _sortBy == 'views' ? FontWeight.bold : FontWeight.normal)),
+              Text('En Çok Okunan',
+                  style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 13,
+                      fontWeight: _sortBy == 'views'
+                          ? FontWeight.w700
+                          : FontWeight.w500)),
             ],
           ),
         ),
@@ -1000,9 +945,17 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           value: 'likes',
           child: Row(
             children: [
-              Icon(Icons.favorite_rounded, size: 16, color: _sortBy == 'likes' ? const Color(0xFFFF9800) : Colors.grey),
+              Icon(Icons.favorite_rounded,
+                  size: 16,
+                  color: _sortBy == 'likes' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('En Çok Beğenilen', style: GoogleFonts.outfit(fontSize: 13, fontWeight: _sortBy == 'likes' ? FontWeight.bold : FontWeight.normal)),
+              Text('En Çok Beğenilen',
+                  style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 13,
+                      fontWeight: _sortBy == 'likes'
+                          ? FontWeight.w700
+                          : FontWeight.w500)),
             ],
           ),
         ),
@@ -1010,88 +963,102 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           value: 'title',
           child: Row(
             children: [
-              Icon(Icons.sort_by_alpha_rounded, size: 16, color: _sortBy == 'title' ? const Color(0xFFFF9800) : Colors.grey),
+              Icon(Icons.sort_by_alpha_rounded,
+                  size: 16,
+                  color: _sortBy == 'title' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('Başlık (A-Z)', style: GoogleFonts.outfit(fontSize: 13, fontWeight: _sortBy == 'title' ? FontWeight.bold : FontWeight.normal)),
+              Text('Başlık (A-Z)',
+                  style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 13,
+                      fontWeight: _sortBy == 'title'
+                          ? FontWeight.w700
+                          : FontWeight.w500)),
             ],
           ),
         ),
       ],
       child: Container(
-        padding: const EdgeInsets.all(8),
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
         ),
-        child: const Icon(Icons.sort_rounded, size: 18, color: Color(0xFFFF9800)),
+        child: Icon(Icons.sort_rounded, size: 18, color: t.signalCoral),
       ),
     );
   }
 
   // ─── 7. Creative Empty State ──────────────────────────────────────
-  Widget _buildCreativeEmptyState(bool isDark, AppLocalizations l10n) {
+  Widget _buildCreativeEmptyState(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFFFF9800).withValues(alpha: 0.15),
-                    const Color(0xFFFF5722).withValues(alpha: 0.08),
-                  ],
+        padding: const EdgeInsets.all(24.0),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: t.signalCoral.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.signalCoral.withValues(alpha: 0.3),
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: Icon(
+                  Icons.auto_stories_rounded,
+                  size: 34,
+                  color: t.signalCoral,
                 ),
               ),
-              child: const Icon(
-                Icons.auto_stories_rounded,
-                size: 56,
-                color: Color(0xFFFF9800),
+              const SizedBox(height: 18),
+              FolioMonoBadge(
+                label: folioUpper(
+                  context,
+                  AppLocalizations.of(context)!.yazarStudyosu,
+                ),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkMuted,
+                borderColor: t.borderSubtle,
               ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'İlk Hikayeni Başlat',
-              style: GoogleFonts.outfit(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: isDark ? Colors.white : Colors.black87,
+              const SizedBox(height: 10),
+              Text(
+                'İlk Hikayeni Başlat',
+                style: FolioTypography.display(
+                  fontSize: 20,
+                  color: t.inkPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Dünyanı yarat, karakterlerine hayat ver ve binlerce okura ulaş.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 13.5,
-                color: isDark ? Colors.white60 : Colors.black54,
-                height: 1.4,
+              const SizedBox(height: 8),
+              Text(
+                'Dünyanı yarat, karakterlerine hayat ver ve binlerce okura ulaş.',
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(
+                  fontSize: 13.5,
+                  color: t.inkSecondary,
+                  height: 1.45,
+                ),
               ),
-            ),
-            const SizedBox(height: 22),
-            ElevatedButton.icon(
-              onPressed: _openCreateStoryScreen,
-              icon: const Icon(Icons.create_rounded, size: 18),
-              label: Text(
-                'Yeni Bir Eser Yarat',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
+              const SizedBox(height: 22),
+              FolioTactileButton(
+                label: 'Yeni Bir Eser Yarat',
+                leadingIcon: Icons.create_rounded,
+                variant: FolioButtonVariant.primaryCoral,
+                onPressed: _openCreateStoryScreen,
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFF9800),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

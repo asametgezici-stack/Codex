@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -11,20 +12,91 @@ import 'package:flutter/foundation.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:crypto/crypto.dart';
 import 'firestore_helper.dart';
+import 'notification_service.dart';
 import 'user_repair_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  static const String _webClientId =
+      '643595869247-h3qn5d9resitkcsta0ucj0kt2aku8pk3.apps.googleusercontent.com';
+
   // Singleton pattern
   static final AuthService instance = AuthService._();
   AuthService._();
 
-  // GoogleSignIn nesnesi (Android/iOS google-services tarafından otomatik yönetilir)
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: ['email'],
-  );
+  Completer<void>? _profileSyncCompleter;
+  GoogleSignIn? _googleSignInInstance;
+
+  // Lazy platform-aware GoogleSignIn (serverClientId causes an assertion on Web)
+  GoogleSignIn get _googleSignIn => _googleSignInInstance ??= GoogleSignIn(
+        scopes: ['email'],
+        serverClientId: kIsWeb ? null : _webClientId,
+      );
+
+  /// Waits for an in-flight sign-in / initial profile creation to finish so
+  /// reactive authStateChanges() listeners never read an incomplete profile doc.
+  Future<void> waitForPendingProfileSync() async {
+    final completer = _profileSyncCompleter;
+    if (completer != null && !completer.isCompleted) {
+      await completer.future.timeout(
+        const Duration(seconds: 12),
+        onTimeout: () {},
+      );
+    }
+  }
+
+  Future<T> _runWithProfileSync<T>(Future<T> Function() action) async {
+    final completer = Completer<void>();
+    _profileSyncCompleter = completer;
+    try {
+      return await action();
+    } finally {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+      if (identical(_profileSyncCompleter, completer)) {
+        _profileSyncCompleter = null;
+      }
+    }
+  }
+
+  /// Signs in via native Google Sign-In and returns a validated [OAuthCredential]
+  /// with non-empty [idToken], or `null` if the user cancelled.
+  Future<OAuthCredential?> obtainGoogleCredential({
+    bool clearCachedSession = true,
+  }) async {
+    if (clearCachedSession) {
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {}
+    }
+
+    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) return null;
+
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser.authentication;
+
+    debugPrint(
+        "Google Auth - idToken mevcut: ${googleAuth.idToken != null && googleAuth.idToken!.isNotEmpty}");
+    debugPrint(
+        "Google Auth - accessToken mevcut: ${googleAuth.accessToken != null && googleAuth.accessToken!.isNotEmpty}");
+
+    if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
+      throw FirebaseAuthException(
+        code: 'null-id-token',
+        message:
+            'Google kimlik doğrulama belirteci (ID Token) alınamadı. Lütfen internet bağlantınızı ve Firebase SHA/Client ID ayarlarını kontrol edin.',
+      );
+    }
+
+    return GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+  }
 
   /// Güvenli rastgele nonce üretir
   String _generateNonce([int length = 32]) {
@@ -41,123 +113,99 @@ class AuthService {
   }
 
   Future<UserCredential?> signInWithApple(BuildContext context) async {
-    try {
-      if (kIsWeb) {
-        final OAuthProvider appleProvider = OAuthProvider('apple.com');
-        appleProvider.addScope('email');
-        appleProvider.addScope('name');
-        final userCredential = await _auth.signInWithPopup(appleProvider);
+    return _runWithProfileSync(() async {
+      try {
+        if (kIsWeb) {
+          final OAuthProvider appleProvider = OAuthProvider('apple.com');
+          appleProvider.addScope('email');
+          appleProvider.addScope('name');
+          final userCredential = await _auth.signInWithPopup(appleProvider);
+          final user = userCredential.user;
+          if (user != null) {
+            await _ensureFullUserProfile(user);
+          }
+          return userCredential;
+        }
+
+        // 1. Güvenli nonce üret
+        final rawNonce = _generateNonce();
+        final nonce = _sha256ofString(rawNonce);
+
+        // 2. Apple ile giriş penceresini aç
+        final appleCredential = await SignInWithApple.getAppleIDCredential(
+          scopes: [
+            AppleIDAuthorizationScopes.email,
+            AppleIDAuthorizationScopes.fullName,
+          ],
+          nonce: nonce,
+        );
+
+        debugPrint(
+            "Apple Auth Token Present: ${appleCredential.identityToken != null}");
+        debugPrint("Apple Auth Code Present: true");
+
+        // 3. Firebase OAuthCredential oluştur
+        final oauthCredential = OAuthProvider('apple.com').credential(
+          idToken: appleCredential.identityToken,
+          rawNonce: rawNonce,
+          accessToken: appleCredential.authorizationCode,
+        );
+
+        // 4. Firebase'e giriş yap
+        final userCredential = await _auth.signInWithCredential(oauthCredential);
+        final user = userCredential.user;
+
+        if (user != null) {
+          final givenName = appleCredential.givenName ?? '';
+          final familyName = appleCredential.familyName ?? '';
+          final fullName = '$givenName $familyName'.trim();
+
+          if (fullName.isNotEmpty) {
+            debugPrint("Updating Apple user display name: $fullName");
+            await user.updateDisplayName(fullName);
+          }
+
+          await _ensureFullUserProfile(
+            user,
+            appleDisplayName: fullName.isNotEmpty ? fullName : null,
+          );
+        }
+
+        return userCredential;
+      } catch (e) {
+        debugPrint("Apple Giriş Hatası: $e");
+        rethrow;
+      }
+    });
+  }
+
+  Future<UserCredential?> signInWithGoogle(BuildContext context) async {
+    return _runWithProfileSync(() async {
+      try {
+        UserCredential? userCredential;
+
+        if (kIsWeb) {
+          final GoogleAuthProvider googleProvider = GoogleAuthProvider();
+          googleProvider.addScope('email');
+          googleProvider.addScope('profile');
+          userCredential = await _auth.signInWithPopup(googleProvider);
+        } else {
+          final OAuthCredential? credential = await obtainGoogleCredential();
+          if (credential == null) return null;
+          userCredential = await _auth.signInWithCredential(credential);
+        }
+
         final user = userCredential.user;
         if (user != null) {
           await _ensureFullUserProfile(user);
         }
+
         return userCredential;
+      } catch (e) {
+        debugPrint("Google Giriş Hatası: $e");
+        rethrow;
       }
-
-      // 1. Güvenli nonce üret
-      final rawNonce = _generateNonce();
-      final nonce = _sha256ofString(rawNonce);
-
-      // 2. Apple ile giriş penceresini aç
-      final appleCredential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ],
-        nonce: nonce,
-      );
-
-      debugPrint("Apple Auth Token Present: ${appleCredential.identityToken != null}");
-      debugPrint("Apple Auth Code Present: true");
-
-      // 3. Firebase OAuthCredential oluştur
-      final oauthCredential = OAuthProvider('apple.com').credential(
-        idToken: appleCredential.identityToken,
-        rawNonce: rawNonce,
-        accessToken: appleCredential.authorizationCode,
-      );
-
-      // 4. Firebase'e giriş yap
-      final userCredential = await _auth.signInWithCredential(oauthCredential);
-      final user = userCredential.user;
-
-      if (user != null) {
-        // Apple isim bilgisi sadece İLK giriş'te gelir, hemen kaydet
-        final givenName = appleCredential.givenName ?? '';
-        final familyName = appleCredential.familyName ?? '';
-        final fullName = '$givenName $familyName'.trim();
-
-        if (fullName.isNotEmpty) {
-          debugPrint("Updating Apple user display name: $fullName");
-          await user.updateDisplayName(fullName);
-        }
-
-        // Tam profili oluştur/güncelle (email, fotoğraf, isim, username, stats)
-        await _ensureFullUserProfile(user, appleDisplayName: fullName.isNotEmpty ? fullName : null);
-      }
-
-      return userCredential;
-    } catch (e) {
-      debugPrint("Apple Giriş Hatası: $e");
-      rethrow;
-    }
-  }
-
-  Future<UserCredential?> signInWithGoogle(BuildContext context) async {
-    try {
-      UserCredential? userCredential;
-
-      if (kIsWeb) {
-        final GoogleAuthProvider googleProvider = GoogleAuthProvider();
-        googleProvider.addScope('email');
-        googleProvider.addScope('profile');
-        userCredential = await _auth.signInWithPopup(googleProvider);
-      } else {
-        // 0. Cihazdaki eski/bozuk token önbelleğini temizle (Taze idToken alınmasını sağlar)
-        try {
-          await _googleSignIn.signOut();
-        } catch (_) {}
-
-        // 1. Google ile giriş penceresini açar (Native Android / iOS)
-        final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
-        if (googleUser == null) return null;
-
-        // 2. Kimlik doğrulama tokenlarını al
-        final GoogleSignInAuthentication googleAuth =
-            await googleUser.authentication;
-
-        debugPrint("Google Auth - idToken mevcut: ${googleAuth.idToken != null && googleAuth.idToken!.isNotEmpty}");
-        debugPrint("Google Auth - accessToken mevcut: ${googleAuth.accessToken != null && googleAuth.accessToken!.isNotEmpty}");
-
-        // ID Token kontrolü: Firebase Auth için idToken ZORUNLUDUR!
-        // idToken null olduğunda Firebase "The identity provider configuration is not found" hatası fırlatır.
-        if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
-          throw FirebaseAuthException(
-            code: 'null-id-token',
-            message: 'Google kimlik doğrulama belirteci (ID Token) alınamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.',
-          );
-        }
-
-        // 3. Firebase kimlik bilgilerini oluşturur
-        final OAuthCredential credential = GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
-          idToken: googleAuth.idToken,
-        );
-        userCredential = await _auth.signInWithCredential(credential);
-      }
-
-      // 5. Google kullanıcı bilgilerini Firestore'a kaydet
-      final user = userCredential.user;
-      if (user != null) {
-        await _ensureFullUserProfile(user);
-      }
-
-      return userCredential;
-    } catch (e) {
-      debugPrint("Google Giriş Hatası: $e");
-      rethrow;
-    }
+    });
   }
 
   /// Tüm giriş yöntemleri (Google, Apple, Email) için kullanıcının 
@@ -175,6 +223,41 @@ class AuthService {
       debugPrint("getNextJoinIndex callable error: $e");
       return DateTime.now().millisecondsSinceEpoch;
     }
+  }
+
+  Map<String, dynamic> _baseUserStats() => {
+        'followers': 0,
+        'following': 0,
+        'works': 0,
+        'words': 0,
+        'books': 0,
+        'chapters': 0,
+        'ratings': 0,
+        'comments': 0,
+        'valid_chapters': 0,
+        'streak': 0,
+        'library_count': 0,
+        'written_words': 0,
+        'earnedCoins': 0,
+      };
+
+  Future<void> _writePrivateAccount(
+    DocumentReference<Map<String, dynamic>> userRef, {
+    String? email,
+    String? birthDate,
+  }) async {
+    final privateFields = <String, dynamic>{};
+    if (email != null && email.trim().isNotEmpty) {
+      privateFields['email'] = email.trim();
+    }
+    if (birthDate != null && birthDate.trim().isNotEmpty) {
+      privateFields['birthDate'] = birthDate.trim();
+    }
+    if (privateFields.isEmpty) return;
+    await userRef.collection('private').doc('account').set(
+          privateFields,
+          SetOptions(merge: true),
+        );
   }
 
   Future<void> _ensureFullUserProfile(User user, {String? appleDisplayName}) async {
@@ -250,7 +333,10 @@ class AuthService {
         } else {
           resolvedUsername = '@${resolvedName.toLowerCase().replaceAll(' ', '')}';
         }
-        if (resolvedUsername == '@') resolvedUsername = '@okur${user.uid.substring(0, 4)}';
+        if (resolvedUsername == '@') {
+          final suffixLen = min(4, user.uid.length);
+          resolvedUsername = '@okur${user.uid.substring(0, suffixLen)}';
+        }
       }
 
       // ─── PROFİL FOTOĞRAFI BELİRLE ───
@@ -260,11 +346,9 @@ class AuthService {
 
       String resolvedPhoto = hasValidPhoto ? existingPhoto : '';
       if (resolvedPhoto.isEmpty) {
-        // Firebase Auth photoURL
         if (user.photoURL != null && user.photoURL!.isNotEmpty) {
           resolvedPhoto = user.photoURL!;
         }
-        // Provider'lardan fotoğraf (Google, Apple)
         if (resolvedPhoto.isEmpty) {
           for (final provider in user.providerData) {
             if (provider.photoURL != null && provider.photoURL!.isNotEmpty) {
@@ -282,9 +366,6 @@ class AuthService {
           : (user.email ?? '');
 
       if (isNewUser) {
-        // ─── YENİ KULLANICI: TAM PROFİL OLUŞTUR ───
-        final int nextIndex = await _getNextJoinIndex();
-
         // Giriş yöntemini belirle
         String provider = 'email';
         for (final p in user.providerData) {
@@ -297,44 +378,34 @@ class AuthService {
           'name_lowercase': resolvedName.toLowerCase(),
           'keywords': FirestoreHelper.generateKeywords(resolvedName),
           'username': resolvedUsername,
-          'profilePic': resolvedPhoto.isNotEmpty ? resolvedPhoto : 'https://picsum.photos/150',
-          'coverPic': 'https://picsum.photos/600/300?blur=2',
+          'profilePic': resolvedPhoto,
+          'coverPic': '',
           'bio': 'Codex Okuru',
           'location': 'Dünya',
           'role': 'user',
+          'isAdmin': false,
+          'isPremium': false,
+          'isVerified': false,
+          'isFounder': false,
+          'codexCoins': 0,
+          'followerCount': 0,
           'authProvider': provider,
           'createdAt': FieldValue.serverTimestamp(),
           'joinedAt': FieldValue.serverTimestamp(),
-          'joinIndex': nextIndex,
-          'stats': {
-            'followers': 0,
-            'following': 0,
-            'works': 0,
-            'words': 0,
-            'books': 0,
-            'chapters': 0,
-            'ratings': 0,
-            'comments': 0,
-            'valid_chapters': 0,
-            'streak': 0,
-            'library_count': 0,
-            'written_words': 0,
-          },
+          'stats': _baseUserStats(),
           'genres': ['Genel'],
           'isDeleted': false,
           'isProfileSetupDone': false,
         };
 
+        // Dokümanı önce istemciden create kuralıyla aç, sonra sunucudan joinIndex ata
         await userRef.set(profileData, SetOptions(merge: true));
-        if (resolvedEmail.isNotEmpty) {
-          await userRef.collection('private').doc('account').set(
-            {'email': resolvedEmail},
-            SetOptions(merge: true),
-          );
-        }
+        await _writePrivateAccount(userRef, email: resolvedEmail);
+        final int nextIndex = await _getNextJoinIndex();
+        await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
         debugPrint("✅ Yeni kullanıcı profili oluşturuldu ($provider): ${user.uid}");
       } else {
-        // ─── MEVCUT KULLANICI: EKSİK ALANLARI GÜNCELLE ───
+        // ─── MEVCUT KULLANICI: EKSİK ALANLARI GÜNCELLE & MİGRASYON ───
         final Map<String, dynamic> updates = {};
 
         if (!hasValidName) {
@@ -351,25 +422,24 @@ class AuthService {
           updates['profilePic'] = resolvedPhoto;
         }
 
-        final privateFields = <String, dynamic>{};
-        if (resolvedEmail.isNotEmpty) {
-          privateFields['email'] = resolvedEmail;
+        if (existingData['followerCount'] == null) {
+          updates['followerCount'] = 0;
         }
-        for (final field in ['birthDate']) {
-          if (existingData.containsKey(field)) {
-            privateFields[field] = existingData[field];
-            updates[field] = FieldValue.delete();
-          }
+
+        String? legacyBirthDate;
+        if (existingData.containsKey('birthDate')) {
+          legacyBirthDate = existingData['birthDate']?.toString();
+          updates['birthDate'] = FieldValue.delete();
         }
         if (existingData.containsKey('email')) {
           updates['email'] = FieldValue.delete();
         }
-        if (privateFields.isNotEmpty) {
-          await userRef.collection('private').doc('account').set(
-            privateFields,
-            SetOptions(merge: true),
-          );
-        }
+
+        await _writePrivateAccount(
+          userRef,
+          email: resolvedEmail,
+          birthDate: legacyBirthDate,
+        );
 
         if (updates.isNotEmpty) {
           await userRef.set(updates, SetOptions(merge: true));
@@ -378,23 +448,54 @@ class AuthService {
       }
     } catch (e) {
       debugPrint("⚠️ Kullanıcı profili güncellenirken hata: $e");
+      rethrow;
     }
   }
 
   Future<UserCredential> signInWithEmail(String email, String password) async {
-    final credential = await _auth.signInWithEmailAndPassword(
-        email: email, password: password);
-    if (credential.user != null) {
-      await _ensureFullUserProfile(credential.user!);
-    }
-    // Email ile giriş yapanların profilini de kontrol et ve onar
-    UserRepairService.instance.repairCurrentUserProfile();
-    return credential;
+    return _runWithProfileSync(() async {
+      final credential = await _auth.signInWithEmailAndPassword(
+          email: email, password: password);
+      if (credential.user != null) {
+        await _ensureFullUserProfile(credential.user!);
+      }
+      UserRepairService.instance.repairCurrentUserProfile();
+      return credential;
+    });
   }
 
   Future<UserCredential> signUpWithEmail(String email, String password) async {
     return await _auth.createUserWithEmailAndPassword(
         email: email, password: password);
+  }
+
+  /// Atomically creates the Firebase Auth account and initial Firestore profile
+  /// under the profile-sync lock so authStateChanges() never reads an empty doc.
+  Future<UserCredential> registerWithEmail({
+    required String email,
+    required String password,
+    required String name,
+    required String username,
+    required String gender,
+    required String birthDate,
+    required String bio,
+  }) async {
+    return _runWithProfileSync(() async {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      await createUserProfile(
+        uid: credential.user!.uid,
+        email: email,
+        name: name,
+        username: username,
+        gender: gender,
+        birthDate: birthDate,
+        bio: bio,
+      );
+      return credential;
+    });
   }
 
   Future<void> createUserProfile({
@@ -406,76 +507,75 @@ class AuthService {
     required String birthDate,
     required String bio,
   }) async {
-    final userRef = _firestore.collection('users').doc(uid);
+    await _runWithProfileSync(() async {
+      final userRef = _firestore.collection('users').doc(uid);
 
-    final int nextIndex = await _getNextJoinIndex();
+      String cleanName = name.trim();
+      if (cleanName.isEmpty || cleanName.toLowerCase() == 'user') {
+        String fallback = username.replaceAll('@', '').trim();
+        cleanName = fallback.isNotEmpty
+            ? (fallback[0].toUpperCase() +
+                (fallback.length > 1 ? fallback.substring(1) : ''))
+            : 'Okur';
+      }
 
-    String cleanName = name.trim();
-    if (cleanName.isEmpty || cleanName.toLowerCase() == 'user') {
-      String fallback = username.replaceAll('@', '').trim();
-      cleanName = fallback.isNotEmpty
-          ? (fallback[0].toUpperCase() + fallback.substring(1))
-          : 'Okur';
-    }
-
-    // Profil fotoğrafını Firebase Auth'tan almayı dene
-    final currentUser = _auth.currentUser;
-    String profilePicUrl = 'https://picsum.photos/150';
-    if (currentUser?.photoURL != null && currentUser!.photoURL!.isNotEmpty) {
-      profilePicUrl = currentUser.photoURL!;
-    } else {
-      for (final provider in (currentUser?.providerData ?? [])) {
-        if (provider.photoURL != null && provider.photoURL!.isNotEmpty) {
-          profilePicUrl = provider.photoURL!;
-          break;
+      // Profil fotoğrafını Firebase Auth'tan almayı dene
+      final currentUser = _auth.currentUser;
+      String profilePicUrl = '';
+      if (currentUser?.photoURL != null && currentUser!.photoURL!.isNotEmpty) {
+        profilePicUrl = currentUser.photoURL!;
+      } else {
+        for (final provider in (currentUser?.providerData ?? [])) {
+          if (provider.photoURL != null && provider.photoURL!.isNotEmpty) {
+            profilePicUrl = provider.photoURL!;
+            break;
+          }
         }
       }
-    }
 
-    final Map<String, dynamic> profileData = {
-      'name': cleanName,
-      'name_lowercase': cleanName.toLowerCase(),
-      'keywords': FirestoreHelper.generateKeywords(cleanName),
-      'username': username,
-      'bio': bio,
-      'gender': gender,
-      'profilePic': profilePicUrl,
-      'coverPic': 'https://picsum.photos/600/300?blur=2',
-      'location': 'Dünya',
-      'role': 'user',
-      'createdAt': FieldValue.serverTimestamp(),
-      'joinedAt': FieldValue.serverTimestamp(),
-      'joinIndex': nextIndex,
-      'stats': {
-        'followers': 0,
-        'following': 0,
-        'works': 0,
-        'words': 0,
-        'books': 0,
-        'chapters': 0,
-        'ratings': 0,
-        'comments': 0,
-        'valid_chapters': 0,
-        'streak': 0,
-        'library_count': 0,
-        'written_words': 0,
-      },
-      'genres': ['Genel'],
-      'isDeleted': false,
-      'isProfileSetupDone': true,
-    };
+      final Map<String, dynamic> profileData = {
+        'name': cleanName,
+        'name_lowercase': cleanName.toLowerCase(),
+        'keywords': FirestoreHelper.generateKeywords(cleanName),
+        'username': username,
+        'bio': bio,
+        'gender': gender,
+        'profilePic': profilePicUrl,
+        'coverPic': '',
+        'location': 'Dünya',
+        'role': 'user',
+        'isAdmin': false,
+        'isPremium': false,
+        'isVerified': false,
+        'isFounder': false,
+        'codexCoins': 0,
+        'followerCount': 0,
+        'createdAt': FieldValue.serverTimestamp(),
+        'joinedAt': FieldValue.serverTimestamp(),
+        'stats': _baseUserStats(),
+        'genres': ['Genel'],
+        'isDeleted': false,
+        'isProfileSetupDone': true,
+      };
 
-    try {
-      await userRef.set(profileData, SetOptions(merge: true));
-      await userRef.collection('private').doc('account').set({
-        'email': email,
-        'birthDate': birthDate,
-      }, SetOptions(merge: true));
-    } catch (e) {
-      debugPrint("Warning: userRef.set failed with role in AuthService: $e, retrying without role...");
-      profileData.remove('role');
-      await userRef.set(profileData, SetOptions(merge: true));
-    }
+      try {
+        await userRef.set(profileData, SetOptions(merge: true));
+      } catch (e) {
+        debugPrint(
+            "Warning: userRef.set failed with role in AuthService: $e, retrying without role...");
+        profileData.remove('role');
+        await userRef.set(profileData, SetOptions(merge: true));
+      }
+
+      await _writePrivateAccount(
+        userRef,
+        email: email,
+        birthDate: birthDate,
+      );
+
+      final int nextIndex = await _getNextJoinIndex();
+      await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
+    });
   }
 
   String mapFirebaseError(String code, AppLocalizations l10n) {
@@ -498,7 +598,12 @@ class AuthService {
   }
 
   Future<void> signOut() async {
-    await _googleSignIn.signOut();
+    await NotificationService.removeCurrentTokenOnSignOut();
+    if (!kIsWeb) {
+      try {
+        await _googleSignIn.signOut();
+      } catch (_) {}
+    }
     await _auth.signOut();
   }
 }

@@ -8,6 +8,8 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/app_config_service.dart';
 import '../../services/auth_service.dart';
 import '../../screens/auth_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 
 class LoginDialog extends StatefulWidget {
   const LoginDialog({super.key});
@@ -32,17 +34,21 @@ class _LoginDialogState extends State<LoginDialog> {
   bool _isAppleSupportedOnPlatform() {
     if (kIsWeb) return true;
     try {
-      return Platform.isIOS || Platform.isMacOS || Platform.isAndroid;
+      return Platform.isIOS || Platform.isMacOS;
     } catch (_) {
-      return true;
+      return false;
     }
   }
 
-  Future<void> _handleGoogleSignIn(AuthService authService, BuildContext context) async {
+  Future<void> _runSocialSignIn({
+    required Future<Object?> Function() action,
+    required void Function(bool loading) setLoading,
+    required String Function(AppLocalizations l10n, Object error) formatError,
+  }) async {
     if (_isGoogleLoading || _isAppleLoading) return;
-    setState(() => _isGoogleLoading = true);
+    setLoading(true);
     try {
-      final user = await authService.signInWithGoogle(context);
+      final user = await action();
       if (user != null && mounted) {
         Navigator.of(context, rootNavigator: true).pop();
       }
@@ -51,38 +57,27 @@ class _LoginDialogState extends State<LoginDialog> {
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.loginFailed(e.toString())),
+            content: Text(formatError(l10n, e)),
             backgroundColor: Colors.redAccent,
           ),
         );
       }
     } finally {
-      if (mounted) setState(() => _isGoogleLoading = false);
+      if (mounted) setLoading(false);
     }
   }
 
-  Future<void> _handleAppleSignIn(AuthService authService, BuildContext context) async {
-    if (_isGoogleLoading || _isAppleLoading) return;
-    setState(() => _isAppleLoading = true);
-    try {
-      final user = await authService.signInWithApple(context);
-      if (user != null && mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.appleGirisHatasiE),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isAppleLoading = false);
-    }
-  }
+  Future<void> _handleGoogleSignIn(AuthService authService) => _runSocialSignIn(
+        action: () => authService.signInWithGoogle(context),
+        setLoading: (loading) => setState(() => _isGoogleLoading = loading),
+        formatError: (l10n, e) => l10n.loginFailed(e.toString()),
+      );
+
+  Future<void> _handleAppleSignIn(AuthService authService) => _runSocialSignIn(
+        action: () => authService.signInWithApple(context),
+        setLoading: (loading) => setState(() => _isAppleLoading = loading),
+        formatError: (l10n, e) => l10n.appleGirisHatasiE1(e.toString()),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +102,200 @@ class _LoginDialogState extends State<LoginDialog> {
           }
 
           final showApple = isAppleEnabled && _isAppleSupportedOnPlatform();
+
+          if (!kIsWeb) {
+            final t = context.folio;
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: t.surfaceCard,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.outerRadius),
+                    border: Border.all(color: t.borderSubtle),
+                  ),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: 14,
+                        right: 14,
+                        child: FolioIconButton(
+                          icon: Icons.close_rounded,
+                          size: 36,
+                          tooltip: l10n.cancel,
+                          onPressed: () =>
+                              Navigator.of(context, rootNavigator: true).pop(),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 74,
+                              height: 74,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: t.contrastBlock,
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.outerRadius),
+                                border: Border.all(color: t.borderSubtle),
+                              ),
+                              child: Image.asset(
+                                'assets/images/logo.png',
+                                fit: BoxFit.contain,
+                                errorBuilder: (c, e, s) => Icon(
+                                  Icons.auto_stories_rounded,
+                                  color: t.signalCoral,
+                                  size: 40,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              l10n.loginNeededTitle,
+                              style: FolioTypography.display(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: t.inkPrimary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.loginNeededSubtitle,
+                              style: FolioTypography.body(
+                                fontSize: 13.5,
+                                color: t.inkSecondary,
+                                height: 1.45,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 22),
+                            _buildFolioSocialBtn(
+                              t: t,
+                              label: l10n.signInWithGoogle,
+                              iconWidget: Image.network(
+                                'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.png',
+                                height: 20,
+                                width: 20,
+                                errorBuilder: (c, e, s) => Icon(
+                                  Icons.g_mobiledata_rounded,
+                                  color: t.contrastInk,
+                                  size: 24,
+                                ),
+                              ),
+                              bgColor: t.contrastBlock,
+                              textColor: t.contrastInk,
+                              borderColor: t.contrastBlock,
+                              isLoading: _isGoogleLoading,
+                              onPressed: () => _handleGoogleSignIn(authService),
+                            ),
+                            if (showApple) ...[
+                              const SizedBox(height: 10),
+                              _buildFolioSocialBtn(
+                                t: t,
+                                label: l10n.signInWithApple,
+                                iconWidget: Icon(
+                                  Icons.apple_rounded,
+                                  size: 22,
+                                  color: t.inkPrimary,
+                                ),
+                                bgColor: t.surfaceElevated,
+                                textColor: t.inkPrimary,
+                                borderColor: t.borderSubtle,
+                                isLoading: _isAppleLoading,
+                                onPressed: () => _handleAppleSignIn(authService),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Divider(
+                                    color: t.borderSubtle,
+                                    thickness: 1,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  child: Text(
+                                    l10n.or.toUpperCase(),
+                                    style: FolioTypography.mono(
+                                      color: t.inkMuted,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Divider(
+                                    color: t.borderSubtle,
+                                    thickness: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            FolioTactileButton(
+                              label: l10n.otherLoginOptions,
+                              leadingIcon: Icons.mail_outline_rounded,
+                              variant: FolioButtonVariant.primaryCoral,
+                              expanded: true,
+                              height: 50,
+                              onPressed: () {
+                                final rootNavigator =
+                                    Navigator.of(context, rootNavigator: true);
+                                final isDark = Theme.of(context).brightness ==
+                                    Brightness.dark;
+                                rootNavigator.pop();
+                                rootNavigator.push(
+                                  MaterialPageRoute(
+                                    builder: (context) => AuthScreen(
+                                      isDarkMode: isDark,
+                                      toggleTheme: () {},
+                                      onLoginSuccess: () => rootNavigator
+                                          .popUntil((route) => route.isFirst),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.shield_outlined,
+                                  size: 13,
+                                  color: t.inkMuted,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    l10n.secureAuthNote,
+                                    style: FolioTypography.mono(
+                                      color: t.inkMuted,
+                                      fontSize: 10.5,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
 
           return Center(
             child: ConstrainedBox(
@@ -240,7 +429,7 @@ class _LoginDialogState extends State<LoginDialog> {
                             bgColor: Colors.white,
                             textColor: const Color(0xFF141923),
                             isLoading: _isGoogleLoading,
-                            onPressed: () => _handleGoogleSignIn(authService, context),
+                            onPressed: () => _handleGoogleSignIn(authService),
                           ),
 
                           // 2. Apple Sign In Button (Shown only if enabled in Admin Panel)
@@ -257,7 +446,7 @@ class _LoginDialogState extends State<LoginDialog> {
                               textColor: Colors.white,
                               borderColor: Colors.white.withValues(alpha: 0.18),
                               isLoading: _isAppleLoading,
-                              onPressed: () => _handleAppleSignIn(authService, context),
+                              onPressed: () => _handleAppleSignIn(authService),
                             ),
                           ],
 
@@ -296,13 +485,18 @@ class _LoginDialogState extends State<LoginDialog> {
                           // 3. Email & Password / Full Auth Navigation Button
                           OutlinedButton(
                             onPressed: () {
-                              Navigator.of(context, rootNavigator: true).pop();
-                              Navigator.push(
-                                context,
+                              final rootNavigator =
+                                  Navigator.of(context, rootNavigator: true);
+                              final isDark = Theme.of(context).brightness ==
+                                  Brightness.dark;
+                              rootNavigator.pop();
+                              rootNavigator.push(
                                 MaterialPageRoute(
                                   builder: (context) => AuthScreen(
-                                    isDarkMode: true,
+                                    isDarkMode: isDark,
                                     toggleTheme: () {},
+                                    onLoginSuccess: () => rootNavigator
+                                        .popUntil((route) => route.isFirst),
                                   ),
                                 ),
                               );
@@ -366,6 +560,62 @@ class _LoginDialogState extends State<LoginDialog> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildFolioSocialBtn({
+    required FolioTokens t,
+    required String label,
+    required Widget iconWidget,
+    required Color bgColor,
+    required Color textColor,
+    required Color borderColor,
+    required bool isLoading,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: OutlinedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: bgColor,
+          foregroundColor: textColor,
+          side: BorderSide(color: borderColor),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+        ),
+        child: isLoading
+            ? SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  iconWidget,
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: FolioTypography.body(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

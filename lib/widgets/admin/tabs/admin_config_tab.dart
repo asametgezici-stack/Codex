@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:codex_app/services/app_config_service.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminConfigTab extends StatelessWidget {
   final bool isUploadingLogo;
@@ -27,7 +28,7 @@ class AdminConfigTab extends StatelessWidget {
     return StreamBuilder<DocumentSnapshot>(
       stream: FirebaseFirestore.instance.collection('app_config').doc('general').snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) return const SearchResultSkeleton();
         Map<String, dynamic> data = snapshot.data!.exists ? (snapshot.data!.data() as Map<String, dynamic>) : {};
         double currentLogoSize = (data['logoSize'] as num?)?.toDouble() ?? 40.0;
         Color currentPrimary = AppConfig.hexToColor(data['primaryColor'] ?? "#FFA500");

@@ -717,7 +717,7 @@ class _WebCreateStoryModalState extends State<WebCreateStoryModal> {
                             ),
                             Switch(
                               value: _isOriginal,
-                              activeColor: Colors.orange,
+                              activeThumbColor: Colors.orange,
                               onChanged: (v) => setState(() => _isOriginal = v),
                             ),
                           ],
@@ -1134,7 +1134,7 @@ class _WebCreateStoryModalState extends State<WebCreateStoryModal> {
               ],
             ),
           ),
-          Switch(value: value, activeColor: color, onChanged: onChanged),
+          Switch(value: value, activeThumbColor: color, onChanged: onChanged),
         ],
       ),
     );

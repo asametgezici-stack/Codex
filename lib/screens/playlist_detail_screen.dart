@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'story_detail_screen.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import '../services/app_config_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
+import 'story_detail_screen.dart';
 
 class PlaylistDetailScreen extends StatelessWidget {
   final String listId;
@@ -19,9 +23,10 @@ class PlaylistDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final primaryColor = AppConfig.primaryColor;
+    final t = context.folio;
 
     return Scaffold(
+      backgroundColor: t.bgCanvas,
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance
             .collection('reading_lists')
@@ -29,68 +34,117 @@ class PlaylistDetailScreen extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-              final l10n = AppLocalizations.of(context)!;
-            return Center(child: Text(l10n.error(snapshot.error.toString())));
+            return Center(
+              child: Text(
+                l10n.error(snapshot.error.toString()),
+                style: FolioTypography.body(color: t.statusDanger),
+              ),
+            );
           }
           if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(child: CircularProgressIndicator());
+            return const SearchResultSkeleton();
           }
 
           final listData = snapshot.data!.data() as Map<String, dynamic>;
           final List<dynamic> storyIds = listData['storyIds'] ?? [];
 
           return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
             slivers: [
               SliverAppBar(
-                expandedHeight: 200,
+                expandedHeight: 190,
                 pinned: true,
-                backgroundColor: primaryColor,
+                backgroundColor: t.contrastBlock,
+                surfaceTintColor: Colors.transparent,
+                leading: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: FolioIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    size: 38,
+                    borderRadius: 10,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
                 flexibleSpace: FlexibleSpaceBar(
-                  centerTitle: true,
+                  titlePadding: const EdgeInsets.fromLTRB(56, 0, 16, 16),
                   title: Text(
-                    listName.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
+                    listName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.display(
+                      color: t.contrastInk,
+                      fontSize: 18,
+                      letterSpacing: -0.4,
                     ),
                   ),
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [primaryColor, Colors.black87],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
+                  background: Container(
+                    color: t.contrastBlock,
+                    padding: const EdgeInsets.fromLTRB(20, 74, 20, 56),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            FolioMonoBadge(
+                              label: folioUpper(
+                                context,
+                                l10n.storiesInList(storyIds.length),
+                              ),
+                              backgroundColor: t.signalCoral,
+                              textColor: Colors.white,
+                              borderColor: Colors.transparent,
+                              fontSize: 9.5,
+                            ),
+                            const SizedBox(width: 8),
+                            if (creatorName.isNotEmpty)
+                              FolioMonoBadge(
+                                label: folioUpper(context, creatorName),
+                                backgroundColor:
+                                    t.contrastInk.withValues(alpha: 0.14),
+                                textColor: t.contrastInk,
+                                borderColor: Colors.transparent,
+                                fontSize: 9.5,
+                              ),
+                          ],
                         ),
-                      ),
-                      const Opacity(
-                        opacity: 0.2,
-                        child: Icon(Icons.auto_stories,
-                            size: 120, color: Colors.white),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
               if (storyIds.isEmpty)
                 SliverFillRemaining(
                   child: Center(
-                    child: Text(l10n.noStoriesYet),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.playlist_remove_rounded,
+                            size: 36,
+                            color: t.signalCoral,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.noStoriesYet,
+                            style: FolioTypography.display(
+                              color: t.inkSecondary,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        final String storyId = storyIds[index];
-
+                        final String storyId = storyIds[index].toString();
                         return FutureBuilder<DocumentSnapshot>(
                           future: FirebaseFirestore.instance
                               .collection('stories')
@@ -103,17 +157,19 @@ class PlaylistDetailScreen extends StatelessWidget {
 
                             final story =
                                 storySnap.data!.data() as Map<String, dynamic>;
-                            final String title = story['title'] ?? "Adsız";
+                            final String title =
+                                (story['title'] ?? l10n.untitled).toString();
                             final String coverUrl =
-                                story['coverUrl'] ?? story['img'] ?? "";
+                                (story['coverUrl'] ?? story['img'] ?? '')
+                                    .toString();
                             final String author =
-                                story['authorName'] ?? "Yazar";
+                                (story['authorName'] ?? l10n.anonymous).toString();
 
                             return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
-                              child: InkWell(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: FolioBentoCard(
                                 onTap: () {
+                                  HapticFeedback.selectionClick();
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
@@ -125,67 +181,90 @@ class PlaylistDetailScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).cardColor,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.05),
-                                          blurRadius: 5)
-                                    ],
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius:
-                                            const BorderRadius.horizontal(
-                                                left: Radius.circular(12)),
-                                        child: Image.network(
-                                          coverUrl,
-                                          width: 70,
-                                          height: 100,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (c, e, s) => Container(
-                                            width: 70,
-                                            height: 100,
-                                            color: Colors.grey[300],
-                                            child:
-                                                const Icon(Icons.broken_image),
+                                padding: const EdgeInsets.all(10),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 28,
+                                      height: 28,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: t.surfaceElevated,
+                                        borderRadius: BorderRadius.circular(
+                                          FolioMetrics.innerRadius,
+                                        ),
+                                        border: Border.all(
+                                          color: t.borderSubtle,
+                                          width: FolioMetrics.hairline,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        (index + 1).toString().padLeft(2, '0'),
+                                        style: FolioTypography.mono(
+                                          color: index == 0
+                                              ? t.signalCoral
+                                              : t.inkPrimary,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                        FolioMetrics.innerRadius + 2,
+                                      ),
+                                      child: Image.network(
+                                        coverUrl,
+                                        width: 58,
+                                        height: 82,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (c, e, s) => Container(
+                                          width: 58,
+                                          height: 82,
+                                          color: t.surfaceElevated,
+                                          child: Icon(
+                                            Icons.auto_stories_rounded,
+                                            color: t.inkMuted,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 15),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              title,
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 15),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            title,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: FolioTypography.display(
+                                              color: t.inkPrimary,
+                                              fontSize: 15,
+                                              letterSpacing: -0.3,
                                             ),
-                                            const SizedBox(height: 5),
-                                            Text(
-                                              author,
-                                              style: TextStyle(
-                                                  color: Colors.grey[600],
-                                                  fontSize: 13),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            author,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: FolioTypography.body(
+                                              color: t.inkSecondary,
+                                              fontSize: 12.5,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                      const Padding(
-                                        padding: EdgeInsets.only(right: 12.0),
-                                        child: Icon(Icons.chevron_right,
-                                            color: Colors.grey),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16,
+                                      color: t.inkMuted,
+                                    ),
+                                  ],
                                 ),
                               ),
                             );

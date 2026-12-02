@@ -1,21 +1,26 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
-import 'dart:ui';
-import '../../widgets/auth/login_dialog.dart';
-import '../../screens/library_screen.dart';
-import '../../screens/leaderboard_screen.dart';
+import '../../providers/theme_mode_provider.dart';
 import '../../screens/coin_store_screen.dart';
-import '../../screens/reading_history_screen.dart';
 import '../../screens/help_support_screen.dart';
-import '../../screens/premium_screen.dart';
+import '../../screens/leaderboard_screen.dart';
+import '../../screens/library_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/saved_teasers_screen.dart';
+import '../../services/user_session_stream.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../../widgets/auth/login_dialog.dart';
+import '../../widgets/common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 
-class MainDrawer extends StatelessWidget {
+/// Kinetic Folio Bento drawer preserving every existing library, saved-teaser,
+/// monetization, leaderboard, theme picker, support, and share workflow.
+class MainDrawer extends ConsumerWidget {
   final String currentUserId;
   final bool isDarkMode;
   final VoidCallback toggleTheme;
@@ -28,401 +33,584 @@ class MainDrawer extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final themeMode = ref.watch(themeModeProvider);
+
     return Drawer(
-      width: MediaQuery.of(context).size.width * 0.8,
-      backgroundColor: Colors.transparent,
-      child: Stack(
-        children: [
-          // Glass Effect Background
-          Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDarkMode
-                      ? Theme.of(context).scaffoldBackgroundColor.withOpacity(0.85)
-                      : Colors.white.withOpacity(0.85),
-                  border: Border(
-                    right: BorderSide(
-                      color: isDarkMode ? Colors.white10 : Colors.black12,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Column(
-              children: [
-                // Cinematic Header
-                _buildCinematicHeader(context, l10n),
-
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Column(
-                      children: [
-                        _buildDrawerItem(
-                          context,
-                          index: 0,
+      width: (MediaQuery.of(context).size.width * 0.84).clamp(290.0, 370.0),
+      backgroundColor: t.bgCanvas,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.horizontal(
+          left: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            _buildBentoIdentityHeader(context, l10n, t),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+                children: [
+                  // 2x2 Quick Bento Navigation Grid
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _BentoQuickTile(
                           icon: Icons.auto_stories_rounded,
-                          iconColor: Colors.orange,
+                          accent: t.signalCoral,
                           title: l10n.library,
                           subtitle: l10n.readingList,
-                          onTap: () {
-                            Navigator.pop(context);
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              LoginDialog.show(context);
-                              return;
-                            }
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => const LibraryScreen()));
-                          },
+                          onTap: () => _openAuthed(
+                            context,
+                            () => const LibraryScreen(),
+                          ),
                         ),
-                        _buildDrawerItem(
-                          context,
-                          index: 1,
-                          icon: Icons.workspace_premium_rounded,
-                          iconColor: Colors.amber,
-                          title: l10n.premiumMembership,
-                          subtitle: l10n.premiumBenefit,
-                          onTap: () {
-                            Navigator.pop(context);
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => const PremiumScreen()));
-                          },
-                        ),
-                        _buildDrawerItem(
-                          context,
-                          index: 2,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _BentoQuickTile(
                           icon: Icons.history_rounded,
-                          iconColor: Colors.blue,
+                          accent: t.petrolTeal,
                           title: l10n.readingHistory,
-                          onTap: () {
-                            Navigator.pop(context);
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              LoginDialog.show(context);
-                              return;
-                            }
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) =>
-                                        const ReadingHistoryScreen()));
-                          },
+                          onTap: () => _openAuthed(
+                            context,
+                            () => const LibraryScreen(initialTabIndex: 2),
+                          ),
                         ),
-                        _buildDrawerItem(
-                          context,
-                          index: 3,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _BentoQuickTile(
                           icon: Icons.bookmarks_rounded,
-                          iconColor: Colors.teal,
+                          accent: t.statusSuccess,
                           title: l10n.saved,
                           subtitle: l10n.savedTeasersSubtitle,
-                          onTap: () {
-                            Navigator.pop(context);
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              LoginDialog.show(context);
-                              return;
-                            }
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) =>
-                                        const SavedTeasersScreen()));
-                          },
-                        ),
-                        _buildDrawerItem(
-                          context,
-                          index: 4,
-                          icon: Icons.emoji_events_rounded,
-                          iconColor: Colors.purple,
-                          title: l10n.leaderboard,
-                          onTap: () {
-                            Navigator.pop(context);
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              LoginDialog.show(context);
-                              return;
-                            }
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => const LeaderboardScreen()));
-                          },
-                        ),
-                        _buildDrawerItem(
-                          context,
-                          index: 5,
-                          icon: Icons.diamond_rounded,
-                          iconColor: Colors.cyan,
-                          title: l10n.coinStore,
-                          onTap: () {
-                            Navigator.pop(context);
-                            if (FirebaseAuth.instance.currentUser == null) {
-                              LoginDialog.show(context);
-                              return;
-                            }
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => const CoinStoreScreen()));
-                          },
-                        ),
-                        const Padding(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                          child: Divider(color: Colors.white12),
-                        ),
-                        _buildDrawerItem(
-                          context,
-                          index: 6,
-                          icon: isDarkMode ? Icons.light_mode : Icons.dark_mode,
-                          iconColor: isDarkMode ? Colors.yellow : Colors.indigo,
-                          title: isDarkMode ? l10n.dayMode : l10n.nightMode,
-                          trailing: Switch(
-                            value: isDarkMode,
-                            activeColor: Colors.orange,
-                            onChanged: (val) => toggleTheme(),
+                          onTap: () => _openAuthed(
+                            context,
+                            () => const SavedTeasersScreen(),
                           ),
-                          onTap: toggleTheme,
                         ),
-                        _buildDrawerItem(
-                          context,
-                          index: 7,
-                          icon: Icons.help_outline_rounded,
-                          iconColor: Colors.grey,
-                          title: l10n.helpSupport,
-                          onTap: () {
-                            Navigator.pop(context);
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => const HelpSupportScreen()));
-                          },
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _BentoQuickTile(
+                          icon: Icons.diamond_rounded,
+                          accent: t.signalCoral,
+                          title: l10n.coinStore,
+                          onTap: () => _openAuthed(
+                            context,
+                            () => const CoinStoreScreen(),
+                          ),
                         ),
-                        _buildDrawerItem(
-                          context,
-                          index: 8,
-                          icon: Icons.share_rounded,
-                          iconColor: Colors.green,
-                          title: l10n.shareApp,
-                          onTap: () {
-                            Navigator.pop(context);
-                            Share.share(l10n.shareAppText);
-                          },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Premium Highlight Module
+                  FolioBentoCard(
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CoinStoreScreen(
+                            initialFocusPremium: true,
+                          ),
+                        ),
+                      );
+                    },
+                    backgroundColor: t.contrastBlock,
+                    borderColor: t.signalCoral.withValues(alpha: 0.4),
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral,
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.workspace_premium_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  FolioMonoBadge(
+                                    label: 'PRO',
+                                    backgroundColor: t.signalCoral,
+                                    textColor: Colors.white,
+                                    borderColor: Colors.transparent,
+                                    fontSize: 9,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1.5,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.premiumMembership,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FolioTypography.display(
+                                        color: t.contrastInk,
+                                        fontSize: 14.5,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                l10n.premiumBenefit,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FolioTypography.body(
+                                  color: t.contrastInk.withValues(alpha: 0.72),
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: t.signalCoral,
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+
+                  // Leaderboard Row
+                  _DrawerRowTile(
+                    icon: Icons.emoji_events_rounded,
+                    accent: t.statusWarning,
+                    title: l10n.leaderboard,
+                    onTap: () => _openAuthed(
+                      context,
+                      () => const LeaderboardScreen(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Theme Segmented Bento Switcher
+                  FolioBentoCard(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              isDarkMode
+                                  ? Icons.dark_mode_rounded
+                                  : Icons.light_mode_rounded,
+                              color: t.signalCoral,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              l10n.theme,
+                              style: FolioTypography.display(
+                                color: t.inkPrimary,
+                                fontSize: 13.5,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            const Spacer(),
+                            FolioMonoBadge(
+                              label: folioUpper(
+                                context,
+                                themeMode == ThemeMode.system
+                                    ? (l10n.localeName == 'tr'
+                                        ? 'Sistem'
+                                        : 'System')
+                                    : (themeMode == ThemeMode.dark
+                                        ? l10n.nightMode
+                                        : l10n.dayMode),
+                              ),
+                              fontSize: 9,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            _themeChip(
+                              t: t,
+                              label: l10n.localeName == 'tr'
+                                  ? 'Sistem'
+                                  : 'System',
+                              icon: Icons.brightness_auto_rounded,
+                              selected: themeMode == ThemeMode.system,
+                              onTap: () => ref
+                                  .read(themeModeProvider.notifier)
+                                  .setMode(ThemeMode.system),
+                            ),
+                            const SizedBox(width: 6),
+                            _themeChip(
+                              t: t,
+                              label: l10n.dayMode,
+                              icon: Icons.light_mode_rounded,
+                              selected: themeMode == ThemeMode.light,
+                              onTap: () => ref
+                                  .read(themeModeProvider.notifier)
+                                  .setMode(ThemeMode.light),
+                            ),
+                            const SizedBox(width: 6),
+                            _themeChip(
+                              t: t,
+                              label: l10n.nightMode,
+                              icon: Icons.dark_mode_rounded,
+                              selected: themeMode == ThemeMode.dark,
+                              onTap: () => ref
+                                  .read(themeModeProvider.notifier)
+                                  .setMode(ThemeMode.dark),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  _DrawerRowTile(
+                    icon: Icons.help_outline_rounded,
+                    accent: t.inkSecondary,
+                    title: l10n.helpSupport,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const HelpSupportScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _DrawerRowTile(
+                    icon: Icons.share_rounded,
+                    accent: t.statusSuccess,
+                    title: l10n.shareApp,
+                    onTap: () {
+                      Navigator.pop(context);
+                      SharePlus.instance.share(
+                        ShareParams(text: l10n.shareAppText),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCinematicHeader(BuildContext context, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
-    return StreamBuilder<DocumentSnapshot>(
-      stream: currentUserId.isEmpty
-          ? const Stream.empty()
-          : FirebaseFirestore.instance
-              .collection('users')
-              .doc(currentUserId)
-              .snapshots(),
-      builder: (context, snapshot) {
-        String name = "Menu";
-        String? profilePic;
+  void _openAuthed(BuildContext context, Widget Function() builder) {
+    HapticFeedback.selectionClick();
+    Navigator.pop(context);
+    if (FirebaseAuth.instance.currentUser == null) {
+      LoginDialog.show(context);
+      return;
+    }
+    Navigator.push(context, MaterialPageRoute(builder: (_) => builder()));
+  }
 
-        if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
-            final l10n = AppLocalizations.of(context)!;
-          final data = snapshot.data!.data() as Map<String, dynamic>;
-          name = data['name'] ?? l10n.unknown;
-          profilePic = data['profilePic'];
-        }
-
-        return InkWell(
-          onTap: () {
-            Navigator.pop(context); // Close drawer
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (c) => ProfileScreen(
-                  isDarkMode: isDarkMode,
-                  toggleTheme: toggleTheme,
-                ),
-              ),
-            );
-          },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.orange.withOpacity(0.8),
-                  Colors.deepOrange.withOpacity(0.9),
-                ],
-              ),
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(32),
-                bottomRight: Radius.circular(32),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.orange.withOpacity(0.3),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: CircleAvatar(
-                        radius: 35,
-                        backgroundColor: Colors.white24,
-                        backgroundImage: profilePic != null
-                            ? NetworkImage(profilePic)
-                            : null,
-                        child: profilePic == null
-                            ? const Icon(Icons.person,
-                                color: Colors.white, size: 40)
-                            : null,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: Colors.white, size: 28),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  name,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                      l10n.viewProfile,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+  Widget _themeChip({
+    required FolioTokens t,
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          decoration: BoxDecoration(
+            color: selected ? t.contrastBlock : t.surfaceElevated,
+            borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+            border: Border.all(
+              color: selected ? t.signalCoral : t.borderSubtle,
+              width: FolioMetrics.hairline,
             ),
           ),
-        );
-      },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 13,
+                color: selected ? t.signalCoral : t.inkSecondary,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.body(
+                    color: selected ? t.contrastInk : t.inkSecondary,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _buildDrawerItem(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    String? subtitle,
-    required Color iconColor,
-    required VoidCallback onTap,
-    required int index,
-    Widget? trailing,
-  }) {
-    return TweenAnimationBuilder(
-      duration: Duration(milliseconds: 600 + (index * 100)),
-      tween: Tween<double>(begin: 0, end: 1),
-      curve: Curves.easeOutBack,
-      builder: (context, double value, child) {
-        return Opacity(
-          opacity: value.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(30 * (1 - value), 0),
-            child: child,
-          ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: isDarkMode
-                  ? Colors.white.withOpacity(0.04)
-                  : Colors.black.withOpacity(0.03),
-              borderRadius: BorderRadius.circular(16),
-            ),
+  Widget _buildBentoIdentityHeader(
+    BuildContext context,
+    AppLocalizations l10n,
+    FolioTokens t,
+  ) {
+    return StreamBuilder<DocumentSnapshot>(
+      stream: currentUserId.isEmpty
+          ? const Stream.empty()
+          : UserSessionStream.instance.streamFor(currentUserId),
+      builder: (context, snapshot) {
+        String name = 'Codex';
+        String profilePic = '';
+        int streak = 0;
+
+        if (snapshot.hasData &&
+            snapshot.data != null &&
+            snapshot.data!.exists &&
+            snapshot.data!.data() != null) {
+          final data = snapshot.data!.data() as Map<String, dynamic>;
+          name = (data['name'] ?? l10n.unknown).toString();
+          profilePic = (data['profilePic'] ?? '').toString();
+          streak = ((data['readingStreak'] ?? data['streak'] ?? 0) as num).toInt();
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: FolioBentoCard(
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProfileScreen(
+                    isDarkMode: isDarkMode,
+                    toggleTheme: toggleTheme,
+                  ),
+                ),
+              );
+            },
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: iconColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 22),
+                CodexAvatar(
+                  imageUrl: profilePic,
+                  name: name,
+                  radius: 26,
+                  showBorder: true,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: isDarkMode ? Colors.white : Colors.black87,
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 17,
+                          letterSpacing: -0.35,
                         ),
                       ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle,
-                          style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: isDarkMode ? Colors.white54 : Colors.black54,
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Text(
+                            l10n.viewProfile,
+                            style: FolioTypography.body(
+                              color: t.signalCoral,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                          if (streak > 0) ...[
+                            const SizedBox(width: 8),
+                            FolioMonoBadge(
+                              label:
+                                  '$streak${l10n.localeName == 'tr' ? 'G' : 'D'}',
+                              icon: Icons.local_fire_department_rounded,
+                              textColor: t.signalCoral,
+                              fontSize: 9.5,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1.5,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                if (trailing != null)
-                  trailing
-                else
-                  Icon(Icons.chevron_right_rounded,
-                      size: 20,
-                      color: isDarkMode ? Colors.white24 : Colors.black26),
+                IconButton(
+                  icon: Icon(
+                    Icons.close_rounded,
+                    color: t.inkSecondary,
+                    size: 20,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
               ],
             ),
           ),
-        ),
+        );
+      },
+    );
+  }
+}
+
+class _BentoQuickTile extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  const _BentoQuickTile({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.folio;
+    return FolioBentoCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+            ),
+            child: Icon(icon, color: accent, size: 17),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FolioTypography.display(
+              color: t.inkPrimary,
+              fontSize: 13.5,
+              letterSpacing: -0.25,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.body(color: t.inkMuted, fontSize: 10.5),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawerRowTile extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final String title;
+  final VoidCallback onTap;
+
+  const _DrawerRowTile({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.folio;
+    return FolioBentoCard(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      borderRadius: FolioMetrics.midRadius,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+            ),
+            child: Icon(icon, color: accent, size: 17),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: FolioTypography.display(
+                color: t.inkPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+          ),
+          Icon(Icons.arrow_forward_rounded, size: 16, color: t.inkMuted),
+        ],
       ),
     );
   }

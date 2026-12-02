@@ -1,78 +1,154 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 class FirestoreHelper {
-  /// Tries server first, falls back to Firestore's own cache.
-  /// Firestore SDK already caches documents locally — this leverages that
-  /// for offline-first behavior across all home screen providers.
-  static Future<QuerySnapshot> getSmartData(Query query) async {
+  static final Map<String, DateTime> _lastQueryRefresh = {};
+  static final Map<String, DateTime> _lastDocRefresh = {};
+  static final Map<String, Future<QuerySnapshot>> _inFlightQueries = {};
+  static final Map<String, Future<DocumentSnapshot>> _inFlightDocs = {};
+
+  /// Reads from Firestore local persistence cache first when available,
+  /// and throttles background server refreshes by [refreshInterval] to
+  /// prevent redundant reads on rapid screen rebuilds or re-navigation.
+  static Future<QuerySnapshot> getSmartData(
+    Query query, {
+    Duration refreshInterval = const Duration(minutes: 10),
+    bool forceRefresh = false,
+  }) async {
+    final key = query.parameters.toString();
+
+    if (forceRefresh) {
+      return _fetchQueryWithDedup(query, key);
+    }
+
     try {
-      // First try cache for instant response
-      final cacheResult = await query.get(const GetOptions(source: Source.cache));
+      final cacheResult =
+          await query.get(const GetOptions(source: Source.cache));
       if (cacheResult.docs.isNotEmpty) {
-        // Return cache immediately, then trigger background refresh
-        _refreshInBackground(query);
+        final lastRefresh = _lastQueryRefresh[key];
+        final isStale = lastRefresh == null ||
+            DateTime.now().difference(lastRefresh) >= refreshInterval;
+        if (isStale) {
+          _refreshInBackground(query, key);
+        }
         return cacheResult;
       }
-      // Cache empty → fetch from server
-      return await query.get(const GetOptions(source: Source.server));
-    } catch (_) {
+      return await _fetchQueryWithDedup(query, key);
+    } catch (e) {
+      debugPrint('FirestoreHelper cache read fallback for query: $e');
       try {
-        return await query.get(const GetOptions(source: Source.server));
+        return await _fetchQueryWithDedup(query, key);
       } catch (_) {
-        return await query.get();
+        return query.get();
       }
     }
   }
 
-  /// Background refresh: fetch from server to update Firestore's local cache
-  /// Next time getSmartData is called, it gets fresh data from local cache
-  static void _refreshInBackground(Query query) {
+  static Future<QuerySnapshot> _fetchQueryWithDedup(
+    Query query,
+    String key,
+  ) {
+    final existing = _inFlightQueries[key];
+    if (existing != null) return existing;
+
+    final future = query.get(const GetOptions(source: Source.server)).then((res) {
+      _lastQueryRefresh[key] = DateTime.now();
+      return res;
+    }).whenComplete(() {
+      _inFlightQueries.remove(key);
+    });
+
+    _inFlightQueries[key] = future;
+    return future;
+  }
+
+  /// Background refresh: fetch from server only if not already in flight.
+  static void _refreshInBackground(Query query, String key) {
+    if (_inFlightQueries.containsKey(key)) return;
     Future.microtask(() async {
       try {
-        await query.get(const GetOptions(source: Source.server));
-      } catch (_) {
-        // Silent — background refresh, no UI impact
+        await _fetchQueryWithDedup(query, key);
+      } catch (e) {
+        debugPrint('FirestoreHelper background query refresh skipped: $e');
       }
     });
   }
 
-  static Future<DocumentSnapshot> getSmartDoc(DocumentReference ref) async {
+  static Future<DocumentSnapshot> getSmartDoc(
+    DocumentReference ref, {
+    Duration refreshInterval = const Duration(minutes: 10),
+    bool forceRefresh = false,
+  }) async {
+    final key = ref.path;
+
+    if (forceRefresh) {
+      return _fetchDocWithDedup(ref, key);
+    }
+
     try {
-      // Try cache first for instant UI
-      final cacheResult = await ref.get(const GetOptions(source: Source.cache));
+      final cacheResult =
+          await ref.get(const GetOptions(source: Source.cache));
       if (cacheResult.exists) {
-        _refreshDocInBackground(ref);
+        final lastRefresh = _lastDocRefresh[key];
+        final isStale = lastRefresh == null ||
+            DateTime.now().difference(lastRefresh) >= refreshInterval;
+        if (isStale) {
+          _refreshDocInBackground(ref, key);
+        }
         return cacheResult;
       }
-      return await ref.get(const GetOptions(source: Source.server));
-    } catch (_) {
+      return await _fetchDocWithDedup(ref, key);
+    } catch (e) {
+      debugPrint('FirestoreHelper cache read fallback for ${ref.path}: $e');
       try {
-        return await ref.get(const GetOptions(source: Source.server));
+        return await _fetchDocWithDedup(ref, key);
       } catch (_) {
-        return await ref.get();
+        return ref.get();
       }
     }
   }
 
-  static void _refreshDocInBackground(DocumentReference ref) {
+  static Future<DocumentSnapshot> _fetchDocWithDedup(
+    DocumentReference ref,
+    String key,
+  ) {
+    final existing = _inFlightDocs[key];
+    if (existing != null) return existing;
+
+    final future = ref.get(const GetOptions(source: Source.server)).then((res) {
+      _lastDocRefresh[key] = DateTime.now();
+      return res;
+    }).whenComplete(() {
+      _inFlightDocs.remove(key);
+    });
+
+    _inFlightDocs[key] = future;
+    return future;
+  }
+
+  static void _refreshDocInBackground(DocumentReference ref, String key) {
+    if (_inFlightDocs.containsKey(key)) return;
     Future.microtask(() async {
       try {
-        await ref.get(const GetOptions(source: Source.server));
-      } catch (_) {}
+        await _fetchDocWithDedup(ref, key);
+      } catch (e) {
+        debugPrint('FirestoreHelper background doc refresh skipped (${ref.path}): $e');
+      }
     });
   }
 
   static List<String> generateKeywords(String text) {
     if (text.isEmpty) return [];
 
-    List<String> words = text
+    final List<String> words = text
         .toLowerCase()
         .replaceAll(RegExp(r'[^\w\s\u00C0-\u017F]+'), '')
         .split(' ');
 
-    List<String> keywords = [];
+    final List<String> keywords = [];
 
-    for (String word in words) {
+    for (final String word in words) {
       if (word.trim().isNotEmpty) {
         keywords.add(word.trim());
       }

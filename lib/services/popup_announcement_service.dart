@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'hive_cache_service.dart';
@@ -17,16 +20,22 @@ class PopupAnnouncement {
   final String? imageUrl;
   final String? actionButtonText;
   final String? actionUrl;
+  final String announcementType; // 'info' | 'update'
+  final String? updateVersion;
+  final String? androidUrl;
+  final String? iosUrl;
+  final bool isForceUpdate;
+  final int revision;
   final bool isActive;
   final int activeDays; // 0 = sınırsız
   final DateTime createdAt;
   final DateTime? expiresAt;
   final String targetLanguage; // 'all', 'tr', 'en', vb.
-  final String targetPlatform; // 'all', 'mobile', 'web'
+  final String targetPlatform; // 'all', 'mobile', 'web', 'android', 'ios'
   final int viewCount;
   final int clickCount;
   final String? authorName;
-  
+
   // Multi-language maps: {'tr': '...', 'en': '...', 'de': '...', ...}
   final Map<String, String> titles;
   final Map<String, String> messages;
@@ -39,6 +48,12 @@ class PopupAnnouncement {
     this.imageUrl,
     this.actionButtonText,
     this.actionUrl,
+    this.announcementType = 'info',
+    this.updateVersion,
+    this.androidUrl,
+    this.iosUrl,
+    this.isForceUpdate = false,
+    this.revision = 1,
     required this.isActive,
     this.activeDays = 7,
     required this.createdAt,
@@ -52,6 +67,10 @@ class PopupAnnouncement {
     this.messages = const {},
     this.actionButtonTexts = const {},
   });
+
+  bool get isUpdate => announcementType == 'update';
+
+  String get seenStorageKey => revision > 1 ? '${id}_r$revision' : id;
 
   bool get isExpired {
     if (expiresAt == null) return false;
@@ -68,6 +87,33 @@ class PopupAnnouncement {
     if (viewCount <= 0) return "0.0%";
     final rate = (clickCount / viewCount) * 100;
     return "${rate.toStringAsFixed(1)}%";
+  }
+
+  /// Resolves the store or action URL strictly for the current device OS.
+  /// Android never sees the iOS link and iOS never sees the Android link.
+  String? resolveActionUrlForCurrentDevice({String? forceOs}) {
+    final String os = forceOs ??
+        (kIsWeb
+            ? 'web'
+            : (defaultTargetPlatform == TargetPlatform.android
+                ? 'android'
+                : (defaultTargetPlatform == TargetPlatform.iOS
+                    ? 'ios'
+                    : 'other')));
+
+    if (os == 'android') {
+      final url = (androidUrl ?? '').trim();
+      if (url.isNotEmpty) return url;
+      return isUpdate ? null : (actionUrl?.trim().isNotEmpty == true ? actionUrl!.trim() : null);
+    }
+
+    if (os == 'ios') {
+      final url = (iosUrl ?? '').trim();
+      if (url.isNotEmpty) return url;
+      return isUpdate ? null : (actionUrl?.trim().isNotEmpty == true ? actionUrl!.trim() : null);
+    }
+
+    return actionUrl?.trim().isNotEmpty == true ? actionUrl!.trim() : null;
   }
 
   /// Get localized title according to device/browser preferred languages
@@ -121,7 +167,10 @@ class PopupAnnouncement {
         return actionButtonTexts[lang]!;
       }
     }
-    return actionButtonText ?? "İncele";
+    if (actionButtonText != null && actionButtonText!.trim().isNotEmpty) {
+      return actionButtonText!.trim();
+    }
+    return isUpdate ? "Şimdi Güncelle" : "İncele";
   }
 
   List<String> get availableLanguages {
@@ -134,7 +183,7 @@ class PopupAnnouncement {
 
   factory PopupAnnouncement.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
-    
+
     DateTime created = DateTime.now();
     if (data['createdAt'] is Timestamp) {
       created = (data['createdAt'] as Timestamp).toDate();
@@ -173,6 +222,14 @@ class PopupAnnouncement {
       imageUrl: data['imageUrl'],
       actionButtonText: data['actionButtonText'],
       actionUrl: data['actionUrl'],
+      announcementType: (data['announcementType'] as String?)?.trim().isNotEmpty == true
+          ? data['announcementType'].toString().trim()
+          : 'info',
+      updateVersion: data['updateVersion']?.toString(),
+      androidUrl: data['androidUrl']?.toString(),
+      iosUrl: data['iosUrl']?.toString(),
+      isForceUpdate: data['isForceUpdate'] == true,
+      revision: (data['revision'] as num?)?.toInt() ?? 1,
       isActive: data['isActive'] ?? true,
       activeDays: (data['activeDays'] as num?)?.toInt() ?? 7,
       createdAt: created,
@@ -195,6 +252,12 @@ class PopupAnnouncement {
       'imageUrl': imageUrl,
       'actionButtonText': actionButtonText,
       'actionUrl': actionUrl,
+      'announcementType': announcementType,
+      'updateVersion': updateVersion,
+      'androidUrl': androidUrl,
+      'iosUrl': iosUrl,
+      'isForceUpdate': isForceUpdate,
+      'revision': revision,
       'isActive': isActive,
       'activeDays': activeDays,
       'createdAt': Timestamp.fromDate(createdAt),
@@ -379,13 +442,18 @@ class PopupAnnouncementService {
         .map((snap) => snap.docs.map((doc) => PopupAnnouncement.fromFirestore(doc)).toList());
   }
 
-  /// Create new popup announcement
+  /// Create new popup announcement or app update notice
   Future<void> createAnnouncement({
     required String title,
     required String message,
     String? imageUrl,
     String? actionButtonText,
     String? actionUrl,
+    String announcementType = 'info',
+    String? updateVersion,
+    String? androidUrl,
+    String? iosUrl,
+    bool isForceUpdate = false,
     int activeDays = 7,
     String targetLanguage = 'all',
     String targetPlatform = 'all',
@@ -401,7 +469,7 @@ class PopupAnnouncementService {
     }
 
     final currentUser = _auth.currentUser;
-    String authorName = currentUser?.displayName ?? "Admin";
+    final String authorName = currentUser?.displayName ?? "Admin";
 
     final docRef = _firestore.collection('app_popups').doc();
     final announcement = PopupAnnouncement(
@@ -411,6 +479,12 @@ class PopupAnnouncementService {
       imageUrl: imageUrl?.trim().isNotEmpty == true ? imageUrl!.trim() : null,
       actionButtonText: actionButtonText?.trim().isNotEmpty == true ? actionButtonText!.trim() : null,
       actionUrl: actionUrl?.trim().isNotEmpty == true ? actionUrl!.trim() : null,
+      announcementType: announcementType,
+      updateVersion: updateVersion?.trim().isNotEmpty == true ? updateVersion!.trim() : null,
+      androidUrl: androidUrl?.trim().isNotEmpty == true ? androidUrl!.trim() : null,
+      iosUrl: iosUrl?.trim().isNotEmpty == true ? iosUrl!.trim() : null,
+      isForceUpdate: isForceUpdate,
+      revision: 1,
       isActive: isActive,
       activeDays: activeDays,
       createdAt: now,
@@ -428,7 +502,7 @@ class PopupAnnouncementService {
     await docRef.set(announcement.toMap());
   }
 
-  /// Update an existing announcement
+  /// Update an existing announcement or app update notice
   Future<void> updateAnnouncement({
     required String id,
     required String title,
@@ -436,6 +510,12 @@ class PopupAnnouncementService {
     String? imageUrl,
     String? actionButtonText,
     String? actionUrl,
+    String announcementType = 'info',
+    String? updateVersion,
+    String? androidUrl,
+    String? iosUrl,
+    bool isForceUpdate = false,
+    bool reBroadcast = false,
     required int activeDays,
     required String targetLanguage,
     required String targetPlatform,
@@ -450,12 +530,17 @@ class PopupAnnouncementService {
       expires = createdAt.add(Duration(days: activeDays));
     }
 
-    await _firestore.collection('app_popups').doc(id).update({
+    final updates = <String, dynamic>{
       'title': title.trim(),
       'message': message.trim(),
       'imageUrl': imageUrl?.trim().isNotEmpty == true ? imageUrl!.trim() : null,
       'actionButtonText': actionButtonText?.trim().isNotEmpty == true ? actionButtonText!.trim() : null,
       'actionUrl': actionUrl?.trim().isNotEmpty == true ? actionUrl!.trim() : null,
+      'announcementType': announcementType,
+      'updateVersion': updateVersion?.trim().isNotEmpty == true ? updateVersion!.trim() : null,
+      'androidUrl': androidUrl?.trim().isNotEmpty == true ? androidUrl!.trim() : null,
+      'iosUrl': iosUrl?.trim().isNotEmpty == true ? iosUrl!.trim() : null,
+      'isForceUpdate': isForceUpdate,
       'activeDays': activeDays,
       'expiresAt': expires != null ? Timestamp.fromDate(expires) : null,
       'targetLanguage': targetLanguage,
@@ -465,7 +550,12 @@ class PopupAnnouncementService {
       'messages': messages,
       'actionButtonTexts': actionButtonTexts,
       'updatedAt': FieldValue.serverTimestamp(),
-    });
+    };
+    if (reBroadcast) {
+      updates['revision'] = FieldValue.increment(1);
+    }
+
+    await _firestore.collection('app_popups').doc(id).update(updates);
   }
 
   /// Toggle active / inactive status
@@ -476,11 +566,12 @@ class PopupAnnouncementService {
     });
   }
 
-  /// Reset views and clicks statistics
+  /// Reset views and clicks statistics (and bump revision so users can re-see)
   Future<void> resetStats(String id) async {
     await _firestore.collection('app_popups').doc(id).update({
       'viewCount': 0,
       'clickCount': 0,
+      'revision': FieldValue.increment(1),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
@@ -491,26 +582,24 @@ class PopupAnnouncementService {
   }
 
   /// Record user impression & mark as seen
-  Future<void> recordImpression(String popupId) async {
+  Future<void> recordImpression(String popupId, {String? seenKey}) async {
+    final key = seenKey ?? popupId;
     try {
-      // 1. Increment Firestore counter
       await _firestore.collection('app_popups').doc(popupId).update({
         'viewCount': FieldValue.increment(1),
       });
 
-      // 2. Mark seen in Hive local storage
-      HiveCacheService.put('seen_popup_$popupId', {
+      HiveCacheService.put('seen_popup_$key', {
         'seenAt': DateTime.now().toIso8601String(),
       });
 
-      // 3. If user is authenticated, also mark in Firestore user subcollection
       final uid = _auth.currentUser?.uid;
       if (uid != null && uid.isNotEmpty) {
         await _firestore
             .collection('users')
             .doc(uid)
             .collection('seen_popups')
-            .doc(popupId)
+            .doc(key)
             .set({
           'seenAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
@@ -531,24 +620,23 @@ class PopupAnnouncementService {
     }
   }
 
-  /// Check if user has already seen this popup
-  Future<bool> hasUserSeenPopup(String popupId) async {
+  /// Check if user has already seen this popup revision
+  Future<bool> hasUserSeenPopup(String popupId, {String? seenKey}) async {
+    final key = seenKey ?? popupId;
     try {
-      // Check local cache first (fastest)
-      final local = HiveCacheService.get('seen_popup_$popupId');
+      final local = HiveCacheService.get('seen_popup_$key');
       if (local != null) return true;
 
-      // If authenticated, check Firestore
       final uid = _auth.currentUser?.uid;
       if (uid != null && uid.isNotEmpty) {
         final doc = await _firestore
             .collection('users')
             .doc(uid)
             .collection('seen_popups')
-            .doc(popupId)
+            .doc(key)
             .get();
         if (doc.exists) {
-          HiveCacheService.put('seen_popup_$popupId', {
+          HiveCacheService.put('seen_popup_$key', {
             'seenAt': DateTime.now().toIso8601String(),
           });
           return true;
@@ -561,9 +649,188 @@ class PopupAnnouncementService {
     }
   }
 
+  static StreamSubscription<QuerySnapshot>? _livePopupSub;
+  static bool _isDialogShowing = false;
+  static final Set<String> _handledSessionKeys = {};
+  static String? _cachedInstalledVersion;
+
+  static Future<String> _getInstalledAppVersion() async {
+    if (_cachedInstalledVersion != null) return _cachedInstalledVersion!;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      _cachedInstalledVersion = info.version;
+    } catch (_) {
+      _cachedInstalledVersion = '0.0.0';
+    }
+    return _cachedInstalledVersion!;
+  }
+
+  static bool _isInstalledVersionLowerThan(String installed, String target) {
+    List<int> parse(String raw) {
+      final cleaned = raw.replaceAll(RegExp(r'[^0-9.]'), '');
+      if (cleaned.isEmpty) return const [0];
+      return cleaned
+          .split('.')
+          .map((e) => int.tryParse(e.trim()) ?? 0)
+          .toList();
+    }
+
+    final curParts = parse(installed);
+    final tgtParts = parse(target);
+    final maxLen =
+        curParts.length > tgtParts.length ? curParts.length : tgtParts.length;
+    for (int i = 0; i < maxLen; i++) {
+      final cur = i < curParts.length ? curParts[i] : 0;
+      final tgt = i < tgtParts.length ? tgtParts[i] : 0;
+      if (tgt > cur) return true;
+      if (tgt < cur) return false;
+    }
+    return false;
+  }
+
+  static bool _matchesPlatform(PopupAnnouncement popup) {
+    final target = popup.targetPlatform;
+    if (target != 'all') {
+      if (target == 'web' && !kIsWeb) return false;
+      if (target == 'mobile' && kIsWeb) return false;
+      if (target == 'android' &&
+          (kIsWeb || defaultTargetPlatform != TargetPlatform.android)) {
+        return false;
+      }
+      if (target == 'ios' &&
+          (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS)) {
+        return false;
+      }
+    }
+
+    if (popup.isUpdate && !kIsWeb) {
+      final hasAnyMobileStoreLink =
+          (popup.androidUrl ?? '').trim().isNotEmpty ||
+              (popup.iosUrl ?? '').trim().isNotEmpty;
+      if (hasAnyMobileStoreLink &&
+          popup.resolveActionUrlForCurrentDevice() == null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool _matchesLanguage(
+    PopupAnnouncement popup,
+    String currentLang,
+    List<String> preferredLangs,
+  ) {
+    if (popup.targetLanguage == 'all') return true;
+    final target = popup.targetLanguage.toLowerCase().split(RegExp(r'[-_]')).first;
+    return target == currentLang ||
+        preferredLangs.contains(target) ||
+        popup.availableLanguages.contains(currentLang) ||
+        preferredLangs.any((l) => popup.availableLanguages.contains(l));
+  }
+
   /// Reset session flag for testing
   static void resetSessionCheck() {
     _hasCheckedInSession = false;
+    _handledSessionKeys.clear();
+  }
+
+  static Future<void> _evaluatePopupDocs(
+    BuildContext? context,
+    List<QueryDocumentSnapshot> docs, {
+    bool bypassSessionCheck = false,
+  }) async {
+    if (context == null || !context.mounted || docs.isEmpty) return;
+    if (_isDialogShowing) return;
+
+    final currentLang = getDeviceOrBrowserLanguage(context);
+    final preferredLangs = getPreferredLanguages(context);
+
+    for (final doc in docs) {
+      final popup = PopupAnnouncement.fromFirestore(doc);
+      if (!popup.isActive || popup.isExpired) continue;
+      if (!_matchesPlatform(popup)) continue;
+      if (!_matchesLanguage(popup, currentLang, preferredLangs)) continue;
+
+      if (popup.isUpdate &&
+          (popup.updateVersion ?? '').trim().isNotEmpty &&
+          !kIsWeb) {
+        final installed = await _getInstalledAppVersion();
+        if (!_isInstalledVersionLowerThan(installed, popup.updateVersion!.trim())) {
+          continue;
+        }
+      }
+
+      final seenKey = popup.seenStorageKey;
+      if (_handledSessionKeys.contains(seenKey) && !bypassSessionCheck) {
+        continue;
+      }
+
+      if (!(popup.isUpdate && popup.isForceUpdate)) {
+        final alreadySeen =
+            await instance.hasUserSeenPopup(popup.id, seenKey: seenKey);
+        if (alreadySeen) continue;
+      }
+
+      if (!context.mounted || _isDialogShowing) return;
+
+      _hasCheckedInSession = true;
+      _handledSessionKeys.add(seenKey);
+      _isDialogShowing = true;
+      instance.recordImpression(popup.id, seenKey: seenKey);
+
+      try {
+        await showDialog(
+          context: context,
+          barrierDismissible: !(popup.isUpdate && popup.isForceUpdate),
+          builder: (ctx) => PopupAnnouncementDialog(
+            popup: popup,
+            onActionTap: () async {
+              await instance.recordClick(popup.id);
+              final targetUrl = popup.resolveActionUrlForCurrentDevice();
+              if (targetUrl != null && targetUrl.isNotEmpty) {
+                final uri = Uri.tryParse(targetUrl);
+                if (uri != null) {
+                  try {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  } catch (e) {
+                    debugPrint("Store/action URL launch error: $e");
+                  }
+                }
+              }
+            },
+          ),
+        );
+      } finally {
+        _isDialogShowing = false;
+      }
+      break;
+    }
+  }
+
+  /// Starts a real-time Firestore listener on mobile so active users immediately
+  /// receive new announcements and app update popups without restarting the app.
+  static void startRealtimePopupListener(BuildContext? Function() getContext) {
+    if (kIsWeb || _livePopupSub != null) return;
+    _livePopupSub = FirebaseFirestore.instance
+        .collection('app_popups')
+        .orderBy('createdAt', descending: true)
+        .limit(10)
+        .snapshots()
+        .listen(
+      (snap) {
+        final ctx = getContext();
+        if (ctx == null || !ctx.mounted) return;
+        _evaluatePopupDocs(ctx, snap.docs);
+      },
+      onError: (e) {
+        debugPrint("Realtime popup listener error: $e");
+      },
+    );
+  }
+
+  static Future<void> stopRealtimePopupListener() async {
+    await _livePopupSub?.cancel();
+    _livePopupSub = null;
   }
 
   /// Check for active unread popup on app/web launch and show dialog
@@ -571,7 +838,6 @@ class PopupAnnouncementService {
     if (_hasCheckedInSession && !force) return;
 
     try {
-      // Fetch without composite query to avoid missing Firestore index errors
       final snap = await FirebaseFirestore.instance
           .collection('app_popups')
           .orderBy('createdAt', descending: true)
@@ -579,66 +845,12 @@ class PopupAnnouncementService {
           .get()
           .timeout(const Duration(seconds: 8));
 
-      if (snap.docs.isEmpty) return;
       if (!context.mounted) return;
-
-      final currentPlatform = kIsWeb ? 'web' : 'mobile';
-      final currentLang = getDeviceOrBrowserLanguage(context);
-      final preferredLangs = getPreferredLanguages(context);
-
-      for (var doc in snap.docs) {
-        final popup = PopupAnnouncement.fromFirestore(doc);
-
-        // 0. Active check
-        if (!popup.isActive) continue;
-
-        // 1. Expiration check
-        if (popup.isExpired) continue;
-
-        // 2. Platform match check
-        if (popup.targetPlatform != 'all' && popup.targetPlatform != currentPlatform) {
-          continue;
-        }
-
-        // 3. Language match check
-        if (popup.targetLanguage != 'all') {
-          final target = popup.targetLanguage.toLowerCase().split(RegExp(r'[-_]')).first;
-          final matchesTarget = target == currentLang ||
-              preferredLangs.contains(target) ||
-              popup.availableLanguages.contains(currentLang) ||
-              preferredLangs.any((l) => popup.availableLanguages.contains(l));
-          if (!matchesTarget) continue;
-        }
-
-        // 4. Seen check (whether user logged in 1 day, 3 months, or 1 year later)
-        final bool alreadySeen = await instance.hasUserSeenPopup(popup.id);
-        if (alreadySeen) continue;
-
-        // Valid unread popup found! Show it
-        if (context.mounted) {
-          _hasCheckedInSession = true;
-          // Record view in background
-          instance.recordImpression(popup.id);
-
-          await showDialog(
-            context: context,
-            barrierDismissible: true,
-            builder: (ctx) => PopupAnnouncementDialog(
-              popup: popup,
-              onActionTap: () async {
-                await instance.recordClick(popup.id);
-                if (popup.actionUrl != null && popup.actionUrl!.isNotEmpty) {
-                  final uri = Uri.tryParse(popup.actionUrl!);
-                  if (uri != null && await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  }
-                }
-              },
-            ),
-          );
-          break; // Show one announcement per launch
-        }
-      }
+      await _evaluatePopupDocs(
+        context,
+        snap.docs,
+        bypassSessionCheck: force,
+      );
     } catch (e) {
       debugPrint("Popup announcement check error: $e");
     }

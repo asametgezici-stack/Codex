@@ -6917,7 +6917,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get sekmeBulunamadi => 'Taabu ko ri';
 
   @override
-  String get appleGirisHatasiE => 'Aṣiṣe Wọle Apple: e';
+  String get appleGirisHatasiE => 'Aṣiṣe Wọle Apple';
 
   @override
   String get profiliGoruntule => 'Wo Profaili';
@@ -6958,7 +6958,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ex: Codex 3.2 Imudojuiwọn pataki!';
 
   @override
-  String get yeniBolumOlusturVe => 'Ṣẹda ati Mount New Partition';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Laifọwọyi ṣẹda awọn iyaworan';
@@ -7067,7 +7067,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get dileOzelBildirim => 'AKIYESI PATAKI EDE';
 
   @override
-  String get fotografYuklenemediE => 'Kuna lati kojọpọ fọto: e';
+  String get fotografYuklenemediE => 'Kuna lati kojọpọ fọto';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7151,16 +7151,16 @@ class AppLocalizationsYo extends AppLocalizations {
   String get onizleTest => 'Awotẹlẹ (idanwo)';
 
   @override
-  String get ceviriHatasiE => 'Aṣiṣe itumọ: e';
+  String get ceviriHatasiE => 'Aṣiṣe itumọ';
 
   @override
-  String get hataE => 'Asise: e';
+  String get hataE => 'Asise';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Aṣiṣe yiyan faili ohun: e';
+  String get sesDosyasiSecilirkenHata => 'Aṣiṣe yiyan faili ohun';
 
   @override
-  String get konumAlinamadiE => 'Kuna lati gba ipo: e';
+  String get konumAlinamadiE => 'Kuna lati gba ipo';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Awọn atunṣe fi data ọkọọkan pamọ.';
@@ -7234,7 +7234,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get yorumBegenisi => 'Ọrọìwòye Likes';
 
   @override
-  String get oynatmaHatasiE => 'Aṣiṣe ṣiṣiṣẹsẹhin: e';
+  String get oynatmaHatasiE => 'Aṣiṣe ṣiṣiṣẹsẹhin';
 
   @override
   String get gorselAfisUrlIstege => 'Aworan / URL URL (Iyan - Wọpọ)';
@@ -7315,7 +7315,7 @@ class AppLocalizationsYo extends AppLocalizations {
   String get mesajiniz => 'Ifiranṣẹ rẹ...';
 
   @override
-  String get hataOlustuE => 'Aṣiṣe ṣẹlẹ: e';
+  String get hataOlustuE => 'Aṣiṣe ṣẹlẹ';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Awọn iwifunni ti wa ni fifiranṣẹ…';

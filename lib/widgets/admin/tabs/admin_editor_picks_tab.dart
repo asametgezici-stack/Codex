@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 /// Admin tab to manage the `featured_playlists` collection.
 /// Allows creating new curated playlists, promoting existing reading_lists,
@@ -88,7 +89,7 @@ class _AdminEditorPicksTabState extends State<AdminEditorPicksTab> {
                       title: Text(loc.editorPicksShowOnHome, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(loc.editorPicksShowOnHomeSubtitle, style: const TextStyle(fontSize: 12)),
                       value: showSection,
-                      activeColor: Colors.purple,
+                      activeThumbColor: Colors.purple,
                       onChanged: (val) {
                         _firestore.collection('app_config').doc('home').set(
                           {'showEditorPicks': val},
@@ -113,7 +114,7 @@ class _AdminEditorPicksTabState extends State<AdminEditorPicksTab> {
                 .snapshots(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return const SearchResultSkeleton();
               }
               final docs = snapshot.data!.docs;
               if (docs.isEmpty) {
@@ -395,7 +396,7 @@ class _AdminEditorPicksTabState extends State<AdminEditorPicksTab> {
                       .snapshots(),
                   builder: (context, snap) {
                     if (!snap.hasData) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const SearchResultSkeleton(count: 4);
                     }
                     final lists = snap.data!.docs;
                     if (lists.isEmpty) {
@@ -664,16 +665,37 @@ class _AdminEditorPicksTabState extends State<AdminEditorPicksTab> {
     );
   }
 
-  void _reorderPlaylist(
-      List<DocumentSnapshot> docs, int oldIndex, int newIndex) {
+  Future<void> _reorderPlaylist(
+      List<DocumentSnapshot> docs, int oldIndex, int newIndex) async {
     if (newIndex > oldIndex) newIndex--;
-    // Assign new priorities (higher = first)
-    final total = docs.length;
+    if (oldIndex == newIndex ||
+        oldIndex < 0 ||
+        oldIndex >= docs.length ||
+        newIndex < 0 ||
+        newIndex >= docs.length) {
+      return;
+    }
+
+    final reordered = List<DocumentSnapshot>.from(docs);
+    final moved = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, moved);
+
+    final batch = _firestore.batch();
+    final total = reordered.length;
     for (int i = 0; i < total; i++) {
-      _firestore
-          .collection('featured_playlists')
-          .doc(docs[i].id)
-          .update({'priority': total - i});
+      batch.update(
+        _firestore.collection('featured_playlists').doc(reordered[i].id),
+        {'priority': total - i},
+      );
+    }
+    try {
+      await batch.commit();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Sıralama güncellenemedi: $e')),
+        );
+      }
     }
   }
 

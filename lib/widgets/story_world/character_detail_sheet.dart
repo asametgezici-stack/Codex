@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -5,6 +6,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/story_world_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 import 'radar_chart_widget.dart';
 
 /// A rich, premium bottom sheet showing a detailed character profile.
@@ -80,6 +84,258 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
 
     final statusColor = _statusColor(status);
 
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius),
+          ),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius),
+          ),
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                if (allImages.isNotEmpty)
+                  SliverAppBar(
+                    expandedHeight: 320,
+                    automaticallyImplyLeading: false,
+                    backgroundColor: Colors.transparent,
+                    pinned: true,
+                    elevation: 0,
+                    flexibleSpace: FlexibleSpaceBar(
+                      background: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _buildGallery(allImages, isDark),
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.black.withValues(alpha: 0.45),
+                                    Colors.transparent,
+                                    t.surfaceCard,
+                                  ],
+                                  stops: const [0.0, 0.55, 1.0],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    actions: [
+                      if (widget.isAuthor) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: FolioIconButton(
+                            icon: Icons.edit_rounded,
+                            size: 38,
+                            iconColor: t.petrolTeal,
+                            onPressed: () {
+                              Navigator.pop(context);
+                              widget.onEdit?.call();
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, right: 12),
+                          child: FolioIconButton(
+                            icon: Icons.delete_rounded,
+                            size: 38,
+                            iconColor: t.statusDanger,
+                            onPressed: () => _showDeleteConfirm(context, l10n),
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: t.inkMuted.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (allImages.isNotEmpty)
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              margin: const EdgeInsets.only(bottom: 18),
+                              decoration: BoxDecoration(
+                                color: t.inkMuted.withValues(alpha: 0.35),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: FolioTypography.display(
+                                  fontSize: 24,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            _buildStatusBadge(status, isDark, l10n),
+                          ],
+                        ),
+                        if (role.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            role.toUpperCase(),
+                            style: FolioTypography.mono(
+                              fontSize: 11.5,
+                              color: t.signalCoral,
+                            ),
+                          ),
+                        ],
+                        if (firstAppearance.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          FolioBentoCard(
+                            backgroundColor: t.surfaceElevated,
+                            borderRadius: FolioMetrics.midRadius,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 9),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.bookmark_rounded,
+                                    size: 15, color: t.petrolTeal),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${l10n.firstAppearance}: $firstAppearance',
+                                  style: FolioTypography.mono(
+                                    fontSize: 11,
+                                    color: t.inkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (description.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Text(
+                            description,
+                            style: FolioTypography.body(
+                              fontSize: 14.5,
+                              height: 1.55,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                        ],
+                        StreamBuilder<QuerySnapshot>(
+                          stream: StoryWorldService().getFactions(widget.storyId),
+                          builder: (context, snapshot) {
+                            if (!snapshot.hasData) return const SizedBox.shrink();
+                            final factionDocs = snapshot.data!.docs;
+                            final characterFactions = factionDocs.where((doc) {
+                              final fData = doc.data() as Map<String, dynamic>;
+                              final members =
+                                  List<String>.from(fData['members'] ?? []);
+                              return members.contains(widget.characterId);
+                            }).toList();
+
+                            if (characterFactions.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 22),
+                                FolioSectionHeader(
+                                  title: l10n.factionsTab,
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: characterFactions.map((fDoc) {
+                                    final fData =
+                                        fDoc.data() as Map<String, dynamic>;
+                                    final fColor = Color(fData['color'] ??
+                                        t.petrolTeal.toARGB32());
+                                    return FolioMonoBadge(
+                                      icon: Icons.shield_rounded,
+                                      label: (fData['name'] ?? '').toString(),
+                                      backgroundColor:
+                                          fColor.withValues(alpha: 0.14),
+                                      textColor: t.inkPrimary,
+                                      borderColor:
+                                          fColor.withValues(alpha: 0.35),
+                                      fontSize: 11,
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        if (traits.isNotEmpty) ...[
+                          const SizedBox(height: 24),
+                          FolioSectionHeader(
+                            title: l10n.personalityTraits,
+                          ),
+                          const SizedBox(height: 14),
+                          Center(
+                            child: FolioBentoCard(
+                              backgroundColor: t.surfaceElevated,
+                              borderRadius: FolioMetrics.outerRadius,
+                              padding: const EdgeInsets.all(14),
+                              child: RadarChartWidget(
+                                traits: traits,
+                                size: 200,
+                                color: t.signalCoral,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: BoxDecoration(
@@ -87,8 +343,8 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.06)
-              : Colors.black.withOpacity(0.04),
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.black.withValues(alpha: 0.04),
         ),
       ),
       child: ClipRRect(
@@ -119,7 +375,7 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withOpacity(0.5),
+                                  Colors.black.withValues(alpha: 0.5),
                                   Colors.transparent,
                                   isDark ? const Color(0xFF10101E) : const Color(0xFFF9F6FF),
                                 ],
@@ -162,7 +418,7 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                       height: 4,
                       margin: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.3),
+                        color: Colors.grey.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -184,7 +440,7 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                             height: 4,
                             margin: const EdgeInsets.only(bottom: 20),
                             decoration: BoxDecoration(
-                              color: Colors.grey.withOpacity(0.3),
+                              color: Colors.grey.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -230,11 +486,11 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: isDark
-                                ? Colors.white.withOpacity(0.04)
-                                : Colors.purple.withOpacity(0.06),
+                                ? Colors.white.withValues(alpha: 0.04)
+                                : Colors.purple.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.purple.withOpacity(0.2),
+                              color: Colors.purple.withValues(alpha: 0.2),
                             ),
                           ),
                           child: Row(
@@ -301,13 +557,13 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                                 runSpacing: 8,
                                 children: characterFactions.map((fDoc) {
                                   final fData = fDoc.data() as Map<String, dynamic>;
-                                  final fColor = Color(fData['color'] ?? Colors.purple.value);
+                                  final fColor = Color(fData['color'] ?? Colors.purple.toARGB32());
                                   return Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                     decoration: BoxDecoration(
-                                      color: fColor.withOpacity(0.15),
+                                      color: fColor.withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: fColor.withOpacity(0.4)),
+                                      border: Border.all(color: fColor.withValues(alpha: 0.4)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -379,7 +635,7 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                 child: CircularProgressIndicator(),
               ),
               errorWidget: (context, url, error) => Container(
-                color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200],
+                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[200],
                 child: const Icon(Icons.person, size: 80, color: Colors.grey),
               ),
             );
@@ -400,7 +656,7 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
                   height: 8,
                   margin: const EdgeInsets.only(right: 6),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.amber : Colors.white.withOpacity(0.4),
+                    color: isSelected ? Colors.amber : Colors.white.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 );
@@ -421,10 +677,10 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.5),
+          color: Colors.black.withValues(alpha: 0.5),
           shape: BoxShape.circle,
           border: Border.all(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             width: 1,
           ),
         ),
@@ -483,9 +739,9 @@ class _CharacterDetailSheetState extends State<CharacterDetailSheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.15),
+        color: statusColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: statusColor.withOpacity(0.3)),
+        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

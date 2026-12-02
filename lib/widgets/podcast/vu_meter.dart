@@ -92,13 +92,13 @@ class VUMeter extends StatelessWidget {
       Color ledColor;
       if (ledIndex >= ledCount * 0.85) {
         // Red zone (top 15%)
-        ledColor = isActive || isPeak ? Colors.red : Colors.red.withOpacity(0.15);
+        ledColor = isActive || isPeak ? Colors.red : Colors.red.withValues(alpha: 0.15);
       } else if (ledIndex >= ledCount * 0.65) {
         // Yellow zone (65-85%)
-        ledColor = isActive || isPeak ? Colors.amber : Colors.amber.withOpacity(0.15);
+        ledColor = isActive || isPeak ? Colors.amber : Colors.amber.withValues(alpha: 0.15);
       } else {
         // Green zone (bottom 65%)
-        ledColor = isActive || isPeak ? const Color(0xFF00FF00) : const Color(0xFF00FF00).withOpacity(0.15);
+        ledColor = isActive || isPeak ? const Color(0xFF00FF00) : const Color(0xFF00FF00).withValues(alpha: 0.15);
       }
 
       leds.add(
@@ -114,7 +114,7 @@ class VUMeter extends StatelessWidget {
             color: ledColor,
             borderRadius: BorderRadius.circular(1),
             boxShadow: isActive || isPeak
-                ? [BoxShadow(color: ledColor.withOpacity(0.5), blurRadius: 4)]
+                ? [BoxShadow(color: ledColor.withValues(alpha: 0.5), blurRadius: 4)]
                 : null,
           ),
         ),
@@ -195,7 +195,7 @@ class DualVUMeter extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Colors.red,
                     boxShadow: [
-                      BoxShadow(color: Colors.red.withOpacity(0.5), blurRadius: 8),
+                      BoxShadow(color: Colors.red.withValues(alpha: 0.5), blurRadius: 8),
                     ],
                   ),
                 ),
@@ -300,7 +300,7 @@ class _WaveformPainter extends CustomPainter {
       final progress = i / amplitudes.length;
       if (isRecording) {
         paint.color = Color.lerp(
-          activeColor.withOpacity(0.5 + pulseValue * 0.3),
+          activeColor.withValues(alpha: 0.5 + pulseValue * 0.3),
           activeColor,
           progress,
         )!;

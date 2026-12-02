@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../screens/story_detail_screen.dart';
+import '../mobile/folio_bento.dart';
 
 /// "Bunu okuyanlar şunu da okudu" — Amazon-style collaborative filtering
 /// widget shown on story detail pages.
@@ -163,52 +165,48 @@ class _AlsoReadSectionState extends State<AlsoReadSection> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
+
     if (_isLoading) {
-      return const SizedBox(
-        height: 180,
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      return SizedBox(
+        height: 196,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: 4,
+          itemBuilder: (_, __) => Container(
+            width: 122,
+            margin: const EdgeInsets.only(right: 12),
+            decoration: BoxDecoration(
+              color: t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              border: Border.all(
+                  color: t.borderSubtle, width: FolioMetrics.hairline),
+            ),
+          ),
+        ),
       );
     }
     if (_recommendations.isEmpty) return const SizedBox.shrink();
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Icon(Icons.people_outline,
-                  size: 18,
-                  color: isDark ? Colors.white54 : Colors.black45),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.readersAlsoRead,
-                  style: GoogleFonts.outfit(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-              ),
-            ],
-          ),
+        FolioSectionHeader(
+          title: l10n.readersAlsoRead,
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 200,
+          height: 204,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: _recommendations.length,
             itemBuilder: (context, index) {
               final story = _recommendations[index];
-              return _buildStoryCard(context, story, isDark);
+              return _buildStoryCard(context, story, t);
             },
           ),
         ),
@@ -217,125 +215,97 @@ class _AlsoReadSectionState extends State<AlsoReadSection> {
   }
 
   Widget _buildStoryCard(
-      BuildContext context, Map<String, dynamic> story, bool isDark) {
+    BuildContext context,
+    Map<String, dynamic> story,
+    FolioTokens t,
+  ) {
     final title = story['title'] ?? '';
-    final coverUrl = story['coverUrl'] ?? story['imageUrl'] ?? '';
+    final coverUrl = (story['coverUrl'] ?? story['imageUrl'] ?? '').toString();
     final matchPercent = story['_matchPercent'] as int?;
     final storyId = story['id'] as String;
-    const defaultImg = 'https://picsum.photos/200/300';
+    final hasValidCover =
+        coverUrl.startsWith('http') && !coverUrl.contains('picsum.photos');
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => StoryDetailScreen(
-            storyId: storyId,
-            storyTitle: title,
-            imageUrl: coverUrl.isNotEmpty ? coverUrl : defaultImg,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => StoryDetailScreen(
+              storyId: storyId,
+              storyTitle: title,
+              imageUrl: hasValidCover ? coverUrl : '',
+            ),
           ),
-        ),
-      ),
+        );
+      },
       child: Container(
-        width: 120,
+        width: 122,
         margin: const EdgeInsets.only(right: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Cover image with glassmorphic border
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 border: Border.all(
-                  color: isDark
-                      ? Colors.white.withOpacity(0.1)
-                      : Colors.black.withOpacity(0.06),
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 child: Stack(
                   children: [
-                    CachedNetworkImage(
-                      imageUrl: coverUrl.isNotEmpty ? coverUrl : defaultImg,
-                      width: 120,
-                      height: 150,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) => Container(
-                        color: isDark ? Colors.white10 : Colors.grey.shade200,
-                      ),
-                      errorWidget: (_, __, ___) => Container(
-                        color: isDark ? Colors.white10 : Colors.grey.shade200,
-                        child: const Icon(Icons.book, size: 30),
-                      ),
-                    ),
-                    // Bottom gradient overlay
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: 50,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withOpacity(0.4),
-                            ],
+                    hasValidCover
+                        ? CachedNetworkImage(
+                            imageUrl: coverUrl,
+                            width: 122,
+                            height: 152,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => Container(
+                              color: t.surfaceElevated,
+                            ),
+                            errorWidget: (_, __, ___) => Container(
+                              color: t.surfaceElevated,
+                              child: Icon(Icons.book,
+                                  size: 30, color: t.inkMuted),
+                            ),
+                          )
+                        : Container(
+                            width: 122,
+                            height: 152,
+                            color: t.surfaceElevated,
+                            child: Icon(Icons.book,
+                                size: 30, color: t.inkMuted),
                           ),
-                        ),
-                      ),
-                    ),
-                    // Match percentage badge with glow
                     if (matchPercent != null && matchPercent > 0)
                       Positioned(
                         top: 6,
                         right: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.green.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.greenAccent.withOpacity(0.3),
-                                blurRadius: 8,
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            '%$matchPercent',
-                            style: GoogleFonts.outfit(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
+                        child: FolioMonoBadge(
+                          label: '%$matchPercent',
+                          backgroundColor: t.statusSuccess,
+                          textColor: Colors.white,
+                          borderColor: Colors.white.withValues(alpha: 0.35),
                         ),
                       ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            // Title
+            const SizedBox(height: 8),
             Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.body(
                 fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white70 : Colors.black87,
+                fontWeight: FontWeight.w700,
+                color: t.inkPrimary,
+                height: 1.25,
               ),
             ),
           ],

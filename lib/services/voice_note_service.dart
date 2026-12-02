@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart'; // For XFile
@@ -141,10 +142,13 @@ class VoiceNoteService {
     }
   }
 
-  /// Stream voice notes for a chapter
+  StreamSubscription<PlayerState>? _playerStateSub;
+
+  /// Stream voice notes for a chapter (bounded)
   Stream<List<VoiceNote>> streamVoiceNotes({
     required String storyId,
     required String chapterId,
+    int limit = 50,
   }) {
     return _firestore
         .collection('stories')
@@ -153,17 +157,19 @@ class VoiceNoteService {
         .doc(chapterId)
         .collection('voice_notes')
         .orderBy('timestamp', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => VoiceNote.fromFirestore(doc))
             .toList());
   }
 
-  /// Get voice notes for a specific paragraph
+  /// Get voice notes for a specific paragraph (bounded)
   Stream<List<VoiceNote>> streamParagraphVoiceNotes({
     required String storyId,
     required String chapterId,
     required int paragraphIndex,
+    int limit = 50,
   }) {
     return _firestore
         .collection('stories')
@@ -173,6 +179,7 @@ class VoiceNoteService {
         .collection('voice_notes')
         .where('paragraphIndex', isEqualTo: paragraphIndex)
         .orderBy('timestamp', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => VoiceNote.fromFirestore(doc))
@@ -188,17 +195,18 @@ class VoiceNoteService {
         return;
       }
 
-      await _player.setUrl(audioUrl);
-      await _player.play();
-      _isPlaying = true;
-      _currentlyPlayingId = noteId;
-
-      _player.playerStateStream.listen((state) {
+      await _playerStateSub?.cancel();
+      _playerStateSub = _player.playerStateStream.listen((state) {
         if (state.processingState == ProcessingState.completed) {
           _isPlaying = false;
           _currentlyPlayingId = null;
         }
       });
+
+      await _player.setUrl(audioUrl);
+      await _player.play();
+      _isPlaying = true;
+      _currentlyPlayingId = noteId;
     } catch (e) {
       debugPrint('Error playing voice note: $e');
     }
@@ -282,6 +290,7 @@ class VoiceNoteService {
   }
 
   void dispose() {
+    _playerStateSub?.cancel();
     _recorder.dispose();
     _player.dispose();
   }

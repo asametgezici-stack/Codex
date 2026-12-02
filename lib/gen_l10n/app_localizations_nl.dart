@@ -6943,7 +6943,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sekmeBulunamadi => 'Tabblad niet gevonden';
 
   @override
-  String get appleGirisHatasiE => 'Apple-inlogfout: e';
+  String get appleGirisHatasiE => 'Apple-inlogfout';
 
   @override
   String get profiliGoruntule => 'Bekijk profiel';
@@ -6985,7 +6985,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ornCodex32Buyuk => 'Bijv.: Codex 3.2 Grote update!';
 
   @override
-  String get yeniBolumOlusturVe => 'Nieuwe partitie maken en koppelen';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Creëert automatisch concepten';
@@ -7095,11 +7095,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dileOzelBildirim => 'TAALSPECIFIEKE OPMERKING';
 
   @override
-  String get fotografYuklenemediE => 'Kan de foto niet laden: e';
+  String get fotografYuklenemediE => 'Kan de foto niet laden';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Nieuwe sectie gemaakt en gekoppeld: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Nieuwe sectie gemaakt en gekoppeld';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7181,17 +7180,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onizleTest => 'Voorbeeld (test)';
 
   @override
-  String get ceviriHatasiE => 'Vertaalfout: e';
+  String get ceviriHatasiE => 'Vertaalfout';
 
   @override
-  String get hataE => 'Fout: e';
+  String get hataE => 'Fout';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'Fout bij selecteren van audiobestand: e';
+  String get sesDosyasiSecilirkenHata => 'Fout bij selecteren van audiobestand';
 
   @override
-  String get konumAlinamadiE => 'Kan locatie niet ophalen: e';
+  String get konumAlinamadiE => 'Kan locatie niet ophalen';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7267,7 +7265,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get yorumBegenisi => 'Reageer op Vind-ik-leuks';
 
   @override
-  String get oynatmaHatasiE => 'Afspeelfout: e';
+  String get oynatmaHatasiE => 'Afspeelfout';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7350,7 +7348,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mesajiniz => 'Jouw bericht...';
 
   @override
-  String get hataOlustuE => 'Er is een fout opgetreden: e';
+  String get hataOlustuE => 'Er is een fout opgetreden';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Er worden meldingen verzonden...';

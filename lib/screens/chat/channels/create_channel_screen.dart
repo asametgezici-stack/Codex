@@ -6,7 +6,11 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/services/channel_service.dart';
 import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/mobile/folio_buttons.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -33,6 +37,14 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
   final Set<String> _selectedUserIds = {};
   final Map<String, dynamic> _selectedUsers = {}; // id -> data map
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickImage() async {
     final pickedFile =
         await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -56,7 +68,6 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
   ];
 
   Future<void> _createChannel() async {
-      final l10n = AppLocalizations.of(context)!;
     if (_isLoading) return; // Prevent double taps
     if (!_formKey.currentState!.validate()) return;
 
@@ -146,223 +157,284 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      backgroundColor: ChannelTheme.darkBackground,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(l10n.createChannelTitle,
-            style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: Text(
+          l10n.createChannelTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 20),
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 36),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image Picker
               Center(
                 child: GestureDetector(
                   onTap: _pickImage,
-                  child: Container(
-                    width: 140,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      color: ChannelTheme.matteSurface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white10, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        )
-                      ],
-                      image: _imageFile != null
-                          ? DecorationImage(
-                              image: (kIsWeb
-                                  ? NetworkImage((_imageFile as XFile).path)
-                                  : FileImage(_imageFile! as io.File)) as ImageProvider,
-                              fit: BoxFit.cover)
-                          : null,
-                    ),
-                    child: _imageFile == null
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add_a_photo_rounded,
-                                  size: 32, color: ChannelTheme.accentColor),
-                              const SizedBox(height: 8),
-                              Text(l10n.addImage ?? "Select", 
-                                style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12, fontWeight: FontWeight.bold))
-                            ],
-                          )
-                        : null,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 124,
+                        height: 124,
+                        decoration: BoxDecoration(
+                          color: t.surfaceCard,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: _imageFile != null ? t.signalCoral : t.borderSubtle,
+                            width: _imageFile != null ? 1.5 : FolioMetrics.hairline,
+                          ),
+                          image: _imageFile != null
+                              ? DecorationImage(
+                                  image: (kIsWeb
+                                      ? NetworkImage((_imageFile as XFile).path)
+                                      : FileImage(_imageFile! as io.File)) as ImageProvider,
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
+                        ),
+                        child: _imageFile == null
+                            ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.add_a_photo_rounded,
+                                    size: 30,
+                                    color: t.signalCoral,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l10n.addImage,
+                                    style: FolioTypography.mono(
+                                      color: t.inkSecondary,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : null,
+                      ),
+                      Positioned(
+                        right: -6,
+                        bottom: -6,
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: t.contrastBlock,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: t.bgCanvas, width: 2),
+                          ),
+                          child: Icon(
+                            Icons.edit_rounded,
+                            size: 16,
+                            color: t.contrastInk,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
-              // Name Field
-              TextFormField(
-                controller: _nameController,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: l10n.channelName,
-                  hint: l10n.channelNameHint,
-                  icon: Icons.tag_rounded,
+              FolioBentoCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _nameController,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 15),
+                      decoration: ChannelTheme.inputDecoration(
+                        label: l10n.channelName,
+                        hint: l10n.channelNameHint,
+                        icon: Icons.tag_rounded,
+                        context: context,
+                      ),
+                      validator: (v) => v!.isEmpty ? l10n.fillAllFields : null,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _descController,
+                      maxLines: 3,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 14.5),
+                      decoration: ChannelTheme.inputDecoration(
+                        label: l10n.channelDesc,
+                        icon: Icons.info_outline_rounded,
+                        context: context,
+                      ),
+                      validator: (v) => v!.isEmpty ? l10n.fillAllFields : null,
+                    ),
+                  ],
                 ),
-                validator: (v) => v!.isEmpty ? l10n.fillAllFields : null,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
-              // Description Field
-              TextFormField(
-                controller: _descController,
-                maxLines: 3,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: l10n.channelDesc,
-                  icon: Icons.info_outline_rounded,
-                ),
-                validator: (v) => v!.isEmpty ? l10n.fillAllFields : null,
+              FolioSectionHeader(
+                title: l10n.addMembers,
+                padding: const EdgeInsets.only(bottom: 10),
               ),
-              const SizedBox(height: 30),
 
-              // Member Selection Section
-              Text("${l10n.addMembers} (${_selectedUserIds.length})",
-                  style: GoogleFonts.outfit(
-                      color: ChannelTheme.accentColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18)),
-              const SizedBox(height: 10),
-
-              // Selected Members Chips
-              if (_selectedUserIds.isNotEmpty)
+              if (_selectedUserIds.isNotEmpty) ...[
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: _selectedUsers.values.map((user) {
                     return Chip(
-                      avatar: CircleAvatar(
-                        backgroundImage: NetworkImage(user['profilePic'] ??
-                            'https://picsum.photos/50'),
+                      backgroundColor: t.surfaceCard,
+                      side: BorderSide(color: t.borderSubtle),
+                      avatar: CodexAvatar(
+                        imageUrl: user['profilePic']?.toString(),
+                        name: (user['name'] ?? '').toString(),
+                        radius: 12,
                       ),
-                      label: Text(user['name'] ?? 'User'),
-                      onDeleted: () => _toggleUserSelection(
-                          user['uid'], user), // Use map logic update
+                      label: Text(
+                        user['name'] ?? 'User',
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      deleteIconColor: t.inkMuted,
+                      onDeleted: () => _toggleUserSelection(user['uid'], user),
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 12),
+              ],
 
-              const SizedBox(height: 10),
+              FolioBentoCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 13.5),
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                      decoration: ChannelTheme.inputDecoration(
+                        label: l10n.searchUser,
+                        icon: Icons.search_rounded,
+                        context: context,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 210,
+                      child: StreamBuilder<QuerySnapshot>(
+                        stream: FirebaseFirestore.instance
+                            .collection('users')
+                            .limit(20)
+                            .snapshots(),
+                        builder: (context, snapshot) {
+                          if (!snapshot.hasData) {
+                            return const NotificationListSkeleton(count: 4);
+                          }
+                          final users = snapshot.data!.docs.where((doc) {
+                            if (doc.id == currentUserId) return false;
+                            final data = doc.data() as Map<String, dynamic>;
+                            final name =
+                                (data['name'] ?? "").toString().toLowerCase();
+                            final username =
+                                (data['username'] ?? "").toString().toLowerCase();
+                            final query = _searchQuery.toLowerCase();
+                            return query.isEmpty ||
+                                name.contains(query) ||
+                                username.contains(query);
+                          }).toList();
 
-              // Search Bar
-              TextField(
-                controller: _searchController,
-                style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: ChannelTheme.inputDecoration(
-                  label: l10n.searchUser,
-                  icon: Icons.search_rounded,
+                          if (users.isEmpty) {
+                            return Center(
+                              child: Text(
+                                l10n.userNotFound,
+                                style: FolioTypography.body(
+                                  color: t.inkMuted,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            );
+                          }
+
+                          return ListView.builder(
+                            itemCount: users.length,
+                            itemBuilder: (context, index) {
+                              final userData =
+                                  users[index].data() as Map<String, dynamic>;
+                              final otherUserId = users[index].id;
+                              final isSelected =
+                                  _selectedUserIds.contains(otherUserId);
+                              userData['uid'] = otherUserId;
+
+                              return ListTile(
+                                contentPadding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                leading: CodexAvatar(
+                                  imageUrl: userData["profilePic"]?.toString(),
+                                  name: (userData["name"] ?? '').toString(),
+                                  radius: 19,
+                                ),
+                                title: Text(
+                                  userData["name"] ?? l10n.unknown,
+                                  style: FolioTypography.body(
+                                    color: isSelected ? t.inkPrimary : t.inkSecondary,
+                                    fontSize: 14,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                                trailing: Icon(
+                                  isSelected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.add_circle_outline_rounded,
+                                  color: isSelected ? t.signalCoral : t.inkMuted,
+                                ),
+                                onTap: () =>
+                                    _toggleUserSelection(otherUserId, userData),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 24),
 
-              const SizedBox(height: 10),
-
-              // User List (Limited height)
-              SizedBox(
-                height: 200,
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .limit(20)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData)
-                      return const Center(child: CircularProgressIndicator());
-                    final users = snapshot.data!.docs.where((doc) {
-                      if (doc.id == currentUserId) return false;
-                      final data = doc.data() as Map<String, dynamic>;
-                      final name =
-                          (data['name'] ?? "").toString().toLowerCase();
-                      final username =
-                          (data['username'] ?? "").toString().toLowerCase();
-                      final query = _searchQuery.toLowerCase();
-                      return query.isEmpty ||
-                          name.contains(query) ||
-                          username.contains(query);
-                    }).toList();
-
-                    if (users.isEmpty)
-                      return Center(child: Text(l10n.userNotFound, 
-                        style: GoogleFonts.outfit(color: Colors.white24, fontSize: 16)));
-
-                    return ListView.builder(
-                      itemCount: users.length,
-                      itemBuilder: (context, index) {
-                        final userData =
-                            users[index].data() as Map<String, dynamic>;
-                        final otherUserId = users[index].id;
-                        final isSelected =
-                            _selectedUserIds.contains(otherUserId);
-                        // Store uid for chip removal
-                        userData['uid'] = otherUserId;
-
-                        return ListTile(
-                          leading: CircleAvatar(
-                            radius: 20,
-                            backgroundImage: NetworkImage(
-                                userData["profilePic"] ??
-                                    "https://picsum.photos/150"),
-                          ),
-                          title: Text(userData["name"] ?? l10n.unknown, 
-                            style: GoogleFonts.outfit(color: isSelected ? Colors.white : Colors.white70, fontWeight: isSelected ? FontWeight.bold : FontWeight.w500)),
-                          trailing: Icon(
-                            isSelected
-                                ? Icons.check_circle_rounded
-                                : Icons.add_circle_outline_rounded,
-                            color: isSelected ? ChannelTheme.accentColor : Colors.white10,
-                          ),
-                          onTap: () =>
-                              _toggleUserSelection(otherUserId, userData),
-                        );
-                      },
-                    );
-                  },
-                ),
+              FolioTactileButton(
+                label: l10n.createChannel,
+                expanded: true,
+                height: 52,
+                phase: _isLoading
+                    ? FolioButtonPhase.loading
+                    : FolioButtonPhase.idle,
+                onPressed: _isLoading ? null : _createChannel,
               ),
-
-              const SizedBox(height: 30),
-
-              // Create Button
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _createChannel,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ChannelTheme.accentColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
-                    elevation: 10,
-                    shadowColor: ChannelTheme.accentColor.withValues(alpha: 0.4),
-                  ),
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : Text(l10n.createChannel,
-                          style: GoogleFonts.outfit(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold)),
-                ),
-              ),
-              const SizedBox(height: 30), // Bottom padding
             ],
           ),
         ),

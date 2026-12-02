@@ -89,8 +89,16 @@ class HiveCacheService {
     }
   }
 
+  static Future<void>? _initFuture;
+
   /// Initialize the cache box (called once at startup)
   static Future<void> initialize() async {
+    if (_box != null && _box!.isOpen) return;
+    _initFuture ??= _openCacheBox();
+    await _initFuture;
+  }
+
+  static Future<void> _openCacheBox() async {
     try {
       if (_box != null && _box!.isOpen) return;
       _box = await Hive.openBox<String>(_boxName);
@@ -98,6 +106,7 @@ class HiveCacheService {
       startAutoCleanup(); // Auto-cleanup expired data
     } catch (e) {
       debugPrint('❌ HiveCacheService init error: $e');
+      _initFuture = null;
     }
   }
 
@@ -283,7 +292,9 @@ class HiveCacheService {
 
   }
 
-  /// Cleanup expired cache entries (older than maxAgeDays)
+  /// Cleanup expired cache entries (older than maxAgeDays).
+  /// Never removes [keyChapterDraft] entries during short-window sweeps,
+  /// and yields between batches so UI frames remain responsive.
   static Future<void> startAutoCleanup({int maxAgeDays = 7}) async {
     // Run in background with delay to not affect startup performance
     Future.delayed(const Duration(seconds: 10), () async {
@@ -293,25 +304,35 @@ class HiveCacheService {
         final keysToDelete = <String>[];
         final now = DateTime.now().millisecondsSinceEpoch;
         final maxAgeMs = maxAgeDays * 24 * 60 * 60 * 1000;
+        const draftMaxAgeMs = 365 * 24 * 60 * 60 * 1000;
+        final allKeys = List<dynamic>.from(_box!.keys);
 
-        // Iterate keys to find expired entries
-        for (var key in _box!.keys) {
+        for (var i = 0; i < allKeys.length; i++) {
+          final key = allKeys[i];
+          final keyStr = key.toString();
           try {
             final raw = _box!.get(key);
             if (raw != null) {
               final wrapper = jsonDecode(raw) as Map<String, dynamic>;
-              final ts = wrapper['ts'] as int;
-              if (now - ts > maxAgeMs) {
-                keysToDelete.add(key.toString());
+              final ts = (wrapper['ts'] as num).toInt();
+              final thresholdMs =
+                  keyStr.startsWith(keyChapterDraft) ? draftMaxAgeMs : maxAgeMs;
+              if (now - ts > thresholdMs) {
+                keysToDelete.add(keyStr);
               }
             }
-          } catch (e) {
-            // If data is corrupt, delete it
-            keysToDelete.add(key.toString());
+          } catch (_) {
+            // Preserve valid drafts if only metadata is unusual? No, unreadable JSON cannot be parsed.
+            keysToDelete.add(keyStr);
+          }
+
+          if ((i + 1) % 20 == 0) {
+            await Future<void>.delayed(Duration.zero);
+            if (_box == null || !_box!.isOpen) return;
           }
         }
 
-        if (keysToDelete.isNotEmpty) {
+        if (keysToDelete.isNotEmpty && _box != null && _box!.isOpen) {
           await _box!.deleteAll(keysToDelete);
           debugPrint('🧹 HiveCacheService: Auto-cleaned ${keysToDelete.length} expired entries');
         }

@@ -1,10 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/story_world_service.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/image_operation_helper.dart';
 
 class WorldMapTab extends StatefulWidget {
@@ -89,8 +89,8 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
     final double targetY = -y * scale + screenHeight / 3;
 
     final Matrix4 matrix = Matrix4.identity()
-      ..translate(targetX, targetY)
-      ..scale(scale);
+      ..translateByDouble(targetX, targetY, 0.0, 1.0)
+      ..scaleByDouble(scale, scale, 1.0, 1.0);
 
     _animateMatrixTo(matrix);
   }
@@ -256,26 +256,21 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
             Positioned(
               left: _showSidebar ? 276 : 16,
               top: 16,
-              child: ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _showSidebar = !_showSidebar),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isDark ? Colors.white12 : Colors.black12,
-                        ),
-                      ),
-                      child: Icon(
-                        _showSidebar ? Icons.chevron_left_rounded : Icons.menu_open_rounded,
-                        color: isDark ? Colors.white : Colors.black87,
-                        size: 22,
-                      ),
+              child: GestureDetector(
+                onTap: () => setState(() => _showSidebar = !_showSidebar),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: CodexTokens.of(context).surfaceCard,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: CodexTokens.of(context).borderSubtle,
                     ),
+                  ),
+                  child: Icon(
+                    _showSidebar ? Icons.chevron_left_rounded : Icons.menu_open_rounded,
+                    color: CodexTokens.of(context).textPrimary,
+                    size: 22,
                   ),
                 ),
               ),
@@ -285,26 +280,21 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
             Positioned(
               left: _showSidebar ? 276 : 16,
               top: 76,
-              child: ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: GestureDetector(
-                    onTap: _resetZoom,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.06),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isDark ? Colors.white12 : Colors.black12,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.center_focus_strong_rounded,
-                        color: isDark ? Colors.white : Colors.black87,
-                        size: 22,
-                      ),
+              child: GestureDetector(
+                onTap: _resetZoom,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: CodexTokens.of(context).surfaceCard,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: CodexTokens.of(context).borderSubtle,
                     ),
+                  ),
+                  child: Icon(
+                    Icons.center_focus_strong_rounded,
+                    color: CodexTokens.of(context).textPrimary,
+                    size: 22,
                   ),
                 ),
               ),
@@ -344,32 +334,26 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.shade700.withOpacity(0.85),
-                          borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade700,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.touch_app_rounded, color: Colors.white, size: 18),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.tapToAddPin,
+                          style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.touch_app_rounded, color: Colors.white, size: 18),
-                            const SizedBox(width: 6),
-                            Text(
-                              l10n.tapToAddPin,
-                              style: GoogleFonts.outfit(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -434,7 +418,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
+              color: color.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -447,22 +431,21 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
 
   Widget _buildSidebar(List<DocumentSnapshot> pins, bool isDark, AppLocalizations l10n) {
       final l10n = AppLocalizations.of(context)!;
+    final codex = CodexTokens.of(context);
     return ClipRRect(
       borderRadius: const BorderRadius.only(topRight: Radius.circular(32), bottomRight: Radius.circular(32)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          width: 250,
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xE60A0A14) : Colors.white.withOpacity(0.9),
-            border: Border(
-              right: BorderSide(
-                color: isDark ? Colors.white10 : Colors.black12,
-                width: 1.5,
-              ),
+      child: Container(
+        width: 250,
+        decoration: BoxDecoration(
+          color: codex.surfaceCard,
+          border: Border(
+            right: BorderSide(
+              color: codex.borderSubtle,
+              width: 1.2,
             ),
           ),
-          child: Column(
+        ),
+        child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 80),
@@ -544,7 +527,6 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
               ),
             ],
           ),
-        ),
       ),
     );
   }
@@ -618,7 +600,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -639,7 +621,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                 decoration: InputDecoration(
                   labelText: l10n.pinTitle,
                   filled: true,
-                  fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                  fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -654,7 +636,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                 decoration: InputDecoration(
                   labelText: l10n.pinDescription,
                   filled: true,
-                  fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                  fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
@@ -676,7 +658,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: DropdownButtonHideUnderline(
@@ -733,11 +715,15 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        titleCtrl.dispose();
+        descCtrl.dispose();
+      });
+    });
   }
 
   void _showPinDetailSheet(BuildContext context, Map<String, dynamic> data, String docId) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final type = data['type'] ?? 'default';
     final pinColor = _getPinColor(type);
     final title = data['title'] ?? '';
@@ -747,19 +733,13 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
+      builder: (ctx) {
+        final codex = CodexTokens.of(ctx);
+        return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xEE0D0D1E) : Colors.white.withOpacity(0.95),
+            color: codex.surfaceCard,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-            border: Border.all(color: pinColor.withOpacity(0.25), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: pinColor.withOpacity(0.12),
-                blurRadius: 24,
-              ),
-            ],
+            border: Border.all(color: pinColor.withValues(alpha: 0.3), width: 1.2),
           ),
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -771,7 +751,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: pinColor.withOpacity(0.15),
+                      color: pinColor.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(_getPinIcon(type), color: pinColor, size: 28),
@@ -786,7 +766,7 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                           style: GoogleFonts.merriweather(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
+                            color: codex.textPrimary,
                           ),
                         ),
                         Text(
@@ -825,21 +805,21 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                   style: GoogleFonts.outfit(
                     fontSize: 14,
                     height: 1.6,
-                    color: isDark ? Colors.white70 : Colors.black54,
+                    color: codex.textSecondary,
                   ),
                 )
               else
                 Text(l10n.buBolgeHakkindaHenuz, style: GoogleFonts.outfit(
                     fontSize: 13,
                     fontStyle: FontStyle.italic,
-                    color: isDark ? Colors.white30 : Colors.black38,
+                    color: codex.textMuted,
                   ),
                 ),
               const SizedBox(height: 20),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -890,12 +870,12 @@ class _MapPin extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFA0A0A16) : Colors.white.withOpacity(0.95),
+                  color: isDark ? const Color(0xFA0A0A16) : Colors.white.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color.withOpacity(0.3), width: 1),
+                  border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -922,7 +902,7 @@ class _MapPin extends StatelessWidget {
                   border: Border.all(color: Colors.white, width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: color.withOpacity(0.6),
+                      color: color.withValues(alpha: 0.6),
                       blurRadius: 10,
                       spreadRadius: 1,
                     ),
@@ -987,9 +967,9 @@ class _PulsingPinCircleState extends State<_PulsingPinCircle> with SingleTickerP
           height: 50 * _animation.value,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: widget.color.withOpacity((1.0 - _controller.value).clamp(0.0, 1.0) * 0.15),
+            color: widget.color.withValues(alpha: (1.0 - _controller.value).clamp(0.0, 1.0) * 0.15),
             border: Border.all(
-              color: widget.color.withOpacity((1.0 - _controller.value).clamp(0.0, 1.0) * 0.4),
+              color: widget.color.withValues(alpha: (1.0 - _controller.value).clamp(0.0, 1.0) * 0.4),
               width: 1.5,
             ),
           ),

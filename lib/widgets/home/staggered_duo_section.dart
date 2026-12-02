@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
+import '../mobile/folio_bento.dart';
 import '../skeleton/skeleton_loaders.dart';
 
-/// Masonry 1+2 grid layout: solda 1 büyük kart, sağda dikeyde 2 küçük kart.
-/// Pinterest/masonry tarzı asimetrik görünüm sağlar.
+/// Asymmetric `1+2` Kinetic Folio Bento showcase grid.
 class StaggeredDuoSection extends StatelessWidget {
   final String title;
   final Future<List<Map<String, dynamic>>> future;
@@ -23,53 +25,24 @@ class StaggeredDuoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 4,
-                height: 20,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.orange, Colors.deepOrange],
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: GoogleFonts.outfit(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                  color: headerColor,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.explore_rounded,
-                  color: Colors.orange.withOpacity(0.6), size: 18),
-            ],
-          ),
+        FolioSectionHeader(
+          title: title,
+          accentColor: t.petrolTeal,
         ),
-        const SizedBox(height: 8),
-
-        // Content
+        const SizedBox(height: 12),
         SizedBox(
-          height: 300,
+          height: 304,
           child: FutureBuilder<List<Map<String, dynamic>>>(
             future: future,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting &&
                   !snapshot.hasData) {
-                return _buildShimmer(context);
+                return _buildShimmer();
               }
               if (!snapshot.hasData || snapshot.data!.length < 3) {
                 return const SizedBox.shrink();
@@ -86,17 +59,14 @@ class StaggeredDuoSection extends StatelessWidget {
                   if (startIdx >= stories.length) {
                     return const SizedBox.shrink();
                   }
-
-                  final bigStory = stories[startIdx];
-                  final smallStory1 =
-                      startIdx + 1 < stories.length ? stories[startIdx + 1] : null;
-                  final smallStory2 =
-                      startIdx + 2 < stories.length ? stories[startIdx + 2] : null;
-
                   return _DuoGroup(
-                    bigStory: bigStory,
-                    smallStory1: smallStory1,
-                    smallStory2: smallStory2,
+                    bigStory: stories[startIdx],
+                    smallStory1: startIdx + 1 < stories.length
+                        ? stories[startIdx + 1]
+                        : null,
+                    smallStory2: startIdx + 2 < stories.length
+                        ? stories[startIdx + 2]
+                        : null,
                     onLongPress: onLongPress,
                   );
                 },
@@ -108,7 +78,7 @@ class StaggeredDuoSection extends StatelessWidget {
     );
   }
 
-  Widget _buildShimmer(BuildContext context) {
+  Widget _buildShimmer() {
     return SkeletonShim(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -119,7 +89,8 @@ class StaggeredDuoSection extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.outerRadius),
                 ),
               ),
             ),
@@ -132,7 +103,8 @@ class StaggeredDuoSection extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
                       ),
                     ),
                   ),
@@ -141,7 +113,8 @@ class StaggeredDuoSection extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
                       ),
                     ),
                   ),
@@ -171,15 +144,14 @@ class _DuoGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final groupWidth = screenWidth - 32; // 16px padding each side
+    final groupWidth = screenWidth - 32;
 
     return Container(
       width: groupWidth,
-      margin: const EdgeInsets.only(right: 16),
+      margin: const EdgeInsets.only(right: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Big card (left, ~55%)
           Expanded(
             flex: 55,
             child: _StaggeredCard(
@@ -189,8 +161,6 @@ class _DuoGroup extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-
-          // Two small cards (right, ~42%)
           Expanded(
             flex: 42,
             child: Column(
@@ -236,50 +206,50 @@ class _StaggeredCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final docId = data['_id'] as String? ?? '';
-    final title = data['title'] ?? '';
-    final author = data['realAuthorName'] ?? data['authorName'] ?? '';
+    final title = (data['title'] ?? '').toString();
+    final author = (data['realAuthorName'] ?? data['authorName'] ?? '').toString();
     final coverUrl = data['coverUrl'] ?? FirestoreConstants.placeholderImage;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
+    final double radius =
+        isBig ? FolioMetrics.outerRadius : FolioMetrics.midRadius;
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (c) => StoryDetailScreen(
-            storyTitle: title,
-            imageUrl: coverUrl,
-            storyId: docId,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (c) => StoryDetailScreen(
+              storyTitle: title,
+              imageUrl: coverUrl,
+              storyId: docId,
+            ),
           ),
-        ),
-      ),
+        );
+      },
       onLongPress: () => onLongPress?.call(context, docId, data),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(isBig ? 20 : 16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.4 : 0.15),
-              blurRadius: isBig ? 16 : 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(isBig ? 20 : 16),
+          borderRadius: BorderRadius.circular(radius),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Cover image
               CachedNetworkImage(
                 imageUrl: coverUrl,
                 fit: BoxFit.cover,
                 memCacheHeight: isBig ? 600 : 400,
-                errorWidget: (c, u, e) => Container(color: Colors.grey[900]),
+                errorWidget: (c, u, e) => Container(color: t.surfaceElevated),
               ),
-
-              // Gradient overlay
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -287,54 +257,71 @@ class _StaggeredCard extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withOpacity(0.8),
+                      Colors.black.withValues(alpha: 0.86),
                     ],
-                    stops: const [0.4, 1.0],
+                    stops: const [0.38, 1.0],
                   ),
                 ),
               ),
-
-              // Content
+              if (isBig)
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: FolioMonoBadge(
+                    label: folioUpper(
+                      context,
+                      AppLocalizations.of(context)?.codexPicks ?? title,
+                    ),
+                    backgroundColor: t.contrastBlock.withValues(alpha: 0.90),
+                    textColor: t.contrastInk,
+                    borderColor: Colors.transparent,
+                    fontSize: 9,
+                  ),
+                ),
               Positioned(
-                bottom: isBig ? 16 : 10,
-                left: isBig ? 16 : 10,
-                right: isBig ? 16 : 10,
+                bottom: isBig ? 14 : 10,
+                left: isBig ? 14 : 10,
+                right: isBig ? 14 : 10,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: isBig ? 16 : 13,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
                       maxLines: isBig ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.display(
+                        color: Colors.white,
+                        fontSize: isBig ? 16 : 12.5,
+                        letterSpacing: -0.3,
+                        height: 1.16,
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       author,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white60,
-                        fontSize: isBig ? 12 : 10,
-                        fontWeight: FontWeight.w500,
-                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        color: Colors.white70,
+                        fontSize: isBig ? 11.5 : 10,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     if (isBig) ...[
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _miniStat(Icons.remove_red_eye_rounded,
-                              _formatNumber(stats['views'] ?? 0)),
+                          _miniStat(
+                            Icons.visibility_rounded,
+                            _formatNumber(stats['views'] ?? 0),
+                          ),
                           const SizedBox(width: 10),
-                          _miniStat(Icons.star_rounded,
-                              _formatNumber(stats['likes'] ?? 0),
-                              color: Colors.amber),
+                          _miniStat(
+                            Icons.star_rounded,
+                            _formatNumber(stats['likes'] ?? 0),
+                            color: t.signalCoral,
+                          ),
                         ],
                       ),
                     ],
@@ -348,16 +335,23 @@ class _StaggeredCard extends StatelessWidget {
     );
   }
 
-  Widget _miniStat(IconData icon, String text, {Color color = Colors.white54}) {
+  Widget _miniStat(
+    IconData icon,
+    String text, {
+    Color color = Colors.white70,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 12),
+        Icon(icon, color: color, size: 11),
         const SizedBox(width: 3),
         Text(
           text,
-          style: const TextStyle(
-              color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w500),
+          style: FolioTypography.mono(
+            color: Colors.white70,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );

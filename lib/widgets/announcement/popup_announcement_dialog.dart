@@ -1,9 +1,12 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/popup_announcement_service.dart';
 import '../../providers/locale_provider.dart';
-import '../../gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class PopupAnnouncementDialog extends StatefulWidget {
   final PopupAnnouncement popup;
@@ -23,6 +26,7 @@ class PopupAnnouncementDialog extends StatefulWidget {
 
 class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
   late String _previewLang;
+  String? _previewPlatformOs;
 
   @override
   void initState() {
@@ -42,9 +46,310 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
     final message = widget.popup.getLocalizedMessage(effectiveLang, widget.isPreview ? null : preferredLangs);
     final buttonText = widget.popup.getLocalizedActionButtonText(effectiveLang, widget.isPreview ? null : preferredLangs);
 
+    final resolvedActionUrl = widget.popup.resolveActionUrlForCurrentDevice(
+      forceOs: widget.isPreview ? _previewPlatformOs : null,
+    );
     final hasImage = widget.popup.imageUrl != null && widget.popup.imageUrl!.isNotEmpty;
-    final hasAction = (buttonText.isNotEmpty) ||
-        (widget.popup.actionUrl != null && widget.popup.actionUrl!.isNotEmpty);
+    final bool hasAction = (resolvedActionUrl != null && resolvedActionUrl.isNotEmpty) ||
+        (!widget.popup.isUpdate && buttonText.isNotEmpty && widget.isPreview);
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      final isUpdate = widget.popup.isUpdate;
+      final isForced = isUpdate && widget.popup.isForceUpdate && !widget.isPreview;
+      final versionText = (widget.popup.updateVersion ?? '').trim();
+
+      final IconData headerIcon = isUpdate
+          ? Icons.system_update_rounded
+          : Icons.campaign_rounded;
+      final String badgeText = widget.isPreview
+          ? "${l10n.popupPreview.toUpperCase()} (${effectiveLang.toUpperCase()})"
+          : (isUpdate
+              ? (versionText.isNotEmpty
+                  ? "YENİ GÜNCELLEME · v$versionText"
+                  : "YENİ GÜNCELLEME")
+              : l10n.popupAnnouncements.toUpperCase());
+
+      return PopScope(
+        canPop: !isForced,
+        child: Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          ),
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Container(
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (hasImage)
+                      Stack(
+                        children: [
+                          SizedBox(
+                            height: 190,
+                            width: double.infinity,
+                            child: Image.network(
+                              widget.popup.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                color: t.surfaceElevated,
+                                child: Icon(
+                                  headerIcon,
+                                  size: 46,
+                                  color: t.signalCoral,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (!isForced)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: FolioIconButton(
+                                icon: Icons.close_rounded,
+                                size: 36,
+                                backgroundColor:
+                                    Colors.black.withValues(alpha: 0.65),
+                                iconColor: Colors.white,
+                                borderColor: Colors.white.withValues(alpha: 0.2),
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                            ),
+                          if (widget.isPreview || isUpdate)
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: FolioMonoBadge(
+                                label: badgeText,
+                                backgroundColor: isUpdate ? t.petrolTeal : t.signalCoral,
+                                textColor: Colors.white,
+                              ),
+                            ),
+                        ],
+                      )
+                    else
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 14, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: FolioMonoBadge(
+                                label: badgeText,
+                                icon: headerIcon,
+                                backgroundColor: (isUpdate ? t.petrolTeal : t.signalCoral)
+                                    .withValues(alpha: 0.12),
+                                textColor: isUpdate ? t.petrolTeal : t.signalCoral,
+                                borderColor: (isUpdate ? t.petrolTeal : t.signalCoral)
+                                    .withValues(alpha: 0.28),
+                              ),
+                            ),
+                            if (!isForced)
+                              FolioIconButton(
+                                icon: Icons.close_rounded,
+                                size: 36,
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (widget.isPreview)
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.surfaceElevated,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.translate_rounded,
+                                    size: 16, color: t.signalCoral),
+                                const SizedBox(width: 8),
+                                Text(
+                                  "${l10n.popupPreview}:",
+                                  style: FolioTypography.body(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.inkPrimary,
+                                  ),
+                                ),
+                                const Spacer(),
+                                DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: _previewLang,
+                                    dropdownColor: t.surfaceCard,
+                                    isDense: true,
+                                    items: kSupportedLanguageCodes.map((code) {
+                                      final name =
+                                          kLanguageNames[code] ?? code.toUpperCase();
+                                      return DropdownMenuItem(
+                                        value: code,
+                                        child: Text(
+                                          name,
+                                          style: FolioTypography.body(
+                                            fontSize: 12.5,
+                                            color: t.inkPrimary,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (val) {
+                                      if (val != null) {
+                                        setState(() => _previewLang = val);
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (isUpdate) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Icon(Icons.devices_rounded,
+                                      size: 15, color: t.petrolTeal),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    "Mağaza Testi:",
+                                    style: FolioTypography.body(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: t.inkSecondary,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  ChoiceChip(
+                                    label: const Text("Android", style: TextStyle(fontSize: 11)),
+                                    selected: (_previewPlatformOs ?? 'android') == 'android',
+                                    visualDensity: VisualDensity.compact,
+                                    onSelected: (_) =>
+                                        setState(() => _previewPlatformOs = 'android'),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  ChoiceChip(
+                                    label: const Text("iOS", style: TextStyle(fontSize: 11)),
+                                    selected: _previewPlatformOs == 'ios',
+                                    visualDensity: VisualDensity.compact,
+                                    onSelected: (_) =>
+                                        setState(() => _previewPlatformOs = 'ios'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        hasImage ? 18 : 12,
+                        20,
+                        22,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (hasImage) ...[
+                            FolioMonoBadge(
+                              label: isUpdate && versionText.isNotEmpty
+                                  ? "YENİ GÜNCELLEME · v$versionText"
+                                  : (isUpdate
+                                      ? "YENİ GÜNCELLEME"
+                                      : l10n.popupAnnouncements.toUpperCase()),
+                              backgroundColor: (isUpdate ? t.petrolTeal : t.signalCoral)
+                                  .withValues(alpha: 0.12),
+                              textColor: isUpdate ? t.petrolTeal : t.signalCoral,
+                              borderColor: (isUpdate ? t.petrolTeal : t.signalCoral)
+                                  .withValues(alpha: 0.25),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          Text(
+                            title,
+                            style: FolioTypography.display(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: t.inkPrimary,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            message,
+                            style: FolioTypography.body(
+                              fontSize: 14.5,
+                              height: 1.55,
+                              color: t.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          Row(
+                            children: [
+                              if (!isForced)
+                                Expanded(
+                                  child: FolioTactileButton(
+                                    label: isUpdate ? "Daha Sonra" : l10n.close,
+                                    height: 46,
+                                    variant: FolioButtonVariant.outlineHairline,
+                                    onPressed: () => Navigator.pop(context),
+                                  ),
+                                ),
+                              if (hasAction) ...[
+                                if (!isForced) const SizedBox(width: 10),
+                                Expanded(
+                                  flex: isForced ? 1 : 2,
+                                  child: FolioTactileButton(
+                                    label: buttonText,
+                                    leadingIcon: isUpdate ? Icons.download_rounded : null,
+                                    height: 46,
+                                    trailingArrow: !isUpdate,
+                                    onPressed: () {
+                                      if (!isForced) {
+                                        Navigator.pop(context);
+                                      }
+                                      widget.onActionTap();
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),

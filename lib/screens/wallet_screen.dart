@@ -1,11 +1,14 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import '../services/currency_service.dart';
+import '../services/wallet_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -46,44 +49,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _createWallet(String uid, String email, String? name) async {
-    final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
-    final userSnap = await userRef.get();
-    final data = userSnap.data() ?? {};
-
-    String effectiveName = (name != null && name.trim().isNotEmpty && name != 'User')
-        ? name.trim()
-        : (data['name'] ?? 'Okur');
-    String effectiveUsername = data['username'] ?? '@new_user';
-
-    await userRef.set({
-      'email': email,
-      'name': effectiveName,
-      'codexCoins': data['codexCoins'] ?? 0,
-      'stats': {
-        'earnedCoins': 0,
-        'subscriptionRevenue': 0.0,
-        'works': 0,
-        'followers': 0,
-        'following': 0,
-        'words': 0,
-        'books': 0,
-        'chapters': 0,
-        'ratings': 0,
-        'comments': 0,
-        'valid_chapters': 0,
-        'streak': 0,
-        'library_count': 0,
-        'written_words': 0,
-      },
-      'username': effectiveUsername,
-      'bio': data['bio'] ?? 'Hello!',
-      'profilePic': data['profilePic'] ?? 'https://picsum.photos/150',
-      'coverPic': data['coverPic'] ?? 'https://picsum.photos/600/300?blur=2',
-      'joinedAt': data['joinedAt'] ?? FieldValue.serverTimestamp(),
-      'genres': data['genres'] ?? ['General'],
-      'isDeleted': false,
-    }, SetOptions(merge: true));
-
+    await WalletService.createWallet(uid, email, name);
     if (mounted) setState(() {});
   }
 
@@ -99,7 +65,6 @@ class _WalletScreenState extends State<WalletScreen> {
 
     final double currentLimit = isLocalUser ? minWithdrawTL : minWithdrawUSD;
     final double maxWithdrawDisplay = _convertToLocale(maxAmountTL);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final presets = isLocalUser
         ? [250.0, 500.0, 1000.0]
@@ -113,312 +78,499 @@ class _WalletScreenState extends State<WalletScreen> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             final l10n = AppLocalizations.of(ctx)!;
-            return BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF13121C).withValues(alpha: 0.96)
-                      : Colors.white.withValues(alpha: 0.96),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                  border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06),
-                  ),
+            final t = ctx.folio;
+            return Container(
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(FolioMetrics.outerRadius + 4),
                 ),
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-                  left: 24,
-                  right: 24,
-                  top: 16,
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Drag Handle
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: isDark ? Colors.white24 : Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(100),
-                        ),
+              ),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                left: 20,
+                right: 20,
+                top: 14,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Drag Handle
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: t.borderSubtle,
+                        borderRadius: BorderRadius.circular(100),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: t.signalCoral.withValues(alpha: 0.12),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: t.signalCoral.withValues(alpha: 0.28),
+                            width: FolioMetrics.hairline,
                           ),
-                          child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.orange, size: 22),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.withdrawalRequest,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: isDark ? Colors.white : Colors.black87,
+                        child: Icon(
+                          Icons.account_balance_wallet_rounded,
+                          color: t.signalCoral,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.withdrawalRequest,
+                              style: FolioTypography.display(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: t.inkPrimary,
+                              ),
+                            ),
+                            Text(
+                              "${l10n.withdrawableAmount}: ${maxWithdrawDisplay.toStringAsFixed(2)} $currencySym",
+                              style: FolioTypography.mono(
+                                fontSize: 11.5,
+                                color: t.inkSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Quick Preset Chips
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: Row(
+                      children: [
+                        ...presets.map((val) {
+                          final isSelected =
+                              double.tryParse(amountController.text) == val;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              showCheckmark: false,
+                              label: Text(
+                                "${val.toInt()} $currencySym",
+                                style: FolioTypography.mono(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                  color: isSelected
+                                      ? t.contrastInk
+                                      : t.inkSecondary,
                                 ),
                               ),
-                              Text(
-                                "${l10n.withdrawableAmount}: ${maxWithdrawDisplay.toStringAsFixed(2)} $currencySym",
-                                style: GoogleFonts.outfit(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade400,
-                                  fontWeight: FontWeight.w500,
+                              selected: isSelected,
+                              selectedColor: t.contrastBlock,
+                              backgroundColor: t.surfaceElevated,
+                              side: BorderSide(
+                                color: isSelected
+                                    ? t.contrastBlock
+                                    : t.borderSubtle,
+                                width: FolioMetrics.hairline,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  FolioMetrics.innerRadius + 2,
                                 ),
                               ),
-                            ],
+                              onSelected: (_) {
+                                setModalState(() {
+                                  amountController.text = val.toString();
+                                });
+                              },
+                            ),
+                          );
+                        }),
+                        ChoiceChip(
+                          showCheckmark: false,
+                          label: Text(
+                            "${maxWithdrawDisplay.toStringAsFixed(0)} $currencySym (MAX)",
+                            style: FolioTypography.mono(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11.5,
+                              color: t.signalCoral,
+                            ),
                           ),
+                          selected: false,
+                          backgroundColor:
+                              t.signalCoral.withValues(alpha: 0.1),
+                          side: BorderSide(
+                            color: t.signalCoral.withValues(alpha: 0.3),
+                            width: FolioMetrics.hairline,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius + 2,
+                            ),
+                          ),
+                          onSelected: (_) {
+                            setModalState(() {
+                              amountController.text =
+                                  maxWithdrawDisplay.toStringAsFixed(2);
+                            });
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                  ),
+                  const SizedBox(height: 16),
 
-                    // Quick Preset Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        children: [
-                          ...presets.map((val) {
-                            final isSelected = double.tryParse(amountController.text) == val;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(
-                                  "${val.toInt()} $currencySym",
-                                  style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                    color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                  // Full Name Field
+                  TextField(
+                    controller: nameController,
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.fullName,
+                      labelStyle: FolioTypography.body(
+                        color: t.inkMuted,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.person_rounded,
+                        size: 20,
+                        color: t.signalCoral,
+                      ),
+                      filled: true,
+                      fillColor: t.surfaceElevated,
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.signalCoral,
+                          width: 1.4,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // IBAN / Payment Method Field
+                  TextField(
+                    controller: ibanController,
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: isLocalUser ? l10n.iban : l10n.paymentMethodInfo,
+                      labelStyle: FolioTypography.body(
+                        color: t.inkMuted,
+                        fontSize: 13,
+                      ),
+                      hintText: isLocalUser ? "TR..." : l10n.paymentMethodHint,
+                      hintStyle: FolioTypography.body(
+                        color: t.inkMuted,
+                        fontSize: 12.5,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.credit_card_rounded,
+                        size: 20,
+                        color: t.signalCoral,
+                      ),
+                      filled: true,
+                      fillColor: t.surfaceElevated,
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.signalCoral,
+                          width: 1.4,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Amount Field
+                  TextField(
+                    controller: amountController,
+                    style: FolioTypography.display(
+                      color: t.inkPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: "${l10n.amount} ($currencySym)",
+                      labelStyle: FolioTypography.body(
+                        color: t.inkMuted,
+                        fontSize: 13,
+                      ),
+                      prefixIcon: Icon(
+                        isLocalUser
+                            ? Icons.currency_lira_rounded
+                            : Icons.attach_money_rounded,
+                        size: 20,
+                        color: t.signalCoral,
+                      ),
+                      filled: true,
+                      fillColor: t.surfaceElevated,
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                          color: t.signalCoral,
+                          width: 1.4,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Submit Button
+                  FolioTactileButton(
+                    label: l10n.submitRequest,
+                    leadingIcon: Icons.send_rounded,
+                    expanded: true,
+                    height: 52,
+                    phase: isLoading
+                        ? FolioButtonPhase.loading
+                        : FolioButtonPhase.idle,
+                    onPressed: isLoading
+                        ? null
+                        : () async {
+                            final fullName = nameController.text.trim();
+                            final paymentInfo = ibanController.text.trim();
+                            final double reqAmount =
+                                double.tryParse(amountController.text) ?? 0;
+
+                            if (fullName.isEmpty || paymentInfo.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(l10n.fillAllFields)),
+                              );
+                              return;
+                            }
+
+                            if (reqAmount < currentLimit) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    "${l10n.minWithdrawLimit} $currentLimit $currencySym",
                                   ),
                                 ),
-                                selected: isSelected,
-                                selectedColor: Colors.orange.shade700,
-                                backgroundColor: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100,
-                                onSelected: (_) {
-                                  setModalState(() {
-                                    amountController.text = val.toString();
-                                  });
-                                },
-                              ),
-                            );
-                          }),
-                          ChoiceChip(
-                            label: Text(
-                              "${maxWithdrawDisplay.toStringAsFixed(0)} $currencySym (Tümü)",
-                              style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                                color: Colors.orangeAccent,
-                              ),
-                            ),
-                            selected: false,
-                            backgroundColor: Colors.orange.withValues(alpha: 0.1),
-                            onSelected: (_) {
-                              setModalState(() {
-                                amountController.text = maxWithdrawDisplay.toStringAsFixed(2);
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+                              );
+                              return;
+                            }
 
-                    // Full Name Field
-                    TextField(
-                      controller: nameController,
-                      style: GoogleFonts.outfit(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
-                      decoration: InputDecoration(
-                        labelText: l10n.fullName,
-                        labelStyle: GoogleFonts.outfit(color: Colors.grey, fontSize: 13),
-                        prefixIcon: const Icon(Icons.person_rounded, size: 20, color: Colors.orangeAccent),
-                        filled: true,
-                        fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade50,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // IBAN / Payment Method Field
-                    TextField(
-                      controller: ibanController,
-                      style: GoogleFonts.outfit(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
-                      decoration: InputDecoration(
-                        labelText: isLocalUser ? l10n.iban : l10n.paymentMethodInfo,
-                        labelStyle: GoogleFonts.outfit(color: Colors.grey, fontSize: 13),
-                        hintText: isLocalUser ? "TR..." : l10n.paymentMethodHint,
-                        hintStyle: GoogleFonts.outfit(color: Colors.grey.shade600, fontSize: 12),
-                        prefixIcon: const Icon(Icons.credit_card_rounded, size: 20, color: Colors.orangeAccent),
-                        filled: true,
-                        fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade50,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Amount Field
-                    TextField(
-                      controller: amountController,
-                      style: GoogleFonts.outfit(color: isDark ? Colors.white : Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
-                      decoration: InputDecoration(
-                        labelText: "${l10n.amount} ($currencySym)",
-                        labelStyle: GoogleFonts.outfit(color: Colors.grey, fontSize: 13),
-                        prefixIcon: Icon(
-                          isLocalUser ? Icons.currency_lira_rounded : Icons.attach_money_rounded,
-                          size: 20,
-                          color: Colors.orangeAccent,
-                        ),
-                        filled: true,
-                        fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade50,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Submit Button
-                    Container(
-                      width: double.infinity,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.orange.shade600, Colors.deepOrangeAccent],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.deepOrangeAccent.withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed: isLoading
-                            ? null
-                            : () async {
-                                final double reqAmount = double.tryParse(amountController.text) ?? 0;
-
-                                if (reqAmount < currentLimit) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("${l10n.minWithdrawLimit} $currentLimit $currencySym"),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                if (reqAmount > maxWithdrawDisplay) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(l10n.insufficientBalance)),
-                                  );
-                                  return;
-                                }
-
-                                final scaffoldMessenger = ScaffoldMessenger.of(context);
-                                setModalState(() => isLoading = true);
-                                try {
-                                  await FirebaseFirestore.instance.collection('withdrawal_requests').add({
-                                    'userId': uid,
-                                    'fullName': nameController.text.trim(),
-                                    'paymentInfo': ibanController.text.trim(),
-                                    'amount': reqAmount,
-                                    'currency': currencySym,
-                                    'status': 'pending',
-                                    'requestedAt': FieldValue.serverTimestamp(),
-                                  });
-
-                                  if (ctx.mounted) {
-                                    Navigator.pop(ctx);
-                                  }
-                                  if (!mounted) return;
-                                  scaffoldMessenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.requestReceived),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
-                                } catch (e) {
-                                  setModalState(() => isLoading = false);
-                                }
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                        child: isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                              )
-                            : Text(
-                                l10n.submitRequest,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: Colors.white,
+                            if (reqAmount > maxWithdrawDisplay) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.insufficientBalance),
                                 ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
+                              );
+                              return;
+                            }
+
+                            final scaffoldMessenger =
+                                ScaffoldMessenger.of(context);
+                            setModalState(() => isLoading = true);
+                            try {
+                              await FirebaseFirestore.instance
+                                  .collection('withdrawal_requests')
+                                  .add({
+                                'userId': uid,
+                                'fullName': fullName,
+                                'paymentInfo': paymentInfo,
+                                'iban': paymentInfo,
+                                'amount': reqAmount,
+                                'currency': currencySym,
+                                'status': 'pending',
+                                'requestedAt': FieldValue.serverTimestamp(),
+                              });
+
+                              if (ctx.mounted) {
+                                Navigator.pop(ctx);
+                              }
+                              if (!mounted) return;
+                              scaffoldMessenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.requestReceived),
+                                  backgroundColor: t.statusSuccess,
+                                ),
+                              );
+                            } catch (e) {
+                              if (ctx.mounted) {
+                                setModalState(() => isLoading = false);
+                              }
+                              if (mounted) {
+                                scaffoldMessenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.error(e.toString())),
+                                    backgroundColor: t.statusDanger,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                  ),
+                ],
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameController.dispose();
+        ibanController.dispose();
+        amountController.dispose();
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final user = FirebaseAuth.instance.currentUser;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.writerWallet)),
-        body: Center(child: Text(l10n.pleaseLogin)),
+        backgroundColor: t.bgCanvas,
+        appBar: AppBar(
+          backgroundColor: t.bgCanvas,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            l10n.writerWallet,
+            style: FolioTypography.display(
+              fontWeight: FontWeight.w800,
+              fontSize: 20,
+              color: t.inkPrimary,
+            ),
+          ),
+        ),
+        body: Center(
+          child: Text(
+            l10n.pleaseLogin,
+            style: FolioTypography.body(color: t.inkSecondary),
+          ),
+        ),
       );
     }
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A12) : const Color(0xFFF8F9FD),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(
-          l10n.writerWallet,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-            fontSize: 20,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
-        ),
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        backgroundColor: Colors.transparent,
-        centerTitle: true,
+        leadingWidth: Navigator.canPop(context) ? 58 : 0,
+        leading: Navigator.canPop(context)
+            ? Padding(
+                padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+                child: FolioIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  size: 40,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              )
+            : null,
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.writerWallet),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkPrimary,
+                borderColor: t.borderSubtle,
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance
@@ -427,15 +579,17 @@ class _WalletScreenState extends State<WalletScreen> {
             .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SingleChildScrollView(child: WalletSkeleton());
           }
 
           final data = snapshot.data!.data() as Map<String, dynamic>?;
           if (data == null) {
             return Center(
-              child: ElevatedButton(
-                onPressed: () => _createWallet(user.uid, user.email ?? "", user.displayName),
-                child: Text(l10n.activateWallet),
+              child: FolioTactileButton(
+                label: l10n.activateWallet,
+                leadingIcon: Icons.account_balance_wallet_outlined,
+                onPressed: () =>
+                    _createWallet(user.uid, user.email ?? "", user.displayName),
               ),
             );
           }
@@ -462,7 +616,8 @@ class _WalletScreenState extends State<WalletScreen> {
               ? (subNetTL / (1 - subTax))
               : ((subNetTL / usdRate) / (1 - subTax));
 
-          final double totalNetTL = isLocalUser ? totalNetDisplay : (totalNetDisplay * usdRate);
+          final double totalNetTL =
+              isLocalUser ? totalNetDisplay : (totalNetDisplay * usdRate);
           final double minLimit = isLocalUser ? minWithdrawTL : minWithdrawUSD;
           final bool canWithdraw = totalNetDisplay >= minLimit;
 
@@ -470,7 +625,7 @@ class _WalletScreenState extends State<WalletScreen> {
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                // — CODEX CREATOR CARD (Apple Wallet / Revolut Style) —
+                // — CODEX CREATOR CARD —
                 _buildCreatorCard(
                   l10n: l10n,
                   totalNet: totalNetDisplay,
@@ -489,7 +644,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   taxAmount: coinGrossDisplay * giftTax,
                   net: coinNetDisplay,
                   icon: Icons.card_giftcard_rounded,
-                  accentColor: Colors.orange,
+                  accentColor: t.signalCoral,
                 ),
                 _buildEarningsDetail(
                   title: l10n.subscriptionRevenue,
@@ -498,64 +653,27 @@ class _WalletScreenState extends State<WalletScreen> {
                   taxAmount: subGrossDisplay * subTax,
                   net: isLocalUser ? subNetTL : (subNetTL / usdRate),
                   icon: Icons.auto_awesome_rounded,
-                  accentColor: const Color(0xFF6C5CE7),
+                  accentColor: t.petrolTeal,
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
 
                 // — WITHDRAW BUTTON —
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    width: double.infinity,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      gradient: canWithdraw
-                          ? LinearGradient(
-                              colors: [Colors.orange.shade600, Colors.deepOrangeAccent],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            )
-                          : null,
-                      color: canWithdraw ? null : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: canWithdraw
-                          ? [
-                              BoxShadow(
-                                color: Colors.deepOrangeAccent.withValues(alpha: 0.35),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: ElevatedButton(
-                      onPressed: canWithdraw ? () => _showWithdrawalModal(context, totalNetTL, user.uid) : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            canWithdraw ? Icons.send_rounded : Icons.lock_rounded,
-                            color: canWithdraw ? Colors.white : Colors.grey,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            canWithdraw ? l10n.withdrawMoney : l10n.insufficientLimit,
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
-                              color: canWithdraw ? Colors.white : Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FolioTactileButton(
+                    label:
+                        canWithdraw ? l10n.withdrawMoney : l10n.insufficientLimit,
+                    leadingIcon:
+                        canWithdraw ? Icons.send_rounded : Icons.lock_rounded,
+                    expanded: true,
+                    height: 52,
+                    variant: canWithdraw
+                        ? FolioButtonVariant.primaryCoral
+                        : FolioButtonVariant.tonalSurface,
+                    onPressed: canWithdraw
+                        ? () => _showWithdrawalModal(context, totalNetTL, user.uid)
+                        : null,
                   ),
                 ),
 
@@ -583,166 +701,170 @@ class _WalletScreenState extends State<WalletScreen> {
     required double minLimit,
     required String authorName,
   }) {
+    final t = context.folio;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFF241B3B),
-            Color(0xFF161226),
-            Color(0xFF0F0E18),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
         border: Border.all(
-          color: Colors.orangeAccent.withValues(alpha: 0.25),
-          width: 1,
+          color: t.contrastInk.withValues(alpha: 0.1),
+          width: FolioMetrics.hairline,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            // Ambient glow orb top right
-            Positioned(
-              right: -30,
-              top: -30,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.orangeAccent.withValues(alpha: 0.12),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Geometric architectural accent corner
+          Positioned(
+            right: -28,
+            top: -28,
+            child: Container(
+              width: 132,
+              height: 132,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: t.signalCoral.withValues(alpha: 0.25),
+                  width: 16,
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Top Row: Brand & Contactless Icon
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
+          ),
+          Positioned(
+            right: 20,
+            top: 20,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: t.signalCoral,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Row: Brand & Contactless Icon
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    FolioMonoBadge(
+                      label: folioUpper(
+                        context,
+                        'Codex ${AppLocalizations.of(context)!.authorLabel}',
+                      ),
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.18),
+                      textColor: t.signalCoral,
+                      borderColor: t.signalCoral.withValues(alpha: 0.35),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 18),
+                      child: Icon(
+                        Icons.contactless_rounded,
+                        color: t.contrastInk.withValues(alpha: 0.45),
+                        size: 22,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+
+                // Label: Total Earnings
+                Text(
+                  l10n.totalEarnings.toUpperCase(),
+                  style: FolioTypography.mono(
+                    color: t.contrastInk.withValues(alpha: 0.65),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+
+                // Big Balance
+                Text(
+                  "${totalNet.toStringAsFixed(2)} $currencySym",
+                  style: FolioTypography.display(
+                    color: t.contrastInk,
+                    fontSize: 36,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // Bottom Row: Author Name & Status Pill
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        authorName,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.body(
+                          color: t.contrastInk.withValues(alpha: 0.8),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: (canWithdraw ? t.statusSuccess : t.statusDanger)
+                            .withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(
+                          FolioMetrics.innerRadius + 2,
+                        ),
+                        border: Border.all(
+                          color:
+                              (canWithdraw ? t.statusSuccess : t.statusDanger)
+                                  .withValues(alpha: 0.4),
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
-                            ),
-                            child: Text(
-                              "CODEX CREATOR",
-                              style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.5,
-                                color: Colors.orangeAccent,
-                              ),
+                          Icon(
+                            canWithdraw
+                                ? Icons.check_circle_rounded
+                                : Icons.lock_clock_rounded,
+                            color:
+                                canWithdraw ? t.statusSuccess : t.statusDanger,
+                            size: 13,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            canWithdraw
+                                ? "Çekilebilir"
+                                : "${l10n.minWithdrawLimit}: $minLimit $currencySym",
+                            style: FolioTypography.mono(
+                              color: canWithdraw
+                                  ? t.statusSuccess
+                                  : t.statusDanger,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
                       ),
-                      const Icon(
-                        Icons.contactless_rounded,
-                        color: Colors.white38,
-                        size: 24,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Label: Total Earnings
-                  Text(
-                    l10n.totalEarnings.toUpperCase(),
-                    style: GoogleFonts.outfit(
-                      color: Colors.white54,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Big Balance
-                  Text(
-                    "${totalNet.toStringAsFixed(2)} $currencySym",
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 38,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Bottom Row: Author Name & Status Pill
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        authorName,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white70,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: canWithdraw
-                              ? Colors.green.withValues(alpha: 0.15)
-                              : Colors.redAccent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: canWithdraw
-                                ? Colors.green.withValues(alpha: 0.3)
-                                : Colors.redAccent.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              canWithdraw ? Icons.check_circle_rounded : Icons.lock_clock_rounded,
-                              color: canWithdraw ? Colors.greenAccent : Colors.redAccent,
-                              size: 13,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              canWithdraw
-                                  ? "Çekilebilir"
-                                  : "${l10n.minWithdrawLimit}: $minLimit $currencySym",
-                              style: GoogleFonts.outfit(
-                                color: canWithdraw ? Colors.greenAccent : Colors.redAccent,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -759,64 +881,71 @@ class _WalletScreenState extends State<WalletScreen> {
     required IconData icon,
     required Color accentColor,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13121C) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.25),
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: Icon(icon, color: accentColor, size: 19),
                 ),
-                child: Icon(icon, color: accentColor, size: 20),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                title,
-                style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: isDark ? Colors.white : Colors.black87,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: FolioTypography.display(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: t.inkPrimary,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _buildRow(l10n.grossEarnings, "${gross.toStringAsFixed(2)} $currencySym"),
-          _buildRow("${l10n.systemDeduction} ($tax):", "-${taxAmount.toStringAsFixed(2)} $currencySym", color: Colors.redAccent),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Divider(
-              color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.05),
-              height: 1,
+              ],
             ),
-          ),
-          _buildRow(
-            l10n.netEarnings,
-            "${net.toStringAsFixed(2)} $currencySym",
-            isBold: true,
-            color: const Color(0xFF00F593),
-          ),
-        ],
+            const SizedBox(height: 14),
+            _buildRow(l10n.grossEarnings, "${gross.toStringAsFixed(2)} $currencySym"),
+            _buildRow(
+              "${l10n.systemDeduction} ($tax):",
+              "-${taxAmount.toStringAsFixed(2)} $currencySym",
+              color: t.statusDanger,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Divider(
+                color: t.borderSubtle,
+                height: 1,
+              ),
+            ),
+            _buildRow(
+              l10n.netEarnings,
+              "${net.toStringAsFixed(2)} $currencySym",
+              isBold: true,
+              color: t.statusSuccess,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildRow(String label, String value, {bool isBold = false, Color? color}) {
+    final t = context.folio;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -824,18 +953,18 @@ class _WalletScreenState extends State<WalletScreen> {
         children: [
           Text(
             label,
-            style: GoogleFonts.outfit(
+            style: FolioTypography.body(
               fontSize: 13,
-              color: Colors.grey.shade400,
+              color: t.inkSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
           Text(
             value,
-            style: GoogleFonts.outfit(
+            style: FolioTypography.mono(
               fontSize: 13,
-              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-              color: color ?? Colors.white,
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+              color: color ?? t.inkPrimary,
             ),
           ),
         ],
@@ -847,26 +976,14 @@ class _WalletScreenState extends State<WalletScreen> {
   //  TRANSACTION LIST
   // ═══════════════════════════════════════
   Widget _buildTransactionHeader(AppLocalizations l10n) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          l10n.lastTransactions,
-          style: GoogleFonts.outfit(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
-        ),
-      ),
+    return FolioSectionHeader(
+      title: l10n.lastTransactions,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     );
   }
 
   Widget _buildTransactionList(String uid, AppLocalizations l10n, bool isLocal) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('transactions')
@@ -878,12 +995,18 @@ class _WalletScreenState extends State<WalletScreen> {
         if (!snapshot.hasData) return const SizedBox();
         final txs = snapshot.data!.docs;
         if (txs.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                l10n.noTransactions,
-                style: GoogleFonts.outfit(color: Colors.grey, fontSize: 14),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: FolioBentoCard(
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: Text(
+                  l10n.noTransactions,
+                  style: FolioTypography.body(
+                    color: t.inkMuted,
+                    fontSize: 13.5,
+                  ),
+                ),
               ),
             ),
           );
@@ -892,7 +1015,7 @@ class _WalletScreenState extends State<WalletScreen> {
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: txs.length,
           itemBuilder: (context, index) {
             final tx = txs[index].data() as Map<String, dynamic>;
@@ -902,7 +1025,8 @@ class _WalletScreenState extends State<WalletScreen> {
 
             final double taxRate = isSub ? subTax : giftTax;
             final double coinRate = isLocal ? coinToTLRate : coinToUSDRate;
-            final double grossAmt = isSub ? (isLocal ? amt : amt / usdRate) : amt * coinRate;
+            final double grossAmt =
+                isSub ? (isLocal ? amt : amt / usdRate) : amt * coinRate;
             final double netAmt = grossAmt * (1 - taxRate);
             final double deduction = grossAmt * taxRate;
 
@@ -911,64 +1035,83 @@ class _WalletScreenState extends State<WalletScreen> {
                 ? "${timestamp.toDate().day} ${_getMonthName(context, timestamp.toDate().month)} ${timestamp.toDate().hour}:${timestamp.toDate().minute.toString().padLeft(2, '0')}"
                 : "";
 
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF13121C) : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                ),
-              ),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                leading: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: (isSub ? const Color(0xFF6C5CE7) : Colors.orange).withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isSub ? Icons.auto_awesome_rounded : Icons.card_giftcard_rounded,
-                    color: isSub ? const Color(0xFF6C5CE7) : Colors.orange,
-                    size: 22,
-                  ),
-                ),
-                title: Text(
-                  isSub
-                      ? "${tx['readerName']} - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
-                      : "${tx['readerName']} ${l10n.tipSent}",
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-                subtitle: Text(
-                  dateStr,
-                  style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade500),
-                ),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+            final Color txAccent = isSub ? t.petrolTeal : t.signalCoral;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: FolioBentoCard(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
                   children: [
-                    Text(
-                      "+${netAmt.toStringAsFixed(2)} $currencySym",
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w800,
-                        color: isSub ? const Color(0xFF6C5CE7) : const Color(0xFF00F593),
-                        fontSize: 15,
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: txAccent.withValues(alpha: 0.12),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(
+                          color: txAccent.withValues(alpha: 0.25),
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      child: Icon(
+                        isSub
+                            ? Icons.auto_awesome_rounded
+                            : Icons.card_giftcard_rounded,
+                        color: txAccent,
+                        size: 20,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "-${deduction.toStringAsFixed(2)} $currencySym",
-                      style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        color: Colors.redAccent,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isSub
+                                ? "${tx['readerName']} - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
+                                : "${tx['readerName']} ${l10n.tipSent}",
+                            style: FolioTypography.display(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            dateStr,
+                            style: FolioTypography.mono(
+                              fontSize: 11,
+                              color: t.inkMuted,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          "+${netAmt.toStringAsFixed(2)} $currencySym",
+                          style: FolioTypography.mono(
+                            fontWeight: FontWeight.w700,
+                            color: isSub ? t.petrolTeal : t.statusSuccess,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "-${deduction.toStringAsFixed(2)} $currencySym",
+                          style: FolioTypography.mono(
+                            fontSize: 10.5,
+                            color: t.statusDanger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

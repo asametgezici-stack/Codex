@@ -7,8 +7,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_cropper/image_cropper.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../data/global_data.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../utils/category_helper.dart';
@@ -174,7 +176,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
 
       List<Placemark> placemarks =
           await placemarkFromCoordinates(position.latitude, position.longitude);
@@ -191,7 +196,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       debugPrint("Konum hatası: $e");
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.konumAlinamadiE)));
+            .showSnackBar(SnackBar(content: Text('${l10n.konumAlinamadiE}: $e')));
       }
     } finally {
       if (mounted) setState(() => _isGettingLocation = false);
@@ -306,18 +311,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<bool?> _showImageGuidelines(bool isProfile) async {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        backgroundColor: t.surfaceCard,
         title: Row(
           children: [
-            const Icon(Icons.tips_and_updates_outlined, color: Colors.orange),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: t.signalCoral.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+                border: Border.all(
+                  color: t.signalCoral.withValues(alpha: 0.3),
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Icon(
+                Icons.tips_and_updates_outlined,
+                color: t.signalCoral,
+                size: 18,
+              ),
+            ),
             const SizedBox(width: 10),
-            Text(
-              l10n.gorselIipucu,
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                l10n.gorselIipucu,
+                style: FolioTypography.display(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: t.inkPrimary,
+                ),
+              ),
             ),
           ],
         ),
@@ -329,29 +360,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               isProfile
                   ? l10n.enKaliteliGorunumIcin
                   : l10n.kapakResmiIcin169,
-              style: GoogleFonts.outfit(
-                  fontSize: 14, color: isDark ? Colors.white70 : Colors.black87),
+              style: FolioTypography.body(
+                fontSize: 14,
+                height: 1.45,
+                color: t.inkSecondary,
+              ),
             ),
           ],
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.cancel,
-              style: GoogleFonts.outfit(color: Colors.grey),
+              style: FolioTypography.body(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: t.inkMuted,
+              ),
             ),
           ),
-          ElevatedButton(
+          FolioTactileButton(
+            label: l10n.galeriyiAc,
+            height: 40,
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: Text(
-              l10n.galeriyiAc,
-              style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
           ),
         ],
       ),
@@ -389,7 +422,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String folderName,
   ) async {
     try {
-      final fileName = "${DateTime.now().millisecondsSinceEpoch}.jpg";
+      final uid = FirebaseAuth.instance.currentUser?.uid ?? 'user';
+      final fileName = "${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
       final ref =
           FirebaseStorage.instance.ref().child(folderName).child(fileName);
 
@@ -407,7 +441,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _saveProfile() async {
     if (_isUploading) return;
-    final l10n = AppLocalizations.of(context)!;
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -516,45 +549,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildIslandCard({required List<Widget> children, String? title}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border:
-            isDark ? null : Border.all(color: Colors.orange.withValues(alpha: 0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null) _buildSectionTitle(title),
-          ...children,
-        ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) _buildSectionTitle(title),
+            ...children,
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildSectionTitle(String title) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: Theme.of(context).primaryColor,
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FolioSectionHeader(
+        title: title,
+        padding: EdgeInsets.zero,
       ),
     );
   }
@@ -570,6 +585,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     VoidCallback? onTap,
     String? hint,
   }) {
+    final t = context.folio;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
@@ -578,24 +594,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         maxLength: maxLength,
         readOnly: readOnly,
         onTap: onTap,
+        style: FolioTypography.body(fontSize: 14.5, color: t.inkPrimary),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          prefixIcon:
-              Icon(icon, color: Colors.orange.withValues(alpha: 0.7), size: 20),
+          prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
           suffixIcon: suffix,
           filled: true,
-          fillColor: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.orange.withValues(alpha: 0.03),
+          fillColor: t.surfaceElevated,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
           ),
-          labelStyle: GoogleFonts.outfit(
-              fontSize: 14, color: isDark ? Colors.white60 : Colors.black54),
-          hintStyle: GoogleFonts.outfit(
-              fontSize: 14, color: isDark ? Colors.white30 : Colors.black26),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+          ),
+          labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+          hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
+          counterStyle: FolioTypography.mono(fontSize: 10.5, color: t.inkMuted),
         ),
       ),
     );
@@ -604,37 +625,61 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scaffoldBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final t = context.folio;
 
     return Scaffold(
-      backgroundColor: scaffoldBgColor,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(l10n.editProfileTitle,
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black87)),
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        backgroundColor: Colors.transparent,
-        leading: IconButton(
-          icon:
-              Icon(Icons.close, color: isDark ? Colors.white : Colors.black87),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 58,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+          child: FolioIconButton(
+            icon: Icons.close_rounded,
+            size: 40,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.editProfileTitle),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkPrimary,
+                borderColor: t.borderSubtle,
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           if (_isUploading)
-            const Padding(
-              padding: EdgeInsets.all(10),
-              child: CircularProgressIndicator(color: Colors.orange),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: t.signalCoral,
+                ),
+              ),
             )
           else
-            TextButton(
-              onPressed: _saveProfile,
-              child: Text(
-                l10n.save.toUpperCase(),
-                style: GoogleFonts.outfit(
-                  color: Colors.orange,
-                  fontWeight: FontWeight.bold,
-                ),
+            Padding(
+              padding: const EdgeInsets.only(right: 14, top: 9, bottom: 9),
+              child: FolioTactileButton(
+                label: l10n.save.toUpperCase(),
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                onPressed: _saveProfile,
               ),
             ),
         ],
@@ -643,76 +688,118 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           // Header Section
           SizedBox(
-            height: 240,
+            height: 244,
             child: Stack(
               alignment: Alignment.bottomCenter,
               children: [
                 // Cover Image
                 GestureDetector(
                   onTap: _pickCoverImage,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(32)),
-                    child: Container(
-                      height: 200,
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 40),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        image: DecorationImage(
+                  child: Container(
+                    height: 196,
+                    width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 42),
+                    decoration: BoxDecoration(
+                      color: t.surfaceElevated,
+                      borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                      border: Border.all(
+                        color: t.borderSubtle,
+                        width: FolioMetrics.hairline,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image(
                           image: _selectedCoverImage != null
-                              ? (kIsWeb 
-                                  ? NetworkImage(_selectedCoverImage.path) 
-                                  : FileImage(_selectedCoverImage as File)) as ImageProvider
+                              ? (kIsWeb
+                                  ? NetworkImage(_selectedCoverImage.path)
+                                  : FileImage(_selectedCoverImage as File))
+                                  as ImageProvider
                               : NetworkImage(widget.currentCoverPicUrl)
                                   as ImageProvider,
                           fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              Container(color: t.surfaceElevated),
                         ),
-                      ),
-                      child: Container(color: Colors.black.withValues(alpha: 0.1)),
+                        Container(color: Colors.black.withValues(alpha: 0.14)),
+                        Positioned(
+                          top: 12,
+                          right: 12,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.62),
+                              borderRadius: BorderRadius.circular(
+                                FolioMetrics.innerRadius + 2,
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                width: FolioMetrics.hairline,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.photo_camera_outlined,
+                              color: Colors.white,
+                              size: 17,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 // Profile Image
                 Positioned(
-                  bottom: 10,
+                  bottom: 6,
                   child: GestureDetector(
                     onTap: _pickProfileImage,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(3),
+                          padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: scaffoldBgColor,
+                            color: t.bgCanvas,
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Theme.of(context)
-                                      .primaryColor
-                                      .withValues(alpha: 0.3),
-                                  blurRadius: 20,
-                                  spreadRadius: 2)
-                            ],
+                            border: Border.all(
+                              color: t.borderSubtle,
+                              width: FolioMetrics.hairline,
+                            ),
                           ),
                           child: CircleAvatar(
-                            radius: 55,
+                            radius: 54,
+                            backgroundColor: t.surfaceElevated,
                             backgroundImage: _selectedProfileImage != null
-                                ? (kIsWeb 
-                                    ? NetworkImage(_selectedProfileImage.path) 
-                                    : FileImage(_selectedProfileImage as File)) as ImageProvider
+                                ? (kIsWeb
+                                    ? NetworkImage(_selectedProfileImage.path)
+                                    : FileImage(_selectedProfileImage as File))
+                                    as ImageProvider
                                 : NetworkImage(widget.currentProfilePicUrl)
                                     as ImageProvider,
                           ),
                         ),
                         Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: CircleAvatar(
-                            backgroundColor: Theme.of(context).primaryColor,
-                            radius: 18,
-                            child: const Icon(Icons.camera_alt,
-                                color: Colors.white, size: 18),
+                          bottom: 2,
+                          right: 2,
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: t.signalCoral,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: t.bgCanvas,
+                                width: 2.5,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.camera_alt_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
                           ),
                         ),
                       ],
@@ -723,7 +810,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Column(
               children: [
                 // Island 1: Basic Info
@@ -770,13 +857,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         onPressed:
                             _isGettingLocation ? null : _getCurrentLocation,
                         icon: _isGettingLocation
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.my_location,
-                                color: Colors.orange, size: 20),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: t.signalCoral,
+                                ),
+                              )
+                            : Icon(
+                                Icons.my_location_rounded,
+                                color: t.signalCoral,
+                                size: 20,
+                              ),
                       ),
                     ),
                     _buildTextField(
@@ -802,7 +895,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         Icons.alternate_email),
                     _buildTextField(
                         "TikTok", _tiktokController, FontAwesomeIcons.tiktok),
-                    const Divider(height: 32),
+                    Divider(height: 30, color: t.borderSubtle),
                     _buildTextField(
                         l10n.localeName == 'tr'
                             ? "Özel Link Başlığı"
@@ -816,7 +909,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             : "Custom Link URL",
                         _customUrlController,
                         Icons.link),
-                    const Divider(height: 32),
+                    Divider(height: 30, color: t.borderSubtle),
                     _buildTextField(
                         l10n.localeName == 'tr'
                             ? "Profildeki Kanal Adı"
@@ -833,15 +926,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     Wrap(
                       spacing: 8,
-                      runSpacing: 4,
+                      runSpacing: 8,
                       children: allAppCategories.map((genre) {
                         final selected = _selectedGenres.contains(genre);
                         final translatedGenre =
                             CategoryHelper.getTranslatedCategory(
                                 context, genre);
                         return ChoiceChip(
-                          label: Text(translatedGenre.toUpperCase(),
-                              style: const TextStyle(fontSize: 11)),
+                          showCheckmark: false,
+                          label: Text(
+                            translatedGenre.toUpperCase(),
+                            style: FolioTypography.mono(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: selected ? t.contrastInk : t.inkSecondary,
+                            ),
+                          ),
                           selected: selected,
                           onSelected: (val) {
                             setState(() {
@@ -849,14 +950,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               _selectedGenres.add(genre);
                             });
                           },
-                          selectedColor: Theme.of(context).primaryColor,
-                          labelStyle: TextStyle(
-                              color: selected ? Colors.white : Colors.grey[700],
-                              fontWeight: selected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal),
-                          backgroundColor:
-                              Theme.of(context).primaryColor.withValues(alpha: 0.05),
+                          selectedColor: t.contrastBlock,
+                          backgroundColor: t.surfaceElevated,
+                          side: BorderSide(
+                            color: selected ? t.contrastBlock : t.borderSubtle,
+                            width: FolioMetrics.hairline,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius + 2,
+                            ),
+                          ),
                         );
                       }).toList(),
                     ),
@@ -864,37 +968,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
 
                 // Save Button
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  height: 55,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Theme.of(context).primaryColor,
-                      Colors.deepOrange
-                    ]),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                          color:
-                              Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6))
-                    ],
-                  ),
-                  child: ElevatedButton(
-                    onPressed: _saveProfile,
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16))),
-                    child: Text(l10n.save.toUpperCase(),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2)),
-                  ),
+                const SizedBox(height: 8),
+                FolioTactileButton(
+                  label: l10n.save.toUpperCase(),
+                  leadingIcon: Icons.check_rounded,
+                  expanded: true,
+                  height: 52,
+                  phase: _isUploading
+                      ? FolioButtonPhase.loading
+                      : FolioButtonPhase.idle,
+                  onPressed: _isUploading ? null : _saveProfile,
                 ),
                 const SizedBox(height: 40),
               ],
@@ -906,28 +989,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildUsernamePolicyBanner(AppLocalizations l10n, bool isDark) {
-      final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     if (!_isUsernameCooldownActive) {
       return Container(
         padding: const EdgeInsets.all(12),
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          color: Colors.orange.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.orange.withValues(alpha: 0.2)),
+          color: t.signalCoral.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: t.signalCoral.withValues(alpha: 0.25),
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: Row(
           children: [
-            const Icon(Icons.info_outline, color: Colors.orange, size: 20),
+            Icon(Icons.info_outline_rounded, color: t.signalCoral, size: 19),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.localeName == 'tr'
                     ? "Kullanıcı adınızı 2 haftada bir değiştirebilirsiniz. Eski adınızı 2 hafta içinde geri alabilirsiniz."
                     : "You can change your username every 2 weeks. You can reclaim your old name within this period.",
-                style: GoogleFonts.outfit(
-                    fontSize: 12,
-                    color: isDark ? Colors.white70 : Colors.black87),
+                style: FolioTypography.body(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: t.inkSecondary,
+                ),
               ),
             ),
           ],
@@ -938,41 +1026,46 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final bool canReclaim = widget.reservedUsername != null;
       return Container(
         padding: const EdgeInsets.all(12),
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          color: Colors.blue.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
+          color: t.petrolTeal.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: t.petrolTeal.withValues(alpha: 0.25),
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(Icons.timer_outlined, color: Colors.blue, size: 20),
+                Icon(Icons.timer_outlined, color: t.petrolTeal, size: 19),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.localeName == 'tr'
                         ? "Kullanıcı adı değişikliği kısıtlı. $days gün sonra yeni bir isim seçebilirsiniz."
                         : "Username change restricted. You can pick a new name in $days days.",
-                    style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87),
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                    ),
                   ),
                 ),
               ],
             ),
             if (canReclaim) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 l10n.localeName == 'tr'
                     ? "Not: '${widget.reservedUsername}' ismini şu an geri alabilirsiniz."
                     : "Note: You can still reclaim '${widget.reservedUsername}' right now.",
-                style: GoogleFonts.outfit(
-                    fontSize: 11,
-                    color: isDark ? Colors.white60 : Colors.black54),
+                style: FolioTypography.body(
+                  fontSize: 11.5,
+                  color: t.inkSecondary,
+                ),
               ),
             ]
           ],

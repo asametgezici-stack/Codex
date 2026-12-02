@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../services/popup_announcement_service.dart';
 import '../../../providers/locale_provider.dart';
 import '../../announcement/popup_announcement_dialog.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminAnnouncementsTab extends StatefulWidget {
   const AdminAnnouncementsTab({super.key});
@@ -19,7 +20,13 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
 
   final PopupAnnouncementService _service = PopupAnnouncementService.instance;
 
-  void _showFormDialog({PopupAnnouncement? existing}) {
+  void _showFormDialog({
+    PopupAnnouncement? existing,
+    String initialType = 'info',
+  }) {
+    final String initialMode = existing?.announcementType ?? initialType;
+    final bool isNewUpdate = existing == null && initialMode == 'update';
+
     // Multi-language storage maps
     final Map<String, String> titlesMap = Map<String, String>.from(existing?.titles ?? {});
     final Map<String, String> messagesMap = Map<String, String>.from(existing?.messages ?? {});
@@ -32,19 +39,42 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
       if (!buttonsMap.containsKey('tr') && (existing.actionButtonText?.isNotEmpty ?? false)) {
         buttonsMap['tr'] = existing.actionButtonText!;
       }
+    } else if (isNewUpdate) {
+      titlesMap['tr'] = 'Yeni Güncelleme Yayınlandı 🚀';
+      buttonsMap['tr'] = 'Şimdi Güncelle';
     }
 
+    String selectedType = initialMode;
     String selectedLangTab = 'tr';
-    final titleController = TextEditingController(text: titlesMap[selectedLangTab] ?? existing?.title ?? '');
-    final messageController = TextEditingController(text: messagesMap[selectedLangTab] ?? existing?.message ?? '');
-    final actionButtonTextController = TextEditingController(text: buttonsMap[selectedLangTab] ?? existing?.actionButtonText ?? 'Hemen İncele');
-    
+    final titleController = TextEditingController(
+      text: titlesMap[selectedLangTab] ?? existing?.title ?? '',
+    );
+    final messageController = TextEditingController(
+      text: messagesMap[selectedLangTab] ?? existing?.message ?? '',
+    );
+    final actionButtonTextController = TextEditingController(
+      text: buttonsMap[selectedLangTab] ??
+          existing?.actionButtonText ??
+          (isNewUpdate ? 'Şimdi Güncelle' : 'Hemen İncele'),
+    );
+
     final imageUrlController = TextEditingController(text: existing?.imageUrl ?? '');
     final actionUrlController = TextEditingController(text: existing?.actionUrl ?? '');
-    
-    int activeDays = existing?.activeDays ?? 7;
-    String targetPlatform = existing?.targetPlatform ?? 'all';
+    final updateVersionController = TextEditingController(
+      text: existing?.updateVersion ?? '',
+    );
+    final androidUrlController = TextEditingController(
+      text: existing?.androidUrl ?? '',
+    );
+    final iosUrlController = TextEditingController(
+      text: existing?.iosUrl ?? '',
+    );
+
+    int activeDays = existing?.activeDays ?? (isNewUpdate ? 30 : 7);
+    String targetPlatform = existing?.targetPlatform ?? (isNewUpdate ? 'mobile' : 'all');
     bool isActive = existing?.isActive ?? true;
+    bool isForceUpdate = existing?.isForceUpdate ?? false;
+    bool reBroadcast = false;
     bool isTranslating = false;
     bool isSaving = false;
 
@@ -124,7 +154,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
             } catch (e) {
               if (context.mounted) {
                 messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.ceviriHatasiE), backgroundColor: Colors.red),
+                  SnackBar(content: Text('${l10n.ceviriHatasiE}: $e'), backgroundColor: Colors.red),
                 );
               }
             } finally {
@@ -139,15 +169,30 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
+                    color: (selectedType == 'update'
+                            ? Colors.teal
+                            : const Color(0xFF6C5CE7))
+                        .withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.campaign_rounded, color: Color(0xFF6C5CE7), size: 24),
+                  child: Icon(
+                    selectedType == 'update'
+                        ? Icons.system_update_rounded
+                        : Icons.campaign_rounded,
+                    color: selectedType == 'update'
+                        ? Colors.teal
+                        : const Color(0xFF6C5CE7),
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    existing == null ? "Yeni Pop-up Duyuru" : "Duyuruyu Düzenle",
+                    existing == null
+                        ? (selectedType == 'update'
+                            ? "Yeni Uygulama Güncellemesi"
+                            : "Yeni Pop-up Duyuru")
+                        : "Duyuru / Güncelleme Düzenle",
                     style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                 ),
@@ -160,6 +205,40 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 0. Announcement Mode Selector (General Info vs App Update)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            avatar: const Icon(Icons.campaign_rounded, size: 16),
+                            label: const Text("Bilgi / Duyuru"),
+                            selected: selectedType == 'info',
+                            onSelected: (_) => setDialogState(() {
+                              selectedType = 'info';
+                            }),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ChoiceChip(
+                            avatar: const Icon(Icons.system_update_rounded, size: 16),
+                            label: const Text("Yeni Güncelleme"),
+                            selected: selectedType == 'update',
+                            selectedColor: Colors.teal.withValues(alpha: 0.2),
+                            onSelected: (_) => setDialogState(() {
+                              selectedType = 'update';
+                              targetPlatform = 'mobile';
+                              if (actionButtonTextController.text.trim().isEmpty ||
+                                  actionButtonTextController.text.trim() == 'Hemen İncele') {
+                                actionButtonTextController.text = 'Şimdi Güncelle';
+                                buttonsMap[selectedLangTab] = 'Şimdi Güncelle';
+                              }
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     // 1. Multi-Language Header Banner & Auto-Translate Action
                     Container(
                       padding: const EdgeInsets.all(14),
@@ -307,7 +386,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         titlesMap[selectedLangTab] = val;
                       },
                       decoration: InputDecoration(
-                        labelText: l10n.baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase,
+                        labelText: '${l10n.baslik} (${kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()})',
                         hintText: l10n.ornCodex32Buyuk,
                         border: const OutlineInputBorder(),
                         prefixIcon: const Icon(Icons.title_rounded),
@@ -330,51 +409,126 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                     ),
                     const SizedBox(height: 14),
 
-                    // 5. Button Text & Action URL
-                    LayoutBuilder(
-                      builder: (context, btnConstraints) {
-                        final isCompact = btnConstraints.maxWidth < 420;
-                        final btnTextField = TextField(
-                          controller: actionButtonTextController,
-                          onChanged: (val) {
-                            buttonsMap[selectedLangTab] = val;
-                          },
-                          decoration: InputDecoration(
-                            labelText: "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
-                            hintText: l10n.ornIncele,
-                            border: const OutlineInputBorder(),
+                    // 5. Button Text & Action / Store URLs
+                    if (selectedType == 'update') ...[
+                      TextField(
+                        controller: actionButtonTextController,
+                        onChanged: (val) {
+                          buttonsMap[selectedLangTab] = val;
+                        },
+                        decoration: InputDecoration(
+                          labelText:
+                              "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
+                          hintText: "Örn: Şimdi Güncelle",
+                          prefixIcon: const Icon(Icons.touch_app_rounded),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: updateVersionController,
+                        decoration: const InputDecoration(
+                          labelText: "Yeni Uygulama Versiyonu",
+                          hintText: "Örn: 3.3.0 (Boş bırakılırsa tüm sürümler görür)",
+                          prefixIcon: Icon(Icons.new_releases_rounded),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: androidUrlController,
+                        decoration: InputDecoration(
+                          labelText: "Google Play (Android) Güncelleme Linki",
+                          hintText:
+                              "https://play.google.com/store/apps/details?id=com.codex.story.official",
+                          prefixIcon: const Icon(Icons.android_rounded, color: Colors.green),
+                          suffixIcon: IconButton(
+                            tooltip: "Varsayılan Play Store Linkini Doldur",
+                            icon: const Icon(Icons.auto_fix_high_rounded),
+                            onPressed: () {
+                              setDialogState(() {
+                                androidUrlController.text =
+                                    "https://play.google.com/store/apps/details?id=com.codex.story.official";
+                              });
+                            },
                           ),
-                        );
-
-                        final urlField = TextField(
-                          controller: actionUrlController,
-                          decoration: InputDecoration(
-                            labelText: l10n.popupActionUrl,
-                            hintText: "https://...",
-                            prefixIcon: const Icon(Icons.link_rounded),
-                            border: const OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: iosUrlController,
+                        decoration: const InputDecoration(
+                          labelText: "App Store (iOS) Güncelleme Linki",
+                          hintText: "https://apps.apple.com/app/id...",
+                          prefixIcon: Icon(Icons.apple_rounded),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.teal.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Colors.teal.withValues(alpha: 0.25),
                           ),
-                        );
+                        ),
+                        child: Text(
+                          "Kullanıcı ekranında ham link metni gösterilmez. Android cihazlarda yalnızca Google Play butonu, iOS cihazlarda yalnızca App Store butonu görünür.",
+                          style: GoogleFonts.outfit(
+                            fontSize: 11.5,
+                            color: isDark ? Colors.white70 : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ] else
+                      LayoutBuilder(
+                        builder: (context, btnConstraints) {
+                          final isCompact = btnConstraints.maxWidth < 420;
+                          final btnTextField = TextField(
+                            controller: actionButtonTextController,
+                            onChanged: (val) {
+                              buttonsMap[selectedLangTab] = val;
+                            },
+                            decoration: InputDecoration(
+                              labelText:
+                                  "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
+                              hintText: l10n.ornIncele,
+                              border: const OutlineInputBorder(),
+                            ),
+                          );
 
-                        if (isCompact) {
-                          return Column(
+                          final urlField = TextField(
+                            controller: actionUrlController,
+                            decoration: InputDecoration(
+                              labelText: "${l10n.popupActionUrl} (Opsiyonel)",
+                              hintText: "https://...",
+                              prefixIcon: const Icon(Icons.link_rounded),
+                              border: const OutlineInputBorder(),
+                            ),
+                          );
+
+                          if (isCompact) {
+                            return Column(
+                              children: [
+                                btnTextField,
+                                const SizedBox(height: 12),
+                                urlField,
+                              ],
+                            );
+                          }
+
+                          return Row(
                             children: [
-                              btnTextField,
-                              const SizedBox(height: 12),
-                              urlField,
+                              Expanded(child: btnTextField),
+                              const SizedBox(width: 12),
+                              Expanded(flex: 2, child: urlField),
                             ],
                           );
-                        }
-
-                        return Row(
-                          children: [
-                            Expanded(child: btnTextField),
-                            const SizedBox(width: 12),
-                            Expanded(flex: 2, child: urlField),
-                          ],
-                        );
-                      },
-                    ),
+                        },
+                      ),
                     const SizedBox(height: 14),
 
                     // 6. Image URL
@@ -472,13 +626,45 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                     ),
                     const SizedBox(height: 12),
 
+                    if (selectedType == 'update')
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          "Zorunlu Güncelleme",
+                          style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          isForceUpdate
+                              ? "Kapatma butonu gizlenir, mağazaya yönlendirir."
+                              : "Kullanıcı 'Daha Sonra' diyerek kapatabilir.",
+                          style: const TextStyle(fontSize: 11.5),
+                        ),
+                        value: isForceUpdate,
+                        onChanged: (val) => setDialogState(() => isForceUpdate = val),
+                      ),
+
+                    if (existing != null)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          "Tüm Kullanıcılara Tekrar Göster",
+                          style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: const Text(
+                          "Açık uygulamalara ve daha önce görmüş kişilere yeniden pop-up gönderir.",
+                          style: TextStyle(fontSize: 11.5),
+                        ),
+                        value: reBroadcast,
+                        onChanged: (val) => setDialogState(() => reBroadcast = val),
+                      ),
+
                     // Active Switch
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.popupPublishNow, style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        isActive ? "Aktif (Kullanıcılar görecek)" : "Pasif (Gizli)",
+                        isActive ? "Aktif (Uygulaması açık olanlara anında ve açılışta gösterilir)" : "Pasif (Gizli)",
                         style: TextStyle(
                           fontSize: 11.5,
                           color: isActive ? Colors.green : Colors.grey,
@@ -511,8 +697,20 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                     imageUrl: imageUrlController.text.trim().isNotEmpty ? imageUrlController.text.trim() : null,
                     actionButtonText: actionButtonTextController.text.trim().isNotEmpty ? actionButtonTextController.text.trim() : null,
                     actionUrl: actionUrlController.text.trim().isNotEmpty ? actionUrlController.text.trim() : null,
+                    announcementType: selectedType,
+                    updateVersion: updateVersionController.text.trim().isNotEmpty
+                        ? updateVersionController.text.trim()
+                        : null,
+                    androidUrl: androidUrlController.text.trim().isNotEmpty
+                        ? androidUrlController.text.trim()
+                        : null,
+                    iosUrl: iosUrlController.text.trim().isNotEmpty
+                        ? iosUrlController.text.trim()
+                        : null,
+                    isForceUpdate: isForceUpdate,
                     isActive: isActive,
                     activeDays: activeDays,
+                    targetPlatform: targetPlatform,
                     createdAt: DateTime.now(),
                     titles: titlesMap,
                     messages: messagesMap,
@@ -523,7 +721,19 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                     context: context,
                     builder: (c) => PopupAnnouncementDialog(
                       popup: previewPopup,
-                      onActionTap: () {},
+                      onActionTap: () {
+                        Navigator.of(c).pop();
+                        final target = (previewPopup.resolveActionUrlForCurrentDevice() ?? previewPopup.actionUrl ?? '').trim();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              target.isNotEmpty
+                                  ? 'Aksiyon testi: $target'
+                                  : 'Aksiyon testi tamamlandı.',
+                            ),
+                          ),
+                        );
+                      },
                       isPreview: true,
                     ),
                   );
@@ -571,6 +781,20 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           return;
                         }
 
+                        if (selectedType == 'update' &&
+                            androidUrlController.text.trim().isEmpty &&
+                            iosUrlController.text.trim().isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Lütfen en az bir mağaza linki (Google Play veya App Store) giriniz.',
+                              ),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                          return;
+                        }
+
                         // Eğer tr veya en haritada eksikse birincil metinle doldur
                         titlesMap.putIfAbsent('tr', () => primaryTitle);
                         messagesMap.putIfAbsent('tr', () => primaryMessage);
@@ -581,13 +805,23 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         setDialogState(() => isSaving = true);
 
                         try {
+                          final fallbackBtn = selectedType == 'update'
+                              ? 'Şimdi Güncelle'
+                              : 'İncele';
                           if (existing == null) {
                             await _service.createAnnouncement(
                               title: primaryTitle,
                               message: primaryMessage,
                               imageUrl: imageUrlController.text.trim(),
-                              actionButtonText: buttonsMap['tr'] ?? (buttonsMap['en'] ?? (activeButton.isNotEmpty ? activeButton : 'İncele')),
+                              actionButtonText: buttonsMap['tr'] ??
+                                  (buttonsMap['en'] ??
+                                      (activeButton.isNotEmpty ? activeButton : fallbackBtn)),
                               actionUrl: actionUrlController.text.trim(),
+                              announcementType: selectedType,
+                              updateVersion: updateVersionController.text.trim(),
+                              androidUrl: androidUrlController.text.trim(),
+                              iosUrl: iosUrlController.text.trim(),
+                              isForceUpdate: isForceUpdate,
                               activeDays: activeDays,
                               targetLanguage: 'all',
                               targetPlatform: targetPlatform,
@@ -598,10 +832,14 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             );
                             if (ctx.mounted) Navigator.pop(ctx);
                             messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('🎉 Pop-up duyuru tüm dillerle birlikte başarıyla yayınlandı!'),
+                              SnackBar(
+                                content: Text(
+                                  selectedType == 'update'
+                                      ? '🚀 Yeni güncelleme pop-up duyurusu yayınlandı!'
+                                      : '🎉 Pop-up duyuru tüm dillerle birlikte başarıyla yayınlandı!',
+                                ),
                                 backgroundColor: Colors.green,
-                                duration: Duration(seconds: 4),
+                                duration: const Duration(seconds: 4),
                               ),
                             );
                           } else {
@@ -610,8 +848,16 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                               title: primaryTitle,
                               message: primaryMessage,
                               imageUrl: imageUrlController.text.trim(),
-                              actionButtonText: buttonsMap['tr'] ?? (buttonsMap['en'] ?? (activeButton.isNotEmpty ? activeButton : 'İncele')),
+                              actionButtonText: buttonsMap['tr'] ??
+                                  (buttonsMap['en'] ??
+                                      (activeButton.isNotEmpty ? activeButton : fallbackBtn)),
                               actionUrl: actionUrlController.text.trim(),
+                              announcementType: selectedType,
+                              updateVersion: updateVersionController.text.trim(),
+                              androidUrl: androidUrlController.text.trim(),
+                              iosUrl: iosUrlController.text.trim(),
+                              isForceUpdate: isForceUpdate,
+                              reBroadcast: reBroadcast,
                               activeDays: activeDays,
                               targetLanguage: 'all',
                               targetPlatform: targetPlatform,
@@ -723,7 +969,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
       stream: _service.getAnnouncementsStream(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const SearchResultSkeleton();
         }
 
         final items = snapshot.data ?? [];
@@ -796,20 +1042,59 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                                 ],
                               ),
                               const SizedBox(height: 14),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => _showFormDialog(),
-                                  icon: const Icon(Icons.add_rounded),
-                                  label: Text(l10n.yeniDuyuru),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF6C5CE7),
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          _showFormDialog(initialType: 'update'),
+                                      icon: const Icon(
+                                        Icons.system_update_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text("Güncelleme"),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.teal,
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        textStyle: GoogleFonts.outfit(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          _showFormDialog(initialType: 'info'),
+                                      icon: const Icon(Icons.add_rounded, size: 18),
+                                      label: Text(l10n.yeniDuyuru),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF6C5CE7),
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 12,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        textStyle: GoogleFonts.outfit(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           );
@@ -849,15 +1134,28 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 12),
                             ElevatedButton.icon(
-                              onPressed: () => _showFormDialog(),
+                              onPressed: () => _showFormDialog(initialType: 'update'),
+                              icon: const Icon(Icons.system_update_rounded, size: 18),
+                              label: const Text("Yeni Güncelleme"),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.teal,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ElevatedButton.icon(
+                              onPressed: () => _showFormDialog(initialType: 'info'),
                               icon: const Icon(Icons.add_rounded),
                               label: Text(l10n.yeniDuyuru),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF6C5CE7),
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                               ),
@@ -909,8 +1207,13 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
     final bool isExpired = item.isExpired;
     final bool isActive = item.isActive && !isExpired;
 
+    final isTr = AppLocalizations.of(context)!.localeName == 'tr';
     Color statusColor = isActive ? Colors.green : (isExpired ? Colors.orange : Colors.grey);
-    String statusText = isActive ? "YAYINDA" : (isExpired ? "SÜRESİ DOLDU" : "PASİF");
+    String statusText = isActive
+        ? AppLocalizations.of(context)!.published
+        : (isExpired
+            ? (isTr ? "SÜRESİ DOLDU" : "EXPIRED")
+            : (isTr ? "PASİF" : "INACTIVE"));
 
     final availableLangs = item.availableLanguages;
 
@@ -995,6 +1298,75 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
                       ),
                     ),
+
+                    if (item.isUpdate) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.teal.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.teal.withValues(alpha: 0.35)),
+                        ),
+                        child: Text(
+                          (item.updateVersion ?? '').trim().isNotEmpty
+                              ? "GÜNCELLEME • v${item.updateVersion!.trim()}"
+                              : "GÜNCELLEME",
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.teal,
+                          ),
+                        ),
+                      ),
+                      if ((item.androidUrl ?? '').trim().isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            "Android ✓",
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ),
+                      if ((item.iosUrl ?? '').trim().isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.blueGrey.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            "iOS ✓",
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Colors.white70 : Colors.blueGrey.shade700,
+                            ),
+                          ),
+                        ),
+                      if (item.isForceUpdate)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            "ZORUNLU",
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
+                    ],
                   ],
                 ),
               ),
@@ -1119,7 +1491,19 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         context: context,
                         builder: (c) => PopupAnnouncementDialog(
                           popup: item,
-                          onActionTap: () {},
+                          onActionTap: () {
+                            Navigator.of(c).pop();
+                            final target = (item.actionUrl ?? '').trim();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  target.isNotEmpty
+                                      ? 'Aksiyon testi: $target'
+                                      : 'Aksiyon testi tamamlandı.',
+                                ),
+                              ),
+                            );
+                          },
                           isPreview: true,
                         ),
                       );

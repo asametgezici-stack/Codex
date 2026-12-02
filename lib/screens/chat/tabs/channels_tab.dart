@@ -1,11 +1,13 @@
-import 'dart:ui';
 import 'package:codex_app/screens/chat/channels/channel_chat_screen.dart';
 import 'package:codex_app/services/channel_service.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/mobile/folio_buttons.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class ChannelsTab extends StatefulWidget {
   final Function(int) onUnreadCountChanged;
@@ -30,23 +32,33 @@ class _ChannelsTabState extends State<ChannelsTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    // Adjusted padding: Trying 0 to bring it snugly under the tabs.
-    final topPadding = MediaQuery.of(context).padding.top + 0;
+    final t = context.folio;
 
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.only(top: topPadding),
       child: Column(
         children: [
-          // Header & Controls (Search Only)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                // Search Toggle
-                IconButton(
+                FolioMonoBadge(
+                  label: folioUpper(context, l10n.channels),
+                  fontSize: 11.5,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4.5,
+                  ),
+                ),
+                const Spacer(),
+                FolioIconButton(
+                  icon: _isSearchVisible
+                      ? Icons.close_rounded
+                      : Icons.search_rounded,
+                  tooltip:
+                      _isSearchVisible ? l10n.closeSearch : l10n.searchChannels,
+                  size: 38,
+                  borderRadius: 10,
                   onPressed: () {
                     setState(() {
                       _isSearchVisible = !_isSearchVisible;
@@ -56,93 +68,71 @@ class _ChannelsTabState extends State<ChannelsTab> {
                       }
                     });
                   },
-                  icon: Icon(
-                    _isSearchVisible
-                        ? Icons.close_rounded
-                        : Icons.search_rounded,
-                    color: isDarkMode ? Colors.white70 : Colors.black54,
-                  ),
-                  tooltip:
-                      _isSearchVisible ? l10n.closeSearch : l10n.searchChannels,
                 ),
               ],
             ),
           ),
 
-          // Search Bar (Conditional)
           AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            height: _isSearchVisible ? 70 : 0,
-            curve: Curves.easeInOut,
+            duration: const Duration(milliseconds: 240),
+            height: _isSearchVisible ? 66 : 0,
+            curve: Curves.easeOutCubic,
             child: _isSearchVisible
                 ? Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: TextField(
-                      controller: _searchController,
-                      style: GoogleFonts.outfit(
-                        color: isDarkMode ? Colors.white : Colors.black87,
-                        fontSize: 13,
-                      ),
-                      autofocus: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.searchChannels,
-                        labelStyle: TextStyle(
-                          color: isDarkMode ? Colors.white38 : Colors.black38,
-                          fontSize: 13,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          color: isDarkMode ? Colors.white54 : Colors.black54,
-                          size: 20,
-                        ),
-                        filled: true,
-                        fillColor: isDarkMode
-                            ? Colors.white.withValues(alpha: 0.06)
-                            : Colors.black.withValues(alpha: 0.03),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                          borderSide: BorderSide(
-                            color: isDarkMode
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.06),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF7C4DFF),
-                            width: 1.5,
-                          ),
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: t.surfaceCard,
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(
+                          color: t.signalCoral.withValues(alpha: 0.45),
+                          width: FolioMetrics.hairline,
                         ),
                       ),
-                      onChanged: (val) {
-                        setState(() {
-                          _searchQuery = val.trim().toLowerCase();
-                        });
-                      },
+                      child: TextField(
+                        controller: _searchController,
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 13.5,
+                        ),
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          hintText: l10n.searchChannels,
+                          hintStyle: FolioTypography.body(
+                            color: t.inkMuted,
+                            fontSize: 13.5,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: t.signalCoral,
+                            size: 19,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 13,
+                          ),
+                        ),
+                        onChanged: (val) {
+                          setState(() {
+                            _searchQuery = val.trim().toLowerCase();
+                          });
+                        },
+                      ),
                     ),
                   )
                 : const SizedBox.shrink(),
           ),
 
-          // Channel List
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: _channelService.streamChannels(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFF7C4DFF),
-                    ),
-                  );
+                  return const NotificationListSkeleton();
                 }
                 final docs = snapshot.data!.docs;
 
-                // Filter Logic
                 final filteredDocs = docs.where((doc) {
                   if (_searchQuery.isEmpty) return true;
                   final data = doc.data() as Map<String, dynamic>;
@@ -153,38 +143,52 @@ class _ChannelsTabState extends State<ChannelsTab> {
                 }).toList();
 
                 if (filteredDocs.isEmpty) {
-                    final l10n = AppLocalizations.of(context)!;
                   return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 64,
-                          color: isDarkMode
-                              ? Colors.white.withValues(alpha: 0.2)
-                              : Colors.black.withValues(alpha: 0.2),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: FolioBentoCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 58,
+                              height: 58,
+                              decoration: BoxDecoration(
+                                color: t.petrolTeal.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: t.petrolTeal.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.forum_outlined,
+                                size: 28,
+                                color: t.petrolTeal,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              _searchQuery.isEmpty
+                                  ? l10n.noChannels
+                                  : "No channels found matching '$_searchQuery'",
+                              textAlign: TextAlign.center,
+                              style: FolioTypography.body(
+                                color: t.inkSecondary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _searchQuery.isEmpty
-                              ? l10n.noChannels
-                              : "No channels found matching '$_searchQuery'",
-                          style: GoogleFonts.outfit(
-                            color: isDarkMode ? Colors.white24 : Colors.black26,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   );
                 }
 
                 return ListView.builder(
                   physics: const BouncingScrollPhysics(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 96),
                   itemCount: filteredDocs.length,
                   itemBuilder: (context, index) {
                     final doc = filteredDocs[index];
@@ -194,7 +198,7 @@ class _ChannelsTabState extends State<ChannelsTab> {
                     final memberCount = data['membersCount'] ?? 0;
 
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: _buildChannelCard(
                         context,
                         channelId,
@@ -215,8 +219,9 @@ class _ChannelsTabState extends State<ChannelsTab> {
 
   Widget _buildChannelCard(BuildContext context, String channelId,
       Map<String, dynamic> data, String imageUrl, int memberCount) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
+    final t = context.folio;
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(14),
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
@@ -228,189 +233,90 @@ class _ChannelsTabState extends State<ChannelsTab> {
           ),
         ),
       ),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 100),
-        decoration: BoxDecoration(
-          color: isDarkMode
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDarkMode
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isDarkMode
-                  ? Colors.black.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            )
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  // Channel Icon/Avatar
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: const Color(0xFF7C4DFF).withValues(alpha: 0.3),
-                          width: 1.5),
-                      color: isDarkMode
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.05),
-                    ),
-                    child: ClipOval(
-                      child: imageUrl.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: imageUrl,
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => Container(
-                                color: isDarkMode
-                                    ? Colors.white.withValues(alpha: 0.05)
-                                    : Colors.black.withValues(alpha: 0.05),
-                                child: const Center(
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2)),
-                              ),
-                              errorWidget: (context, url, error) => Icon(
-                                    Icons.tag_rounded,
-                                    color: isDarkMode
-                                        ? Colors.white70
-                                        : Colors.black54,
-                                    size: 28,
-                                  ),
-                            )
-                          : Icon(
-                              Icons.tag_rounded,
-                              color:
-                                  isDarkMode ? Colors.white70 : Colors.black54,
-                              size: 28,
-                            ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-
-                  // Info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          data['name'] ?? 'Unnamed Channel',
-                          style: GoogleFonts.outfit(
-                            color: isDarkMode ? Colors.white : Colors.black87,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          data['description'] ?? 'No description',
-                          style: GoogleFonts.outfit(
-                            color: isDarkMode ? Colors.white38 : Colors.black45,
-                            fontSize: 13,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: isDarkMode
-                                      ? [
-                                          const Color(0xFF7C4DFF).withValues(alpha: 0.2),
-                                          const Color(0xFFDD2476).withValues(alpha: 0.2),
-                                        ]
-                                      : [
-                                          const Color(0xFF7C4DFF).withValues(alpha: 0.1),
-                                          const Color(0xFFDD2476).withValues(alpha: 0.1),
-                                        ],
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color:
-                                      const Color(0xFF7C4DFF).withValues(alpha: 0.2),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.people_alt_rounded,
-                                    size: 12,
-                                    color: Color(0xFF7C4DFF),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    "$memberCount members",
-                                    style: GoogleFonts.outfit(
-                                      color: const Color(0xFF7C4DFF),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(),
-                            // Optional ID Badge for easy finding
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: isDarkMode
-                                    ? Colors.white.withValues(alpha: 0.04)
-                                    : Colors.black.withValues(alpha: 0.03),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                "#${channelId.substring(0, 4)}...",
-                                style: GoogleFonts.outfit(
-                                  color: isDarkMode
-                                      ? Colors.white12
-                                      : Colors.black12,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: isDarkMode ? Colors.white30 : Colors.black26,
-                    size: 16,
-                  ),
-                ],
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: t.signalCoral.withValues(alpha: 0.4),
+                width: 1.2,
               ),
+              color: t.surfaceElevated,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(13),
+              child: imageUrl.isNotEmpty
+                  ? CodexCachedImage(
+                      imageUrl: imageUrl,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                      errorWidget: Icon(
+                        Icons.tag_rounded,
+                        color: t.inkSecondary,
+                        size: 26,
+                      ),
+                    )
+                  : Icon(
+                      Icons.tag_rounded,
+                      color: t.inkSecondary,
+                      size: 26,
+                    ),
             ),
           ),
-        ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  data['name'] ?? 'Unnamed Channel',
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 17,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  data['description'] ?? 'No description',
+                  style: FolioTypography.body(
+                    color: t.inkSecondary,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    FolioMonoBadge(
+                      label: folioUpper(
+                        context,
+                        "$memberCount ${AppLocalizations.of(context)!.members}",
+                      ),
+                      icon: Icons.people_alt_rounded,
+                      backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
+                      textColor: t.petrolTeal,
+                      borderColor: t.petrolTeal.withValues(alpha: 0.25),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Icon(
+            Icons.arrow_forward_rounded,
+            color: t.inkMuted,
+            size: 18,
+          ),
+        ],
       ),
     );
   }

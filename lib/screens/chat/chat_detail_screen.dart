@@ -8,14 +8,17 @@ import 'package:photo_view/photo_view.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/chat_service.dart';
 import '../../services/discussion_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../utils/image_operation_helper.dart';
 import '../../widgets/chat/gradient_chat_bubble.dart';
 import '../../widgets/chat/glass_message_input.dart';
-import 'dart:ui';
+import '../../widgets/common/codex_cached_image.dart';
+import '../../widgets/mobile/folio_bento.dart';
+import '../../widgets/mobile/folio_buttons.dart';
+import '../../widgets/skeleton/skeleton_loaders.dart';
 import '../public_profile_screen.dart';
 import '../../services/message_cache_service.dart';
 import 'package:codex_app/models/chat_message.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../web/web_chat_screen.dart';
 
@@ -61,6 +64,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   final List<String> _selectedMessages = [];
   StreamSubscription? _messageSubscription;
   bool _isInitialized = false;
+  String? _cachedSenderName;
+  String? _cachedSenderImg;
   final ValueNotifier<double> _dragOffset = ValueNotifier<double>(0.0);
   static const double _maxRevealWidth = 90.0;
   final ValueNotifier<List<ChatMessage>> _messagesNotifier = ValueNotifier([]);
@@ -69,6 +74,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _loadSenderProfile();
     _loadCacheAndInit();
     _scrollController.addListener(_scrollListener);
 
@@ -241,17 +247,25 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     await _sendMessageLogic(url, 'image');
   }
 
+  Future<void> _loadSenderProfile() async {
+    if (currentUserId.isEmpty) return;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUserId)
+          .get();
+      final data = doc.data();
+      if (data != null) {
+        _cachedSenderName = data['name']?.toString();
+        _cachedSenderImg = data['profilePic']?.toString();
+      }
+    } catch (_) {}
+  }
+
   Future<void> _sendMessageLogic(String content, String type) async {
-    final senderName = (await FirebaseFirestore.instance
-            .collection('users')
-            .doc(currentUserId)
-            .get())
-        .data()?['name'];
-    final senderImg = (await FirebaseFirestore.instance
-            .collection('users')
-            .doc(currentUserId)
-            .get())
-        .data()?['profilePic'];
+    if (_cachedSenderName == null) {
+      await _loadSenderProfile();
+    }
 
     await _chatService.sendMessage(
       chatId: widget.chatId,
@@ -259,8 +273,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       receiverId: widget.otherUserId,
       content: content,
       type: type,
-      senderName: senderName,
-      senderImg: senderImg,
+      senderName: _cachedSenderName ?? FirebaseAuth.instance.currentUser?.displayName,
+      senderImg: _cachedSenderImg ?? FirebaseAuth.instance.currentUser?.photoURL,
     );
   }
 
@@ -276,7 +290,6 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   void _deleteSelectedMessages() async {
-    final l10n = AppLocalizations.of(context)!;
     for (var id in _selectedMessages) {
         final l10n = AppLocalizations.of(context)!;
       await _chatService.deleteMessage(widget.chatId, id, l10n.messageDeleted);
@@ -338,27 +351,24 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       );
     }
     
+    final t = context.folio;
+
     return Scaffold(
-        extendBodyBehindAppBar: true,
+        backgroundColor: t.bgCanvas,
+        extendBodyBehindAppBar: false,
         appBar: _isSelectionMode
             ? _buildSelectionAppBar(l10n)
             : _buildNormalAppBar(context),
         body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF0A0A1E), // Deep Cinematic Dark Blue
-                Color(0xFF0F0F2D), // Rich Space Indigo
-                Color(0xFF15153A),
-              ],
-            ),
-          ),
+          color: t.bgCanvas,
           child: Column(
             children: [
               Expanded(child: _buildMessageList()),
-              if (_isUploading) const LinearProgressIndicator(),
+              if (_isUploading)
+                LinearProgressIndicator(
+                  color: t.signalCoral,
+                  backgroundColor: t.surfaceElevated,
+                ),
               if (_isLoadingBlockStatus)
                 const SizedBox.shrink()
               else if (_isBlocked)
@@ -390,111 +400,90 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   AppBar _buildSelectionAppBar(AppLocalizations l10n) {
+    final t = context.folio;
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: t.contrastBlock,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
-      flexibleSpace: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFDD2476).withValues(alpha: 0.25), // Elegant translucent crimson tint
-              border: Border(
-                bottom: BorderSide(
-                  color: const Color(0xFFDD2476).withValues(alpha: 0.4),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
-        ),
+      iconTheme: IconThemeData(color: t.contrastInk),
+      title: Text(
+        '${_selectedMessages.length} ${l10n.selected}',
+        style: FolioTypography.display(color: t.contrastInk, fontSize: 18),
       ),
-      iconTheme: const IconThemeData(color: Colors.white),
-      title: Text('${_selectedMessages.length} ${l10n.selected}',
-          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
       leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => setState(() {
-                _isSelectionMode = false;
-                _selectedMessages.clear();
-              })),
+        icon: Icon(Icons.close_rounded, color: t.contrastInk),
+        onPressed: () => setState(() {
+          _isSelectionMode = false;
+          _selectedMessages.clear();
+        }),
+      ),
       actions: [
         IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _deleteSelectedMessages)
+          icon: Icon(Icons.delete_outline_rounded, color: t.signalCoral),
+          onPressed: _deleteSelectedMessages,
+        ),
       ],
     );
   }
 
   AppBar _buildNormalAppBar(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: t.surfaceCard,
       elevation: 0,
-      flexibleSpace: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDarkMode ? Colors.black.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.2),
-              border: Border(
-                bottom: BorderSide(
-                  color: isDarkMode ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
-        ),
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: 62,
+      leadingWidth: 64,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: FolioMetrics.hairline, color: t.borderSubtle),
       ),
-      iconTheme: const IconThemeData(color: Colors.white),
-      leading: IconButton(
-        icon: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.1),
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Center(
+          child: FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            onPressed: () => Navigator.pop(context),
           ),
-          child: const Icon(Icons.arrow_back_ios_new, size: 16),
         ),
-        onPressed: () => Navigator.pop(context),
       ),
       title: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (c) =>
-                    PublicProfileScreen(userId: widget.otherUserId))),
+          context,
+          MaterialPageRoute(
+            builder: (c) => PublicProfileScreen(userId: widget.otherUserId),
+          ),
+        ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(1.5),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                ),
+                border: Border.all(color: t.signalCoral, width: 1.5),
               ),
-              child: CircleAvatar(
-                  radius: 18,
-                  backgroundColor: Colors.black26,
-                  backgroundImage: widget.otherUserImg != null
-                      ? NetworkImage(widget.otherUserImg!)
-                      : null,
-                  child: widget.otherUserImg == null
-                      ? const Icon(Icons.person, color: Colors.white)
-                      : null),
+              child: CodexAvatar(
+                imageUrl: widget.otherUserImg,
+                name: widget.otherUserName,
+                radius: 17,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.otherUserName,
-                      style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white)),
+                  Text(
+                    widget.otherUserName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   StreamBuilder<DocumentSnapshot>(
                     stream: FirebaseFirestore.instance
                         .collection('chats')
@@ -502,15 +491,18 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         .snapshots(),
                     builder: (context, snapshot) {
                       final l10n = AppLocalizations.of(context)!;
-                      final data =
-                          snapshot.data?.data() as Map<String, dynamic>?;
+                      final data = snapshot.data?.data() as Map<String, dynamic>?;
                       final typingUsers = data?['typingUsers'] as List? ?? [];
-                      if (typingUsers.contains(widget.otherUserId))
-                        return Text(l10n.typing,
-                            style: GoogleFonts.outfit(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF00E5FF)));
+                      if (typingUsers.contains(widget.otherUserId)) {
+                        return Text(
+                          l10n.typing,
+                          style: FolioTypography.mono(
+                            color: t.petrolTeal,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        );
+                      }
                       return const SizedBox.shrink();
                     },
                   ),
@@ -522,15 +514,29 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       ),
       actions: [
         PopupMenuButton(
+          icon: Icon(Icons.more_horiz_rounded, color: t.inkPrimary),
+          color: t.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
           itemBuilder: (ctx) => [
             PopupMenuItem(
-                value: 'block',
-                child: Text(_isBlocked
+              value: 'block',
+              child: Text(
+                _isBlocked
                     ? AppLocalizations.of(context)!.unblockUser
-                    : AppLocalizations.of(context)!.blockUser)),
+                    : AppLocalizations.of(context)!.blockUser,
+                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+              ),
+            ),
             PopupMenuItem(
-                value: 'report',
-                child: Text(AppLocalizations.of(context)!.reportUser)),
+              value: 'report',
+              child: Text(
+                AppLocalizations.of(context)!.reportUser,
+                style: FolioTypography.body(color: t.statusDanger, fontSize: 14),
+              ),
+            ),
           ],
           onSelected: (val) {
             if (val == 'block') {
@@ -565,60 +571,55 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         child: ValueListenableBuilder<List<ChatMessage>>(
           valueListenable: _messagesNotifier,
           builder: (context, messages, child) {
-            final l10n = AppLocalizations.of(context)!;
+            final t = context.folio;
             if (messages.isEmpty && !_isInitialized) {
-              return const Center(child: CircularProgressIndicator());
+              return const SingleChildScrollView(child: NotificationListSkeleton(count: 6));
             }
             if (messages.isEmpty) {
-                final l10n = AppLocalizations.of(context)!;
+              final l10n = AppLocalizations.of(context)!;
               return Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 32),
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFF7C4DFF).withValues(alpha: 0.1),
-                            ),
-                            child: const Icon(
-                              Icons.forum_outlined,
-                              size: 40,
-                              color: Color(0xFFDD2476),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.all(26),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: t.signalCoral.withValues(alpha: 0.25),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            widget.otherUserName,
-                            style: GoogleFonts.outfit(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
+                          child: Icon(
+                            Icons.forum_outlined,
+                            size: 28,
+                            color: t.signalCoral,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.startChatConversation,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              fontSize: 14,
-                              color: Colors.white70,
-                            ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          widget.otherUserName,
+                          style: FolioTypography.display(
+                            color: t.inkPrimary,
+                            fontSize: 18,
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.startChatConversation,
+                          textAlign: TextAlign.center,
+                          style: FolioTypography.body(
+                            color: t.inkSecondary,
+                            fontSize: 14,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -643,6 +644,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             return ListView.builder(
               controller: _scrollController,
               reverse: true,
+              padding: const EdgeInsets.symmetric(vertical: 10),
               physics: const BouncingScrollPhysics(),
               cacheExtent: 1500, // Optimize scrolling performance for heavy chat bubbles
               itemCount: listItems.length,
@@ -653,28 +655,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   final String dateStr = _formatHeaderDate(item);
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.07),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                            ),
-                            child: Text(
-                              dateStr,
-                              style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ),
-                        ),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: FolioMonoBadge(
+                        label: dateStr,
+                        backgroundColor: t.surfaceCard,
+                        textColor: t.inkSecondary,
+                        borderColor: t.borderSubtle,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                       ),
                     ),
                   );
@@ -682,8 +669,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
                 final msg = item as ChatMessage;
                 final isMe = msg.senderId == currentUserId;
-                
-                // Map ChatMessage model back to the format the bubble expects 
+
+                // Map ChatMessage model back to the format the bubble expects
                 final data = msg.toMap();
                 data['id'] = msg.id;
 
@@ -712,40 +699,37 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       );
 
   Widget _buildBlockedIndicator(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.06),
-            border: Border(
-              top: BorderSide(
-                color: Colors.red.withValues(alpha: 0.15),
-                width: 1,
-              ),
-            ),
+    final t = context.folio;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      decoration: BoxDecoration(
+        color: t.statusDanger.withValues(alpha: 0.1),
+        border: Border(
+          top: BorderSide(
+            color: t.statusDanger.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.lock_outline_rounded, color: Colors.redAccent, size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.cantMessage,
-                  style: GoogleFonts.outfit(
-                    color: isDarkMode ? Colors.red.shade200 : Colors.red.shade800,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.lock_outline_rounded, color: t.statusDanger, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.cantMessage,
+                style: FolioTypography.body(
+                  color: t.statusDanger,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -765,110 +749,124 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         child: PhotoView(
                             imageProvider: NetworkImage(imageUrl)))))),
         child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.network(
-              imageUrl,
-              width: 200,
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Container(
-                  width: 200,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFFDD2476),
-                      strokeWidth: 2,
-                    ),
-                  ),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 200,
-                height: 150,
-                color: Colors.white10,
-                child: const Icon(Icons.broken_image_outlined, color: Colors.white30),
-              ),
-            )),
+          borderRadius: BorderRadius.circular(14),
+          child: CodexCachedImage(
+            imageUrl: imageUrl,
+            width: 200,
+            height: 160,
+            fit: BoxFit.cover,
+          ),
+        ),
       );
 
   void _showMessageOptions(
       String messageId, String content, bool isMe, Map<String, dynamic> data) {
     if (_isSelectionMode) return;
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    
+    final t = context.folio;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isDarkMode ? Colors.black.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.7),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: isDarkMode ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08)),
+      builder: (ctx) => Container(
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius),
           ),
-          child: SafeArea(
+          border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 8),
                 Container(
-                  width: 40,
+                  width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDarkMode ? Colors.white24 : Colors.black12,
+                    color: t.borderSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 ListTile(
-                    leading: const Icon(Icons.reply_rounded, color: Color(0xFF7C4DFF)),
-                    title: Text(l10n.reply, style: GoogleFonts.outfit(fontWeight: FontWeight.w500)),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _replyToMessage(data, messageId);
-                    }),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(Icons.reply_rounded, color: t.signalCoral),
+                  title: Text(
+                    l10n.reply,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _replyToMessage(data, messageId);
+                  },
+                ),
                 if (isMe && data['type'] != 'image')
                   ListTile(
-                      leading: const Icon(Icons.edit_outlined, color: Colors.orangeAccent),
-                      title: Text(l10n.edit, style: GoogleFonts.outfit(fontWeight: FontWeight.w500)),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _startEditing(messageId, content);
-                      }),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.edit_outlined, color: t.petrolTeal),
+                    title: Text(
+                      l10n.edit,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _startEditing(messageId, content);
+                    },
+                  ),
                 if (isMe)
                   ListTile(
-                      leading: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                      title: Text(l10n.delete,
-                          style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.w500)),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _chatService.deleteMessage(
-                            widget.chatId, messageId, l10n.messageDeleted);
-                      }),
-                ListTile(
-                    leading: const Icon(Icons.select_all_rounded, color: Colors.blueAccent),
-                    title: Text(l10n.select, style: GoogleFonts.outfit(fontWeight: FontWeight.w500)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.delete_outline_rounded, color: t.statusDanger),
+                    title: Text(
+                      l10n.delete,
+                      style: FolioTypography.body(color: t.statusDanger, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
-                      setState(() {
-                        _isSelectionMode = true;
-                        _selectedMessages.add(messageId);
-                      });
-                    }),
+                      _chatService.deleteMessage(
+                          widget.chatId, messageId, l10n.messageDeleted);
+                    },
+                  ),
                 ListTile(
-                    leading: const Icon(Icons.copy_rounded, color: Colors.tealAccent),
-                    title: Text(l10n.copy, style: GoogleFonts.outfit(fontWeight: FontWeight.w500)),
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: content));
-                      Navigator.pop(ctx);
-                    }),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(Icons.select_all_rounded, color: t.inkSecondary),
+                  title: Text(
+                    l10n.select,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    setState(() {
+                      _isSelectionMode = true;
+                      _selectedMessages.add(messageId);
+                    });
+                  },
+                ),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(Icons.copy_rounded, color: t.inkSecondary),
+                  title: Text(
+                    l10n.copy,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: content));
+                    Navigator.pop(ctx);
+                  },
+                ),
               ],
             ),
           ),
@@ -897,30 +895,66 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
 
   void _showReportDialog() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final reportController = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.reportUser),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.reportUser,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
         content: TextField(
-            controller: reportController,
-            decoration: InputDecoration(hintText: l10n.reason)),
+          controller: reportController,
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: l10n.reason,
+            hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 14),
+            filled: true,
+            fillColor: t.surfaceElevated,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              borderSide: BorderSide(color: t.borderSubtle),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              borderSide: BorderSide(color: t.borderSubtle),
+            ),
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
-              onPressed: () async {
-                Navigator.pop(ctx);
-                if (reportController.text.isNotEmpty)
-                  await _discussionService.reportUser(
-                      widget.otherUserId, reportController.text);
-                if (mounted)
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(l10n.reportSent)));
-              },
-              child: Text(l10n.send)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              l10n.cancel,
+              style: FolioTypography.body(color: t.inkSecondary, fontWeight: FontWeight.w600),
+            ),
+          ),
+          FolioTactileButton(
+            label: l10n.send,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              if (reportController.text.isNotEmpty) {
+                await _discussionService.reportUser(
+                    widget.otherUserId, reportController.text);
+              }
+              if (mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.reportSent)));
+              }
+            },
+          ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => reportController.dispose());
+    });
   }
 }

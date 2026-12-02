@@ -6930,7 +6930,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get sekmeBulunamadi => 'Ba a sami tab ba';
 
   @override
-  String get appleGirisHatasiE => 'Kuskuren Shiga Apple: e';
+  String get appleGirisHatasiE => 'Kuskuren Shiga Apple';
 
   @override
   String get profiliGoruntule => 'Duba Bayanan martaba';
@@ -6972,7 +6972,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get ornCodex32Buyuk => 'Misali: Babban Sabunta Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Ƙirƙiri kuma Dutsen Sabon Partition';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur =>
@@ -7083,7 +7083,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get dileOzelBildirim => 'SANARWA TA MUSAMMAN HARSHE';
 
   @override
-  String get fotografYuklenemediE => 'An kasa loda hoto: e';
+  String get fotografYuklenemediE => 'An kasa loda hoto';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7168,16 +7168,16 @@ class AppLocalizationsHa extends AppLocalizations {
   String get onizleTest => 'Preview (Gwaji)';
 
   @override
-  String get ceviriHatasiE => 'Kuskuren fassarar: e';
+  String get ceviriHatasiE => 'Kuskuren fassarar';
 
   @override
-  String get hataE => 'Kuskure: e';
+  String get hataE => 'Kuskure';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Kuskuren zabar fayil mai jiwuwa: e';
+  String get sesDosyasiSecilirkenHata => 'Kuskuren zabar fayil mai jiwuwa';
 
   @override
-  String get konumAlinamadiE => 'An kasa samun wuri: e';
+  String get konumAlinamadiE => 'An kasa samun wuri';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Gyaran adana bayanan jeri.';
@@ -7251,7 +7251,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get yorumBegenisi => 'Sharhin Likes';
 
   @override
-  String get oynatmaHatasiE => 'Kuskuren sake kunnawa: e';
+  String get oynatmaHatasiE => 'Kuskuren sake kunnawa';
 
   @override
   String get gorselAfisUrlIstege => 'Hoto / Banner URL (Na zaɓi - Na kowa)';
@@ -7333,7 +7333,7 @@ class AppLocalizationsHa extends AppLocalizations {
   String get mesajiniz => 'Sakon ku...';
 
   @override
-  String get hataOlustuE => 'Kuskure ya faru: e';
+  String get hataOlustuE => 'Kuskure ya faru';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Ana aika sanarwar...';

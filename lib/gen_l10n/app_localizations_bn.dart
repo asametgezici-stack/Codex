@@ -6924,7 +6924,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sekmeBulunamadi => 'ট্যাব পাওয়া যায়নি';
 
   @override
-  String get appleGirisHatasiE => 'অ্যাপল লগইন ত্রুটি: e';
+  String get appleGirisHatasiE => 'অ্যাপল লগইন ত্রুটি';
 
   @override
   String get profiliGoruntule => 'প্রোফাইল দেখুন';
@@ -6967,7 +6967,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ornCodex32Buyuk => 'যেমন: কোডেক্স ৩.২ মেজর আপডেট!';
 
   @override
-  String get yeniBolumOlusturVe => 'নতুন পার্টিশন তৈরি করুন এবং মাউন্ট করুন';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'স্বয়ংক্রিয়ভাবে খসড়া তৈরি করে';
@@ -7077,7 +7077,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dileOzelBildirim => 'ভাষা নির্দিষ্ট বিজ্ঞপ্তি';
 
   @override
-  String get fotografYuklenemediE => 'ফটো লোড করতে ব্যর্থ হয়েছে: e';
+  String get fotografYuklenemediE => 'ফটো লোড করতে ব্যর্থ হয়েছে';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7160,17 +7160,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onizleTest => 'পূর্বরূপ (পরীক্ষা)';
 
   @override
-  String get ceviriHatasiE => 'অনুবাদ ত্রুটি: e';
+  String get ceviriHatasiE => 'অনুবাদ ত্রুটি';
 
   @override
   String get hataE => 'ত্রুটি: ই';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'অডিও ফাইল নির্বাচন করার সময় ত্রুটি: e';
+  String get sesDosyasiSecilirkenHata => 'অডিও ফাইল নির্বাচন করার সময় ত্রুটি';
 
   @override
-  String get konumAlinamadiE => 'অবস্থান পেতে ব্যর্থ: e';
+  String get konumAlinamadiE => 'অবস্থান পেতে ব্যর্থ';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'মেরামত ক্রম তথ্য সংরক্ষণ.';
@@ -7244,7 +7243,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get yorumBegenisi => 'লাইক কমেন্ট করুন';
 
   @override
-  String get oynatmaHatasiE => 'প্লেব্যাক ত্রুটি: e';
+  String get oynatmaHatasiE => 'প্লেব্যাক ত্রুটি';
 
   @override
   String get gorselAfisUrlIstege => 'ছবি / ব্যানার URL (ঐচ্ছিক - সাধারণ)';
@@ -7326,7 +7325,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mesajiniz => 'তোমার বার্তা...';
 
   @override
-  String get hataOlustuE => 'ত্রুটি ঘটেছে: e';
+  String get hataOlustuE => 'ত্রুটি ঘটেছে';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 বিজ্ঞপ্তি পাঠানো হচ্ছে...';

@@ -2,12 +2,12 @@ importScripts("https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js")
 importScripts("https://www.gstatic.com/firebasejs/9.1.1/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-    apiKey: 'AIzaSyCS-k9OiRGAy2Id0dfEaMy0BSXsGBVPgTU',
-    appId: '1:271923214298:web:bbc3e00b6c13c0a11ab2e3',
-    messagingSenderId: '271923214298',
-    projectId: 'hikaye-uygulamasi-62d96',
-    authDomain: 'hikaye-uygulamasi-62d96.firebaseapp.com',
-    storageBucket: 'hikaye-uygulamasi-62d96.firebasestorage.app',
+    apiKey: 'AIzaSyC7kWbnvqh9SQGNtmx6d1sBDzkB1ODY0vw',
+    appId: '1:643595869247:web:28397ba0f472626863ec8a',
+    messagingSenderId: '643595869247',
+    projectId: 'codex-dd290',
+    authDomain: 'codex-dd290.firebaseapp.com',
+    storageBucket: 'codex-dd290.firebasestorage.app',
 });
 
 const messaging = firebase.messaging();

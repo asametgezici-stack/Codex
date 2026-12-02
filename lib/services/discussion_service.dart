@@ -593,6 +593,7 @@ class DiscussionService {
     if (user == null) return;
 
     await _firestore.collection('reports').add({
+      'userId': user.uid,
       'reporterId': user.uid,
       'postId': postId,
       'reason': reason,
@@ -1002,6 +1003,7 @@ class DiscussionService {
     if (user == null) return;
 
     await _firestore.collection('reports').add({
+      'userId': user.uid,
       'reporterId': user.uid,
       'reportedUserId': reportedUserId,
       'reason': reason,

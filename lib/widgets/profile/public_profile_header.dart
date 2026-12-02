@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'dart:ui' as ui;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
 import '../../screens/follow_list_screen.dart';
 import '../../screens/chat/chat_detail_screen.dart';
@@ -71,42 +71,37 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     );
   }
 
-  Widget _buildDefaultBannerGradient(bool isDark) {
+  Widget _buildDefaultBannerGradient(FolioTokens t) {
     return Container(
       width: double.infinity,
-      height: 140,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [Color(0xFF1E1B4B), Color(0xFF311042), Color(0xFF0F172A)]
-              : const [Color(0xFFFFE29F), Color(0xFFFFA99F), Color(0xFFFF719A)],
-        ),
-      ),
+      height: 146,
+      color: t.contrastBlock,
       child: Stack(
         children: [
           Positioned(
-            top: -20,
-            right: -20,
+            top: -18,
+            right: -12,
             child: Container(
-              width: 120,
-              height: 120,
+              width: 112,
+              height: 112,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: isDark ? 0.05 : 0.2),
+                color: t.signalCoral.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(28),
               ),
             ),
           ),
           Positioned(
-            bottom: -30,
-            left: -20,
+            bottom: -24,
+            left: 16,
             child: Container(
-              width: 100,
-              height: 100,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: isDark ? 0.03 : 0.15),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: t.petrolTeal.withValues(alpha: 0.45),
+                  width: 2,
+                ),
               ),
             ),
           ),
@@ -118,11 +113,15 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scaffoldBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final t = context.folio;
     final stats = widget.userData['stats'] as Map<String, dynamic>? ?? {};
 
-    final rawName = (widget.userData['name'] ?? widget.userData['displayName'] ?? widget.userData['fullName'] ?? '').toString().trim();
+    final rawName = (widget.userData['name'] ??
+            widget.userData['displayName'] ??
+            widget.userData['fullName'] ??
+            '')
+        .toString()
+        .trim();
     final rawUsername = (widget.userData['username'] ?? '').toString().trim();
     final rawEmail = (widget.userData['email'] ?? '').toString().trim();
 
@@ -130,21 +129,29 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
       if (n.isEmpty) return false;
       final lower = n.toLowerCase();
       if (lower.startsWith('user_')) return false;
-      return lower != 'user' && lower != 'users' &&
-             lower != 'anonim' && lower != 'anonymous' &&
-             lower != 'null' && lower != 'bir kullanıcı' &&
-             lower != 'okur';
+      return lower != 'user' &&
+          lower != 'users' &&
+          lower != 'anonim' &&
+          lower != 'anonymous' &&
+          lower != 'null' &&
+          lower != 'bir kullanıcı' &&
+          lower != 'okur';
     }
 
     final String displayName = isValidName(rawName)
         ? rawName
-        : (rawUsername.isNotEmpty && rawUsername != '@new_user' && rawUsername != '@okur' && !rawUsername.contains('user_'))
+        : (rawUsername.isNotEmpty &&
+                rawUsername != '@new_user' &&
+                rawUsername != '@okur' &&
+                !rawUsername.contains('user_'))
             ? rawUsername.replaceAll('@', '')
             : (rawEmail.isNotEmpty && rawEmail.contains('@'))
                 ? rawEmail.split('@')[0]
                 : l10n.author;
 
-    final String displayUsername = (rawUsername.isNotEmpty && rawUsername != '@new_user' && !rawUsername.contains('user_'))
+    final String displayUsername = (rawUsername.isNotEmpty &&
+            rawUsername != '@new_user' &&
+            !rawUsername.contains('user_'))
         ? (rawUsername.startsWith('@') ? rawUsername : '@$rawUsername')
         : (rawEmail.isNotEmpty && rawEmail.contains('@'))
             ? '@${rawEmail.split('@')[0]}'
@@ -171,18 +178,23 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     final bool isOfficial = widget.userId == "codex_library_official";
     final int userXp = (widget.userData['xp'] as num?)?.toInt() ?? 0;
 
-    final String rawBio = (widget.userData['bio'] ?? l10n.henuzBirBiyografiEklenmemis).toString().trim();
-    final bool isLongBio = rawBio.length > 110;    return SliverToBoxAdapter(
+    final String rawBio =
+        (widget.userData['bio'] ?? l10n.henuzBirBiyografiEklenmemis)
+            .toString()
+            .trim();
+    final bool isLongBio = rawBio.length > 110;
+
+    return SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Sleek Cinematic Banner (140px)
           Stack(
-            clipBehavior: Clip.none,
             children: [
-              SizedBox(
-                height: 140,
-                width: double.infinity,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 146,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -191,18 +203,13 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                         imageUrl: rawBanner,
                         fit: BoxFit.cover,
                         memCacheHeight: 400,
-                        placeholder: (context, url) => Container(
-                          color: isDark
-                              ? const Color(0xFF13131F)
-                              : Colors.grey.shade300,
-                        ),
+                        placeholder: (context, url) =>
+                            Container(color: t.contrastBlock),
                         errorWidget: (context, url, error) =>
-                            _buildDefaultBannerGradient(isDark),
+                            _buildDefaultBannerGradient(t),
                       )
                     else
-                      _buildDefaultBannerGradient(isDark),
-
-                    // Gradient overlay to smoothly blend banner into scaffold
+                      _buildDefaultBannerGradient(t),
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -210,28 +217,25 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            scaffoldBgColor.withValues(alpha: 0.15),
-                            scaffoldBgColor.withValues(alpha: 0.7),
-                            scaffoldBgColor,
+                            t.bgCanvas.withValues(alpha: 0.25),
+                            t.bgCanvas,
                           ],
-                          stops: const [0.0, 0.45, 0.85, 1.0],
+                          stops: const [0.0, 0.55, 1.0],
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-
-              // Header Action Buttons (Glassy: Back, Share, More)
               Positioned(
-                top: MediaQuery.of(context).padding.top + 6,
-                left: 12,
-                right: 12,
+                top: MediaQuery.of(context).padding.top + 8,
+                left: 14,
+                right: 14,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildGlassRoundButton(
-                      Icons.arrow_back_ios_new_rounded,
+                      Icons.arrow_back_rounded,
                       () => Navigator.pop(context),
                     ),
                     Row(
@@ -253,291 +257,249 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 112, 16, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        if (profilePic.isNotEmpty) {
+                          FullScreenImageViewer.show(context, profilePic,
+                              'profile_pic_${widget.userId}');
+                        }
+                      },
+                      child: Hero(
+                        tag: 'profile_pic_${widget.userId}',
+                        child: isOfficial
+                            ? Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: t.contrastBlock,
+                                  border: Border.all(
+                                    color: t.signalCoral,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: ClipOval(
+                                  child: Image.asset(
+                                    "assets/images/logo1.png",
+                                    width: 68,
+                                    height: 68,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              )
+                            : ReaderLevelBadge(
+                                xp: userXp,
+                                size: 74,
+                                showLabel: false,
+                                child: ClipOval(
+                                  child: profilePic.isNotEmpty
+                                      ? CachedNetworkImage(
+                                          imageUrl: profilePic,
+                                          fit: BoxFit.cover,
+                                          width: 70,
+                                          height: 70,
+                                          placeholder: (c, u) => Container(
+                                            width: 70,
+                                            height: 70,
+                                            color: t.surfaceElevated,
+                                          ),
+                                          errorWidget: (c, u, e) =>
+                                              _buildAvatarFallback(
+                                                  t, displayName, 70),
+                                        )
+                                      : _buildAvatarFallback(
+                                          t, displayName, 70),
+                                ),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    if (widget.currentUserId.isNotEmpty &&
+                        widget.currentUserId != widget.userId)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 42, bottom: 2),
+                          child: Align(
+                            alignment: Alignment.bottomRight,
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                _buildHeaderAction(
+                                  context,
+                                  widget.isFollowing
+                                      ? Icons.check_rounded
+                                      : Icons.person_add_rounded,
+                                  widget.isFollowing
+                                      ? l10n.following
+                                      : l10n.follow,
+                                  widget.onToggleFollow,
+                                  isPrimary: !widget.isFollowing,
+                                ),
+                                if (!isOfficial)
+                                  _buildHeaderAction(
+                                    context,
+                                    Icons.message_rounded,
+                                    l10n.message,
+                                    () => _openChat(context, widget.userData),
+                                  ),
+                                if (widget.isWriterSubscribable &&
+                                    widget.onSubscribe != null &&
+                                    widget.currentUserId.isNotEmpty)
+                                  _buildHeaderAction(
+                                    context,
+                                    widget.isSubscribed
+                                        ? Icons.workspace_premium_rounded
+                                        : Icons.workspace_premium_outlined,
+                                    widget.isSubscribed
+                                        ? l10n.subscribed
+                                        : l10n.subscribe,
+                                    widget.onSubscribe!,
+                                    isPrimary: !widget.isSubscribed,
+                                    customColor: t.petrolTeal,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
 
-          // 2. Avatar & Action Buttons Row (Overlapping banner)
+          const SizedBox(height: 12),
+
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar with ReaderLevelBadge (Zero Overflow)
-                Transform.translate(
-                  offset: const Offset(0, -32),
-                  child: GestureDetector(
-                    onTap: () {
-                      if (profilePic.isNotEmpty) {
-                        FullScreenImageViewer.show(context, profilePic,
-                            'profile_pic_${widget.userId}');
-                      }
-                    },
-                    child: Hero(
-                      tag: 'profile_pic_${widget.userId}',
-                      child: isOfficial
-                          ? Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.65),
-                                border: Border.all(
-                                  color: Colors.orange.withValues(alpha: 0.8),
-                                  width: 2,
-                                ),
-                              ),
-                              child: ClipOval(
-                                child: Image.asset(
-                                  "assets/images/logo1.png",
-                                  width: 68,
-                                  height: 68,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            )
-                          : ReaderLevelBadge(
-                              xp: userXp,
-                              size: 72,
-                              showLabel: false,
-                              child: ClipOval(
-                                child: profilePic.isNotEmpty
-                                    ? CachedNetworkImage(
-                                        imageUrl: profilePic,
-                                        fit: BoxFit.cover,
-                                        width: 68,
-                                        height: 68,
-                                        placeholder: (c, u) => Container(
-                                          width: 68,
-                                          height: 68,
-                                          color: isDark
-                                              ? const Color(0xFF13131F)
-                                              : Colors.grey.shade300,
-                                        ),
-                                        errorWidget: (c, u, e) =>
-                                            _buildAvatarFallback(
-                                                displayName, 68),
-                                      )
-                                    : _buildAvatarFallback(displayName, 68),
-                              ),
-                            ),
-                    ),
-                  ),
-                ),
-
-                // Action Buttons on Right (Follow, Message, Subscribe)
-                if (widget.currentUserId.isNotEmpty &&
-                    widget.currentUserId != widget.userId)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      children: [
-                        _buildHeaderAction(
-                          context,
-                          widget.isFollowing
-                              ? Icons.check
-                              : Icons.person_add_rounded,
-                          widget.isFollowing ? l10n.following : l10n.follow,
-                          widget.onToggleFollow,
-                          isPrimary: !widget.isFollowing,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        displayName,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 21,
+                          letterSpacing: -0.4,
                         ),
-                        const SizedBox(width: 8),
-                        if (!isOfficial)
-                          _buildHeaderAction(
-                            context,
-                            Icons.message_rounded,
-                            l10n.message,
-                            () => _openChat(context, widget.userData),
-                          ),
-                        if (widget.isWriterSubscribable &&
-                            widget.onSubscribe != null &&
-                            widget.currentUserId.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          _buildHeaderAction(
-                            context,
-                            widget.isSubscribed
-                                ? Icons.workspace_premium
-                                : Icons.workspace_premium_outlined,
-                            widget.isSubscribed
-                                ? l10n.subscribed
-                                : l10n.subscribe,
-                            widget.onSubscribe!,
-                            isPrimary: !widget.isSubscribed,
-                            customColor: Colors.amber.shade700,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          // 3. User Identity, Bio, Horizontal Rail, and Compact Stats Bar
-          Transform.translate(
-            offset: const Offset(0, -22),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Name + Badges
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          displayName,
-                          style: GoogleFonts.outfit(
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                       ),
-                      const SizedBox(width: 6),
-                      UserBadgeWidget(
-                          userData: widget.userData, iconSize: 20),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
+                    ),
+                    const SizedBox(width: 6),
+                    UserBadgeWidget(userData: widget.userData, iconSize: 19),
+                  ],
+                ),
+                  const SizedBox(height: 3),
 
-                  // Username + Location + BirthDate inline
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 6,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       Text(
                         displayUsername,
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey,
+                        style: FolioTypography.mono(
+                          color: t.inkSecondary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (widget.userData['location']?.toString().isNotEmpty ==
-                          true) ...[
-                        const Text("•",
-                            style:
-                                TextStyle(color: Colors.grey, fontSize: 12)),
+                      if (widget.userData['location']?.toString().isNotEmpty == true) ...[
+                        Text("•", style: TextStyle(color: t.inkMuted, fontSize: 12)),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.location_on_outlined,
-                                size: 12, color: Colors.grey),
+                            Icon(Icons.location_on_outlined, size: 12, color: t.inkMuted),
                             const SizedBox(width: 2),
                             Text(
                               widget.userData['location'].toString(),
-                              style: GoogleFonts.outfit(
-                                  fontSize: 12, color: Colors.grey),
+                              style: FolioTypography.mono(color: t.inkMuted, fontSize: 11.5),
                             ),
                           ],
                         ),
                       ],
-                      if (widget.userData['birthDate']
-                              ?.toString()
-                              .isNotEmpty ==
-                          true) ...[
-                        const Text("•",
-                            style:
-                                TextStyle(color: Colors.grey, fontSize: 12)),
+                      if (widget.userData['birthDate']?.toString().isNotEmpty == true) ...[
+                        Text("•", style: TextStyle(color: t.inkMuted, fontSize: 12)),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.cake_outlined,
-                                size: 12, color: Colors.grey),
+                            Icon(Icons.cake_outlined, size: 12, color: t.inkMuted),
                             const SizedBox(width: 2),
                             Text(
-                              _formatBirthDate(
-                                  widget.userData['birthDate'].toString()),
-                              style: GoogleFonts.outfit(
-                                  fontSize: 12, color: Colors.grey),
+                              _formatBirthDate(widget.userData['birthDate'].toString()),
+                              style: FolioTypography.mono(color: t.inkMuted, fontSize: 11.5),
                             ),
                           ],
                         ),
                       ],
-                      if (widget.userData['writingStyle']
-                              ?.toString()
-                              .isNotEmpty ==
-                          true) ...[
-                        const Text("•",
-                            style:
-                                TextStyle(color: Colors.grey, fontSize: 12)),
+                      if (widget.userData['writingStyle']?.toString().isNotEmpty == true) ...[
+                        Text("•", style: TextStyle(color: t.inkMuted, fontSize: 12)),
                         Text(
                           widget.userData['writingStyle'].toString(),
-                          style: GoogleFonts.outfit(
-                              fontSize: 12, color: Colors.grey),
+                          style: FolioTypography.mono(color: t.inkMuted, fontSize: 11.5),
                         ),
                       ],
                     ],
                   ),
 
-                  // Bio (clean 1-2 lines, hidden for official account)
                   if (!isOfficial &&
                       rawBio.isNotEmpty &&
                       rawBio != l10n.henuzBirBiyografiEklenmemis) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     GestureDetector(
                       onTap: isLongBio
-                          ? () => setState(
-                              () => _isBioExpanded = !_isBioExpanded)
+                          ? () => setState(() => _isBioExpanded = !_isBioExpanded)
                           : null,
                       child: Text(
                         rawBio,
                         maxLines: _isBioExpanded ? null : 2,
-                        overflow: _isBioExpanded
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.85)
-                              : Colors.black87,
+                        overflow: _isBioExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 13.5,
+                          height: 1.45,
                         ),
                       ),
                     ),
                   ],
 
-                  // Single Horizontal Scrollable Rail for Genres, Channel, Socials
-                  const SizedBox(height: 8),
-                  _buildUnifiedHorizontalRail(
-                      context, widget.userData, isDark, l10n),
-
                   const SizedBox(height: 10),
+                  _buildUnifiedHorizontalRail(context, widget.userData, l10n),
 
-                  // Compact Stats Bar (44px)
-                  _buildCompactStatsBar(context, l10n, stats, isDark, isOfficial),
+                  const SizedBox(height: 12),
+
+                  _buildCompactStatsBar(context, l10n, stats, isOfficial),
                 ],
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildAvatarFallback(String name, double size) {
+  Widget _buildAvatarFallback(FolioTokens t, String name, double size) {
     final clean = name.trim();
     final initial = clean.isNotEmpty ? clean[0].toUpperCase() : 'C';
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
+      color: t.contrastBlock,
       child: Center(
         child: Text(
           initial,
-          style: GoogleFonts.outfit(
-            fontSize: size * 0.45,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+          style: FolioTypography.display(
+            color: t.contrastInk,
+            fontSize: size * 0.44,
           ),
         ),
       ),
@@ -545,91 +507,64 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   }
 
   Widget _buildUnifiedHorizontalRail(
-      BuildContext context, Map<String, dynamic> userData, bool isDark, AppLocalizations l10n) {
+      BuildContext context, Map<String, dynamic> userData, AppLocalizations l10n) {
+    final t = context.folio;
     final List<dynamic> rawGenres =
         (userData['genres'] as List<dynamic>?) ?? [];
-    
+
     final List<Widget> items = [];
 
-    // 1. Genres
     for (var genre in rawGenres.take(4)) {
       final translated = CategoryHelper.getTranslatedCategory(context, genre.toString());
       items.add(
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.08),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.auto_awesome,
-                  size: 11, color: Colors.orange.withValues(alpha: 0.9)),
-              const SizedBox(width: 4),
-              Text(
-                translated,
-                style: GoogleFonts.outfit(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.85)
-                      : Colors.black87,
-                ),
-              ),
-            ],
-          ),
+        FolioMonoBadge(
+          label: translated,
+          icon: Icons.auto_awesome_rounded,
+          backgroundColor: t.surfaceCard,
+          textColor: t.inkPrimary,
+          borderColor: t.borderSubtle,
         ),
       );
     }
 
-    // 2. Channel Link
-    items.add(_buildChannelRailItem(context, isDark, l10n));
+    items.add(_buildChannelRailItem(context, l10n));
 
-    // 3. Socials
     if (userData['instagram']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
+        context,
         FontAwesomeIcons.instagram,
         "Instagram",
-        Colors.orange,
+        t.signalCoral,
         () => _launchURL("https://instagram.com/${userData['instagram']}"),
-        isDark,
       ));
     }
     if (userData['twitter']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
+        context,
         FontAwesomeIcons.xTwitter,
         "X",
-        isDark ? Colors.white : Colors.black,
+        t.inkPrimary,
         () => _launchURL("https://twitter.com/${userData['twitter']}"),
-        isDark,
       ));
     }
     if (userData['tiktok']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
+        context,
         FontAwesomeIcons.tiktok,
         "TikTok",
-        isDark ? Colors.white : Colors.black,
+        t.inkPrimary,
         () => _launchURL("https://tiktok.com/@${userData['tiktok']}"),
-        isDark,
       ));
     }
     if (userData['customUrl']?.toString().isNotEmpty == true) {
       items.add(_buildSocialRailItem(
+        context,
         Icons.link_rounded,
         userData['customUrlTitle']?.toString().isNotEmpty == true
             ? userData['customUrlTitle'].toString()
             : "Link",
-        Colors.blue,
+        t.petrolTeal,
         () => _launchURL(userData['customUrl'].toString()),
-        isDark,
       ));
     }
 
@@ -648,8 +583,8 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     );
   }
 
-  Widget _buildChannelRailItem(
-      BuildContext context, bool isDark, AppLocalizations l10n) {
+  Widget _buildChannelRailItem(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('channels')
@@ -684,67 +619,43 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
               ),
             ),
           ),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: isDark ? 0.12 : 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.chat_bubble_outline_rounded,
-                    size: 11, color: Colors.orange.withValues(alpha: 0.95)),
-                const SizedBox(width: 4),
-                Text(
-                  "$channelLabel • $memberCount",
-                  style: GoogleFonts.outfit(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.orange.withValues(alpha: 0.95),
-                  ),
-                ),
-              ],
-            ),
+          borderRadius: BorderRadius.circular(8),
+          child: FolioMonoBadge(
+            label: "$channelLabel • $memberCount",
+            icon: Icons.chat_bubble_outline_rounded,
+            backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+            textColor: t.signalCoral,
+            borderColor: t.signalCoral.withValues(alpha: 0.35),
           ),
         );
       },
     );
   }
 
-  Widget _buildSocialRailItem(IconData icon, String label, Color color,
-      VoidCallback onTap, bool isDark) {
+  Widget _buildSocialRailItem(
+      BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
+    final t = context.folio;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.05),
-          ),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: 5),
             Text(
               label,
-              style: GoogleFonts.outfit(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.8)
-                    : Colors.black87,
+              style: FolioTypography.mono(
+                color: t.inkPrimary,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -754,20 +665,11 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   }
 
   Widget _buildCompactStatsBar(BuildContext context, AppLocalizations l10n,
-      Map<String, dynamic> stats, bool isDark, bool isOfficial) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.black.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
+      Map<String, dynamic> stats, bool isOfficial) {
+    final t = context.folio;
+    return FolioBentoCard(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      borderRadius: FolioMetrics.midRadius,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -786,7 +688,7 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
             ),
           ),
           if (!isOfficial) ...[
-            _buildCompactDivider(isDark),
+            _buildCompactDivider(t),
             _buildCompactStat(
               context,
               l10n.following,
@@ -802,14 +704,14 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
               ),
             ),
           ],
-          _buildCompactDivider(isDark),
+          _buildCompactDivider(t),
           _buildCompactStat(
             context,
             l10n.works,
             stats['works'] ?? 0,
             widget.onTapStories,
           ),
-          _buildCompactDivider(isDark),
+          _buildCompactDivider(t),
           _buildCompactStat(
             context,
             l10n.metricReads,
@@ -823,29 +725,26 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
 
   Widget _buildCompactStat(
       BuildContext context, String label, int value, VoidCallback? onTap) {
+    final t = context.folio;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               _formatNumber(value),
-              style: GoogleFonts.outfit(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: FolioTypography.display(color: t.inkPrimary, fontSize: 16.5),
             ),
             const SizedBox(height: 2),
             Text(
               label.toUpperCase(),
-              style: GoogleFonts.outfit(
+              style: FolioTypography.mono(
+                color: t.inkMuted,
                 fontSize: 9,
-                color: Colors.grey,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -854,28 +753,22 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     );
   }
 
-  Widget _buildCompactDivider(bool isDark) {
-    return Container(
-      height: 20,
-      width: 1,
-      color: isDark ? Colors.white12 : Colors.black12,
-    );
+  Widget _buildCompactDivider(FolioTokens t) {
+    return Container(height: 22, width: 1, color: t.borderSubtle);
   }
 
   Widget _buildGlassRoundButton(IconData icon, VoidCallback onTap) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          color: Colors.black.withValues(alpha: 0.28),
-          child: IconButton(
-            icon: Icon(icon, color: Colors.white, size: 18),
-            onPressed: onTap,
-            padding: const EdgeInsets.all(8),
-            constraints: const BoxConstraints(),
-          ),
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.56),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white, size: 17),
+        onPressed: onTap,
+        padding: const EdgeInsets.all(8),
+        constraints: const BoxConstraints(),
       ),
     );
   }
@@ -883,85 +776,116 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
   Widget _buildHeaderAction(
       BuildContext context, IconData icon, String label, VoidCallback onTap,
       {bool isPrimary = false, Color? customColor}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = customColor ?? Colors.orange;
+    final t = context.folio;
+    final primaryColor = customColor ?? t.signalCoral;
 
-    return ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary
-            ? primaryColor
-            : (isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.05)),
-        foregroundColor: isPrimary
-            ? Colors.white
-            : (isDark ? Colors.white : Colors.black87),
-        elevation: isPrimary ? 2 : 0,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        minimumSize: const Size(0, 36),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: isPrimary
-              ? BorderSide.none
-              : BorderSide(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.08)),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: isPrimary ? primaryColor : t.surfaceCard,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isPrimary ? t.contrastBlock : t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
-        ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 13.5,
+              color: isPrimary ? Colors.white : t.inkPrimary,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: FolioTypography.mono(
+                color: isPrimary ? Colors.white : t.inkPrimary,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _showMoreMenu(BuildContext context, AppLocalizations l10n) {
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (c) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.report_problem, color: Colors.orange),
-              title: Text(l10n.reportUser),
-              onTap: () {
-                Navigator.pop(c);
-                widget.onReport();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.block, color: Colors.red),
-              title: Text(l10n.blockUser),
-              onTap: () {
-                Navigator.pop(c);
-                widget.onBlock();
-              },
-            ),
-            if (widget.onSync != null)
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
               ListTile(
-                leading: const Icon(Icons.sync, color: Colors.blue),
-                title: Text(l10n.syncStats),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                leading: Icon(Icons.report_problem_outlined, color: t.signalCoral),
+                title: Text(
+                  l10n.reportUser,
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   Navigator.pop(c);
-                  widget.onSync!();
+                  widget.onReport();
                 },
               ),
-          ],
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                leading: Icon(Icons.block_rounded, color: t.statusDanger),
+                title: Text(
+                  l10n.blockUser,
+                  style: FolioTypography.body(color: t.statusDanger, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(c);
+                  widget.onBlock();
+                },
+              ),
+              if (widget.onSync != null)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(Icons.sync_rounded, color: t.petrolTeal),
+                  title: Text(
+                    l10n.syncStats,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(c);
+                    widget.onSync!();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

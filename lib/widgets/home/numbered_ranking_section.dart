@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
+import '../mobile/folio_bento.dart';
 import '../skeleton/skeleton_loaders.dart';
 
-/// Netflix/Spotify Top 10 tarzı sıralama bölümü.
-/// Her kart, soldan taşan büyük bir sıra numarası ile gösterilir.
+/// Top 10 Neo-Swiss ranked story strip with oversized tabular index numerals.
 class NumberedRankingSection extends StatelessWidget {
   final String title;
   final Future<List<Map<String, dynamic>>> future;
@@ -23,46 +24,18 @@ class NumberedRankingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header with crown icon
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.amber.withOpacity(0.2),
-                      Colors.orange.withOpacity(0.15),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.emoji_events_rounded,
-                    size: 18, color: Colors.amber),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: GoogleFonts.outfit(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                  color: headerColor,
-                ),
-              ),
-            ],
-          ),
+        FolioSectionHeader(
+          title: title,
+          accentColor: t.signalCoral,
         ),
-        const SizedBox(height: 4),
-
-        // Ranking cards
+        const SizedBox(height: 12),
         SizedBox(
-          height: 200,
+          height: 204,
           child: FutureBuilder<List<Map<String, dynamic>>>(
             future: future,
             builder: (context, snapshot) {
@@ -75,10 +48,9 @@ class NumberedRankingSection extends StatelessWidget {
               }
 
               final stories = snapshot.data!.take(10).toList();
-
               return ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 16),
+                padding: const EdgeInsets.only(left: 16, right: 8),
                 physics: const BouncingScrollPhysics(),
                 itemCount: stories.length,
                 itemBuilder: (context, index) {
@@ -104,16 +76,16 @@ class NumberedRankingSection extends StatelessWidget {
       itemBuilder: (context, index) {
         return SkeletonShim(
           child: Container(
-            width: 155,
+            width: 158,
             margin: const EdgeInsets.only(right: 12),
             child: Row(
               children: [
-                Container(width: 35, color: Colors.transparent),
+                const SizedBox(width: 30),
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                     ),
                   ),
                 ),
@@ -139,79 +111,68 @@ class _RankingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final docId = data['_id'] as String? ?? '';
-    final title = data['title'] ?? '';
-    final author = data['realAuthorName'] ?? data['authorName'] ?? '';
+    final title = (data['title'] ?? '').toString();
+    final author = (data['realAuthorName'] ?? data['authorName'] ?? '').toString();
     final coverUrl = data['coverUrl'] ?? FirestoreConstants.placeholderImage;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
 
-    // Rank-based accent colors
-    final Color rankColor;
-    switch (rank) {
-      case 1:
-        rankColor = const Color(0xFFFFD700); // Gold
-        break;
-      case 2:
-        rankColor = const Color(0xFFC0C0C0); // Silver
-        break;
-      case 3:
-        rankColor = const Color(0xFFCD7F32); // Bronze
-        break;
-      default:
-        rankColor = isDark ? Colors.white24 : Colors.black26;
-    }
+    final Color rankColor = switch (rank) {
+      1 => t.signalCoral,
+      2 => t.petrolTeal,
+      3 => t.inkPrimary,
+      _ => t.inkMuted,
+    };
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (c) => StoryDetailScreen(
-            storyTitle: title,
-            imageUrl: coverUrl,
-            storyId: docId,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (c) => StoryDetailScreen(
+              storyTitle: title,
+              imageUrl: coverUrl,
+              storyId: docId,
+            ),
           ),
-        ),
-      ),
+        );
+      },
       onLongPress: () => onLongPress?.call(context, docId, data),
       child: Container(
-        width: 155,
-        margin: const EdgeInsets.only(right: 8),
+        width: 160,
+        margin: const EdgeInsets.only(right: 10),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Cover card (offset right to make room for number)
             Positioned(
-              left: 30,
+              left: 28,
               top: 0,
               bottom: 0,
               right: 0,
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: rank <= 3
-                          ? rankColor.withOpacity(0.2)
-                          : Colors.black.withOpacity(isDark ? 0.3 : 0.1),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: t.surfaceCard,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: rank == 1 ? t.signalCoral : t.borderSubtle,
+                    width: rank == 1 ? 1.4 : FolioMetrics.hairline,
+                  ),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       CachedNetworkImage(
                         imageUrl: coverUrl,
                         fit: BoxFit.cover,
-                        memCacheHeight: 500,
-                        errorWidget: (c, u, e) =>
-                            Container(color: Colors.grey[900]),
+                        memCacheHeight: 480,
+                        errorWidget: (c, u, e) => Container(
+                          color: t.surfaceElevated,
+                        ),
                       ),
-                      // Bottom gradient
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -219,13 +180,36 @@ class _RankingCard extends StatelessWidget {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              Colors.black.withOpacity(0.85),
+                              Colors.black.withValues(alpha: 0.88),
                             ],
-                            stops: const [0.45, 1.0],
+                            stops: const [0.42, 1.0],
                           ),
                         ),
                       ),
-                      // Info
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: rank <= 3 ? rankColor : t.contrastBlock,
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius,
+                            ),
+                          ),
+                          child: Text(
+                            '#${rank.toString().padLeft(2, '0')}',
+                            style: FolioTypography.mono(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
                       Positioned(
                         bottom: 10,
                         left: 10,
@@ -236,48 +220,53 @@ class _RankingCard extends StatelessWidget {
                           children: [
                             Text(
                               title,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                height: 1.2,
-                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.display(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                letterSpacing: -0.25,
+                                height: 1.15,
+                              ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               author,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white54,
-                                fontSize: 10,
-                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.body(
+                                color: Colors.white70,
+                                fontSize: 10.5,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                const Icon(Icons.remove_red_eye_rounded,
-                                    color: Colors.white38, size: 10),
+                                const Icon(
+                                  Icons.visibility_rounded,
+                                  color: Colors.white60,
+                                  size: 10,
+                                ),
                                 const SizedBox(width: 3),
                                 Text(
                                   _formatNumber(stats['views'] ?? 0),
-                                  style: const TextStyle(
-                                    color: Colors.white38,
-                                    fontSize: 10,
+                                  style: FolioTypography.mono(
+                                    color: Colors.white70,
+                                    fontSize: 9.5,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Icon(Icons.star_rounded,
-                                    color: Colors.amber.withOpacity(0.5),
-                                    size: 10),
-                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.star_rounded,
+                                  color: t.signalCoral,
+                                  size: 11,
+                                ),
+                                const SizedBox(width: 2),
                                 Text(
                                   _formatNumber(stats['likes'] ?? 0),
-                                  style: const TextStyle(
-                                    color: Colors.white38,
-                                    fontSize: 10,
+                                  style: FolioTypography.mono(
+                                    color: Colors.white70,
+                                    fontSize: 9.5,
                                   ),
                                 ),
                               ],
@@ -291,24 +280,18 @@ class _RankingCard extends StatelessWidget {
               ),
             ),
 
-            // Rank number (overlaps left edge)
+            // Large Swiss numeral anchor on left gutter
             Positioned(
               left: 0,
-              bottom: 10,
+              bottom: 8,
               child: Text(
                 '$rank',
-                style: GoogleFonts.outfit(
-                  fontSize: 72,
-                  fontWeight: FontWeight.w900,
-                  height: 0.85,
+                style: FolioTypography.display(
                   color: rankColor,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black.withOpacity(0.5),
-                      blurRadius: 8,
-                      offset: const Offset(2, 2),
-                    ),
-                  ],
+                  fontSize: 64,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -3,
+                  height: 0.85,
                 ),
               ),
             ),

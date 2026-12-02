@@ -1,5 +1,6 @@
-import 'dart:async' show Completer;
-import 'dart:ui' show PointerDeviceKind;
+import 'dart:async' show Completer, unawaited;
+import 'dart:isolate' show ReceivePort;
+import 'dart:ui' show IsolateNameServer, PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
@@ -22,10 +23,13 @@ import 'firebase_options.dart';
 import 'screens/story_detail_screen.dart';
 import 'screens/chat/chat_detail_screen.dart';
 import 'screens/chat/channels/channel_chat_screen.dart';
+import 'screens/notification_screen.dart';
+import 'screens/public_profile_screen.dart';
 import 'screens/profile_check_wrapper.dart';
 import 'services/notification_service.dart';
 import 'services/smart_retention_notification_service.dart';
 import 'services/app_config_service.dart';
+import 'services/ad_helper.dart';
 import 'services/music_service.dart';
 import 'services/home_widget_service.dart';
 import 'screens/reading_screen.dart';
@@ -38,6 +42,7 @@ import 'package:codex_app/models/chat_message_adapter.dart';
 import 'package:codex_app/models/chat_summary_adapter.dart';
 
 import 'theme/app_theme.dart';
+import 'theme/mobile_folio_theme.dart';
 import 'providers/theme_mode_provider.dart';
 import 'providers/locale_provider.dart';
 import 'utils/web_url_helper.dart';
@@ -82,11 +87,6 @@ void main() async {
   // Android 15+ edge-to-edge support (no deprecated system bar color APIs)
   if (!kIsWeb) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ));
   }
 
   // Register timeago locales
@@ -107,25 +107,113 @@ void main() async {
   );
 }
 
-void _handleNotificationClick(RemoteMessage message) {
-  if (message.data['type'] == 'chat') {
-    navigatorKey.currentState?.push(MaterialPageRoute(
-        builder: (context) => ChatDetailScreen(
-              chatId: message.data['chatId'],
-              otherUserId: message.data['userId'] ?? "",
-              otherUserName: message.notification?.title ?? "Kullanıcı",
-              otherUserImg: message.data['senderImg'] ??
-                  "https://picsum.photos/150",
-            )));
-  } else if (message.data['type'] == 'story') {
-    navigatorKey.currentState?.push(MaterialPageRoute(
-        builder: (context) => StoryDetailScreen(
-              storyId: message.data['storyId'],
-              storyTitle: message.notification?.title ?? "Hikaye",
-              imageUrl:
-                  message.data['storyImg'] ?? "https://picsum.photos/150",
-            )));
+void _handleNotificationData(
+  Map<String, dynamic> data, {
+  String? fallbackTitle,
+  int retryAttempt = 0,
+}) {
+  if (data.isEmpty) return;
+  final nav = navigatorKey.currentState;
+  if (nav == null) {
+    if (retryAttempt < 3) {
+      Future.delayed(
+        const Duration(milliseconds: 500),
+        () => _handleNotificationData(
+          data,
+          fallbackTitle: fallbackTitle,
+          retryAttempt: retryAttempt + 1,
+        ),
+      );
+    }
+    return;
   }
+
+  final String type = (data['type'] ?? '').toString().trim();
+  final String relatedId = (data['relatedId'] ?? '').toString().trim();
+  final String title =
+      (data['_title'] ?? data['title'] ?? fallbackTitle ?? 'Codex')
+          .toString();
+
+  if (type == 'chat') {
+    final String chatId =
+        (data['chatId'] ?? '').toString().trim().isNotEmpty
+            ? data['chatId'].toString().trim()
+            : relatedId;
+    if (chatId.isNotEmpty) {
+      nav.push(
+        MaterialPageRoute(
+          builder: (context) => ChatDetailScreen(
+            chatId: chatId,
+            otherUserId: (data['userId'] ?? data['senderId'] ?? '').toString(),
+            otherUserName: title.isNotEmpty ? title : 'Kullanıcı',
+            otherUserImg:
+                (data['senderImg'] ?? data['userImage'] ?? '').toString(),
+          ),
+        ),
+      );
+      return;
+    }
+  }
+
+  const storyTypes = {
+    'story',
+    'like',
+    'comment',
+    'inline_comment',
+    'chapter',
+    'new_chapter',
+    'new_story',
+    'story_like',
+    'library_add',
+    'gift',
+    'gift_chapter',
+    'co_author_invite',
+    'like_comment',
+  };
+
+  final String storyId =
+      (data['storyId'] ?? '').toString().trim().isNotEmpty
+          ? data['storyId'].toString().trim()
+          : (storyTypes.contains(type) ? relatedId : '');
+
+  if (storyId.isNotEmpty) {
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => StoryDetailScreen(
+          storyId: storyId,
+          storyTitle: (data['storyTitle'] ?? title).toString(),
+          imageUrl: (data['storyImg'] ?? data['coverUrl'] ?? '').toString(),
+        ),
+      ),
+    );
+    return;
+  }
+
+  if (type == 'follow') {
+    final String profileUserId =
+        (data['senderId'] ?? data['userId'] ?? relatedId).toString().trim();
+    if (profileUserId.isNotEmpty) {
+      nav.push(
+        MaterialPageRoute(
+          builder: (context) => PublicProfileScreen(userId: profileUserId),
+        ),
+      );
+      return;
+    }
+  }
+
+  nav.push(
+    MaterialPageRoute(
+      builder: (context) => const NotificationScreen(),
+    ),
+  );
+}
+
+void _handleNotificationClick(RemoteMessage message) {
+  _handleNotificationData(
+    Map<String, dynamic>.from(message.data),
+    fallbackTitle: message.notification?.title,
+  );
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -135,26 +223,59 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
-  // Resolved brightness flag retained for backward compatibility with the many
-  // widgets that still expect a `bool isDarkMode` parameter. Source of truth is
-  // [themeModeProvider]; this is recomputed on every build.
-  bool _isDarkMode = false;
   bool _configLoaded = false;
   bool _isInitialized = false;
   bool _adsInitStarted = false;
+  bool _precachedImages = false;
+  bool? _lastOverlayIsDark;
   User? _currentUser;
   late AppLinks _appLinks;
+  ReceivePort? _foregroundPort;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    NotificationService.onNotificationTap = (data) {
+      _handleNotificationData(data);
+    };
+    _registerForegroundIsolate();
     _initializeApp();
     _initDeepLinks();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed &&
+        _firebaseInitialized &&
+        FirebaseAuth.instance.currentUser != null) {
+      NotificationService.saveTokenToDatabase();
+      NotificationService.resetBadgeCount();
+    }
+  }
+
+  void _registerForegroundIsolate() {
+    if (kIsWeb) return;
+    try {
+      IsolateNameServer.removePortNameMapping(SyncService.foregroundIsolatePortName);
+      _foregroundPort = ReceivePort();
+      IsolateNameServer.registerPortWithName(
+        _foregroundPort!.sendPort,
+        SyncService.foregroundIsolatePortName,
+      );
+    } catch (_) {}
+  }
+
+  @override
   void dispose() {
+    if (!kIsWeb) {
+      try {
+        IsolateNameServer.removePortNameMapping(SyncService.foregroundIsolatePortName);
+      } catch (_) {}
+      _foregroundPort?.close();
+      _foregroundPort = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -169,9 +290,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Precache critical images during splash
-    precacheImage(const AssetImage('assets/images/logo1.png'), context);
-    precacheImage(const AssetImage('assets/images/duet_badge.jpg'), context);
+    if (!_precachedImages) {
+      _precachedImages = true;
+      // Precache critical images once during startup instead of on every dependency change
+      precacheImage(const AssetImage('assets/images/logo1.png'), context);
+      precacheImage(const AssetImage('assets/images/duet_badge.jpg'), context);
+    }
   }
 
   Future<void> _initDeepLinks() async {
@@ -328,12 +452,6 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
               debugPrint("❌ HiveCacheService error: $e");
             }
           }(),
-          // Home widget data sync
-          () async {
-            try {
-              await HomeWidgetService.instance.updateWidgetData();
-            } catch (_) {}
-          }(),
         ]).timeout(
           const Duration(seconds: 10),
           onTimeout: () {
@@ -342,6 +460,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           },
         );
       }
+
+      // Sync home screen widget without blocking splash exit
+      unawaited(HomeWidgetService.instance.updateWidgetData().catchError((_) {}));
 
       // Check auth state - only if Firebase is available
       if (!_firebaseInitialized) {
@@ -362,6 +483,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
         // Listen for future auth changes (Reactive)
         FirebaseAuth.instance.authStateChanges().listen((user) {
+          if (user != null) {
+            NotificationService.saveTokenToDatabase();
+          }
           if (mounted) {
             setState(() => _currentUser = user);
           }
@@ -423,31 +547,43 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _initializeAdsWithPrivacyConsent() async {
+    // 1. Google UMP (EEA/UK GDPR rıza formu kontrolü)
+    // Yalnızca UMP bilgi güncellemesine zaman aşımı uygula; kullanıcı açık rıza
+    // formunu okurken ATT veya MobileAds başlatılmasını tetikleme.
     try {
-      // 1. Google UMP (EEA/UK GDPR rıza formu kontrolü)
       final params = ConsentRequestParameters();
-      final completer = Completer<void>();
+      final infoCompleter = Completer<bool>();
       ConsentInformation.instance.requestConsentInfoUpdate(
         params,
-        () async {
-          try {
-            await ConsentForm.loadAndShowConsentFormIfRequired((formError) {
-              if (formError != null) {
-                debugPrint("⚠️ UMP ConsentForm error: ${formError.message}");
-              }
-            });
-          } catch (e) {
-            debugPrint("⚠️ UMP ConsentForm exception: $e");
-          } finally {
-            if (!completer.isCompleted) completer.complete();
-          }
+        () {
+          if (!infoCompleter.isCompleted) infoCompleter.complete(true);
         },
         (error) {
-          debugPrint("⚠️ UMP consent update failed: ${error.message}");
-          if (!completer.isCompleted) completer.complete();
+          debugPrint(
+            "⚠️ UMP consent update failed (${error.errorCode}): ${error.message}",
+          );
+          if (!infoCompleter.isCompleted) infoCompleter.complete(false);
         },
       );
-      await completer.future.timeout(const Duration(seconds: 6), onTimeout: () {});
+
+      final infoUpdated = await infoCompleter.future
+          .timeout(const Duration(seconds: 8), onTimeout: () => false);
+
+      if (infoUpdated) {
+        final formCompleter = Completer<void>();
+        await ConsentForm.loadAndShowConsentFormIfRequired((formError) {
+          if (formError != null) {
+            debugPrint(
+              "⚠️ UMP ConsentForm error (${formError.errorCode}): ${formError.message}",
+            );
+          }
+          if (!formCompleter.isCompleted) formCompleter.complete();
+        }).catchError((Object e) {
+          debugPrint("⚠️ UMP ConsentForm exception: $e");
+          if (!formCompleter.isCompleted) formCompleter.complete();
+        });
+        await formCompleter.future;
+      }
     } catch (e) {
       debugPrint("⚠️ Consent flow error: $e");
     }
@@ -458,30 +594,41 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         const attChannel = MethodChannel('com.codex.story.official/att');
         await attChannel
             .invokeMethod<int>('requestTrackingAuthorization')
-            .timeout(const Duration(seconds: 15), onTimeout: () => null);
+            .timeout(const Duration(seconds: 60), onTimeout: () => null);
       } catch (e) {
         debugPrint("⚠️ iOS ATT request error: $e");
       }
     }
 
-    // 3. Reklam SDK'sını başlat (başarısız olursa bir kez tekrar dene)
+    // 3. Test cihaz yapılandırması ve Reklam SDK başlatma (yalnızca başarıda ready)
+    await AdHelper.configureRequestConfiguration();
+    var initialized = false;
     try {
       await MobileAds.instance
           .initialize()
           .timeout(const Duration(seconds: 10));
+      initialized = true;
       debugPrint("✅ MobileAds SDK initialized.");
     } catch (e) {
       debugPrint("⚠️ MobileAds initialization error (retrying): $e");
-      await Future.delayed(const Duration(seconds: 4));
+      await Future<void>.delayed(const Duration(seconds: 4));
       try {
         await MobileAds.instance
             .initialize()
             .timeout(const Duration(seconds: 10));
+        initialized = true;
         debugPrint("✅ MobileAds SDK initialized on retry.");
       } catch (e2) {
-        debugPrint("⚠️ MobileAds retry initialization error: $e2");
+        debugPrint("❌ MobileAds retry initialization failed: $e2");
+        AdHelper.recordAdFailure(
+          placement: 'sdk_init',
+          adUnitId: 'sdk_initialize',
+          code: -1,
+          message: e2.toString(),
+        );
       }
-    } finally {
+    }
+    if (initialized) {
       adSdkReady.value = true;
     }
   }
@@ -529,17 +676,37 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // Resolve current theme mode and effective dark flag from provider +
-    // platform brightness. Refreshed on every rebuild so didChangePlatformBrightness
-    // and provider updates both flow through to MaterialApp + child widgets.
     final themeMode = ref.watch(themeModeProvider);
     final platformBrightness =
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
-    _isDarkMode = isDarkResolved(themeMode, platformBrightness);
+    final bool isDark = isDarkResolved(themeMode, platformBrightness);
+
+    if (!kIsWeb && _lastOverlayIsDark != isDark) {
+      _lastOverlayIsDark = isDark;
+      SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
+      ));
+    }
+
+    final ThemeData resolvedLightTheme = kIsWeb
+        ? AppTheme.lightTheme(AppConfig.primaryColor)
+        : MobileFolioTheme.lightTheme();
+    final ThemeData resolvedDarkTheme = kIsWeb
+        ? AppTheme.darkTheme(AppConfig.primaryColor)
+        : MobileFolioTheme.darkTheme();
+    final Color splashBgColor = kIsWeb
+        ? (isDark ? CodexTokens.dark.bgCanvas : CodexTokens.light.bgCanvas)
+        : (isDark ? FolioTokens.dark.bgCanvas : FolioTokens.light.bgCanvas);
 
     if (!_isInitialized) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: resolvedLightTheme,
+        darkTheme: resolvedDarkTheme,
+        themeMode: themeMode,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           AppFlowyEditorLocalizations.delegate,
@@ -562,12 +729,12 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           return const Locale('en', '');
         },
         home: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: splashBgColor,
           body: Center(
             child: Image.asset(
               'assets/images/logo1.png',
-              width: 300,
-              height: 300,
+              width: 240,
+              height: 240,
             ),
           ),
         ),
@@ -614,11 +781,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         }
         return const Locale('en', '');
       },
-      theme: AppTheme.darkTheme(),
-      darkTheme: AppTheme.darkTheme(),
-      themeMode: ThemeMode.dark,
+      theme: resolvedLightTheme,
+      darkTheme: resolvedDarkTheme,
+      themeMode: themeMode,
       scrollBehavior: kIsWeb ? const _WebSmoothScrollBehavior() : null,
-      home: ProfileCheckWrapper(_currentUser?.uid, true, toggleTheme),
+      home: ProfileCheckWrapper(_currentUser?.uid, isDark, toggleTheme),
     );
   }
 }

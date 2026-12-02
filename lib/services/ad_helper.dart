@@ -1,6 +1,12 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdHelper {
+  static const String _testDeviceIdsDefine = String.fromEnvironment(
+    'ADMOB_TEST_DEVICE_IDS',
+  );
+
   static const _androidProductionBannerId =
       'ca-app-pub-4348464336484193/8200862488';
   static const _androidProductionInterstitialId =
@@ -19,6 +25,57 @@ class AdHelper {
       'ca-app-pub-3940256099942544/1033173712';
   static const _iosTestInterstitialId =
       'ca-app-pub-3940256099942544/4411468910';
+
+  /// Applies optional QA test device IDs supplied via `--dart-define=ADMOB_TEST_DEVICE_IDS=id1,id2`.
+  static Future<void> configureRequestConfiguration() async {
+    if (kIsWeb || _testDeviceIdsDefine.trim().isEmpty) return;
+    final ids = _testDeviceIdsDefine
+        .split(',')
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toList();
+    if (ids.isEmpty) return;
+
+    try {
+      await MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(testDeviceIds: ids),
+      );
+      debugPrint('AdMob testDeviceIds configured (${ids.length}).');
+    } catch (e) {
+      debugPrint('AdMob testDeviceIds configuration error: $e');
+    }
+  }
+
+  /// Logs structured ad diagnostics and forwards failure telemetry to Firebase Analytics.
+  static void recordAdFailure({
+    required String placement,
+    required String adUnitId,
+    required int code,
+    required String message,
+    String? domain,
+  }) {
+    debugPrint(
+      '[AdMob:$placement] failed (unit=$adUnitId, code=$code, domain=$domain): $message',
+    );
+    try {
+      FirebaseAnalytics.instance
+          .logEvent(
+            name: 'ad_load_failed',
+            parameters: {
+              'placement': placement,
+              'ad_unit_id': adUnitId,
+              'error_code': code,
+              'error_domain': domain ?? 'unknown',
+              'error_message': message.length > 100
+                  ? message.substring(0, 100)
+                  : message,
+            },
+          )
+          .catchError((_) {});
+    } catch (_) {
+      // Skip telemetry silently if Firebase hasn't initialized.
+    }
+  }
 
   static String _platformUnitId({
     required String androidTestId,

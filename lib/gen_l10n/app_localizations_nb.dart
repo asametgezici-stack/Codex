@@ -6928,7 +6928,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get sekmeBulunamadi => 'Fanen ble ikke funnet';
 
   @override
-  String get appleGirisHatasiE => 'Apple-påloggingsfeil: e';
+  String get appleGirisHatasiE => 'Apple-påloggingsfeil';
 
   @override
   String get profiliGoruntule => 'Se profil';
@@ -6970,7 +6970,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get ornCodex32Buyuk => 'Eks: Codex 3.2 stor oppdatering!';
 
   @override
-  String get yeniBolumOlusturVe => 'Opprett og monter ny partisjon';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Oppretter automatisk utkast';
@@ -7079,11 +7079,10 @@ class AppLocalizationsNb extends AppLocalizations {
   String get dileOzelBildirim => 'SPRÅKSPESIFIK MERKNAD';
 
   @override
-  String get fotografYuklenemediE => 'Kunne ikke laste inn bildet: e';
+  String get fotografYuklenemediE => 'Kunne ikke laste inn bildet';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Ny seksjon opprettet og koblet til: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Ny seksjon opprettet og koblet til';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7165,16 +7164,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get onizleTest => 'Forhåndsvisning (test)';
 
   @override
-  String get ceviriHatasiE => 'Oversettelsesfeil: e';
+  String get ceviriHatasiE => 'Oversettelsesfeil';
 
   @override
-  String get hataE => 'Feil: e';
+  String get hataE => 'Feil';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Feil ved valg av lydfil: e';
+  String get sesDosyasiSecilirkenHata => 'Feil ved valg av lydfil';
 
   @override
-  String get konumAlinamadiE => 'Kunne ikke hente plassering: e';
+  String get konumAlinamadiE => 'Kunne ikke hente plassering';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Reparasjoner lagrer sekvensdata.';
@@ -7248,7 +7247,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get yorumBegenisi => 'Kommenter liker';
 
   @override
-  String get oynatmaHatasiE => 'Avspillingsfeil: e';
+  String get oynatmaHatasiE => 'Avspillingsfeil';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7329,7 +7328,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get mesajiniz => 'Din melding...';
 
   @override
-  String get hataOlustuE => 'Feil oppstod: e';
+  String get hataOlustuE => 'Feil oppstod';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Varsler blir sendt...';

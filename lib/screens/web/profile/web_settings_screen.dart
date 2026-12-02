@@ -5,21 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../wallet_screen.dart';
-import '../../auth_screen.dart';
-import '../../blocked_users_screen.dart';
-import '../../subscribers_screen.dart';
-import '../../my_subscriptions_screen.dart';
-import '../../story_pricing_settings_screen.dart';
-import '../../book_club_screen.dart';
-import '../../writing_marathon_screen.dart';
-import '../../reading_challenges_screen.dart';
-import '../../writing_streak_screen.dart';
-import '../../codex_wrapped_screen.dart';
-import '../../leaderboard_screen.dart';
-import '../../notification_screen.dart';
-import '../../../widgets/auth/login_dialog.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../admin/web_admin_screen.dart';
+import '../widgets/web_app_shell.dart';
+import 'web_settings_subpages.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../services/settings_service.dart';
 import '../../../providers/locale_provider.dart';
@@ -27,7 +18,6 @@ import '../../../providers/theme_mode_provider.dart';
 import '../../../widgets/settings/application_dialogs.dart';
 import '../../../widgets/settings/manage_subscription_dialog.dart';
 import '../../../widgets/profile/change_password_dialog.dart';
-import '../widgets/web_footer.dart';
 import '../../../widgets/web/web_info_dialog.dart';
 import '../web_main_screen.dart';
 
@@ -104,7 +94,6 @@ class WebSettingsScreen extends ConsumerStatefulWidget {
 
 class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
   final _service = SettingsService();
-  final TextEditingController _searchController = TextEditingController();
   int _selectedCategoryIndex = 0; // 0: Hesap, 1: Dil & Bölge, 2: Görünüm, 3: Yazar & Gelir, 4: Topluluk, 5: Yasal, 6: Admin
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   String _languageSearchQuery = '';
@@ -131,50 +120,6 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
       }
     });
     WebUrlHelper.setUrl('/settings?tab=${WebSettingsScreen.tabNameFromIndex(_selectedCategoryIndex)}');
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _onNavigateRail(int index, {String? query}) {
-    final routes = [
-      '/',
-      '/explore',
-      '/discussions',
-      '/messages',
-      '/write',
-      '/library',
-      '/profile',
-    ];
-    if (index >= 0 && index < routes.length) {
-      if (index == 1 && query != null && query.isNotEmpty) {
-        WebUrlHelper.setUrl('/explore?q=${Uri.encodeComponent(query)}');
-      } else {
-        WebUrlHelper.setUrl(routes[index]);
-      }
-    }
-    if (Navigator.canPop(context)) {
-      if (query != null && query.isNotEmpty) {
-        Navigator.pop(context, {'tab': index, 'query': query});
-      } else {
-        Navigator.pop(context, index);
-      }
-    } else {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => WebMainScreen(
-            isDarkMode: isDark,
-            toggleTheme: () => ref.read(themeModeProvider.notifier).toggleLightDark(),
-            initialTabIndex: index,
-          ),
-        ),
-      );
-    }
   }
 
   void _updateTabTitle() {
@@ -233,12 +178,14 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
 
   void _logout(BuildContext context) async {
     await _service.logout();
-    if (mounted) {
+    if (context.mounted) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => AuthScreen(
-            isDarkMode: Theme.of(context).brightness == Brightness.dark,
-            toggleTheme: () {},
+          builder: (_) => WebMainScreen(
+            isDarkMode: isDark,
+            toggleTheme: () => ref.read(themeModeProvider.notifier).toggleLightDark(),
+            initialTabIndex: 0,
           ),
         ),
         (route) => false,
@@ -246,359 +193,113 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
     }
   }
 
-  Widget _buildWebHeaderActions(Color iconColor, Map<String, dynamic>? userData, AppLocalizations l10n) {
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-    final int coins = userData?['codexCoins'] ?? 0;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (currentUserId.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(right: 15),
-            child: ElevatedButton.icon(
-              onPressed: () => LoginDialog.show(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                elevation: 1,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-              icon: const Icon(Icons.login_rounded, size: 16),
-              label: Text(
-                l10n.login,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-            ),
-          )
-        else
-          Container(
-            margin: const EdgeInsets.only(right: 15),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                const SizedBox(width: 6),
-                Text("$coins", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        IconButton(
-          icon: Icon(Icons.emoji_events_outlined, color: iconColor),
-          tooltip: l10n.leaderboard,
-          onPressed: () => _openSubpage('/leaderboard', const LeaderboardScreen(), title: l10n.leaderboard),
-        ),
-        IconButton(
-          icon: Icon(Icons.notifications_outlined, color: iconColor),
-          tooltip: l10n.notifications,
-          onPressed: () => _openSubpage('/notifications', const NotificationScreen(), title: l10n.notifications),
-        ),
-        IconButton(
-          icon: Icon(Theme.of(context).brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode, color: iconColor),
-          onPressed: () => ref.read(themeModeProvider.notifier).toggleLightDark(),
-        ),
-        const SizedBox(width: 6),
-        PopupMenuButton<String>(
-          tooltip: l10n.dilLanguage,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.language, color: iconColor, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  currentLangCode.toUpperCase(),
-                  style: TextStyle(
-                    color: iconColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-              ],
-            ),
-          ),
-          onSelected: (String code) {
-            ref.read(localeProvider.notifier).setLocale(code);
-          },
-          itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-            final name = kLanguageNames[code] ?? code.toUpperCase();
-            final isSelected = code == currentLangCode;
-            return PopupMenuItem<String>(
-              value: code,
-              child: Row(
-                children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.orange : null,
-                    ),
-                  ),
-                  if (isSelected) ...[
-                     const Spacer(),
-                     const Icon(Icons.check, size: 18, color: Colors.orange),
-                  ],
-                ],
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(width: 10),
-      ],
-    );
-  }
-
-  Widget _buildGuestBanner(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.orange.shade800,
-            Colors.deepOrange.shade600,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  "✨ Codex'teki hikayeleri ve bölümleri okumak için lütfen giriş yapın.",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.deepOrange.shade700,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: Text(
-                  l10n.login,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, bool isDark, AppLocalizations l10n, Color iconColor, Map<String, dynamic>? userData) {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(88.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-        ),
-        child: Row(
-          children: [
-            InkWell(
-              onTap: () => _onNavigateRail(0),
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/logo.png', height: 72, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 40),
-            Expanded(
-              child: Container(
-                height: 45,
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (query) {
-                    if (query.trim().isNotEmpty) {
-                      _onNavigateRail(1, query: query.trim());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: l10n.searchBookTitle,
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(25),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.withValues(alpha: 0.1),
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            _buildWebHeaderActions(iconColor, userData, l10n),
-          ],
-        ),
-      ),
-    );
+  void _selectCategory(int index) {
+    if (index == 7) {
+      _logout(context);
+      return;
+    }
+    setState(() => _selectedCategoryIndex = index);
+    WebUrlHelper.setUrl('/settings?tab=${WebSettingsScreen.tabNameFromIndex(index)}');
+    _updateTabTitle();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconColor = isDark ? Colors.white : Colors.black87;
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _userStream,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        }
-        final userData = snapshot.data!.data() as Map<String, dynamic>?;
-        final bool isAdmin = userData?['role'] == 'admin';
+    return WebAppShell(
+      selectedTabIndex: 6,
+      returnPath: '/settings?tab=${WebSettingsScreen.tabNameFromIndex(_selectedCategoryIndex)}',
+      returnTitle: '${_getCategoryTitle(_selectedCategoryIndex, l10n)} - ${l10n.ayarlarCodex}',
+      constrainContent: false,
+      child: StreamBuilder<DocumentSnapshot>(
+        stream: _userStream,
+        builder: (context, snapshot) {
+          if (currentUserId.isNotEmpty && !snapshot.hasData) {
+            return const SingleChildScrollView(child: StoryDetailSkeleton());
+          }
+          final userData = snapshot.data?.data() as Map<String, dynamic>?;
+          final bool isAdmin = userData?['role'] == 'admin';
 
-        return Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          appBar: _buildTopAppBar(context, isDark, l10n, iconColor, userData),
-          body: Column(
-            children: [
-              if (currentUserId.isEmpty) _buildGuestBanner(context, l10n),
-              Expanded(
-                child: Row(
-                  children: [
-                    NavigationRail(
-                      selectedIndex: 6,
-                      onDestinationSelected: _onNavigateRail,
-                labelType: NavigationRailLabelType.all,
-                minWidth: 100,
-                destinations: [
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home),
-                    label: Text(l10n.homeTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.explore_outlined),
-                    selectedIcon: const Icon(Icons.explore),
-                    label: Text(l10n.explore),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.forum_outlined),
-                    selectedIcon: const Icon(Icons.forum),
-                    label: Text(l10n.discussionTitle),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.mark_chat_unread_outlined),
-                    selectedIcon: const Icon(Icons.mark_chat_unread),
-                    label: Text(l10n.messagesTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.edit_note_outlined),
-                    selectedIcon: const Icon(Icons.edit_note),
-                    label: Text(l10n.writeTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.book_outlined),
-                    selectedIcon: const Icon(Icons.book),
-                    label: Text(l10n.library),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.person_outline),
-                    selectedIcon: const Icon(Icons.person),
-                    label: Text(l10n.profile),
-                  ),
-                ],
-              ),
-              const VerticalDivider(thickness: 1, width: 1),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1400),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
-                            child: Column(
+          return SingleChildScrollView(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1400),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isWide = constraints.maxWidth >= 920;
+                    final hPad = isWide ? 40.0 : 16.0;
+                    return Padding(
+                      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: isWide ? 36 : 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildTopHeader(isDark, l10n, userData),
+                          const SizedBox(height: 28),
+                          if (isWide)
+                            Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Top Breadcrumb & Page Banner (NO BACK BUTTON)
-                                _buildTopHeader(isDark, l10n, userData),
-                                const SizedBox(height: 32),
-
-                                // Main 2-Column Layout
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Left Navigation Rail for Settings Sub-categories
-                                    _buildModernSidebar(isDark, isAdmin, l10n),
-                                    const SizedBox(width: 36),
-
-                                    // Right Dynamic Content Panel
-                                    Expanded(
-                                      child: _buildContentPanel(userData, isDark, l10n, isAdmin),
-                                    ),
-                                  ],
+                                _buildModernSidebar(isDark, isAdmin, l10n),
+                                const SizedBox(width: 36),
+                                Expanded(
+                                  child: _buildContentPanel(userData, isDark, l10n, isAdmin),
                                 ),
                               ],
-                            ),
-                          ),
-                        ),
+                            )
+                          else ...[
+                            _buildCompactCategoryStrip(isAdmin, l10n),
+                            const SizedBox(height: 20),
+                            _buildContentPanel(userData, isDark, l10n, isAdmin),
+                          ],
+                          const SizedBox(height: 40),
+                        ],
                       ),
-                      const SizedBox(height: 60),
-                      const WebFooter(),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-},
-);
-}
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCompactCategoryStrip(bool isAdmin, AppLocalizations l10n) {
+    final items = <(int, String, IconData)>[
+      (0, l10n.account, Icons.shield_outlined),
+      (1, l10n.localeName == 'tr' ? 'Dil ve Bölge' : 'Language & Region', Icons.translate_rounded),
+      (2, l10n.appearance, Icons.palette_outlined),
+      (3, l10n.incomeSection, Icons.monetization_on_outlined),
+      (4, l10n.featuresSection, Icons.groups_outlined),
+      (5, l10n.legalSection, Icons.gavel_outlined),
+      if (isAdmin) (6, l10n.adminPanel, Icons.admin_panel_settings_outlined),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: items.map((item) {
+          final isSel = _selectedCategoryIndex == item.$1;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              avatar: Icon(item.$3, size: 16, color: isSel ? Colors.white : Colors.orange),
+              label: Text(item.$2),
+              selected: isSel,
+              selectedColor: Colors.orange,
+              labelStyle: GoogleFonts.outfit(
+                fontWeight: FontWeight.w600,
+                color: isSel ? Colors.white : null,
+              ),
+              onSelected: (_) => _selectCategory(item.$1),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
 
   // ==========================================
   // TOP BREADCRUMB & HEADER (BACK BUTTON REMOVED)
@@ -607,12 +308,13 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
     final name = userData?['name'] ?? userData?['username'] ?? 'Kullanıcı';
     final isVerified = userData?['isVerified'] == true;
 
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
@@ -713,13 +415,14 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
   // MODERN SIDEBAR NAVIGATION
   // ==========================================
   Widget _buildModernSidebar(bool isDark, bool isAdmin, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
       width: 320,
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
@@ -888,15 +591,10 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
         _buildWebCard(
           child: Row(
             children: [
-              CircleAvatar(
+              CodexAvatar(
+                imageUrl: userData?['profilePic']?.toString(),
+                name: (userData?['name'] ?? userData?['username'] ?? l10n.profile).toString(),
                 radius: 42,
-                backgroundColor: Colors.orange.withValues(alpha: 0.2),
-                backgroundImage: userData?['profilePic'] != null && userData!['profilePic'].toString().isNotEmpty
-                    ? NetworkImage(userData['profilePic'])
-                    : null,
-                child: userData?['profilePic'] == null || userData!['profilePic'].toString().isEmpty
-                    ? const Icon(Icons.person, size: 42, color: Colors.orange)
-                    : null,
               ),
               const SizedBox(width: 24),
               Expanded(
@@ -931,7 +629,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           iconColor: Colors.amber,
           title: l10n.mySubscriptionsTitle,
           desc: l10n.localeName == 'tr' ? 'Abone olduğunuz yazarları ve planlarınızı görüntüleyin.' : 'View your active author subscriptions.',
-          onTap: () => _openSubpage('/subscriptions', MySubscriptionsScreen(currentUserId: currentUserId), title: l10n.mySubscriptionsTitle),
+          onTap: () => _openSubpage('/subscriptions', WebSubscriptionsPage(currentUserId: currentUserId), title: l10n.mySubscriptionsTitle),
         ),
         _buildActionTile(
           icon: Icons.lock_reset_rounded,
@@ -948,7 +646,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           iconColor: Colors.orangeAccent,
           title: l10n.blockUser,
           desc: l10n.localeName == 'tr' ? 'Engellediğiniz kullanıcıları listeleyin ve engel durumlarını yönetin.' : 'Manage your blocked users list.',
-          onTap: () => _openSubpage('/blocked-users', const BlockedUsersScreen(), title: l10n.blockUser),
+          onTap: () => _openSubpage('/blocked-users', const WebBlockedUsersPage(), title: l10n.blockUser),
         ),
         _buildActionTile(
           icon: Icons.delete_forever_rounded,
@@ -1032,7 +730,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.orange.withValues(alpha: 0.15)
-                      : (isDark ? const Color(0xFF13141F) : Colors.white),
+                      : CodexTokens.of(context).surfaceCard,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
@@ -1086,41 +784,63 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           ? 'Karanlık ve aydınlık mod tercihinizi belirleyin.'
           : 'Customize your visual experience and theme mode.',
       children: [
-        Row(
-          children: [
-            _buildThemeCard(
-              mode: ThemeMode.dark,
-              title: l10n.themeDark,
-              subtitle: l10n.darkThemeDesc,
-              icon: Icons.dark_mode_rounded,
-              isSelected: currentThemeMode == ThemeMode.dark,
-              color: const Color(0xFF6366F1),
-              isDark: isDark,
-              ref: ref,
-            ),
-            const SizedBox(width: 16),
-            _buildThemeCard(
-              mode: ThemeMode.light,
-              title: l10n.themeLight,
-              subtitle: l10n.brightTheme,
-              icon: Icons.light_mode_rounded,
-              isSelected: currentThemeMode == ThemeMode.light,
-              color: const Color(0xFFF59E0B),
-              isDark: isDark,
-              ref: ref,
-            ),
-            const SizedBox(width: 16),
-            _buildThemeCard(
-              mode: ThemeMode.system,
-              title: l10n.themeSystem,
-              subtitle: l10n.followDeviceSetting,
-              icon: Icons.brightness_auto_rounded,
-              isSelected: currentThemeMode == ThemeMode.system,
-              color: const Color(0xFF10B981),
-              isDark: isDark,
-              ref: ref,
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 700;
+            final cards = [
+              _buildThemeCard(
+                mode: ThemeMode.dark,
+                title: l10n.themeDark,
+                subtitle: l10n.darkThemeDesc,
+                icon: Icons.dark_mode_rounded,
+                isSelected: currentThemeMode == ThemeMode.dark,
+                color: const Color(0xFF6366F1),
+                isDark: isDark,
+                ref: ref,
+              ),
+              _buildThemeCard(
+                mode: ThemeMode.light,
+                title: l10n.themeLight,
+                subtitle: l10n.brightTheme,
+                icon: Icons.light_mode_rounded,
+                isSelected: currentThemeMode == ThemeMode.light,
+                color: const Color(0xFFF59E0B),
+                isDark: isDark,
+                ref: ref,
+              ),
+              _buildThemeCard(
+                mode: ThemeMode.system,
+                title: l10n.themeSystem,
+                subtitle: l10n.followDeviceSetting,
+                icon: Icons.brightness_auto_rounded,
+                isSelected: currentThemeMode == ThemeMode.system,
+                color: const Color(0xFF10B981),
+                isDark: isDark,
+                ref: ref,
+              ),
+            ];
+            if (isWide) {
+              return Row(
+                children: [
+                  Expanded(child: cards[0]),
+                  const SizedBox(width: 16),
+                  Expanded(child: cards[1]),
+                  const SizedBox(width: 16),
+                  Expanded(child: cards[2]),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cards[0],
+                const SizedBox(height: 12),
+                cards[1],
+                const SizedBox(height: 12),
+                cards[2],
+              ],
+            );
+          },
         ),
       ],
     );
@@ -1136,34 +856,32 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
     required bool isDark,
     required WidgetRef ref,
   }) {
-    return Expanded(
-      child: InkWell(
-        onTap: () => ref.read(themeModeProvider.notifier).setMode(mode),
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? color.withValues(alpha: 0.12)
-                : (isDark ? const Color(0xFF13141F) : Colors.white),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isSelected ? color : (isDark ? Colors.white10 : Colors.black12),
-              width: isSelected ? 2 : 1,
-            ),
-            boxShadow: [
-              if (!isDark)
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 15,
-                  offset: const Offset(0, 6),
-                ),
-            ],
+    final tokens = CodexTokens.of(context);
+    return InkWell(
+      onTap: () => ref.read(themeModeProvider.notifier).setMode(mode),
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withValues(alpha: 0.12) : tokens.surfaceCard,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? color : tokens.borderSubtle,
+            width: isSelected ? 2 : 1,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          boxShadow: [
+            if (!isDark)
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 15,
+                offset: const Offset(0, 6),
+              ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1196,7 +914,6 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -1235,14 +952,18 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
             iconColor: Colors.orange,
             title: l10n.localeName == 'tr' ? 'Abonelerim' : 'My Subscribers',
             desc: l10n.localeName == 'tr' ? 'Abonelerinizi görüntüleyin ve takip edin.' : 'View and track your subscribers.',
-            onTap: () => _openSubpage('/subscribers', SubscribersScreen(writerId: currentUserId), title: l10n.localeName == 'tr' ? 'Abonelerim' : 'My Subscribers'),
+            onTap: () => _openSubpage(
+              '/subscribers',
+              WebSubscriptionsPage(currentUserId: currentUserId, initialTabIndex: 1),
+              title: l10n.localeName == 'tr' ? 'Abonelerim' : 'My Subscribers',
+            ),
           ),
         _buildActionTile(
           icon: Icons.price_change_rounded,
           iconColor: Colors.teal,
           title: l10n.localeName == 'tr' ? 'Eser Ücretlendirme Ayarları' : 'Story Pricing Settings',
           desc: l10n.localeName == 'tr' ? 'Premium bölümler ve toplu kilit açma jeton fiyatlarını düzenleyin.' : 'Set chapter and bulk unlock coin pricing.',
-          onTap: () => _openSubpage('/pricing-settings', const StoryPricingSettingsScreen(), title: l10n.localeName == 'tr' ? 'Eser Ücretlendirme Ayarları' : 'Story Pricing Settings'),
+          onTap: () => _openSubpage('/pricing-settings', const WebStoryPricingPage(), title: l10n.localeName == 'tr' ? 'Eser Ücretlendirme Ayarları' : 'Story Pricing Settings'),
         ),
         _buildActionTile(
           icon: Icons.verified_user_rounded,
@@ -1259,7 +980,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           iconColor: Colors.orange,
           title: l10n.writerWallet,
           desc: l10n.localeName == 'tr' ? 'Jeton bakiyenizi takip edin ve banka para çekme taleplerinizi yönetin.' : 'Track balance and payout requests.',
-          onTap: () => _openSubpage('/wallet', const WalletScreen(), title: l10n.writerWallet),
+          onTap: () => _openSubpage('/wallet', const WebWalletPage(), title: l10n.writerWallet),
         ),
       ],
     );
@@ -1280,35 +1001,35 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           iconColor: Colors.indigoAccent,
           title: l10n.localeName == 'tr' ? 'Kitap Kulübü' : 'Book Club',
           desc: l10n.localeName == 'tr' ? 'Toplulukla birlikte haftanın kitabını okuyun ve tartışın.' : 'Read and discuss community books.',
-          onTap: () => _openSubpage('/book-club', const BookClubScreen(), title: l10n.localeName == 'tr' ? 'Kitap Kulübü' : 'Book Club'),
+          onTap: () => _openSubpage('/book-club', const WebBookClubPage(), title: l10n.localeName == 'tr' ? 'Kitap Kulübü' : 'Book Club'),
         ),
         _buildActionTile(
           icon: Icons.speed_rounded,
           iconColor: Colors.deepOrange,
           title: l10n.localeName == 'tr' ? 'Yazma Maratonu' : 'Writing Marathon',
           desc: l10n.localeName == 'tr' ? 'Zamanlı yazma maratonlarına katılın ve ekstra XP kazanın.' : 'Join writing marathons and gain XP.',
-          onTap: () => _openSubpage('/writing-marathon', const WritingMarathonScreen(), title: l10n.localeName == 'tr' ? 'Yazma Maratonu' : 'Writing Marathon'),
+          onTap: () => _openSubpage('/writing-marathon', const WebWritingMarathonPage(), title: l10n.localeName == 'tr' ? 'Yazma Maratonu' : 'Writing Marathon'),
         ),
         _buildActionTile(
           icon: Icons.local_fire_department_rounded,
           iconColor: Colors.orangeAccent,
           title: l10n.writingStreak,
           desc: l10n.writingStreakDesc,
-          onTap: () => _openSubpage('/writing-streak', const WritingStreakScreen(), title: l10n.writingStreak),
+          onTap: () => _openSubpage('/writing-streak', const WebWritingStreakPage(), title: l10n.writingStreak),
         ),
         _buildActionTile(
           icon: Icons.flag_rounded,
           iconColor: Colors.green,
           title: l10n.localeName == 'tr' ? 'Okuma Hedefleri' : 'Reading Challenges',
           desc: l10n.localeName == 'tr' ? 'Yıllık ve aylık okuma hedeflerinizi belirleyin.' : 'Set and track reading challenges.',
-          onTap: () => _openSubpage('/reading-challenges', const ReadingChallengesScreen(), title: l10n.localeName == 'tr' ? 'Okuma Hedefleri' : 'Reading Challenges'),
+          onTap: () => _openSubpage('/reading-challenges', const WebReadingChallengesPage(), title: l10n.localeName == 'tr' ? 'Okuma Hedefleri' : 'Reading Challenges'),
         ),
         _buildActionTile(
           icon: Icons.auto_graph_rounded,
           iconColor: Colors.pinkAccent,
           title: l10n.codexWrapped1,
           desc: l10n.localeName == 'tr' ? 'Yıllık okuma ve yazma istatistik özetinizi inceleyin.' : 'Explore your yearly reading summary.',
-          onTap: () => _openSubpage('/wrapped', const CodexWrappedScreen(), title: l10n.codexWrapped1),
+          onTap: () => _openSubpage('/wrapped', const WebCodexWrappedPage(), title: l10n.codexWrapped1),
         ),
       ],
     );
@@ -1426,13 +1147,14 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
 
   Widget _buildWebCard({required Widget child, Gradient? gradient}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: gradient == null ? (isDark ? const Color(0xFF13141F) : Colors.white) : null,
+        color: gradient == null ? tokens.surfaceCard : null,
         gradient: gradient,
         borderRadius: BorderRadius.circular(20),
-        border: gradient == null ? Border.all(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.08)) : null,
+        border: gradient == null ? Border.all(color: tokens.borderSubtle) : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
@@ -1455,6 +1177,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
     bool isDestructive = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: InkWell(
@@ -1463,12 +1186,12 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF13141F) : Colors.white,
+            color: tokens.surfaceCard,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: isDestructive
                   ? Colors.red.withValues(alpha: 0.3)
-                  : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
+                  : tokens.borderSubtle,
             ),
             boxShadow: [
               if (!isDark)
@@ -1643,11 +1366,11 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
     bool isLoading = false;
     String? errorMessage;
 
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
+        builder: (ctx, setModalState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(l10n.securityCheck, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           content: Column(
@@ -1673,7 +1396,7 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
               onPressed: isLoading
                   ? null
                   : () async {
-                      setState(() {
+                      setModalState(() {
                         isLoading = true;
                         errorMessage = null;
                       });
@@ -1687,10 +1410,19 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
                           nav.popUntil((route) => route.isFirst);
                         }
                       } on FirebaseAuthException catch (_) {
-                        setState(() {
-                          isLoading = false;
-                          errorMessage = l10n.passwordWrong;
-                        });
+                        if (ctx.mounted) {
+                          setModalState(() {
+                            isLoading = false;
+                            errorMessage = l10n.passwordWrong;
+                          });
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          setModalState(() {
+                            isLoading = false;
+                            errorMessage = l10n.error(e.toString());
+                          });
+                        }
                       }
                     },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -1699,6 +1431,8 @@ class _WebSettingsScreenState extends ConsumerState<WebSettingsScreen> {
           ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => passwordController.dispose());
+    });
   }
 }

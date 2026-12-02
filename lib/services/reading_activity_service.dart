@@ -16,19 +16,21 @@ class ReadingActivityService {
   String? get activeStoryId => _activeStoryId;
   String? get activeChapterId => _activeChapterId;
   int _sessionSeconds = 0;
+  bool _isFlushing = false;
 
   static const int targetMinutes = 25;
+  static const int _periodicFlushSeconds = 300; // Flush at most every 5 minutes
 
   /// Start tracking a reading session
   void startReadingSession({required String storyId, required String chapterId}) {
-    stopReadingSession(); // Cancel any existing session first
+    stopReadingSession();
     _activeStoryId = storyId;
     _activeChapterId = chapterId;
     _lastTick = DateTime.now();
     _sessionSeconds = 0;
 
-    // Tick every 15 seconds to accumulate active seconds
-    _sessionTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    // Tick every 30 seconds to accumulate active reading time
+    _sessionTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       _onTick();
     });
   }
@@ -37,8 +39,8 @@ class ReadingActivityService {
   Future<void> stopReadingSession() async {
     _sessionTimer?.cancel();
     _sessionTimer = null;
-    if (_sessionSeconds >= 15) {
-      await _flushReadingTime();
+    if (_sessionSeconds >= 30) {
+      await _flushReadingTime(isSessionEnd: true);
     }
     _activeStoryId = null;
     _activeChapterId = null;
@@ -50,13 +52,12 @@ class ReadingActivityService {
     final elapsed = now.difference(_lastTick ?? now).inSeconds;
     _lastTick = now;
 
-    // Only count realistic reading time (clamp if phone was sleeping)
-    if (elapsed > 0 && elapsed < 60) {
+    // Ignore idle/background sleep jumps
+    if (elapsed > 0 && elapsed < 90) {
       _sessionSeconds += elapsed;
     }
 
-    // Flush every full minute (60 seconds)
-    if (_sessionSeconds >= 60) {
+    if (_sessionSeconds >= _periodicFlushSeconds) {
       _flushReadingTime();
     }
   }
@@ -65,13 +66,23 @@ class ReadingActivityService {
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _flushReadingTime() async {
+  Future<void> _flushReadingTime({bool isSessionEnd = false}) async {
+    if (_isFlushing) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null || _sessionSeconds < 15) return;
+    if (uid == null) return;
 
-    final minutesToAdd = (_sessionSeconds / 60.0).ceil();
-    _sessionSeconds = 0;
+    final int wholeMinutes = _sessionSeconds ~/ 60;
+    final int minutesToAdd =
+        (isSessionEnd && wholeMinutes == 0 && _sessionSeconds >= 30)
+            ? 1
+            : wholeMinutes;
 
+    if (minutesToAdd <= 0) return;
+
+    final int secondsToConsume =
+        wholeMinutes > 0 ? wholeMinutes * 60 : _sessionSeconds;
+
+    _isFlushing = true;
     final today = _dateKey(DateTime.now());
     final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
 
@@ -82,23 +93,24 @@ class ReadingActivityService {
 
         final data = snap.data() ?? {};
         final lastDate = data['lastReadingDate'] as String?;
-        final currentStreak = (data['readingStreak'] ?? data['streak'] as num?)?.toInt() ?? 0;
+        final currentStreak =
+            (data['readingStreak'] ?? data['streak'] as num?)?.toInt() ?? 0;
         final currentTodayMinutes = (lastDate == today)
-            ? ((data['dailyReadingMinutes'] ?? data['todayMinutes'] as num?)?.toInt() ?? 0)
+            ? ((data['dailyReadingMinutes'] ?? data['todayMinutes'] as num?)
+                    ?.toInt() ??
+                0)
             : 0;
 
         final newTodayMinutes = currentTodayMinutes + minutesToAdd;
 
-        final yesterday = _dateKey(DateTime.now().subtract(const Duration(days: 1)));
+        final yesterday =
+            _dateKey(DateTime.now().subtract(const Duration(days: 1)));
         int newStreak = currentStreak;
         if (lastDate == today) {
-          // Same day, streak already preserved
           newStreak = currentStreak > 0 ? currentStreak : 1;
         } else if (lastDate == yesterday) {
-          // Consecutive reading day
           newStreak = currentStreak + 1;
         } else {
-          // Streak broken or starting fresh
           newStreak = 1;
         }
 
@@ -111,7 +123,6 @@ class ReadingActivityService {
           'lastReadingAt': FieldValue.serverTimestamp(),
         });
 
-        // Also record daily log in reading_days subcollection for history/heatmap
         final dayRef = userRef.collection('reading_days').doc(today);
         tx.set(dayRef, {
           'date': today,
@@ -120,15 +131,20 @@ class ReadingActivityService {
         }, SetOptions(merge: true));
       });
 
-      // Update home screen widget
+      // Only consume seconds after Firestore transaction succeeds
+      _sessionSeconds = (_sessionSeconds - secondsToConsume).clamp(0, 86400);
+
+      // HomeWidgetService enforces its own 5-minute update throttle
       await HomeWidgetService.instance.updateWidgetData();
     } catch (e) {
       debugPrint('ReadingActivityService._flushReadingTime error: $e');
+    } finally {
+      _isFlushing = false;
     }
   }
 
   /// Manual refresh for widget and UI
   Future<void> syncStats() async {
-    await HomeWidgetService.instance.updateWidgetData();
+    await HomeWidgetService.instance.updateWidgetData(force: true);
   }
 }

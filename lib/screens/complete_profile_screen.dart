@@ -7,6 +7,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import '../services/firestore_helper.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
@@ -391,10 +395,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       final firestore = FirebaseFirestore.instance;
       final userRef = firestore.collection('users').doc(user.uid);
 
-      final int nextIndex = await _getNextJoinIndex();
-
-      // Profil resmi
-      String finalPhoto = 'https://picsum.photos/150';
+      String finalPhoto = '';
       if (_photoUrl != null && _photoUrl!.isNotEmpty) {
         finalPhoto = _photoUrl!;
       } else if (user.photoURL != null && user.photoURL!.isNotEmpty) {
@@ -423,61 +424,69 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         'isProfileSetupDone': true,
       };
 
+      bool needsJoinIndex = false;
+      final userSnap = await userRef.get();
+      final existingData = userSnap.data() ?? {};
+
+      if (!existingData.containsKey('bio') || existingData['bio'] == null) {
+        userData['bio'] = l10n.defaultBioReader;
+      }
+      if (!existingData.containsKey('coverPic') || existingData['coverPic'] == null) {
+        userData['coverPic'] = '';
+      }
+      if (!existingData.containsKey('joinIndex') || existingData['joinIndex'] == null) {
+        needsJoinIndex = true;
+      }
+      if (!existingData.containsKey('role') || existingData['role'] == null) {
+        userData['role'] = 'user';
+      }
+      if (!existingData.containsKey('joinedAt') || existingData['joinedAt'] == null) {
+        userData['joinedAt'] = FieldValue.serverTimestamp();
+      }
+      if (!existingData.containsKey('genres') || existingData['genres'] == null) {
+        userData['genres'] = ['Genel'];
+      }
+      if (!existingData.containsKey('followerCount') || existingData['followerCount'] == null) {
+        userData['followerCount'] = 0;
+      }
+      if (!userSnap.exists) {
+        userData['codexCoins'] = 0;
+      }
+      if (!existingData.containsKey('stats') || existingData['stats'] == null) {
+        userData['stats'] = {
+          'followers': 0,
+          'following': 0,
+          'works': 0,
+          'words': 0,
+          'books': 0,
+          'chapters': 0,
+          'ratings': 0,
+          'comments': 0,
+          'valid_chapters': 0,
+          'streak': 0,
+          'library_count': 0,
+          'written_words': 0,
+          'earnedCoins': 0,
+        };
+      }
+
+      userData['email'] = FieldValue.delete();
+      userData['birthDate'] = FieldValue.delete();
       try {
-        final userSnap = await userRef.get();
-        final existingData = userSnap.data() ?? {};
-
-        if (!existingData.containsKey('bio') || existingData['bio'] == null) {
-          userData['bio'] = l10n.defaultBioReader;
-        }
-        if (!existingData.containsKey('coverPic') || existingData['coverPic'] == null) {
-          userData['coverPic'] = 'https://picsum.photos/600/300?blur=2';
-        }
-        if (!existingData.containsKey('joinIndex') || existingData['joinIndex'] == null) {
-          userData['joinIndex'] = nextIndex;
-        }
-        if (!existingData.containsKey('role') || existingData['role'] == null) {
-          userData['role'] = 'user';
-        }
-        if (!existingData.containsKey('joinedAt') || existingData['joinedAt'] == null) {
-          userData['joinedAt'] = FieldValue.serverTimestamp();
-        }
-        if (!existingData.containsKey('genres') || existingData['genres'] == null) {
-          userData['genres'] = ['Genel'];
-        }
-        if (!existingData.containsKey('stats') || existingData['stats'] == null) {
-          userData['stats'] = {
-            'followers': 0,
-            'following': 0,
-            'works': 0,
-            'words': 0,
-            'books': 0,
-            'chapters': 0,
-            'ratings': 0,
-            'comments': 0,
-            'valid_chapters': 0,
-            'streak': 0,
-            'library_count': 0,
-            'written_words': 0,
-          };
-        }
-
-        userData['email'] = FieldValue.delete();
-        userData['birthDate'] = FieldValue.delete();
         await userRef.set(userData, SetOptions(merge: true));
-        await userRef.collection('private').doc('account').set({
-          'email': user.email ?? '',
-          'birthDate': _selectedBirthDate!.toIso8601String(),
-        }, SetOptions(merge: true));
       } catch (e) {
-        debugPrint("Error saving complete profile: $e");
-        userData['email'] = FieldValue.delete();
-        userData['birthDate'] = FieldValue.delete();
+        debugPrint("Error saving complete profile with initial fields: $e");
+        userData.remove('role');
         await userRef.set(userData, SetOptions(merge: true));
-        await userRef.collection('private').doc('account').set({
-          'email': user.email ?? '',
-          'birthDate': _selectedBirthDate!.toIso8601String(),
-        }, SetOptions(merge: true));
+      }
+      await userRef.collection('private').doc('account').set({
+        'email': user.email ?? '',
+        'birthDate': _selectedBirthDate!.toIso8601String(),
+      }, SetOptions(merge: true));
+
+      if (needsJoinIndex) {
+        final int nextIndex = await _getNextJoinIndex();
+        await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
       }
 
       // Firebase Auth displayName ve photoURL güncelle
@@ -518,6 +527,351 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktopWeb = kIsWeb || screenWidth >= 900;
     final calculatedAge = _getCalculatedAge();
+    final t = context.folio;
+
+    InputDecoration mobileDecoration(
+      String label,
+      IconData icon, {
+      String? hint,
+      String? prefixText,
+      Widget? suffixIcon,
+    }) {
+      return InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixText: prefixText,
+        prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
+        suffixIcon: suffixIcon,
+        filled: true,
+        fillColor: t.surfaceElevated,
+        labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+        hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+        ),
+      );
+    }
+
+    if (!kIsWeb && !isDesktopWeb) {
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        appBar: AppBar(
+          backgroundColor: t.bgCanvas,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Row(
+            children: [
+              Flexible(
+                child: FolioMonoBadge(
+                  label: folioUpper(context, l10n.completeRegistration),
+                  backgroundColor: t.surfaceElevated,
+                  textColor: t.inkPrimary,
+                  borderColor: t.borderSubtle,
+                  fontSize: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Contrast identity header card
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: t.contrastBlock,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.outerRadius),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: t.signalCoral, width: 2.5),
+                        ),
+                        child: CodexAvatar(
+                          imageUrl: _photoUrl,
+                          name: _nameController.text.isNotEmpty
+                              ? _nameController.text
+                              : (_userEmail ?? 'U'),
+                          radius: 38,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.oneLastStep,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.display(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: t.contrastInk,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.completeInfoToContinue,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.body(
+                          fontSize: 13,
+                          color: t.contrastInk.withValues(alpha: 0.72),
+                        ),
+                      ),
+                      if (_userEmail != null && _userEmail!.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        FolioMonoBadge(
+                          label: _userEmail!,
+                          backgroundColor:
+                              t.contrastInk.withValues(alpha: 0.1),
+                          textColor: t.contrastInk,
+                          borderColor:
+                              t.contrastInk.withValues(alpha: 0.2),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                FolioBentoCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: _nameController,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                        decoration: mobileDecoration(
+                          '${l10n.fullName} *',
+                          Icons.badge_outlined,
+                          hint: 'Ahmet Yılmaz',
+                        ),
+                        textCapitalization: TextCapitalization.words,
+                        validator: (value) {
+                          if (value == null || value.trim().length < 2) {
+                            return l10n.fillAllFields;
+                          }
+                          if (value.trim().toLowerCase() == 'user' ||
+                              value.trim().startsWith('user_')) {
+                            return l10n.fillAllFields;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _usernameController,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                        decoration: mobileDecoration(
+                          '${l10n.chooseUsername} *',
+                          Icons.alternate_email,
+                          hint: l10n.usernameHint,
+                          prefixText: '@',
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().length < 4) {
+                            return l10n.usernameLengthError;
+                          }
+                          if (value.contains(' ')) {
+                            return l10n.usernameSpaceError;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _locationController,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                        decoration: mobileDecoration(
+                          '${l10n.location} *',
+                          Icons.location_on_outlined,
+                          hint: l10n.locationHint,
+                          suffixIcon: _isGettingLocation
+                              ? Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: t.signalCoral,
+                                    ),
+                                  ),
+                                )
+                              : IconButton(
+                                  icon: Icon(
+                                    Icons.my_location_rounded,
+                                    color: t.signalCoral,
+                                  ),
+                                  tooltip: l10n.location,
+                                  onPressed: _getCurrentLocation,
+                                ),
+                        ),
+                        textCapitalization: TextCapitalization.words,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.fillAllFields;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      if (_needsPassword) ...[
+                        TextFormField(
+                          controller: _passwordController,
+                          style: FolioTypography.body(color: t.inkPrimary),
+                          decoration: mobileDecoration(
+                            '${l10n.password} *',
+                            Icons.lock_outline,
+                          ),
+                          obscureText: true,
+                          validator: (value) {
+                            if (value == null || value.length < 6) {
+                              return l10n.passwordLengthError;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _confirmPasswordController,
+                          style: FolioTypography.body(color: t.inkPrimary),
+                          decoration: mobileDecoration(
+                            '${l10n.confirmPassword} *',
+                            Icons.lock_outline,
+                          ),
+                          obscureText: true,
+                          validator: (value) {
+                            if (value != _passwordController.text) {
+                              return l10n.passwordsDoNotMatch;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedGender,
+                        dropdownColor: t.surfaceCard,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                        decoration: mobileDecoration(
+                          '${l10n.gender} *',
+                          Icons.people_outline,
+                        ),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'Kadın',
+                            child: Text(l10n.female),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Erkek',
+                            child: Text(l10n.male),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Belirtmek İstemiyorum',
+                            child: Text(l10n.preferNotToSay),
+                          ),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.fillAllFields;
+                          }
+                          return null;
+                        },
+                        onChanged: (v) {
+                          setState(() {
+                            _selectedGender = v;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      InkWell(
+                        onTap: _presentDatePicker,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        child: InputDecorator(
+                          decoration: mobileDecoration(
+                            '${l10n.birthDate} *',
+                            Icons.cake_outlined,
+                            suffixIcon: calculatedAge != null
+                                ? Padding(
+                                    padding: const EdgeInsets.only(right: 10),
+                                    child: FolioMonoBadge(
+                                      label: l10n.localeName == 'tr'
+                                          ? '$calculatedAge YAŞ'
+                                          : '$calculatedAge',
+                                      backgroundColor: t.signalCoral
+                                          .withValues(alpha: 0.14),
+                                      textColor: t.signalCoral,
+                                      borderColor: t.signalCoral
+                                          .withValues(alpha: 0.35),
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.calendar_month_outlined,
+                                    color: t.inkMuted,
+                                  ),
+                          ),
+                          child: Text(
+                            _selectedBirthDate == null
+                                ? l10n.select
+                                : "${_selectedBirthDate!.day.toString().padLeft(2, '0')}/${_selectedBirthDate!.month.toString().padLeft(2, '0')}/${_selectedBirthDate!.year}",
+                            style: FolioTypography.body(
+                              color: _selectedBirthDate == null
+                                  ? t.inkMuted
+                                  : t.inkPrimary,
+                              fontWeight: _selectedBirthDate != null
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FolioTactileButton(
+                  label: l10n.completeRegistration,
+                  expanded: true,
+                  height: 52,
+                  trailingArrow: true,
+                  phase: _isLoading
+                      ? FolioButtonPhase.loading
+                      : FolioButtonPhase.idle,
+                  onPressed: _isLoading ? null : _saveProfile,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     final formContent = Form(
       key: _formKey,
@@ -545,15 +899,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         ),
                       ],
                     ),
-                    child: CircleAvatar(
+                    child: CodexAvatar(
+                      imageUrl: _photoUrl,
+                      name: _nameController.text.isNotEmpty
+                          ? _nameController.text
+                          : (_userEmail ?? 'U'),
                       radius: 42,
-                      backgroundColor: Theme.of(context).cardColor,
-                      backgroundImage: (_photoUrl != null && _photoUrl!.isNotEmpty)
-                          ? NetworkImage(_photoUrl!)
-                          : null,
-                      child: (_photoUrl == null || _photoUrl!.isEmpty)
-                          ? Icon(Icons.person_rounded, size: 48, color: Colors.orange.shade700)
-                          : null,
                     ),
                   ),
                   if (_userEmail != null && _userEmail!.isNotEmpty) ...[

@@ -48,6 +48,12 @@
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>remote-notification</string>
+			<string>fetch</string>
+			<string>processing</string>
+		</array>
+		<key>BGTaskSchedulerPermittedIdentifiers</key>
+		<array>
+			<string>com.codex.story.official.refresh</string>
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
@@ -70,6 +76,38 @@
 			<dict>
 				<key>SKAdNetworkIdentifier</key>
 				<string>cstr6suwn9.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>4fzdc2evr5.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>2fnua5tdw4.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>ydx93a7ass.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>p78axxw29g.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>v72qych5uu.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>ludvb6z3bs.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>cp8zw746q7.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>3sh42y64q3.skadnetwork</string>
 			</dict>
 		</array>
 		<key>LSApplicationQueriesSchemes</key>
@@ -100,5 +138,9 @@
 				</array>
 			</dict>
 		</array>
+		<key>GIDClientID</key>
+		<string>643595869247-q9gla709qdthhgsgr8p4p1tdsbq9g8jj.apps.googleusercontent.com</string>
+		<key>GIDServerClientID</key>
+		<string>643595869247-h3qn5d9resitkcsta0ucj0kt2aku8pk3.apps.googleusercontent.com</string>
 	</dict>
 </plist>

@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../services/feedback_service.dart';
 import '../../../services/admin_service.dart';
+import '../../common/codex_cached_image.dart';
+import '../../skeleton/skeleton_loaders.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 class AdminFeedbackTab extends StatefulWidget {
@@ -94,7 +96,7 @@ class _AdminFeedbackTabState extends State<AdminFeedbackTab> {
       stream: _feedbackService.streamAllFeedback(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const NotificationListSkeleton();
         }
         
         final docs = snapshot.data!.docs;
@@ -148,14 +150,10 @@ class _AdminFeedbackTabState extends State<AdminFeedbackTab> {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
+                          CodexAvatar(
+                            imageUrl: data['userProfilePic']?.toString(),
+                            name: (data['userName'] ?? l10n.userColumn).toString(),
                             radius: 20,
-                            backgroundImage: data['userProfilePic'] != null
-                                ? NetworkImage(data['userProfilePic'])
-                                : null,
-                            child: data['userProfilePic'] == null
-                                ? const Icon(Icons.person, size: 20)
-                                : null,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -307,7 +305,7 @@ class _AdminFeedbackTabState extends State<AdminFeedbackTab> {
         gradient: const LinearGradient(colors: [Colors.orange, Colors.deepOrange]),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.orange.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4))
+          BoxShadow(color: Colors.orange.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))
         ],
       ),
       child: Material(

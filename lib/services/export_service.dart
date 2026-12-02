@@ -21,8 +21,24 @@ class ExportService {
     required String authorName,
   }) async {
     try {
-      // Fetch all chapters
-      final chaptersSnap = await FirebaseFirestore.instance
+      final db = FirebaseFirestore.instance;
+      final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+      final storyDoc = await db.collection('stories').doc(storyId).get();
+      final storyData = storyDoc.data() ?? {};
+      final bool isOriginal = storyData['isOriginal'] == true;
+      final int freeChapters = (storyData['freeChapters'] as num?)?.toInt() ?? 3;
+      final String authorId = (storyData['authorId'] as String?) ?? '';
+
+      Map<String, dynamic> unlockedChapters = {};
+      if (isOriginal && uid.isNotEmpty && authorId != uid) {
+        final userDoc = await db.collection('users').doc(uid).get();
+        unlockedChapters =
+            (userDoc.data()?['unlockedChapters'] as Map<String, dynamic>?) ??
+                {};
+      }
+
+      // Fetch all chapters metadata
+      final chaptersSnap = await db
           .collection('stories')
           .doc(storyId)
           .collection('chapters')
@@ -30,6 +46,37 @@ class ExportService {
           .get();
 
       if (chaptersSnap.docs.isEmpty) return null;
+
+      final List<Map<String, dynamic>> exportableChapters = [];
+      for (int i = 0; i < chaptersSnap.docs.length; i++) {
+        final doc = chaptersSnap.docs[i];
+        final chapterData = doc.data();
+        final bool isPaidSlot = isOriginal && i >= freeChapters;
+        final bool isOwner = uid.isNotEmpty && authorId == uid;
+        final bool isUnlocked =
+            unlockedChapters.containsKey('${storyId}_${doc.id}');
+
+        if (isPaidSlot && !isOwner && !isUnlocked) {
+          continue;
+        }
+
+        dynamic rawContent = chapterData['content'];
+        final bool hasPrivate = chapterData['hasPrivateContent'] == true ||
+            chapterData['isPaidLocked'] == true;
+        if ((rawContent == null || rawContent.toString().trim().isEmpty) &&
+            hasPrivate) {
+          final privateDoc =
+              await doc.reference.collection('private').doc('content').get();
+          rawContent = privateDoc.data()?['content'] ?? '';
+        }
+
+        exportableChapters.add({
+          'title': chapterData['title'] ?? 'Bölüm ${i + 1}',
+          'content': rawContent,
+        });
+      }
+
+      if (exportableChapters.isEmpty) return null;
 
       final pdf = pw.Document();
 
@@ -51,9 +98,9 @@ class ExportService {
       ));
 
       // Chapter pages
-      for (int i = 0; i < chaptersSnap.docs.length; i++) {
-        final chapterData = chaptersSnap.docs[i].data();
-        final title = chapterData['title'] ?? 'Bölüm ${i + 1}';
+      for (int i = 0; i < exportableChapters.length; i++) {
+        final chapterData = exportableChapters[i];
+        final title = chapterData['title']?.toString() ?? 'Bölüm ${i + 1}';
         final content = _extractPlainText(chapterData['content']);
 
         pdf.addPage(pw.MultiPage(
@@ -89,9 +136,11 @@ class ExportService {
 
   /// Share exported PDF
   Future<void> shareExport(File file, String storyTitle, {AppLocalizations? l10n}) async {
-    await Share.shareXFiles(
-      [XFile(file.path)],
-      text: l10n != null ? l10n.codexIleOlusturuldu(storyTitle) : '📖 $storyTitle - Codex',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        text: l10n != null ? l10n.codexIleOlusturuldu(storyTitle) : '📖 $storyTitle - Codex',
+      ),
     );
   }
 

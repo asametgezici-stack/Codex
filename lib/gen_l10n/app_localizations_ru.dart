@@ -6917,7 +6917,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sekmeBulunamadi => 'Вкладка не найдена';
 
   @override
-  String get appleGirisHatasiE => 'Ошибка входа в Apple: e';
+  String get appleGirisHatasiE => 'Ошибка входа в Apple';
 
   @override
   String get profiliGoruntule => 'Посмотреть профиль';
@@ -6959,7 +6959,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ornCodex32Buyuk => 'Пример: Большое обновление Кодекса 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Создать и смонтировать новый раздел';
+  String get yeniBolumOlusturVe => 'Создать и связать новую главу';
 
   @override
   String get otomatikTaslakOlusturur => 'Автоматически создает черновики';
@@ -7069,7 +7069,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dileOzelBildirim => 'УВЕДОМЛЕНИЕ О ЯЗЫКЕ';
 
   @override
-  String get fotografYuklenemediE => 'Не удалось загрузить фото: e';
+  String get fotografYuklenemediE => 'Не удалось загрузить фото';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7161,10 +7161,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hataE => 'Ошибка: е';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Ошибка выбора аудиофайла: e';
+  String get sesDosyasiSecilirkenHata => 'Ошибка выбора аудиофайла';
 
   @override
-  String get konumAlinamadiE => 'Не удалось получить местоположение: e';
+  String get konumAlinamadiE => 'Не удалось получить местоположение';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7241,7 +7241,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get yorumBegenisi => 'Комментируйте лайки';
 
   @override
-  String get oynatmaHatasiE => 'Ошибка воспроизведения: e';
+  String get oynatmaHatasiE => 'Ошибка воспроизведения';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7326,7 +7326,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mesajiniz => 'Ваше сообщение...';
 
   @override
-  String get hataOlustuE => 'Произошла ошибка: e';
+  String get hataOlustuE => 'Произошла ошибка';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Уведомления отправляются...';

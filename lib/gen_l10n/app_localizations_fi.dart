@@ -6920,7 +6920,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get sekmeBulunamadi => 'Välilehteä ei löydy';
 
   @override
-  String get appleGirisHatasiE => 'Applen kirjautumisvirhe: e';
+  String get appleGirisHatasiE => 'Applen kirjautumisvirhe';
 
   @override
   String get profiliGoruntule => 'Näytä profiili';
@@ -6962,7 +6962,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get ornCodex32Buyuk => 'Esim: Codex 3.2:n suuri päivitys!';
 
   @override
-  String get yeniBolumOlusturVe => 'Luo ja liitä uusi osio';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Luo luonnokset automaattisesti';
@@ -7071,11 +7071,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get dileOzelBildirim => 'KIELI ERITYISET HUOMAUTUKSET';
 
   @override
-  String get fotografYuklenemediE => 'Kuvan lataaminen epäonnistui: e';
+  String get fotografYuklenemediE => 'Kuvan lataaminen epäonnistui';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Uusi osio luotu ja linkitetty: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Uusi osio luotu ja linkitetty';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7157,16 +7156,16 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onizleTest => 'Esikatselu (testi)';
 
   @override
-  String get ceviriHatasiE => 'Käännösvirhe: e';
+  String get ceviriHatasiE => 'Käännösvirhe';
 
   @override
-  String get hataE => 'Virhe: e';
+  String get hataE => 'Virhe';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Virhe äänitiedoston valinnassa: e';
+  String get sesDosyasiSecilirkenHata => 'Virhe äänitiedoston valinnassa';
 
   @override
-  String get konumAlinamadiE => 'Sijaintia ei saatu: e';
+  String get konumAlinamadiE => 'Sijaintia ei saatu';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7241,7 +7240,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get yorumBegenisi => 'Kommentoi Tykkää';
 
   @override
-  String get oynatmaHatasiE => 'Toistovirhe: e';
+  String get oynatmaHatasiE => 'Toistovirhe';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7323,7 +7322,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get mesajiniz => 'Viestisi...';
 
   @override
-  String get hataOlustuE => 'Tapahtui virhe: e';
+  String get hataOlustuE => 'Tapahtui virhe';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Ilmoituksia lähetetään...';

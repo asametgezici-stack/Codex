@@ -6941,7 +6941,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sekmeBulunamadi => 'Sekme bulunamadı';
 
   @override
-  String get appleGirisHatasiE => 'Apple Giriş Hatası: e';
+  String get appleGirisHatasiE => 'Apple Giriş Hatası';
 
   @override
   String get profiliGoruntule => 'Profili Görüntüle';
@@ -7092,11 +7092,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dileOzelBildirim => 'DİLE ÖZEL BİLDİRİM';
 
   @override
-  String get fotografYuklenemediE => 'Fotoğraf yüklenemedi: e';
+  String get fotografYuklenemediE => 'Fotoğraf yüklenemedi';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Yeni bölüm oluşturuldu ve bağlandı: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Yeni bölüm oluşturuldu ve bağlandı';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7176,17 +7175,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onizleTest => 'Önizle (Test)';
 
   @override
-  String get ceviriHatasiE => 'Çeviri hatası: e';
+  String get ceviriHatasiE => 'Çeviri hatası';
 
   @override
-  String get hataE => 'Hata: e';
+  String get hataE => 'Hata';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'Ses dosyası seçilirken hata oluştu: e';
+  String get sesDosyasiSecilirkenHata => 'Ses dosyası seçilirken hata oluştu';
 
   @override
-  String get konumAlinamadiE => 'Konum alınamadı: e';
+  String get konumAlinamadiE => 'Konum alınamadı';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Kayıt sırası verilerini onarır.';
@@ -7260,7 +7258,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get yorumBegenisi => 'Yorum Beğenisi';
 
   @override
-  String get oynatmaHatasiE => 'Oynatma hatası: e';
+  String get oynatmaHatasiE => 'Oynatma hatası';
 
   @override
   String get gorselAfisUrlIstege => 'Görsel / Afiş URL (İsteğe Bağlı - Ortak)';
@@ -7343,7 +7341,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mesajiniz => 'Mesajınız...';
 
   @override
-  String get hataOlustuE => 'Hata oluştu: e';
+  String get hataOlustuE => 'Hata oluştu';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Bildirimler gönderiliyor...';

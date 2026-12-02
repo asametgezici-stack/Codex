@@ -1,9 +1,10 @@
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
-class AnimatedCodyButton extends StatefulWidget {
+/// High-contrast Neo-Swiss entrance card launching the vertical "Cody's" short-form
+/// story feed (`DiscoverFeedScreen`). Features a bespoke layered story-deck emblem.
+class AnimatedCodyButton extends StatelessWidget {
   final VoidCallback onTap;
   final String title;
   final String subtitle;
@@ -16,149 +17,191 @@ class AnimatedCodyButton extends StatefulWidget {
   });
 
   @override
-  State<AnimatedCodyButton> createState() => _AnimatedCodyButtonState();
+  Widget build(BuildContext context) {
+    final t = context.folio;
+
+    return FolioBentoCard(
+      onTap: onTap,
+      backgroundColor: t.contrastBlock,
+      borderColor: t.borderSubtle,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Row(
+        children: [
+          _CodysDeckEmblem(t: t),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    FolioMonoBadge(
+                      label: "CODY'S",
+                      backgroundColor: t.petrolTeal.withValues(alpha: 0.24),
+                      textColor: t.contrastInk,
+                      borderColor: t.petrolTeal.withValues(alpha: 0.48),
+                      fontSize: 9,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.display(
+                    color: t.contrastInk,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.35,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.body(
+                    color: t.contrastInk.withValues(alpha: 0.70),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: t.contrastInk.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
+            ),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              color: t.contrastInk,
+              size: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _AnimatedCodyButtonState extends State<AnimatedCodyButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+/// Custom Codex swipe-card deck mark replacing video-play iconography.
+class _CodysDeckEmblem extends StatelessWidget {
+  final FolioTokens t;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  const _CodysDeckEmblem({required this.t});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final double t = _controller.value * 2 * math.pi;
-
-          return Container(
-            height: 80,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.purple.withOpacity(0.3 + 0.2 * math.sin(t)),
-                  blurRadius: 12 + 4 * math.cos(t * 1.2),
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(
-                children: [
-                  Container(color: const Color(0xFFfd1d1d)),
-                  Positioned(
-                    left: -30 + 60 * math.sin(t),
-                    top: -30 + 40 * math.cos(t * 2),
-                    child: Container(
-                      width: 150,
-                      height: 150,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Color(0xFFfcb045)),
-                    ),
-                  ),
-                  Positioned(
-                    right: -40 + 50 * math.cos(t),
-                    bottom: -20 + 30 * math.sin(t * 2),
-                    child: Container(
-                      width: 170,
-                      height: 170,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Color(0xFF833ab4)),
-                    ),
-                  ),
-                  Positioned(
-                    left: 60 + 80 * math.sin(t * 2),
-                    top: -10 + 50 * math.cos(t),
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Color(0xFFff0080)),
-                    ),
-                  ),
-                  Positioned(
-                    right: 40 + 40 * math.cos(t * 2),
-                    top: 10 + 30 * math.sin(t * 3),
-                    child: Container(
-                      width: 100,
-                      height: 100,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Color(0xFFfcb045)),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                      child: Container(color: Colors.transparent),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: child!,
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-        child: Row(
-          children: [
-            const SizedBox(width: 20),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.play_circle_fill,
-                  color: Colors.white, size: 32),
-            ),
-            const SizedBox(width: 16),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.title,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  widget.subtitle,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            const Icon(Icons.arrow_forward_ios,
-                color: Colors.white70, size: 16),
-            const SizedBox(width: 20),
-          ],
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: t.petrolTeal.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 4),
+        border: Border.all(
+          color: t.petrolTeal.withValues(alpha: 0.45),
+          width: FolioMetrics.hairline,
+        ),
+      ),
+      child: CustomPaint(
+        painter: _CodysDeckPainter(
+          backCardColor: t.petrolTeal,
+          frontCardColor: t.contrastInk,
+          accentColor: t.signalCoral,
+          inkLineColor: t.contrastBlock.withValues(alpha: 0.45),
         ),
       ),
     );
   }
+}
+
+class _CodysDeckPainter extends CustomPainter {
+  final Color backCardColor;
+  final Color frontCardColor;
+  final Color accentColor;
+  final Color inkLineColor;
+
+  _CodysDeckPainter({
+    required this.backCardColor,
+    required this.frontCardColor,
+    required this.accentColor,
+    required this.inkLineColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    // Back tilted story card
+    canvas.save();
+    canvas.translate(cx - 3, cy + 1);
+    canvas.rotate(-0.22);
+    final backRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-10, -14, 20, 27),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(backRect, Paint()..color = backCardColor);
+    canvas.restore();
+
+    // Front upright story page card
+    canvas.save();
+    canvas.translate(cx + 2.5, cy + 1);
+    canvas.rotate(0.06);
+    final frontRect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-10.5, -14, 21, 28),
+      const Radius.circular(4.5),
+    );
+    canvas.drawRRect(frontRect, Paint()..color = frontCardColor);
+
+    // Mini page text rules inside the front card
+    final linePaint = Paint()
+      ..color = inkLineColor
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(-6.5, -3), const Offset(6.5, -3), linePaint);
+    canvas.drawLine(const Offset(-6.5, 2), const Offset(5.0, 2), linePaint);
+    canvas.drawLine(const Offset(-6.5, 7), const Offset(2.5, 7), linePaint);
+
+    // Coral bookmark ribbon notch on top-left of front card
+    final bookmark = Path()
+      ..moveTo(-7.5, -14)
+      ..lineTo(-1.5, -14)
+      ..lineTo(-1.5, -7.5)
+      ..lineTo(-4.5, -9.8)
+      ..lineTo(-7.5, -7.5)
+      ..close();
+    canvas.drawPath(bookmark, Paint()..color = accentColor);
+
+    // Spark diamond at top-right signifying quick story burst
+    final spark = Path()
+      ..moveTo(8, -16)
+      ..lineTo(9.8, -12.5)
+      ..lineTo(13.3, -10.8)
+      ..lineTo(9.8, -9.1)
+      ..lineTo(8, -5.6)
+      ..lineTo(6.2, -9.1)
+      ..lineTo(2.7, -10.8)
+      ..lineTo(6.2, -12.5)
+      ..close();
+    canvas.drawPath(spark, Paint()..color = accentColor);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _CodysDeckPainter oldDelegate) =>
+      oldDelegate.backCardColor != backCardColor ||
+      oldDelegate.frontCardColor != frontCardColor ||
+      oldDelegate.accentColor != accentColor ||
+      oldDelegate.inkLineColor != inkLineColor;
 }

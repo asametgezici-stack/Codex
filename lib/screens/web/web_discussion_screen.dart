@@ -7,7 +7,10 @@ import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/discussion_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/common/codex_cached_image.dart';
 import '../../widgets/discussion/web_create_discussion_dialog.dart';
+import '../../widgets/skeleton/skeleton_loaders.dart';
 import '../../widgets/author_avatar.dart';
 import '../../widgets/user_badge_widget.dart';
 import '../../widgets/web/web_native_ad_widget.dart';
@@ -34,6 +37,9 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
   String _selectedCategory = 'all'; // 'all', 'popular', 'my_posts', or category name
   String _searchQuery = "";
   final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<List<MapEntry<String, int>>> _trendingTagsNotifier =
+      ValueNotifier<List<MapEntry<String, int>>>(const []);
+  String _lastTrendingSignature = '';
 
   final List<Map<String, dynamic>> _filterCategories = [
     {'id': 'all', 'name': 'Tüm Tartışmalar', 'icon': Icons.public_rounded},
@@ -54,6 +60,7 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
 
   @override
   void dispose() {
+    _trendingTagsNotifier.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -92,8 +99,9 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDarkMode;
-    final bg = isDark ? const Color(0xFF0D0C15) : const Color(0xFFF8F9FA);
-    final cardBg = isDark ? const Color(0xFF161522) : Colors.white;
+    final tokens = CodexTokens.of(context);
+    final bg = tokens.bgCanvas;
+    final cardBg = tokens.surfaceCard;
     final borderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08);
     final textColor = isDark ? Colors.white : Colors.black87;
 
@@ -469,11 +477,9 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
       stream: query.limit(40).snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(60),
-              child: CircularProgressIndicator(color: Colors.orange),
-            ),
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: NotificationListSkeleton(count: 4),
           );
         }
 
@@ -526,6 +532,39 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
         }
 
         var docs = snapshot.data!.docs;
+
+        // Compute real trending hashtags from loaded discussions without extra Firestore reads
+        final String sig = '${docs.length}_${docs.isNotEmpty ? docs.first.id : ''}';
+        if (sig != _lastTrendingSignature) {
+          _lastTrendingSignature = sig;
+          final Map<String, int> tagCounts = {};
+          for (final doc in docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            final rawTags = data['tags'];
+            if (rawTags is List && rawTags.isNotEmpty) {
+              for (final t in rawTags) {
+                final clean = t.toString().replaceAll('#', '').trim();
+                if (clean.isNotEmpty) {
+                  tagCounts[clean] = (tagCounts[clean] ?? 0) + 1;
+                }
+              }
+            } else {
+              final content = (data['content'] ?? '').toString();
+              for (final m in RegExp(r'#([A-Za-z0-9_ğüşöçıİĞÜŞÖÇ]+)').allMatches(content)) {
+                final tag = m.group(1)?.trim() ?? '';
+                if (tag.isNotEmpty) {
+                  tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+                }
+              }
+            }
+          }
+          final sorted = tagCounts.entries.toList()
+            ..sort((a, b) => b.value.compareTo(a.value));
+          final top5 = sorted.take(5).toList();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _trendingTagsNotifier.value = top5;
+          });
+        }
 
         if (_searchQuery.isNotEmpty) {
           docs = docs.where((doc) {
@@ -802,11 +841,12 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
                     borderRadius: BorderRadius.circular(14),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 340),
-                      child: Image.network(
-                        imageUrl,
+                      child: CodexCachedImage(
+                        imageUrl: imageUrl,
                         width: double.infinity,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        memCacheWidth: 800,
+                        errorWidget: const SizedBox.shrink(),
                       ),
                     ),
                   ),
@@ -827,7 +867,13 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
                         if (attachedStoryCover != null && attachedStoryCover.isNotEmpty)
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(attachedStoryCover, width: 44, height: 60, fit: BoxFit.cover),
+                            child: CodexCachedImage(
+                              imageUrl: attachedStoryCover,
+                              width: 44,
+                              height: 60,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 120,
+                            ),
                           )
                         else
                           Container(
@@ -988,63 +1034,66 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
 
   // ─── RIGHT SIDEBAR WIDGETS ───
   Widget _buildTrendingTopicsCard(bool isDark, Color borderColor, AppLocalizations l10n) {
-    final List<Map<String, String>> topics = [
-      {'tag': 'KarakterGelişimi', 'posts': '248 Paylaşım'},
-      {'tag': 'EvrenTasarımı', 'posts': '182 Paylaşım'},
-      {'tag': 'FantastikKurgu', 'posts': '145 Paylaşım'},
-      {'tag': 'BölümYorumları', 'posts': '98 Paylaşım'},
-      {'tag': 'Yazarlıkİpuçları', 'posts': '76 Paylaşım'},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161522) : Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return ValueListenableBuilder<List<MapEntry<String, int>>>(
+      valueListenable: _trendingTagsNotifier,
+      builder: (context, topics, _) {
+        if (topics.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: CodexTokens.of(context).surfaceCard,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: borderColor),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                l10n.gundemdekiKonular,
-                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15),
+              Row(
+                children: [
+                  const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.gundemdekiKonular,
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                ],
               ),
+              const SizedBox(height: 14),
+              ...topics.map((t) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      onTap: () => setState(() => _searchQuery = t.key.toLowerCase()),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '#${t.key}',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${t.value}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )),
             ],
           ),
-          const SizedBox(height: 14),
-          ...topics.map((t) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: InkWell(
-                  onTap: () => setState(() => _searchQuery = t['tag']!.toLowerCase()),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '#${t['tag']}',
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                      ),
-                      Text(
-                        t['posts']!,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: isDark ? Colors.grey[500] : Colors.grey[500],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -1052,7 +1101,7 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161522) : Colors.white,
+        color: CodexTokens.of(context).surfaceCard,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: borderColor),
       ),
@@ -1089,7 +1138,7 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
                   final u = doc.data() as Map<String, dynamic>;
                   final name = u['displayName'] ?? u['fullName'] ?? u['username'] ?? l10n.author;
                   final username = u['username'] ?? 'okur';
-                  final img = u['profileImageUrl'] ?? u['avatarUrl'] ?? u['photoUrl'] ?? '';
+                  final img = (u['profilePic'] ?? u['profileImageUrl'] ?? u['avatarUrl'] ?? u['photoUrl'] ?? '').toString();
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),

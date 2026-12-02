@@ -1,12 +1,14 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/hive_cache_service.dart';
+import '../services/user_session_stream.dart';
 import '../utils/badge_helper.dart';
 import '../widgets/profile/profile_header.dart';
 import '../widgets/profile/tabs/my_stories_tab.dart';
@@ -67,11 +69,9 @@ class _ProfileScreenState extends State<ProfileScreen>
       '${HiveCacheService.keyProfile}$currentUserId',
       maxAgeMinutes: 60,
     );
-    if (cached != null && mounted) {
-      setState(() {
-        _userData = cached;
-        _hasInitialData = true;
-      });
+    if (cached != null) {
+      _userData = cached;
+      _hasInitialData = true;
     }
   }
 
@@ -93,24 +93,39 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   void _showLogoutDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.logout),
-        content: Text(l10n.logoutConfirmation),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.logout,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
+        content: Text(
+          l10n.logoutConfirmation,
+          style: FolioTypography.body(color: t.inkSecondary, fontSize: 14),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel.toUpperCase()),
+            child: Text(
+              l10n.cancel.toUpperCase(),
+              style: FolioTypography.mono(color: t.inkSecondary, fontWeight: FontWeight.w700),
+            ),
           ),
-          ElevatedButton(
+          FolioTactileButton(
+            label: l10n.yes.toUpperCase(),
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             onPressed: () async {
               Navigator.pop(ctx);
               await FirebaseAuth.instance.signOut();
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: Text(l10n.yes.toUpperCase(),
-                style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -203,16 +218,18 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
 
     if (currentUserId.isEmpty) {
+      final t = context.folio;
       return Scaffold(
+        backgroundColor: t.bgCanvas,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.person_off_outlined, size: 64, color: Colors.grey[400]),
+              Icon(Icons.person_off_outlined, size: 58, color: t.inkMuted),
               const SizedBox(height: 16),
               Text(
                 l10n.loginRequired,
-                style: TextStyle(fontSize: 18, color: Colors.grey[600]),
+                style: FolioTypography.body(color: t.inkSecondary, fontSize: 16),
               ),
             ],
           ),
@@ -221,10 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(currentUserId)
-          .snapshots(),
+      stream: UserSessionStream.instance.streamFor(currentUserId),
       builder: (context, snapshot) {
         // Use cached data while Firestore is loading
         Map<String, dynamic> userData;
@@ -235,7 +249,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         } else if (_hasInitialData) {
           userData = _userData;
         } else if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const SingleChildScrollView(child: StoryDetailSkeleton());
         } else {
           userData = {};
         }
@@ -256,6 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
         final screenWidth = MediaQuery.of(context).size.width;
         final isDesktopWeb = kIsWeb || screenWidth >= 900;
+        final t = context.folio;
 
         final bodyWidget = Stack(
           children: [
@@ -281,76 +296,59 @@ class _ProfileScreenState extends State<ProfileScreen>
                   SliverPersistentHeader(
                     delegate: _SliverAppBarDelegate(
                       PreferredSize(
-                        preferredSize: const Size.fromHeight(52),
-                        child: ClipRect(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 6, horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: widget.isDarkMode
-                                    ? const Color(0xFF0D0D1A).withValues(alpha: 0.85)
-                                    : Colors.grey.shade50.withValues(alpha: 0.85),
-                                border: Border(
-                                    bottom: BorderSide(
-                                        color: widget.isDarkMode
-                                            ? Colors.white.withValues(alpha: 0.08)
-                                            : Colors.black.withValues(alpha: 0.04),
-                                        width: 0.5)),
+                        preferredSize: const Size.fromHeight(54),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 6, horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: t.bgCanvas,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline,
                               ),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: widget.isDarkMode
-                                      ? Colors.white.withValues(alpha: 0.06)
-                                      : Colors.black.withValues(alpha: 0.03),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: widget.isDarkMode
-                                        ? Colors.white.withValues(alpha: 0.08)
-                                        : Colors.black.withValues(alpha: 0.04),
-                                  ),
-                                ),
-                                child: TabBar(
-                                  controller: _tabController,
-                                  indicatorColor: Colors.transparent,
-                                  indicator: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFF8C00),
-                                        Color(0xFFE65100),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.orange.withValues(alpha: 0.3),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  labelColor: Colors.white,
-                                  unselectedLabelColor: Colors.grey,
-                                  labelStyle: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w700, fontSize: 11),
-                                  unselectedLabelStyle: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w500, fontSize: 11),
-                                  isScrollable: true,
-                                  dividerColor: Colors.transparent,
-                                  labelPadding: const EdgeInsets.symmetric(
-                                      horizontal: 14),
-                                  indicatorPadding: const EdgeInsets.symmetric(
-                                      vertical: 3),
-                                  tabs: [
-                                    Tab(text: l10n.stories.toUpperCase()),
-                                    Tab(text: l10n.boards.toUpperCase()),
-                                    Tab(text: l10n.discussionTitle.toUpperCase()),
-                                    Tab(text: l10n.readingLists.toUpperCase()),
-                                    Tab(text: l10n.achievements.toUpperCase()),
-                                  ],
-                                ),
+                            ),
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: t.surfaceCard,
+                              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                              border: Border.all(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline,
                               ),
+                            ),
+                            child: TabBar(
+                              controller: _tabController,
+                              indicatorColor: Colors.transparent,
+                              indicator: BoxDecoration(
+                                color: t.contrastBlock,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              labelColor: t.contrastInk,
+                              unselectedLabelColor: t.inkSecondary,
+                              labelStyle: FolioTypography.mono(
+                                color: t.contrastInk,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                              ),
+                              unselectedLabelStyle: FolioTypography.mono(
+                                color: t.inkSecondary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11,
+                              ),
+                              isScrollable: true,
+                              dividerColor: Colors.transparent,
+                              labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              tabs: [
+                                Tab(text: l10n.stories.toUpperCase()),
+                                Tab(text: l10n.boards.toUpperCase()),
+                                Tab(text: l10n.discussionTitle.toUpperCase()),
+                                Tab(text: l10n.readingLists.toUpperCase()),
+                                Tab(text: l10n.achievements.toUpperCase()),
+                              ],
                             ),
                           ),
                         ),
@@ -386,12 +384,15 @@ class _ProfileScreenState extends State<ProfileScreen>
             if (_isLoading)
               Container(
                 color: Colors.black26,
-                child: const Center(child: CircularProgressIndicator()),
+                child: Center(
+                  child: CircularProgressIndicator(color: t.signalCoral),
+                ),
               ),
           ],
         );
 
         final profileScaffold = Scaffold(
+          backgroundColor: t.bgCanvas,
           body: bodyWidget,
           floatingActionButton: AnimatedBuilder(
             animation: _tabController,
@@ -403,15 +404,18 @@ class _ProfileScreenState extends State<ProfileScreen>
               return Padding(
                 padding: EdgeInsets.only(
                     bottom: 85 + MediaQuery.of(context).padding.bottom),
-                child: FloatingActionButton(
-                  onPressed: () =>
-                      _boardsTabKey.currentState?.pickAndUploadImage(),
-                  backgroundColor: Colors.orange,
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                  child:
-                      const Icon(Icons.add_a_photo_rounded, color: Colors.white),
+                child: GestureDetector(
+                  onTap: () => _boardsTabKey.currentState?.pickAndUploadImage(),
+                  child: Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: t.signalCoral,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: t.contrastBlock, width: 1.5),
+                    ),
+                    child: const Icon(Icons.add_a_photo_rounded, color: Colors.white, size: 22),
+                  ),
                 ),
               );
             },

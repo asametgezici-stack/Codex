@@ -1,10 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/leaderboard_service.dart';
 import '../../screens/public_profile_screen.dart';
 import '../../database/models/cached_user.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
 
 class LeaderboardTile extends StatelessWidget {
@@ -23,101 +23,75 @@ class LeaderboardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final score = LeaderboardService.getScore(user, selectedMetricKey);
     final String scoreFormatted = score > 10000 ? "${(score / 1000).toStringAsFixed(1)}K" : "$score";
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => PublicProfileScreen(userId: user.uid)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      // Rank
-                      Container(
-                        width: 32,
-                        height: 32,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Colors.black12,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          "$rank",
-                          style: GoogleFonts.outfit(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white70 : Colors.black54,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Avatar
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundImage: NetworkImage(user.photoURL ?? "https://picsum.photos/150"),
-                      ),
-                      const SizedBox(width: 12),
-                      // Name + Premium Badge
-                      Expanded(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                user.displayName ?? user.username,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: isDark ? Colors.white : Colors.black87,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            UserBadgeWidget(userData: user.toMap(), iconSize: 16),
-                          ],
-                        ),
-                      ),
-                      // Score
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.orange.withOpacity(0.2)),
-                        ),
-                        child: Text(
-                          "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}",
-                          style: GoogleFonts.outfit(
-                            color: isDark ? Colors.orange.shade300 : Colors.orange.shade800,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        borderRadius: FolioMetrics.midRadius,
+        backgroundColor: t.surfaceElevated,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => PublicProfileScreen(userId: user.uid)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: t.borderSubtle),
+              ),
+              child: Text(
+                "$rank",
+                style: FolioTypography.mono(
+                  color: t.inkSecondary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-          ),
+            const SizedBox(width: 12),
+            CodexAvatar(
+              imageUrl: user.photoURL,
+              name: user.displayName ?? user.username,
+              radius: 19,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      user.displayName ?? user.username,
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  UserBadgeWidget(userData: user.toMap(), iconSize: 15),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            FolioMonoBadge(
+              label: "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}".trim(),
+              backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+              textColor: t.signalCoral,
+              borderColor: t.signalCoral.withValues(alpha: 0.25),
+              fontSize: 10.5,
+            ),
+          ],
         ),
       ),
     );

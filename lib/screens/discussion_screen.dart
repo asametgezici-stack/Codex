@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/discussion_service.dart';
 import '../widgets/discussion/feed_tab.dart';
@@ -10,7 +9,9 @@ import '../widgets/discussion/discussion_search_delegate.dart';
 import '../widgets/discussion/create_post_sheet.dart';
 import '../widgets/discussion/discussion_actions.dart';
 import '../widgets/author_avatar.dart';
-import '../theme/app_theme.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import 'discussion_detail_screen.dart';
 import 'public_profile_screen.dart';
 import 'story_detail_screen.dart';
@@ -85,14 +86,10 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? AppTheme.darkSurface : Colors.white;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
+    final t = context.folio;
 
     return Scaffold(
-      backgroundColor: isDark ? AppTheme.darkBackground : Colors.grey[50],
+      backgroundColor: t.bgCanvas,
       body: NestedScrollView(
         floatHeaderSlivers: true,
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
@@ -102,158 +99,114 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
               snap: true,
               pinned: false,
               elevation: 0,
-              backgroundColor: isDark ? AppTheme.darkBackground : Colors.white,
+              backgroundColor: t.bgCanvas,
               surfaceTintColor: Colors.transparent,
               automaticallyImplyLeading: false,
               titleSpacing: 16,
               title: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(6),
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFF8A00), Color(0xFFFF5E00)],
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFF8A00).withValues(alpha: 0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      color: t.contrastBlock,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.innerRadius + 4),
                     ),
-                    child: const Icon(Icons.forum_rounded, color: Colors.white, size: 17),
+                    child: Icon(Icons.forum_rounded,
+                        color: t.signalCoral, size: 17),
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    l10n.discussionTitle,
-                    style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                      letterSpacing: -0.3,
-                      color: isDark ? Colors.white : Colors.black87,
+                  Flexible(
+                    child: FolioMonoBadge(
+                      label: folioUpper(context, l10n.discussionTitle),
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                      textColor: t.signalCoral,
+                      borderColor: t.signalCoral.withValues(alpha: 0.28),
+                      fontSize: 12.5,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
                     ),
                   ),
                 ],
               ),
               actions: [
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.grey.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.05),
-                    ),
-                  ),
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.search_rounded,
-                      color: isDark ? Colors.white70 : Colors.black87,
-                      size: 20,
-                    ),
-                    onPressed: () => showSearch(
-                      context: context,
-                      delegate: DiscussionSearchDelegate(
-                        service: _service,
-                        searchHint: l10n.searchBook,
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Center(
+                    child: FolioIconButton(
+                      icon: Icons.search_rounded,
+                      size: 40,
+                      onPressed: () => showSearch(
+                        context: context,
+                        delegate: DiscussionSearchDelegate(
+                          service: _service,
+                          searchHint: l10n.searchBook,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                Container(
-                  margin: const EdgeInsets.only(right: 14),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFF8A00), Color(0xFFFF5E00)],
+                Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Center(
+                    child: FolioIconButton(
+                      icon: Icons.edit_note_rounded,
+                      size: 40,
+                      iconColor: Colors.white,
+                      backgroundColor: t.signalCoral,
+                      borderColor: t.signalCoral,
+                      onPressed: _showCreatePostDialog,
                     ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF8A00).withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.edit_note_rounded, color: Colors.white, size: 20),
-                    onPressed: _showCreatePostDialog,
                   ),
                 ),
               ],
               bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(46),
-                child: _buildCategoryChipStrip(l10n, isDark),
+                preferredSize: const Size.fromHeight(48),
+                child: _buildCategoryChipStrip(l10n),
               ),
             ),
             SliverToBoxAdapter(
-              child: _buildInlineComposer(l10n, isDark, cardBg, borderColor),
+              child: _buildInlineComposer(l10n),
             ),
           ];
         },
-        body: _buildFeed(l10n, isDark),
+        body: _buildFeed(l10n, Theme.of(context).brightness == Brightness.dark),
       ),
       floatingActionButton: Padding(
-        padding:
-            EdgeInsets.only(bottom: 85 + MediaQuery.of(context).padding.bottom),
-        child: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFFF8A00), Color(0xFFFF5E00)],
-            ),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFFF8A00).withValues(alpha: 0.4),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
+        padding: EdgeInsets.only(
+            bottom: 85 + MediaQuery.of(context).padding.bottom),
+        child: FloatingActionButton(
+          onPressed: _showCreatePostDialog,
+          backgroundColor: t.signalCoral,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(26),
-              onTap: _showCreatePostDialog,
-              child: const Icon(
-                Icons.edit_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-          ),
+          child: const Icon(Icons.edit_rounded, size: 22),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
-  // â”€â”€â”€ CATEGORY CHIP STRIP (replaces TabBar) â”€â”€â”€
-  // ─── CATEGORY CHIP STRIP (collapsible bottom in SliverAppBar) ───
-  Widget _buildCategoryChipStrip(AppLocalizations l10n, bool isDark) {
+  Widget _buildCategoryChipStrip(AppLocalizations l10n) {
+    final t = context.folio;
     return Container(
-      height: 46,
+      height: 48,
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.darkBackground : Colors.white,
+        color: t.bgCanvas,
         border: Border(
-          bottom: BorderSide(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.grey.withValues(alpha: 0.12),
-          ),
+          bottom: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
       ),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         itemCount: _filterCategories.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
@@ -266,36 +219,14 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                gradient: isSelected
-                    ? const LinearGradient(
-                        colors: [Color(0xFFFF8A00), Color(0xFFFF5E00)],
-                      )
-                    : null,
-                color: isSelected
-                    ? null
-                    : (isDark
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.grey.withValues(alpha: 0.08)),
-                borderRadius: BorderRadius.circular(18),
+                color: isSelected ? t.contrastBlock : t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
                 border: Border.all(
-                  color: isSelected
-                      ? Colors.transparent
-                      : (isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.grey.withValues(alpha: 0.18)),
-                  width: 0.8,
+                  color: isSelected ? t.contrastBlock : t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -303,20 +234,15 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
                   Icon(
                     cat['icon'] as IconData,
                     size: 14,
-                    color: isSelected
-                        ? Colors.white
-                        : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                    color: isSelected ? t.signalCoral : t.inkMuted,
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 6),
                   Text(
                     label,
-                    style: GoogleFonts.outfit(
+                    style: FolioTypography.body(
                       fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
-                      color: isSelected
-                          ? Colors.white
-                          : (isDark ? Colors.grey[300] : Colors.grey[700]),
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? t.contrastInk : t.inkPrimary,
                     ),
                   ),
                 ],
@@ -328,62 +254,52 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
     );
   }
 
-  // ─── COMPACT INLINE COMPOSER (collapsible SliverToBoxAdapter) ───
-  Widget _buildInlineComposer(
-    AppLocalizations l10n,
-    bool isDark,
-    Color cardBg,
-    Color borderColor,
-  ) {
+  Widget _buildInlineComposer(AppLocalizations l10n) {
     final user = FirebaseAuth.instance.currentUser;
-    return GestureDetector(
-      onTap: _showCreatePostDialog,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF131322) : Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+      child: FolioBentoCard(
+        onTap: _showCreatePostDialog,
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
             AuthorAvatar(
               imageUrl: user?.photoURL ?? '',
               name: user?.displayName ?? 'Okur',
-              radius: 15,
+              radius: 16,
               showName: false,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.discussionPlaceholder,
-                style: GoogleFonts.outfit(
-                  color: isDark ? Colors.white38 : Colors.grey[500],
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
+                style: FolioTypography.body(
+                  color: t.inkMuted,
+                  fontSize: 13,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.all(5),
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
-                color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.2 : 0.12),
-                shape: BoxShape.circle,
+                color: t.signalCoral.withValues(alpha: 0.14),
+                borderRadius:
+                    BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                border: Border.all(
+                  color: t.signalCoral.withValues(alpha: 0.35),
+                  width: FolioMetrics.hairline,
+                ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.add_rounded,
-                color: Color(0xFFFF9800),
-                size: 16,
+                color: t.signalCoral,
+                size: 17,
               ),
             ),
           ],

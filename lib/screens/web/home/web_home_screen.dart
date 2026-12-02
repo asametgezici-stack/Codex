@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../../providers/home_provider.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/home/glass_category_rail.dart';
 import '../../../widgets/web/web_native_ad_widget.dart';
 import '../widgets/web_footer.dart';
@@ -48,19 +49,7 @@ class WebHomeScreen extends ConsumerWidget {
         ref.invalidate(narratedStoriesProvider);
       },
       child: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF0B0E14),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0F141F),
-              Color(0xFF0B0E14),
-              Color(0xFF080A0F),
-            ],
-            stops: [0.0, 0.4, 1.0],
-          ),
-        ),
+        color: CodexTokens.of(context).bgCanvas,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Center(
@@ -92,7 +81,7 @@ class WebHomeScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: GlassCategoryRail(
-                      headerColor: Colors.white,
+                      headerColor: CodexTokens.of(context).textPrimary,
                       l10n: l10n,
                       onCategoryTap: (category) {
                         if (onNavigateTab != null) {
@@ -123,7 +112,7 @@ class WebHomeScreen extends ConsumerWidget {
                               title: l10n.codexOriginals,
                               subtitle: l10n.yalnizaCodexteOkuyabilecaginizSeriler,
                               future: originalStoriesFuture,
-                              onViewAll: () => onNavigateTab?.call(1, category: "Orijinal"),
+                              onViewAll: () => onNavigateTab?.call(1, category: "filter:original"),
                             ),
 
                             // C. Popular & Trending Rail
@@ -154,7 +143,7 @@ class WebHomeScreen extends ConsumerWidget {
                               title: l10n.sesliHikayelerAnlatilar,
                               subtitle: l10n.ustaSeslendirmenlerdenDinleyebileceginizBolumler,
                               future: narratedStoriesFuture,
-                              onViewAll: () => onNavigateTab?.call(1, category: "Sesli"),
+                              onViewAll: () => onNavigateTab?.call(1, category: "filter:audio"),
                             ),
 
                             // H. Young Adult & Fantasy
@@ -162,7 +151,7 @@ class WebHomeScreen extends ConsumerWidget {
                               title: l10n.youngAdult,
                               subtitle: l10n.buyuMaceraOkulVeSurukleyiciEvrenler,
                               future: youngAdultStoriesFuture,
-                              onViewAll: () => onNavigateTab?.call(1, category: "Genç Yetişkin"),
+                              onViewAll: () => onNavigateTab?.call(1, category: "Genç Kurgu"),
                             ),
 
                             // I. Fresh Authors & Discoveries
@@ -326,12 +315,13 @@ class _PulsePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFF131824),
+        color: t.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.25), width: 1.2),
+        border: Border.all(color: color.withValues(alpha: 0.28), width: 1.1),
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.08),
@@ -346,7 +336,7 @@ class _PulsePill extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 14, color: color),
@@ -358,7 +348,7 @@ class _PulsePill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.9),
+                color: t.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 12.5,
                 letterSpacing: 0.2,

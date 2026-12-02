@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart'; // For XFile
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'app_config_service.dart';
@@ -30,17 +31,7 @@ class AdminService {
     int deletedRefs = 0;
     int fixedUsers = 0;
 
-    // 2. Geçersiz Verileri Temizle
-    WriteBatch cleanupBatch = _firestore.batch();
-    for (var doc in usersSnap.docs) {
-      if (!validUserIds.contains(doc.id)) {
-        cleanupBatch.delete(doc.reference);
-        deletedRefs++;
-      }
-    }
-    await cleanupBatch.commit();
-
-    // 3. Gerçek Kullanıcıların Verilerini Onar (Stats Aggregation)
+    // 2. Gerçek Kullanıcıların Verilerini Onar (Stats Aggregation)
     for (String userId in validUserIds) {
       final userRef = _firestore.collection('users').doc(userId);
 
@@ -50,6 +41,7 @@ class AdminService {
       for (var fDoc in followersSnap.docs) {
         if (!validUserIds.contains(fDoc.id)) {
           await fDoc.reference.delete();
+          deletedRefs++;
         } else {
           realFollowerCount++;
         }
@@ -61,6 +53,7 @@ class AdminService {
       for (var fDoc in followingSnap.docs) {
         if (!validUserIds.contains(fDoc.id)) {
           await fDoc.reference.delete();
+          deletedRefs++;
         } else {
           realFollowingCount++;
         }
@@ -101,12 +94,14 @@ class AdminService {
       final data = doc.data();
       if (!validUserIds.contains(data['authorId'])) {
         await doc.reference.delete();
+        deletedRefs++;
       }
     }
     for (var doc in discussionsSnap.docs) {
       final data = doc.data();
       if (!validUserIds.contains(data['authorId'])) {
         await doc.reference.delete();
+        deletedRefs++;
       }
     }
 
@@ -122,6 +117,7 @@ class AdminService {
 
       if (!validUserIds.contains(data['creatorId'])) {
         await doc.reference.delete();
+        deletedRefs++;
       } else if (storyIds.length != filteredIds.length) {
         await doc.reference.update({'storyIds': filteredIds});
       }
@@ -372,99 +368,6 @@ class AdminService {
     return docs.length;
   }
 
-  /// 2025 öncesi veya eski test/bot hesaplarını temizler.
-  /// Adminleri, sabitlenmiş hesapları ve aktif hikayesi olanları korur.
-  /// İşlem sonrasında kalan gerçek kullanıcıları otomatik olarak kronolojik (#1, #2, ...) sıralar.
-  Future<Map<String, int>> deleteTestAccounts({
-    DateTime? beforeDate,
-    bool deletePre2025 = true,
-  }) async {
-    final cutoff = beforeDate ?? DateTime(2025, 1, 1);
-    final usersSnapshot = await _firestore.collection('users').get();
-    final storiesSnapshot = await _firestore.collection('stories').get();
-
-    // Aktif hikayesi olan yazarları koru
-    final Set<String> authorsWithStories = {};
-    for (var sDoc in storiesSnapshot.docs) {
-      final aId = sDoc.data()['authorId']?.toString();
-      if (aId != null && aId.isNotEmpty) {
-        authorsWithStories.add(aId);
-      }
-    }
-
-    final currentAuthUid = _auth.currentUser?.uid;
-
-    final List<DocumentSnapshot> toDelete = [];
-    final List<DocumentSnapshot> toKeep = [];
-
-    for (var doc in usersSnapshot.docs) {
-      final data = doc.data();
-      final role = (data['role'] as String?)?.toLowerCase();
-      final isPinned = data['joinIndexPinned'] == true;
-
-      // Koruma kuralları:
-      // 1. Admin veya geçerli oturum sahibi ASLA silinmez
-      if (role == 'admin' || doc.id == currentAuthUid) {
-        toKeep.add(doc);
-        continue;
-      }
-      // 2. Sırası sabitlenmiş hesaplar ASLA silinmez
-      if (isPinned) {
-        toKeep.add(doc);
-        continue;
-      }
-      // 3. Hikayesi olan yazarlar korunur
-      if (authorsWithStories.contains(doc.id)) {
-        toKeep.add(doc);
-        continue;
-      }
-
-      // En erken kayıt tarihini çıkar
-      final regDate = _extractUserRegistrationDate(data, doc.id);
-      final email = (data['email'] as String?)?.trim() ?? '';
-      final name = (data['name'] as String?)?.trim() ?? '';
-
-      final bool isPre2025 = deletePre2025 && regDate.isBefore(cutoff);
-      final bool isDummyEmail = email.endsWith('@test.com') || email.contains('test@test') || email.isEmpty;
-      final bool isBotNamePattern = RegExp(r'^Okur[A-Za-z0-9]{4}$').hasMatch(name) || name == 'Okur';
-
-      // Test hesabı kriteri: 2025 öncesi tarih VEYA (test e-posta/boş eposta + bot adı ve 2025 öncesi)
-      if (isPre2025 || (isDummyEmail && isBotNamePattern && regDate.year < 2025)) {
-        toDelete.add(doc);
-      } else {
-        toKeep.add(doc);
-      }
-    }
-
-    debugPrint("🗑️ [AdminService] ${toDelete.length} test hesabı silinecek, ${toKeep.length} gerçek hesap korunacak.");
-
-    // Batch silme işlemi
-    WriteBatch batch = _firestore.batch();
-    int opCount = 0;
-    for (var doc in toDelete) {
-      batch.delete(doc.reference);
-      batch.delete(_firestore.collection('user_stats').doc(doc.id));
-      opCount += 2;
-
-      if (opCount >= 400) {
-        await batch.commit();
-        batch = _firestore.batch();
-        opCount = 0;
-      }
-    }
-    if (opCount > 0) {
-      await batch.commit();
-    }
-
-    // Kalan gerçek kullanıcıları kronolojik olarak #1'den başlayarak yeniden sırala
-    final rankedCount = await createJoinIndexes();
-
-    return {
-      'deleted': toDelete.length,
-      'remaining': rankedCount,
-    };
-  }
-
   /// 1000. kullanıcıdan sonra veya herhangi bir aşamada adı/kullanıcı adı/istatistikleri eksik kalan
   /// profilleri onarır ve 'User' kalmasını engeller.
   Future<int> repairAllMissingUserProfiles() async {
@@ -571,48 +474,27 @@ class AdminService {
     return repairedCount;
   }
 
+  Future<int> _dispatchBulkSystemNotification(
+    Map<String, dynamic> payload,
+  ) async {
+    final result = await FirebaseFunctions.instance
+        .httpsCallable('sendBulkSystemNotification')
+        .call(payload);
+    final data = result.data as Map?;
+    return (data?['sent'] as num?)?.toInt() ?? 0;
+  }
+
   Future<int> sendSystemNotification({
     List<String>? targetUserIds,
     required String title,
     required String message,
   }) async {
-    List<String> usersToNotify = [];
-    if (targetUserIds == null || targetUserIds.isEmpty) {
-      final usersSnap = await _firestore.collection('users').get();
-      usersToNotify = usersSnap.docs.map((doc) => doc.id).toList();
-    } else {
-      usersToNotify = targetUserIds;
-    }
-
-    WriteBatch batch = _firestore.batch();
-    int count = 0;
-    for (String uid in usersToNotify) {
-      DocumentReference notifyRef = _firestore
-          .collection('users')
-          .doc(uid)
-          .collection('notifications')
-          .doc();
-      batch.set(notifyRef, {
-        'title': title,
-        'message': message,
-        'body': message,
-        'content': message,
-        'senderName': 'Codex',
-        'type': 'system',
-        'timestamp': FieldValue.serverTimestamp(),
-        'isRead': false,
-      });
-      batch.update(_firestore.collection('users').doc(uid),
-          {'unreadCount': FieldValue.increment(1)});
-      count++;
-      if (count >= 400) {
-        await batch.commit();
-        batch = _firestore.batch();
-        count = 0;
-      }
-    }
-    if (count > 0) await batch.commit();
-    return usersToNotify.length;
+    return _dispatchBulkSystemNotification({
+      if (targetUserIds != null && targetUserIds.isNotEmpty)
+        'targetUserIds': targetUserIds,
+      'title': title,
+      'message': message,
+    });
   }
 
   Future<int> sendSystemNotificationByLanguage({
@@ -620,48 +502,11 @@ class AdminService {
     required String title,
     required String message,
   }) async {
-    final usersSnap = await _firestore
-        .collection('users')
-        .where('deviceLanguage', isEqualTo: language)
-        .get();
-    
-    if (usersSnap.docs.isEmpty) return 0;
-    
-    List<String> usersToNotify = usersSnap.docs.map((doc) => doc.id).toList();
-
-    WriteBatch batch = _firestore.batch();
-    int count = 0;
-    int totalSent = 0;
-    for (String uid in usersToNotify) {
-      DocumentReference notifyRef = _firestore
-          .collection('users')
-          .doc(uid)
-          .collection('notifications')
-          .doc();
-      batch.set(notifyRef, {
-        'title': title,
-        'message': message,
-        'body': message,
-        'content': message,
-        'senderName': 'Codex',
-        'type': 'system',
-        'timestamp': FieldValue.serverTimestamp(),
-        'isRead': false,
-      });
-      batch.update(_firestore.collection('users').doc(uid),
-          {'unreadCount': FieldValue.increment(1)});
-      count++;
-      totalSent++;
-      if (count >= 400) {
-        await batch.commit();
-        batch = _firestore.batch();
-        count = 0;
-      }
-    }
-    if (count > 0) {
-      await batch.commit();
-    }
-    return totalSent;
+    return _dispatchBulkSystemNotification({
+      'language': language,
+      'title': title,
+      'message': message,
+    });
   }
 
   Future<int> sendMultiLanguageNotification({
@@ -669,58 +514,11 @@ class AdminService {
     required Map<String, String> messages,
     String defaultLanguage = 'tr',
   }) async {
-    final usersSnap = await _firestore.collection('users').get();
-    if (usersSnap.docs.isEmpty) return 0;
-
-    WriteBatch batch = _firestore.batch();
-    int count = 0;
-    int totalSent = 0;
-
-    for (var doc in usersSnap.docs) {
-      final data = doc.data();
-      final userLang = (data['deviceLanguage'] as String?)?.toLowerCase().trim() ??
-          (data['language'] as String?)?.toLowerCase().trim() ??
-          defaultLanguage;
-
-      final title = titles[userLang] ?? titles[defaultLanguage] ?? titles.values.firstOrNull ?? 'Codex';
-      final message = messages[userLang] ?? messages[defaultLanguage] ?? messages.values.firstOrNull ?? '';
-
-      if (message.trim().isEmpty) continue;
-
-      DocumentReference notifyRef = _firestore
-          .collection('users')
-          .doc(doc.id)
-          .collection('notifications')
-          .doc();
-
-      batch.set(notifyRef, {
-        'title': title,
-        'message': message,
-        'body': message,
-        'content': message,
-        'senderName': 'Codex',
-        'type': 'system',
-        'timestamp': FieldValue.serverTimestamp(),
-        'isRead': false,
-      });
-
-      batch.update(_firestore.collection('users').doc(doc.id), {
-        'unreadCount': FieldValue.increment(1),
-      });
-
-      count++;
-      totalSent++;
-      if (count >= 400) {
-        await batch.commit();
-        batch = _firestore.batch();
-        count = 0;
-      }
-    }
-
-    if (count > 0) {
-      await batch.commit();
-    }
-    return totalSent;
+    return _dispatchBulkSystemNotification({
+      'titles': titles,
+      'messages': messages,
+      'defaultLanguage': defaultLanguage,
+    });
   }
 
 
@@ -771,15 +569,28 @@ class AdminService {
 
   Future<void> approveWithdrawal(
       String requestId, String userId, double amountTL) async {
+    if (amountTL <= 0 || userId.trim().isEmpty) {
+      throw Exception("Geçersiz ödeme talebi.");
+    }
     int coinAmount = (amountTL / 0.5).round();
     await _firestore.runTransaction((transaction) async {
+      DocumentReference requestRef =
+          _firestore.collection('withdrawal_requests').doc(requestId);
+      DocumentSnapshot reqSnapshot = await transaction.get(requestRef);
+      if (!reqSnapshot.exists) throw Exception("Talep bulunamadı!");
+      if (reqSnapshot.get('status') != 'pending') return;
+
       DocumentReference userRef = _firestore.collection('users').doc(userId);
       DocumentSnapshot userSnapshot = await transaction.get(userRef);
       if (!userSnapshot.exists) throw Exception("Kullanıcı yok!");
-      int currentCoins = userSnapshot.get('codexCoins') ?? 0;
+      int currentCoins =
+          ((userSnapshot.data() as Map<String, dynamic>?)?['codexCoins'] as num?)
+                  ?.toInt() ??
+              0;
+      if (currentCoins < coinAmount) {
+        throw Exception("Yetersiz coin bakiyesi ($currentCoins < $coinAmount)");
+      }
       transaction.update(userRef, {'codexCoins': currentCoins - coinAmount});
-      DocumentReference requestRef =
-          _firestore.collection('withdrawal_requests').doc(requestId);
       transaction.update(requestRef,
           {'status': 'paid', 'processedAt': FieldValue.serverTimestamp()});
     });
@@ -874,172 +685,5 @@ class AdminService {
 
   Future<void> updateColorConfig(String key, Color color) async {
     await updateGeneralConfig(key, AppConfig.colorToHex(color));
-  }
-
-  Future<void> updateHomeSectionConfig(String sectionKey, bool isEnabled) async {
-    await _firestore
-        .collection('app_config')
-        .doc('home_sections')
-        .set({sectionKey: isEnabled}, SetOptions(merge: true));
-  }
-
-  Future<void> resetHomeSectionsToDefault() async {
-    final defaultSections = {
-      'hero_slider': true,
-      'community_ticker': true,
-      'genre_chips': true,
-      'reading_streak': true,
-      'writers_of_the_day': true,
-      'continue_reading': true,
-      'spotlight_story': true,
-      'cody_button': true,
-      'interactive_duet': true,
-      'daily_quote': true,
-      'featured_playlists': true,
-      'numbered_ranking': true,
-      'staggered_duo': true,
-      'banner_ad_1': true,
-      'stories_of_the_day': true,
-      'category_browser': true,
-      'completed_stories': true,
-      'codex_picks': true,
-      'narrated_stories': true,
-      'fresh_authors': true,
-      'random_stories': true,
-      'codex_originals': true,
-      'banner_ad_2': true,
-      'young_adult': true,
-      'new_adult': true,
-      'adult_stories': true,
-    };
-    await _firestore
-        .collection('app_config')
-        .doc('home_sections')
-        .set(defaultSections, SetOptions(merge: true));
-  }
-
-  Future<void> createCodexLibraryStory({
-    required String title,
-    required String summary,
-    required List<String> categories,
-    required String language,
-    required String realAuthorName,
-    required String coverUrl,
-    required List<Map<String, String>> chapters,
-  }) async {
-    final user = _auth.currentUser;
-    if (user == null) throw Exception("Oturum bulunamadı.");
-
-    // 1. Hikaye belgesini oluştur
-    final storyRef = await _firestore.collection('stories').add({
-      "title": title,
-      "title_lowercase": title.toLowerCase(),
-      "summary": summary,
-      "categories": categories,
-      "language": language,
-      "authorId": "codex_library_official",
-      "authorName": "Codex Library", // Sabit resmi isim
-      "realAuthorName": realAuthorName, // Gerçek yazarın adı (UI'da görünecek)
-      "publishedDate": FieldValue.serverTimestamp(),
-      "stats": {"views": 0, "likes": 0, "comments": 0, "chapters": chapters.length},
-      "coverUrl": coverUrl,
-      "isPublished": true,
-      "isCompleted": true,
-      "isOriginal": true,
-      "isCodexLibrary": true,
-    });
-
-    // 2. Bölümleri ekle
-    for (int i = 0; i < chapters.length; i++) {
-      await storyRef.collection('chapters').add({
-        "title": chapters[i]['title'],
-        "content": chapters[i]['content'],
-        "order": i,
-        "publishedDate": FieldValue.serverTimestamp(),
-        "wordCount": chapters[i]['content']?.split(' ').length ?? 0,
-      });
-    }
-  }
-
-  Future<List<DocumentSnapshot>> getCodexLibraryStories() async {
-    final snap = await _firestore
-        .collection('stories')
-        .where('authorId', isEqualTo: 'codex_library_official')
-        .orderBy('publishedDate', descending: true)
-        .get();
-    return snap.docs;
-  }
-
-  Future<void> updateCodexLibraryStory({
-    required String storyId,
-    required String title,
-    required String summary,
-    required List<String> categories,
-    required String language,
-    required String realAuthorName,
-    required String coverUrl,
-    required List<Map<String, String>> chapters,
-  }) async {
-    final storyRef = _firestore.collection('stories').doc(storyId);
-
-    // 1. Hikaye üst verisini güncelle
-    await storyRef.update({
-      "title": title,
-      "title_lowercase": title.toLowerCase(),
-      "summary": summary,
-      "categories": categories,
-      "language": language,
-      "realAuthorName": realAuthorName,
-      "coverUrl": coverUrl,
-      "stats.chapters": chapters.length,
-      "updatedAt": FieldValue.serverTimestamp(),
-    });
-
-    // 2. Bölümleri güncelle (Hızlı çözüm: Mevcutları silip yenileri ekle)
-    // Not: Daha gelişmiş bir eşleştirme yapılabilir ama şimdilik bu güvenli.
-    final existingChapters = await storyRef.collection('chapters').get();
-    WriteBatch batch = _firestore.batch();
-    for (var doc in existingChapters.docs) {
-      batch.delete(doc.reference);
-    }
-    await batch.commit();
-
-    batch = _firestore.batch();
-    for (int i = 0; i < chapters.length; i++) {
-      final chapRef = storyRef.collection('chapters').doc();
-      batch.set(chapRef, {
-        "title": chapters[i]['title'],
-        "content": chapters[i]['content'],
-        "order": i,
-        "publishedDate": FieldValue.serverTimestamp(),
-        "wordCount": chapters[i]['content']?.split(' ').length ?? 0,
-      });
-    }
-    await batch.commit();
-  }
-
-  Future<void> deleteCodexLibraryStory(String storyId) async {
-    final storyRef = _firestore.collection('stories').doc(storyId);
-    
-    // Alt bölümleri sil
-    final chapters = await storyRef.collection('chapters').get();
-    WriteBatch batch = _firestore.batch();
-    for (var doc in chapters.docs) {
-      batch.delete(doc.reference);
-    }
-    await batch.commit();
-    
-    // Hikayeyi sil
-    await storyRef.delete();
-  }
-
-  Future<List<DocumentSnapshot>> getStoryChapters(String storyId) async {
-    final snap = await _firestore
-        .collection('stories')
-        .doc(storyId)
-        .collection('chapters')
-        .orderBy('order')
-        .get();
-    return snap.docs;
   }
 }

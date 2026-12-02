@@ -15,12 +15,14 @@ import 'create_teaser_screen.dart';
 import '../services/notification_service.dart';
 import '../services/smart_retention_notification_service.dart';
 import '../services/ad_helper.dart';
+import '../services/app_config_service.dart';
 import '../main.dart' show adSdkReady;
-import '../services/edge_tts_service.dart';
+import '../services/tts_service.dart';
 import '../services/xp_service.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/story/tip_dialog.dart';
 import '../services/reading_activity_service.dart';
+import '../services/reading_habit_service.dart';
 import '../services/home_widget_service.dart';
 
 import '../widgets/reading/chapter_locked_view.dart';
@@ -34,12 +36,15 @@ import '../widgets/reading/story_recap_card.dart';
 import '../widgets/discussion/create_post_sheet.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
+import '../providers/premium_provider.dart';
 import '../providers/story_provider.dart';
 
 import '../services/reader_analytics_service.dart';
-import '../widgets/reading/floating_paragraph_reactions.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/reading/story_choice_poll_widget.dart';
 import '../widgets/reading/smart_auto_scroll_controller.dart';
 
@@ -98,7 +103,6 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     'Outfit',
     'Montserrat',
   ];
-  double _lineHeight = 1.8;
 
   // Durum Yönetimi
   bool _isLoading = true;
@@ -118,15 +122,23 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   Offset? _lastTapPosition;
 
   // AppFlowy & Scrolling
-  late EditorState _editorState;
+  EditorState? _editorState;
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
 
   // TTS & Veri
-  final EdgeTtsService _ttsService = EdgeTtsService();
+  final TtsService _ttsService = TtsService();
   final TextEditingController _commentController = TextEditingController();
   List<DocumentSnapshot> _allChapters = [];
   DateTime? _startTime;
+
+  // Live word-by-word TTS highlight state & sequential paragraph queue
+  final ValueNotifier<TtsHighlightState?> _ttsHighlightNotifier =
+      ValueNotifier<TtsHighlightState?>(null);
+  final Map<int, GlobalKey> _paragraphKeys = {};
+  int _activeTtsParagraphIndex = -1;
+  bool _showTtsOverlay = false;
+  bool _ttsLanguageResolvedFromStory = false;
 
   // Reklamlar
   InterstitialAd? _interstitialAd;
@@ -138,11 +150,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   // Wattpad tarzı inline yorumlar
   Map<int, int> _paragraphCommentCounts = {};
   String? _selectedQuote;
-  int? _selectedParagraphIndex;
   String _selectedTtsLanguage = "tr-TR";
   String? _cachedFullText;
-  int _lastTtsChunkIndex = 0;
-  bool _hasSavedProgress = false;
   final ValueNotifier<double> _scrollProgressNotifier = ValueNotifier(0.0);
   double _maxScrollProgress = 0.0;
 
@@ -153,13 +162,38 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   SmartAutoScrollController? _autoScrollController;
   bool _showAutoScrollOverlay = false;
 
+  // Learned reading habit metadata for this story
+  List<dynamic> _storyCategories = const [];
+  List<dynamic> _storyTags = const [];
+  String? _storyFormat;
+  bool _isStoryCompleted = false;
+  bool _storyHasAudio = false;
+  int? _storyTotalWords;
+  bool _habitExitRecorded = false;
+
+  void _recordHabitSignal(String eventType) {
+    if (widget.storyId.isEmpty || widget.storyId.startsWith('static_')) return;
+    unawaited(
+      ReadingHabitService.instance.recordStorySignal(
+        storyId: widget.storyId,
+        authorId: widget.authorId,
+        categories: _storyCategories,
+        tags: _storyTags,
+        storyFormat: _storyFormat,
+        isCompletedStory: _isStoryCompleted,
+        hasAudio: _storyHasAudio,
+        wordCount: _storyTotalWords,
+        eventType: eventType,
+      ),
+    );
+  }
+
 
   @override
   void initState() {
     super.initState();
     _startTime = DateTime.now();
     _initTts();
-    _loadTtsProgress();
     _checkAccessAndInit();
     _fetchAllChapters();
     _loadCommentCounts();
@@ -230,13 +264,27 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       storyId: widget.storyId,
       chapterId: widget.chapterId,
       reachedEnd: _maxScrollProgress > 0.85,
-      totalParagraphs: _editorState.document.root.children.length,
+      totalParagraphs: _editorState?.document.root.children.length ?? 0,
     );
+    if (!_habitExitRecorded && _startTime != null) {
+      _habitExitRecorded = true;
+      final elapsedSec = DateTime.now().difference(_startTime!).inSeconds;
+      if (_maxScrollProgress > 0.85) {
+        _recordHabitSignal('complete');
+      } else if (elapsedSec >= 45 && _maxScrollProgress >= 0.25) {
+        _recordHabitSignal('deep_read');
+      } else if (elapsedSec < 18 && _maxScrollProgress < 0.15) {
+        _recordHabitSignal('bounce');
+      }
+    }
     _focusTimer?.cancel();
     _updateBadgeStats();
     _ttsService.dispose();
+    _ttsHighlightNotifier.dispose();
     _commentController.dispose();
-    _editorState.dispose();
+    _editorState?.dispose();
+    _editorState = null;
+    _scrollProgressNotifier.dispose();
     _scrollController.dispose();
     _focusNode.dispose();
     _cancelAdSdkListener?.call();
@@ -507,51 +555,171 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
-  // --- TTS Mantığı ---
+  // --- TTS Mantığı (Adaptive Native TTS + Word-by-Word Highlight) ---
   void _initTts() {
-    _ttsService.setVoice(_selectedTtsLanguage == "tr-TR" ? "tr-TR-AhmetNeural" : "en-US-EmmaMultilingualNeural");
-
-    _ttsService.setHandlers(
-      onSpeaking: (val) {
-        if (mounted) setState(() {});
+    _ttsService.initTts(
+      languageCode: _selectedTtsLanguage,
+      onSpeakingStateChanged: (speaking) {
+        if (!mounted) return;
+        final current = _ttsHighlightNotifier.value;
+        if (current != null && speaking) {
+          _ttsHighlightNotifier.value = TtsHighlightState(
+            paragraphIndex: current.paragraphIndex,
+            wordStart: current.wordStart,
+            wordEnd: current.wordEnd,
+            currentWord: current.currentWord,
+            isPaused: false,
+          );
+        }
+        setState(() {});
       },
-      onPaused: (val) {
-        if (mounted) setState(() {});
+      onPausedStateChanged: (paused) {
+        if (!mounted) return;
+        final current = _ttsHighlightNotifier.value;
+        if (current != null && paused) {
+          _ttsHighlightNotifier.value = TtsHighlightState(
+            paragraphIndex: current.paragraphIndex,
+            wordStart: current.wordStart,
+            wordEnd: current.wordEnd,
+            currentWord: current.currentWord,
+            isPaused: true,
+          );
+        }
+        setState(() {});
       },
-      onProgress: (val) {
-        // Here we can store progress mapped from 0.0 to 1.0 back to an index
-      }
+      onWordProgress: (start, end, word) {
+        if (!mounted || _activeTtsParagraphIndex < 0) return;
+        _ttsHighlightNotifier.value = TtsHighlightState(
+          paragraphIndex: _activeTtsParagraphIndex,
+          wordStart: start,
+          wordEnd: end,
+          currentWord: word,
+          isPaused: false,
+        );
+      },
+      onUtteranceComplete: () {
+        if (!mounted) return;
+        _advanceTtsParagraph();
+      },
     );
   }
 
-  Future<void> _loadTtsProgress() async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'tts_progress_${widget.chapterId}';
+  List<MapEntry<int, String>> _getSpeakableParagraphs() {
+    final nodes = _editorState?.document.root.children.toList() ?? const [];
+    final entries = <MapEntry<int, String>>[];
+    for (var i = 0; i < nodes.length; i++) {
+      final text = (nodes[i].delta?.toPlainText() ?? '').trimRight();
+      if (text.trim().isNotEmpty) {
+        entries.add(MapEntry(i, text));
+      }
+    }
+    return entries;
+  }
+
+  Future<void> _speakParagraphEntry(MapEntry<int, String> entry) async {
+    if (!mounted) return;
     setState(() {
-      _lastTtsChunkIndex = prefs.getInt(key) ?? 0;
-      _hasSavedProgress = _lastTtsChunkIndex > 0;
+      _activeTtsParagraphIndex = entry.key;
+      _showTtsOverlay = true;
+      _showAutoScrollOverlay = false;
+    });
+    _ttsHighlightNotifier.value = TtsHighlightState(
+      paragraphIndex: entry.key,
+      wordStart: 0,
+      wordEnd: 0,
+      currentWord: '',
+      isPaused: false,
+    );
+    _scrollToActiveTtsParagraph(entry.key);
+    await _ttsService.speak(entry.value);
+  }
+
+  void _scrollToActiveTtsParagraph(int paragraphIndex) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _paragraphKeys[paragraphIndex]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+          alignment: 0.25,
+        );
+      }
     });
   }
 
-  Future<void> _saveTtsProgress(int index) async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'tts_progress_${widget.chapterId}';
-    if (index == 0) {
-      await prefs.remove(key);
-      if (mounted) setState(() => _hasSavedProgress = false);
-    } else {
-      await prefs.setInt(key, index);
-      if (mounted) setState(() => _hasSavedProgress = true);
+  Future<void> _startTtsReading({int? startParagraphIndex}) async {
+    final paragraphs = _getSpeakableParagraphs();
+    if (paragraphs.isEmpty) {
+      if (mounted) {
+        final isTr = Localizations.localeOf(context).languageCode == 'tr';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(isTr
+                ? 'Seslendirilecek metin henüz yüklenmedi.'
+                : 'Chapter text is still loading.'),
+          ),
+        );
+      }
+      return;
     }
+
+    final targetIdx = startParagraphIndex ??
+        (_activeTtsParagraphIndex >= 0 ? _activeTtsParagraphIndex : null);
+    final chosen = targetIdx != null
+        ? paragraphs.firstWhere(
+            (e) => e.key >= targetIdx,
+            orElse: () => paragraphs.first,
+          )
+        : paragraphs.first;
+
+    _recordHabitSignal('audio');
+    await _speakParagraphEntry(chosen);
+  }
+
+  Future<void> _advanceTtsParagraph() async {
+    final paragraphs = _getSpeakableParagraphs();
+    final curPos =
+        paragraphs.indexWhere((e) => e.key == _activeTtsParagraphIndex);
+    if (curPos >= 0 && curPos + 1 < paragraphs.length) {
+      await _speakParagraphEntry(paragraphs[curPos + 1]);
+    } else {
+      _stopTtsReading();
+    }
+  }
+
+  Future<void> _previousTtsParagraph() async {
+    final paragraphs = _getSpeakableParagraphs();
+    final curPos =
+        paragraphs.indexWhere((e) => e.key == _activeTtsParagraphIndex);
+    if (curPos > 0) {
+      await _speakParagraphEntry(paragraphs[curPos - 1]);
+    } else if (paragraphs.isNotEmpty) {
+      await _speakParagraphEntry(paragraphs.first);
+    }
+  }
+
+  Future<void> _stopTtsReading() async {
+    await _ttsService.stop();
+    if (!mounted) return;
+    _ttsHighlightNotifier.value = null;
+    setState(() {
+      _activeTtsParagraphIndex = -1;
+      _showTtsOverlay = false;
+    });
   }
 
   // --- Veri ve Erişim ---
   String _getFullChapterText() {
-    if (_cachedFullText != null && _cachedFullText!.isNotEmpty)
+    if (_cachedFullText != null && _cachedFullText!.isNotEmpty) {
       return _cachedFullText!;
+    }
+    final editorState = _editorState;
+    if (editorState == null) return "";
     try {
       final buffer = StringBuffer();
-      final nodes = _editorState.document.root.children;
+      final nodes = editorState.document.root.children;
       for (var node in nodes) {
         final plainText = node.delta?.toPlainText();
         if (plainText != null && plainText.isNotEmpty) {
@@ -566,17 +734,17 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     }
   }
 
-  void _initAppFlowyController() async {
+  Future<void> _initAppFlowyController() async {
+    if (currentUserId.isEmpty) return;
     final l10n = AppLocalizations.of(context)!;
     dynamic content = widget.chapterContent;
-    if (content == "Content not loaded.") {
-        final l10n = AppLocalizations.of(context)!;
-      content = l10n.errorLoadingContent;
-    } else if (content == "Loading...") {
-      content = l10n.loading;
-    }
-    if ((content.toString().isEmpty || content.toString() == l10n.loading) &&
-        widget.chapterId.isNotEmpty) {
+    final bool needsRemoteFetch = content == null ||
+        content.toString().trim().isEmpty ||
+        content == "Content not loaded." ||
+        content == "Loading..." ||
+        content == l10n.loading;
+
+    if (needsRemoteFetch && widget.chapterId.isNotEmpty) {
       try {
         final chapterDoc = await FirebaseFirestore.instance
             .collection('stories')
@@ -584,12 +752,55 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             .collection('chapters')
             .doc(widget.chapterId)
             .get();
-        content = l10n.errorLoadingContent;
+        final data = chapterDoc.data();
+        dynamic remoteContent = data?['content'];
+        final bool hasPrivateContent =
+            data?['hasPrivateContent'] == true || data?['isPaidLocked'] == true;
+        if (chapterDoc.exists &&
+            (remoteContent == null || remoteContent.toString().trim().isEmpty) &&
+            hasPrivateContent &&
+            !_isLocked) {
+          try {
+            final privateDoc = await chapterDoc.reference
+                .collection('private')
+                .doc('content')
+                .get();
+            remoteContent = privateDoc.data()?['content'];
+          } catch (_) {
+            try {
+              final res = await FirebaseFunctions.instance
+                  .httpsCallable('getChapterContent')
+                  .call({
+                'storyId': widget.storyId,
+                'chapterId': widget.chapterId,
+              });
+              remoteContent = (res.data as Map?)?['content'];
+            } catch (_) {}
+          }
+        }
+        if (chapterDoc.exists &&
+            remoteContent != null &&
+            remoteContent.toString().trim().isNotEmpty) {
+          content = remoteContent;
+          if (_authorVoiceNoteUrl == null &&
+              data?['authorNoteAudioUrl'] is String) {
+            _authorVoiceNoteUrl = data!['authorNoteAudioUrl'] as String;
+          }
+        } else {
+          content = l10n.errorLoadingContent;
+        }
       } catch (_) {
         content = l10n.errorLoadingContent;
       }
+    } else if (content == "Content not loaded.") {
+      content = l10n.errorLoadingContent;
+    } else if (content == "Loading...") {
+      content = l10n.loading;
     }
 
+    if (!mounted) return;
+
+    EditorState newEditorState;
     if (content is Map || content is List) {
       // If content is already a Map/List (e.g. from structured Firestore data), treat it as JSON object directly
       try {
@@ -597,32 +808,33 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           if (content.containsKey('authorNoteAudioUrl')) {
             _authorVoiceNoteUrl = content['authorNoteAudioUrl'];
           }
-          _editorState = EditorState(
+          newEditorState = EditorState(
               document: Document.fromJson(Map<String, dynamic>.from(content)));
         } else {
-          // Fallback for list or other structures if necessary, or just treat as invalid
-          _editorState = EditorState.blank();
+          newEditorState = EditorState.blank();
         }
       } catch (e) {
-        _editorState = EditorState.blank();
+        newEditorState = EditorState.blank();
       }
     } else {
       try {
-        String str = content.toString();
+        final str = content.toString();
         if (str.trim().startsWith('{')) {
-          _editorState =
+          newEditorState =
               EditorState(document: Document.fromJson(jsonDecode(str)));
         } else {
-          _editorState = EditorState.blank();
-          final transaction = _editorState.transaction;
+          newEditorState = EditorState.blank();
+          final transaction = newEditorState.transaction;
           transaction.insertText(
-              _editorState.document.root.children.first, 0, str);
-          _editorState.apply(transaction);
+              newEditorState.document.root.children.first, 0, str);
+          newEditorState.apply(transaction);
         }
       } catch (_) {
-        _editorState = EditorState.blank();
+        newEditorState = EditorState.blank();
       }
     }
+    _editorState?.dispose();
+    _editorState = newEditorState;
     _cachedFullText = null; // Reset cache for new content
     _getFullChapterText(); // Pre-calculate cache
     if (mounted) setState(() {});
@@ -640,6 +852,24 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       if (!storyDoc.exists) return;
 
       final data = storyDoc.data()!;
+      _storyCategories =
+          data['categories'] is List ? List.from(data['categories']) : const [];
+      _storyTags = data['tags'] is List ? List.from(data['tags']) : const [];
+      _storyFormat = data['storyFormat']?.toString();
+      _isStoryCompleted = data['isCompleted'] == true;
+      _storyHasAudio = (data['podcast'] is Map &&
+              (data['podcast'] as Map)['isEnabled'] == true) ||
+          _storyFormat == 'audio';
+      final storyStats = data['stats'] as Map<String, dynamic>?;
+      _storyTotalWords = (storyStats?['totalWords'] as num?)?.toInt();
+      final rawStoryLang = (data['language'] ?? '').toString().trim();
+      if (!_ttsLanguageResolvedFromStory && rawStoryLang.isNotEmpty) {
+        _ttsLanguageResolvedFromStory = true;
+        final adaptedLocale = await _ttsService.setLanguage(rawStoryLang);
+        if (mounted) {
+          setState(() => _selectedTtsLanguage = adaptedLocale);
+        }
+      }
       bool isOriginal = data['isOriginal'] ?? false;
       int freeChapters = data['freeChapters'] ?? 3;
       final int customChapterPrice = data['customChapterPrice'] ?? 5;
@@ -729,7 +959,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           .get();
 
       if (chapterDoc.exists) {
-        final chapData = chapterDoc.data() as Map<String, dynamic>?;
+        final chapData = chapterDoc.data();
         _localLikesCount = chapData?['likes'] ?? 0;
         _localCommentsCount = chapData?['comments'] ?? 0;
       }
@@ -774,11 +1004,11 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     
     firestore.collection('stories').doc(widget.storyId).update(storyUpdates);
 
-    // 2. Update author stats (Aggregation)
-    if (widget.authorId.isNotEmpty) {
+    // 2. Update author stats (best-effort fallback; cross-user rules forbid client stats writes)
+    if (widget.authorId.isNotEmpty && widget.authorId == currentUserId) {
       firestore.collection('users').doc(widget.authorId).update({
         'stats.views': FieldValue.increment(1),
-      });
+      }).catchError((_) {});
     }
 
     // 3. Record daily read view
@@ -869,6 +1099,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     await batch.commit();
 
     if (_isLiked) {
+      _recordHabitSignal('like');
       XpService().awardXp(XpAction.likeStory);
       final user = FirebaseAuth.instance.currentUser;
       final name = user?.displayName ?? l10n.anonymous;
@@ -913,6 +1144,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
       if (result.data['success'] == true) {
         setState(() => _isLocked = false);
+        await _initAppFlowyController();
         // Fetch library doc for reading logic after unlock
         final libDoc = await FirebaseFirestore.instance
             .collection('users')
@@ -970,17 +1202,26 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
     // Inline comment ise (quote varsa) inline_comments koleksiyonuna yaz
     if (quote != null && quote.isNotEmpty) {
+      final commentText = _commentController.text.trim();
       final inlineCommentData = {
-        'comment': _commentController.text.trim(),
+        'comment': commentText,
+        'text': commentText,
         'selection': quote,
+        'quote': quote,
         'paragraphIndex': paragraphIndex,
         'userId': currentUserId,
         'userName': userData['name'] ?? l10n.userColumn,
-        'userPic': userData['profilePic'] ?? "https://picsum.photos/150",
+        'userPic': userData['profilePic'] ?? "",
         'timestamp': FieldValue.serverTimestamp(),
       };
 
       await chapterRef.collection('inline_comments').add(inlineCommentData);
+      if (paragraphIndex != null && mounted) {
+        setState(() {
+          _paragraphCommentCounts[paragraphIndex] =
+              (_paragraphCommentCounts[paragraphIndex] ?? 0) + 1;
+        });
+      }
 
       // Bildirim gönder
       NotificationService.sendInAppNotification(
@@ -1001,7 +1242,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         'text': _commentController.text.trim(),
         'userId': currentUserId,
         'userName': userData['name'] ?? l10n.userColumn,
-        'userPic': userData['profilePic'] ?? "https://picsum.photos/150",
+        'userPic': userData['profilePic'] ?? "",
         'createdAt': FieldValue.serverTimestamp(),
       };
 
@@ -1022,7 +1263,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       await chapterRef.update({'comments': FieldValue.increment(1)});
       await storyRef.update({'stats.comments': FieldValue.increment(1)});
 
-      // Bildirim gönder
+      // Bildirim gönder (deterministik ID ile sunucu yedek tetikleyicisiyle çakışmaz)
       NotificationService.sendInAppNotification(
           targetUserId: widget.authorId,
           title: l10n.commentNotificationTitle,
@@ -1030,7 +1271,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           type: 'comment',
           relatedId: widget.storyId,
           chapterId: widget.chapterId,
-          storyTitle: widget.storyTitle);
+          storyTitle: widget.storyTitle,
+          notificationId: 'story_comment_$commentId');
 
       NotificationService.handleMentions(
         content: _commentController.text.trim(),
@@ -1052,26 +1294,38 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   // --- Reklam ve Navigasyon Mantığı ---
 
+  bool get _canServeReadingAds =>
+      !kIsWeb &&
+      AppConfig.adsEnabled &&
+      !ref.read(premiumProvider).isActive;
+
   void _loadInterstitialAd() {
-    if (kIsWeb) return;
+    if (!_canServeReadingAds) return;
     _cancelAdSdkListener?.call();
     _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
       _cancelAdSdkListener = null;
-      if (!mounted) return;
+      if (!mounted || !_canServeReadingAds) return;
+      final unitId = AdHelper.readingScreenInterstitialId;
+      if (unitId.isEmpty) return;
       InterstitialAd.load(
-        adUnitId: AdHelper.readingScreenInterstitialId,
+        adUnitId: unitId,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
-            if (!mounted) {
+            if (!mounted || !_canServeReadingAds) {
               ad.dispose();
               return;
             }
             _interstitialAd?.dispose();
             _interstitialAd = ad;
           },
-          onAdFailedToLoad: (err) =>
-              debugPrint('Reading InterstitialAd failed to load: $err'),
+          onAdFailedToLoad: (err) => AdHelper.recordAdFailure(
+            placement: 'ReadingInterstitialAd',
+            adUnitId: unitId,
+            code: err.code,
+            message: err.message,
+            domain: err.domain,
+          ),
         ),
       );
     });
@@ -1104,7 +1358,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   void _showAdOrNavigate(DocumentSnapshot doc, int index) {
     _nextChapterDocToNavigate = doc;
     _nextChapterIndexToNavigate = index;
-    if (_interstitialAd != null) {
+    if (_canServeReadingAds && _interstitialAd != null) {
       final adToShow = _interstitialAd!;
       _interstitialAd = null;
       adToShow.fullScreenContentCallback =
@@ -1119,7 +1373,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     } else {
       _handleNextNavigation();
     }
-    _loadInterstitialAd();
+    if (_canServeReadingAds) {
+      _loadInterstitialAd();
+    }
   }
 
   void _handleNextNavigation() {
@@ -1222,8 +1478,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           onWarmthChanged: (val) => setState(() => _warmthLevel = val),
           onFontSizeChanged: (val) => setState(() => _fontSize = val),
           onFontFamilyChanged: (val) => setState(() => _fontFamily = val),
-          onTtsLanguageChanged: (lang) =>
-              setState(() => _selectedTtsLanguage = lang),
+          onTtsLanguageChanged: (lang) {
+            setState(() => _selectedTtsLanguage = lang);
+            if (_showTtsOverlay && _activeTtsParagraphIndex >= 0) {
+              _startTtsReading(startParagraphIndex: _activeTtsParagraphIndex);
+            }
+          },
         ),
       ),
     );
@@ -1258,105 +1518,149 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   Widget _buildAuthorVoiceNotePlayer(String url) {
-      final l10n = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-          color: _bgColor == const Color(0xFF121212)
-              ? Colors.grey[850]
-              : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4))
-          ],
-          border: Border.all(color: Colors.orange.withValues(alpha: 0.3))),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-                color: Colors.orange.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: const Icon(Icons.mic, color: Colors.orange),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        backgroundColor: kIsWeb
+            ? (_bgColor == const Color(0xFF121212)
+                ? Colors.grey[850]!
+                : Colors.white)
+            : t.surfaceCard,
+        borderColor: kIsWeb
+            ? Colors.orange.withValues(alpha: 0.3)
+            : t.signalCoral.withValues(alpha: 0.45),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: t.signalCoral.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              ),
+              child: Icon(Icons.mic_rounded, color: t.signalCoral, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
               child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.authorNote,
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: _textColor)),
-              Text(l10n.audioNote,
-                  style: TextStyle(
-                      fontSize: 12, color: _textColor.withValues(alpha: 0.6))),
-            ],
-          )),
-          IconButton(
-            icon: const Icon(Icons.play_circle_fill,
-                size: 40, color: Colors.orange),
-            onPressed: () {
-              VoiceNoteService()
-                  .playVoiceNote("author_note_${widget.chapterId}", url);
-            },
-          )
-        ],
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.authorNote,
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      color: _textColor,
+                    ),
+                  ),
+                  Text(
+                    l10n.audioNote,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      color: _textColor.withValues(alpha: 0.65),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            FolioIconButton(
+              icon: Icons.play_arrow_rounded,
+              onPressed: () {
+                VoiceNoteService()
+                    .playVoiceNote("author_note_${widget.chapterId}", url);
+              },
+              size: 40,
+              backgroundColor: t.signalCoral,
+              iconColor: Colors.white,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildGuestBlockedView(BuildContext context) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: kIsWeb ? _bgColor : t.bgCanvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: _textColor),
-          onPressed: () => Navigator.pop(context),
+        leadingWidth: 58,
+        leading: Center(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: kIsWeb
+                ? IconButton(
+                    icon: Icon(Icons.arrow_back, color: _textColor),
+                    onPressed: () => Navigator.pop(context),
+                  )
+                : FolioIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    onPressed: () => Navigator.pop(context),
+                    size: 38,
+                    backgroundColor: t.surfaceCard,
+                    iconColor: t.inkPrimary,
+                  ),
+          ),
         ),
       ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_rounded, size: 54, color: Colors.orange),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: FolioBentoCard(
+              borderRadius: FolioMetrics.outerRadius,
+              padding: const EdgeInsets.all(28),
+              backgroundColor: t.surfaceCard,
+              borderColor: t.borderSubtle,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: t.signalCoral.withValues(alpha: 0.14),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    child: Icon(Icons.lock_rounded,
+                        size: 32, color: t.signalCoral),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.girisYapmanizGerekiyor,
+                    style: FolioTypography.display(
+                        fontSize: 22, color: t.inkPrimary),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    "Codex'teki hikaye ve bölümleri okumak için lütfen giriş yapın.",
+                    style: FolioTypography.body(
+                      color: t.inkSecondary,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  FolioTactileButton(
+                    label: l10n.login,
+                    leadingIcon: Icons.login_rounded,
+                    variant: FolioButtonVariant.primaryCoral,
+                    expanded: true,
+                    trailingArrow: true,
+                    onPressed: () => LoginDialog.show(context),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              Text(l10n.girisYapmanizGerekiyor, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _textColor),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                "Codex'teki hikaye ve bölümleri okumak için lütfen giriş yapın.",
-                style: TextStyle(fontSize: 14, color: _textColor.withValues(alpha: 0.7)),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                ),
-                icon: const Icon(Icons.login_rounded),
-                label: Text(l10n.login, style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1371,9 +1675,27 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
     if (_isLoading) {
       return Scaffold(
-          backgroundColor: _bgColor,
-          body: const Center(
-              child: CircularProgressIndicator(color: Colors.orange)));
+        backgroundColor: _bgColor,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const [
+                SkeletonShim(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 16),
+                      CommentListSkeleton(count: 5),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     if (_isLocked) {
@@ -1433,14 +1755,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                   SliverToBoxAdapter(child: _buildNavigationFooter()),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 40)),
-
-                  // Ad if enabled
-                  SliverToBoxAdapter(child: _buildBannerAd()),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
                 ],
               ),
             ),
+
+            // Visible Adaptive Banner above bottom bar (collapses automatically for Premium / disabled / failed)
+            _buildBannerAd(),
 
             // 4. Fixed Bottom Action Bar (Glassy)
             _buildFixedBottomBar(storyState.isInLibrary),
@@ -1449,14 +1769,23 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         if (_showAutoScrollOverlay && _autoScrollController != null)
           Positioned(
             bottom: 75,
-            left: 20,
-            right: 20,
+            left: 16,
+            right: 16,
             child: Center(
               child: SmartAutoScrollOverlay(
                 controller: _autoScrollController!,
                 isDark: _activeTheme == ReadingTheme.dark,
                 onClose: () => setState(() => _showAutoScrollOverlay = false),
               ),
+            ),
+          ),
+        if (_showTtsOverlay)
+          Positioned(
+            bottom: 75,
+            left: 16,
+            right: 16,
+            child: Center(
+              child: _buildTtsFloatingOverlay(),
             ),
           ),
         if (_warmthLevel > 0)
@@ -1495,12 +1824,158 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
+  Widget _buildTtsFloatingOverlay() {
+    final t = context.folio;
+    final paragraphs = _getSpeakableParagraphs();
+    final curIdx = paragraphs.indexWhere((e) => e.key == _activeTtsParagraphIndex);
+    final posLabel = paragraphs.isEmpty
+        ? '0/0'
+        : '${(curIdx >= 0 ? curIdx : 0) + 1}/${paragraphs.length}';
+    final langTag = _selectedTtsLanguage.toUpperCase();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.capsuleRadius),
+        border: Border.all(
+          color: t.signalCoral.withValues(alpha: 0.45),
+          width: FolioMetrics.hairline,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            iconSize: 28,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(32, 32),
+              padding: EdgeInsets.zero,
+            ),
+            icon: Icon(
+              _ttsService.isSpeaking
+                  ? Icons.pause_circle_filled_rounded
+                  : Icons.play_circle_filled_rounded,
+              color: t.signalCoral,
+            ),
+            onPressed: () {
+              if (_ttsService.isSpeaking) {
+                _ttsService.pause();
+              } else if (_ttsService.isPaused) {
+                _ttsService.resume();
+              } else {
+                _startTtsReading();
+              }
+            },
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            iconSize: 20,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(28, 28),
+              padding: EdgeInsets.zero,
+            ),
+            icon: Icon(
+              Icons.skip_previous_rounded,
+              color: t.contrastInk.withValues(alpha: 0.85),
+            ),
+            onPressed: _previousTtsParagraph,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: GestureDetector(
+              onTap: _showAppearanceSettings,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                decoration: BoxDecoration(
+                  color: t.contrastInk.withValues(alpha: 0.1),
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.innerRadius),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.graphic_eq_rounded,
+                        size: 13, color: t.signalCoral),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        '$langTag · $posLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.mono(
+                          fontSize: 10.5,
+                          color: t.contrastInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            iconSize: 20,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(28, 28),
+              padding: EdgeInsets.zero,
+            ),
+            icon: Icon(
+              Icons.skip_next_rounded,
+              color: t.contrastInk.withValues(alpha: 0.85),
+            ),
+            onPressed: _advanceTtsParagraph,
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            iconSize: 18,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            style: IconButton.styleFrom(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(28, 28),
+              padding: EdgeInsets.zero,
+            ),
+            icon: Icon(
+              Icons.close_rounded,
+              color: t.contrastInk.withValues(alpha: 0.7),
+            ),
+            onPressed: _stopTtsReading,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWattpadStyleContentSliver() {
-    final nodes = _editorState.document.root.children.toList();
+    final nodes = _editorState?.document.root.children.toList() ?? [];
 
     if (nodes.isEmpty) {
       return const SliverToBoxAdapter(
-          child: Center(child: CircularProgressIndicator()));
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: CommentListSkeleton(count: 4),
+        ),
+      );
     }
 
     return SliverList(
@@ -1516,22 +1991,24 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           final commentCount = _paragraphCommentCounts[index] ?? 0;
           ReaderAnalyticsService.instance.onParagraphVisible(index);
 
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ParagraphWithComments(
-                text: text,
-                paragraphIndex: index,
-                commentCount: commentCount,
-                fontSize: _fontSize,
-                fontFamily: _fontFamily,
-                textColor: _textColor,
-                storyId: widget.storyId,
-                chapterId: widget.chapterId,
-                authorId: widget.authorId,
-                storyTitle: widget.storyTitle,
-                chapterTitle: widget.chapterTitle,
-                onCommentTap: () {
+          final paraKey = _paragraphKeys.putIfAbsent(index, () => GlobalKey());
+
+          return KeyedSubtree(
+            key: paraKey,
+            child: ParagraphWithComments(
+              text: text,
+              paragraphIndex: index,
+              commentCount: commentCount,
+              fontSize: _fontSize,
+              fontFamily: _fontFamily,
+              textColor: _textColor,
+              storyId: widget.storyId,
+              chapterId: widget.chapterId,
+              authorId: widget.authorId,
+              storyTitle: widget.storyTitle,
+              chapterTitle: widget.chapterTitle,
+              ttsHighlightNotifier: _ttsHighlightNotifier,
+              onCommentTap: () {
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
@@ -1572,19 +2049,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             onSelectionChanged: (selectedText, paragraphIndex) {
               // OPTIMIZATION: Don't call setState during selection to avoid rebuilds
               _selectedQuote = selectedText;
-              _selectedParagraphIndex = paragraphIndex;
             },
-          ),
-          Positioned(
-            right: 4,
-            top: 0,
-            child: FloatingParagraphReactions(
-              paragraphIndex: index,
-              isDark: _activeTheme == ReadingTheme.dark,
             ),
-          ),
-        ],
-      );
+          );
         },
         childCount: nodes.length,
       ),
@@ -1603,10 +2070,13 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           child: FractionallySizedBox(
             widthFactor: progress.clamp(0.0, 1.0),
             child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFFFB74D), Color(0xFFFF9800)],
-                ),
+              decoration: BoxDecoration(
+                color: kIsWeb ? null : context.folio.signalCoral,
+                gradient: kIsWeb
+                    ? const LinearGradient(
+                        colors: [Color(0xFFFFB74D), Color(0xFFFF9800)],
+                      )
+                    : null,
               ),
             ),
           ),
@@ -1675,19 +2145,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           ),
           IconButton(
             icon: Icon(
-                _ttsService.isSpeaking
-                    ? Icons.pause_circle_filled
-                    : Icons.volume_up_rounded,
-                color: _textColor),
+              _ttsService.isSpeaking
+                  ? Icons.pause_circle_filled_rounded
+                  : Icons.volume_up_rounded,
+              color: (_showTtsOverlay || _ttsService.isSpeaking)
+                  ? context.folio.signalCoral
+                  : _textColor,
+            ),
+            tooltip: l10n.sesliOkumaTts,
             onPressed: () {
               if (_ttsService.isSpeaking) {
                 _ttsService.pause();
               } else if (_ttsService.isPaused) {
                 _ttsService.resume();
               } else {
-                _ttsService.speak(_getFullChapterText());
+                _startTtsReading();
               }
-              setState(() {});
             },
           ),
         ],
@@ -1822,8 +2295,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               }),
           _bottomAction(Icons.chat_bubble_rounded, "${_localCommentsCount}",
               _textColor.withValues(alpha: 0.5), () => _showCommentsSheet()),
-          if (widget.authorName != null &&
-              widget.authorName.toLowerCase() != "codex library")
+          if (widget.authorName.toLowerCase() != "codex library")
             _bottomAction(Icons.card_giftcard_rounded, "", Colors.pink,
                 () => _showGiftDialog()),
           _bottomAction(
@@ -1918,9 +2390,11 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   Widget _buildBannerAd() {
+    if (kIsWeb || !AppConfig.adsEnabled) return const SizedBox.shrink();
     return BannerAdWidget(
       adUnitId: AdHelper.readingScreenBannerId,
       isAdaptive: true,
+      margin: const EdgeInsets.symmetric(vertical: 4.0),
     );
   }
 
@@ -2316,7 +2790,10 @@ class _StoryFriendSelectionSheetState extends State<_StoryFriendSelectionSheet> 
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Padding(
+                          padding: EdgeInsets.only(top: 12),
+                          child: SearchResultSkeleton(count: 4),
+                        );
                       }
                       if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                         return Center(child: Text(l10n.noResults));

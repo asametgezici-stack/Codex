@@ -90,7 +90,7 @@ class _CommunityActivityTickerState extends ConsumerState<CommunityActivityTicke
           builder: (context) => StoryDetailScreen(
             storyId: item.storyId!,
             storyTitle: item.storyTitle ?? '',
-            imageUrl: item.storyCover ?? 'https://picsum.photos/300/450',
+            imageUrl: item.storyCover ?? '',
           ),
         ),
       );
@@ -246,7 +246,6 @@ class _CommunityActivityTickerState extends ConsumerState<CommunityActivityTicke
                     AnimatedBuilder(
                       animation: _pulseAnimation,
                       builder: (context, child) {
-                        final l10n = AppLocalizations.of(context)!;
                         return Container(
                           width: 6,
                           height: 6,

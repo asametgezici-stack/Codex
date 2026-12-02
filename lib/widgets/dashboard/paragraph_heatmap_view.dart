@@ -1,8 +1,11 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/reader_analytics_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
 /// Interactive visual heatmap component for authors to inspect reader attention and drop-offs
 class ParagraphHeatmapView extends StatefulWidget {
@@ -36,9 +39,32 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bool isTr = l10n.localeName == 'tr';
 
     if (widget.chapters.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
+      if (!kIsWeb) {
+        final t = context.folio;
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: FolioBentoCard(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.auto_graph_rounded, size: 46, color: t.inkMuted),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.isiHaritasiIcinHenuz,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(color: t.inkMuted, fontSize: 13.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32.0),
@@ -63,22 +89,36 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: !kIsWeb
+                ? BoxDecoration(
+                    color: context.folio.surfaceCard,
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: context.folio.borderSubtle,
+                      width: FolioMetrics.hairline,
+                    ),
+                  )
+                : BoxDecoration(
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                    ),
+                  ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: widget.chapters.any((c) => c.id == _selectedChapterId)
                     ? _selectedChapterId
                     : (widget.chapters.isNotEmpty ? widget.chapters.first.id : null),
                 isExpanded: true,
-                dropdownColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
-                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.orange),
+                dropdownColor: !kIsWeb
+                    ? context.folio.surfaceCard
+                    : (isDark ? const Color(0xFF1E1E2E) : Colors.white),
+                icon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: !kIsWeb ? context.folio.signalCoral : Colors.orange,
+                ),
                 items: widget.chapters.map((doc) {
                   final data = doc.data() as Map<String, dynamic>?;
                   final title = data?['title'] ?? "Bölüm ${doc.id}";
@@ -86,10 +126,15 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
                     value: doc.id,
                     child: Text(
                       title,
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
+                      style: !kIsWeb
+                          ? FolioTypography.body(
+                              fontWeight: FontWeight.w600,
+                              color: context.folio.inkPrimary,
+                            )
+                          : GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
                     ),
                   );
                 }).toList(),
@@ -133,23 +178,48 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
                 .streamChapterHeatmap(widget.storyId, _selectedChapterId!),
             builder: (context, snapshot) {
               final heatmapData = snapshot.data ?? {};
+              if (heatmapData.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.analytics_outlined,
+                          size: 36,
+                          color: isDark ? Colors.white30 : Colors.black26,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          isTr
+                              ? 'Bu bölüm için henüz paragraf okuma verisi yok'
+                              : 'No paragraph reading analytics recorded for this chapter yet',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            color: isDark ? Colors.white54 : Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
 
-              // If no live sessions recorded yet, provide realistic preview visualization
-              final displayData = heatmapData.isNotEmpty
-                  ? heatmapData
-                  : _generateDemoHeatmapData();
+              final sortedKeys = heatmapData.keys.toList()..sort();
 
               return ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                itemCount: displayData.length,
+                itemCount: sortedKeys.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
-                  final metric = displayData[index] ??
-                      ParagraphHeatmapData(paragraphIndex: index);
+                  final pIdx = sortedKeys[index];
+                  final metric = heatmapData[pIdx]!;
 
-                  return _buildHeatmapParagraphCard(metric, index, isDark);
+                  return _buildHeatmapParagraphCard(metric, pIdx, isDark);
                 },
               );
             },
@@ -159,6 +229,15 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
   }
 
   Widget _buildLegendPill(String title, Color color, bool isDark) {
+    if (!kIsWeb) {
+      return FolioMonoBadge(
+        label: title,
+        backgroundColor: color.withValues(alpha: 0.12),
+        textColor: color,
+        borderColor: color.withValues(alpha: 0.3),
+        fontSize: 10.5,
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -204,6 +283,48 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
         badgeText = "DENGELİ OKUMA";
         badgeIcon = Icons.check_circle_outline;
         break;
+    }
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      return FolioBentoCard(
+        padding: const EdgeInsets.all(14),
+        borderRadius: FolioMetrics.midRadius,
+        borderColor: accentColor.withValues(alpha: 0.45),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                FolioMonoBadge(
+                  icon: badgeIcon,
+                  label: badgeText,
+                  backgroundColor: accentColor.withValues(alpha: 0.14),
+                  textColor: accentColor,
+                  borderColor: accentColor.withValues(alpha: 0.35),
+                  fontSize: 9.5,
+                ),
+                const Spacer(),
+                Text(
+                  l10n.paragrafIndex1(index + 1),
+                  style: FolioTypography.mono(fontSize: 11, color: t.inkMuted),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildStatMini("Görüntülenme", "${metric.viewCount}", isDark),
+                _buildStatMini("Ort. Süre",
+                    "${metric.averageDwellSeconds.toStringAsFixed(1)}s", isDark),
+                _buildStatMini("Terk", "${metric.dropOffCount}", isDark),
+                _buildStatMini("Alıntı", "${metric.highlightCount}", isDark),
+              ],
+            ),
+          ],
+        ),
+      );
     }
 
     return Container(
@@ -261,8 +382,8 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatMini("Görüntülenme", "${metric.viewCount > 0 ? metric.viewCount : 124}", isDark),
-              _buildStatMini("Ort. Kalma Süresi", "${metric.averageDwellSeconds > 0 ? metric.averageDwellSeconds.toStringAsFixed(1) : (14.2 + index * 1.5).toStringAsFixed(1)}s", isDark),
+              _buildStatMini("Görüntülenme", "${metric.viewCount}", isDark),
+              _buildStatMini("Ort. Kalma Süresi", "${metric.averageDwellSeconds.toStringAsFixed(1)}s", isDark),
               _buildStatMini("Terk Sayısı", "${metric.dropOffCount}", isDark),
               _buildStatMini("Alıntı / Beğeni", "${metric.highlightCount}", isDark),
             ],
@@ -294,15 +415,5 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
         ),
       ],
     );
-  }
-
-  Map<int, ParagraphHeatmapData> _generateDemoHeatmapData() {
-    return {
-      0: const ParagraphHeatmapData(paragraphIndex: 0, viewCount: 140, averageDwellSeconds: 12.0, dropOffCount: 2, highlightCount: 1),
-      1: const ParagraphHeatmapData(paragraphIndex: 1, viewCount: 138, averageDwellSeconds: 19.5, dropOffCount: 1, highlightCount: 6), // Climax
-      2: const ParagraphHeatmapData(paragraphIndex: 2, viewCount: 137, averageDwellSeconds: 2.1, dropOffCount: 8, highlightCount: 0),  // Fast skim / drop-off
-      3: const ParagraphHeatmapData(paragraphIndex: 3, viewCount: 129, averageDwellSeconds: 11.4, dropOffCount: 1, highlightCount: 2),
-      4: const ParagraphHeatmapData(paragraphIndex: 4, viewCount: 128, averageDwellSeconds: 22.0, dropOffCount: 0, highlightCount: 9), // Climax
-    };
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class OfflineService {
   static Box? _boxInstance;
-  
+
   static Box? get _box {
     try {
       if (_boxInstance == null || !_boxInstance!.isOpen) {
@@ -18,6 +18,18 @@ class OfflineService {
     }
   }
 
+  static Future<Box?> _ensureBox() async {
+    final existing = _box;
+    if (existing != null) return existing;
+    try {
+      _boxInstance = await Hive.openBox('offline_stories');
+      return _boxInstance;
+    } catch (e) {
+      debugPrint('OfflineService box open error: $e');
+      return null;
+    }
+  }
+
   static Future<void> saveChapter({
     required String storyId,
     required String chapterId,
@@ -25,9 +37,9 @@ class OfflineService {
     required String content,
     required bool isLocked,
   }) async {
-    final box = _box;
+    final box = await _ensureBox();
     if (box == null) return;
-    
+
     final key = "${storyId}_$chapterId";
 
     await box.put(key, {
@@ -44,9 +56,9 @@ class OfflineService {
     required String coverUrl,
     required String authorName,
   }) async {
-    final box = _box;
+    final box = await _ensureBox();
     if (box == null) return;
-    
+
     final key = "meta_$storyId";
     await box.put(key, {
       'storyId': storyId,
@@ -60,28 +72,32 @@ class OfflineService {
   static List<Map<String, dynamic>> getAllDownloadedStories() {
     final box = _box;
     if (box == null) return [];
-    
-    List<Map<String, dynamic>> stories = [];
 
-    for (var key in box.keys) {
+    final List<Map<String, dynamic>> stories = [];
+
+    for (final key in box.keys) {
       if (key.toString().startsWith("meta_")) {
         final data = box.get(key);
-        if (data != null) {
+        if (data is Map) {
           stories.add(Map<String, dynamic>.from(data));
         }
       }
     }
-    stories.sort((a, b) => b['downloadedAt'].compareTo(a['downloadedAt']));
+    stories.sort((a, b) {
+      final bDate = b['downloadedAt']?.toString() ?? '';
+      final aDate = a['downloadedAt']?.toString() ?? '';
+      return bDate.compareTo(aDate);
+    });
     return stories;
   }
 
   static Map<String, dynamic>? getChapter(String storyId, String chapterId) {
     final box = _box;
     if (box == null) return null;
-    
+
     final key = "${storyId}_$chapterId";
     final data = box.get(key);
-    if (data != null) {
+    if (data is Map) {
       return Map<String, dynamic>.from(data);
     }
     return null;
@@ -101,14 +117,36 @@ class OfflineService {
   }
 
   static Future<void> deleteStory(String storyId) async {
-    final box = _box;
+    final box = await _ensureBox();
     if (box == null) return;
-    
+
     final keysToDelete = box.keys
-        .where((k) => k.toString().startsWith("${storyId}_") || k.toString() == "meta_$storyId")
+        .where((k) =>
+            k.toString().startsWith("${storyId}_") ||
+            k.toString() == "meta_$storyId")
         .toList();
     if (keysToDelete.isNotEmpty) {
       await box.deleteAll(keysToDelete);
     }
+  }
+
+  static int getEstimatedCacheBytes() {
+    final box = _box;
+    if (box == null) return 0;
+    int totalChars = 0;
+    for (final key in box.keys) {
+      final val = box.get(key);
+      if (val is Map) {
+        totalChars += (val['content']?.toString().length ?? 0);
+        totalChars += (val['title']?.toString().length ?? 0);
+      }
+    }
+    return totalChars * 2;
+  }
+
+  static Future<void> clearAll() async {
+    final box = await _ensureBox();
+    if (box == null) return;
+    await box.clear();
   }
 }

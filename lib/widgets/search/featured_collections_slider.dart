@@ -1,14 +1,17 @@
-import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
+/// Modular Neo-Swiss curated collections slider for Discovery.
 class FeaturedCollectionsSlider extends StatefulWidget {
   final Function(String query, String title) onCollectionSelected;
 
-  const FeaturedCollectionsSlider(
-      {super.key, required this.onCollectionSelected});
+  const FeaturedCollectionsSlider({
+    super.key,
+    required this.onCollectionSelected,
+  });
 
   @override
   State<FeaturedCollectionsSlider> createState() =>
@@ -22,19 +25,21 @@ class _FeaturedCollectionsSliderState extends State<FeaturedCollectionsSlider> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.88);
+    _pageController = PageController(viewportFraction: 0.90);
     _startAutoScroll();
   }
 
   void _startAutoScroll() {
-    Future.delayed(const Duration(seconds: 4), () {
+    Future.delayed(const Duration(seconds: 5), () {
       if (!mounted) return;
-      final next = (_currentPage + 1) % 4; // 4 collections
-      _pageController.animateToPage(
-        next,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
+      final next = (_currentPage + 1) % 4;
+      if (_pageController.hasClients) {
+        _pageController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutCubic,
+        );
+      }
       _startAutoScroll();
     });
   }
@@ -48,101 +53,58 @@ class _FeaturedCollectionsSliderState extends State<FeaturedCollectionsSlider> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     final List<Map<String, dynamic>> collections = [
       {
-        "title": l10n.bestOfWeek,
-        "subtitle": l10n.bestOfWeekDesc,
-        "query": "collection:weekly_best",
-        "colors": [const Color(0xFF6C5CE7), const Color(0xFFA29BFE)],
-        "icon": Icons.trending_up_rounded,
+        'title': l10n.bestOfWeek,
+        'subtitle': l10n.bestOfWeekDesc,
+        'query': 'collection:weekly_best',
+        'code': folioUpper(context, l10n.topTenBadge),
+        'accent': t.signalCoral,
+        'icon': Icons.trending_up_rounded,
       },
       {
-        "title": l10n.editorsChoice,
-        "subtitle": l10n.editorsChoiceDesc,
-        "query": "collection:editors_choice",
-        "colors": [const Color(0xFFE17055), const Color(0xFFFAB1A0)],
-        "icon": Icons.verified_rounded,
+        'title': l10n.editorsChoice,
+        'subtitle': l10n.editorsChoiceDesc,
+        'query': 'collection:editors_choice',
+        'code': folioUpper(context, l10n.editorsChoice),
+        'accent': t.petrolTeal,
+        'icon': Icons.verified_rounded,
       },
       {
-        "title": l10n.hiddenGems,
-        "subtitle": l10n.hiddenGemsDesc,
-        "query": "collection:hidden_gems",
-        "colors": [const Color(0xFF00B894), const Color(0xFF55EFC4)],
-        "icon": Icons.diamond_rounded,
+        'title': l10n.hiddenGems,
+        'subtitle': l10n.hiddenGemsDesc,
+        'query': 'collection:hidden_gems',
+        'code': folioUpper(context, l10n.curatedBadge),
+        'accent': t.statusSuccess,
+        'icon': Icons.diamond_rounded,
       },
       {
-        "title": l10n.shortAndSweet,
-        "subtitle": l10n.shortAndSweetDesc,
-        "query": "collection:short_stories",
-        "colors": [const Color(0xFF0984E3), const Color(0xFF74B9FF)],
-        "icon": Icons.timelapse_rounded,
+        'title': l10n.shortAndSweet,
+        'subtitle': l10n.shortAndSweetDesc,
+        'query': 'collection:short_stories',
+        'code': folioUpper(context, l10n.shortAndSweet),
+        'accent': t.signalCoral,
+        'icon': Icons.timelapse_rounded,
       },
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF6C5CE7).withValues(alpha: 0.22),
-                      const Color(0xFFA29BFE).withValues(alpha: 0.1),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFF6C5CE7).withValues(alpha: 0.25),
-                  ),
-                ),
-                child: const Icon(Icons.collections_bookmark_rounded,
-                    color: Color(0xFFA29BFE), size: 16),
-              ),
-              const SizedBox(width: 9),
-              Text(
-                l10n.featuredCollections,
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  l10n.curatedBadge,
-                  style: GoogleFonts.outfit(
-                    color: isDark ? Colors.white60 : Colors.black54,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+        FolioSectionHeader(
+          title: l10n.featuredCollections,
+          accentColor: t.petrolTeal,
+          actionLabel: folioUpper(context, l10n.curatedBadge),
+          onActionTap: () => widget.onCollectionSelected(
+            collections[_currentPage]['query'] as String,
+            collections[_currentPage]['title'] as String,
           ),
         ),
         const SizedBox(height: 12),
-
-        // Glassmorphic PageView
         SizedBox(
-          height: 160,
+          height: 158,
           child: PageView.builder(
             controller: _pageController,
             physics: const BouncingScrollPhysics(),
@@ -150,183 +112,145 @@ class _FeaturedCollectionsSliderState extends State<FeaturedCollectionsSlider> {
             onPageChanged: (i) => setState(() => _currentPage = i),
             itemBuilder: (context, index) {
               final item = collections[index];
+              final Color accent = item['accent'] as Color;
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: _GlassCollectionCard(
-                  title: item['title'],
-                  subtitle: item['subtitle'],
-                  colors: item['colors'],
-                  icon: item['icon'],
-                  isDark: isDark,
-                  onTap: () => widget.onCollectionSelected(
-                      item['query'], item['title']),
+                child: FolioBentoCard(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    widget.onCollectionSelected(
+                      item['query'] as String,
+                      item['title'] as String,
+                    );
+                  },
+                  backgroundColor: index.isEven ? t.contrastBlock : t.surfaceCard,
+                  borderColor:
+                      index.isEven ? t.borderSubtle : accent.withValues(alpha: 0.45),
+                  padding: const EdgeInsets.all(16),
+                  child: _CollectionInnerContent(
+                    title: item['title'] as String,
+                    subtitle: item['subtitle'] as String,
+                    code: item['code'] as String,
+                    accent: accent,
+                    icon: item['icon'] as IconData,
+                    inverted: index.isEven,
+                  ),
                 ),
               );
             },
           ),
         ),
-
         const SizedBox(height: 10),
-
-        // Dot Indicators
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            collections.length,
-            (i) {
-              final isCurrent = i == _currentPage;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: isCurrent ? 20 : 6,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  color: isCurrent
-                      ? (collections[i]['colors'] as List<Color>).first
-                      : (isDark
-                          ? Colors.white.withValues(alpha: 0.2)
-                          : Colors.black12),
-                ),
-              );
-            },
-          ),
+          children: List.generate(collections.length, (i) {
+            final isCurrent = i == _currentPage;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: isCurrent ? 22 : 7,
+              height: 4,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: isCurrent
+                    ? (collections[i]['accent'] as Color)
+                    : t.borderSubtle,
+              ),
+            );
+          }),
         ),
       ],
     );
   }
 }
 
-class _GlassCollectionCard extends StatelessWidget {
+class _CollectionInnerContent extends StatelessWidget {
   final String title;
   final String subtitle;
-  final List<Color> colors;
+  final String code;
+  final Color accent;
   final IconData icon;
-  final bool isDark;
-  final VoidCallback onTap;
+  final bool inverted;
 
-  const _GlassCollectionCard({
+  const _CollectionInnerContent({
     required this.title,
     required this.subtitle,
-    required this.colors,
+    required this.code,
+    required this.accent,
     required this.icon,
-    required this.isDark,
-    required this.onTap,
+    required this.inverted,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: colors,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: colors.first.withValues(alpha: 0.35),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
+    final t = context.folio;
+    final fg = inverted ? t.contrastInk : t.inkPrimary;
+    final subFg = inverted
+        ? t.contrastInk.withValues(alpha: 0.72)
+        : t.inkSecondary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: accent,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              ),
+              child: Icon(icon, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 10),
+            FolioMonoBadge(
+              label: code,
+              backgroundColor: inverted
+                  ? t.contrastInk.withValues(alpha: 0.12)
+                  : t.surfaceElevated,
+              textColor: inverted ? t.contrastInk : accent,
+              borderColor: Colors.transparent,
+              fontSize: 9.5,
+            ),
+            const Spacer(),
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: inverted
+                    ? t.contrastInk.withValues(alpha: 0.12)
+                    : t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              ),
+              child: Icon(Icons.arrow_forward_rounded, color: accent, size: 16),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            children: [
-              // Large background icon
-              Positioned(
-                right: -25,
-                bottom: -25,
-                child: Icon(
-                  icon,
-                  size: 150,
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.display(
+                color: fg,
+                fontSize: 18,
+                letterSpacing: -0.4,
               ),
-
-              // Glass panel overlay
-              Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 0.5, sigmaY: 0.5),
-                    child: Container(
-                      color: Colors.white.withValues(alpha: 0.05),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Content
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Icon badge
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2)),
-                      ),
-                      child: Icon(icon, color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Title
-                    Text(
-                      title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-
-                    // Subtitle
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-
-              // Explore arrow
-              Positioned(
-                right: 16,
-                bottom: 16,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.arrow_forward_rounded,
-                      color: Colors.white, size: 18),
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: FolioTypography.body(color: subFg, fontSize: 12, height: 1.3),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

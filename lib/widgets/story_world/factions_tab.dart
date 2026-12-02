@@ -1,10 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/story_world_service.dart';
+import '../../theme/app_theme.dart';
 
 class FactionsTab extends StatefulWidget {
   final String storyId;
@@ -167,37 +167,30 @@ class _FactionsTabState extends State<FactionsTab> {
       BuildContext context, Map<String, dynamic> data, Map<String, Map<String, dynamic>> charactersMap) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final factionColor = Color(data['color'] ?? Colors.purple.value);
+    final factionColor = Color(data['color'] ?? Colors.purple.toARGB32());
 
     final membersIds = List<String>.from(data['members'] ?? []);
     final leaderId = data['leader'] as String?;
     final leaderData = leaderId != null ? charactersMap[leaderId] : null;
 
-    final powerValue = (data['power'] ?? 50.0) as double;
-    final influenceValue = (data['influence'] ?? 50.0) as double;
+    final powerValue = ((data['power'] ?? 50.0) as num).toDouble();
+    final influenceValue = ((data['influence'] ?? 50.0) as num).toDouble();
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
+      builder: (ctx) {
+        final codex = CodexTokens.of(ctx);
+        return Container(
           height: MediaQuery.of(context).size.height * 0.8,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xEC0D0D1E) : Colors.white.withOpacity(0.95),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+            color: codex.surfaceCard,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: factionColor.withOpacity(0.3),
-              width: 1.5,
+              color: factionColor.withValues(alpha: 0.35),
+              width: 1.2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: factionColor.withOpacity(0.15),
-                blurRadius: 30,
-                spreadRadius: 2,
-              ),
-            ],
           ),
           child: Column(
             children: [
@@ -222,11 +215,11 @@ class _FactionsTabState extends State<FactionsTab> {
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: factionColor.withOpacity(0.1),
-                            border: Border.all(color: factionColor.withOpacity(0.3), width: 2),
+                            color: factionColor.withValues(alpha: 0.1),
+                            border: Border.all(color: factionColor.withValues(alpha: 0.3), width: 2),
                             boxShadow: [
                               BoxShadow(
-                                color: factionColor.withOpacity(0.2),
+                                color: factionColor.withValues(alpha: 0.2),
                                 blurRadius: 20,
                               ),
                             ],
@@ -316,15 +309,15 @@ class _FactionsTabState extends State<FactionsTab> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                            color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: factionColor.withOpacity(0.2)),
+                            border: Border.all(color: factionColor.withValues(alpha: 0.2)),
                           ),
                           child: Row(
                             children: [
                               CircleAvatar(
                                 radius: 24,
-                                backgroundColor: factionColor.withOpacity(0.2),
+                                backgroundColor: factionColor.withValues(alpha: 0.2),
                                 backgroundImage: (leaderData['imageUrl'] != null && (leaderData['imageUrl'] as String).isNotEmpty)
                                     ? NetworkImage(leaderData['imageUrl'])
                                     : null,
@@ -360,8 +353,8 @@ class _FactionsTabState extends State<FactionsTab> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: (leaderData['status'] == 'Alive' || leaderData['status'] == 'Yaşıyor')
-                                      ? Colors.green.withOpacity(0.15)
-                                      : Colors.red.withOpacity(0.15),
+                                      ? Colors.green.withValues(alpha: 0.15)
+                                      : Colors.red.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -400,69 +393,67 @@ class _FactionsTabState extends State<FactionsTab> {
                           ),
                         )
                       else
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: membersIds.length,
-                          itemBuilder: (context, idx) {
-                            final mId = membersIds[idx];
-                            final mData = charactersMap[mId];
-                            if (mData == null) return const SizedBox.shrink();
-
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 8),
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: isDark ? Colors.white.withOpacity(0.03) : Colors.black.withOpacity(0.01),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isDark ? Colors.white10 : Colors.black12,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 18,
-                                    backgroundColor: factionColor.withOpacity(0.1),
-                                    backgroundImage: (mData['imageUrl'] != null && (mData['imageUrl'] as String).isNotEmpty)
-                                        ? NetworkImage(mData['imageUrl'])
-                                        : null,
-                                    child: (mData['imageUrl'] == null || (mData['imageUrl'] as String).isEmpty)
-                                        ? Icon(Icons.person_rounded, size: 16, color: factionColor)
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                        Column(
+                          children: [
+                            for (final mId in membersIds)
+                              if (charactersMap[mId] != null)
+                                Builder(builder: (context) {
+                                  final mData = charactersMap[mId]!;
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.01),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: isDark ? Colors.white10 : Colors.black12,
+                                      ),
+                                    ),
+                                    child: Row(
                                       children: [
-                                        Text(
-                                          mData['name'] ?? '',
-                                          style: GoogleFonts.outfit(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white : Colors.black87,
+                                        CircleAvatar(
+                                          radius: 18,
+                                          backgroundColor: factionColor.withValues(alpha: 0.1),
+                                          backgroundImage: (mData['imageUrl'] != null && (mData['imageUrl'] as String).isNotEmpty)
+                                              ? NetworkImage(mData['imageUrl'])
+                                              : null,
+                                          child: (mData['imageUrl'] == null || (mData['imageUrl'] as String).isEmpty)
+                                              ? Icon(Icons.person_rounded, size: 16, color: factionColor)
+                                              : null,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                mData['name'] ?? '',
+                                                style: GoogleFonts.outfit(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isDark ? Colors.white : Colors.black87,
+                                                ),
+                                              ),
+                                              Text(
+                                                mData['role'] ?? '',
+                                                style: GoogleFonts.outfit(
+                                                  fontSize: 11,
+                                                  color: isDark ? Colors.white38 : Colors.black38,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        Text(
-                                          mData['role'] ?? '',
-                                          style: GoogleFonts.outfit(
-                                            fontSize: 11,
-                                            color: isDark ? Colors.white38 : Colors.black38,
-                                          ),
+                                        Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 12,
+                                          color: isDark ? Colors.white24 : Colors.black26,
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    size: 12,
-                                    color: isDark ? Colors.white24 : Colors.black26,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                                  );
+                                }),
+                          ],
                         ),
                     ],
                   ),
@@ -470,8 +461,8 @@ class _FactionsTabState extends State<FactionsTab> {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -500,37 +491,13 @@ class _FactionsTabState extends State<FactionsTab> {
           ],
         ),
         const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            height: 8,
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: (percentage * 100).toInt(),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [color.withOpacity(0.7), color],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: color.withOpacity(0.4),
-                          blurRadius: 4,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 100 - (percentage * 100).toInt(),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
+        _FactionRatioBar(
+          ratio: percentage,
+          color: color,
+          isDark: isDark,
+          height: 8,
+          radius: 10,
+          useGradient: true,
         ),
       ],
     );
@@ -550,7 +517,7 @@ class _FactionsTabState extends State<FactionsTab> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.purple.withOpacity(0.3),
+              color: Colors.purple.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -582,10 +549,10 @@ class _FactionsTabState extends State<FactionsTab> {
     final nameCtrl = TextEditingController(text: data?['name'] ?? '');
     final descCtrl = TextEditingController(text: data?['description'] ?? '');
     final mottoCtrl = TextEditingController(text: data?['motto'] ?? '');
-    int selectedColorValue = data?['color'] ?? Colors.purple.value;
+    int selectedColorValue = data?['color'] ?? Colors.purple.toARGB32();
     String? selectedLeaderId = data?['leader'] as String?;
-    double powerValue = (data?['power'] ?? 50.0) as double;
-    double influenceValue = (data?['influence'] ?? 50.0) as double;
+    double powerValue = ((data?['power'] ?? 50.0) as num).toDouble();
+    double influenceValue = ((data?['influence'] ?? 50.0) as num).toDouble();
 
     final colorOptions = [
       Colors.purple,
@@ -621,7 +588,7 @@ class _FactionsTabState extends State<FactionsTab> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.withOpacity(0.3),
+                      color: Colors.grey.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -654,7 +621,7 @@ class _FactionsTabState extends State<FactionsTab> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -755,9 +722,9 @@ class _FactionsTabState extends State<FactionsTab> {
                   spacing: 8,
                   runSpacing: 8,
                   children: colorOptions.map((c) {
-                    final isSelected = selectedColorValue == c.value;
+                    final isSelected = selectedColorValue == c.toARGB32();
                     return GestureDetector(
-                      onTap: () => setSheetState(() => selectedColorValue = c.value),
+                      onTap: () => setSheetState(() => selectedColorValue = c.toARGB32()),
                       child: Container(
                         width: 36,
                         height: 36,
@@ -771,7 +738,7 @@ class _FactionsTabState extends State<FactionsTab> {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: c.withOpacity(0.5),
+                                    color: c.withValues(alpha: 0.5),
                                     blurRadius: 8,
                                   )
                                 ]
@@ -822,7 +789,13 @@ class _FactionsTabState extends State<FactionsTab> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameCtrl.dispose();
+        descCtrl.dispose();
+        mottoCtrl.dispose();
+      });
+    });
   }
 
   Widget _buildField(TextEditingController ctrl, String label, bool isDark, {int maxLines = 1}) {
@@ -838,7 +811,7 @@ class _FactionsTabState extends State<FactionsTab> {
           color: isDark ? Colors.white38 : Colors.black38,
         ),
         filled: true,
-        fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+        fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -906,14 +879,15 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
     final name = widget.data['name'] ?? '';
     final motto = widget.data['motto'] ?? '';
     final description = widget.data['description'] ?? '';
-    final factionColor = Color(widget.data['color'] ?? Colors.purple.value);
+    final factionColor = Color(widget.data['color'] ?? Colors.purple.toARGB32());
     final members = List<String>.from(widget.data['members'] ?? []);
 
     final leaderId = widget.data['leader'] as String?;
     final leaderName = leaderId != null ? (widget.charactersMap[leaderId]?['name'] as String?) : null;
 
-    final powerValue = (widget.data['power'] ?? 50.0) as double;
-    final influenceValue = (widget.data['influence'] ?? 50.0) as double;
+    final powerValue = ((widget.data['power'] ?? 50.0) as num).toDouble();
+    final influenceValue =
+        ((widget.data['influence'] ?? 50.0) as num).toDouble();
 
     return GestureDetector(
       onTapDown: (_) => _animController.forward(),
@@ -926,56 +900,55 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
         scale: _scaleAnimation,
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: widget.isDark
+                  ? [
+                      const Color(0xFF181726).withValues(alpha: 0.92),
+                      factionColor.withValues(alpha: 0.08),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.94),
+                      factionColor.withValues(alpha: 0.06),
+                    ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: factionColor.withValues(alpha: 0.35),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: factionColor.withValues(alpha: 0.12),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: widget.isDark
-                        ? [
-                            Colors.white.withOpacity(0.04),
-                            factionColor.withOpacity(0.03),
-                          ]
-                        : [
-                            Colors.white.withOpacity(0.75),
-                            factionColor.withOpacity(0.03),
-                          ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: factionColor.withOpacity(0.35),
-                    width: 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: factionColor.withOpacity(0.12),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  children: [
-                    // Dynamic abstract glow background
-                    Positioned(
-                      right: -30,
-                      top: -30,
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-                        child: Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: factionColor.withOpacity(0.15),
-                          ),
-                        ),
+            child: Stack(
+              children: [
+                // Radial gradient glow instead of ImageFiltered(sigma: 30)
+                Positioned(
+                  right: -30,
+                  top: -30,
+                  child: Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          factionColor.withValues(alpha: 0.22),
+                          Colors.transparent,
+                        ],
                       ),
                     ),
+                  ),
+                ),
 
                     Padding(
                       padding: const EdgeInsets.all(20),
@@ -993,14 +966,14 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
                                   gradient: LinearGradient(
                                     colors: [
                                       factionColor,
-                                      factionColor.withOpacity(0.6),
+                                      factionColor.withValues(alpha: 0.6),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: factionColor.withOpacity(0.4),
+                                      color: factionColor.withValues(alpha: 0.4),
                                       blurRadius: 10,
                                       offset: const Offset(0, 4),
                                     ),
@@ -1098,9 +1071,9 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: widget.isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                                color: widget.isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: factionColor.withOpacity(0.15)),
+                                border: Border.all(color: factionColor.withValues(alpha: 0.15)),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -1143,7 +1116,7 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: factionColor.withOpacity(0.1),
+                                  color: factionColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
@@ -1165,8 +1138,6 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
               ),
             ),
           ),
-        ),
-      ),
     );
   }
 
@@ -1195,24 +1166,13 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
           ],
         ),
         const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: Container(
-            height: 4,
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: (val * 100).toInt(),
-                  child: Container(color: color),
-                ),
-                Expanded(
-                  flex: 100 - (val * 100).toInt(),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
+        _FactionRatioBar(
+          ratio: val,
+          color: color,
+          isDark: isDark,
+          height: 4,
+          radius: 4,
+          useGradient: false,
         ),
       ],
     );
@@ -1244,7 +1204,7 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 4,
                 ),
               ],
@@ -1278,7 +1238,7 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 4,
                 ),
               ],
@@ -1306,6 +1266,72 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
       child: Stack(
         alignment: Alignment.centerLeft,
         children: avatarWidgets,
+      ),
+    );
+  }
+}
+
+class _FactionRatioBar extends StatelessWidget {
+  final double ratio;
+  final Color color;
+  final bool isDark;
+  final double height;
+  final double radius;
+  final bool useGradient;
+
+  const _FactionRatioBar({
+    required this.ratio,
+    required this.color,
+    required this.isDark,
+    this.height = 8,
+    this.radius = 10,
+    this.useGradient = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final int filledFlex = (ratio.clamp(0.0, 1.0) * 100).round();
+    final int emptyFlex = 100 - filledFlex;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
+        height: height,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.05),
+        child: Row(
+          children: [
+            if (filledFlex > 0)
+              Expanded(
+                flex: filledFlex,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: useGradient ? null : color,
+                    gradient: useGradient
+                        ? LinearGradient(
+                            colors: [color.withValues(alpha: 0.7), color],
+                          )
+                        : null,
+                    boxShadow: useGradient
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.4),
+                              blurRadius: 4,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+              ),
+            if (emptyFlex > 0)
+              Expanded(
+                flex: emptyFlex,
+                child: const SizedBox.shrink(),
+              ),
+          ],
+        ),
       ),
     );
   }

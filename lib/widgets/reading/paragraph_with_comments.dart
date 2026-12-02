@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -5,6 +6,9 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import '../../services/notification_service.dart';
+import '../../services/tts_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 
 /// Safely try GoogleFonts; maps known aesthetic font names directly to GoogleFonts constructors
 /// so that font style changes apply reliably to reading text without falling back to system default.
@@ -120,6 +124,7 @@ class ParagraphWithComments extends StatelessWidget {
   final Function(String selectedText, int paragraphIndex)? onSelectionShare;
   final Function(String selectedText, int paragraphIndex)? onSelectionShareToCodys;
   final Function(String? selectedText, int paragraphIndex)? onSelectionChanged;
+  final ValueListenable<TtsHighlightState?>? ttsHighlightNotifier;
 
   const ParagraphWithComments({
     super.key,
@@ -139,20 +144,92 @@ class ParagraphWithComments extends StatelessWidget {
     this.onSelectionShare,
     this.onSelectionShareToCodys,
     this.onSelectionChanged,
+    this.ttsHighlightNotifier,
   });
+
+  TextSpan _buildHighlightedSpan(
+    TextStyle baseStyle,
+    TtsHighlightState? highlight,
+    FolioTokens t,
+  ) {
+    if (highlight == null || highlight.paragraphIndex != paragraphIndex) {
+      return TextSpan(text: text, style: baseStyle);
+    }
+    final len = text.length;
+    final start = highlight.wordStart.clamp(0, len);
+    final end = highlight.wordEnd.clamp(start, len);
+    if (end <= start) {
+      return TextSpan(text: text, style: baseStyle);
+    }
+    return TextSpan(
+      style: baseStyle,
+      children: [
+        if (start > 0) TextSpan(text: text.substring(0, start)),
+        TextSpan(
+          text: text.substring(start, end),
+          style: TextStyle(
+            backgroundColor: t.signalCoral.withValues(alpha: 0.25),
+            color: t.signalCoral,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (end < len) TextSpan(text: text.substring(end)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+    final notifier = ttsHighlightNotifier;
+    if (notifier == null) {
+      return _buildParagraphRow(context, l10n, null);
+    }
+    return ValueListenableBuilder<TtsHighlightState?>(
+      valueListenable: notifier,
+      builder: (context, highlight, _) =>
+          _buildParagraphRow(context, l10n, highlight),
+    );
+  }
+
+  Widget _buildParagraphRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    TtsHighlightState? highlight,
+  ) {
+    final t = context.folio;
+    final bool isActiveParagraph =
+        highlight != null && highlight.paragraphIndex == paragraphIndex;
+    final TextStyle baseStyle = _safeGoogleFont(
+      fontFamily,
+      fontSize: fontSize,
+      color: textColor,
+      height: 1.8,
+    );
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isActiveParagraph
+            ? t.signalCoral.withValues(alpha: 0.08)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: isActiveParagraph
+            ? Border(
+                left: BorderSide(color: t.signalCoral, width: 3),
+              )
+            : null,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Paragraf metni
           Expanded(
-            child: SelectableText(
-              text,
+            child: SelectableText.rich(
+              _buildHighlightedSpan(baseStyle, highlight, t),
               onSelectionChanged: (selection, cause) {
                 if (onSelectionChanged != null) {
                   if (!selection.isCollapsed) {
@@ -163,17 +240,11 @@ class ParagraphWithComments extends StatelessWidget {
                   }
                 }
               },
-              style: _safeGoogleFont(
-                fontFamily,
-                fontSize: fontSize,
-                color: textColor,
-                height: 1.8,
-              ),
               contextMenuBuilder: (context, editableTextState) {
                 final String selectedText = editableTextState
-                            .textEditingValue.selection
-                            .textInside(text);
-                
+                    .textEditingValue.selection
+                    .textInside(text);
+
                 if (selectedText.isEmpty) return const SizedBox.shrink();
 
                 return AdaptiveTextSelectionToolbar(
@@ -188,14 +259,15 @@ class ParagraphWithComments extends StatelessWidget {
                           onSelectionComment!(selectedText, paragraphIndex);
                         },
                       ),
-                    
+
                     // Codys Paylaş İkonu
                     if (onSelectionShareToCodys != null)
                       _buildToolbarIcon(
                         icon: Icons.video_collection_rounded,
                         onPressed: () {
                           ContextMenuController.removeAny();
-                          onSelectionShareToCodys!(selectedText, paragraphIndex);
+                          onSelectionShareToCodys!(
+                              selectedText, paragraphIndex);
                         },
                       ),
 
@@ -216,7 +288,9 @@ class ParagraphWithComments extends StatelessWidget {
                         Clipboard.setData(ClipboardData(text: selectedText));
                         ContextMenuController.removeAny();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.metinKopyalandi), duration: Duration(seconds: 1)),
+                          SnackBar(
+                              content: Text(l10n.metinKopyalandi),
+                              duration: const Duration(seconds: 1)),
                         );
                       },
                     ),
@@ -228,28 +302,36 @@ class ParagraphWithComments extends StatelessWidget {
           // Yorum göstergesi
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: onCommentTap,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onCommentTap();
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                color: commentCount > 0 ? Colors.orange.withOpacity(0.1) : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                color: commentCount > 0
+                    ? context.folio.signalCoral.withValues(alpha: 0.12)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
               ),
               child: Row(
                 children: [
                   Icon(
-                    commentCount > 0 ? Icons.chat_bubble : Icons.chat_bubble_outline,
+                    commentCount > 0
+                        ? Icons.chat_bubble_rounded
+                        : Icons.chat_bubble_outline_rounded,
                     size: 14,
-                    color: commentCount > 0 ? Colors.orange : textColor.withOpacity(0.2),
+                    color: commentCount > 0
+                        ? context.folio.signalCoral
+                        : textColor.withValues(alpha: 0.25),
                   ),
                   if (commentCount > 0) ...[
                     const SizedBox(width: 4),
                     Text(
                       '$commentCount',
-                      style: GoogleFonts.outfit(
+                      style: FolioTypography.mono(
                         fontSize: 10,
-                        color: Colors.orange,
-                        fontWeight: FontWeight.bold,
+                        color: context.folio.signalCoral,
                       ),
                     ),
                   ],
@@ -270,7 +352,7 @@ class ParagraphWithComments extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -349,7 +431,9 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
           .collection('inline_comments')
           .add({
         'text': commentText,
+        'comment': commentText,
         'quote': widget.paragraphText,
+        'selection': widget.paragraphText,
         'paragraphIndex': widget.paragraphIndex,
         'userId': currentUserId,
         'userName': userData['name'] ?? 'User',
@@ -409,44 +493,46 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
     return Container(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius)),
+        border:
+            Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: SizedBox(
-        height: MediaQuery.of(context).size.height * 0.7,
+        height: MediaQuery.of(context).size.height * 0.72,
         child: Column(
           children: [
-            // Handle bar
             Container(
               margin: const EdgeInsets.symmetric(vertical: 12),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: t.borderSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            // Alıntılanan paragraf
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.05),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.orange.withOpacity(0.1)),
+                color: t.bgCanvas,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                    color: t.borderSubtle, width: FolioMetrics.hairline),
               ),
               child: Row(
                 children: [
                   Container(
                     width: 4,
-                    height: 40,
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: Colors.orange,
+                      color: t.signalCoral,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -454,9 +540,9 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                   Expanded(
                     child: Text(
                       widget.paragraphText,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.merriweather(
                         fontStyle: FontStyle.italic,
-                        color: Colors.grey[600],
+                        color: t.inkSecondary,
                         fontSize: 13,
                       ),
                       maxLines: 3,
@@ -467,7 +553,6 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            // Yorumlar listesi
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
@@ -481,16 +566,17 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                      final l10n = AppLocalizations.of(context)!;
                     return Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.chat_bubble_outline,
-                              size: 48, color: Colors.grey[200]),
-                          const SizedBox(height: 16),
-                          Text(l10n.beFirstToComment,
-                              style: GoogleFonts.outfit(color: Colors.grey[400])),
+                          Icon(Icons.chat_bubble_outline_rounded,
+                              size: 44, color: t.inkMuted),
+                          const SizedBox(height: 14),
+                          Text(
+                            l10n.beFirstToComment,
+                            style: FolioTypography.body(color: t.inkMuted),
+                          ),
                         ],
                       ),
                     );
@@ -501,25 +587,37 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: comments.length,
                     itemBuilder: (context, index) {
-                      final l10n = AppLocalizations.of(context)!;
                       final comment =
                           comments[index].data() as Map<String, dynamic>;
+                      final String commentBody =
+                          (comment['text'] ?? comment['comment'] ?? '')
+                              .toString();
+                      final String rawName =
+                          (comment['userName'] ?? 'U').toString().trim();
+                      final String initial =
+                          rawName.isNotEmpty ? rawName[0].toUpperCase() : 'U';
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.only(bottom: 14),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CircleAvatar(
                               radius: 18,
-                              backgroundColor: Colors.orange.withOpacity(0.1),
+                              backgroundColor:
+                                  t.signalCoral.withValues(alpha: 0.14),
                               backgroundImage: comment['userPic'] != null &&
                                       comment['userPic'].isNotEmpty
                                   ? NetworkImage(comment['userPic'])
                                   : null,
                               child: comment['userPic'] == null ||
                                       comment['userPic'].isEmpty
-                                  ? Text((comment['userName'] ?? 'U').substring(0, 1).toUpperCase(), 
-                                      style: const TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold))
+                                  ? Text(
+                                      initial,
+                                      style: FolioTypography.mono(
+                                        color: t.signalCoral,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    )
                                   : null,
                             ),
                             const SizedBox(width: 12),
@@ -529,12 +627,17 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                                 children: [
                                   Text(
                                     comment['userName'] ?? 'User',
-                                    style: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.bold, fontSize: 14),
+                                    style: FolioTypography.body(
+                                      fontWeight: FontWeight.w700,
+                                      color: t.inkPrimary,
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(comment['text'] ?? '', 
-                                    style: GoogleFonts.outfit(fontSize: 14, color: Colors.black.withOpacity(0.7))),
+                                  Text(
+                                    commentBody,
+                                    style: FolioTypography.body(
+                                        color: t.inkSecondary),
+                                  ),
                                 ],
                               ),
                             ),
@@ -546,57 +649,54 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                 },
               ),
             ),
-            // Yorum input
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+                color: t.bgCanvas,
+                border: Border(
+                  top: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      style: GoogleFonts.outfit(fontSize: 14),
+                      style: FolioTypography.body(color: t.inkPrimary),
                       decoration: InputDecoration(
                         hintText: l10n.writeYourOpinion,
-                        hintStyle: GoogleFonts.outfit(color: Colors.grey[400]),
+                        hintStyle: FolioTypography.body(
+                            fontSize: 13, color: t.inkMuted),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(
+                              color: t.borderSubtle,
+                              width: FolioMetrics.hairline),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(
+                              color: t.borderSubtle,
+                              width: FolioMetrics.hairline),
                         ),
                         filled: true,
-                        fillColor: Colors.grey[100],
+                        fillColor: t.surfaceCard,
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 10),
+                            horizontal: 14, vertical: 10),
                       ),
                       maxLines: null,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  GestureDetector(
-                    onTap: _isSubmitting ? null : _submitComment,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: const BoxDecoration(
-                        color: Colors.orange,
-                        shape: BoxShape.circle,
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                    ),
+                  const SizedBox(width: 8),
+                  FolioIconButton(
+                    icon: Icons.send_rounded,
+                    onPressed: _isSubmitting ? null : _submitComment,
+                    size: 44,
+                    backgroundColor: t.signalCoral,
+                    iconColor: Colors.white,
                   ),
                 ],
               ),

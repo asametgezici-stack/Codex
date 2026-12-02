@@ -4,6 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../models/story_teaser.dart';
 import '../../services/notification_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class FriendSelectionSheet extends StatefulWidget {
   final StoryTeaser teaser;
@@ -48,7 +51,7 @@ class _FriendSelectionSheetState extends State<FriendSelectionSheet> {
     final myImg = myDoc.data()?['profilePic'];
 
     final String content =
-        '🎬 ${widget.teaser.storyTitle ?? "Cody\'s"}';
+        '🎬 ${widget.teaser.storyTitle ?? "Cody's"}';
     // Use a special type for teaser shares if you want, but text is fine for now
     // Or send as an image if you have a screenshot of the teaser? Let's stick to text + link logic if applicable,
     // but for now, just text stating the shared teaser.
@@ -95,57 +98,102 @@ class _FriendSelectionSheetState extends State<FriendSelectionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
     final keyboardPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: t.borderSubtle),
+          left: BorderSide(color: t.borderSubtle),
+          right: BorderSide(color: t.borderSubtle),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: EdgeInsets.only(bottom: keyboardPadding),
           child: SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
+            height: MediaQuery.of(context).size.height * 0.65,
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                   child: Column(
                     children: [
                       Container(
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: 40,
+                        width: 38,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.grey[300],
+                          color: t.borderSubtle,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
-                      Text(l10n.sendToFriend,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 18)),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: FolioMonoBadge(
+                                label: folioUpper(context, l10n.sendToFriend),
+                                backgroundColor:
+                                    t.signalCoral.withValues(alpha: 0.14),
+                                textColor: t.signalCoral,
+                                fontSize: 12.5,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 5,
+                                ),
+                              ),
+                            ),
+                          ),
+                          FolioIconButton(
+                            icon: Icons.close_rounded,
+                            size: 36,
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (val) =>
-                        setState(() => _searchQuery = val.toLowerCase()),
-                    decoration: InputDecoration(
-                      hintText: l10n.searchFriend,
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: t.surfaceElevated,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(color: t.borderSubtle),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val.toLowerCase()),
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        fontSize: 14,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchFriend,
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        prefixIcon:
+                            Icon(Icons.search_rounded, color: t.inkSecondary),
+                        border: InputBorder.none,
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 12),
+                      ),
                     ),
                   ),
                 ),
+                const SizedBox(height: 6),
                 Expanded(
                   child: StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance
@@ -155,17 +203,25 @@ class _FriendSelectionSheetState extends State<FriendSelectionSheet> {
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
+                        return Center(
+                          child: CircularProgressIndicator(color: t.signalCoral),
+                        );
                       }
                       if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                          final l10n = AppLocalizations.of(context)!;
-                        return Center(child: Text(l10n.noResults));
+                        final l10n = AppLocalizations.of(context)!;
+                        return Center(
+                          child: Text(
+                            l10n.noResults,
+                            style: FolioTypography.body(color: t.inkSecondary),
+                          ),
+                        );
                       }
 
                       final List<String> friendIds =
                           snapshot.data!.docs.map((doc) => doc.id).toList();
 
                       return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                         itemCount: friendIds.length,
                         itemBuilder: (context, index) {
                           return FutureBuilder<DocumentSnapshot>(
@@ -174,13 +230,15 @@ class _FriendSelectionSheetState extends State<FriendSelectionSheet> {
                                 .doc(friendIds[index])
                                 .get(),
                             builder: (context, userSnap) {
-                              if (!userSnap.hasData)
+                              if (!userSnap.hasData) {
                                 return const SizedBox.shrink();
+                              }
 
                               final userData = userSnap.data!.data()
                                   as Map<String, dynamic>?;
-                              if (userData == null)
+                              if (userData == null) {
                                 return const SizedBox.shrink();
+                              }
 
                               final String name = userData['name'] ?? "";
                               final String profilePic =
@@ -191,21 +249,62 @@ class _FriendSelectionSheetState extends State<FriendSelectionSheet> {
                                 return const SizedBox.shrink();
                               }
 
-                              return ListTile(
-                                leading: CircleAvatar(
-                                    backgroundImage: NetworkImage(profilePic)),
-                                title: Text(name),
-                                trailing: ElevatedButton(
-                                  onPressed: () => _sendTeaserToFriend(
-                                      friendIds[index], name, profilePic),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.orange,
-                                    foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: FolioBentoCard(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  borderRadius: FolioMetrics.midRadius,
+                                  backgroundColor: t.surfaceElevated,
+                                  enableHaptics: false,
+                                  child: Row(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 20,
+                                        backgroundColor: t.surfaceCard,
+                                        backgroundImage: profilePic.isNotEmpty
+                                            ? NetworkImage(profilePic)
+                                            : null,
+                                        child: profilePic.isEmpty
+                                            ? Icon(
+                                                Icons.person_rounded,
+                                                color: t.inkSecondary,
+                                                size: 18,
+                                              )
+                                            : null,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          name,
+                                          style: FolioTypography.body(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14,
+                                            color: t.inkPrimary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      FolioTactileButton(
+                                        label: l10n.sendToFriend,
+                                        height: 36,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14),
+                                        borderRadius: FolioMetrics.midRadius,
+                                        variant:
+                                            FolioButtonVariant.primaryCoral,
+                                        onPressed: _isSending
+                                            ? null
+                                            : () => _sendTeaserToFriend(
+                                                  friendIds[index],
+                                                  name,
+                                                  profilePic,
+                                                ),
+                                      ),
+                                    ],
                                   ),
-                                  child: Text(l10n.sendToFriend),
                                 ),
                               );
                             },

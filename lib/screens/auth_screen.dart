@@ -6,6 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'profile_check_wrapper.dart';
 import '../services/auth_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/auth/auth_header.dart';
 import '../widgets/auth/social_auth_buttons.dart';
 
@@ -65,7 +68,9 @@ class _AuthScreenState extends State<AuthScreen> {
     final now = DateTime.now();
     int age = now.year - date.year;
     if (now.month < date.month ||
-        (now.month == date.month && now.day < date.day)) age--;
+        (now.month == date.month && now.day < date.day)) {
+      age--;
+    }
     return age >= 13;
   }
 
@@ -85,12 +90,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     try {
       final userCredential = await _authService.signInWithGoogle(context);
-      if (userCredential == null) {
-        setState(() => _isLoading = false);
-        return;
-      }
-
-      await Future.delayed(const Duration(milliseconds: 500));
+      if (userCredential == null) return;
 
       if (mounted) _navigateToWrapper(userCredential.user!.uid);
     } catch (e) {
@@ -111,12 +111,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     try {
       final userCredential = await _authService.signInWithApple(context);
-      if (userCredential == null) {
-        setState(() => _isLoading = false);
-        return;
-      }
-
-      await Future.delayed(const Duration(milliseconds: 500));
+      if (userCredential == null) return;
 
       if (mounted) _navigateToWrapper(userCredential.user!.uid);
     } catch (e) {
@@ -157,21 +152,19 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_isLogin) {
         final userCredential = await _authService.signInWithEmail(
             _emailController.text.trim(), _passwordController.text.trim());
-        await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) _navigateToWrapper(userCredential.user!.uid);
       } else {
         String username = _usernameController.text.trim().toLowerCase();
         if (!username.startsWith('@')) username = '@$username';
 
-        final userCredential = await _authService.signUpWithEmail(
-            _emailController.text.trim(), _passwordController.text.trim());
-
         final enteredName = _nameController.text.trim();
-        final profileName = enteredName.isNotEmpty ? enteredName : username.substring(1);
+        final profileName = enteredName.isNotEmpty
+            ? enteredName
+            : (username.length > 1 ? username.substring(1) : 'Okur');
 
-        await _authService.createUserProfile(
-          uid: userCredential.user!.uid,
+        final userCredential = await _authService.registerWithEmail(
           email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
           name: profileName,
           username: username,
           gender: _selectedGender!,
@@ -190,13 +183,19 @@ class _AuthScreenState extends State<AuthScreen> {
           debugPrint("Failed to send verification email: $e");
         }
 
-        await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) _navigateToWrapper(userCredential.user!.uid);
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(_authService.mapFirebaseError(e.code, l10n)),
+          backgroundColor: Colors.red,
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.loginFailed(e.toString())),
           backgroundColor: Colors.red,
         ));
       }
@@ -209,10 +208,13 @@ class _AuthScreenState extends State<AuthScreen> {
     if (widget.onLoginSuccess != null) {
       widget.onLoginSuccess!();
     } else if (mounted) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (context) =>
-            ProfileCheckWrapper(userId, widget.isDarkMode, widget.toggleTheme),
-      ));
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) =>
+              ProfileCheckWrapper(userId, widget.isDarkMode, widget.toggleTheme),
+        ),
+        (route) => false,
+      );
     }
   }
 
@@ -220,264 +222,366 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDesktop = kIsWeb || MediaQuery.of(context).size.width >= 900;
-    final isDark = widget.isDarkMode || Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     if (isDesktop) {
       return _buildWebDesktopLayout(l10n, isDark);
     }
 
+    final t = context.folio;
+
+    InputDecoration folioInput(
+      String label,
+      IconData icon, {
+      String? hint,
+      Widget? suffix,
+    }) {
+      return InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: t.surfaceElevated,
+        labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+        hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.white,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
+      backgroundColor: t.bgCanvas,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AuthHeader(
-                    isLogin: _isLogin,
-                    loginTitle: l10n.login,
-                    signupTitle: l10n.signup),
-                // Login formu (inline olarak yeniden yapılandırıldı)
-                if (_isLogin) ...[
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.orange.withValues(alpha: 0.12),
-                    child: Icon(
-                      Icons.person_outline,
-                      size: 60,
-                      color: isDark ? Colors.white70 : Colors.orange,
+                // Segmented Login / Signup switch
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: t.surfaceCard,
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.borderSubtle,
+                      width: FolioMetrics.hairline,
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  TextFormField(
-                    controller: _emailController,
-                    focusNode: _emailFocusNode,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.email,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.white70 : null),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (value) =>
-                        (value == null || !value.contains('@'))
-                            ? l10n.invalidEmail
-                            : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocusNode,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.password,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.lock_outline, color: isDark ? Colors.white70 : null),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          color: isDark ? Colors.white54 : Colors.black45,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _isLogin = true),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: _isLogin
+                                  ? t.contrastBlock
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(
+                                FolioMetrics.midRadius - 4,
+                              ),
+                            ),
+                            child: Text(
+                              l10n.login.toUpperCase(),
+                              textAlign: TextAlign.center,
+                              style: FolioTypography.mono(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.9,
+                                color: _isLogin ? t.contrastInk : t.inkMuted,
+                              ),
+                            ),
+                          ),
                         ),
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       ),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    obscureText: _obscurePassword,
-                    validator: (value) => (value == null || value.length < 6)
-                        ? l10n.passwordLengthError
-                        : null,
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _forgotPassword,
-                      child: Text(
-                        _t('forgotPassword'),
-                        style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.orange.withValues(alpha: 0.12),
-                    child: Icon(
-                      Icons.person_add_outlined,
-                      size: 60,
-                      color: isDark ? Colors.white70 : Colors.orange,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  TextFormField(
-                    controller: _nameController,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.fullName,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.badge_outlined, color: isDark ? Colors.white70 : null),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      hintText: 'Ahmet Yılmaz',
-                      hintStyle: TextStyle(color: isDark ? Colors.white38 : null),
-                    ),
-                    textCapitalization: TextCapitalization.words,
-                    validator: (value) =>
-                        (value == null || value.trim().length < 2)
-                            ? l10n.fillAllFields
-                            : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _emailController,
-                    focusNode: _emailFocusNode,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.email,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.white70 : null),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (value) =>
-                        (value == null || !value.contains('@'))
-                            ? l10n.invalidEmail
-                            : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _usernameController,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.username,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.person_outline, color: isDark ? Colors.white70 : null),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      hintText: '@kullaniciadi',
-                      hintStyle: TextStyle(color: isDark ? Colors.white38 : null),
-                    ),
-                    validator: (value) => (value == null || value.isEmpty)
-                        ? l10n.usernameLengthError
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocusNode,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.password,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.lock_outline, color: isDark ? Colors.white70 : null),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          color: isDark ? Colors.white54 : Colors.black45,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _isLogin = false),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: !_isLogin
+                                  ? t.contrastBlock
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(
+                                FolioMetrics.midRadius - 4,
+                              ),
+                            ),
+                            child: Text(
+                              l10n.signup.toUpperCase(),
+                              textAlign: TextAlign.center,
+                              style: FolioTypography.mono(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.9,
+                                color: !_isLogin ? t.contrastInk : t.inkMuted,
+                              ),
+                            ),
+                          ),
                         ),
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       ),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    obscureText: _obscurePassword,
-                    validator: (value) => (value == null || value.length < 6)
-                        ? l10n.passwordLengthError
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _confirmPasswordController,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.confirmPassword,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.lock_outline, color: isDark ? Colors.white70 : null),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                          color: isDark ? Colors.white54 : Colors.black45,
-                        ),
-                        onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-                      ),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    obscureText: _obscureConfirmPassword,
-                    validator: (value) => value != _passwordController.text
-                        ? l10n.passwordsDoNotMatch
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: _selectedGender,
-                    dropdownColor: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                    decoration: InputDecoration(
-                      labelText: l10n.gender,
-                      labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                      prefixIcon: Icon(Icons.person, color: isDark ? Colors.white70 : null),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    items: [
-                      DropdownMenuItem(value: 'Erkek', child: Text(l10n.male)),
-                      DropdownMenuItem(
-                          value: 'Kadın', child: Text(l10n.female)),
-                      DropdownMenuItem(
-                          value: l10n.belirtmekIstemiyorum,
-                          child: Text(l10n.preferNotToSay)),
                     ],
-                    onChanged: (v) => setState(() => _selectedGender = v),
                   ),
-                  const SizedBox(height: 16),
-                  InkWell(
-                    onTap: _presentDatePicker,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l10n.birthDate,
-                        labelStyle: TextStyle(color: isDark ? Colors.white70 : null),
-                        prefixIcon: Icon(Icons.calendar_today, color: isDark ? Colors.white70 : null),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      child: Text(
-                        _selectedBirthDate != null
-                            ? '${_selectedBirthDate!.day}/${_selectedBirthDate!.month}/${_selectedBirthDate!.year}'
-                            : l10n.select,
-                        style: TextStyle(
-                          color: _selectedBirthDate != null
-                              ? (isDark ? Colors.white : Colors.black87)
-                              : (isDark ? Colors.white38 : Colors.grey),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                if (_isLoading)
-                  const CircularProgressIndicator(color: Colors.orange)
-                else
-                  ElevatedButton(
-                    onPressed: _submitAuthForm,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: Text(_isLogin ? l10n.login : l10n.signup, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold)),
-                  ),
-                SocialAuthButtons(
-                  onGoogleTap: _signInWithGoogle,
-                  onAppleTap: _signInWithApple,
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 22),
+
+                AuthHeader(
+                  isLogin: _isLogin,
+                  loginTitle: l10n.login,
+                  signupTitle: l10n.signup,
+                  isDark: isDark,
+                ),
+                const SizedBox(height: 10),
+
+                FolioBentoCard(
+                  padding: const EdgeInsets.all(20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_isLogin) ...[
+                          TextFormField(
+                            controller: _emailController,
+                            focusNode: _emailFocusNode,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.email,
+                              Icons.email_outlined,
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                            validator: (value) =>
+                                (value == null || !value.contains('@'))
+                                    ? l10n.invalidEmail
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _passwordController,
+                            focusNode: _passwordFocusNode,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.password,
+                              Icons.lock_outline,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: t.inkMuted,
+                                ),
+                                onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+                            obscureText: _obscurePassword,
+                            validator: (value) =>
+                                (value == null || value.length < 6)
+                                    ? l10n.passwordLengthError
+                                    : null,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _forgotPassword,
+                              child: Text(
+                                _t('forgotPassword'),
+                                style: FolioTypography.body(
+                                  fontSize: 13,
+                                  color: t.signalCoral,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          TextFormField(
+                            controller: _nameController,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.fullName,
+                              Icons.badge_outlined,
+                              hint: 'Ahmet Yılmaz',
+                            ),
+                            textCapitalization: TextCapitalization.words,
+                            validator: (value) =>
+                                (value == null || value.trim().length < 2)
+                                    ? l10n.fillAllFields
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _emailController,
+                            focusNode: _emailFocusNode,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.email,
+                              Icons.email_outlined,
+                            ),
+                            keyboardType: TextInputType.emailAddress,
+                            validator: (value) =>
+                                (value == null || !value.contains('@'))
+                                    ? l10n.invalidEmail
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _usernameController,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.username,
+                              Icons.alternate_email,
+                              hint: '@kullaniciadi',
+                            ),
+                            validator: (value) =>
+                                (value == null || value.isEmpty)
+                                    ? l10n.usernameLengthError
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _passwordController,
+                            focusNode: _passwordFocusNode,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.password,
+                              Icons.lock_outline,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: t.inkMuted,
+                                ),
+                                onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+                            obscureText: _obscurePassword,
+                            validator: (value) =>
+                                (value == null || value.length < 6)
+                                    ? l10n.passwordLengthError
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            controller: _confirmPasswordController,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.confirmPassword,
+                              Icons.lock_outline,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscureConfirmPassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: t.inkMuted,
+                                ),
+                                onPressed: () => setState(() =>
+                                    _obscureConfirmPassword =
+                                        !_obscureConfirmPassword),
+                              ),
+                            ),
+                            obscureText: _obscureConfirmPassword,
+                            validator: (value) =>
+                                value != _passwordController.text
+                                    ? l10n.passwordsDoNotMatch
+                                    : null,
+                          ),
+                          const SizedBox(height: 14),
+                          DropdownButtonFormField<String>(
+                            initialValue: _selectedGender,
+                            dropdownColor: t.surfaceCard,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: folioInput(
+                              l10n.gender,
+                              Icons.person_outline,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                  value: 'Erkek', child: Text(l10n.male)),
+                              DropdownMenuItem(
+                                  value: 'Kadın', child: Text(l10n.female)),
+                              DropdownMenuItem(
+                                  value: l10n.belirtmekIstemiyorum,
+                                  child: Text(l10n.preferNotToSay)),
+                            ],
+                            onChanged: (v) =>
+                                setState(() => _selectedGender = v),
+                          ),
+                          const SizedBox(height: 14),
+                          InkWell(
+                            onTap: _presentDatePicker,
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                            child: InputDecorator(
+                              decoration: folioInput(
+                                l10n.birthDate,
+                                Icons.calendar_today_outlined,
+                              ),
+                              child: Text(
+                                _selectedBirthDate != null
+                                    ? '${_selectedBirthDate!.day}/${_selectedBirthDate!.month}/${_selectedBirthDate!.year}'
+                                    : l10n.select,
+                                style: FolioTypography.body(
+                                  color: _selectedBirthDate != null
+                                      ? t.inkPrimary
+                                      : t.inkMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                        FolioTactileButton(
+                          label: _isLogin ? l10n.login : l10n.signup,
+                          expanded: true,
+                          height: 52,
+                          trailingArrow: true,
+                          phase: _isLoading
+                              ? FolioButtonPhase.loading
+                              : FolioButtonPhase.idle,
+                          onPressed: _isLoading ? null : _submitAuthForm,
+                        ),
+                        SocialAuthButtons(
+                          onGoogleTap: _signInWithGoogle,
+                          onAppleTap: _signInWithApple,
+                          isDark: isDark,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 TextButton(
                   onPressed: () => setState(() => _isLogin = !_isLogin),
                   child: Text(
                     _isLogin ? l10n.noAccountSignup : l10n.haveAccountLogin,
-                    style: const TextStyle(color: Colors.orange),
+                    style: FolioTypography.body(
+                      color: t.signalCoral,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -591,6 +695,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             isLogin: _isLogin,
                             loginTitle: l10n.login,
                             signupTitle: l10n.signup,
+                            isDark: isDark,
                           ),
                           const SizedBox(height: 28),
                           if (_isLogin) ...[
@@ -720,7 +825,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<String>(
-                              value: _selectedGender,
+                              initialValue: _selectedGender,
                               dropdownColor: isDark ? const Color(0xFF1E1E2F) : Colors.white,
                               style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                               decoration: InputDecoration(
@@ -923,6 +1028,110 @@ class _AuthScreenState extends State<AuthScreen> {
     showDialog(
       context: context,
       builder: (context) {
+        if (!kIsWeb) {
+          final t = context.folio;
+          return AlertDialog(
+            backgroundColor: t.surfaceCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              side: BorderSide(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            title: Text(
+              _t('forgotPassword'),
+              style: FolioTypography.display(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: t.inkPrimary,
+              ),
+            ),
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _t('enterEmail'),
+                    style: FolioTypography.body(
+                      fontSize: 14,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: emailController,
+                    style: FolioTypography.body(color: t.inkPrimary),
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      prefixIcon: Icon(Icons.email_outlined, color: t.signalCoral),
+                      filled: true,
+                      fillColor: t.surfaceElevated,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(color: t.borderSubtle),
+                      ),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) =>
+                        (value == null || !value.contains('@'))
+                            ? l10n.invalidEmail
+                            : null,
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  l10n.localeName == 'tr' ? "İptal" : "Cancel",
+                  style: FolioTypography.body(color: t.inkMuted),
+                ),
+              ),
+              FolioTactileButton(
+                label: l10n.sendAction,
+                height: 38,
+                onPressed: () async {
+                  if (formKey.currentState!.validate()) {
+                    final email = emailController.text.trim();
+                    Navigator.pop(context);
+
+                    setState(() => _isLoading = true);
+                    try {
+                      final langCode =
+                          Localizations.localeOf(this.context).languageCode;
+                      await FirebaseAuth.instance.setLanguageCode(langCode);
+                      await FirebaseAuth.instance
+                          .sendPasswordResetEmail(email: email);
+                      if (mounted) {
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          SnackBar(
+                            content: Text(_t('sentEmail', param: email)),
+                            backgroundColor: t.statusSuccess,
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          SnackBar(
+                            content: Text("${_t('error')}${e.toString()}"),
+                            backgroundColor: t.statusDanger,
+                          ),
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _isLoading = false);
+                    }
+                  }
+                },
+              ),
+            ],
+          );
+        }
+
         return AlertDialog(
           backgroundColor: isDark ? const Color(0xFF14142B) : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1010,6 +1219,10 @@ class _AuthScreenState extends State<AuthScreen> {
           ],
         );
       },
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        emailController.dispose();
+      });
+    });
   }
 }

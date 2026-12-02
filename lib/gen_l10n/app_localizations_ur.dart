@@ -6937,7 +6937,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sekmeBulunamadi => 'ٹیب نہیں ملا';
 
   @override
-  String get appleGirisHatasiE => 'ایپل لاگ ان کی خرابی: ای';
+  String get appleGirisHatasiE => 'ایپل لاگ ان کی خرابی';
 
   @override
   String get profiliGoruntule => 'پروفائل دیکھیں';
@@ -6978,7 +6978,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ornCodex32Buyuk => 'مثال کے طور پر: کوڈیکس 3.2 اہم اپ ڈیٹ!';
 
   @override
-  String get yeniBolumOlusturVe => 'نیا پارٹیشن بنائیں اور ماؤنٹ کریں۔';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'خودکار طور پر ڈرافٹ بناتا ہے۔';
@@ -7088,11 +7088,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get dileOzelBildirim => 'زبان کا مخصوص نوٹس';
 
   @override
-  String get fotografYuklenemediE => 'تصویر لوڈ کرنے میں ناکام: e';
+  String get fotografYuklenemediE => 'تصویر لوڈ کرنے میں ناکام';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'نیا سیکشن بنایا اور لنک کیا گیا: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'نیا سیکشن بنایا اور لنک کیا گیا';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7172,16 +7171,16 @@ class AppLocalizationsUr extends AppLocalizations {
   String get onizleTest => 'پیش نظارہ (ٹیسٹ)';
 
   @override
-  String get ceviriHatasiE => 'ترجمہ کی غلطی: ای';
+  String get ceviriHatasiE => 'ترجمہ کی غلطی';
 
   @override
-  String get hataE => 'خرابی: ای';
+  String get hataE => 'خرابی';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'آڈیو فائل کو منتخب کرنے میں خرابی: e';
+  String get sesDosyasiSecilirkenHata => 'آڈیو فائل کو منتخب کرنے میں خرابی';
 
   @override
-  String get konumAlinamadiE => 'مقام حاصل کرنے میں ناکام: e';
+  String get konumAlinamadiE => 'مقام حاصل کرنے میں ناکام';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'مرمت ترتیب ڈیٹا کو محفوظ کرتی ہے۔';
@@ -7255,7 +7254,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get yorumBegenisi => 'کمنٹس لائکس';
 
   @override
-  String get oynatmaHatasiE => 'پلے بیک کی خرابی: ای';
+  String get oynatmaHatasiE => 'پلے بیک کی خرابی';
 
   @override
   String get gorselAfisUrlIstege => 'تصویر / بینر URL (اختیاری - عام)';
@@ -7337,7 +7336,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mesajiniz => 'آپ کا پیغام...';
 
   @override
-  String get hataOlustuE => 'خرابی پیش آگئی: ای';
+  String get hataOlustuE => 'خرابی پیش آگئی';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 اطلاعات بھیجی جا رہی ہیں...';

@@ -1,6 +1,7 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminStoreTab extends StatelessWidget {
   final Function(DocumentSnapshot?) onShowDialog;
@@ -12,6 +13,53 @@ class AdminStoreTab extends StatelessWidget {
     required this.onDelete,
   });
 
+  Future<void> _confirmDeletePackage(
+    BuildContext context,
+    AppLocalizations l10n,
+    String docId,
+    Map<String, dynamic> data,
+  ) async {
+    final amount = data['amount'] ?? '';
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Paketi Sil'),
+        content: Text(
+          '$amount Codex Coin paketini mağazadan kalıcı olarak silmek istediğinize emin misiniz?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await onDelete(docId);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Paket mağazadan kaldırıldı.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -21,7 +69,7 @@ class AdminStoreTab extends StatelessWidget {
           .orderBy('price', descending: false)
           .snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) return const SearchResultSkeleton();
         if (snapshot.data!.docs.isEmpty) return Center(child: Text(l10n.noPackagesAdd));
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -32,7 +80,7 @@ class AdminStoreTab extends StatelessWidget {
             return Card(
               child: ListTile(
                 leading: CircleAvatar(
-                    backgroundColor: Colors.orange.withOpacity(0.2),
+                    backgroundColor: Colors.orange.withValues(alpha: 0.2),
                     child: const Icon(Icons.diamond, color: Colors.orange)),
                 title: Text("${data['amount']} CODEX COIN", style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(
@@ -42,7 +90,10 @@ class AdminStoreTab extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(icon: const Icon(Icons.edit, color: Colors.blue), onPressed: () => onShowDialog(doc)),
-                    IconButton(icon: const Icon(Icons.delete, color: Colors.red), onPressed: () => onDelete(doc.id)),
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => _confirmDeletePackage(context, l10n, doc.id, data),
+                    ),
                   ],
                 ),
               ),

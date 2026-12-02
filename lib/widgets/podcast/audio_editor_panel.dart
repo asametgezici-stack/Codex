@@ -101,7 +101,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
       decoration: BoxDecoration(
         color: const Color(0xFF0D0D12),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,12 +113,12 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: Colors.deepPurpleAccent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: Colors.deepPurpleAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
                   child: const Icon(Icons.tune_rounded, color: Colors.deepPurpleAccent, size: 20),
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  l10n.audioEditor ?? 'Stüdyo Mikseri',
+                  l10n.audioEditor,
                   style: GoogleFonts.poppins(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
@@ -228,9 +228,9 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         children: [
@@ -271,7 +271,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.04), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
           Row(
@@ -337,9 +337,9 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
   Widget _buildPowerTool(IconData icon, String title, String subtitle, bool isActive, Function(bool) onChanged, {bool hasSlider = false, double? sliderValue, Function(double)? onSliderChanged}) {
     return Container(
       decoration: BoxDecoration(
-        color: isActive ? Colors.deepPurpleAccent.withOpacity(0.08) : Colors.white.withOpacity(0.03),
+        color: isActive ? Colors.deepPurpleAccent.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isActive ? Colors.deepPurpleAccent.withOpacity(0.3) : Colors.transparent),
+        border: Border.all(color: isActive ? Colors.deepPurpleAccent.withValues(alpha: 0.3) : Colors.transparent),
       ),
       child: Column(
         children: [
@@ -349,7 +349,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
             subtitle: Text(subtitle, style: const TextStyle(color: Colors.white38, fontSize: 11)),
             value: isActive,
             onChanged: onChanged,
-            activeColor: Colors.deepPurpleAccent,
+            activeThumbColor: Colors.deepPurpleAccent,
           ),
           if (hasSlider && isActive)
             Padding(
@@ -380,7 +380,6 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
 
 
   Widget _buildProcessButton(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -390,7 +389,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          disabledBackgroundColor: Colors.deepPurple.withOpacity(0.3),
+          disabledBackgroundColor: Colors.deepPurple.withValues(alpha: 0.3),
         ),
         child: _isProcessing
             ? Row(
@@ -402,7 +401,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
-                  Text(_processingStatus ?? l10n.processing ?? 'İşleniyor...'),
+                  Text(_processingStatus ?? l10n.processing),
                 ],
               )
             : Row(
@@ -410,7 +409,7 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
                 children: [
                   const Icon(Icons.check_circle_outline),
                   const SizedBox(width: 8),
-                  Text(l10n.applyChanges ?? 'Değişiklikleri Uygula', 
+                  Text(l10n.applyChanges, 
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ],
               ),
@@ -462,11 +461,4 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
       }
     }
   }
-
-  String _formatDuration(Duration duration) {
-    final m = duration.inMinutes.toString().padLeft(2, '0');
-    final s = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
 }

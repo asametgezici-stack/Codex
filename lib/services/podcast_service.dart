@@ -129,6 +129,7 @@ class PodcastService {
           .doc();
 
       await narrationRef.set({
+        'id': narrationRef.id,
         'narratorId': user.uid,
         'narratorName': narratorName ?? userData['displayName'] ?? 'Anonim',
         'narratorPhoto': userData['photoURL'] ?? '',
@@ -141,8 +142,10 @@ class PodcastService {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // Clean up local file
-      await file.delete();
+      // Clean up local file safely on mobile
+      if (!kIsWeb && await file.exists()) {
+        await file.delete();
+      }
 
       // If user is author, update or create the chapter document
       if (isAuthor) {
@@ -641,16 +644,33 @@ class PodcastService {
   Future<void> saveScriptTimestamps({
     required String narrationId,
     required List<ScriptTimestamp> timestamps,
+    String? storyId,
+    String? chapterId,
   }) async {
-    final narrationRef = _firestore.collectionGroup('narrations')
-        .where(FieldPath.documentId, isEqualTo: narrationId);
-    
-    final snapshot = await narrationRef.get();
+    final payload = {
+      'scriptTimestamps': timestamps.map((t) => t.toMap()).toList(),
+    };
+
+    if (storyId != null && chapterId != null) {
+      await _firestore
+          .collection('stories')
+          .doc(storyId)
+          .collection('chapters')
+          .doc(chapterId)
+          .collection('narrations')
+          .doc(narrationId)
+          .update(payload);
+      return;
+    }
+
+    final snapshot = await _firestore
+        .collectionGroup('narrations')
+        .where('id', isEqualTo: narrationId)
+        .limit(1)
+        .get();
     if (snapshot.docs.isEmpty) return;
 
-    await snapshot.docs.first.reference.update({
-      'scriptTimestamps': timestamps.map((t) => t.toMap()).toList(),
-    });
+    await snapshot.docs.first.reference.update(payload);
   }
 
   void dispose() {

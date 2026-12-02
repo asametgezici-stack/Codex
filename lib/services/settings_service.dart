@@ -5,15 +5,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'auth_service.dart';
 
 class SettingsService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   Future<void> logout() async {
-    await _auth.signOut();
+    await AuthService.instance.signOut();
   }
 
   String _generateNonce([int length = 32]) {
@@ -80,18 +80,14 @@ class SettingsService {
         await user.reauthenticateWithPopup(GoogleAuthProvider());
         return;
       }
-      final googleUser = await GoogleSignIn(scopes: ['email']).signIn();
-      if (googleUser == null) {
+      final credential =
+          await AuthService.instance.obtainGoogleCredential(clearCachedSession: false);
+      if (credential == null) {
         throw FirebaseAuthException(
           code: 'cancelled-by-user',
           message: 'Doğrulama iptal edildi.',
         );
       }
-      final googleAuth = await googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
       await user.reauthenticateWithCredential(credential);
     }
   }
@@ -139,10 +135,7 @@ class SettingsService {
     await user.delete();
 
     try {
-      await GoogleSignIn().signOut();
-    } catch (_) {}
-    try {
-      await _auth.signOut();
+      await AuthService.instance.signOut();
     } catch (_) {}
   }
 

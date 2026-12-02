@@ -7,15 +7,17 @@ import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/story_teaser.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
 import '../story_detail/web_story_detail_screen.dart';
 import '../profile/web_public_profile_screen.dart';
 import '../../../widgets/auth/login_dialog.dart';
-import '../../create_teaser_screen.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
+import 'web_create_codys_screen.dart';
 
 class WebCodysScreen extends ConsumerStatefulWidget {
   const WebCodysScreen({super.key});
@@ -28,10 +30,12 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   final FocusNode _focusNode = FocusNode();
+  final TextEditingController _commentController = TextEditingController();
   late PageController _pageController;
   List<StoryTeaser> _teasers = [];
   int _currentIndex = 0;
   bool _isLoading = true;
+  bool _hasError = false;
   bool _hasMore = true;
   DocumentSnapshot? _lastDoc;
   bool _isCommentsOpen = false;
@@ -55,6 +59,7 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
 
   @override
   void dispose() {
+    _commentController.dispose();
     _pageController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -83,19 +88,15 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
 
       final newTeasers = snapshot.docs.map((doc) => StoryTeaser.fromFirestore(doc)).toList();
 
-      if (isInitial && newTeasers.isEmpty) {
-        _teasers = _getDummyTeasers();
-        _hasMore = false;
+      if (isInitial) {
+        _teasers = newTeasers;
+        if (newTeasers.isEmpty) _hasMore = false;
       } else {
-        if (isInitial) {
-          _teasers = newTeasers;
-        } else {
-          _teasers.addAll(newTeasers);
-        }
+        _teasers.addAll(newTeasers);
       }
 
       // Preload likes count
-      for (var t in _teasers) {
+      for (var t in newTeasers) {
         _likesCountMap[t.id] = t.likesCount;
         if (currentUserId.isNotEmpty) {
           _checkInteraction(t.id);
@@ -103,13 +104,17 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
       }
 
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _hasError = false;
+          _isLoading = false;
+        });
       }
     } catch (e) {
       debugPrint("Error fetching codys teasers: $e");
       if (isInitial && mounted) {
         setState(() {
-          _teasers = _getDummyTeasers();
+          _teasers = [];
+          _hasError = true;
           _isLoading = false;
           _hasMore = false;
         });
@@ -360,37 +365,6 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
     return number.toString();
   }
 
-  List<StoryTeaser> _getDummyTeasers() {
-    return [
-      StoryTeaser(
-        id: 'dummy1',
-        storyId: 'dummy1',
-        authorId: 'auth1',
-        authorName: 'Elara Yılmaz',
-        storyTitle: 'Gölge Şehir',
-        teaserText:
-            '"O gece sokak lambaları hiç sönmedi. Ama karanlık her zamankinden daha keskindi. Beni bekleyen şeyin ne olduğunu bilmiyordum..."',
-        gradientColors: ['#1A2980', '#26D0CE'],
-        likesCount: 1420,
-        viewsCount: 5000,
-        createdAt: DateTime.now(),
-      ),
-      StoryTeaser(
-        id: 'dummy2',
-        storyId: 'dummy2',
-        authorId: 'auth2',
-        authorName: 'Kaan Demir',
-        storyTitle: 'Yıldız Tozu Günlükleri',
-        teaserText:
-            '"Evrenin son kıyısında durduğumda, geriye dönüp bakacak hiçbir şey kalmamıştı. Sadece bir fısıltı ve parlayan bir anı."',
-        gradientColors: ['#833AB4', '#FD1D1D', '#FCB045'],
-        likesCount: 2840,
-        viewsCount: 8900,
-        createdAt: DateTime.now(),
-      ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -410,9 +384,38 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
         backgroundColor: const Color(0xFF0D0D14),
         appBar: _buildTopBar(),
         body: Center(
-          child: Text(
-            "Henüz Cody's içeriği bulunmuyor.",
-            style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _hasError ? Icons.wifi_off_rounded : Icons.auto_stories_outlined,
+                color: Colors.white54,
+                size: 48,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                _hasError ? l10n.errorLoadingContent : l10n.noDiscoverContent,
+                style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _isLoading = true;
+                    _hasError = false;
+                    _hasMore = true;
+                    _lastDoc = null;
+                  });
+                  _fetchTeasers(isInitial: true);
+                },
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(l10n.yenile),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -723,7 +726,7 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (c) => const CreateTeaserScreen(
+                      builder: (c) => const WebCreateCodysScreen(
                         storyId: "pending",
                         storyData: {},
                       ),
@@ -777,10 +780,11 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
           children: [
             // 1. Background Image or Gradient
             if (teaser.backgroundImageUrl != null && teaser.backgroundImageUrl!.isNotEmpty)
-              CachedNetworkImage(
+              CodexCachedImage(
                 imageUrl: teaser.backgroundImageUrl!,
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => Container(
+                memCacheWidth: 800,
+                errorWidget: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: colors,
@@ -883,20 +887,11 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                       children: [
                         GestureDetector(
                           onTap: () => _openAuthorProfile(teaser),
-                          child: CircleAvatar(
+                          child: CodexAvatar(
+                            imageUrl: teaser.authorPic,
+                            name: teaser.authorName ?? l10n.author,
                             radius: 18,
-                            backgroundColor: Colors.orange,
-                            backgroundImage: (teaser.authorPic != null && teaser.authorPic!.isNotEmpty)
-                                ? NetworkImage(teaser.authorPic!)
-                                : null,
-                            child: (teaser.authorPic == null || teaser.authorPic!.isEmpty)
-                                ? Text(
-                                    teaser.authorName?.isNotEmpty == true
-                                        ? teaser.authorName![0].toUpperCase()
-                                        : 'Y',
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                  )
-                                : null,
+                            showBorder: true,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -980,15 +975,10 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
               gradient: LinearGradient(colors: [Colors.orange, Colors.pink]),
               shape: BoxShape.circle,
             ),
-            child: CircleAvatar(
+            child: CodexAvatar(
+              imageUrl: teaser.authorPic,
+              name: teaser.authorName ?? l10n.author,
               radius: 22,
-              backgroundColor: Colors.grey[800],
-              backgroundImage: (teaser.authorPic != null && teaser.authorPic!.isNotEmpty)
-                  ? NetworkImage(teaser.authorPic!)
-                  : null,
-              child: (teaser.authorPic == null || teaser.authorPic!.isEmpty)
-                  ? const Icon(Icons.person, color: Colors.white, size: 20)
-                  : null,
             ),
           ),
           const SizedBox(height: 4),
@@ -1064,20 +1054,20 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
   }
 
   Widget _buildDesktopCommentsDrawer(String teaserId) {
-      final l10n = AppLocalizations.of(context)!;
-    final TextEditingController commentController = TextEditingController();
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
 
     return Container(
       width: 360,
       height: 600,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -1088,16 +1078,18 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
         children: [
           Row(
             children: [
-              Text(l10n.commentsTitle, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                l10n.commentsTitle,
+                style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               IconButton(
                 onPressed: () => setState(() => _isCommentsOpen = false),
-                icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+                icon: Icon(Icons.close, color: tokens.textSecondary, size: 18),
               ),
             ],
           ),
-          const Divider(color: Colors.white12),
+          Divider(color: tokens.borderSubtle),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
@@ -1108,12 +1100,14 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator(color: Colors.orange));
+                  return const CommentListSkeleton(count: 4);
                 }
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
                   return Center(
-                    child: Text(l10n.ilkYorumuSenYaz, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                    child: Text(
+                      l10n.ilkYorumuSenYaz,
+                      style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
                     ),
                   );
                 }
@@ -1121,8 +1115,8 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
                     final data = docs[index].data() as Map<String, dynamic>;
-                    final userName = data['userName'] ?? "Kullanıcı";
-                    final text = data['text'] ?? "";
+                    final userName = (data['userName'] ?? l10n.anonim).toString();
+                    final text = (data['text'] ?? '').toString();
                     final userPic = data['userPic'] as String?;
 
                     return Padding(
@@ -1130,10 +1124,10 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
+                          CodexAvatar(
+                            imageUrl: userPic,
+                            name: userName,
                             radius: 14,
-                            backgroundImage: userPic != null ? NetworkImage(userPic) : null,
-                            child: userPic == null ? const Icon(Icons.person, size: 14) : null,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -1142,12 +1136,12 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
                               children: [
                                 Text(
                                   userName,
-                                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                  style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   text,
-                                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                                  style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -1160,18 +1154,18 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
               },
             ),
           ),
-          const Divider(color: Colors.white12),
+          Divider(color: tokens.borderSubtle),
           Row(
             children: [
               Expanded(
                 child: TextField(
-                  controller: commentController,
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+                  controller: _commentController,
+                  style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: l10n.writeComment,
-                    hintStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
+                    hintStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.05),
+                    fillColor: tokens.surfaceElevated,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -1183,25 +1177,29 @@ class _WebCodysScreenState extends ConsumerState<WebCodysScreen> {
               const SizedBox(width: 8),
               IconButton(
                 onPressed: () async {
-                  final text = commentController.text.trim();
+                  final text = _commentController.text.trim();
                   if (text.isEmpty) return;
                   if (currentUserId.isEmpty) {
                     LoginDialog.show(context);
                     return;
                   }
                   final user = FirebaseAuth.instance.currentUser;
-                  commentController.clear();
-                  await FirebaseFirestore.instance
-                      .collection('story_teasers')
-                      .doc(teaserId)
-                      .collection('comments')
-                      .add({
-                    'userId': user?.uid,
-                    'userName': user?.displayName ?? "Kullanıcı",
-                    'userPic': user?.photoURL,
-                    'text': text,
-                    'createdAt': FieldValue.serverTimestamp(),
-                  });
+                  try {
+                    await FirebaseFirestore.instance
+                        .collection('story_teasers')
+                        .doc(teaserId)
+                        .collection('comments')
+                        .add({
+                      'userId': user?.uid,
+                      'userName': user?.displayName ?? l10n.anonim,
+                      'userPic': user?.photoURL,
+                      'text': text,
+                      'createdAt': FieldValue.serverTimestamp(),
+                    });
+                    if (mounted) _commentController.clear();
+                  } catch (e) {
+                    debugPrint('Codys comment error: $e');
+                  }
                 },
                 icon: const Icon(Icons.send_rounded, color: Colors.orangeAccent),
               ),

@@ -2,8 +2,10 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 /// Collection Picker Bottom Sheet
 /// Allows users to add stories to their collections
@@ -29,7 +31,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
   final TextEditingController _newCollectionController = TextEditingController();
   
   bool _isCreating = false;
-  Set<String> _selectedCollections = {};
+  final Set<String> _selectedCollections = {};
 
   @override
   void dispose() {
@@ -39,69 +41,84 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
     if (_userId == null) {
-        final l10n = AppLocalizations.of(context)!;
-      return Center(child: Text(l10n.girisYapmanizGerekiyor));
+      return Center(
+        child: Text(
+          l10n.girisYapmanizGerekiyor,
+          style: FolioTypography.body(color: t.inkSecondary),
+        ),
+      );
     }
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
+      height: MediaQuery.of(context).size.height * 0.72,
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: t.borderSubtle),
+          left: BorderSide(color: t.borderSubtle),
+          right: BorderSide(color: t.borderSubtle),
+        ),
       ),
       child: Column(
         children: [
-          // Handle
           Container(
             margin: const EdgeInsets.only(top: 12),
-            width: 40,
+            width: 38,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey[400],
+              color: t.borderSubtle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           // Header
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
               children: [
-                // Story thumbnail
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                Container(
+                  width: 48,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: t.surfaceElevated,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius),
+                    border: Border.all(color: t.borderSubtle),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: widget.storyCoverUrl != null
                       ? CachedNetworkImage(
                           imageUrl: widget.storyCoverUrl!,
-                          width: 50,
-                          height: 70,
                           fit: BoxFit.cover,
                         )
-                      : Container(
-                          width: 50,
-                          height: 70,
-                          color: Colors.grey[300],
-                          child: const Icon(Icons.book, color: Colors.grey),
-                        ),
+                      : Icon(Icons.menu_book_rounded, color: t.inkMuted),
                 ),
-                const SizedBox(width: 16),
-                
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.addToCollection, style: GoogleFonts.montserrat(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      FolioMonoBadge(
+                        label: folioUpper(context, l10n.addToCollection),
+                        backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                        textColor: t.petrolTeal,
+                        fontSize: 12,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 5,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         widget.storyTitle,
-                        style: TextStyle(
-                          color: Colors.grey[600],
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
                           fontSize: 13,
                         ),
                         maxLines: 1,
@@ -110,22 +127,22 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                     ],
                   ),
                 ),
-                
-                IconButton(
-                  icon: const Icon(Icons.close),
+                FolioIconButton(
+                  icon: Icons.close_rounded,
+                  size: 36,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
-          
-          const Divider(height: 1),
-          
+
+          Divider(height: 1, color: t.borderSubtle),
+
           // Create new collection
-          _buildCreateNewSection(),
-          
-          const Divider(height: 1),
-          
+          _buildCreateNewSection(t),
+
+          Divider(height: 1, color: t.borderSubtle),
+
           // Collections list
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
@@ -137,18 +154,21 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Center(
+                    child: CircularProgressIndicator(color: t.signalCoral),
+                  );
                 }
 
                 final collections = snapshot.data?.docs ?? [];
 
                 if (collections.isEmpty) {
-                  return _buildEmptyState();
+                  return _buildEmptyState(t);
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                return ListView.separated(
+                  padding: const EdgeInsets.all(14),
                   itemCount: collections.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final doc = collections[index];
                     final data = doc.data() as Map<String, dynamic>;
@@ -156,6 +176,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                     final isInCollection = storyIds.contains(widget.storyId);
 
                     return _buildCollectionTile(
+                      t: t,
                       id: doc.id,
                       name: data['name'] ?? 'Koleksiyon',
                       coverUrl: data['coverUrl'],
@@ -167,35 +188,22 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
               },
             ),
           ),
-          
+
           // Save button
           if (_selectedCollections.isNotEmpty)
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               decoration: BoxDecoration(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+                color: t.surfaceCard,
+                border: Border(top: BorderSide(color: t.borderSubtle)),
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _saveChanges,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text('${_selectedCollections.length} Koleksiyona Ekle'),
-                ),
+              child: FolioTactileButton(
+                label: '${_selectedCollections.length} Koleksiyona Ekle',
+                leadingIcon: Icons.bookmark_added_rounded,
+                variant: FolioButtonVariant.primaryCoral,
+                expanded: true,
+                height: 50,
+                onPressed: _saveChanges,
               ),
             ),
         ],
@@ -203,37 +211,52 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
     );
   }
 
-  Widget _buildCreateNewSection() {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildCreateNewSection(FolioTokens t) {
+    final l10n = AppLocalizations.of(context)!;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: _isCreating
           ? Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _newCollectionController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: l10n.koleksiyonAdi,
-                      filled: true,
-                      fillColor: Colors.grey[100],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: t.surfaceElevated,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(color: t.borderSubtle),
+                    ),
+                    child: TextField(
+                      controller: _newCollectionController,
+                      autofocus: true,
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        fontSize: 14,
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: InputDecoration(
+                        hintText: l10n.koleksiyonAdi,
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 12),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Icons.check, color: Colors.green),
+                FolioIconButton(
+                  icon: Icons.check_rounded,
+                  size: 42,
+                  backgroundColor: t.statusSuccess,
+                  borderColor: t.statusSuccess,
+                  iconColor: Colors.white,
                   onPressed: _createCollection,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.red),
+                const SizedBox(width: 6),
+                FolioIconButton(
+                  icon: Icons.close_rounded,
+                  size: 42,
                   onPressed: () => setState(() {
                     _isCreating = false;
                     _newCollectionController.clear();
@@ -241,33 +264,34 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                 ),
               ],
             )
-          : GestureDetector(
+          : FolioBentoCard(
               onTap: () => setState(() => _isCreating = true),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.add_circle_outline, color: Colors.orange.shade700),
-                    const SizedBox(width: 8),
-                    Text(l10n.yeniKoleksiyonOlustur, style: TextStyle(
-                        color: Colors.orange.shade700,
-                        fontWeight: FontWeight.w600,
-                      ),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+              borderRadius: FolioMetrics.midRadius,
+              backgroundColor: t.signalCoral.withValues(alpha: 0.10),
+              borderColor: t.signalCoral.withValues(alpha: 0.35),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_circle_outline_rounded,
+                      color: t.signalCoral, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.yeniKoleksiyonOlustur,
+                    style: FolioTypography.body(
+                      color: t.signalCoral,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
     );
   }
 
   Widget _buildCollectionTile({
+    required FolioTokens t,
     required String id,
     required String name,
     String? coverUrl,
@@ -276,11 +300,10 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
   }) {
     final isSelected = _selectedCollections.contains(id) || isInCollection;
 
-    return ListTile(
+    return FolioBentoCard(
       onTap: () {
         setState(() {
           if (isInCollection) {
-            // Already in collection, remove
             _removeFromCollection(id);
           } else if (_selectedCollections.contains(id)) {
             _selectedCollections.remove(id);
@@ -289,74 +312,106 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
           }
         });
       },
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: coverUrl != null
-            ? CachedNetworkImage(
-                imageUrl: coverUrl,
-                width: 50,
-                height: 50,
-                fit: BoxFit.cover,
-              )
-            : Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.purple.shade200, Colors.blue.shade200],
+      padding: const EdgeInsets.all(10),
+      borderRadius: FolioMetrics.midRadius,
+      backgroundColor: isSelected
+          ? t.signalCoral.withValues(alpha: 0.08)
+          : t.surfaceElevated,
+      borderColor: isSelected ? t.signalCoral : t.borderSubtle,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+            child: coverUrl != null
+                ? CachedNetworkImage(
+                    imageUrl: coverUrl,
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                  )
+                : Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: t.contrastBlock,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.innerRadius),
+                    ),
+                    child: Icon(Icons.collections_bookmark_rounded,
+                        color: t.contrastInk, size: 20),
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.collections_bookmark, color: Colors.white),
-              ),
-      ),
-      title: Text(
-        name,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        '$storyCount hikaye',
-        style: TextStyle(color: Colors.grey[600], fontSize: 12),
-      ),
-      trailing: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isSelected ? Colors.orange : Colors.transparent,
-          border: Border.all(
-            color: isSelected ? Colors.orange : Colors.grey[400]!,
-            width: 2,
           ),
-        ),
-        child: isSelected
-            ? const Icon(Icons.check, size: 18, color: Colors.white)
-            : null,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: FolioTypography.body(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: t.inkPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$storyCount hikaye',
+                  style: FolioTypography.mono(
+                    color: t.inkSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSelected ? t.signalCoral : Colors.transparent,
+              border: Border.all(
+                color: isSelected ? t.signalCoral : t.borderSubtle,
+                width: 1.5,
+              ),
+            ),
+            child: isSelected
+                ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                : null,
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildEmptyState(FolioTokens t) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.collections_bookmark_outlined,
-            size: 64,
-            color: Colors.grey[400],
+            size: 52,
+            color: t.inkMuted,
           ),
-          const SizedBox(height: 16),
-          Text(l10n.noCollectionsYet, style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
+          const SizedBox(height: 12),
+          Text(
+            l10n.noCollectionsYet,
+            style: FolioTypography.body(
+              color: t.inkSecondary,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(l10n.createFirstCollection, style: TextStyle(color: Colors.grey[500], fontSize: 13),
+          const SizedBox(height: 6),
+          Text(
+            l10n.createFirstCollection,
+            style: FolioTypography.body(color: t.inkMuted, fontSize: 13),
           ),
         ],
       ),
@@ -381,6 +436,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
     setState(() => _isCreating = false);
 
     if (mounted) {
+      final t = context.folio;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -390,7 +446,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
               Text('"$name" oluşturuldu ve hikaye eklendi!'),
             ],
           ),
-          backgroundColor: Colors.green,
+          backgroundColor: t.statusSuccess,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -411,6 +467,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
     }
 
     if (mounted) {
+      final t = context.folio;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -420,7 +477,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
               Text('${_selectedCollections.length} koleksiyona eklendi'),
             ],
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: t.signalCoral,
           behavior: SnackBarBehavior.floating,
         ),
       );

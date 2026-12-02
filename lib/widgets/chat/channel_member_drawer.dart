@@ -1,6 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
@@ -42,42 +45,52 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Drawer(
-      backgroundColor: ChannelTheme.darkBackground,
+      backgroundColor: t.bgCanvas,
       child: Column(
         children: [
-          // Access l10n
-          // Note: We need to access l10n from context. Since build method has context, we can use it.
-          // However, inside the list builder later, we need to be careful.
           Builder(builder: (context) {
-              final l10n = AppLocalizations.of(context)!;
+            final l10n = AppLocalizations.of(context)!;
             return Container(
-              padding: const EdgeInsets.fromLTRB(16, 50, 16, 16),
-              color: ChannelTheme.darkBackground,
+              padding: EdgeInsets.fromLTRB(
+                16,
+                MediaQuery.of(context).padding.top + 18,
+                16,
+                16,
+              ),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                border: Border(
+                  bottom: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.members.toUpperCase(),
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          letterSpacing: 1.0)),
-                  const SizedBox(height: 16),
+                  FolioMonoBadge(
+                    label: folioUpper(context, l10n.members),
+                    fontSize: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   TextField(
                     controller: _searchController,
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 13.5),
                     decoration: ChannelTheme.inputDecoration(
                       label: l10n.searchMembers,
                       icon: Icons.search_rounded,
+                      context: context,
                     ),
                     onChanged: (val) {
                       setState(() {
                         _searchQuery = val.toLowerCase();
                       });
                     },
-                  )
+                  ),
                 ],
               ),
             );
@@ -106,7 +119,7 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
                       .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData)
-                  return const Center(child: CircularProgressIndicator());
+                  return const NotificationListSkeleton(count: 5);
 
                 // We have members list. Now we need to fetch User Data for each to sort.
                 // This is asynchronous. We can't sort inside 'build' easily without waiting.
@@ -118,7 +131,7 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
                       AsyncSnapshot<List<Map<String, dynamic>>>
                           resolvedSnapshot) {
                     if (!resolvedSnapshot.hasData)
-                      return const Center(child: CircularProgressIndicator());
+                      return const NotificationListSkeleton(count: 5);
 
                     var allMembers = resolvedSnapshot.data!;
 
@@ -206,56 +219,56 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
   }
 
   Widget _buildSectionHeader(String title) {
+    final t = context.folio;
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8, left: 12),
+      padding: const EdgeInsets.only(top: 18, bottom: 8, left: 10),
       child: Text(
         title.toUpperCase(),
-        style: GoogleFonts.outfit(
-          color: Colors.white24,
-          fontSize: 10,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.2,
+        style: FolioTypography.mono(
+          color: t.inkMuted,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.9,
         ),
       ),
     );
   }
 
   Widget _buildMemberTile(Map<String, dynamic> data) {
+    final t = context.folio;
     final user = data['user'];
     final role = data['role'];
     final isOnline = _isOnline(user);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 2),
+      margin: const EdgeInsets.only(bottom: 4),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => widget.onUserTap(user, role),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           child: Row(
             children: [
               Stack(
                 children: [
-                  CircleAvatar(
+                  CodexAvatar(
+                    imageUrl: (user['profilePic'] ?? user['photoUrl'] ?? '').toString(),
+                    name: (user['name'] ?? user['username'] ?? '').toString(),
                     radius: 18,
-                    backgroundColor: ChannelTheme.matteSurface,
-                    backgroundImage: NetworkImage(user['profilePic'] ??
-                        user['photoUrl'] ??
-                        'https://picsum.photos/150'),
                   ),
                   Positioned(
                     right: -1,
                     bottom: -1,
                     child: Container(
-                      width: 14,
-                      height: 14,
+                      width: 12,
+                      height: 12,
                       decoration: BoxDecoration(
-                        color: isOnline ? const Color(0xFF57F287) : Colors.grey,
+                        color: isOnline ? t.statusSuccess : t.inkMuted,
                         shape: BoxShape.circle,
-                        border: Border.all(color: ChannelTheme.darkBackground, width: 2),
+                        border: Border.all(color: t.bgCanvas, width: 2),
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
               const SizedBox(width: 12),
@@ -265,31 +278,35 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
                   children: [
                     Text(
                       user['name'] ?? user['username'] ?? 'Unknown',
-                      style: GoogleFonts.outfit(
-                        color: isOnline ? Colors.white : Colors.white38,
-                        fontWeight: FontWeight.bold,
+                      style: FolioTypography.body(
+                        color: isOnline ? t.inkPrimary : t.inkSecondary,
+                        fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (user['uid'] == widget.ownerId)
-                      Text(AppLocalizations.of(context)!.owner.toUpperCase(),
-                          style: GoogleFonts.outfit(
-                              color: Colors.amberAccent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5))
+                      Text(
+                        AppLocalizations.of(context)!.owner.toUpperCase(),
+                        style: FolioTypography.mono(
+                          color: t.signalCoral,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
                     else if (role == 'admin')
-                      Text(AppLocalizations.of(context)!.admin.toUpperCase(),
-                          style: GoogleFonts.outfit(
-                              color: ChannelTheme.accentColor,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5)),
+                      Text(
+                        AppLocalizations.of(context)!.admin.toUpperCase(),
+                        style: FolioTypography.mono(
+                          color: t.petrolTeal,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                   ],
                 ),
-              )
+              ),
             ],
           ),
         ),

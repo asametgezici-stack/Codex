@@ -4,8 +4,13 @@ class StoryWorldService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   // --- Characters ---
-  Stream<QuerySnapshot> getCharacters(String storyId) {
-    return _db.collection('stories').doc(storyId).collection('characters').snapshots();
+  Stream<QuerySnapshot> getCharacters(String storyId, {int limit = 100}) {
+    return _db
+        .collection('stories')
+        .doc(storyId)
+        .collection('characters')
+        .limit(limit)
+        .snapshots();
   }
 
   Future<void> saveCharacter(String storyId, String? characterId, Map<String, dynamic> data) async {
@@ -21,8 +26,14 @@ class StoryWorldService {
   }
 
   // --- Glossary ---
-  Stream<QuerySnapshot> getGlossary(String storyId) {
-    return _db.collection('stories').doc(storyId).collection('glossary').orderBy('term').snapshots();
+  Stream<QuerySnapshot> getGlossary(String storyId, {int limit = 150}) {
+    return _db
+        .collection('stories')
+        .doc(storyId)
+        .collection('glossary')
+        .orderBy('term')
+        .limit(limit)
+        .snapshots();
   }
 
   Future<void> saveGlossaryTerm(String storyId, String? termId, Map<String, dynamic> data) async {
@@ -38,14 +49,25 @@ class StoryWorldService {
   }
 
   // --- Timeline ---
-  Stream<QuerySnapshot> getTimeline(String storyId) {
-    return _db.collection('stories').doc(storyId).collection('timeline').orderBy('order').snapshots();
+  Stream<QuerySnapshot> getTimeline(String storyId, {int limit = 100}) {
+    return _db
+        .collection('stories')
+        .doc(storyId)
+        .collection('timeline')
+        .orderBy('order')
+        .limit(limit)
+        .snapshots();
   }
 
   Future<void> saveTimelineEvent(String storyId, String? eventId, Map<String, dynamic> data) async {
     if (eventId == null) {
-      final snapshot = await _db.collection('stories').doc(storyId).collection('timeline').get();
-      data['order'] = snapshot.size;
+      final countSnap = await _db
+          .collection('stories')
+          .doc(storyId)
+          .collection('timeline')
+          .count()
+          .get();
+      data['order'] = countSnap.count ?? 0;
       await _db.collection('stories').doc(storyId).collection('timeline').add(data);
     } else {
       await _db.collection('stories').doc(storyId).collection('timeline').doc(eventId).set(data, SetOptions(merge: true));
@@ -197,7 +219,8 @@ class StoryWorldService {
         .delete();
   }
 
-  Stream<QuerySnapshot> getFamilyMembers(String storyId, String treeId) {
+  Stream<QuerySnapshot> getFamilyMembers(
+      String storyId, String treeId, {int limit = 100}) {
     return _db
         .collection('stories')
         .doc(storyId)
@@ -205,20 +228,22 @@ class StoryWorldService {
         .doc(treeId)
         .collection('members')
         .orderBy('order')
+        .limit(limit)
         .snapshots();
   }
 
   Future<void> saveFamilyMember(
       String storyId, String treeId, String? memberId, Map<String, dynamic> data) async {
     if (memberId == null) {
-      final snapshot = await _db
+      final countSnap = await _db
           .collection('stories')
           .doc(storyId)
           .collection('family_trees')
           .doc(treeId)
           .collection('members')
+          .count()
           .get();
-      data['order'] = snapshot.size;
+      data['order'] = countSnap.count ?? 0;
       await _db
           .collection('stories')
           .doc(storyId)

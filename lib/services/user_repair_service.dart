@@ -148,14 +148,35 @@ class UserRepairService {
         }
       }
 
-      // ─── 4. EMAIL KONTROLÜ (private/account koleksiyonu altında saklanır) ───
-      if (user.email != null && user.email!.isNotEmpty) {
+      // ─── 4. EMAIL & BIRTHDATE MİGRASYONU (private/account altına taşınır) ───
+      final privateUpdates = <String, dynamic>{};
+      final resolvedPrivateEmail =
+          (user.email != null && user.email!.isNotEmpty)
+              ? user.email!
+              : ((data['email'] as String?)?.trim() ?? '');
+      if (resolvedPrivateEmail.isNotEmpty) {
+        privateUpdates['email'] = resolvedPrivateEmail;
+      }
+      if (data['birthDate'] != null &&
+          data['birthDate'].toString().trim().isNotEmpty) {
+        privateUpdates['birthDate'] = data['birthDate'].toString().trim();
+      }
+      if (privateUpdates.isNotEmpty) {
         try {
           await docRef.collection('private').doc('account').set(
-            {'email': user.email},
-            SetOptions(merge: true),
-          );
+                privateUpdates,
+                SetOptions(merge: true),
+              );
+          if (data.containsKey('email')) {
+            updates['email'] = FieldValue.delete();
+          }
+          if (data.containsKey('birthDate')) {
+            updates['birthDate'] = FieldValue.delete();
+          }
         } catch (_) {}
+      }
+      if (data['followerCount'] == null) {
+        updates['followerCount'] = 0;
       }
 
       // ─── 5. GÜNCELLE ───

@@ -6934,7 +6934,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get sekmeBulunamadi => 'ਟੈਬ ਨਹੀਂ ਮਿਲੀ';
 
   @override
-  String get appleGirisHatasiE => 'ਐਪਲ ਲੌਗਇਨ ਗਲਤੀ: e';
+  String get appleGirisHatasiE => 'ਐਪਲ ਲੌਗਇਨ ਗਲਤੀ';
 
   @override
   String get profiliGoruntule => 'ਪ੍ਰੋਫਾਈਲ ਦੇਖੋ';
@@ -6976,7 +6976,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get ornCodex32Buyuk => 'ਉਦਾਹਰਨ: ਕੋਡੈਕਸ 3.2 ਮੁੱਖ ਅੱਪਡੇਟ!';
 
   @override
-  String get yeniBolumOlusturVe => 'ਨਵਾਂ ਭਾਗ ਬਣਾਓ ਅਤੇ ਮਾਊਂਟ ਕਰੋ';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'ਆਟੋਮੈਟਿਕਲੀ ਡਰਾਫਟ ਬਣਾਉਂਦਾ ਹੈ';
@@ -7084,7 +7084,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get dileOzelBildirim => 'ਭਾਸ਼ਾ ਵਿਸ਼ੇਸ਼ ਨੋਟਿਸ';
 
   @override
-  String get fotografYuklenemediE => 'ਫੋਟੋ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ: e';
+  String get fotografYuklenemediE => 'ਫੋਟੋ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7167,16 +7167,16 @@ class AppLocalizationsPa extends AppLocalizations {
   String get onizleTest => 'ਪੂਰਵਦਰਸ਼ਨ (ਟੈਸਟ)';
 
   @override
-  String get ceviriHatasiE => 'ਅਨੁਵਾਦ ਗਲਤੀ: e';
+  String get ceviriHatasiE => 'ਅਨੁਵਾਦ ਗਲਤੀ';
 
   @override
   String get hataE => 'ਗਲਤੀ: ਈ';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'ਔਡੀਓ ਫਾਈਲ ਚੁਣਨ ਵਿੱਚ ਤਰੁੱਟੀ: e';
+  String get sesDosyasiSecilirkenHata => 'ਔਡੀਓ ਫਾਈਲ ਚੁਣਨ ਵਿੱਚ ਤਰੁੱਟੀ';
 
   @override
-  String get konumAlinamadiE => 'ਸਥਾਨ ਪ੍ਰਾਪਤ ਕਰਨ ਵਿੱਚ ਅਸਫਲ: e';
+  String get konumAlinamadiE => 'ਸਥਾਨ ਪ੍ਰਾਪਤ ਕਰਨ ਵਿੱਚ ਅਸਫਲ';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7251,7 +7251,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get yorumBegenisi => 'ਟਿੱਪਣੀ ਪਸੰਦ';
 
   @override
-  String get oynatmaHatasiE => 'ਪਲੇਬੈਕ ਗਲਤੀ: e';
+  String get oynatmaHatasiE => 'ਪਲੇਬੈਕ ਗਲਤੀ';
 
   @override
   String get gorselAfisUrlIstege => 'ਚਿੱਤਰ / ਬੈਨਰ URL (ਵਿਕਲਪਿਕ - ਆਮ)';
@@ -7333,7 +7333,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get mesajiniz => 'ਤੁਹਾਡਾ ਸੁਨੇਹਾ...';
 
   @override
-  String get hataOlustuE => 'ਗਲਤੀ ਆਈ ਹੈ: e';
+  String get hataOlustuE => 'ਗਲਤੀ ਆਈ ਹੈ';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 ਸੂਚਨਾਵਾਂ ਭੇਜੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ...';

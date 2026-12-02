@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
 class ChapterListView extends StatefulWidget {
   final List<DocumentSnapshot> chapters;
@@ -70,12 +72,12 @@ class _ChapterListViewState extends State<ChapterListView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color accentColor = widget.dominantColor ?? ChapterListView.luxuryGold;
+    final t = context.folio;
+    final Color accentColor = widget.dominantColor ?? t.signalCoral;
 
     final totalChapters = widget.chapters.length;
-    final readCount = widget.chapters.where((c) => widget.readChapters.contains(c.id)).length;
+    final readCount =
+        widget.chapters.where((c) => widget.readChapters.contains(c.id)).length;
     final double percent = totalChapters > 0 ? (readCount / totalChapters) : 0.0;
 
     int totalRemainingWords = 0;
@@ -87,13 +89,11 @@ class _ChapterListViewState extends State<ChapterListView> {
     }
     final int remainingMinutes = (totalRemainingWords / 200).ceil();
 
-    // Prepare indexed chapters
     List<_IndexedChapter> indexedList = [];
     for (int i = 0; i < widget.chapters.length; i++) {
       indexedList.add(_IndexedChapter(widget.chapters[i], i));
     }
 
-    // Filter by search query
     if (_searchQuery.trim().isNotEmpty) {
       final q = _searchQuery.trim().toLowerCase();
       indexedList = indexedList.where((item) {
@@ -104,12 +104,10 @@ class _ChapterListViewState extends State<ChapterListView> {
       }).toList();
     }
 
-    // Sort order
     if (!_isAscending) {
       indexedList = indexedList.reversed.toList();
     }
 
-    // Find first unread chapter index for smart highlight
     int firstUnreadIndex = -1;
     for (int i = 0; i < widget.chapters.length; i++) {
       if (!widget.readChapters.contains(widget.chapters[i].id)) {
@@ -128,36 +126,33 @@ class _ChapterListViewState extends State<ChapterListView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.tableOfContentsUpper,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: textColor,
+                  "INDEX // ${totalChapters.toString().padLeft(2, '0')}",
+                  style: FolioTypography.mono(
+                    color: t.signalCoral,
                     letterSpacing: 1.0,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Container(
-                  height: 3,
-                  width: 36,
-                  decoration: BoxDecoration(
-                    color: accentColor,
-                    borderRadius: BorderRadius.circular(1.5),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.tableOfContentsUpper,
+                  style: FolioTypography.display(
+                    fontSize: 18,
+                    color: t.inkPrimary,
                   ),
                 ),
               ],
             ),
             Row(
               children: [
-                // Search toggle button
-                IconButton(
+                _buildToolTile(
+                  t: t,
+                  icon: _isSearchOpen
+                      ? Icons.close_rounded
+                      : Icons.search_rounded,
                   tooltip: l10n.searchChaptersTooltip,
-                  icon: Icon(
-                    _isSearchOpen ? Icons.close_rounded : Icons.search_rounded,
-                    size: 20,
-                    color: _isSearchOpen ? accentColor : textColor?.withValues(alpha: 0.65),
-                  ),
-                  onPressed: () {
+                  isActive: _isSearchOpen,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
                     setState(() {
                       _isSearchOpen = !_isSearchOpen;
                       if (!_isSearchOpen) {
@@ -167,65 +162,59 @@ class _ChapterListViewState extends State<ChapterListView> {
                     });
                   },
                 ),
-                // Sort order toggle button
-                IconButton(
+                const SizedBox(width: 6),
+                _buildToolTile(
+                  t: t,
+                  icon: Icons.swap_vert_rounded,
                   tooltip: _isAscending
                       ? l10n.sortNewestFirst
                       : l10n.sortOldestFirst,
-                  icon: Icon(
-                    Icons.swap_vert_rounded,
-                    size: 20,
-                    color: !_isAscending ? accentColor : textColor?.withValues(alpha: 0.65),
-                  ),
-                  onPressed: () {
+                  isActive: !_isAscending,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
                     setState(() => _isAscending = !_isAscending);
                   },
                 ),
-                // Download story button
-                IconButton(
-                  onPressed: widget.isDownloading ? null : widget.onDownloadTap,
-                  icon: widget.isDownloading
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 1.5, color: accentColor))
-                      : Icon(
-                          widget.isDownloaded
-                              ? Icons.download_done_rounded
-                              : Icons.download_rounded,
-                          size: 20,
-                          color: widget.isDownloaded ? Colors.green : textColor?.withValues(alpha: 0.65)),
+                const SizedBox(width: 6),
+                _buildToolTile(
+                  t: t,
+                  icon: widget.isDownloaded
+                      ? Icons.download_done_rounded
+                      : Icons.download_rounded,
+                  isActive: widget.isDownloaded,
+                  activeColor: t.statusSuccess,
+                  isLoading: widget.isDownloading,
+                  onTap: widget.isDownloading ? null : widget.onDownloadTap,
                 ),
               ],
             ),
           ],
         ),
-        // Collapsible Search Field
         if (_isSearchOpen) ...[
           const SizedBox(height: 12),
           Container(
-            height: 42,
+            height: 44,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: accentColor.withValues(alpha: 0.35), width: 0.8),
+              color: t.surfaceCard,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              border: Border.all(
+                  color: t.signalCoral.withValues(alpha: 0.45),
+                  width: FolioMetrics.hairline),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(Icons.search_rounded, size: 16, color: accentColor),
+                Icon(Icons.search_rounded, size: 17, color: t.signalCoral),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     controller: _searchController,
                     onChanged: (val) => setState(() => _searchQuery = val),
-                    style: GoogleFonts.plusJakartaSans(fontSize: 12.5, color: textColor),
+                    style: FolioTypography.body(color: t.inkPrimary),
                     decoration: InputDecoration(
                       hintText: l10n.searchChapterHint,
-                      hintStyle: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: textColor?.withValues(alpha: 0.4),
-                      ),
+                      hintStyle:
+                          FolioTypography.body(fontSize: 13, color: t.inkMuted),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
@@ -238,38 +227,41 @@ class _ChapterListViewState extends State<ChapterListView> {
                       _searchController.clear();
                       _searchQuery = "";
                     }),
-                    child: Icon(Icons.clear_rounded, size: 14, color: textColor?.withValues(alpha: 0.5)),
+                    child: Icon(Icons.clear_rounded, size: 16, color: t.inkMuted),
                   ),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         if (widget.chapters.isNotEmpty) ...[
-          _buildProgressCard(context, readCount, totalChapters, percent, remainingMinutes, isDark, l10n, accentColor),
-          const SizedBox(height: 18),
+          _buildProgressCard(
+            context,
+            t,
+            readCount,
+            totalChapters,
+            percent,
+            remainingMinutes,
+            l10n,
+          ),
+          const SizedBox(height: 16),
         ],
         if (indexedList.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(36),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: accentColor.withValues(alpha: 0.2), width: 0.8),
-            ),
+          FolioBentoCard(
+            borderRadius: FolioMetrics.midRadius,
+            padding: const EdgeInsets.all(32),
+            backgroundColor: t.surfaceCard,
+            borderColor: t.borderSubtle,
             child: Column(
               children: [
-                Icon(Icons.search_off_rounded, size: 36, color: accentColor.withValues(alpha: 0.4)),
-                const SizedBox(height: 14),
+                Icon(Icons.search_off_rounded, size: 34, color: t.inkMuted),
+                const SizedBox(height: 12),
                 Text(
                   _searchQuery.isNotEmpty
                       ? l10n.noMatchingChapters
                       : l10n.noChapters,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: textColor?.withValues(alpha: 0.5),
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: FolioTypography.body(
+                      fontWeight: FontWeight.w700, color: t.inkSecondary),
                 ),
               ],
             ),
@@ -289,13 +281,16 @@ class _ChapterListViewState extends State<ChapterListView> {
               final int minutes = (wordCount / 200).ceil();
               final bool isRead = widget.readChapters.contains(cId);
               final bool isNextToRead = originalIndex == firstUnreadIndex;
-              final bool hasAudio = cData['isAudioChapter'] == true || cData.containsKey('audioUrl');
+              final bool hasAudio = cData['isAudioChapter'] == true ||
+                  cData.containsKey('audioUrl');
 
               final bool isPremium = cData['isPremiumOnly'] == true;
               bool isLocked = false;
               bool isPremiumLocked = false;
-              
-              if (isPremium && widget.authorId != widget.currentUserId && !widget.isSubscribedToAuthor) {
+
+              if (isPremium &&
+                  widget.authorId != widget.currentUserId &&
+                  !widget.isSubscribedToAuthor) {
                 isLocked = true;
                 isPremiumLocked = true;
               } else if (widget.isOriginal &&
@@ -307,190 +302,161 @@ class _ChapterListViewState extends State<ChapterListView> {
                 }
               }
 
-              return StreamBuilder<DocumentSnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('stories')
-                    .doc(widget.storyId)
-                    .collection('chapters')
-                    .doc(cId)
-                    .snapshots(),
-                builder: (context, chapterRealTimeSnap) {
-                  int likes = 0;
-                  int commentsCount = 0;
-                  if (chapterRealTimeSnap.hasData &&
-                      chapterRealTimeSnap.data!.exists) {
-                    final rtData = chapterRealTimeSnap.data!.data()
-                        as Map<String, dynamic>;
-                    likes = rtData['likes'] ?? 0;
-                    commentsCount = rtData['comments'] ?? 0;
-                  }
+              final int likes = (cData['likes'] as num?)?.toInt() ?? 0;
+              final int commentsCount =
+                  (cData['comments'] as num?)?.toInt() ?? 0;
+              final String chIndexStr =
+                  (originalIndex + 1).toString().padLeft(2, '0');
 
-                  final String chIndexStr = (originalIndex + 1).toString().padLeft(2, '0');
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: isNextToRead
-                          ? accentColor.withValues(alpha: isDark ? 0.07 : 0.04)
-                          : (isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01)),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isNextToRead
-                            ? accentColor.withValues(alpha: 0.45)
-                            : (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.03)),
-                        width: isNextToRead ? 1.0 : 0.8,
-                      ),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        onTap: () {
-                          if (isPremiumLocked) {
-                            widget.onPremiumLockedTap();
-                          } else if (isLocked) {
-                            widget.onUnlockingChapter(
-                                cId, cData['title'] ?? l10n.chapter);
-                          } else {
-                            widget.onChapterTap(cDoc, originalIndex);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(14),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              // Chapter Index Number
-                              SizedBox(
-                                width: 36,
-                                child: Text(
-                                  chIndexStr,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: isLocked 
-                                        ? Colors.grey.withValues(alpha: 0.5) 
-                                        : (isRead ? Colors.green : accentColor),
-                                  ),
-                                ),
-                              ),
-                              
-                              // Chapter Title & Meta
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            cData['title'] ?? l10n.chapter,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontWeight: isRead ? FontWeight.w500 : FontWeight.w700,
-                                              fontSize: 13.5,
-                                              color: isRead 
-                                                  ? textColor?.withValues(alpha: 0.5) 
-                                                  : textColor,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        // Audio Chapter Badge
-                                        if (hasAudio) ...[
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: Colors.purple.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(6),
-                                              border: Border.all(color: Colors.purple.withValues(alpha: 0.35), width: 0.8),
-                                            ),
-                                            child: const Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(Icons.graphic_eq_rounded, color: Colors.purpleAccent, size: 10),
-                                                SizedBox(width: 3),
-                                                Text(
-                                                  "SESLİ",
-                                                  style: TextStyle(
-                                                    fontSize: 8,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: Colors.purpleAccent,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                        ],
-                                        // Next to read badge
-                                        if (isNextToRead && !isRead) ...[
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: accentColor.withValues(alpha: 0.18),
-                                              borderRadius: BorderRadius.circular(6),
-                                              border: Border.all(color: accentColor.withValues(alpha: 0.45), width: 0.8),
-                                            ),
-                                            child: Text(
-                                              l10n.nextUpper,
-                                              style: TextStyle(
-                                                fontSize: 8,
-                                                fontWeight: FontWeight.w900,
-                                                color: accentColor,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                        ],
-                                        if (isPremiumLocked)
-                                          const Icon(Icons.workspace_premium_rounded,
-                                              color: Colors.amber, size: 14)
-                                        else if (isLocked)
-                                          const Icon(Icons.lock_outline_rounded,
-                                              color: Colors.orange, size: 14),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        _buildDetailStat(Icons.hourglass_empty_rounded,
-                                            "$minutes ${l10n.minute}", isDark),
-                                        const SizedBox(width: 12),
-                                        _buildDetailStat(Icons.favorite_rounded,
-                                            "$likes", isDark,
-                                            color: Colors.pink.withValues(alpha: 0.6)),
-                                        const SizedBox(width: 12),
-                                        _buildDetailStat(
-                                            Icons.chat_bubble_rounded,
-                                            "$commentsCount",
-                                            isDark,
-                                            color: Colors.blue.withValues(alpha: 0.6)),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Icon(
-                                isLocked 
-                                    ? Icons.lock_open_outlined 
-                                    : (isRead ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded),
-                                color: isLocked 
-                                    ? Colors.grey.withValues(alpha: 0.3) 
-                                    : (isRead ? Colors.green.withValues(alpha: 0.7) : accentColor.withValues(alpha: 0.7)),
-                                size: isRead ? 16 : 14,
-                              ),
-                            ],
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: FolioBentoCard(
+                  borderRadius: FolioMetrics.midRadius,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 14),
+                  backgroundColor: isNextToRead
+                      ? t.signalCoral.withValues(alpha: 0.06)
+                      : t.surfaceCard,
+                  borderColor: isNextToRead
+                      ? t.signalCoral.withValues(alpha: 0.55)
+                      : t.borderSubtle,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    if (isPremiumLocked) {
+                      widget.onPremiumLockedTap();
+                    } else if (isLocked) {
+                      widget.onUnlockingChapter(
+                          cId, cData['title'] ?? l10n.chapter);
+                    } else {
+                      widget.onChapterTap(cDoc, originalIndex);
+                    }
+                  },
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: isNextToRead
+                              ? t.signalCoral
+                              : (isRead
+                                  ? t.statusSuccess.withValues(alpha: 0.14)
+                                  : t.surfaceElevated),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.innerRadius),
+                          border: Border.all(
+                            color: isNextToRead
+                                ? t.signalCoral
+                                : t.borderSubtle,
+                            width: FolioMetrics.hairline,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            chIndexStr,
+                            style: FolioTypography.mono(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isNextToRead
+                                  ? Colors.white
+                                  : (isLocked
+                                      ? t.inkMuted
+                                      : (isRead
+                                          ? t.statusSuccess
+                                          : t.inkPrimary)),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    cData['title'] ?? l10n.chapter,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FolioTypography.body(
+                                      fontSize: 14,
+                                      fontWeight: isRead
+                                          ? FontWeight.w500
+                                          : FontWeight.w700,
+                                      color: isRead
+                                          ? t.inkSecondary
+                                          : t.inkPrimary,
+                                    ),
+                                  ),
+                                ),
+                                if (hasAudio) ...[
+                                  const SizedBox(width: 6),
+                                  FolioMonoBadge(
+                                    label: folioUpper(context, l10n.audioUpper),
+                                    icon: Icons.graphic_eq_rounded,
+                                    backgroundColor:
+                                        t.petrolTeal.withValues(alpha: 0.14),
+                                    textColor: t.petrolTeal,
+                                  ),
+                                ],
+                                if (isNextToRead && !isRead) ...[
+                                  const SizedBox(width: 6),
+                                  FolioMonoBadge(
+                                    label: l10n.nextUpper,
+                                    backgroundColor:
+                                        t.signalCoral.withValues(alpha: 0.14),
+                                    textColor: t.signalCoral,
+                                  ),
+                                ],
+                                if (isPremiumLocked) ...[
+                                  const SizedBox(width: 6),
+                                  Icon(Icons.workspace_premium_rounded,
+                                      color: t.statusWarning, size: 15),
+                                ] else if (isLocked) ...[
+                                  const SizedBox(width: 6),
+                                  Icon(Icons.lock_outline_rounded,
+                                      color: accentColor, size: 15),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                _buildDetailStat(
+                                    Icons.hourglass_empty_rounded,
+                                    "$minutes ${l10n.minute}",
+                                    t),
+                                const SizedBox(width: 12),
+                                _buildDetailStat(Icons.favorite_rounded,
+                                    "$likes", t,
+                                    color: t.signalCoral),
+                                const SizedBox(width: 12),
+                                _buildDetailStat(Icons.chat_bubble_rounded,
+                                    "$commentsCount", t,
+                                    color: t.petrolTeal),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        isLocked
+                            ? Icons.lock_open_outlined
+                            : (isRead
+                                ? Icons.check_circle_rounded
+                                : Icons.arrow_forward_rounded),
+                        color: isLocked
+                            ? t.inkMuted
+                            : (isRead ? t.statusSuccess : t.signalCoral),
+                        size: isRead ? 18 : 16,
+                      ),
+                    ],
+                  ),
+                ),
               );
             },
           ),
@@ -498,46 +464,89 @@ class _ChapterListViewState extends State<ChapterListView> {
     );
   }
 
-  Widget _buildDetailStat(IconData icon, String text, bool isDark, {Color? color}) {
+  Widget _buildToolTile({
+    required FolioTokens t,
+    required IconData icon,
+    String? tooltip,
+    bool isActive = false,
+    Color? activeColor,
+    bool isLoading = false,
+    VoidCallback? onTap,
+  }) {
+    final Color fg = isActive ? (activeColor ?? t.signalCoral) : t.inkPrimary;
+    final button = GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: isActive ? fg.withValues(alpha: 0.12) : t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+          border: Border.all(
+            color: isActive ? fg.withValues(alpha: 0.45) : t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Center(
+          child: isLoading
+              ? SizedBox(
+                  width: 15,
+                  height: 15,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 1.6,
+                    color: t.signalCoral,
+                  ),
+                )
+              : Icon(icon, size: 18, color: fg),
+        ),
+      ),
+    );
+    if (tooltip != null && tooltip.isNotEmpty) {
+      return Tooltip(message: tooltip, child: button);
+    }
+    return button;
+  }
+
+  Widget _buildDetailStat(
+    IconData icon,
+    String text,
+    FolioTokens t, {
+    Color? color,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon,
-            size: 11,
-            color: color ?? (isDark ? Colors.white38 : Colors.black38)),
+        Icon(icon, size: 11, color: color ?? t.inkMuted),
         const SizedBox(width: 4),
         Text(
           text,
-          style: GoogleFonts.plusJakartaSans(
+          style: FolioTypography.mono(
             fontSize: 10,
-            color: isDark ? Colors.white38 : Colors.black38,
-            fontWeight: FontWeight.bold,
+            color: t.inkMuted,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildProgressCard(BuildContext context, int readCount, int totalChapters, double percent, int remainingMinutes, bool isDark, AppLocalizations l10n, Color accent) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildProgressCard(
+    BuildContext context,
+    FolioTokens t,
+    int readCount,
+    int totalChapters,
+    double percent,
+    int remainingMinutes,
+    AppLocalizations l10n,
+  ) {
     final String timeStr = remainingMinutes > 0
         ? l10n.readingTimeRemaining(remainingMinutes)
         : l10n.bookCompletedMessage;
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.black.withOpacity(0.01),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.25), width: 0.8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.1 : 0.01),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return FolioBentoCard(
+      borderRadius: FolioMetrics.midRadius,
+      padding: const EdgeInsets.all(16),
+      backgroundColor: t.contrastBlock,
+      borderColor: t.contrastBlock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -546,59 +555,58 @@ class _ChapterListViewState extends State<ChapterListView> {
             children: [
               Text(
                 l10n.readingProgressUpper,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white60 : Colors.black87,
+                style: FolioTypography.mono(
+                  fontSize: 10.5,
+                  color: t.contrastInk.withValues(alpha: 0.72),
                   letterSpacing: 1.0,
                 ),
               ),
               Text(
                 "$readCount / $totalChapters (${(percent * 100).toInt()}%)",
-                style: GoogleFonts.plusJakartaSans(
+                style: FolioTypography.mono(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: accent,
+                  fontWeight: FontWeight.w700,
+                  color: t.signalCoral,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          // Elegant Double Hairline Progress Bar
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: Stack(
               children: [
                 Container(
-                  height: 4,
+                  height: 5,
                   width: double.infinity,
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04),
+                  color: t.contrastInk.withValues(alpha: 0.14),
                 ),
                 FractionallySizedBox(
-                  widthFactor: percent,
+                  widthFactor: percent.clamp(0.0, 1.0),
                   child: Container(
-                    height: 4,
-                    color: accent,
+                    height: 5,
+                    color: t.signalCoral,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             children: [
               Icon(
                 Icons.bookmark_outline_rounded,
-                size: 13,
-                color: accent,
+                size: 14,
+                color: t.signalCoral,
               ),
               const SizedBox(width: 6),
-              Text(
-                timeStr,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                  color: isDark ? Colors.white54 : Colors.black54,
+              Expanded(
+                child: Text(
+                  timeStr,
+                  style: FolioTypography.body(
+                    fontSize: 12.5,
+                    color: t.contrastInk.withValues(alpha: 0.8),
+                  ),
                 ),
               ),
             ],

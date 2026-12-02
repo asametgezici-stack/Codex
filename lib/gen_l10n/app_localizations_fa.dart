@@ -6910,7 +6910,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sekmeBulunamadi => 'برگه پیدا نشد';
 
   @override
-  String get appleGirisHatasiE => 'خطای ورود اپل: e';
+  String get appleGirisHatasiE => 'خطای ورود اپل';
 
   @override
   String get profiliGoruntule => 'مشاهده نمایه';
@@ -6951,7 +6951,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get ornCodex32Buyuk => 'مثال: به‌روزرسانی اصلی Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'ایجاد و نصب پارتیشن جدید';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur =>
@@ -7061,11 +7061,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dileOzelBildirim => 'اطلاعیه خاص زبان';
 
   @override
-  String get fotografYuklenemediE => 'عکس بارگیری نشد: e';
+  String get fotografYuklenemediE => 'عکس بارگیری نشد';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'بخش جدید ایجاد و پیوند داده شد: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'بخش جدید ایجاد و پیوند داده شد';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7145,16 +7144,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get onizleTest => 'پیش نمایش (تست)';
 
   @override
-  String get ceviriHatasiE => 'خطای ترجمه: e';
+  String get ceviriHatasiE => 'خطای ترجمه';
 
   @override
-  String get hataE => 'خطا: e';
+  String get hataE => 'خطا';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'خطا در انتخاب فایل صوتی: e';
+  String get sesDosyasiSecilirkenHata => 'خطا در انتخاب فایل صوتی';
 
   @override
-  String get konumAlinamadiE => 'مکان به دست نیامد: e';
+  String get konumAlinamadiE => 'مکان به دست نیامد';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7229,7 +7228,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get yorumBegenisi => 'کامنت لایک';
 
   @override
-  String get oynatmaHatasiE => 'خطای پخش: e';
+  String get oynatmaHatasiE => 'خطای پخش';
 
   @override
   String get gorselAfisUrlIstege => 'نشانی وب تصویر / بنر (اختیاری - رایج)';
@@ -7310,7 +7309,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mesajiniz => 'پیام شما...';
 
   @override
-  String get hataOlustuE => 'خطا رخ داده است: e';
+  String get hataOlustuE => 'خطا رخ داده است';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 اطلاعیه ها در حال ارسال هستند...';

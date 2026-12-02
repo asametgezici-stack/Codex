@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 class StoryPricingSettingsScreen extends StatefulWidget {
   const StoryPricingSettingsScreen({super.key});
@@ -22,25 +25,59 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
   Widget build(BuildContext context) {
     final user = _auth.currentUser;
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isTurkish = Localizations.localeOf(context).languageCode == 'tr';
+
+    final t = context.folio;
 
     if (user == null) {
       return Scaffold(
-        body: Center(child: Text(l10n.pleaseLogin)),
+        backgroundColor: t.bgCanvas,
+        body: Center(
+          child: Text(
+            l10n.pleaseLogin,
+            style: FolioTypography.body(color: t.inkSecondary),
+          ),
+        ),
       );
     }
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(
-          l10n.storyPricingSettings,
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              size: 40,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
         ),
-        backgroundColor: Colors.transparent,
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.storyPricingSettings),
+                backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                textColor: t.signalCoral,
+                borderColor: t.signalCoral.withValues(alpha: 0.3),
+                fontSize: 12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black87),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: t.borderSubtle),
+        ),
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestore
@@ -50,7 +87,7 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.orange));
+            return const SingleChildScrollView(child: SearchResultSkeleton(count: 4));
           }
 
           if (snapshot.hasError) {
@@ -60,11 +97,11 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
           final docs = snapshot.data?.docs ?? [];
 
           if (docs.isEmpty) {
-            return _buildEmptyState(isDark, isTurkish);
+            return _buildEmptyState(context, isTurkish);
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
             physics: const BouncingScrollPhysics(),
             itemCount: docs.length,
             itemBuilder: (context, index) {
@@ -77,12 +114,12 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
               final int discount = data['buyAllDiscount'] ?? 20;
 
               return _buildStoryPricingCard(
+                context: context,
                 storyId: storyId,
                 title: title,
                 coverUrl: coverUrl,
                 chapterPrice: chapterPrice,
                 discount: discount,
-                isDark: isDark,
                 isTurkish: isTurkish,
               );
             },
@@ -92,194 +129,180 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
     );
   }
 
-  Widget _buildEmptyState(bool isDark, bool isTurkish) {
+  Widget _buildEmptyState(BuildContext context, bool isTurkish) {
+    final t = context.folio;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.teal.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.all(24.0),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: t.petrolTeal.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.petrolTeal.withValues(alpha: 0.3),
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: Icon(
+                  Icons.price_change_rounded,
+                  size: 36,
+                  color: t.petrolTeal,
+                ),
               ),
-              child: const Icon(
-                Icons.price_change_rounded,
-                size: 64,
-                color: Colors.teal,
+              const SizedBox(height: 20),
+              FolioMonoBadge(
+                label: folioUpper(
+                  context,
+                  isTurkish ? 'Orijinal Katalog' : 'Original Catalog',
+                ),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkMuted,
+                borderColor: t.borderSubtle,
               ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              isTurkish ? 'Premium Eseriniz Bulunmuyor' : 'No Premium Stories Yet',
-              style: GoogleFonts.outfit(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black87,
+              const SizedBox(height: 12),
+              Text(
+                isTurkish ? 'Premium Eseriniz Bulunmuyor' : 'No Premium Stories Yet',
+                textAlign: TextAlign.center,
+                style: FolioTypography.display(
+                  fontSize: 20,
+                  color: t.inkPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isTurkish
-                  ? 'Fiyatlandırma ayarlarını düzenlemek için öncelikle yazar portalından ücretli bir orijinal eser yayınlamış olmalısınız.'
-                  : 'To configure custom pricing, you must first publish a paid original story from the writer portal.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 14,
-                color: isDark ? Colors.white60 : Colors.black54,
-                height: 1.5,
+              const SizedBox(height: 10),
+              Text(
+                isTurkish
+                    ? 'Fiyatlandırma ayarlarını düzenlemek için öncelikle yazar portalından ücretli bir orijinal eser yayınlamış olmalısınız.'
+                    : 'To configure custom pricing, you must first publish a paid original story from the writer portal.',
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(
+                  fontSize: 14,
+                  color: t.inkSecondary,
+                  height: 1.5,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildStoryPricingCard({
+    required BuildContext context,
     required String storyId,
     required String title,
     required String? coverUrl,
     required int chapterPrice,
     required int discount,
-    required bool isDark,
     required bool isTurkish,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-          width: 1,
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(14),
+        borderRadius: FolioMetrics.outerRadius,
+        onTap: () => _showEditPricingSheet(
+          storyId: storyId,
+          title: title,
+          currentPrice: chapterPrice,
+          currentDiscount: discount,
+          isTurkish: isTurkish,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          onTap: () => _showEditPricingSheet(
-            storyId: storyId,
-            title: title,
-            currentPrice: chapterPrice,
-            currentDiscount: discount,
-            isDark: isDark,
-            isTurkish: isTurkish,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                // Cover Image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: coverUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: coverUrl,
-                          width: 60,
-                          height: 80,
-                          fit: BoxFit.cover,
-                        )
-                      : Container(
-                          width: 60,
-                          height: 80,
-                          color: Colors.teal.withValues(alpha: 0.1),
-                          child: const Icon(Icons.book_rounded, color: Colors.teal),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              child: coverUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: coverUrl,
+                      width: 60,
+                      height: 82,
+                      fit: BoxFit.cover,
+                    )
+                  : Container(
+                      width: 60,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: t.petrolTeal.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
                         ),
-                ),
-                const SizedBox(width: 16),
-
-                // Info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          _buildMiniBadge(
-                            icon: Icons.offline_bolt_rounded,
-                            label: isTurkish ? '$chapterPrice Coin / Bölüm' : '$chapterPrice Coins / Chapter',
-                            color: Colors.amber,
-                            isDark: isDark,
-                          ),
-                          _buildMiniBadge(
-                            icon: Icons.percent_rounded,
-                            label: isTurkish ? '%$discount Toplu İndirim' : '%$discount Bulk Discount',
-                            color: Colors.teal,
-                            isDark: isDark,
-                          ),
-                        ],
+                      child: Icon(Icons.book_rounded, color: t.petrolTeal),
+                    ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: FolioTypography.display(
+                      fontSize: 16,
+                      color: t.inkPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      FolioMonoBadge(
+                        icon: Icons.offline_bolt_rounded,
+                        label: isTurkish
+                            ? '$chapterPrice COIN / BÖLÜM'
+                            : '$chapterPrice COINS / CH',
+                        backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                        textColor: t.signalCoral,
+                        borderColor: t.signalCoral.withValues(alpha: 0.28),
+                      ),
+                      FolioMonoBadge(
+                        icon: Icons.percent_rounded,
+                        label: isTurkish
+                            ? '%$discount TOPLU İNDİRİM'
+                            : '%$discount BULK',
+                        backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
+                        textColor: t.petrolTeal,
+                        borderColor: t.petrolTeal.withValues(alpha: 0.28),
                       ),
                     ],
                   ),
-                ),
-
-                // Edit Icon
-                Icon(
-                  Icons.edit_note_rounded,
-                  color: isDark ? Colors.white60 : Colors.black45,
-                  size: 28,
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMiniBadge({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: 0.25),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: color,
+            const SizedBox(width: 8),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 4),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Icon(
+                Icons.tune_rounded,
+                color: t.inkSecondary,
+                size: 18,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -289,7 +312,6 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
     required String title,
     required int currentPrice,
     required int currentDiscount,
-    required bool isDark,
     required bool isTurkish,
   }) {
     int localPrice = currentPrice;
@@ -301,86 +323,94 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (sheetCtx, setSheetState) {
-          final int calculatedPricePerChapterWithDiscount = (localPrice * (1.0 - (localDiscount / 100.0))).round();
+          final t = sheetCtx.folio;
+          final int calculatedPricePerChapterWithDiscount =
+              (localPrice * (1.0 - (localDiscount / 100.0))).round();
 
           return Container(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, MediaQuery.of(sheetCtx).viewInsets.bottom + 24),
+            padding: EdgeInsets.fromLTRB(
+              22,
+              14,
+              22,
+              MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+            ),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF14142B) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              color: t.surfaceCard,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius),
+              ),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                width: 1,
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
               ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Handle
                 Center(
                   child: Container(
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.3),
+                      color: t.inkMuted.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-
-                // Header
-                Text(
-                  isTurkish ? 'Eser Ücretlendirmesi' : 'Story Pricing',
-                  style: GoogleFonts.outfit(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: isDark ? Colors.white : Colors.black87,
+                const SizedBox(height: 18),
+                FolioMonoBadge(
+                  label: folioUpper(
+                    context,
+                    isTurkish ? 'Eser Ücretlendirmesi' : 'Story Pricing',
+                  ),
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                  textColor: t.signalCoral,
+                  borderColor: t.signalCoral.withValues(alpha: 0.3),
+                  fontSize: 12.5,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   title,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    color: Colors.orangeAccent,
-                    fontWeight: FontWeight.w700,
+                  style: FolioTypography.mono(
+                    fontSize: 12,
+                    color: t.petrolTeal,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 24),
-
-                // Chapter Price Title
+                const SizedBox(height: 22),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       isTurkish ? 'Bölüm Başına Ücret' : 'Price per Chapter',
-                      style: GoogleFonts.outfit(
+                      style: FolioTypography.body(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        fontWeight: FontWeight.w600,
+                        color: t.inkPrimary,
                       ),
                     ),
-                    Text(
-                      isTurkish ? '$localPrice Coin' : '$localPrice Coins',
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.amber,
-                      ),
+                    FolioMonoBadge(
+                      label: isTurkish ? '$localPrice COIN' : '$localPrice COINS',
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                      textColor: t.signalCoral,
+                      borderColor: t.signalCoral.withValues(alpha: 0.3),
+                      fontSize: 12,
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-
-                // Chapter Price Slider
+                const SizedBox(height: 6),
                 SliderTheme(
                   data: SliderThemeData(
-                    activeTrackColor: Colors.amber,
-                    inactiveTrackColor: isDark ? Colors.white12 : Colors.grey.shade200,
-                    thumbColor: Colors.amber,
-                    overlayColor: Colors.amber.withValues(alpha: 0.12),
+                    activeTrackColor: t.signalCoral,
+                    inactiveTrackColor: t.borderSubtle,
+                    thumbColor: t.signalCoral,
+                    overlayColor: t.signalCoral.withValues(alpha: 0.14),
                   ),
                   child: Slider(
                     min: 1,
@@ -394,39 +424,34 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                     },
                   ),
                 ),
-                const SizedBox(height: 20),
-
-                // Bulk/Buy-All Discount Title
+                const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       isTurkish ? 'Toplu Alım İndirimi (Tüm Kitap)' : 'Bulk Discount (Full Book)',
-                      style: GoogleFonts.outfit(
+                      style: FolioTypography.body(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        fontWeight: FontWeight.w600,
+                        color: t.inkPrimary,
                       ),
                     ),
-                    Text(
-                      '%$localDiscount',
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.teal,
-                      ),
+                    FolioMonoBadge(
+                      label: '%$localDiscount',
+                      backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
+                      textColor: t.petrolTeal,
+                      borderColor: t.petrolTeal.withValues(alpha: 0.3),
+                      fontSize: 12,
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-
-                // Bulk/Buy-All Discount Slider
+                const SizedBox(height: 6),
                 SliderTheme(
                   data: SliderThemeData(
-                    activeTrackColor: Colors.teal,
-                    inactiveTrackColor: isDark ? Colors.white12 : Colors.grey.shade200,
-                    thumbColor: Colors.teal,
-                    overlayColor: Colors.teal.withValues(alpha: 0.12),
+                    activeTrackColor: t.petrolTeal,
+                    inactiveTrackColor: t.borderSubtle,
+                    thumbColor: t.petrolTeal,
+                    overlayColor: t.petrolTeal.withValues(alpha: 0.14),
                   ),
                   child: Slider(
                     min: 0,
@@ -440,19 +465,11 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                     },
                   ),
                 ),
-                const SizedBox(height: 24),
-
-                // Pricing Summary Box (Immersive visual card)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                    ),
-                  ),
+                const SizedBox(height: 20),
+                FolioBentoCard(
+                  backgroundColor: t.surfaceElevated,
+                  borderRadius: FolioMetrics.midRadius,
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     children: [
                       Row(
@@ -460,11 +477,17 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                         children: [
                           Text(
                             isTurkish ? 'Normal Bölüm Ücreti' : 'Chapter Price',
-                            style: GoogleFonts.outfit(fontSize: 13, color: isDark ? Colors.white60 : Colors.black54),
+                            style: FolioTypography.body(
+                              fontSize: 13,
+                              color: t.inkSecondary,
+                            ),
                           ),
                           Text(
                             isTurkish ? '$localPrice Coin' : '$localPrice Coins',
-                            style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
+                            style: FolioTypography.mono(
+                              fontSize: 13,
+                              color: t.inkPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -474,21 +497,32 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                         children: [
                           Text(
                             isTurkish ? 'Toplu Alımda Bölüm Ücreti' : 'Effective Price with Discount',
-                            style: GoogleFonts.outfit(fontSize: 13, color: isDark ? Colors.white60 : Colors.black54),
+                            style: FolioTypography.body(
+                              fontSize: 13,
+                              color: t.inkSecondary,
+                            ),
                           ),
                           Text(
-                            isTurkish ? '~$calculatedPricePerChapterWithDiscount Coin' : '~$calculatedPricePerChapterWithDiscount Coins',
-                            style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.teal),
+                            isTurkish
+                                ? '~$calculatedPricePerChapterWithDiscount Coin'
+                                : '~$calculatedPricePerChapterWithDiscount Coins',
+                            style: FolioTypography.mono(
+                              fontSize: 13,
+                              color: t.petrolTeal,
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
-
-                // Save Button (Scale pulse transition)
-                ElevatedButton(
+                const SizedBox(height: 22),
+                FolioTactileButton(
+                  label: isTurkish ? 'KAYDET VE UYGULA' : 'SAVE AND APPLY',
+                  variant: FolioButtonVariant.primaryCoral,
+                  leadingIcon: Icons.check_rounded,
+                  expanded: true,
+                  height: 52,
                   onPressed: () async {
                     Navigator.pop(ctx);
                     _showSavingProgress();
@@ -502,34 +536,19 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(l10n.fiyatlandirmaGuncellendi),
-                            backgroundColor: Colors.teal,
+                            backgroundColor: t.petrolTeal,
                           ),
                         );
                       }
                     } catch (e) {
                       if (mounted) {
-                          final l10n = AppLocalizations.of(context)!;
+                        final l10n = AppLocalizations.of(context)!;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.hataE)),
+                          SnackBar(content: Text(l10n.error(e.toString()))),
                         );
                       }
                     }
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    minimumSize: const Size(double.infinity, 54),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 4,
-                  ),
-                  child: Text(
-                    isTurkish ? 'KAYDET VE UYGULA' : 'SAVE AND APPLY',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      letterSpacing: 1,
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -540,11 +559,12 @@ class _StoryPricingSettingsScreenState extends State<StoryPricingSettingsScreen>
   }
 
   void _showSavingProgress() {
+    final t = context.folio;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const Center(
-        child: CircularProgressIndicator(color: Colors.orange),
+      builder: (ctx) => Center(
+        child: CircularProgressIndicator(color: t.signalCoral),
       ),
     );
     Future.delayed(const Duration(milliseconds: 600), () {

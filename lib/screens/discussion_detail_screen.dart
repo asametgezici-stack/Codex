@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:share_plus/share_plus.dart';
@@ -12,12 +11,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/discussion/discussion_actions.dart';
 import '../services/discussion_service.dart';
-import '../services/app_config_service.dart';
-import '../theme/app_theme.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/user_badge_widget.dart';
 import '../widgets/author_avatar.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../utils/author_resolver.dart';
-import '../utils/web_url_helper.dart';
 import 'story_detail_screen.dart';
 import 'profile_screen.dart';
 import 'public_profile_screen.dart';
@@ -152,39 +153,46 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
       return WebDiscussionDetailScreen(postId: widget.postId);
     }
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
     return Scaffold(
-      backgroundColor: isDark ? AppTheme.darkBackground : Colors.grey[50],
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: isDark ? AppTheme.darkBackground : Colors.white,
+        backgroundColor: t.surfaceCard,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            size: 20,
-            color: isDark ? Colors.white : Colors.black87,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              size: 40,
+              onPressed: () => Navigator.pop(context),
+            ),
           ),
-          onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          l10n.discussionDetailTitle,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w600,
-            fontSize: 17,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.discussionDetailTitle),
+                backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                textColor: t.petrolTeal,
+                borderColor: t.petrolTeal.withValues(alpha: 0.35),
+                fontSize: 12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.grey.withValues(alpha: 0.15),
-          ),
+          child: Container(height: 1, color: t.borderSubtle),
         ),
       ),
       body: Column(
@@ -197,11 +205,18 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Center(
+                    child: CircularProgressIndicator(color: t.signalCoral),
+                  );
                 }
                 if (!snapshot.hasData || !snapshot.data!.exists) {
-                    final l10n = AppLocalizations.of(context)!;
-                  return Center(child: Text(l10n.discussionDeleted));
+                  final l10n = AppLocalizations.of(context)!;
+                  return Center(
+                    child: Text(
+                      l10n.discussionDeleted,
+                      style: FolioTypography.body(color: t.inkMuted),
+                    ),
+                  );
                 }
 
                 final postDoc = snapshot.data!;
@@ -220,61 +235,95 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                     (postData?['timestamp'] as Timestamp?)?.toDate() ??
                         DateTime.now();
 
-                if (kIsWeb) {
-                  final content = (postData?['content'] ?? '') as String;
-                  final authorName = (postData?['authorName'] ?? l10n.codexUyesi) as String;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    WebUrlHelper.setDiscussionSeo(
-                      title: content.isNotEmpty ? (content.length > 60 ? "${content.substring(0, 57)}..." : content) : l10n.tartisma,
-                      content: content,
-                      author: authorName,
-                      postId: widget.postId,
-                    );
-                  });
-                }
-
                 return ListView(
                   controller: _scrollController,
-                  padding: const EdgeInsets.only(bottom: 20),
+                  padding: const EdgeInsets.only(bottom: 24),
                   children: [
-                    // ── Main Post (X-style expanded view) ──
                     Container(
-                      color: isDark ? AppTheme.darkSurface : Colors.white,
+                      color: t.surfaceCard,
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Author row
                           FutureBuilder<Map<String, dynamic>>(
-                            initialData: AuthorResolver.getCached((postData?['authorId'] ?? '').toString()),
+                            initialData: AuthorResolver.getCached(
+                                (postData?['authorId'] ?? '').toString()),
                             future: AuthorResolver.resolveAuthor(
-                              authorId: (postData?['authorId'] ?? '').toString(),
-                              fallbackName: (postData?['authorName'] ?? postData?['userName'] ?? '').toString().isNotEmpty ? (postData?['authorName'] ?? postData?['userName'] ?? '').toString() : null,
-                              fallbackUsername: (postData?['authorUsername'] ?? '').toString().isNotEmpty ? (postData?['authorUsername'] ?? '').toString() : null,
-                              fallbackImage: (postData?['authorImage'] ?? postData?['authorPic'] ?? postData?['userPic'] ?? '').toString().isNotEmpty ? (postData?['authorImage'] ?? postData?['authorPic'] ?? postData?['userPic'] ?? '').toString() : null,
+                              authorId:
+                                  (postData?['authorId'] ?? '').toString(),
+                              fallbackName: (postData?['authorName'] ??
+                                          postData?['userName'] ??
+                                          '')
+                                      .toString()
+                                      .isNotEmpty
+                                  ? (postData?['authorName'] ??
+                                          postData?['userName'] ??
+                                          '')
+                                      .toString()
+                                  : null,
+                              fallbackUsername:
+                                  (postData?['authorUsername'] ?? '')
+                                          .toString()
+                                          .isNotEmpty
+                                      ? (postData?['authorUsername'] ?? '')
+                                          .toString()
+                                      : null,
+                              fallbackImage: (postData?['authorImage'] ??
+                                          postData?['authorPic'] ??
+                                          postData?['userPic'] ??
+                                          '')
+                                      .toString()
+                                      .isNotEmpty
+                                  ? (postData?['authorImage'] ??
+                                          postData?['authorPic'] ??
+                                          postData?['userPic'] ??
+                                          '')
+                                      .toString()
+                                  : null,
                             ),
                             builder: (context, authorSnap) {
-                              final authorId = (postData?['authorId'] ?? '').toString();
-                              final rawAuthorName = (postData?['authorName'] ?? postData?['userName'] ?? '').toString();
-                              final rawAuthorUsername = (postData?['authorUsername'] ?? '').toString();
-                              final rawAuthorImage = (postData?['authorImage'] ?? postData?['authorPic'] ?? postData?['userPic'] ?? '').toString();
-                              final resolved = authorSnap.data ?? {
-                                'name': (rawAuthorName.isNotEmpty &&
-                                        rawAuthorName.toLowerCase() != 'anonim' &&
-                                        rawAuthorName.toLowerCase() != 'anonymous' &&
-                                        rawAuthorName.toLowerCase() != 'user' &&
-                                        rawAuthorName.toLowerCase() != 'users')
-                                    ? rawAuthorName
-                                    : l10n.author,
-                                'username': rawAuthorUsername,
-                                'image': rawAuthorImage,
-                              };
-                              final String resolvedName = resolved['name'] ?? l10n.author;
-                              final String resolvedUsername = resolved['username'] ?? '';
-                              final String resolvedAvatar = resolved['image'] ?? '';
-                              final String formattedHandle = resolvedUsername.isNotEmpty
-                                  ? (resolvedUsername.startsWith('@') ? resolvedUsername : '@$resolvedUsername')
-                                  : '';
+                              final authorId =
+                                  (postData?['authorId'] ?? '').toString();
+                              final rawAuthorName = (postData?['authorName'] ??
+                                      postData?['userName'] ??
+                                      '')
+                                  .toString();
+                              final rawAuthorUsername =
+                                  (postData?['authorUsername'] ?? '')
+                                      .toString();
+                              final rawAuthorImage = (postData?['authorImage'] ??
+                                      postData?['authorPic'] ??
+                                      postData?['userPic'] ??
+                                      '')
+                                  .toString();
+                              final resolved = authorSnap.data ??
+                                  {
+                                    'name': (rawAuthorName.isNotEmpty &&
+                                            rawAuthorName.toLowerCase() !=
+                                                'anonim' &&
+                                            rawAuthorName.toLowerCase() !=
+                                                'anonymous' &&
+                                            rawAuthorName.toLowerCase() !=
+                                                'user' &&
+                                            rawAuthorName.toLowerCase() !=
+                                                'users')
+                                        ? rawAuthorName
+                                        : l10n.author,
+                                    'username': rawAuthorUsername,
+                                    'image': rawAuthorImage,
+                                  };
+                              final String resolvedName =
+                                  resolved['name'] ?? l10n.author;
+                              final String resolvedUsername =
+                                  resolved['username'] ?? '';
+                              final String resolvedAvatar =
+                                  resolved['image'] ?? '';
+                              final String formattedHandle =
+                                  resolvedUsername.isNotEmpty
+                                      ? (resolvedUsername.startsWith('@')
+                                          ? resolvedUsername
+                                          : '@$resolvedUsername')
+                                      : '';
 
                               return Row(
                                 children: [
@@ -283,30 +332,30 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                     child: AuthorAvatar(
                                       name: resolvedName,
                                       imageUrl: resolvedAvatar,
-                                      radius: 24,
+                                      radius: 23,
                                       showName: false,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
                                             Flexible(
                                               child: GestureDetector(
-                                                onTap: () => _navigateToProfile(authorId),
+                                                onTap: () =>
+                                                    _navigateToProfile(authorId),
                                                 child: Text(
                                                   resolvedName,
-                                                  style: GoogleFonts.poppins(
-                                                    fontWeight: FontWeight.w700,
+                                                  style: FolioTypography.display(
                                                     fontSize: 16,
-                                                    color: isDark
-                                                        ? Colors.white
-                                                        : Colors.black87,
+                                                    color: t.inkPrimary,
                                                   ),
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                             ),
@@ -318,9 +367,9 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                         if (formattedHandle.isNotEmpty)
                                           Text(
                                             formattedHandle,
-                                            style: GoogleFonts.poppins(
-                                              color: Colors.grey[500],
-                                              fontSize: 13,
+                                            style: FolioTypography.mono(
+                                              color: t.inkMuted,
+                                              fontSize: 11.5,
                                             ),
                                           ),
                                       ],
@@ -328,7 +377,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                   ),
                                   IconButton(
                                     icon: Icon(Icons.more_horiz,
-                                        color: Colors.grey[500]),
+                                        color: t.inkMuted),
                                     onPressed: () => _actions.showMoreOptions(
                                       context,
                                       postDoc,
@@ -341,110 +390,103 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                             },
                           ),
                           const SizedBox(height: 16),
-                          // Content (larger text in detail view)
                           Text(
                             postData?['content'] ?? "",
-                            style: GoogleFonts.poppins(
-                              fontSize: 18,
-                              height: 1.6,
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.95)
-                                  : Colors.black87,
+                            style: FolioTypography.body(
+                              fontSize: 17,
+                              height: 1.55,
+                              color: t.inkPrimary,
                             ),
                           ),
-                          _buildLinkPreview(context, postData?['linkUrl'] ?? postData?['content'] ?? "", isDark),
-                          // Image Display
-                          if (postData != null && postData['imageUrl'] != null && postData['imageUrl'].toString().isNotEmpty) ...[
+                          _buildLinkPreview(
+                              context,
+                              postData?['linkUrl'] ?? postData?['content'] ?? "",
+                              isDark),
+                          if (postData != null &&
+                              postData['imageUrl'] != null &&
+                              postData['imageUrl'].toString().isNotEmpty) ...[
                             const SizedBox(height: 16),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.midRadius),
                               child: CachedNetworkImage(
-                                imageUrl: postData?['imageUrl'],
+                                imageUrl: postData['imageUrl'],
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 placeholder: (context, url) => Container(
-                                  height: 250,
-                                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
-                                  child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                  height: 240,
+                                  color: t.surfaceElevated,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2, color: t.signalCoral),
+                                  ),
                                 ),
-                                errorWidget: (context, url, error) => const SizedBox.shrink(),
+                                errorWidget: (context, url, error) =>
+                                    const SizedBox.shrink(),
                               ),
                             ),
                           ],
-                          // Story Preview
                           if (isStoryShare) ...[
                             const SizedBox(height: 14),
                             _buildStoryPreview(postData!, l10n, isDark),
                           ],
-                          // Quote Preview
                           if (isQuote) ...[
                             const SizedBox(height: 14),
                             _buildQuotePreview(postData!, l10n, isDark),
                           ],
                           const SizedBox(height: 16),
-                          // Timestamp + Views row
                           Row(
                             children: [
                               Text(
                                 _formatFullDate(postDate),
-                                style: GoogleFonts.poppins(
-                                  color: Colors.grey[500],
-                                  fontSize: 13,
+                                style: FolioTypography.mono(
+                                  color: t.inkMuted,
+                                  fontSize: 11.5,
                                 ),
                               ),
                               Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 6),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 6),
                                 width: 3,
                                 height: 3,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey[500],
+                                  color: t.inkMuted,
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               Icon(Icons.visibility_outlined,
-                                  size: 14, color: Colors.grey[500]),
+                                  size: 14, color: t.inkMuted),
                               const SizedBox(width: 4),
                               Text(
                                 _formatCount(viewCount),
-                                style: GoogleFonts.poppins(
-                                  color: Colors.grey[500],
-                                  fontSize: 13,
+                                style: FolioTypography.mono(
+                                  color: t.inkMuted,
+                                  fontSize: 11.5,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 14),
-                          // Stats bar (likes, reposts, comments counts)
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               border: Border(
-                                top: BorderSide(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.08)
-                                      : Colors.grey.withValues(alpha: 0.15),
-                                ),
-                                bottom: BorderSide(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.08)
-                                      : Colors.grey.withValues(alpha: 0.15),
-                                ),
+                                top: BorderSide(color: t.borderSubtle),
+                                bottom: BorderSide(color: t.borderSubtle),
                               ),
                             ),
                             child: Row(
                               children: [
-                                _buildStatItem(
-                                    reposts.length, l10n.repost, isDark),
+                                _buildStatItem(reposts.length, l10n.repost),
                                 const SizedBox(width: 20),
                                 _buildStatItem(
-                                    likes.length, l10n.socialLikeNotifTitle, isDark),
+                                    likes.length, l10n.socialLikeNotifTitle),
                                 const SizedBox(width: 20),
                                 _buildStatItem(
-                                    commentCount, l10n.discussionDetailTitle, isDark),
+                                    commentCount, l10n.discussionDetailTitle),
                               ],
                             ),
                           ),
-                          // Action bar
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Row(
@@ -452,7 +494,6 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                               children: [
                                 _buildDetailAction(
                                   Icons.chat_bubble_outline_rounded,
-                                  isDark,
                                   onTap: () =>
                                       _commentFocusNode.requestFocus(),
                                 ),
@@ -460,10 +501,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                   isReposted
                                       ? Icons.repeat_on_rounded
                                       : Icons.repeat_rounded,
-                                  isDark,
-                                  color: isReposted
-                                      ? const Color(0xFF00B894)
-                                      : null,
+                                  color: isReposted ? t.statusSuccess : null,
                                   onTap: () => _actions.showRepostOptions(
                                       context, postDoc),
                                 ),
@@ -471,13 +509,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                   isLiked
                                       ? Icons.favorite_rounded
                                       : Icons.favorite_outline_rounded,
-                                  isDark,
-                                  color: isLiked
-                                      ? const Color(0xFFFF6B6B)
-                                      : null,
+                                  color: isLiked ? t.signalCoral : null,
                                   onTap: () async {
                                     if (!isLiked) {
-                                        final l10n = AppLocalizations.of(context)!;
+                                      final l10n = AppLocalizations.of(context)!;
                                       final userDoc = await FirebaseFirestore
                                           .instance
                                           .collection('users')
@@ -486,8 +521,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                       final myName = userDoc.data()?['name'] ??
                                           l10n.defaultUserName;
                                       final snippet =
-                                          (postData?['content'] ?? "")
-                                                      .length >
+                                          (postData?['content'] ?? "").length >
                                                   30
                                               ? "${(postData?['content'] ?? "").substring(0, 30)}..."
                                               : postData?['content'] ?? "";
@@ -512,10 +546,12 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                 ),
                                 _buildDetailAction(
                                   Icons.share_outlined,
-                                  isDark,
-                                  onTap: () => Share.share(
-                                      l10n.shareText(
-                                          postData?['content'] ?? "")),
+                                  onTap: () => SharePlus.instance.share(
+                                    ShareParams(
+                                      text: l10n.shareText(
+                                          postData?['content'] ?? ""),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -523,21 +559,22 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                         ],
                       ),
                     ),
-                    // Divider
                     Container(
                       height: 8,
-                      color: isDark
-                          ? AppTheme.darkBackground
-                          : Colors.grey[100],
+                      decoration: BoxDecoration(
+                        color: t.bgCanvas,
+                        border: Border(
+                          top: BorderSide(color: t.borderSubtle),
+                          bottom: BorderSide(color: t.borderSubtle),
+                        ),
+                      ),
                     ),
-                    // ── Comments Section (X-style thread) ──
                     _buildCommentSection(l10n, isDark, currentUserId),
                   ],
                 );
               },
             ),
           ),
-          // ── Bottom Reply Bar ──
           _buildReplyBar(l10n, isDark),
         ],
       ),
@@ -546,34 +583,28 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
   Widget _buildCommentSection(
       AppLocalizations l10n, bool isDark, String currentUserId) {
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: _service.getComments(widget.postId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const SizedBox(
-            height: 100,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return const CommentListSkeleton(count: 4);
         }
         final comments = snapshot.data!.docs;
         if (comments.isEmpty) {
-            final l10n = AppLocalizations.of(context)!;
           return Padding(
             padding: const EdgeInsets.all(32),
             child: Center(
               child: Column(
                 children: [
-                  Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    size: 48,
-                    color: Colors.grey[400],
-                  ),
+                  Icon(Icons.chat_bubble_outline_rounded,
+                      size: 44, color: t.inkMuted),
                   const SizedBox(height: 12),
                   Text(
                     l10n.noComments,
-                    style: GoogleFonts.poppins(
-                      color: Colors.grey[500],
-                      fontSize: 15,
+                    style: FolioTypography.body(
+                      color: t.inkMuted,
+                      fontSize: 14.5,
                     ),
                   ),
                 ],
@@ -590,8 +621,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
             final commentDoc = comments[index];
             final commentData = commentDoc.data() as Map<String, dynamic>;
             final List commentLikes = commentData['likes'] ?? [];
-            final bool isCommentLiked =
-                commentLikes.contains(currentUserId);
+            final bool isCommentLiked = commentLikes.contains(currentUserId);
             final int replyCount = commentData['replyCount'] ?? 0;
             final DateTime commentDate =
                 (commentData['timestamp'] as Timestamp?)?.toDate() ??
@@ -627,10 +657,16 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     required AppLocalizations l10n,
     required bool isLast,
   }) {
+    final t = context.folio;
     final cAuthorId = (commentData['authorId'] ?? '').toString();
-    final rawCName = (commentData['authorName'] ?? commentData['userName'] ?? '').toString();
+    final rawCName =
+        (commentData['authorName'] ?? commentData['userName'] ?? '').toString();
     final rawCUsername = (commentData['authorUsername'] ?? '').toString();
-    final rawCImg = (commentData['authorImage'] ?? commentData['authorPic'] ?? commentData['userPic'] ?? '').toString();
+    final rawCImg = (commentData['authorImage'] ??
+            commentData['authorPic'] ??
+            commentData['userPic'] ??
+            '')
+        .toString();
 
     return FutureBuilder<Map<String, dynamic>>(
       initialData: AuthorResolver.getCached(cAuthorId),
@@ -641,22 +677,23 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         fallbackImage: rawCImg.isNotEmpty ? rawCImg : null,
       ),
       builder: (context, authorSnap) {
-        final resolved = authorSnap.data ?? {
-          'name': (rawCName.isNotEmpty &&
-                  rawCName.toLowerCase() != 'anonim' &&
-                  rawCName.toLowerCase() != 'anonymous' &&
-                  rawCName.toLowerCase() != 'user' &&
-                  rawCName.toLowerCase() != 'users')
-              ? rawCName
-              : l10n.author,
-          'username': rawCUsername,
-          'image': rawCImg,
-        };
+        final resolved = authorSnap.data ??
+            {
+              'name': (rawCName.isNotEmpty &&
+                      rawCName.toLowerCase() != 'anonim' &&
+                      rawCName.toLowerCase() != 'anonymous' &&
+                      rawCName.toLowerCase() != 'user' &&
+                      rawCName.toLowerCase() != 'users')
+                  ? rawCName
+                  : l10n.author,
+              'username': rawCUsername,
+              'image': rawCImg,
+            };
         final String resolvedName = resolved['name'] ?? l10n.author;
         final String resolvedAvatar = resolved['image'] ?? '';
 
         return Container(
-          color: isDark ? AppTheme.darkSurface : Colors.white,
+          color: t.surfaceCard,
           child: Column(
             children: [
               Padding(
@@ -664,7 +701,6 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Thread line + avatar
                     Column(
                       children: [
                         GestureDetector(
@@ -678,22 +714,18 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                         ),
                         if (!isLast || replyCount > 0)
                           Container(
-                            width: 2,
+                            width: 1.5,
                             height: 20,
                             margin: const EdgeInsets.only(top: 4),
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.1)
-                                : Colors.grey.withValues(alpha: 0.2),
+                            color: t.borderSubtle,
                           ),
                       ],
                     ),
                     const SizedBox(width: 12),
-                    // Content
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Name + time
                           Row(
                             children: [
                               Flexible(
@@ -701,137 +733,122 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                   onTap: () => _navigateToProfile(cAuthorId),
                                   child: Text(
                                     resolvedName,
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w600,
+                                    style: FolioTypography.display(
                                       fontSize: 14,
-                                      color: isDark ? Colors.white : Colors.black87,
+                                      color: t.inkPrimary,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
-                              UserBadgeWidget(
-                                userData: resolved,
-                              ),
+                              UserBadgeWidget(userData: resolved),
                               const SizedBox(width: 6),
                               Text(
                                 "· ${timeago.format(commentDate, locale: Localizations.localeOf(context).languageCode)}",
-                                style: GoogleFonts.poppins(
-                                  color: Colors.grey[500],
-                                  fontSize: 12,
+                                style: FolioTypography.mono(
+                                  color: t.inkMuted,
+                                  fontSize: 10.5,
                                 ),
                               ),
                             ],
                           ),
-                      const SizedBox(height: 4),
-                      // Comment text
-                      Text(
-                        commentData['content'] ?? "",
-                        style: GoogleFonts.poppins(
-                          fontSize: 15,
-                          height: 1.4,
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.9)
-                              : Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      // Comment actions
-                      Row(
-                        children: [
-                          _buildCommentAction(
-                            Icons.chat_bubble_outline_rounded,
-                            replyCount > 0 ? replyCount.toString() : '',
-                            isDark,
-                            onTap: () {
-                              setState(() {
-                                  final l10n = AppLocalizations.of(context)!;
-                                _replyToCommentId = commentDoc.id;
-                                _replyToUserName =
-                                    commentData['authorName'] ?? l10n.anonymous;
-                                _replyToAuthorId =
-                                    commentData['authorId'] ?? '';
-                              });
-                              _commentFocusNode.requestFocus();
-                            },
+                          const SizedBox(height: 4),
+                          Text(
+                            commentData['content'] ?? "",
+                            style: FolioTypography.body(
+                              fontSize: 14.5,
+                              height: 1.4,
+                              color: t.inkPrimary,
+                            ),
                           ),
-                          const SizedBox(width: 24),
-                          _buildCommentAction(
-                            Icons.repeat_rounded,
-                            '',
-                            isDark,
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              _buildCommentAction(
+                                Icons.chat_bubble_outline_rounded,
+                                replyCount > 0 ? replyCount.toString() : '',
+                                onTap: () {
+                                  setState(() {
+                                    final l10n = AppLocalizations.of(context)!;
+                                    _replyToCommentId = commentDoc.id;
+                                    _replyToUserName =
+                                        commentData['authorName'] ??
+                                            l10n.anonymous;
+                                    _replyToAuthorId =
+                                        commentData['authorId'] ?? '';
+                                  });
+                                  _commentFocusNode.requestFocus();
+                                },
+                              ),
+                              const SizedBox(width: 24),
+                              _buildCommentAction(
+                                Icons.repeat_rounded,
+                                '',
+                              ),
+                              const SizedBox(width: 24),
+                              _buildCommentAction(
+                                isCommentLiked
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_outline_rounded,
+                                commentLikes.isNotEmpty
+                                    ? commentLikes.length.toString()
+                                    : '',
+                                color: isCommentLiked ? t.signalCoral : null,
+                                onTap: () async {
+                                  String? notifTitle;
+                                  String? notifBody;
+                                  if (!isCommentLiked) {
+                                    final l10n = AppLocalizations.of(context)!;
+                                    final userDoc = await FirebaseFirestore
+                                        .instance
+                                        .collection('users')
+                                        .doc(currentUserId)
+                                        .get();
+                                    final myName = userDoc.data()?['name'] ??
+                                        l10n.defaultUserName;
+                                    notifTitle = l10n.socialLikeNotifTitle;
+                                    notifBody = l10n.socialLikeNotifBody(
+                                        myName, commentData['content'] ?? "");
+                                  }
+                                  await _service.toggleCommentLike(
+                                    widget.postId,
+                                    commentDoc.id,
+                                    commentData['authorId'] ?? "",
+                                    isCommentLiked,
+                                    notificationTitle: notifTitle,
+                                    notificationBody: notifBody,
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 24),
+                              _buildCommentAction(
+                                Icons.share_outlined,
+                                '',
+                                onTap: () => SharePlus.instance.share(
+                                  ShareParams(
+                                      text: commentData['content'] ?? ""),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 24),
-                          _buildCommentAction(
-                            isCommentLiked
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_outline_rounded,
-                            commentLikes.isNotEmpty
-                                ? commentLikes.length.toString()
-                                : '',
-                            isDark,
-                            color: isCommentLiked
-                                ? const Color(0xFFFF6B6B)
-                                : null,
-                            onTap: () async {
-                              String? notifTitle;
-                              String? notifBody;
-                              if (!isCommentLiked) {
-                                  final l10n = AppLocalizations.of(context)!;
-                                final userDoc = await FirebaseFirestore.instance
-                                    .collection('users')
-                                    .doc(currentUserId)
-                                    .get();
-                                final myName = userDoc.data()?['name'] ??
-                                    l10n.defaultUserName;
-                                notifTitle = l10n.socialLikeNotifTitle;
-                                notifBody = l10n.socialLikeNotifBody(
-                                    myName, commentData['content'] ?? "");
-                              }
-                              await _service.toggleCommentLike(
-                                widget.postId,
-                                commentDoc.id,
-                                commentData['authorId'] ?? "",
-                                isCommentLiked,
-                                notificationTitle: notifTitle,
-                                notificationBody: notifBody,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 24),
-                          _buildCommentAction(
-                            Icons.share_outlined,
-                            '',
-                            isDark,
-                            onTap: () => Share.share(commentData['content'] ?? ""),
-                          ),
+                          const SizedBox(height: 8),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              if (replyCount > 0)
+                _buildRepliesSection(
+                  commentDoc.id,
+                  isDark,
+                  currentUserId,
+                  l10n,
+                ),
+              Divider(height: 1, color: t.borderSubtle),
+            ],
           ),
-          // Replies section
-          if (replyCount > 0)
-            _buildRepliesSection(
-              commentDoc.id,
-              isDark,
-              currentUserId,
-              l10n,
-            ),
-          // Bottom divider
-          Divider(
-            height: 1,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.grey.withValues(alpha: 0.12),
-          ),
-        ],
-      ),
-    );
+        );
       },
     );
   }
@@ -842,6 +859,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     String currentUserId,
     AppLocalizations l10n,
   ) {
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: _service.getReplies(widget.postId, commentId),
       builder: (context, snapshot) {
@@ -850,15 +868,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         }
         final replies = snapshot.data!.docs;
         return Container(
-          margin: const EdgeInsets.only(left: 50),
+          margin: const EdgeInsets.only(left: 46),
           decoration: BoxDecoration(
             border: Border(
-              left: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.1)
-                    : Colors.grey.withValues(alpha: 0.2),
-                width: 2,
-              ),
+              left: BorderSide(color: t.borderSubtle, width: 1.5),
             ),
           ),
           child: Column(
@@ -870,30 +883,39 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                   (replyData['timestamp'] as Timestamp?)?.toDate() ??
                       DateTime.now();
               final rAuthorId = (replyData['authorId'] ?? '').toString();
-              final rawRName = (replyData['authorName'] ?? replyData['userName'] ?? '').toString();
-              final rawRUsername = (replyData['authorUsername'] ?? '').toString();
-              final rawRImg = (replyData['authorImage'] ?? replyData['authorPic'] ?? replyData['userPic'] ?? '').toString();
+              final rawRName =
+                  (replyData['authorName'] ?? replyData['userName'] ?? '')
+                      .toString();
+              final rawRUsername =
+                  (replyData['authorUsername'] ?? '').toString();
+              final rawRImg = (replyData['authorImage'] ??
+                      replyData['authorPic'] ??
+                      replyData['userPic'] ??
+                      '')
+                  .toString();
 
               return FutureBuilder<Map<String, dynamic>>(
                 initialData: AuthorResolver.getCached(rAuthorId),
                 future: AuthorResolver.resolveAuthor(
                   authorId: rAuthorId,
                   fallbackName: rawRName.isNotEmpty ? rawRName : null,
-                  fallbackUsername: rawRUsername.isNotEmpty ? rawRUsername : null,
+                  fallbackUsername:
+                      rawRUsername.isNotEmpty ? rawRUsername : null,
                   fallbackImage: rawRImg.isNotEmpty ? rawRImg : null,
                 ),
                 builder: (context, authorSnap) {
-                  final resolved = authorSnap.data ?? {
-                    'name': (rawRName.isNotEmpty &&
-                            rawRName.toLowerCase() != 'anonim' &&
-                            rawRName.toLowerCase() != 'anonymous' &&
-                            rawRName.toLowerCase() != 'user' &&
-                            rawRName.toLowerCase() != 'users')
-                        ? rawRName
-                        : l10n.author,
-                    'username': rawRUsername,
-                    'image': rawRImg,
-                  };
+                  final resolved = authorSnap.data ??
+                      {
+                        'name': (rawRName.isNotEmpty &&
+                                rawRName.toLowerCase() != 'anonim' &&
+                                rawRName.toLowerCase() != 'anonymous' &&
+                                rawRName.toLowerCase() != 'user' &&
+                                rawRName.toLowerCase() != 'users')
+                            ? rawRName
+                            : l10n.author,
+                        'username': rawRUsername,
+                        'image': rawRImg,
+                      };
                   final String resolvedName = resolved['name'] ?? l10n.author;
                   final String resolvedAvatar = resolved['image'] ?? '';
 
@@ -923,24 +945,21 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                       onTap: () => _navigateToProfile(rAuthorId),
                                       child: Text(
                                         resolvedName,
-                                        style: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13,
-                                          color: isDark ? Colors.white : Colors.black87,
+                                        style: FolioTypography.display(
+                                          fontSize: 13.5,
+                                          color: t.inkPrimary,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ),
-                                  UserBadgeWidget(
-                                    userData: resolved,
-                                  ),
+                                  UserBadgeWidget(userData: resolved),
                                   const SizedBox(width: 6),
                                   Text(
                                     "· ${timeago.format(replyDate, locale: Localizations.localeOf(context).languageCode)}",
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.grey[500],
-                                      fontSize: 11,
+                                    style: FolioTypography.mono(
+                                      color: t.inkMuted,
+                                      fontSize: 10,
                                     ),
                                   ),
                                 ],
@@ -948,12 +967,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                               const SizedBox(height: 3),
                               Text(
                                 replyData['content'] ?? "",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
+                                style: FolioTypography.body(
+                                  fontSize: 13.5,
                                   height: 1.4,
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.85)
-                                      : Colors.black87,
+                                  color: t.inkPrimary,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -966,17 +983,14 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                     replyLikes.isNotEmpty
                                         ? replyLikes.length.toString()
                                         : '',
-                                    isDark,
                                     size: 14,
-                                    color: isReplyLiked
-                                        ? const Color(0xFFFF6B6B)
-                                        : null,
+                                    color:
+                                        isReplyLiked ? t.signalCoral : null,
                                   ),
                                   const SizedBox(width: 16),
                                   _buildCommentAction(
                                     Icons.chat_bubble_outline_rounded,
                                     '',
-                                    isDark,
                                     size: 14,
                                     onTap: () {
                                       setState(() {
@@ -1005,57 +1019,41 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
   }
 
   Widget _buildReplyBar(AppLocalizations l10n, bool isDark) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+    final t = context.folio;
 
     return Container(
       padding: EdgeInsets.only(bottom: bottomPadding > 0 ? bottomPadding : 0),
       decoration: BoxDecoration(
-        color: isDark
-            ? AppTheme.darkSurface.withValues(alpha: 0.98)
-            : Colors.white.withValues(alpha: 0.98),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            offset: const Offset(0, -2),
-            blurRadius: 12,
-          ),
-        ],
+        color: t.surfaceCard,
+        border: Border(top: BorderSide(color: t.borderSubtle)),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Reply to indicator
             if (_replyToUserName != null)
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? AppConfig.primaryColor.withValues(alpha: 0.08)
-                      : AppConfig.primaryColor.withValues(alpha: 0.05),
+                  color: t.signalCoral.withValues(alpha: 0.08),
                   border: Border(
-                    bottom: BorderSide(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.grey.withValues(alpha: 0.12),
-                    ),
+                    bottom: BorderSide(color: t.borderSubtle),
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.reply_rounded,
-                        size: 16, color: AppConfig.primaryColor),
+                    Icon(Icons.reply_rounded, size: 16, color: t.signalCoral),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         l10n.replyingTo(_replyToUserName!),
-                        style: GoogleFonts.poppins(
-                          color: AppConfig.primaryColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                        style: FolioTypography.mono(
+                          color: t.signalCoral,
+                          fontSize: 12,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1067,12 +1065,11 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                         _replyToAuthorId = null;
                       }),
                       child: Icon(Icons.close_rounded,
-                          size: 18, color: Colors.grey[500]),
+                          size: 18, color: t.inkMuted),
                     ),
                   ],
                 ),
               ),
-            // Input row
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
@@ -1080,14 +1077,12 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.grey.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(24),
+                        color: t.surfaceElevated,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
                         border: Border.all(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.1)
-                              : Colors.grey.withValues(alpha: 0.2),
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
                         ),
                       ),
                       child: TextField(
@@ -1096,21 +1091,21 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                         maxLines: 3,
                         minLines: 1,
                         textCapitalization: TextCapitalization.sentences,
-                        style: GoogleFonts.poppins(
+                        style: FolioTypography.body(
                           fontSize: 14,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: t.inkPrimary,
                         ),
                         decoration: InputDecoration(
                           hintText: _replyToUserName != null
                               ? l10n.hintReply
                               : l10n.hintComment,
-                          hintStyle: GoogleFonts.poppins(
-                            color: Colors.grey[500],
+                          hintStyle: FolioTypography.body(
+                            color: t.inkMuted,
                             fontSize: 14,
                           ),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
+                            horizontal: 14,
                             vertical: 10,
                           ),
                         ),
@@ -1125,18 +1120,17 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        gradient: _hasCommentText
-                            ? const LinearGradient(
-                                colors: [
-                                  Color(0xFFFF6B6B),
-                                  Color(0xFFFF8E53)
-                                ],
-                              )
-                            : null,
                         color: _hasCommentText
-                            ? null
-                            : (isDark ? Colors.grey[700] : Colors.grey[300]),
-                        borderRadius: BorderRadius.circular(21),
+                            ? t.signalCoral
+                            : t.surfaceElevated,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius - 2),
+                        border: Border.all(
+                          color: _hasCommentText
+                              ? t.signalCoral
+                              : t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
                       ),
                       child: _isSendingComment
                           ? const Padding(
@@ -1148,10 +1142,9 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                             )
                           : Icon(
                               Icons.send_rounded,
-                              color: _hasCommentText
-                                  ? Colors.white
-                                  : Colors.grey[500],
-                              size: 20,
+                              color:
+                                  _hasCommentText ? Colors.white : t.inkMuted,
+                              size: 19,
                             ),
                     ),
                   ),
@@ -1164,11 +1157,10 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     );
   }
 
-  // ── Helper Widgets ──
-
   Widget _buildStoryPreview(
       Map<String, dynamic> data, AppLocalizations l10n, bool isDark) {
-    return GestureDetector(
+    final t = context.folio;
+    return FolioBentoCard(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
@@ -1179,70 +1171,64 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
           ),
         ),
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.grey.withValues(alpha: 0.2),
+      backgroundColor: t.surfaceElevated,
+      borderRadius: FolioMetrics.midRadius,
+      padding: EdgeInsets.zero,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(FolioMetrics.midRadius - 1),
+            ),
+            child: CachedNetworkImage(
+              imageUrl: data['storyCover'] ?? "",
+              width: 68,
+              height: 98,
+              fit: BoxFit.cover,
+              errorWidget: (c, u, e) => Container(
+                width: 68,
+                height: 98,
+                color: t.surfaceCard,
+                child: Icon(Icons.book, color: t.inkMuted),
+              ),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius:
-                  const BorderRadius.horizontal(left: Radius.circular(13)),
-              child: CachedNetworkImage(
-                imageUrl: data['storyCover'] ?? "",
-                width: 70,
-                height: 100,
-                fit: BoxFit.cover,
-                errorWidget: (c, u, e) => Container(
-                  width: 70,
-                  height: 100,
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.book, color: Colors.grey),
-                ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data['storyTitle'] ?? l10n.unknown,
+                    style: FolioTypography.display(
+                      fontSize: 14.5,
+                      color: t.inkPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    data['storyAuthor'] ?? l10n.anonymous,
+                    style: FolioTypography.mono(
+                      fontSize: 11,
+                      color: t.inkMuted,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data['storyTitle'] ?? l10n.unknown,
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      data['storyAuthor'] ?? l10n.anonymous,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildQuotePreview(
       Map<String, dynamic> data, AppLocalizations l10n, bool isDark) {
-    return GestureDetector(
+    final t = context.folio;
+    return FolioBentoCard(
       onTap: () {
         final originalId = data['originalPostId'];
         if (originalId != null) {
@@ -1254,84 +1240,63 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
           );
         }
       },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.grey.withValues(alpha: 0.2),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 12,
-                  backgroundImage: CachedNetworkImageProvider(
-                    data['originalAuthorImage'] ??
-                        "https://picsum.photos/50",
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  data['originalAuthorName'] ?? l10n.anonymous,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  "@${data['originalAuthorUsername']?.replaceAll('@', '') ?? ''}",
-                  style: GoogleFonts.poppins(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              data['originalContent'] ?? "",
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                height: 1.4,
-                color:
-                    isDark ? Colors.white.withValues(alpha: 0.8) : Colors.black87,
+      backgroundColor: t.surfaceElevated,
+      borderRadius: FolioMetrics.midRadius,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CodexAvatar(
+                imageUrl: data['originalAuthorImage']?.toString(),
+                name: (data['originalAuthorName'] ?? l10n.anonymous).toString(),
+                radius: 12,
               ),
+              const SizedBox(width: 8),
+              Text(
+                data['originalAuthorName'] ?? l10n.anonymous,
+                style: FolioTypography.display(
+                  fontSize: 13.5,
+                  color: t.inkPrimary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                "@${data['originalAuthorUsername']?.replaceAll('@', '') ?? ''}",
+                style: FolioTypography.mono(color: t.inkMuted, fontSize: 11),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            data['originalContent'] ?? "",
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: FolioTypography.body(
+              fontSize: 13.5,
+              height: 1.4,
+              color: t.inkSecondary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatItem(int count, String label, bool isDark) {
+  Widget _buildStatItem(int count, String label) {
     if (count == 0) return const SizedBox.shrink();
+    final t = context.folio;
     return Row(
       children: [
         Text(
           _formatCount(count),
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
+          style: FolioTypography.display(fontSize: 14, color: t.inkPrimary),
         ),
         const SizedBox(width: 4),
         Text(
           label,
-          style: GoogleFonts.poppins(
-            color: Colors.grey[500],
-            fontSize: 13,
-          ),
+          style: FolioTypography.body(color: t.inkMuted, fontSize: 13),
         ),
       ],
     );
@@ -1339,6 +1304,7 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
   Widget _buildLinkPreview(BuildContext context, String text, bool isDark) {
     if (text.isEmpty) return const SizedBox.shrink();
+    final t = context.folio;
 
     final RegExp urlRegex = RegExp(
       r"(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})",
@@ -1354,70 +1320,79 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
           link: url,
           displayDirection: UIDirection.uiDirectionVertical,
           bodyMaxLines: 3,
-          borderRadius: 14,
+          borderRadius: FolioMetrics.midRadius,
           removeElevation: true,
           boxShadow: const [],
-          backgroundColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.withValues(alpha: 0.05),
-          titleStyle: GoogleFonts.poppins(
-            color: isDark ? Colors.white : Colors.black87,
+          backgroundColor: t.surfaceElevated,
+          titleStyle: FolioTypography.display(
+            color: t.inkPrimary,
             fontSize: 14,
-            fontWeight: FontWeight.w600
           ),
-          bodyStyle: GoogleFonts.poppins(color: Colors.grey[500], fontSize: 12),
+          bodyStyle: FolioTypography.body(color: t.inkMuted, fontSize: 12),
           placeholderWidget: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(14),
+              color: t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             ),
-            child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            child: Center(
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: t.signalCoral),
+            ),
           ),
-          errorWidget: GestureDetector(
-          onTap: () => launchUrl(Uri.parse(url.startsWith('http') ? url : 'https://$url')),
-          child: Container(
+          errorWidget: FolioBentoCard(
+            onTap: () => launchUrl(
+                Uri.parse(url.startsWith('http') ? url : 'https://$url')),
+            backgroundColor: t.surfaceElevated,
+            borderRadius: FolioMetrics.midRadius,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: isDark ? Colors.white12 : Colors.grey.withValues(alpha: 0.2)),
-            ),
             child: Row(
               children: [
                 Container(
-                  width: 40, height: 40,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: t.surfaceCard,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius + 2),
                   ),
-                  child: Icon(Icons.link_rounded, color: isDark ? Colors.white54 : Colors.grey, size: 20),
+                  child: Icon(Icons.link_rounded, color: t.inkMuted, size: 19),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(Uri.tryParse(url)?.host ?? url,
-                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13,
-                              color: isDark ? Colors.white : Colors.black87),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(url, style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey[500]),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        Uri.tryParse(url)?.host ?? url,
+                        style: FolioTypography.display(
+                            fontSize: 13, color: t.inkPrimary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        url,
+                        style: FolioTypography.mono(
+                            fontSize: 10.5, color: t.inkMuted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
-                Icon(Icons.open_in_new, size: 16, color: Colors.grey[400]),
+                Icon(Icons.open_in_new, size: 16, color: t.inkMuted),
               ],
             ),
           ),
-        ),
         ),
       );
     }
     return const SizedBox.shrink();
   }
 
-  Widget _buildDetailAction(IconData icon, bool isDark,
+  Widget _buildDetailAction(IconData icon,
       {Color? color, VoidCallback? onTap}) {
+    final t = context.folio;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -1426,14 +1401,15 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         child: Icon(
           icon,
           size: 22,
-          color: color ?? (isDark ? Colors.grey[400] : Colors.grey[600]),
+          color: color ?? t.inkSecondary,
         ),
       ),
     );
   }
 
-  Widget _buildCommentAction(IconData icon, String label, bool isDark,
+  Widget _buildCommentAction(IconData icon, String label,
       {Color? color, VoidCallback? onTap, double size = 16}) {
+    final t = context.folio;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -1442,18 +1418,14 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: size,
-                color:
-                    color ?? (isDark ? Colors.grey[500] : Colors.grey[600])),
+            Icon(icon, size: size, color: color ?? t.inkMuted),
             if (label.isNotEmpty) ...[
               const SizedBox(width: 4),
               Text(
                 label,
-                style: GoogleFonts.poppins(
-                  fontSize: size - 3,
-                  color: color ??
-                      (isDark ? Colors.grey[500] : Colors.grey[600]),
+                style: FolioTypography.mono(
+                  fontSize: size - 4,
+                  color: color ?? t.inkMuted,
                 ),
               ),
             ],

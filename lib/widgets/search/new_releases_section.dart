@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
-/// Shows the latest published stories in a horizontal scroll.
-/// Fetches stories published in the last 7 days, sorted by publishedDate DESC.
+/// Shows the latest published stories in a Kinetic Folio horizontal showcase.
 class NewReleasesSection extends StatefulWidget {
   const NewReleasesSection({super.key});
 
@@ -47,13 +48,13 @@ class _NewReleasesSectionState extends State<NewReleasesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final l10n = AppLocalizations.of(context);
 
     if (_isLoading) {
-      return const SizedBox(
+      return SizedBox(
         height: 220,
-        child: Center(child: CircularProgressIndicator(color: Colors.orange)),
+        child: Center(child: CircularProgressIndicator(color: t.signalCoral)),
       );
     }
 
@@ -62,46 +63,13 @@ class _NewReleasesSectionState extends State<NewReleasesSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF10B981).withValues(alpha: 0.22),
-                      Colors.green.withValues(alpha: 0.1),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.25),
-                  ),
-                ),
-                child: const Icon(Icons.new_releases_rounded,
-                    color: Color(0xFF10B981), size: 16),
-              ),
-              const SizedBox(width: 9),
-              Text(
-                l10n?.newReleases ?? 'New Releases',
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
-            ],
-          ),
+        FolioSectionHeader(
+          title: l10n?.newReleases ?? 'New Releases',
+          accentColor: t.statusSuccess,
         ),
-        const SizedBox(height: 14),
-
-        // Horizontal list
+        const SizedBox(height: 12),
         SizedBox(
-          height: 220,
+          height: 224,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -110,126 +78,112 @@ class _NewReleasesSectionState extends State<NewReleasesSection> {
             itemBuilder: (context, index) {
               final data = _stories[index].data() as Map<String, dynamic>;
               final storyId = _stories[index].id;
-              final title = data['title'] ?? '';
+              final title = (data['title'] ?? '').toString();
               final coverUrl = data['coverUrl'] as String?;
-              final authorName = data['authorName'] ?? '';
+              final authorName = (data['authorName'] ?? '').toString();
               final publishedDate =
                   (data['publishedDate'] as Timestamp?)?.toDate();
+              final bool isNew = publishedDate != null &&
+                  DateTime.now().difference(publishedDate).inDays < 7;
 
               return Padding(
-                padding: const EdgeInsets.only(right: 14),
+                padding: const EdgeInsets.only(right: 12),
                 child: GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StoryDetailScreen(
-                        storyId: storyId,
-                        storyTitle: title,
-                        imageUrl: coverUrl ?? '',
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => StoryDetailScreen(
+                          storyId: storyId,
+                          storyTitle: title,
+                          imageUrl: coverUrl ?? '',
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                   child: SizedBox(
                     width: 130,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Cover with "NEW" badge
                         Stack(
                           children: [
                             Container(
                               height: 170,
                               width: 130,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: isDark
-                                    ? const Color(0xFF2A2A3A)
-                                    : Colors.grey.shade200,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
+                                color: t.surfaceCard,
+                                borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius,
+                                ),
+                                border: Border.all(
+                                  color: t.borderSubtle,
+                                  width: FolioMetrics.hairline,
+                                ),
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius,
+                                ),
                                 child: coverUrl != null && coverUrl.isNotEmpty
                                     ? CachedNetworkImage(
                                         imageUrl: coverUrl,
                                         fit: BoxFit.cover,
+                                        memCacheHeight: 380,
                                         placeholder: (_, __) => Container(
-                                          color: isDark
-                                              ? const Color(0xFF2A2A3A)
-                                              : Colors.grey.shade200,
+                                          color: t.surfaceElevated,
                                         ),
-                                        errorWidget: (_, __, ___) =>
-                                            const Icon(Icons.book,
-                                                color: Colors.grey),
+                                        errorWidget: (_, __, ___) => Icon(
+                                          Icons.menu_book_rounded,
+                                          color: t.inkMuted,
+                                        ),
                                       )
                                     : Center(
                                         child: Icon(
                                           Icons.auto_stories_rounded,
-                                          color: isDark
-                                              ? Colors.white24
-                                              : Colors.grey.shade400,
-                                          size: 40,
+                                          color: t.inkMuted,
+                                          size: 36,
                                         ),
                                       ),
                               ),
                             ),
-
-                            // NEW badge
-                            if (publishedDate != null &&
-                                DateTime.now()
-                                        .difference(publishedDate)
-                                        .inDays <
-                                    7)
+                            if (isNew)
                               Positioned(
                                 top: 8,
                                 left: 8,
-                                child: Container(
+                                child: FolioMonoBadge(
+                                  label: (l10n?.newBadge ?? 'NEW').toUpperCase(),
+                                  backgroundColor: t.statusSuccess,
+                                  textColor: Colors.white,
+                                  borderColor: Colors.transparent,
+                                  fontSize: 9,
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    l10n?.newBadge ?? 'NEW',
-                                    style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                    ),
+                                    horizontal: 6,
+                                    vertical: 2.5,
                                   ),
                                 ),
                               ),
                           ],
                         ),
                         const SizedBox(height: 8),
-
-                        // Title
                         Text(
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w700,
+                          style: FolioTypography.display(
+                            color: t.inkPrimary,
                             fontSize: 13,
-                            color: isDark ? Colors.white : Colors.black87,
+                            letterSpacing: -0.25,
                           ),
                         ),
-                        // Author
                         Text(
                           authorName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
+                          style: FolioTypography.body(
+                            color: t.inkSecondary,
                             fontSize: 11,
-                            color: Colors.grey,
                           ),
                         ),
                       ],

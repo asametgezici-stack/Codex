@@ -6956,7 +6956,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get sekmeBulunamadi => 'Skeda nuk u gjet';
 
   @override
-  String get appleGirisHatasiE => 'Gabim i hyrjes në Apple: e';
+  String get appleGirisHatasiE => 'Gabim i hyrjes në Apple';
 
   @override
   String get profiliGoruntule => 'Shiko profilin';
@@ -6998,7 +6998,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get ornCodex32Buyuk => 'Shembull: Përditësim i madh i Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Krijoni dhe montoni një ndarje të re';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Krijon automatikisht drafte';
@@ -7109,11 +7109,10 @@ class AppLocalizationsSq extends AppLocalizations {
   String get dileOzelBildirim => 'NJOFTIM SPECIFIK PËR GJUHËN';
 
   @override
-  String get fotografYuklenemediE => 'Ngarkimi i fotografisë dështoi: e';
+  String get fotografYuklenemediE => 'Ngarkimi i fotografisë dështoi';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Seksion i ri u krijua dhe u lidh: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Seksion i ri u krijua dhe u lidh';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7194,17 +7193,16 @@ class AppLocalizationsSq extends AppLocalizations {
   String get onizleTest => 'Pamje paraprake (Test)';
 
   @override
-  String get ceviriHatasiE => 'Gabim në përkthim: e';
+  String get ceviriHatasiE => 'Gabim në përkthim';
 
   @override
-  String get hataE => 'Gabim: e';
+  String get hataE => 'Gabim';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'Gabim në zgjedhjen e skedarit audio: e';
+  String get sesDosyasiSecilirkenHata => 'Gabim në zgjedhjen e skedarit audio';
 
   @override
-  String get konumAlinamadiE => 'Vendndodhja dështoi: e';
+  String get konumAlinamadiE => 'Vendndodhja dështoi';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7279,7 +7277,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get yorumBegenisi => 'Koment Pëlqime';
 
   @override
-  String get oynatmaHatasiE => 'Gabim riprodhimi: e';
+  String get oynatmaHatasiE => 'Gabim riprodhimi';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7363,7 +7361,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get mesajiniz => 'Mesazhi juaj...';
 
   @override
-  String get hataOlustuE => 'Ndodhi një gabim: e';
+  String get hataOlustuE => 'Ndodhi një gabim';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Njoftimet po dërgohen...';

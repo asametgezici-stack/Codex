@@ -14,6 +14,8 @@ import '../../../utils/category_helper.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../services/xp_service.dart';
 
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/codex_cached_image.dart';
 import '../../../widgets/profile/tabs/my_stories_tab.dart';
 import '../../../widgets/profile/tabs/boards_tab.dart';
 import '../../../widgets/profile/tabs/discussions_tab.dart';
@@ -22,6 +24,7 @@ import '../../../widgets/profile/tabs/achievements_tab.dart';
 import '../../../widgets/profile/story_dna_card.dart';
 import '../../../widgets/profile/reader_level_badge.dart';
 import '../../../widgets/author_avatar.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../widgets/user_badge_widget.dart';
 import '../../../widgets/web/web_native_ad_widget.dart';
 import 'web_settings_screen.dart';
@@ -84,7 +87,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
       stream: _userStream,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const SingleChildScrollView(child: StoryDetailSkeleton());
         }
 
         final userData = (snapshot.data?.data() as Map<String, dynamic>?) ?? {};
@@ -101,27 +104,41 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
                   _buildCinematicHeader(context, userData, stats, isDark, l10n),
 
                   // 2. Main Content Grid (Left Sidebar + Right Tabs)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Panel: About, Stats, Level, Story DNA & Badges
-                        _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
-                        const SizedBox(width: 36),
-
-                        // Right Panel: Navigation Tabs & Tab Content
-                        Expanded(
-                          child: Column(
-                            children: [
-                              _buildWebTabs(l10n, isDark),
-                              const SizedBox(height: 24),
-                              _buildTabContent(stats, badges, userData),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 960;
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: isWide ? 40 : 16, vertical: 36),
+                        child: isWide
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
+                                  const SizedBox(width: 36),
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        _buildWebTabs(l10n, isDark),
+                                        const SizedBox(height: 24),
+                                        _buildTabContent(stats, badges, userData),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: 48),
+                                  _buildWebTabs(l10n, isDark),
+                                  const SizedBox(height: 24),
+                                  _buildTabContent(stats, badges, userData),
+                                  const SizedBox(height: 28),
+                                  _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
+                                ],
+                              ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -143,6 +160,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
     AppLocalizations l10n,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     final String bannerUrl = userData['bannerUrl'] ??
         "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2070";
 
@@ -156,17 +174,18 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(
-                bannerUrl,
+              CodexCachedImage(
+                imageUrl: bannerUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
+                memCacheWidth: 1400,
+                errorWidget: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: isDark
-                          ? [const Color(0xFF1E1B4B), const Color(0xFF0F0F0F)]
-                          : [Colors.indigo.shade100, Colors.white],
+                          ? [const Color(0xFF1E1B4B), tokens.bgCanvas]
+                          : [Colors.indigo.shade100, tokens.bgCanvas],
                     ),
                   ),
                 ),
@@ -178,7 +197,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.black.withValues(alpha: 0.2),
-                      isDark ? const Color(0xFF0F0F0F) : Colors.white,
+                      tokens.bgCanvas,
                     ],
                   ),
                 ),
@@ -234,7 +253,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isDark ? const Color(0xFF0F0F0F) : Colors.white,
+                        color: tokens.bgCanvas,
                         width: 4,
                       ),
                       boxShadow: [
@@ -467,8 +486,8 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF1E1B4B), const Color(0xFF13141F)]
-                    : [const Color(0xFFEEF2FF), Colors.white],
+                    ? [const Color(0xFF1E1B4B), CodexTokens.of(context).surfaceCard]
+                    : [const Color(0xFFEEF2FF), CodexTokens.of(context).surfaceCard],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -535,10 +554,10 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF13141F) : Colors.white,
+              color: CodexTokens.of(context).surfaceCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                color: CodexTokens.of(context).borderSubtle,
               ),
             ),
             child: Column(
@@ -643,10 +662,10 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF13141F) : Colors.white,
+              color: CodexTokens.of(context).surfaceCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                color: CodexTokens.of(context).borderSubtle,
               ),
             ),
             child: Column(
@@ -668,10 +687,10 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF13141F) : Colors.white,
+                color: CodexTokens.of(context).surfaceCard,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                  color: CodexTokens.of(context).borderSubtle,
                 ),
               ),
               child: Column(
@@ -808,10 +827,10 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: CodexTokens.of(context).surfaceCard,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+          color: CodexTokens.of(context).borderSubtle,
         ),
       ),
       child: Row(
@@ -918,7 +937,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isUploadingBanner = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
       }
     }
   }
@@ -952,7 +971,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isUploadingAvatar = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
       }
     }
   }
@@ -1016,7 +1035,7 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) {
           return Dialog(
-            backgroundColor: isDark ? const Color(0xFF13141F) : Colors.white,
+            backgroundColor: CodexTokens.of(context).surfaceCard,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 850, maxHeight: 780),
@@ -1176,15 +1195,24 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
                                     'customUrlTitle': customUrlTitleCtrl.text.trim(),
                                   };
 
-                                  await FirebaseFirestore.instance.collection('users').doc(currentUserId).update(updates);
-                                  await FirebaseAuth.instance.currentUser?.updateDisplayName(name);
+                                  try {
+                                    await FirebaseFirestore.instance.collection('users').doc(currentUserId).update(updates);
+                                    await FirebaseAuth.instance.currentUser?.updateDisplayName(name);
 
-                                  if (ctx.mounted) {
-                                    Navigator.pop(ctx);
+                                    if (ctx.mounted) {
+                                      Navigator.pop(ctx);
+                                    }
+                                    messenger.showSnackBar(
+                                      SnackBar(content: Text(successText), backgroundColor: Colors.green),
+                                    );
+                                  } catch (e) {
+                                    if (ctx.mounted) {
+                                      setModalState(() => isSaving = false);
+                                    }
+                                    messenger.showSnackBar(
+                                      SnackBar(content: Text('${l10n.error}: $e'), backgroundColor: Colors.redAccent),
+                                    );
                                   }
-                                  messenger.showSnackBar(
-                                    SnackBar(content: Text(successText), backgroundColor: Colors.green),
-                                  );
                                 },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF6C5CE7),
@@ -1206,7 +1234,20 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameCtrl.dispose();
+        usernameCtrl.dispose();
+        bioCtrl.dispose();
+        locationCtrl.dispose();
+        writingStyleCtrl.dispose();
+        instagramCtrl.dispose();
+        twitterCtrl.dispose();
+        tiktokCtrl.dispose();
+        customUrlCtrl.dispose();
+        customUrlTitleCtrl.dispose();
+      });
+    });
   }
 
   Widget _buildModalField(String label, TextEditingController controller, bool isDark, {int maxLines = 1}) {

@@ -1,10 +1,12 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import '../../theme/mobile_folio_theme.dart';
+import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 import '../user_badge_widget.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
@@ -41,87 +43,77 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     super.dispose();
   }
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _surfaceColor => _isDark ? const Color(0xFF1A1A2E) : Colors.white;
-  Color get _cardColor => _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade50;
-  Color get _borderColor => _isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
-  Color get _textPrimary => _isDark ? Colors.white : const Color(0xFF1A1A2E);
-  Color get _textSecondary => _isDark ? Colors.white60 : Colors.black54;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          height: MediaQuery.of(context).size.height * 0.78,
-          decoration: BoxDecoration(
-            color: _isDark
-                ? const Color(0xFF0F0E14).withValues(alpha: 0.95)
-                : Colors.white.withValues(alpha: 0.97),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: _borderColor, width: 0.5),
-          ),
-          child: Column(
-            children: [
-              // — Drag Handle & Header —
-              _buildHeader(l10n),
-
-              // — Tab Bar —
-              _buildTabBar(l10n),
-
-              // — Tab Content —
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildChapterCommentsList(),
-                    _buildInlineCommentsList(),
-                  ],
-                ),
-              ),
-
-              // — Input Bar —
-              _buildCommentInput(l10n),
-            ],
-          ),
+    final t = context.folio;
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.78,
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
         ),
+        border: Border(
+          top: BorderSide(color: t.borderSubtle),
+          left: BorderSide(color: t.borderSubtle),
+          right: BorderSide(color: t.borderSubtle),
+        ),
+      ),
+      child: Column(
+        children: [
+          _buildHeader(t, l10n),
+          _buildTabBar(t, l10n),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildChapterCommentsList(t),
+                _buildInlineCommentsList(t),
+              ],
+            ),
+          ),
+          _buildCommentInput(t, l10n),
+        ],
       ),
     );
   }
 
-  // ═══════════════════════════════════════
-  //  HEADER
-  // ═══════════════════════════════════════
-  Widget _buildHeader(AppLocalizations l10n) {
+  Widget _buildHeader(FolioTokens t, AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       child: Column(
         children: [
-          // Drag handle
           Container(
-            width: 40,
+            width: 38,
             height: 4,
             decoration: BoxDecoration(
-              color: _isDark ? Colors.white24 : Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(100),
+              color: t.borderSubtle,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.chat_bubble_rounded, color: Colors.orange, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                l10n.comments,
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _textPrimary,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FolioMonoBadge(
+                    label: folioUpper(context, l10n.comments),
+                    backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                    textColor: t.signalCoral,
+                    fontSize: 12.5,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                  ),
                 ),
+              ),
+              FolioIconButton(
+                icon: Icons.close_rounded,
+                size: 36,
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
@@ -130,36 +122,35 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  // ═══════════════════════════════════════
-  //  TAB BAR
-  // ═══════════════════════════════════════
-  Widget _buildTabBar(AppLocalizations l10n) {
+  Widget _buildTabBar(FolioTokens t, AppLocalizations l10n) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(14),
+        color: t.surfaceElevated,
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: _isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white,
-          borderRadius: BorderRadius.circular(11),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: t.contrastBlock,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 3),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: Colors.orange,
-        unselectedLabelColor: _textSecondary,
-        labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
-        unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+        labelColor: t.contrastInk,
+        unselectedLabelColor: t.inkSecondary,
+        labelStyle: FolioTypography.body(
+          color: t.contrastInk,
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
+        unselectedLabelStyle: FolioTypography.body(
+          color: t.inkSecondary,
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+        ),
         tabs: [
           Tab(text: l10n.chapterComments),
           Tab(text: l10n.inlineComments),
@@ -168,10 +159,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  // ═══════════════════════════════════════
-  //  CHAPTER COMMENTS LIST
-  // ═══════════════════════════════════════
-  Widget _buildChapterCommentsList() {
+  Widget _buildChapterCommentsList(FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
@@ -186,7 +174,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
           .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return _buildEmptyState(l10n.beFirstToComment, Icons.chat_bubble_outline_rounded);
+          return _buildEmptyState(
+              t, l10n.beFirstToComment, Icons.chat_bubble_outline_rounded);
         }
         final comments = snapshot.data!.docs;
         return ListView.builder(
@@ -198,20 +187,17 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
             final bool isOwner = comment['userId'] == currentUserId;
 
             return _CommentBubbleCard(
+              t: t,
               userName: comment['userName'] ?? l10n.userColumn,
-              userPic: comment['userPic'] ?? "https://picsum.photos/150",
+              userPic: comment['userPic'] ?? "",
               userId: comment['userId'],
               text: comment['text'] ?? "",
               timestamp: comment['createdAt'],
               isEdited: comment['isEdited'] == true,
               isOwner: isOwner,
-              isDark: _isDark,
-              cardColor: _cardColor,
-              borderColor: _borderColor,
-              textPrimary: _textPrimary,
-              textSecondary: _textSecondary,
               onLongPress: isOwner
-                  ? () => _showCommentOptionsDialog(commentDoc.id, comment['text'] ?? "", false)
+                  ? () => _showCommentOptionsDialog(
+                      commentDoc.id, comment['text'] ?? "", false)
                   : null,
             );
           },
@@ -220,10 +206,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  // ═══════════════════════════════════════
-  //  INLINE COMMENTS LIST
-  // ═══════════════════════════════════════
-  Widget _buildInlineCommentsList() {
+  Widget _buildInlineCommentsList(FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
@@ -238,7 +221,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
           .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return _buildEmptyState(l10n.noInlineComments, Icons.format_quote_rounded);
+          return _buildEmptyState(
+              t, l10n.noInlineComments, Icons.format_quote_rounded);
         }
         final comments = snapshot.data!.docs;
         return ListView.builder(
@@ -248,23 +232,24 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
             final commentDoc = comments[index];
             final comment = commentDoc.data() as Map<String, dynamic>;
             final bool isOwner = comment['userId'] == currentUserId;
+            final String selectionText =
+                (comment['selection'] ?? comment['quote'] ?? '').toString();
+            final String commentBody =
+                (comment['comment'] ?? comment['text'] ?? '').toString();
 
             return _InlineCommentCard(
+              t: t,
               userName: comment['userName'] ?? l10n.userColumn,
-              userPic: comment['userPic'] ?? "https://picsum.photos/150",
+              userPic: comment['userPic'] ?? "",
               userId: comment['userId'],
-              selection: comment['selection'] ?? "",
-              commentText: comment['comment'] ?? "",
+              selection: selectionText,
+              commentText: commentBody,
               timestamp: comment['timestamp'],
               isEdited: comment['isEdited'] == true,
               isOwner: isOwner,
-              isDark: _isDark,
-              cardColor: _cardColor,
-              borderColor: _borderColor,
-              textPrimary: _textPrimary,
-              textSecondary: _textSecondary,
               onLongPress: isOwner
-                  ? () => _showCommentOptionsDialog(commentDoc.id, comment['comment'] ?? "", true)
+                  ? () => _showCommentOptionsDialog(
+                      commentDoc.id, commentBody, true)
                   : null,
             );
           },
@@ -273,28 +258,25 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  // ═══════════════════════════════════════
-  //  EMPTY STATE
-  // ═══════════════════════════════════════
-  Widget _buildEmptyState(String message, IconData icon) {
+  Widget _buildEmptyState(FolioTokens t, String message, IconData icon) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.1),
+              color: t.signalCoral.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 40, color: Colors.orange.withValues(alpha: 0.6)),
+            child: Icon(icon, size: 36, color: t.signalCoral),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             message,
-            style: GoogleFonts.outfit(
-              fontSize: 15,
-              color: _textSecondary,
+            style: FolioTypography.body(
+              fontSize: 14.5,
+              color: t.inkSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -303,69 +285,61 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  // ═══════════════════════════════════════
-  //  INPUT BAR (Floating Capsule)
-  // ═══════════════════════════════════════
-  Widget _buildCommentInput(AppLocalizations l10n) {
+  Widget _buildCommentInput(FolioTokens t, AppLocalizations l10n) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 10, 10, MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom + 12),
+      padding: EdgeInsets.fromLTRB(
+        14,
+        10,
+        14,
+        MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).padding.bottom +
+            12,
+      ),
       decoration: BoxDecoration(
-        color: _surfaceColor,
-        border: Border(top: BorderSide(color: _borderColor, width: 0.5)),
+        color: t.surfaceCard,
+        border: Border(top: BorderSide(color: t.borderSubtle)),
       ),
       child: Row(
         children: [
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: _cardColor,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: _borderColor, width: 0.8),
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(color: t.borderSubtle),
               ),
               child: TextField(
                 controller: widget.controller,
-                style: GoogleFonts.outfit(fontSize: 14, color: _textPrimary),
+                style: FolioTypography.body(fontSize: 14, color: t.inkPrimary),
                 decoration: InputDecoration(
                   hintText: l10n.writeChapterComment,
-                  hintStyle: GoogleFonts.outfit(fontSize: 14, color: _textSecondary),
+                  hintStyle:
+                      FolioTypography.body(fontSize: 14, color: t.inkMuted),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   isDense: true,
                 ),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFF8C00), Color(0xFFFF6B00)],
-              ),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.orange.withValues(alpha: 0.35),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: IconButton(
-              onPressed: widget.onSubmit,
-              icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 22),
-              padding: const EdgeInsets.all(10),
-              constraints: const BoxConstraints(),
-            ),
+          FolioIconButton(
+            icon: Icons.arrow_upward_rounded,
+            size: 44,
+            backgroundColor: t.signalCoral,
+            borderColor: t.signalCoral,
+            iconColor: Colors.white,
+            onPressed: widget.onSubmit,
           ),
         ],
       ),
     );
   }
 
-  // ═══════════════════════════════════════
-  //  OPTIONS DIALOG (Edit / Delete)
-  // ═══════════════════════════════════════
-  void _showCommentOptionsDialog(String commentId, String currentText, bool isInline) {
+  void _showCommentOptionsDialog(
+      String commentId, String currentText, bool isInline) {
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
@@ -374,9 +348,9 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
       builder: (ctx) => Container(
         margin: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: _surfaceColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: _borderColor),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          border: Border.all(color: t.borderSubtle),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -386,7 +360,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: _isDark ? Colors.white24 : Colors.grey.shade300,
+                color: t.borderSubtle,
                 borderRadius: BorderRadius.circular(100),
               ),
             ),
@@ -395,28 +369,42 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: t.petrolTeal.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
                 ),
-                child: const Icon(Icons.edit_rounded, color: Colors.blue, size: 20),
+                child:
+                    Icon(Icons.edit_rounded, color: t.petrolTeal, size: 20),
               ),
-              title: Text(l10n.edit, style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: _textPrimary)),
+              title: Text(
+                l10n.edit,
+                style: FolioTypography.body(
+                  fontWeight: FontWeight.w700,
+                  color: t.inkPrimary,
+                ),
+              ),
               onTap: () {
                 Navigator.pop(ctx);
                 _showEditCommentDialog(commentId, currentText, isInline, l10n);
               },
             ),
-            Divider(height: 1, indent: 16, endIndent: 16, color: _borderColor),
+            Divider(height: 1, indent: 16, endIndent: 16, color: t.borderSubtle),
             ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: t.statusDanger.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
                 ),
-                child: const Icon(Icons.delete_rounded, color: Colors.red, size: 20),
+                child: Icon(Icons.delete_rounded,
+                    color: t.statusDanger, size: 20),
               ),
-              title: Text(l10n.delete, style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.red)),
+              title: Text(
+                l10n.delete,
+                style: FolioTypography.body(
+                  fontWeight: FontWeight.w700,
+                  color: t.statusDanger,
+                ),
+              ),
               onTap: () async {
                 Navigator.pop(ctx);
                 await _deleteComment(commentId, isInline);
@@ -433,38 +421,58 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     );
   }
 
-  void _showEditCommentDialog(String commentId, String currentText, bool isInline, AppLocalizations l10n) {
+  void _showEditCommentDialog(String commentId, String currentText,
+      bool isInline, AppLocalizations l10n) {
+    final t = context.folio;
     final controller = TextEditingController(text: currentText);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: _surfaceColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(l10n.editComment, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: _textPrimary)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle),
+        ),
+        title: Text(
+          l10n.editComment,
+          style: FolioTypography.display(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: t.inkPrimary,
+          ),
+        ),
         content: Container(
           decoration: BoxDecoration(
-            color: _cardColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _borderColor),
+            color: t.surfaceElevated,
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            border: Border.all(color: t.borderSubtle),
           ),
           child: TextField(
             controller: controller,
             maxLines: 4,
-            style: GoogleFonts.outfit(color: _textPrimary, fontSize: 14),
+            style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
             decoration: InputDecoration(
               hintText: l10n.writeChapterComment,
-              hintStyle: GoogleFonts.outfit(color: _textSecondary, fontSize: 14),
+              hintStyle:
+                  FolioTypography.body(color: t.inkMuted, fontSize: 14),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
             ),
           ),
         ),
         actions: [
-          TextButton(
+          FolioTactileButton(
+            label: l10n.cancel,
+            variant: FolioButtonVariant.outlineHairline,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel, style: GoogleFonts.outfit(color: _textSecondary)),
           ),
-          ElevatedButton(
+          FolioTactileButton(
+            label: l10n.save,
+            variant: FolioButtonVariant.primaryCoral,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             onPressed: () async {
               final text = controller.text.trim();
               if (text.isNotEmpty) {
@@ -478,24 +486,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
                 }
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: Text(l10n.save, style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
           ),
         ],
       ),
-    ).then((_) => controller.dispose());
+    ).then((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    });
   }
 
-  // ═══════════════════════════════════════
-  //  FIRESTORE OPS (Preserved)
-  // ═══════════════════════════════════════
   Future<void> _deleteComment(String commentId, bool isInline) async {
     final collection = isInline ? 'inline_comments' : 'comments';
-    final storyRef = FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
+    final storyRef =
+        FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
     final chapterRef = storyRef.collection('chapters').doc(widget.chapterId);
 
     await chapterRef.collection(collection).doc(commentId).delete();
@@ -507,24 +509,26 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet>
     }
   }
 
-  Future<void> _updateComment(String commentId, String newText, bool isInline) async {
+  Future<void> _updateComment(
+      String commentId, String newText, bool isInline) async {
     final collection = isInline ? 'inline_comments' : 'comments';
-    final fieldName = isInline ? 'comment' : 'text';
-    final storyRef = FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
+    final storyRef =
+        FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
     final chapterRef = storyRef.collection('chapters').doc(widget.chapterId);
+    final Map<String, dynamic> updates = isInline
+        ? {'comment': newText, 'text': newText, 'isEdited': true}
+        : {'text': newText, 'isEdited': true};
 
-    await chapterRef.collection(collection).doc(commentId).update({fieldName: newText, 'isEdited': true});
+    await chapterRef.collection(collection).doc(commentId).update(updates);
 
     if (!isInline) {
-      await storyRef.collection('comments').doc(commentId).update({fieldName: newText, 'isEdited': true});
+      await storyRef.collection('comments').doc(commentId).update(updates);
     }
   }
 }
 
-// ═══════════════════════════════════════════
-//  COMMENT BUBBLE CARD (Chapter Comments)
-// ═══════════════════════════════════════════
 class _CommentBubbleCard extends StatelessWidget {
+  final FolioTokens t;
   final String userName;
   final String userPic;
   final String? userId;
@@ -532,14 +536,10 @@ class _CommentBubbleCard extends StatelessWidget {
   final dynamic timestamp;
   final bool isEdited;
   final bool isOwner;
-  final bool isDark;
-  final Color cardColor;
-  final Color borderColor;
-  final Color textPrimary;
-  final Color textSecondary;
   final VoidCallback? onLongPress;
 
   const _CommentBubbleCard({
+    required this.t,
     required this.userName,
     required this.userPic,
     this.userId,
@@ -547,11 +547,6 @@ class _CommentBubbleCard extends StatelessWidget {
     this.timestamp,
     this.isEdited = false,
     required this.isOwner,
-    required this.isDark,
-    required this.cardColor,
-    required this.borderColor,
-    required this.textPrimary,
-    required this.textSecondary,
     this.onLongPress,
   });
 
@@ -568,51 +563,56 @@ class _CommentBubbleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
-      onLongPress: onLongPress,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FolioBentoCard(
+        onLongPress: onLongPress,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isOwner ? Colors.orange.withValues(alpha: 0.25) : borderColor,
-            width: 0.8,
-          ),
-        ),
+        borderRadius: FolioMetrics.midRadius,
+        backgroundColor: t.surfaceElevated,
+        borderColor: isOwner
+            ? t.signalCoral.withValues(alpha: 0.35)
+            : t.borderSubtle,
+        enableHaptics: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // User row
             Row(
               children: [
-                CircleAvatar(
+                CodexAvatar(
+                  imageUrl: userPic,
+                  name: userName,
                   radius: 16,
-                  backgroundImage: NetworkImage(userPic),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Row(
                     children: [
-                      Text(
-                        userName,
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: textPrimary,
+                      Flexible(
+                        child: Text(
+                          userName,
+                          style: FolioTypography.body(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (userId != null)
                         FutureBuilder<DocumentSnapshot>(
-                          future: FirebaseFirestore.instance.collection('users').doc(userId).get(),
+                          future: FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(userId)
+                              .get(),
                           builder: (context, snap) {
-                            final l10n = AppLocalizations.of(context)!;
                             if (snap.hasData && snap.data?.data() != null) {
                               return Padding(
                                 padding: const EdgeInsets.only(left: 4),
                                 child: UserBadgeWidget(
-                                  userData: snap.data!.data() as Map<String, dynamic>,
+                                  userData:
+                                      snap.data!.data() as Map<String, dynamic>,
                                   iconSize: 14,
                                 ),
                               );
@@ -625,29 +625,34 @@ class _CommentBubbleCard extends StatelessWidget {
                 ),
                 Text(
                   _formatTime(timestamp),
-                  style: GoogleFonts.outfit(fontSize: 11, color: textSecondary),
+                  style: FolioTypography.mono(fontSize: 10.5, color: t.inkMuted),
                 ),
                 if (isOwner)
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: Icon(Icons.more_horiz_rounded, size: 18, color: textSecondary),
+                    child: Icon(Icons.more_horiz_rounded,
+                        size: 18, color: t.inkSecondary),
                   ),
               ],
             ),
             const SizedBox(height: 8),
-            // Comment text
             Text(
               text,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.body(
                 fontSize: 14,
-                color: textPrimary.withValues(alpha: 0.9),
+                color: t.inkPrimary,
                 height: 1.5,
               ),
             ),
             if (isEdited)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.messageEdited, style: GoogleFonts.outfit(fontSize: 11, color: textSecondary, fontStyle: FontStyle.italic),
+                child: Text(
+                  l10n.messageEdited,
+                  style: FolioTypography.mono(
+                    fontSize: 10,
+                    color: t.inkMuted,
+                  ),
                 ),
               ),
           ],
@@ -657,10 +662,8 @@ class _CommentBubbleCard extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════
-//  INLINE COMMENT CARD
-// ═══════════════════════════════════════════
 class _InlineCommentCard extends StatelessWidget {
+  final FolioTokens t;
   final String userName;
   final String userPic;
   final String? userId;
@@ -669,14 +672,10 @@ class _InlineCommentCard extends StatelessWidget {
   final dynamic timestamp;
   final bool isEdited;
   final bool isOwner;
-  final bool isDark;
-  final Color cardColor;
-  final Color borderColor;
-  final Color textPrimary;
-  final Color textSecondary;
   final VoidCallback? onLongPress;
 
   const _InlineCommentCard({
+    required this.t,
     required this.userName,
     required this.userPic,
     this.userId,
@@ -685,11 +684,6 @@ class _InlineCommentCard extends StatelessWidget {
     this.timestamp,
     this.isEdited = false,
     required this.isOwner,
-    required this.isDark,
-    required this.cardColor,
-    required this.borderColor,
-    required this.textPrimary,
-    required this.textSecondary,
     this.onLongPress,
   });
 
@@ -706,48 +700,56 @@ class _InlineCommentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
-      onLongPress: onLongPress,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FolioBentoCard(
+        onLongPress: onLongPress,
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 0.8),
-        ),
+        borderRadius: FolioMetrics.midRadius,
+        backgroundColor: t.surfaceElevated,
+        borderColor: isOwner
+            ? t.signalCoral.withValues(alpha: 0.35)
+            : t.borderSubtle,
+        enableHaptics: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // User row
             Row(
               children: [
-                CircleAvatar(
+                CodexAvatar(
+                  imageUrl: userPic,
+                  name: userName,
                   radius: 16,
-                  backgroundImage: NetworkImage(userPic),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Row(
                     children: [
-                      Text(
-                        userName,
-                        style: GoogleFonts.outfit(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.orange,
+                      Flexible(
+                        child: Text(
+                          userName,
+                          style: FolioTypography.body(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: t.signalCoral,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (userId != null)
                         FutureBuilder<DocumentSnapshot>(
-                          future: FirebaseFirestore.instance.collection('users').doc(userId).get(),
+                          future: FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(userId)
+                              .get(),
                           builder: (context, snap) {
-                            final l10n = AppLocalizations.of(context)!;
                             if (snap.hasData && snap.data?.data() != null) {
                               return Padding(
                                 padding: const EdgeInsets.only(left: 4),
                                 child: UserBadgeWidget(
-                                  userData: snap.data!.data() as Map<String, dynamic>,
+                                  userData:
+                                      snap.data!.data() as Map<String, dynamic>,
                                   iconSize: 14,
                                 ),
                               );
@@ -760,36 +762,34 @@ class _InlineCommentCard extends StatelessWidget {
                 ),
                 Text(
                   _formatTime(timestamp),
-                  style: GoogleFonts.outfit(fontSize: 11, color: textSecondary),
+                  style: FolioTypography.mono(fontSize: 10.5, color: t.inkMuted),
                 ),
                 if (isOwner)
                   Padding(
                     padding: const EdgeInsets.only(left: 6),
-                    child: Icon(Icons.more_horiz_rounded, size: 18, color: textSecondary),
+                    child: Icon(Icons.more_horiz_rounded,
+                        size: 18, color: t.inkSecondary),
                   ),
               ],
             ),
             const SizedBox(height: 10),
-            // Quoted selection
             if (selection.isNotEmpty)
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.orange.withValues(alpha: 0.08)
-                      : Colors.orange.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
+                  color: t.signalCoral.withValues(alpha: 0.08),
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.innerRadius),
                   border: Border(
-                    left: BorderSide(color: Colors.orange.withValues(alpha: 0.5), width: 3),
+                    left: BorderSide(color: t.signalCoral, width: 3),
                   ),
                 ),
                 child: Text(
                   "\"$selection\"",
-                  style: GoogleFonts.outfit(
+                  style: FolioTypography.body(
                     fontSize: 12.5,
-                    fontStyle: FontStyle.italic,
-                    color: textSecondary,
+                    color: t.inkSecondary,
                     height: 1.4,
                   ),
                   maxLines: 3,
@@ -797,19 +797,23 @@ class _InlineCommentCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 8),
-            // Comment text
             Text(
               commentText,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.body(
                 fontSize: 14,
-                color: textPrimary.withValues(alpha: 0.9),
+                color: t.inkPrimary,
                 height: 1.5,
               ),
             ),
             if (isEdited)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.messageEdited, style: GoogleFonts.outfit(fontSize: 11, color: textSecondary, fontStyle: FontStyle.italic),
+                child: Text(
+                  l10n.messageEdited,
+                  style: FolioTypography.mono(
+                    fontSize: 10,
+                    color: t.inkMuted,
+                  ),
                 ),
               ),
           ],

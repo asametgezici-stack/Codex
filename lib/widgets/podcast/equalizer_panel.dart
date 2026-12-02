@@ -61,7 +61,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E24),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -72,7 +72,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
               const Icon(Icons.equalizer, color: Colors.deepPurpleAccent, size: 24),
               const SizedBox(width: 12),
               Text(
-                l10n.equalizer ?? 'Ekolayzır',
+                l10n.equalizer,
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontSize: 18,
@@ -107,8 +107,8 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
                     margin: const EdgeInsets.only(right: 12),
                     decoration: BoxDecoration(
                       color: isActive 
-                          ? Colors.deepPurpleAccent.withOpacity(0.2)
-                          : Colors.white.withOpacity(0.05),
+                          ? Colors.deepPurpleAccent.withValues(alpha: 0.2)
+                          : Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(16),
                       border: isActive 
                           ? Border.all(color: Colors.deepPurpleAccent)
@@ -144,7 +144,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
           
           // Bass slider
           _buildSlider(
-            label: l10n.bass ?? 'Bas',
+            label: l10n.bass,
             value: _bass,
             icon: Icons.speaker,
             color: Colors.orangeAccent,
@@ -158,7 +158,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
           
           // Treble slider
           _buildSlider(
-            label: l10n.treble ?? 'Tiz',
+            label: l10n.treble,
             value: _treble,
             icon: Icons.graphic_eq,
             color: Colors.cyanAccent,
@@ -180,7 +180,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
               widget.onChanged(0, 0);
             },
             icon: const Icon(Icons.refresh, size: 18),
-            label: Text(l10n.reset ?? 'Sıfırla'),
+            label: Text(l10n.reset),
             style: TextButton.styleFrom(foregroundColor: Colors.white54),
           ),
         ],
@@ -210,7 +210,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -228,7 +228,7 @@ class _EqualizerPanelState extends State<EqualizerPanel> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: color,
-            inactiveTrackColor: color.withOpacity(0.2),
+            inactiveTrackColor: color.withValues(alpha: 0.2),
             thumbColor: Colors.white,
             trackHeight: 6,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),

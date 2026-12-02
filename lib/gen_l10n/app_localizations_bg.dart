@@ -6990,7 +6990,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get ornCodex32Buyuk => 'Пример: Основна актуализация на Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Създайте и монтирайте нов дял';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Автоматично създава чернови';
@@ -7104,8 +7104,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get fotografYuklenemediE => 'Неуспешно зареждане на снимка: д';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Създаден и свързан нов раздел: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Създаден и свързан нов раздел';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7196,7 +7195,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get sesDosyasiSecilirkenHata => 'Грешка при избора на аудио файл: д';
 
   @override
-  String get konumAlinamadiE => 'Неуспешно получаване на местоположение: e';
+  String get konumAlinamadiE => 'Неуспешно получаване на местоположение';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7271,7 +7270,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get yorumBegenisi => 'Харесвания на коментари';
 
   @override
-  String get oynatmaHatasiE => 'Грешка при възпроизвеждане: e';
+  String get oynatmaHatasiE => 'Грешка при възпроизвеждане';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7356,7 +7355,7 @@ class AppLocalizationsBg extends AppLocalizations {
   String get mesajiniz => 'Вашето съобщение...';
 
   @override
-  String get hataOlustuE => 'Възникна грешка: e';
+  String get hataOlustuE => 'Възникна грешка';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Известията се изпращат...';

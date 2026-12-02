@@ -11,9 +11,14 @@ import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/chat_service.dart';
 import '../../services/channel_service.dart';
+import '../../services/firestore_helper.dart';
 import '../../services/message_cache_service.dart';
+import '../../services/user_service.dart';
 import '../../models/chat_message.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/author_avatar.dart';
+import '../../widgets/common/codex_cached_image.dart';
+import '../../widgets/skeleton/skeleton_loaders.dart';
 import '../../widgets/user_badge_widget.dart';
 import '../../utils/author_resolver.dart';
 import 'profile/web_public_profile_screen.dart';
@@ -63,6 +68,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _messagesScrollController = ScrollController();
+  final FocusNode _composerFocusNode = FocusNode();
   String _searchQuery = "";
 
   // Active Messages State for 0ms transition
@@ -90,6 +96,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
     _messageController.dispose();
     _searchController.dispose();
     _messagesScrollController.dispose();
+    _composerFocusNode.dispose();
     super.dispose();
   }
 
@@ -208,32 +215,46 @@ class _WebChatScreenState extends State<WebChatScreen> {
     });
   }
 
-  void _sendMessage() async {
+  Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
-    _messageController.clear();
-
-    if (_activeTab == 0 && _selectedChatId != null && _selectedOtherUserId != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      final senderName = user?.displayName ?? 'Okur';
-      await _chatService.sendMessage(
-        chatId: _selectedChatId!,
-        senderId: _currentUserId,
-        receiverId: _selectedOtherUserId!,
-        content: text,
-        type: 'text',
-        senderName: senderName,
-      );
-    } else if (_activeTab == 1 && _selectedChannelId != null) {
-      final user = FirebaseAuth.instance.currentUser;
-      await _channelService.sendMessage(
-        channelId: _selectedChannelId!,
-        content: text,
-        type: 'text',
-        senderName: user?.displayName ?? 'Okur',
-        senderImage: user?.photoURL ?? '',
-      );
+    try {
+      bool sent = false;
+      if (_activeTab == 0 && _selectedChatId != null && _selectedOtherUserId != null) {
+        final user = FirebaseAuth.instance.currentUser;
+        final senderName = user?.displayName ?? 'Okur';
+        await _chatService.sendMessage(
+          chatId: _selectedChatId!,
+          senderId: _currentUserId,
+          receiverId: _selectedOtherUserId!,
+          content: text,
+          type: 'text',
+          senderName: senderName,
+        );
+        sent = true;
+      } else if (_activeTab == 1 && _selectedChannelId != null) {
+        final user = FirebaseAuth.instance.currentUser;
+        await _channelService.sendMessage(
+          channelId: _selectedChannelId!,
+          content: text,
+          type: 'text',
+          senderName: user?.displayName ?? 'Okur',
+          senderImage: user?.photoURL ?? '',
+        );
+        sent = true;
+      }
+      if (sent && mounted) {
+        _messageController.clear();
+      }
+    } catch (e) {
+      debugPrint('WebChat send error: $e');
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${l10n.error}: $e'), backgroundColor: Colors.redAccent),
+        );
+      }
     }
   }
 
@@ -275,7 +296,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fotografYuklenemediE)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.fotografYuklenemediE}: $e')));
       }
     } finally {
       if (mounted) setState(() => _isUploadingImage = false);
@@ -286,26 +307,45 @@ class _WebChatScreenState extends State<WebChatScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = widget.isDarkMode;
-    final bg = isDark ? const Color(0xFF0D0C15) : const Color(0xFFF7F8FA);
-    final cardBg = isDark ? const Color(0xFF151422) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08);
+    final tokens = CodexTokens.of(context);
+    final bg = tokens.bgCanvas;
+    final cardBg = tokens.surfaceCard;
+    final borderColor = tokens.borderSubtle;
 
     return Scaffold(
       backgroundColor: bg,
-      body: Row(
-        children: [
-          // 1. Navigation Rail / Conversation List (360px)
-          _buildConversationsColumn(isDark, cardBg, borderColor, l10n),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 760;
+          final showRightPanel = constraints.maxWidth >= 1120 &&
+              _isRightPanelOpen &&
+              _activeTab == 0 &&
+              _selectedOtherUserId != null;
 
-          // 2. Active Chat Canvas (Expanded)
-          Expanded(
-            child: _buildChatWorkstation(isDark, cardBg, borderColor, l10n),
-          ),
+          if (isNarrow) {
+            final hasSelection = (_activeTab == 0 && _selectedChatId != null) ||
+                (_activeTab == 1 && _selectedChannelId != null);
+            return hasSelection
+                ? _buildChatWorkstation(isDark, cardBg, borderColor, l10n)
+                : _buildConversationsColumn(isDark, cardBg, borderColor, l10n, width: constraints.maxWidth);
+          }
 
-          // 3. Collapsible Right Info Sidebar (300px)
-          if (_isRightPanelOpen && _activeTab == 0 && _selectedOtherUserId != null)
-            _buildUserInfoSidebar(isDark, cardBg, borderColor, l10n),
-        ],
+          return Row(
+            children: [
+              // 1. Navigation Rail / Conversation List
+              _buildConversationsColumn(isDark, cardBg, borderColor, l10n),
+
+              // 2. Active Chat Canvas (Expanded)
+              Expanded(
+                child: _buildChatWorkstation(isDark, cardBg, borderColor, l10n),
+              ),
+
+              // 3. Collapsible Right Info Sidebar (300px)
+              if (showRightPanel)
+                _buildUserInfoSidebar(isDark, cardBg, borderColor, l10n),
+            ],
+          );
+        },
       ),
     );
   }
@@ -315,10 +355,11 @@ class _WebChatScreenState extends State<WebChatScreen> {
     bool isDark,
     Color cardBg,
     Color borderColor,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    double width = 360,
+  }) {
     return Container(
-      width: 360,
+      width: width,
       decoration: BoxDecoration(
         color: cardBg,
         border: Border(right: BorderSide(color: borderColor)),
@@ -457,7 +498,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
       stream: _chatService.streamChats(_currentUserId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting && snapshot.data == null) {
-          return const Center(child: CircularProgressIndicator(color: Colors.orange, strokeWidth: 2));
+          return const NotificationListSkeleton(count: 6);
         }
 
         final docs = snapshot.data?.docs ?? [];
@@ -637,7 +678,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
       stream: _channelService.streamChannels(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting && snapshot.data == null) {
-          return const Center(child: CircularProgressIndicator(color: Colors.orange, strokeWidth: 2));
+          return const NotificationListSkeleton(count: 6);
         }
 
         var docs = snapshot.data?.docs ?? [];
@@ -683,11 +724,16 @@ class _WebChatScreenState extends State<WebChatScreen> {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.orange.withValues(alpha: 0.15),
-                      backgroundImage: img.isNotEmpty ? NetworkImage(img) : null,
-                      child: img.isEmpty ? const Icon(Icons.tag, color: Colors.orange, size: 18) : null,
+                    Builder(
+                      builder: (context) {
+                        final provider = CodexCachedImage.safeProvider(img);
+                        return CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.orange.withValues(alpha: 0.15),
+                          backgroundImage: provider,
+                          child: provider == null ? const Icon(Icons.tag, color: Colors.orange, size: 18) : null,
+                        );
+                      },
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -851,21 +897,36 @@ class _WebChatScreenState extends State<WebChatScreen> {
                           ),
                         ],
                       ),
-                      Text(
-                        otherHandle.isNotEmpty ? "@${otherHandle.replaceAll('@', '')} • ${l10n.cevrimici}" : l10n.cevrimici,
-                        style: GoogleFonts.outfit(fontSize: 12, color: Colors.green),
-                      ),
+                      if (otherHandle.isNotEmpty || _selectedOtherUserData?['isOnline'] == true)
+                        Text(
+                          _selectedOtherUserData?['isOnline'] == true
+                              ? (otherHandle.isNotEmpty
+                                  ? "@${otherHandle.replaceAll('@', '')} • ${l10n.cevrimici}"
+                                  : l10n.cevrimici)
+                              : "@${otherHandle.replaceAll('@', '')}",
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            color: _selectedOtherUserData?['isOnline'] == true
+                                ? Colors.green
+                                : (isDark ? Colors.white54 : Colors.black54),
+                          ),
+                        ),
                     ],
                   ),
                 ],
               ),
             ),
           ] else ...[
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: Colors.orange.withValues(alpha: 0.15),
-              backgroundImage: channelImg.isNotEmpty ? NetworkImage(channelImg) : null,
-              child: channelImg.isEmpty ? const Icon(Icons.tag, color: Colors.orange, size: 18) : null,
+            Builder(
+              builder: (context) {
+                final provider = CodexCachedImage.safeProvider(channelImg);
+                return CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Colors.orange.withValues(alpha: 0.15),
+                  backgroundImage: provider,
+                  child: provider == null ? const Icon(Icons.tag, color: Colors.orange, size: 18) : null,
+                );
+              },
             ),
             const SizedBox(width: 14),
             Column(
@@ -1047,7 +1108,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
                         end: Alignment.bottomRight,
                       )
                     : null,
-                color: isMe ? null : (isDark ? const Color(0xFF1E1D2E) : Colors.white),
+                color: isMe ? null : CodexTokens.of(context).surfaceCard,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
@@ -1065,11 +1126,12 @@ class _WebChatScreenState extends State<WebChatScreen> {
               child: msg.type == 'image'
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.network(
-                        msg.content,
+                      child: CodexCachedImage(
+                        imageUrl: msg.content,
                         width: 320,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        memCacheWidth: 640,
+                        errorWidget: Container(
                           width: 240,
                           height: 160,
                           color: Colors.grey.shade900,
@@ -1133,7 +1195,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
           // Message input field
           Expanded(
             child: KeyboardListener(
-              focusNode: FocusNode(),
+              focusNode: _composerFocusNode,
               onKeyEvent: (event) {
                 if (event is KeyDownEvent &&
                     event.logicalKey == LogicalKeyboardKey.enter &&
@@ -1202,8 +1264,9 @@ class _WebChatScreenState extends State<WebChatScreen> {
     final name = userData['name'] ?? _selectedOtherUserName;
     final username = userData['username'] ?? '';
     final bio = userData['bio'] ?? '';
-    final profilePic = userData['avatarUrl'] ?? userData['profilePic'] ?? _selectedOtherUserImg;
-    final bannerUrl = userData['bannerUrl'] ?? '';
+    final profilePic = userData['profilePic'] ?? userData['profileImageUrl'] ?? userData['avatarUrl'] ?? _selectedOtherUserImg;
+    final bannerUrl = (userData['bannerUrl'] ?? '').toString();
+    final bannerProvider = CodexCachedImage.safeProvider(bannerUrl);
 
     return Container(
       width: 300,
@@ -1223,8 +1286,8 @@ class _WebChatScreenState extends State<WebChatScreen> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.orange.withValues(alpha: 0.2),
-                    image: bannerUrl.isNotEmpty
-                        ? DecorationImage(image: NetworkImage(bannerUrl), fit: BoxFit.cover)
+                    image: bannerProvider != null
+                        ? DecorationImage(image: bannerProvider, fit: BoxFit.cover)
                         : null,
                   ),
                 ),
@@ -1313,10 +1376,19 @@ class _WebChatScreenState extends State<WebChatScreen> {
       context: context,
       builder: (ctx) {
         String query = "";
+        Timer? debounce;
+        List<Map<String, dynamic>>? searchedUsers;
+        bool isSearching = false;
+        final Future<QuerySnapshot> initialUsersFuture =
+            FirestoreHelper.getSmartData(
+          FirebaseFirestore.instance.collection('users').limit(25),
+          refreshInterval: const Duration(minutes: 10),
+        );
+
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return Dialog(
-              backgroundColor: isDark ? const Color(0xFF1A1926) : Colors.white,
+              backgroundColor: CodexTokens.of(context).surfaceCard,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: Container(
                 width: 480,
@@ -1334,14 +1406,40 @@ class _WebChatScreenState extends State<WebChatScreen> {
                         ),
                         IconButton(
                           icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.pop(dialogCtx),
+                          onPressed: () {
+                            debounce?.cancel();
+                            Navigator.pop(dialogCtx);
+                          },
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       autofocus: true,
-                      onChanged: (v) => setDialogState(() => query = v.trim().toLowerCase()),
+                      onChanged: (v) {
+                        final clean = v.trim();
+                        debounce?.cancel();
+                        setDialogState(() {
+                          query = clean.toLowerCase();
+                          if (clean.isEmpty) {
+                            searchedUsers = null;
+                            isSearching = false;
+                          }
+                        });
+                        if (clean.isEmpty) return;
+                        debounce = Timer(const Duration(milliseconds: 300), () async {
+                          setDialogState(() => isSearching = true);
+                          final results =
+                              await UserService.instance.searchUsers(clean);
+                          if (!dialogCtx.mounted) return;
+                          setDialogState(() {
+                            searchedUsers = results
+                                .where((u) => u['uid'] != _currentUserId)
+                                .toList();
+                            isSearching = false;
+                          });
+                        });
+                      },
                       decoration: InputDecoration(
                         hintText: l10n.yazarVeyaKullaniciAra,
                         prefixIcon: const Icon(Icons.search),
@@ -1351,23 +1449,28 @@ class _WebChatScreenState extends State<WebChatScreen> {
                     ),
                     const SizedBox(height: 16),
                     Expanded(
-                      child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance.collection('users').limit(30).snapshots(),
+                      child: FutureBuilder<QuerySnapshot>(
+                        future: initialUsersFuture,
                         builder: (c, snap) {
-                          if (!snap.hasData) {
-                            return const Center(child: CircularProgressIndicator(color: Colors.orange));
+                          if ((query.isEmpty && !snap.hasData) || isSearching) {
+                            return const NotificationListSkeleton(count: 6);
                           }
-                          var users = snap.data!.docs
-                              .where((d) => d.id != _currentUserId)
-                              .map((d) => {'uid': d.id, ...(d.data() as Map<String, dynamic>)})
-                              .toList();
 
-                          if (query.isNotEmpty) {
-                            users = users.where((u) {
-                              final name = (u['displayName'] ?? u['fullName'] ?? u['name'] ?? '').toString().toLowerCase();
-                              final handle = (u['username'] ?? '').toString().toLowerCase();
-                              return name.contains(query) || handle.contains(query);
-                            }).toList();
+                          List<Map<String, dynamic>> users;
+                          if (query.isNotEmpty && searchedUsers != null) {
+                            users = searchedUsers!;
+                          } else {
+                            users = (snap.data?.docs ?? [])
+                                .where((d) => d.id != _currentUserId)
+                                .map((d) => {'uid': d.id, ...(d.data() as Map<String, dynamic>)})
+                                .toList();
+                            if (query.isNotEmpty) {
+                              users = users.where((u) {
+                                final name = (u['displayName'] ?? u['fullName'] ?? u['name'] ?? '').toString().toLowerCase();
+                                final handle = (u['username'] ?? '').toString().toLowerCase();
+                                return name.contains(query) || handle.contains(query);
+                              }).toList();
+                            }
                           }
 
                           if (users.isEmpty) {
@@ -1384,7 +1487,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
                               final uId = u['uid'] ?? '';
                               final name = u['displayName'] ?? u['fullName'] ?? u['name'] ?? l10n.author;
                               final handle = u['username'] ?? '';
-                              final img = u['profileImageUrl'] ?? u['avatarUrl'] ?? u['profilePic'] ?? '';
+                              final img = (u['profilePic'] ?? u['profileImageUrl'] ?? u['avatarUrl'] ?? '').toString();
 
                               return ListTile(
                                 leading: AuthorAvatar(name: name, imageUrl: img, radius: 20, showName: false),
@@ -1394,6 +1497,7 @@ class _WebChatScreenState extends State<WebChatScreen> {
                                     : null,
                                 trailing: const Icon(Icons.send_rounded, color: Colors.orange, size: 20),
                                 onTap: () {
+                                  debounce?.cancel();
                                   Navigator.pop(dialogCtx);
                                   _userCache[uId] = u;
                                   _selectUserDirectly(uId);

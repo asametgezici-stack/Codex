@@ -6935,7 +6935,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sekmeBulunamadi => 'Fliken hittades inte';
 
   @override
-  String get appleGirisHatasiE => 'Apple-inloggningsfel: e';
+  String get appleGirisHatasiE => 'Apple-inloggningsfel';
 
   @override
   String get profiliGoruntule => 'Visa profil';
@@ -6977,7 +6977,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ex: Codex 3.2 Stor uppdatering!';
 
   @override
-  String get yeniBolumOlusturVe => 'Skapa och montera ny partition';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Skapar automatiskt utkast';
@@ -7088,11 +7088,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dileOzelBildirim => 'SPRÅKSPECIFIK MEDDELANDE';
 
   @override
-  String get fotografYuklenemediE => 'Det gick inte att ladda foto: e';
+  String get fotografYuklenemediE => 'Det gick inte att ladda foto';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Nytt avsnitt skapat och länkat: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Nytt avsnitt skapat och länkat';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7174,16 +7173,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onizleTest => 'Förhandsgranska (Test)';
 
   @override
-  String get ceviriHatasiE => 'Översättningsfel: e';
+  String get ceviriHatasiE => 'Översättningsfel';
 
   @override
-  String get hataE => 'Fel: e';
+  String get hataE => 'Fel';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Fel vid val av ljudfil: e';
+  String get sesDosyasiSecilirkenHata => 'Fel vid val av ljudfil';
 
   @override
-  String get konumAlinamadiE => 'Det gick inte att få plats: e';
+  String get konumAlinamadiE => 'Det gick inte att få plats';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Reparationer sparar sekvensdata.';
@@ -7257,7 +7256,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get yorumBegenisi => 'Kommentera gilla';
 
   @override
-  String get oynatmaHatasiE => 'Uppspelningsfel: e';
+  String get oynatmaHatasiE => 'Uppspelningsfel';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7339,7 +7338,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get mesajiniz => 'Ditt meddelande...';
 
   @override
-  String get hataOlustuE => 'Fel uppstod: e';
+  String get hataOlustuE => 'Fel uppstod';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Aviseringar skickas...';

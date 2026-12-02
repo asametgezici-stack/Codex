@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,18 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../providers/locale_provider.dart';
 import '../../utils/web_url_helper.dart';
-import 'widgets/web_quick_search_dialog.dart';
+import 'widgets/web_app_shell.dart';
 
-import '../wallet_screen.dart';
-import '../subscribers_screen.dart';
-import '../my_subscriptions_screen.dart';
-import '../story_pricing_settings_screen.dart';
-import '../blocked_users_screen.dart';
-import '../book_club_screen.dart';
-import '../writing_marathon_screen.dart';
-import '../reading_challenges_screen.dart';
-import '../writing_streak_screen.dart';
-import '../codex_wrapped_screen.dart';
+import 'profile/web_settings_subpages.dart';
 import '../../widgets/web/web_info_dialog.dart';
 
 import 'library/web_library_screen.dart';
@@ -35,8 +25,7 @@ import 'discussion/web_discussion_detail_screen.dart';
 import 'leaderboard/web_leaderboard_screen.dart';
 import 'notification/web_notification_screen.dart';
 
-import '../discover_feed_screen.dart';
-import '../../widgets/auth/login_dialog.dart';
+import 'codys/web_codys_screen.dart';
 import 'home/web_home_screen.dart';
 import 'write/web_write_screen.dart';
 import 'dashboard/web_story_dashboard_screen.dart';
@@ -47,12 +36,14 @@ class WebMainScreen extends ConsumerStatefulWidget {
   final VoidCallback toggleTheme;
   final bool isDarkMode;
   final int initialTabIndex;
+  final String? initialExploreQuery;
 
   const WebMainScreen({
     super.key,
     required this.toggleTheme,
     required this.isDarkMode,
     this.initialTabIndex = 0,
+    this.initialExploreQuery,
   });
 
   @override
@@ -62,6 +53,7 @@ class WebMainScreen extends ConsumerStatefulWidget {
 class _WebMainScreenState extends ConsumerState<WebMainScreen> {
   AppLocalizations? get l10n => AppLocalizations.of(context);
   int _selectedIndex = 0;
+  final Set<int> _activatedTabs = <int>{};
   String? _exploreCategory;
   String? _exploreQuery;
   String? _chatInitialUserId;
@@ -97,6 +89,8 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTabIndex != 0 ? widget.initialTabIndex : _resolveInitialTabIndex();
+    _exploreQuery = widget.initialExploreQuery;
+    _activatedTabs.add(_selectedIndex);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _initFromUrl();
@@ -297,34 +291,38 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
       );
     } else if (path.startsWith('/wallet')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const WalletScreen(), title: l10n?.writerWallet ?? 'Wallet - Codex');
+      _pushSubpage(fullPath, const WebWalletPage(), title: l10n?.writerWallet ?? 'Wallet - Codex');
     } else if (path.startsWith('/subscribers')) {
       isSubpage = true;
-      _pushSubpage(fullPath, SubscribersScreen(writerId: currentUserId), title: l10n?.mySubscribers ?? 'Subscribers - Codex');
+      _pushSubpage(
+        fullPath,
+        WebSubscriptionsPage(currentUserId: currentUserId, initialTabIndex: 1),
+        title: l10n?.mySubscribers ?? 'Subscribers - Codex',
+      );
     } else if (path.startsWith('/subscriptions') || path.startsWith('/my-subscriptions')) {
       isSubpage = true;
-      _pushSubpage(fullPath, MySubscriptionsScreen(currentUserId: currentUserId), title: l10n?.mySubscriptionsTitle ?? 'Subscriptions - Codex');
+      _pushSubpage(fullPath, WebSubscriptionsPage(currentUserId: currentUserId), title: l10n?.mySubscriptionsTitle ?? 'Subscriptions - Codex');
     } else if (path.startsWith('/pricing-settings') || path.startsWith('/story-pricing')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const StoryPricingSettingsScreen(), title: l10n?.storyPricingSettings ?? 'Pricing Settings - Codex');
+      _pushSubpage(fullPath, const WebStoryPricingPage(), title: l10n?.storyPricingSettings ?? 'Pricing Settings - Codex');
     } else if (path.startsWith('/blocked-users') || path.startsWith('/blocked')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const BlockedUsersScreen(), title: l10n?.blockUser ?? 'Blocked Users - Codex');
+      _pushSubpage(fullPath, const WebBlockedUsersPage(), title: l10n?.blockUser ?? 'Blocked Users - Codex');
     } else if (path.startsWith('/book-club') || path.startsWith('/bookclub')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const BookClubScreen(), title: l10n?.bookClubTitle ?? 'Book Club - Codex');
+      _pushSubpage(fullPath, const WebBookClubPage(), title: l10n?.bookClubTitle ?? 'Book Club - Codex');
     } else if (path.startsWith('/writing-marathon') || path.startsWith('/marathon')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const WritingMarathonScreen(), title: l10n?.writingMarathon ?? 'Writing Marathon - Codex');
+      _pushSubpage(fullPath, const WebWritingMarathonPage(), title: l10n?.writingMarathon ?? 'Writing Marathon - Codex');
     } else if (path.startsWith('/writing-streak') || path.startsWith('/streak')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const WritingStreakScreen(), title: l10n?.writingStreak ?? 'Writing Streak - Codex');
+      _pushSubpage(fullPath, const WebWritingStreakPage(), title: l10n?.writingStreak ?? 'Writing Streak - Codex');
     } else if (path.startsWith('/reading-challenges') || path.startsWith('/challenges')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const ReadingChallengesScreen(), title: l10n?.readingChallenges ?? 'Reading Challenges - Codex');
+      _pushSubpage(fullPath, const WebReadingChallengesPage(), title: l10n?.readingChallenges ?? 'Reading Challenges - Codex');
     } else if (path.startsWith('/wrapped') || path.startsWith('/codex-wrapped')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const CodexWrappedScreen(), title: l10n?.codexWrapped1 ?? 'Codex Wrapped');
+      _pushSubpage(fullPath, const WebCodexWrappedPage(), title: l10n?.codexWrapped1 ?? 'Codex Wrapped');
     } else if (path.startsWith('/legal') || path.startsWith('/legal-disclosure') || path.startsWith('/legal-notice')) {
       isSubpage = true;
       WebUrlHelper.setTitle(l10n?.legalNotice ?? 'Legal Notice - Codex');
@@ -435,7 +433,7 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
       _pushSubpage(fullPath, const WebNotificationScreen(), title: '${l10n?.notifications ?? "Notifications"} - Codex');
     } else if (path.startsWith('/codys') || path.startsWith('/discover')) {
       isSubpage = true;
-      _pushSubpage(fullPath, const DiscoverFeedScreen(), title: "Cody's - Codex");
+      _pushSubpage(fullPath, const WebCodysScreen(), title: "Cody's - Codex");
     } else if (path.startsWith('/manage-story') || path.startsWith('/manage') || path.startsWith('/story-dashboard')) {
       final storyId = queryParams['id'] ?? 
           (uri.pathSegments.length > 1 ? uri.pathSegments[1] : null);
@@ -482,7 +480,12 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
     }
 
     if (_selectedIndex != targetIndex) {
-      setState(() => _selectedIndex = targetIndex);
+      setState(() {
+        _selectedIndex = targetIndex;
+        _activatedTabs.add(targetIndex);
+      });
+    } else {
+      _activatedTabs.add(targetIndex);
     }
     if (!isSubpage) {
       _updateTabTitle(targetIndex);
@@ -496,6 +499,7 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
     }
     setState(() {
       _selectedIndex = index;
+      _activatedTabs.add(index);
       if (category != null) _exploreCategory = category;
       if (query != null) _exploreQuery = query;
     });
@@ -528,364 +532,50 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
     }
   }
 
-  Widget _buildWebHeaderActions(Color iconColor) {
-    final l10n = AppLocalizations.of(context)!;
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-
-    return StreamBuilder<DocumentSnapshot>(
-      stream: currentUserId.isEmpty
-          ? null
-          : FirebaseFirestore.instance
-              .collection('users')
-              .doc(currentUserId)
-              .snapshots(),
-      builder: (context, snapshot) {
-        final userData = snapshot.data?.data() as Map<String, dynamic>?;
-        int coins = userData?['codexCoins'] ?? 0;
-
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (currentUserId.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: 15),
-                child: ElevatedButton.icon(
-                  onPressed: () => LoginDialog.show(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    elevation: 1,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  icon: const Icon(Icons.login_rounded, size: 16),
-                  label: Text(
-                    l10n.login,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                ),
-              )
-            else
-              Container(
-                margin: const EdgeInsets.only(right: 15),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                    const SizedBox(width: 6),
-                    Text("$coins",
-                        style: const TextStyle(
-                            color: Colors.orange, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
-            _buildActionIcon(Icons.emoji_events_outlined, l10n.leaderboard, () {
-              WebUrlHelper.setUrl('/leaderboard');
-              WebUrlHelper.setTitle(l10n.leaderboard);
-              Navigator.push(context, MaterialPageRoute(builder: (c) => const WebLeaderboardScreen())).then((_) {
-                WebUrlHelper.setUrl(_routes[_selectedIndex]);
-                _updateTabTitle(_selectedIndex);
-              });
-            }, iconColor),
-            _buildActionIcon(Icons.notifications_outlined, l10n.notifications, () {
-              WebUrlHelper.setUrl('/notifications');
-              WebUrlHelper.setTitle(l10n.notifications);
-              Navigator.push(context, MaterialPageRoute(builder: (c) => const WebNotificationScreen())).then((_) {
-                WebUrlHelper.setUrl(_routes[_selectedIndex]);
-                _updateTabTitle(_selectedIndex);
-              });
-            }, iconColor),
-            const SizedBox(width: 6),
-            // Language Selector Button
-            PopupMenuButton<String>(
-              tooltip: l10n.dilLanguage,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.language, color: iconColor, size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      currentLangCode.toUpperCase(),
-                      style: TextStyle(
-                        color: iconColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-                  ],
-                ),
-              ),
-              onSelected: (String code) {
-                ref.read(localeProvider.notifier).setLocale(code);
-              },
-              itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-                final name = kLanguageNames[code] ?? code.toUpperCase();
-                final isSelected = code == currentLangCode;
-                return PopupMenuItem<String>(
-                  value: code,
-                  child: Row(
-                    children: [
-                      Text(
-                        name,
-                        style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? Colors.orange : null,
-                        ),
-                      ),
-                      if (isSelected) ...[
-                        const Spacer(),
-                        const Icon(Icons.check, size: 18, color: Colors.orange),
-                      ],
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(width: 10),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildActionIcon(
-      IconData icon, String tooltip, VoidCallback onTap, Color color) {
-    return IconButton(
-      icon: Icon(icon, color: color),
-      tooltip: tooltip,
-      onPressed: onTap,
-    );
-  }
-
-  Widget _buildGuestBanner(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.orange.shade800,
-            Colors.deepOrange.shade600,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.webGuestBannerText,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.deepOrange.shade700,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: Text(
-                  l10n.login,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final iconColor = widget.isDarkMode ? Colors.white : Colors.black87;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-            WebQuickSearchDialog.show(context),
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
-            WebQuickSearchDialog.show(context),
-      },
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(88.0),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            border:
-                Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-          ),
-          child: Row(
-            children: [
-              InkWell(
-                onTap: () => _onNavigateTab(0),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    height: 72,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 32),
-              Expanded(
-                child: Container(
-                  height: 45,
-                  constraints: const BoxConstraints(maxWidth: 500),
-                  child: TextField(
-                    controller: _searchController,
-                    onSubmitted: (query) {
-                      if (query.trim().isNotEmpty) {
-                        _onNavigateTab(1, query: query.trim());
-                      }
-                    },
-                    decoration: InputDecoration(
-                      hintText: l10n.searchBookTitle,
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(25),
-                          borderSide: BorderSide.none),
-                      filled: true,
-                      fillColor: Colors.grey.withValues(alpha: 0.1),
-                    ),
-                  ),
-                ),
-              ),
-              const Spacer(),
-              _buildWebHeaderActions(iconColor),
-            ],
-          ),
-        ),
-      ),
-      body: Column(
+    return WebAppShell(
+      selectedTabIndex: _selectedIndex,
+      onSelectTab: _onNavigateTab,
+      returnPath: _routes[_selectedIndex],
+      searchController: _searchController,
+      child: IndexedStack(
+        index: _selectedIndex,
         children: [
-          if (currentUserId.isEmpty) _buildGuestBanner(context, l10n),
-          Expanded(
-            child: Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _onNavigateTab,
-                  labelType: NavigationRailLabelType.all,
-                  minWidth: 100,
-                  destinations: [
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.home_outlined),
-                        selectedIcon: const Icon(Icons.home),
-                        label: Text(l10n.homeTab)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.explore_outlined),
-                        selectedIcon: const Icon(Icons.explore),
-                        label: Text(l10n.explore)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.forum_outlined),
-                        selectedIcon: const Icon(Icons.forum),
-                        label: Text(l10n.discussionTitle)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.mark_chat_unread_outlined),
-                        selectedIcon: const Icon(Icons.mark_chat_unread),
-                        label: Text(l10n.messagesTab)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.edit_note_outlined),
-                        selectedIcon: const Icon(Icons.edit_note),
-                        label: Text(l10n.writeTab)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.book_outlined),
-                        selectedIcon: const Icon(Icons.book),
-                        label: Text(l10n.library)),
-                    NavigationRailDestination(
-                        icon: const Icon(Icons.person_outline),
-                        selectedIcon: const Icon(Icons.person),
-                        label: Text(l10n.profile)),
-                  ],
-                ),
-                const VerticalDivider(thickness: 1, width: 1),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1400),
-                      child: IndexedStack(
-                        index: _selectedIndex,
-                        children: [
-                          WebHomeScreen(onNavigateTab: _onNavigateTab),
-                          WebExploreScreen(
-                            initialCategory: _exploreCategory,
-                            initialQuery: _exploreQuery,
-                          ),
-                          WebDiscussionScreen(isDarkMode: widget.isDarkMode),
-                          WebChatScreen(
-                            isDarkMode: widget.isDarkMode,
-                            initialUserId: _chatInitialUserId,
-                          ),
-                          const WebWriteScreen(),
-                          WebLibraryScreen(onNavigateTab: _onNavigateTab),
-                          WebProfileScreen(
-                            toggleTheme: widget.toggleTheme,
-                            isDarkMode: widget.isDarkMode,
-                            onNavigateTab: _onNavigateTab,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _activatedTabs.contains(0)
+              ? WebHomeScreen(onNavigateTab: _onNavigateTab)
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(1)
+              ? WebExploreScreen(
+                  initialCategory: _exploreCategory,
+                  initialQuery: _exploreQuery,
+                )
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(2)
+              ? WebDiscussionScreen(isDarkMode: widget.isDarkMode)
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(3)
+              ? WebChatScreen(
+                  isDarkMode: widget.isDarkMode,
+                  initialUserId: _chatInitialUserId,
+                )
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(4)
+              ? const WebWriteScreen()
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(5)
+              ? WebLibraryScreen(onNavigateTab: _onNavigateTab)
+              : const SizedBox.shrink(),
+          _activatedTabs.contains(6)
+              ? WebProfileScreen(
+                  toggleTheme: widget.toggleTheme,
+                  isDarkMode: widget.isDarkMode,
+                  onNavigateTab: _onNavigateTab,
+                )
+              : const SizedBox.shrink(),
         ],
       ),
-    ),),);
+    );
   }
 }
 

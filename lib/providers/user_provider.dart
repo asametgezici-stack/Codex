@@ -1,11 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../services/user_session_stream.dart';
 
 part 'user_provider.g.dart';
 
 @riverpod
 Stream<DocumentSnapshot> userStream(Ref ref, String userId) {
-  return FirebaseFirestore.instance.collection('users').doc(userId).snapshots();
+  return UserSessionStream.instance.streamFor(userId);
 }
 
 @riverpod

@@ -9,6 +9,7 @@ class GiftItem {
   final String id;
   final String emoji;
   final String name;
+  final String nameEn;
   final int cost;
   final Color color;
 
@@ -16,21 +17,25 @@ class GiftItem {
     required this.id,
     required this.emoji,
     required this.name,
+    required this.nameEn,
     required this.cost,
     required this.color,
   });
+
+  String localizedName(String localeName) =>
+      localeName.startsWith('tr') ? name : nameEn;
 }
 
 /// Predefined gift items
 const List<GiftItem> availableGifts = [
-  GiftItem(id: 'coffee', emoji: '☕', name: 'Kahve', cost: 5, color: Color(0xFF8B4513)),
-  GiftItem(id: 'heart', emoji: '❤️', name: 'Kalp', cost: 10, color: Color(0xFFE91E63)),
-  GiftItem(id: 'star', emoji: '⭐', name: 'Yıldız', cost: 15, color: Color(0xFFFFD700)),
-  GiftItem(id: 'crown', emoji: '👑', name: 'Taç', cost: 25, color: Color(0xFFFFD700)),
-  GiftItem(id: 'rocket', emoji: '🚀', name: 'Roket', cost: 50, color: Color(0xFF3F51B5)),
-  GiftItem(id: 'diamond', emoji: '💎', name: 'Elmas', cost: 100, color: Color(0xFF00BCD4)),
-  GiftItem(id: 'unicorn', emoji: '🦄', name: 'Unicorn', cost: 200, color: Color(0xFFE040FB)),
-  GiftItem(id: 'treasure', emoji: '💰', name: 'Hazine', cost: 500, color: Color(0xFFFFD700)),
+  GiftItem(id: 'coffee', emoji: '☕', name: 'Kahve', nameEn: 'Coffee', cost: 5, color: Color(0xFF8B4513)),
+  GiftItem(id: 'heart', emoji: '❤️', name: 'Kalp', nameEn: 'Heart', cost: 10, color: Color(0xFFE91E63)),
+  GiftItem(id: 'star', emoji: '⭐', name: 'Yıldız', nameEn: 'Star', cost: 15, color: Color(0xFFFFD700)),
+  GiftItem(id: 'crown', emoji: '👑', name: 'Taç', nameEn: 'Crown', cost: 25, color: Color(0xFFFFD700)),
+  GiftItem(id: 'rocket', emoji: '🚀', name: 'Roket', nameEn: 'Rocket', cost: 50, color: Color(0xFF3F51B5)),
+  GiftItem(id: 'diamond', emoji: '💎', name: 'Elmas', nameEn: 'Diamond', cost: 100, color: Color(0xFF00BCD4)),
+  GiftItem(id: 'unicorn', emoji: '🦄', name: 'Unicorn', nameEn: 'Unicorn', cost: 200, color: Color(0xFFE040FB)),
+  GiftItem(id: 'treasure', emoji: '💰', name: 'Hazine', nameEn: 'Treasure', cost: 500, color: Color(0xFFFFD700)),
 ];
 
 /// Animated Gift Selection Sheet
@@ -91,7 +96,7 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
           end: Alignment.bottomCenter,
           colors: [
             Theme.of(context).scaffoldBackgroundColor,
-            Theme.of(context).scaffoldBackgroundColor.withOpacity(0.95),
+            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
           ],
         ),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -131,7 +136,7 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.2),
+                    color: Colors.amber.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -188,8 +193,8 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    _selectedGift!.color.withOpacity(0.1),
-                    _selectedGift!.color.withOpacity(0.05),
+                    _selectedGift!.color.withValues(alpha: 0.1),
+                    _selectedGift!.color.withValues(alpha: 0.05),
                   ],
                 ),
               ),
@@ -202,8 +207,8 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          _selectedGift!.color.withOpacity(0.3),
-                          _selectedGift!.color.withOpacity(0.1),
+                          _selectedGift!.color.withValues(alpha: 0.3),
+                          _selectedGift!.color.withValues(alpha: 0.1),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
@@ -266,10 +271,10 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
         decoration: BoxDecoration(
           gradient: isSelected
               ? LinearGradient(
-                  colors: [gift.color.withOpacity(0.3), gift.color.withOpacity(0.1)],
+                  colors: [gift.color.withValues(alpha: 0.3), gift.color.withValues(alpha: 0.1)],
                 )
               : null,
-          color: isSelected ? null : Colors.grey.withOpacity(0.1),
+          color: isSelected ? null : Colors.grey.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? gift.color : Colors.transparent,
@@ -278,7 +283,7 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: gift.color.withOpacity(0.3),
+                    color: gift.color.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -291,7 +296,7 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
             Text(gift.emoji, style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 4),
             Text(
-              gift.name,
+              gift.localizedName(AppLocalizations.of(context)!.localeName),
               style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 2),
@@ -404,8 +409,8 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            widget.gift.color.withOpacity(0.5),
-                            widget.gift.color.withOpacity(0.0),
+                            widget.gift.color.withValues(alpha: 0.5),
+                            widget.gift.color.withValues(alpha: 0.0),
                           ],
                         ),
                       ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -5,6 +6,9 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../../providers/locale_provider.dart';
 import '../../../services/admin_service.dart';
 import '../../../services/popup_announcement_service.dart';
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
+import '../../mobile/folio_buttons.dart';
 
 class MultiLanguageNotificationDialog extends StatefulWidget {
   final AdminService adminService;
@@ -184,21 +188,19 @@ class _MultiLanguageNotificationDialogState
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
+    final langLabel = kLanguageNames[_selectedLanguage] ?? _selectedLanguage;
     Navigator.pop(context);
     widget.onLoadingStateChanged(true);
 
-    final langLabel = kLanguageNames[_selectedLanguage] ?? _selectedLanguage;
+    try {
+      final count = await widget.adminService.sendSystemNotificationByLanguage(
+        language: _selectedLanguage,
+        title: title.isNotEmpty ? title : 'Codex',
+        message: message,
+      );
 
-    final count = await widget.adminService.sendSystemNotificationByLanguage(
-      language: _selectedLanguage,
-      title: title.isNotEmpty ? title : 'Codex',
-      message: message,
-    );
-
-    widget.onLoadingStateChanged(false);
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(
             '$langLabel dilindeki $count kullanıcıya bildirim başarıyla iletildi! 🚀',
@@ -206,6 +208,15 @@ class _MultiLanguageNotificationDialogState
           backgroundColor: Colors.green,
         ),
       );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Bildirim gönderilemedi: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      widget.onLoadingStateChanged(false);
     }
   }
 
@@ -237,19 +248,18 @@ class _MultiLanguageNotificationDialogState
       }
     }
 
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     widget.onLoadingStateChanged(true);
 
-    final count = await widget.adminService.sendMultiLanguageNotification(
-      titles: _titlesMap,
-      messages: _messagesMap,
-      defaultLanguage: _selectedLanguage,
-    );
+    try {
+      final count = await widget.adminService.sendMultiLanguageNotification(
+        titles: _titlesMap,
+        messages: _messagesMap,
+        defaultLanguage: _selectedLanguage,
+      );
 
-    widget.onLoadingStateChanged(false);
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(
             '🎉 Tüm dillerdeki toplam $count kullanıcıya kendi dillerine özel bildirim başarıyla iletildi!',
@@ -258,7 +268,541 @@ class _MultiLanguageNotificationDialogState
           duration: const Duration(seconds: 4),
         ),
       );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Çok dilli bildirim hatası: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      widget.onLoadingStateChanged(false);
     }
+  }
+
+  Widget _buildMobileFolioDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isWide,
+    int translatedCount,
+  ) {
+    final t = context.folio;
+    return AlertDialog(
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        side: BorderSide(color: t.borderSubtle),
+      ),
+      title: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: t.contrastBlock,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            ),
+            child: Icon(Icons.language_rounded, color: t.signalCoral, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FolioMonoBadge(
+                  label: folioUpper(context, l10n.dileOzelBildirim),
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                  textColor: t.signalCoral,
+                  fontSize: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '60 Dil Destekli Çok Dilli Toplu Bildirim Merkezi',
+                  style: FolioTypography.body(
+                    fontSize: 12,
+                    color: t.inkSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          FolioIconButton(
+            icon: Icons.close_rounded,
+            size: 34,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+      content: SizedBox(
+        width: isWide ? 680 : double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '1. DÜZENLENEN DİL SEÇİMİ',
+                style: FolioTypography.mono(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: t.inkSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedLanguage,
+                isExpanded: true,
+                dropdownColor: t.surfaceCard,
+                style: FolioTypography.body(color: t.inkPrimary, fontSize: 13.5),
+                decoration: InputDecoration(
+                  labelText: l10n.hedefDil,
+                  labelStyle:
+                      FolioTypography.body(color: t.inkSecondary, fontSize: 13),
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.borderSubtle),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.signalCoral),
+                  ),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                ),
+                items: kSupportedLanguageCodes.map((code) {
+                  final hasTranslation =
+                      (_messagesMap[code] ?? '').trim().isNotEmpty;
+                  final label = kLanguageNames[code] ?? code;
+                  return DropdownMenuItem(
+                    value: code,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (hasTranslation) ...[
+                          const SizedBox(width: 8),
+                          FolioMonoBadge(
+                            label: 'ÇEVRİLDİ',
+                            backgroundColor:
+                                t.statusSuccess.withValues(alpha: 0.14),
+                            textColor: t.statusSuccess,
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  if (val != null) _onLanguageSelected(val);
+                },
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _titleController,
+                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                decoration: InputDecoration(
+                  labelText:
+                      '${l10n.bildirimBasligi} (${kLanguageNames[_selectedLanguage] ?? _selectedLanguage})',
+                  labelStyle:
+                      FolioTypography.body(color: t.inkSecondary, fontSize: 13),
+                  hintText: l10n.ornHarikaHaber,
+                  hintStyle: FolioTypography.body(color: t.inkMuted),
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.borderSubtle),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.signalCoral),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _messageController,
+                maxLines: 3,
+                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                decoration: InputDecoration(
+                  labelText:
+                      '${l10n.bildirimIcerigi} (${kLanguageNames[_selectedLanguage] ?? _selectedLanguage})',
+                  labelStyle:
+                      FolioTypography.body(color: t.inkSecondary, fontSize: 13),
+                  hintText: l10n.ornYeniBolumYayinlandi,
+                  hintStyle: FolioTypography.body(color: t.inkMuted),
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.borderSubtle),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.signalCoral),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: _emojis.map((emoji) {
+                  return InkWell(
+                    onTap: () {
+                      final text = _messageController.text;
+                      final selection = _messageController.selection;
+                      final newText = text.replaceRange(
+                        selection.start.clamp(0, text.length),
+                        selection.end.clamp(0, text.length),
+                        emoji,
+                      );
+                      _messageController.text = newText;
+                      _messageController.selection =
+                          TextSelection.fromPosition(
+                        TextPosition(
+                          offset: selection.start.clamp(0, text.length) +
+                              emoji.length,
+                        ),
+                      );
+                    },
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: t.surfaceElevated,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.innerRadius),
+                        border: Border.all(color: t.borderSubtle),
+                      ),
+                      child: Text(emoji, style: const TextStyle(fontSize: 16)),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              FolioBentoCard(
+                padding: const EdgeInsets.all(14),
+                borderRadius: FolioMetrics.midRadius,
+                backgroundColor: t.surfaceElevated,
+                borderColor: t.petrolTeal.withValues(alpha: 0.45),
+                enableHaptics: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.g_translate_rounded,
+                            color: t.petrolTeal, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Otomatik Çeviri & Teyit Motoru',
+                            style: FolioTypography.display(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                        ),
+                        if (translatedCount > 0)
+                          FolioMonoBadge(
+                            label:
+                                '$translatedCount / ${kSupportedLanguageCodes.length}',
+                            backgroundColor:
+                                t.statusSuccess.withValues(alpha: 0.14),
+                            textColor: t.statusSuccess,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Yazdığınız metni 60 dünya diline anında çevirin. Çevirileri aşağıdaki panelden tek tek inceleyebilir, düzeltebilir ve teyit edebilirsiniz.',
+                      style: FolioTypography.body(
+                        fontSize: 12,
+                        color: t.inkSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FolioTactileButton(
+                      label: _isTranslating
+                          ? 'Çevriliyor ($_translateProgress)...'
+                          : 'Tümünü 60 Dile Çevir',
+                      leadingIcon: Icons.translate_rounded,
+                      variant: FolioButtonVariant.petrolSecondary,
+                      phase: _isTranslating
+                          ? FolioButtonPhase.loading
+                          : FolioButtonPhase.idle,
+                      expanded: true,
+                      height: 44,
+                      onPressed:
+                          _isTranslating ? null : _performAutoTranslateAll,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              FolioBentoCard(
+                onTap: () =>
+                    setState(() => _showReviewPanel = !_showReviewPanel),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                borderRadius: FolioMetrics.midRadius,
+                backgroundColor: t.surfaceElevated,
+                borderColor:
+                    _showReviewPanel ? t.signalCoral : t.borderSubtle,
+                child: Row(
+                  children: [
+                    Icon(Icons.rate_review_rounded,
+                        color: t.signalCoral, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Çevirileri İncele & Teyit Et (60 Dil)',
+                        style: FolioTypography.body(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5,
+                          color: t.inkPrimary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _showReviewPanel
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: t.inkSecondary,
+                    ),
+                  ],
+                ),
+              ),
+              if (_showReviewPanel) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _searchFilterController,
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 13),
+                  decoration: InputDecoration(
+                    prefixIcon: Icon(Icons.search_rounded,
+                        size: 18, color: t.inkSecondary),
+                    hintText: 'Dil ara (Örn: Almanca, ja, ar, Arapça...)',
+                    hintStyle:
+                        FolioTypography.body(color: t.inkMuted, fontSize: 12.5),
+                    filled: true,
+                    fillColor: t.surfaceElevated,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(color: t.borderSubtle),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(color: t.signalCoral),
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  decoration: BoxDecoration(
+                    color: t.bgCanvas,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(color: t.borderSubtle),
+                  ),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(10),
+                    itemCount: kSupportedLanguageCodes.length,
+                    separatorBuilder: (c, i) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final code = kSupportedLanguageCodes[index];
+                      final name = kLanguageNames[code] ?? code;
+
+                      if (_filterQuery.isNotEmpty &&
+                          !name.toLowerCase().contains(_filterQuery) &&
+                          !code.toLowerCase().contains(_filterQuery)) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final transTitle = _titlesMap[code] ?? '';
+                      final transMsg = _messagesMap[code] ?? '';
+                      final hasContent = transMsg.trim().isNotEmpty;
+                      final isSel = _selectedLanguage == code;
+
+                      return FolioBentoCard(
+                        padding: const EdgeInsets.all(10),
+                        borderRadius: FolioMetrics.midRadius,
+                        backgroundColor: t.surfaceCard,
+                        borderColor: isSel ? t.signalCoral : t.borderSubtle,
+                        enableHaptics: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    style: FolioTypography.body(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                      color: t.inkPrimary,
+                                    ),
+                                  ),
+                                ),
+                                FolioMonoBadge(
+                                  label: hasContent ? 'ÇEVRİLDİ' : 'BEKLİYOR',
+                                  backgroundColor: (hasContent
+                                          ? t.statusSuccess
+                                          : t.inkMuted)
+                                      .withValues(alpha: 0.14),
+                                  textColor:
+                                      hasContent ? t.statusSuccess : t.inkMuted,
+                                ),
+                                const SizedBox(width: 6),
+                                TextButton(
+                                  onPressed: () => _onLanguageSelected(code),
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    isSel ? 'Düzenleniyor' : 'Seç',
+                                    style: FolioTypography.mono(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: isSel
+                                          ? t.signalCoral
+                                          : t.petrolTeal,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              initialValue: transTitle,
+                              key: ValueKey('mobile_title_${code}_$transTitle'),
+                              style: FolioTypography.body(
+                                  fontSize: 12, color: t.inkPrimary),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                labelText: 'Başlık',
+                                labelStyle: FolioTypography.body(
+                                    fontSize: 11.5, color: t.inkSecondary),
+                                filled: true,
+                                fillColor: t.surfaceElevated,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                      FolioMetrics.innerRadius),
+                                  borderSide:
+                                      BorderSide(color: t.borderSubtle),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 6),
+                              ),
+                              onChanged: (val) {
+                                _titlesMap[code] = val;
+                                if (_selectedLanguage == code) {
+                                  _titleController.text = val;
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 6),
+                            TextFormField(
+                              initialValue: transMsg,
+                              key: ValueKey('mobile_msg_${code}_$transMsg'),
+                              maxLines: 2,
+                              style: FolioTypography.body(
+                                  fontSize: 12, color: t.inkPrimary),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                labelText: 'Mesaj İçeriği',
+                                labelStyle: FolioTypography.body(
+                                    fontSize: 11.5, color: t.inkSecondary),
+                                filled: true,
+                                fillColor: t.surfaceElevated,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                      FolioMetrics.innerRadius),
+                                  borderSide:
+                                      BorderSide(color: t.borderSubtle),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 6),
+                              ),
+                              onChanged: (val) {
+                                _messagesMap[code] = val;
+                                if (_selectedLanguage == code) {
+                                  _messageController.text = val;
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      actions: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.end,
+          children: [
+            FolioTactileButton(
+              label: l10n.editorPicksCancel,
+              variant: FolioButtonVariant.outlineHairline,
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onPressed: () => Navigator.pop(context),
+            ),
+            FolioTactileButton(
+              label:
+                  'Seçili Dile (${kLanguageNames[_selectedLanguage]?.split(' ').last ?? _selectedLanguage}) Gönder',
+              leadingIcon: Icons.send_rounded,
+              variant: FolioButtonVariant.petrolSecondary,
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onPressed: _isTranslating ? null : _sendToSelectedLanguage,
+            ),
+            FolioTactileButton(
+              label: 'Tüm Dillere Gönder (60 Dil)',
+              leadingIcon: Icons.rocket_launch_rounded,
+              variant: FolioButtonVariant.primaryCoral,
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onPressed: _isTranslating ? null : _sendToAllLanguages,
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   @override
@@ -271,6 +815,10 @@ class _MultiLanguageNotificationDialogState
     final translatedCount = _messagesMap.values
         .where((m) => m.trim().isNotEmpty)
         .length;
+
+    if (!kIsWeb) {
+      return _buildMobileFolioDialog(context, l10n, isWide, translatedCount);
+    }
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -330,7 +878,8 @@ class _MultiLanguageNotificationDialogState
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                value: _selectedLanguage,
+                initialValue: _selectedLanguage,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: l10n.hedefDil,
                   border: OutlineInputBorder(
@@ -346,9 +895,13 @@ class _MultiLanguageNotificationDialogState
                   return DropdownMenuItem(
                     value: code,
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(label),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         if (hasTranslation)
                           Container(
                             margin: const EdgeInsets.only(left: 8),

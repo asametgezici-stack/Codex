@@ -8,10 +8,66 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../story_detail/web_story_detail_screen.dart';
 import '../story_detail/web_reading_screen.dart';
 import '../profile/web_public_profile_screen.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/auth/login_dialog.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../services/offline_service.dart';
 import '../../../services/reading_list_service.dart';
 import '../../../utils/web_url_helper.dart';
+
+class _LibraryStoryCache {
+  static final Map<String, Map<String, dynamic>> _stories = {};
+  static final Map<String, Future<void>> _inFlight = {};
+
+  static bool containsAll(Iterable<String> ids) =>
+      ids.every((id) => id.trim().isEmpty || _stories.containsKey(id.trim()));
+
+  static Map<String, Map<String, dynamic>> snapshotFor(Iterable<String> ids) {
+    return {
+      for (final rawId in ids)
+        if (_stories.containsKey(rawId.trim())) rawId.trim(): _stories[rawId.trim()]!,
+    };
+  }
+
+  static Future<Map<String, Map<String, dynamic>>> fetchBatch(
+    Iterable<String> storyIds,
+  ) async {
+    final missingIds = storyIds
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty && !_stories.containsKey(e))
+        .toSet()
+        .toList();
+
+    if (missingIds.isNotEmpty) {
+      final pending = <Future<void>>[];
+      for (var i = 0; i < missingIds.length; i += 10) {
+        final chunk = missingIds.sublist(i, (i + 10).clamp(0, missingIds.length));
+        final key = chunk.join(',');
+        pending.add(
+          _inFlight.putIfAbsent(key, () async {
+            try {
+              final snap = await FirebaseFirestore.instance
+                  .collection('stories')
+                  .where(FieldPath.documentId, whereIn: chunk)
+                  .get();
+              for (final doc in snap.docs) {
+                _stories[doc.id] = doc.data();
+              }
+            } catch (e) {
+              debugPrint('Library batch story fetch error: $e');
+            } finally {
+              _inFlight.remove(key);
+            }
+          }),
+        );
+      }
+      await Future.wait(pending);
+    }
+
+    return snapshotFor(storyIds);
+  }
+}
 
 class WebLibraryScreen extends StatefulWidget {
   final Function(int index, {String? category, String? query})? onNavigateTab;
@@ -35,9 +91,10 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(() {
-        _searchQuery = _searchController.text.trim().toLowerCase();
-      });
+      final q = _searchController.text.trim().toLowerCase();
+      if (_searchQuery != q) {
+        setState(() => _searchQuery = q);
+      }
     });
   }
 
@@ -52,21 +109,24 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     if (currentUserId.isEmpty) {
       return _buildGuestState(context, isDark, l10n);
     }
 
+    final hPad = MediaQuery.sizeOf(context).width < 720 ? 16.0 : 40.0;
+
     return Container(
-      color: isDark ? const Color(0xFF0A0A0E) : const Color(0xFFF8F9FA),
+      color: tokens.bgCanvas,
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1440),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -429,30 +489,29 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
   }
 
   Widget _buildSearchInput(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14141E) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: TextField(
         controller: _searchController,
         style: GoogleFonts.outfit(
           fontSize: 14,
-          color: isDark ? Colors.white : Colors.black87,
+          color: tokens.textPrimary,
         ),
         decoration: InputDecoration(
           hintText: l10n.kutuphanemdeAraHint,
           hintStyle: GoogleFonts.outfit(
             fontSize: 14,
-            color: isDark ? Colors.grey.shade500 : Colors.grey.shade400,
+            color: tokens.textMuted,
           ),
           prefixIcon: Icon(
             Icons.search_rounded,
-            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+            color: tokens.textSecondary,
             size: 20,
           ),
           suffixIcon: _searchController.text.isNotEmpty
@@ -469,6 +528,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
   }
 
   Widget _buildSortDropdown(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     final sortOptions = [
       {'key': 'addedAt_desc', 'label': l10n.sonEklenenler},
       {'key': 'lastReadAt_desc', 'label': l10n.sonOkunanlar},
@@ -479,18 +539,16 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14141E) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: _sortBy,
-          dropdownColor: isDark ? const Color(0xFF181824) : Colors.white,
+          dropdownColor: tokens.surfaceElevated,
           borderRadius: BorderRadius.circular(16),
-          icon: Icon(Icons.swap_vert_rounded, color: isDark ? Colors.grey.shade400 : Colors.grey.shade700),
+          icon: Icon(Icons.swap_vert_rounded, color: tokens.textSecondary),
           items: sortOptions.map((opt) {
             return DropdownMenuItem<String>(
               value: opt['key'],
@@ -499,7 +557,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
                 style: GoogleFonts.outfit(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: tokens.textPrimary,
                 ),
               ),
             );
@@ -549,11 +607,9 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(60.0),
-              child: CircularProgressIndicator(),
-            ),
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: SearchResultSkeleton(count: 6),
           );
         }
 
@@ -641,32 +697,43 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           );
         }
 
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final crossAxisCount = (constraints.maxWidth / 220).floor().clamp(2, 6);
+        final storyIds = items.map((e) => e['storyId'] as String).toList();
+        return FutureBuilder<Map<String, Map<String, dynamic>>>(
+          initialData: _LibraryStoryCache.containsAll(storyIds)
+              ? _LibraryStoryCache.snapshotFor(storyIds)
+              : null,
+          future: _LibraryStoryCache.fetchBatch(storyIds),
+          builder: (context, batchSnap) {
+            final storyMap = batchSnap.data ?? const {};
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final crossAxisCount = (constraints.maxWidth / 220).floor().clamp(1, 6);
 
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                childAspectRatio: 0.60,
-                crossAxisSpacing: 24,
-                mainAxisSpacing: 28,
-              ),
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final storyId = item['storyId'] as String;
-                final libraryData = item['data'] as Map<String, dynamic>;
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    childAspectRatio: 0.60,
+                    crossAxisSpacing: 24,
+                    mainAxisSpacing: 28,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    final storyId = item['storyId'] as String;
+                    final libraryData = item['data'] as Map<String, dynamic>;
 
-                return _WebLibraryStoryCard(
-                  key: ValueKey(storyId),
-                  storyId: storyId,
-                  libraryData: libraryData,
-                  isDark: isDark,
-                  onRemove: () => _removeFromLibrary(context, storyId, libraryData['title'] ?? '', l10n),
+                    return _WebLibraryStoryCard(
+                      key: ValueKey(storyId),
+                      storyId: storyId,
+                      libraryData: libraryData,
+                      storyData: storyMap[storyId] ?? const {},
+                      isDark: isDark,
+                      onRemove: () => _removeFromLibrary(context, storyId, libraryData['title'] ?? '', l10n),
+                    );
+                  },
                 );
               },
             );
@@ -692,11 +759,9 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           return Center(child: Text(l10n.error(snapshot.error.toString())));
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(60.0),
-              child: CircularProgressIndicator(),
-            ),
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: SearchResultSkeleton(count: 6),
           );
         }
 
@@ -720,31 +785,46 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           );
         }
 
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth > 800;
+        final readingIds = readingDocs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return (data['storyId'] ?? doc.id).toString();
+        }).toList();
 
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: isWide ? 2 : 1,
-                childAspectRatio: isWide ? 2.3 : 2.0,
-                crossAxisSpacing: 20,
-                mainAxisSpacing: 20,
-              ),
-              itemCount: readingDocs.length,
-              itemBuilder: (context, index) {
-                final doc = readingDocs[index];
-                final progressData = doc.data() as Map<String, dynamic>;
-                final storyId = progressData['storyId'] ?? doc.id;
+        return FutureBuilder<Map<String, Map<String, dynamic>>>(
+          initialData: _LibraryStoryCache.containsAll(readingIds)
+              ? _LibraryStoryCache.snapshotFor(readingIds)
+              : null,
+          future: _LibraryStoryCache.fetchBatch(readingIds),
+          builder: (context, batchSnap) {
+            final storyMap = batchSnap.data ?? const {};
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth > 800;
 
-                return _WebContinueReadingCard(
-                  key: ValueKey(storyId),
-                  storyId: storyId,
-                  progressData: progressData,
-                  isDark: isDark,
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: isWide ? 2 : 1,
+                    childAspectRatio: isWide ? 2.3 : 2.0,
+                    crossAxisSpacing: 20,
+                    mainAxisSpacing: 20,
+                  ),
+                  itemCount: readingDocs.length,
+                  itemBuilder: (context, index) {
+                    final doc = readingDocs[index];
+                    final progressData = doc.data() as Map<String, dynamic>;
+                    final storyId = (progressData['storyId'] ?? doc.id).toString();
+
+                    return _WebContinueReadingCard(
+                      key: ValueKey(storyId),
+                      storyId: storyId,
+                      progressData: progressData,
+                      storyData: storyMap[storyId] ?? const {},
+                      isDark: isDark,
+                    );
+                  },
                 );
               },
             );
@@ -802,11 +882,9 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
               .snapshots(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(60.0),
-                  child: CircularProgressIndicator(),
-                ),
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: NotificationListSkeleton(count: 4),
               );
             }
 
@@ -892,7 +970,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = (constraints.maxWidth / 220).floor().clamp(2, 6);
+        final crossAxisCount = (constraints.maxWidth / 220).floor().clamp(1, 6);
 
         return GridView.builder(
           shrinkWrap: true,
@@ -932,8 +1010,9 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
   // GUEST STATE (NOT LOGGED IN)
   // =======================================================
   Widget _buildGuestState(BuildContext context, bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
-      color: isDark ? const Color(0xFF0A0A0E) : const Color(0xFFF8F9FA),
+      color: tokens.bgCanvas,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 580),
@@ -942,7 +1021,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF14141E) : Colors.white,
+                color: tokens.surfaceCard,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: isDark ? Colors.orange.withValues(alpha: 0.2) : Colors.orange.withValues(alpha: 0.3),
@@ -1046,10 +1125,10 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           constraints: const BoxConstraints(maxWidth: 520),
           padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 42),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF14141E) : Colors.white,
+            color: CodexTokens.of(context).surfaceCard,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.withValues(alpha: 0.15),
+              color: CodexTokens.of(context).borderSubtle,
             ),
             boxShadow: [
               BoxShadow(
@@ -1186,14 +1265,15 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
     final titleController = TextEditingController();
     final descController = TextEditingController();
     bool isPublic = true;
+    final tokens = CodexTokens.of(context);
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             return AlertDialog(
-              backgroundColor: isDark ? const Color(0xFF181824) : Colors.white,
+              backgroundColor: tokens.surfaceElevated,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               title: Row(
                 children: [
@@ -1265,9 +1345,10 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
                 ElevatedButton(
                   onPressed: () async {
                     final name = titleController.text.trim();
+                    final description = descController.text.trim();
                     if (name.isEmpty) return;
                     Navigator.pop(ctx);
-                    await ReadingListService().createList(name, descController.text.trim(), isPublic: isPublic);
+                    await ReadingListService().createList(name, description, isPublic: isPublic);
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -1291,16 +1372,19 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      titleController.dispose();
+      descController.dispose();
+    });
   }
 
   Future<void> _deleteReadingList(BuildContext context, String listId, String name, AppLocalizations l10n) async {
+    final tokens = CodexTokens.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) {
-        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF181824) : Colors.white,
+          backgroundColor: tokens.surfaceElevated,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             l10n.listeyiSil,
@@ -1351,11 +1435,13 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
     bool isDark,
     AppLocalizations l10n,
   ) {
-    showDialog(
+    final tokens = CodexTokens.of(context);
+    final idStrings = storyIds.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+    showDialog<void>(
       context: context,
       builder: (ctx) {
         return Dialog(
-          backgroundColor: isDark ? const Color(0xFF14141E) : Colors.white,
+          backgroundColor: tokens.surfaceCard,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           child: Container(
             constraints: const BoxConstraints(maxWidth: 700, maxHeight: 650),
@@ -1380,7 +1466,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
                         style: GoogleFonts.outfit(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: tokens.textPrimary,
                         ),
                       ),
                     ),
@@ -1394,7 +1480,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
                 const Divider(),
                 const SizedBox(height: 12),
 
-                if (storyIds.isEmpty)
+                if (idStrings.isEmpty)
                   Expanded(
                     child: Center(
                       child: Text(
@@ -1405,44 +1491,59 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
                   )
                 else
                   Expanded(
-                    child: ListView.separated(
-                      itemCount: storyIds.length,
-                      separatorBuilder: (_, __) => const Divider(height: 16),
-                      itemBuilder: (context, index) {
-                        final sId = storyIds[index].toString();
+                    child: FutureBuilder<Map<String, Map<String, dynamic>>>(
+                      initialData: _LibraryStoryCache.containsAll(idStrings)
+                          ? _LibraryStoryCache.snapshotFor(idStrings)
+                          : null,
+                      future: _LibraryStoryCache.fetchBatch(idStrings),
+                      builder: (context, batchSnap) {
+                        if (batchSnap.connectionState == ConnectionState.waiting &&
+                            !batchSnap.hasData) {
+                          return const NotificationListSkeleton(count: 4);
+                        }
+                        final storyMap = batchSnap.data ?? {};
+                        final visibleIds = idStrings.where((id) => storyMap.containsKey(id)).toList();
+                        if (visibleIds.isEmpty) {
+                          return Center(
+                            child: Text(
+                              l10n.noStoriesYet,
+                              style: GoogleFonts.outfit(color: Colors.grey, fontSize: 16),
+                            ),
+                          );
+                        }
 
-                        return FutureBuilder<DocumentSnapshot>(
-                          future: FirebaseFirestore.instance.collection('stories').doc(sId).get(),
-                          builder: (context, sSnap) {
-                            if (!sSnap.hasData || !sSnap.data!.exists) {
-                              return const SizedBox.shrink();
-                            }
-                            final sData = sSnap.data!.data() as Map<String, dynamic>;
-                            final sTitle = sData['title'] ?? l10n.untitled;
-                            final sCover = sData['coverUrl'] ?? sData['coverImage'] ?? '';
-                            final sAuthor = sData['authorName'] ?? '';
+                        return ListView.separated(
+                          itemCount: visibleIds.length,
+                          separatorBuilder: (_, __) => const Divider(height: 16),
+                          itemBuilder: (context, index) {
+                            final sId = visibleIds[index];
+                            final sData = storyMap[sId]!;
+                            final sTitle = (sData['title'] ?? l10n.untitled).toString();
+                            final sCover = (sData['coverUrl'] ?? sData['coverImage'] ?? '').toString();
+                            final sAuthor = (sData['authorName'] ?? '').toString();
 
                             return ListTile(
                               contentPadding: EdgeInsets.zero,
                               leading: ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
                                 child: sCover.isNotEmpty
-                                    ? Image.network(
-                                        sCover,
+                                    ? CodexCachedImage(
+                                        imageUrl: sCover,
                                         width: 44,
                                         height: 60,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Container(
+                                        memCacheWidth: 120,
+                                        errorWidget: Container(
                                           width: 44,
                                           height: 60,
-                                          color: Colors.grey,
+                                          color: tokens.surfaceElevated,
                                           child: const Icon(Icons.book, size: 20),
                                         ),
                                       )
                                     : Container(
                                         width: 44,
                                         height: 60,
-                                        color: Colors.grey,
+                                        color: tokens.surfaceElevated,
                                         child: const Icon(Icons.book, size: 20),
                                       ),
                               ),
@@ -1523,6 +1624,7 @@ class _WebLibraryScreenState extends State<WebLibraryScreen> {
 class _WebLibraryStoryCard extends StatefulWidget {
   final String storyId;
   final Map<String, dynamic> libraryData;
+  final Map<String, dynamic> storyData;
   final bool isDark;
   final VoidCallback onRemove;
 
@@ -1530,6 +1632,7 @@ class _WebLibraryStoryCard extends StatefulWidget {
     super.key,
     required this.storyId,
     required this.libraryData,
+    required this.storyData,
     required this.isDark,
     required this.onRemove,
   });
@@ -1584,62 +1687,69 @@ class _WebLibraryStoryCardState extends State<_WebLibraryStoryCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    final storyData = widget.storyData;
 
-    return FutureBuilder<DocumentSnapshot>(
-      future: FirebaseFirestore.instance.collection('stories').doc(widget.storyId).get(),
-      builder: (context, snapshot) {
-        final storyData = (snapshot.data?.data() as Map<String, dynamic>?) ?? {};
+    final title = (storyData['title'] ?? widget.libraryData['title'] ?? l10n.untitledStory).toString();
+    final rawCover = storyData['coverUrl'] ?? storyData['coverImage'] ?? storyData['img'] ?? widget.libraryData['coverUrl'] ?? '';
+    final coverUrl = (rawCover is String &&
+            rawCover.trim().isNotEmpty &&
+            rawCover.startsWith('http') &&
+            !rawCover.contains('picsum.photos'))
+        ? rawCover.trim()
+        : '';
+    final author = (storyData['authorName'] ?? widget.libraryData['authorName'] ?? '').toString();
+    final authorId = (storyData['authorId'] ?? widget.libraryData['authorId'] ?? '').toString();
+    final category = storyData['category'] ?? widget.libraryData['category'] ?? '';
 
-        final title = storyData['title'] ?? widget.libraryData['title'] ?? l10n.untitledStory;
-        final rawCover = storyData['coverUrl'] ?? storyData['coverImage'] ?? storyData['img'] ?? widget.libraryData['coverUrl'] ?? '';
-        final coverUrl = (rawCover is String && rawCover.trim().isNotEmpty && rawCover.startsWith('http'))
-            ? rawCover.trim()
-            : 'https://picsum.photos/300/450';
-        final author = storyData['authorName'] ?? widget.libraryData['authorName'] ?? '';
-        final authorId = storyData['authorId'] ?? widget.libraryData['authorId'] ?? '';
-        final category = storyData['category'] ?? widget.libraryData['category'] ?? '';
+    final dynamic progressVal = widget.libraryData['progress'];
+    final double? progress = progressVal is num ? progressVal.toDouble() : null;
 
-        final dynamic progressVal = widget.libraryData['progress'];
-        final double? progress = progressVal is num ? progressVal.toDouble() : null;
-
-        return MouseRegion(
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Cover Stack
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _navigateToDetail(storyData),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    transform: _isHovered ? Matrix4.translationValues(0.0, -6.0, 0.0) : Matrix4.identity(),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _isHovered
-                              ? Colors.orange.withValues(alpha: 0.3)
-                              : Colors.black.withValues(alpha: widget.isDark ? 0.4 : 0.12),
-                          blurRadius: _isHovered ? 20 : 12,
-                          offset: Offset(0, _isHovered ? 8 : 4),
-                        ),
-                      ],
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Cover Stack
+          Expanded(
+            child: GestureDetector(
+              onTap: () => _navigateToDetail(storyData),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                transform: _isHovered ? Matrix4.translationValues(0.0, -6.0, 0.0) : Matrix4.identity(),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _isHovered
+                          ? Colors.orange.withValues(alpha: 0.3)
+                          : Colors.black.withValues(alpha: widget.isDark ? 0.4 : 0.12),
+                      blurRadius: _isHovered ? 20 : 12,
+                      offset: Offset(0, _isHovered ? 8 : 4),
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(
-                            coverUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: widget.isDark ? const Color(0xFF1E1E2C) : Colors.grey.shade300,
-                              child: const Icon(Icons.book_rounded, size: 48, color: Colors.white38),
-                            ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (coverUrl.isNotEmpty)
+                        CodexCachedImage(
+                          imageUrl: coverUrl,
+                          fit: BoxFit.cover,
+                          memCacheWidth: 400,
+                          errorWidget: Container(
+                            color: tokens.surfaceElevated,
+                            child: Icon(Icons.book_rounded, size: 48, color: tokens.textMuted),
                           ),
+                        )
+                      else
+                        Container(
+                          color: tokens.surfaceElevated,
+                          child: Icon(Icons.book_rounded, size: 48, color: tokens.textMuted),
+                        ),
 
                           // Top Badges
                           Positioned(
@@ -1807,14 +1917,12 @@ class _WebLibraryStoryCardState extends State<_WebLibraryStoryCard> {
                     style: GoogleFonts.outfit(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: widget.isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                      color: tokens.textSecondary,
                     ),
                   ),
                 ),
             ],
           ),
-        );
-      },
     );
   }
 }
@@ -1825,67 +1933,74 @@ class _WebLibraryStoryCardState extends State<_WebLibraryStoryCard> {
 class _WebContinueReadingCard extends StatelessWidget {
   final String storyId;
   final Map<String, dynamic> progressData;
+  final Map<String, dynamic> storyData;
   final bool isDark;
 
   const _WebContinueReadingCard({
     super.key,
     required this.storyId,
     required this.progressData,
+    required this.storyData,
     required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    final title = (storyData['title'] ?? progressData['title'] ?? l10n.untitledStory).toString();
+    final rawCover = storyData['coverUrl'] ?? storyData['coverImage'] ?? progressData['coverUrl'] ?? '';
+    final coverUrl = (rawCover is String &&
+            rawCover.trim().isNotEmpty &&
+            rawCover.startsWith('http') &&
+            !rawCover.contains('picsum.photos'))
+        ? rawCover.trim()
+        : '';
+    final author = (storyData['authorName'] ?? progressData['authorName'] ?? '').toString();
+    final lastChapterTitle = progressData['lastChapterTitle'] ?? '';
+    final dynamic progressVal = progressData['progress'];
+    final double progress = (progressVal is num ? progressVal.toDouble() : 0.0).clamp(0.0, 1.0);
 
-    return FutureBuilder<DocumentSnapshot>(
-      future: FirebaseFirestore.instance.collection('stories').doc(storyId).get(),
-      builder: (context, snapshot) {
-        final storyData = (snapshot.data?.data() as Map<String, dynamic>?) ?? {};
-        final title = storyData['title'] ?? progressData['title'] ?? l10n.untitledStory;
-        final rawCover = storyData['coverUrl'] ?? storyData['coverImage'] ?? progressData['coverUrl'] ?? '';
-        final coverUrl = (rawCover is String && rawCover.trim().isNotEmpty && rawCover.startsWith('http'))
-            ? rawCover.trim()
-            : 'https://picsum.photos/300/450';
-        final author = storyData['authorName'] ?? progressData['authorName'] ?? '';
-        final lastChapterTitle = progressData['lastChapterTitle'] ?? '';
-        final dynamic progressVal = progressData['progress'];
-        final double progress = (progressVal is num ? progressVal.toDouble() : 0.0).clamp(0.0, 1.0);
-
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF14141E) : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.withValues(alpha: 0.15),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: tokens.surfaceCard,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tokens.borderSubtle),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
-          child: Row(
-            children: [
-              // Cover
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  width: 90,
-                  height: 125,
-                  child: Image.network(
-                    coverUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: Colors.grey,
-                      child: const Icon(Icons.book, size: 30),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Cover
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 90,
+              height: 125,
+              child: coverUrl.isNotEmpty
+                  ? CodexCachedImage(
+                      imageUrl: coverUrl,
+                      width: 90,
+                      height: 125,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 220,
+                      errorWidget: Container(
+                        color: tokens.surfaceElevated,
+                        child: Icon(Icons.book_rounded, size: 30, color: tokens.textMuted),
+                      ),
+                    )
+                  : Container(
+                      color: tokens.surfaceElevated,
+                      child: Icon(Icons.book_rounded, size: 30, color: tokens.textMuted),
                     ),
-                  ),
-                ),
-              ),
+            ),
+          ),
               const SizedBox(width: 16),
 
               // Info & Progress
@@ -1999,9 +2114,7 @@ class _WebContinueReadingCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        );
-      },
+      ),
     );
   }
 }
@@ -2033,11 +2146,12 @@ class _WebCollectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14141E) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark ? Colors.orange.withValues(alpha: 0.15) : Colors.orange.withValues(alpha: 0.15),
@@ -2082,7 +2196,11 @@ class _WebCollectionCard extends StatelessWidget {
                 icon: Icon(Icons.more_vert_rounded, color: isDark ? Colors.grey : Colors.black54),
                 onSelected: (val) {
                   if (val == 'share') {
-                    Share.share(l10n.readingListShareMessage(name, storyIds.length));
+                    SharePlus.instance.share(
+                      ShareParams(
+                        text: l10n.readingListShareMessage(name, storyIds.length),
+                      ),
+                    );
                   } else if (val == 'delete') {
                     onDelete();
                   }
@@ -2191,9 +2309,11 @@ class _WebDownloadedStoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final safeCover = (coverUrl.isNotEmpty && coverUrl.startsWith('http'))
+    final safeCover = (coverUrl.isNotEmpty &&
+            coverUrl.startsWith('http') &&
+            !coverUrl.contains('picsum.photos'))
         ? coverUrl
-        : 'https://picsum.photos/300/450';
+        : '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2215,14 +2335,21 @@ class _WebDownloadedStoryCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    safeCover,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: isDark ? const Color(0xFF1E1E2C) : Colors.grey.shade300,
-                      child: const Icon(Icons.book_rounded, size: 48, color: Colors.white38),
+                  if (safeCover.isNotEmpty)
+                    CodexCachedImage(
+                      imageUrl: safeCover,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 400,
+                      errorWidget: Container(
+                        color: CodexTokens.of(context).surfaceElevated,
+                        child: Icon(Icons.book_rounded, size: 48, color: CodexTokens.of(context).textMuted),
+                      ),
+                    )
+                  else
+                    Container(
+                      color: CodexTokens.of(context).surfaceElevated,
+                      child: Icon(Icons.book_rounded, size: 48, color: CodexTokens.of(context).textMuted),
                     ),
-                  ),
 
                   // Offline Badge
                   Positioned(

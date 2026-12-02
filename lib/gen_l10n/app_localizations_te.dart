@@ -6997,8 +6997,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get ornCodex32Buyuk => 'ఉదా: కోడెక్స్ 3.2 మేజర్ అప్‌డేట్!';
 
   @override
-  String get yeniBolumOlusturVe =>
-      'కొత్త విభజనను సృష్టించండి మరియు మౌంట్ చేయండి';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur =>
@@ -7113,7 +7112,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get yeniBolumOlusturulduVe =>
-      'కొత్త విభాగం సృష్టించబడింది మరియు లింక్ చేయబడింది: placeholderTitle';
+      'కొత్త విభాగం సృష్టించబడింది మరియు లింక్ చేయబడింది';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>

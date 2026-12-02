@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart';
 import '../utils/firestore_constants.dart';
 
 class WalletService {
@@ -9,35 +11,59 @@ class WalletService {
 
   static Future<void> createWallet(
       String uid, String email, String? name) async {
-    final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
+    final firestore = FirebaseFirestore.instance;
+    final userRef = firestore.collection('users').doc(uid);
     final userSnap = await userRef.get();
     final data = userSnap.data() ?? {};
 
-    String effectiveName = (name != null && name.trim().isNotEmpty && name != 'User')
-        ? name.trim()
-        : (data['name'] ?? 'Okur');
-    String effectiveUsername = data['username'] ?? FirestoreConstants.defaultUsername;
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isNotEmpty) {
+      await userRef.collection('private').doc('account').set({
+        'email': trimmedEmail,
+      }, SetOptions(merge: true));
+    }
+
+    final effectiveName =
+        (name != null && name.trim().isNotEmpty && name != 'User')
+            ? name.trim()
+            : (data['name'] ?? 'Okur');
+    final effectiveUsername =
+        data['username'] ?? FirestoreConstants.defaultUsername;
+
+    if (!userSnap.exists) {
+      await userRef.set({
+        'name': effectiveName,
+        'codexCoins': 0,
+        'followerCount': 0,
+        'stats': {
+          'earnedCoins': 0,
+          'subscriptionRevenue': 0.0,
+          'works': 0,
+          'followers': 0,
+          'following': 0,
+          'words': 0,
+          'books': 0,
+          'chapters': 0,
+          'ratings': 0,
+          'comments': 0,
+          'valid_chapters': 0,
+          'streak': 0,
+          'library_count': 0,
+          'written_words': 0,
+        },
+        'username': effectiveUsername,
+        'bio': FirestoreConstants.defaultBio,
+        'profilePic': FirestoreConstants.defaultProfilePic,
+        'coverPic': FirestoreConstants.defaultCoverPic,
+        'joinedAt': FieldValue.serverTimestamp(),
+        'genres': FirestoreConstants.defaultGenres,
+        'isDeleted': false,
+      });
+      return;
+    }
 
     await userRef.set({
-      'email': email,
       'name': effectiveName,
-      'codexCoins': data['codexCoins'] ?? 0,
-      'stats': {
-        'earnedCoins': 0,
-        'subscriptionRevenue': 0.0,
-        'works': 0,
-        'followers': 0,
-        'following': 0,
-        'words': 0,
-        'books': 0,
-        'chapters': 0,
-        'ratings': 0,
-        'comments': 0,
-        'valid_chapters': 0,
-        'streak': 0,
-        'library_count': 0,
-        'written_words': 0,
-      },
       'username': effectiveUsername,
       'bio': data['bio'] ?? FirestoreConstants.defaultBio,
       'profilePic': data['profilePic'] ?? FirestoreConstants.defaultProfilePic,
@@ -59,6 +85,7 @@ class WalletService {
       'userId': uid,
       'fullName': fullName,
       'paymentInfo': paymentInfo,
+      'iban': paymentInfo,
       'amount': amount,
       'currency': currency,
       'status': 'pending',
@@ -68,11 +95,11 @@ class WalletService {
 
   static Map<String, double> calculateCoinEarnings(
       int earnedCoins, bool isLocalUser) {
-    double gross = isLocalUser
+    final double gross = isLocalUser
         ? (earnedCoins * coinToTLRate)
         : (earnedCoins * coinToUSDRate);
-    double net = gross * (1 - giftTax);
-    double taxAmount = gross * giftTax;
+    final double net = gross * (1 - giftTax);
+    final double taxAmount = gross * giftTax;
     return {'gross': gross, 'net': net, 'taxAmount': taxAmount};
   }
 
@@ -81,53 +108,21 @@ class WalletService {
     required String writerId,
     required int coinPrice,
   }) async {
-    final firestore = FirebaseFirestore.instance;
-    return await firestore.runTransaction((transaction) async {
-      final readerRef = firestore.collection('users').doc(readerId);
-      final writerRef = firestore.collection('users').doc(writerId);
-
-      final readerDoc = await transaction.get(readerRef);
-      if (!readerDoc.exists) return false;
-
-      final currentCoins = readerDoc.data()?['codexCoins'] as int? ?? 0;
-      if (currentCoins < coinPrice) return false; // Insufficient funds
-
-      // Deduct from reader
-      transaction.update(readerRef, {
-        'codexCoins': currentCoins - coinPrice,
-      });
-
-      // Writer Revenue Calculation (Optional to compute fiat, keeping it simple by adding to earnedCoins)
-      final writerDoc = await transaction.get(writerRef);
-      if (writerDoc.exists) {
-        final netCoins = (coinPrice * (1 - subTax)).round();
-        transaction.update(writerRef, {
-          'stats.earnedCoins': FieldValue.increment(netCoins),
-          'stats.subscriptionRevenue': FieldValue.increment(netCoins.toDouble()),
-        });
-      }
-
-      // Record subscription in reader's activeSubscriptions
-      final subscriptionRef = readerRef.collection('activeSubscriptions').doc(writerId);
-      transaction.set(subscriptionRef, {
+    if (readerId.isEmpty || writerId.isEmpty || readerId == writerId) {
+      return false;
+    }
+    try {
+      final result = await FirebaseFunctions.instance
+          .httpsCallable('subscribeToWriter')
+          .call({
         'writerId': writerId,
-        'subscribedAt': FieldValue.serverTimestamp(),
-        'expiryDate': Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
-        'price': coinPrice,
+        'coinPrice': coinPrice,
       });
-
-      // Record subscription in writer's subscribers
-      final writerSubscriberRef = writerRef.collection('subscribers').doc(readerId);
-      transaction.set(writerSubscriberRef, {
-        'readerId': readerId,
-        'readerName': readerDoc.data()?['name'] ?? readerDoc.data()?['username'] ?? readerDoc.data()?['displayName'] ?? 'Anonim',
-        'readerPic': readerDoc.data()?['profilePic'] ?? readerDoc.data()?['profilePicUrl'],
-        'subscribedAt': FieldValue.serverTimestamp(),
-        'expiryDate': Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
-        'price': coinPrice,
-      });
-
-      return true;
-    });
+      final data = result.data as Map?;
+      return data?['success'] == true;
+    } catch (e) {
+      debugPrint('subscribeToWriter error: $e');
+      return false;
+    }
   }
 }

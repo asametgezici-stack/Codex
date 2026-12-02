@@ -48,7 +48,7 @@ class FullScreenImageViewer extends StatelessWidget {
       context,
       PageRouteBuilder(
         opaque: false,
-        barrierColor: Colors.black.withOpacity(0.9),
+        barrierColor: Colors.black.withValues(alpha: 0.9),
         pageBuilder: (context, _, __) => FullScreenImageViewer(
           imageUrl: imageUrl,
           heroTag: heroTag,

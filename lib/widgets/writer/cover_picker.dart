@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class CoverPicker extends StatelessWidget {
   final File? selectedImage;
@@ -16,40 +17,57 @@ class CoverPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final t = context.folio;
 
     return Center(
       child: GestureDetector(
-        onTap: onPick,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onPick();
+        },
         child: Container(
-          width: 150,
-          height: 220,
+          width: 152,
+          height: 222,
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: t.surfaceCard,
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             image: selectedImage != null
                 ? DecorationImage(
                     image: FileImage(selectedImage!), fit: BoxFit.cover)
                 : null,
             border: Border.all(
-              color: theme.colorScheme.outline.withOpacity(0.5),
-              width: 2,
+              color: selectedImage != null ? t.signalCoral : t.borderSubtle,
+              width: selectedImage != null ? 1.5 : FolioMetrics.hairline,
             ),
           ),
           child: selectedImage == null
               ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.add_photo_alternate_outlined,
-                          size: 48, color: theme.colorScheme.primary),
-                      const SizedBox(height: 12),
-                      Text(l10n.coverSelect,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral.withValues(alpha: 0.14),
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                          ),
+                          child: Icon(Icons.add_photo_alternate_outlined,
+                              size: 26, color: t.signalCoral),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.coverSelect,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.montserrat(
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.secondary)),
-                    ],
+                          style: FolioTypography.mono(
+                            color: t.inkSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : null,

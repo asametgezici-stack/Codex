@@ -1,10 +1,14 @@
+import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import '../../database/app_database.dart';
 import '../../database/models/cached_story.dart';
+import '../../services/firestore_helper.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
 class TrendingPreviewSection extends StatefulWidget {
   final Function(String storyId, String title, String coverUrl)? onStoryTap;
@@ -19,38 +23,46 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
   List<CachedStory> _trendingStories = [];
   bool _isLoading = true;
   late final PageController _pageController;
+  Timer? _autoScrollTimer;
   int _currentPage = 0;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.85);
+    _pageController = PageController(viewportFraction: 0.88);
     _loadInitialData();
-    // Auto-scroll every 5 seconds
     _startAutoScroll();
   }
 
   void _startAutoScroll() {
-    Future.delayed(const Duration(seconds: 5), () {
-      if (!mounted || _trendingStories.isEmpty) return;
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted ||
+          _trendingStories.isEmpty ||
+          !_pageController.hasClients) {
+        return;
+      }
       final nextPage = (_currentPage + 1) % _trendingStories.length;
       _pageController.animateToPage(
         nextPage,
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 560),
+        curve: Curves.easeOutCubic,
       );
-      _startAutoScroll();
     });
   }
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
   Future<void> _loadInitialData() async {
     _loadCache();
+    final hasValidCache =
+        _trendingStories.isNotEmpty && _trendingStories.every((s) => !s.isStale());
+    if (hasValidCache) return;
     await _fetchTrendingStories();
   }
 
@@ -59,60 +71,60 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
     if (trendingIds.isEmpty) return;
 
     final List<CachedStory> cached = [];
-    for (var id in trendingIds) {
+    for (final id in trendingIds) {
       final story = AppDatabase.getStory(id);
       if (story != null) cached.add(story);
     }
 
-    if (cached.isNotEmpty && mounted) {
-      setState(() {
-        _trendingStories = cached;
-        _isLoading = false;
-      });
+    if (cached.isNotEmpty) {
+      _trendingStories = cached;
+      _isLoading = false;
     }
   }
 
   Future<void> _fetchTrendingStories() async {
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('stories')
-          .where('isPublished', isEqualTo: true)
-          .orderBy('publishedDate', descending: true)
-          .limit(50)
-          .get();
-
-      var docs = snapshot.docs;
-
-      if (docs.isEmpty) {
-        final fallbackSnapshot = await FirebaseFirestore.instance
+      final snapshot = await FirestoreHelper.getSmartData(
+        FirebaseFirestore.instance
             .collection('stories')
             .where('isPublished', isEqualTo: true)
-            .limit(20)
-            .get();
-        docs = fallbackSnapshot.docs;
+            .orderBy('publishedDate', descending: true)
+            .limit(30),
+        refreshInterval: const Duration(minutes: 20),
+      );
+
+      var docs = List<DocumentSnapshot>.from(snapshot.docs);
+      if (docs.isEmpty) {
+        final fallbackSnapshot = await FirestoreHelper.getSmartData(
+          FirebaseFirestore.instance
+              .collection('stories')
+              .where('isPublished', isEqualTo: true)
+              .limit(20),
+          refreshInterval: const Duration(minutes: 20),
+        );
+        docs = List<DocumentSnapshot>.from(fallbackSnapshot.docs);
       }
 
-      // Sort by score
       docs.sort((a, b) {
-        final da = a.data();
-        final db = b.data();
-        final sa = _calculateScore(da);
-        final sb = _calculateScore(db);
-        return sb.compareTo(sa);
+        final da = (a.data() as Map<String, dynamic>?) ?? {};
+        final db = (b.data() as Map<String, dynamic>?) ?? {};
+        return _calculateScore(db).compareTo(_calculateScore(da));
       });
 
       final topDocs = docs.take(10).toList();
       final List<CachedStory> newStories = [];
       final List<String> newIds = [];
 
-      for (var doc in topDocs) {
-        final story = CachedStory.fromFirestore(doc.data(), doc.id);
-        await AppDatabase.saveStory(story);
-        newStories.add(story);
+      for (final doc in topDocs) {
+        final data = (doc.data() as Map<String, dynamic>?) ?? {};
+        newStories.add(CachedStory.fromFirestore(data, doc.id));
         newIds.add(doc.id);
       }
 
-      await AppDatabase.saveTrendingIds(newIds);
+      if (newStories.isNotEmpty) {
+        await AppDatabase.saveStories(newStories);
+        await AppDatabase.saveTrendingIds(newIds);
+      }
 
       if (mounted) {
         setState(() {
@@ -121,7 +133,7 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
         });
       }
     } catch (e) {
-      debugPrint("Error fetching trending preview: $e");
+      debugPrint('Error fetching trending preview: $e');
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -136,12 +148,12 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     if (_isLoading && _trendingStories.isEmpty) {
-      return const SizedBox(
-        height: 270,
-        child: Center(child: CircularProgressIndicator(color: Colors.orange)),
+      return SizedBox(
+        height: 268,
+        child: Center(child: CircularProgressIndicator(color: t.signalCoral)),
       );
     }
 
@@ -150,9 +162,8 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Cinematic PageView
         SizedBox(
-          height: 270,
+          height: 268,
           child: PageView.builder(
             controller: _pageController,
             physics: const BouncingScrollPhysics(),
@@ -160,7 +171,7 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
             onPageChanged: (i) => setState(() => _currentPage = i),
             itemBuilder: (context, index) {
               final story = _trendingStories[index];
-              return _CinematicStoryCard(
+              return _FolioTrendingCard(
                 story: story,
                 index: index,
                 onTap: () => widget.onStoryTap?.call(
@@ -172,60 +183,35 @@ class _TrendingPreviewSectionState extends State<TrendingPreviewSection> {
             },
           ),
         ),
-
-        const SizedBox(height: 12),
-
-        // Page Indicator Dots
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            _trendingStories.length.clamp(0, 10),
-            (i) {
-              final isCurrent = i == _currentPage;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: isCurrent ? 24 : 6,
-                height: 5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  gradient: isCurrent
-                      ? const LinearGradient(
-                          colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                        )
-                      : null,
-                  color: isCurrent
-                      ? null
-                      : (isDark
-                          ? Colors.white.withValues(alpha: 0.18)
-                          : Colors.black.withValues(alpha: 0.12)),
-                  boxShadow: isCurrent
-                      ? [
-                          BoxShadow(
-                            color: Colors.orange.withValues(alpha: 0.35),
-                            blurRadius: 6,
-                            offset: const Offset(0, 1),
-                          )
-                        ]
-                      : null,
-                ),
-              );
-            },
-          ),
+          children: List.generate(_trendingStories.length.clamp(0, 10), (i) {
+            final isCurrent = i == _currentPage;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: isCurrent ? 22 : 7,
+              height: 4,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: isCurrent ? t.signalCoral : t.borderSubtle,
+              ),
+            );
+          }),
         ),
       ],
     );
   }
 }
 
-/// Cinematic story card with gradient overlay, rank badge, and stat chips
-class _CinematicStoryCard extends StatelessWidget {
+class _FolioTrendingCard extends StatelessWidget {
   final CachedStory story;
   final int index;
   final VoidCallback onTap;
 
-  const _CinematicStoryCard({
+  const _FolioTrendingCard({
     required this.story,
     required this.index,
     required this.onTap,
@@ -234,226 +220,166 @@ class _CinematicStoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final views = story.stats['views'] ?? 0;
     final likes = story.stats['likes'] ?? 0;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
           border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.06),
-            width: 1,
+            color: index == 0 ? t.signalCoral : t.borderSubtle,
+            width: index == 0 ? 1.4 : FolioMetrics.hairline,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.15),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Background Cover / Ornate Fallback
               if (story.coverUrl.isNotEmpty)
                 CachedNetworkImage(
                   imageUrl: story.coverUrl,
                   fit: BoxFit.cover,
-                  placeholder: (_, __) => Container(
-                    color: isDark
-                        ? const Color(0xFF1E1E2C)
-                        : Colors.grey.shade200,
-                  ),
-                  errorWidget: (_, __, ___) => _buildBookFallbackCover(l10n),
+                  placeholder: (_, __) => Container(color: t.surfaceElevated),
+                  errorWidget: (_, __, ___) =>
+                      _buildBookFallbackCover(t, l10n),
                 )
               else
-                _buildBookFallbackCover(l10n),
-
-              // Multi-stage cinematic gradient overlay for perfect readability
-              Container(
+                _buildBookFallbackCover(t, l10n),
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.4),
+                      Colors.black.withValues(alpha: 0.35),
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.65),
-                      const Color(0xFF0A0A14).withValues(alpha: 0.95),
+                      Colors.black.withValues(alpha: 0.72),
+                      Colors.black.withValues(alpha: 0.94),
                     ],
-                    stops: const [0.0, 0.28, 0.65, 1.0],
+                    stops: const [0.0, 0.28, 0.62, 1.0],
                   ),
                 ),
               ),
-
-              // Top-left: Rank Badge
               Positioned(
-                top: 14,
-                left: 14,
-                child: _buildRankBadge(l10n),
+                top: 12,
+                left: 12,
+                child: FolioMonoBadge(
+                  label:
+                      '#${(index + 1).toString().padLeft(2, '0')} // ${l10n.trendingRankBadge.toUpperCase()}',
+                  backgroundColor: index == 0 ? t.signalCoral : t.contrastBlock,
+                  textColor: index == 0 ? Colors.white : t.contrastInk,
+                  borderColor: Colors.transparent,
+                  fontSize: 9.5,
+                ),
               ),
-
-              // Top-right: Category Pill (if available)
               if (story.categories.isNotEmpty)
                 Positioned(
-                  top: 14,
-                  right: 14,
+                  top: 12,
+                  right: 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(
+                        FolioMetrics.innerRadius,
+                      ),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        width: 0.8,
+                        color: Colors.white.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Text(
                       story.categories.first,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: FolioTypography.mono(
+                        color: Colors.white,
+                        fontSize: 9.5,
                       ),
                     ),
                   ),
                 ),
-
-              // Bottom Content
               Positioned(
-                left: 16,
-                right: 16,
+                left: 14,
+                right: 14,
                 bottom: 14,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Title
                     Text(
                       story.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
+                      style: FolioTypography.display(
                         color: Colors.white,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        height: 1.2,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.8),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        fontSize: 18.5,
+                        letterSpacing: -0.45,
+                        height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 6),
-
-                    // Author Row
-                    Row(
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              story.authorName.isNotEmpty
-                                  ? story.authorName[0].toUpperCase()
-                                  : 'C',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 7),
-                        Expanded(
-                          child: Text(
-                            story.authorName,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 5),
+                    Text(
+                      story.authorName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 10),
-
-                    // Stats Row & Read Action
                     Row(
                       children: [
-                        _glassStatChip(
-                          Icons.visibility_outlined,
+                        _statChip(
+                          Icons.visibility_rounded,
                           _formatNumber(views),
                           Colors.white70,
                         ),
                         const SizedBox(width: 8),
-                        _glassStatChip(
-                          Icons.favorite_rounded,
+                        _statChip(
+                          Icons.star_rounded,
                           _formatNumber(likes),
-                          const Color(0xFFFF6B81),
+                          t.signalCoral,
                         ),
                         const Spacer(),
-
-                        // Read Action Button
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 7),
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFFF8C00),
-                                Color(0xFFE65100),
-                              ],
+                            color: t.signalCoral,
+                            borderRadius: BorderRadius.circular(
+                              FolioMetrics.innerRadius + 2,
                             ),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.orange.withValues(alpha: 0.35),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 l10n.chatBubbleRead,
-                                style: GoogleFonts.outfit(
+                                style: FolioTypography.display(
                                   color: Colors.white,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.1,
                                 ),
                               ),
                               const SizedBox(width: 4),
                               const Icon(
                                 Icons.arrow_forward_rounded,
                                 color: Colors.white,
-                                size: 14,
+                                size: 13,
                               ),
                             ],
                           ),
@@ -470,83 +396,24 @@ class _CinematicStoryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRankBadge(AppLocalizations l10n) {
-    List<Color> badgeColors;
-    IconData badgeIcon;
-    String badgeText;
-
-    if (index == 0) {
-      badgeColors = [const Color(0xFFFFD700), const Color(0xFFFF9100)];
-      badgeIcon = Icons.workspace_premium_rounded;
-      badgeText = '#1 ${l10n.trendingRankBadge}';
-    } else if (index == 1) {
-      badgeColors = [const Color(0xFFF1F5F9), const Color(0xFF94A3B8)];
-      badgeIcon = Icons.star_rounded;
-      badgeText = '#2 ${l10n.trendingRankBadge}';
-    } else if (index == 2) {
-      badgeColors = [const Color(0xFFFB923C), const Color(0xFFEA580C)];
-      badgeIcon = Icons.local_fire_department_rounded;
-      badgeText = '#3 ${l10n.trendingRankBadge}';
-    } else {
-      badgeColors = [const Color(0xFFFF8C00), const Color(0xFFE65100)];
-      badgeIcon = Icons.trending_up_rounded;
-      badgeText = '#${index + 1}';
-    }
-
+  Widget _statChip(IconData icon, String value, Color iconColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: badgeColors),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: badgeColors.first.withValues(alpha: 0.4),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: Colors.black.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(badgeIcon, color: index == 1 ? Colors.black87 : Colors.white, size: 13),
-          const SizedBox(width: 4),
-          Text(
-            badgeText,
-            style: GoogleFonts.outfit(
-              color: index == 1 ? Colors.black87 : Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 11.5,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _glassStatChip(IconData icon, String value, Color iconColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: iconColor, size: 13),
+          Icon(icon, color: iconColor, size: 12),
           const SizedBox(width: 4),
           Text(
             value,
-            style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: FolioTypography.mono(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -554,88 +421,25 @@ class _CinematicStoryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBookFallbackCover(AppLocalizations l10n) {
+  Widget _buildBookFallbackCover(FolioTokens t, AppLocalizations l10n) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF141424),
-            Color(0xFF1D1734),
-            Color(0xFF0F0F1B),
+      color: t.contrastBlock,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.auto_stories_rounded, color: t.signalCoral, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              l10n.codexOriginalBadge,
+              style: FolioTypography.mono(
+                color: t.contrastInk,
+                fontSize: 10,
+                letterSpacing: 1.8,
+              ),
+            ),
           ],
         ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Ambient warm/violet glow circle in center
-          Center(
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFFFF9F43).withValues(alpha: 0.18),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Ornate Inset Frame Border
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: const Color(0xFFFFD700).withValues(alpha: 0.2),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
-
-          // Centered Codex Insignia
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFF9F43).withValues(alpha: 0.12),
-                    border: Border.all(
-                      color: const Color(0xFFFF9F43).withValues(alpha: 0.35),
-                      width: 1,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Color(0xFFFFB300),
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  l10n.codexOriginalBadge,
-                  style: GoogleFonts.outfit(
-                    color: const Color(0xFFFFD700).withValues(alpha: 0.75),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -646,4 +450,3 @@ class _CinematicStoryCard extends StatelessWidget {
     return n.toString();
   }
 }
-

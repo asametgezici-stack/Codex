@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
-
 
 class UserSearchItem extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -19,85 +19,110 @@ class UserSearchItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    final t = context.folio;
+    final l10n = AppLocalizations.of(context);
+    final String name =
+        (data['name'] ?? l10n?.anonymousUser ?? 'Anonymous').toString();
+    final String username = (data['username'] ?? '').toString();
+    final String pic = (data['profilePic'] ?? '').toString();
+    final bool isOfficial = userId == 'codex_library_official';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: FolioBentoCard(
+        onTap: onTap,
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                    colors: [Colors.orange, Colors.deepOrange]),
+                border: Border.all(
+                  color: isOfficial ? t.petrolTeal : t.signalCoral,
+                  width: 1.8,
+                ),
               ),
-              child: userId == "codex_library_official"
-                  ? Container(
-                      padding: const EdgeInsets.all(2), // Border thickness
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF00CED1), // Turkuaz (DarkTurquoise)
-                        shape: BoxShape.circle,
-                      ),
-                      child: const CircleAvatar(
-                        radius: 28,
-                        backgroundColor: Colors.white,
-                        child: Padding(
-                          padding: EdgeInsets.all(6),
-                          child: Image(
-                            image: AssetImage("assets/images/logo1.png"),
-                            fit: BoxFit.contain,
-                          ),
+              child: isOfficial
+                  ? CircleAvatar(
+                      radius: 24,
+                      backgroundColor: t.surfaceElevated,
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Image.asset(
+                          'assets/images/logo1.png',
+                          fit: BoxFit.contain,
                         ),
                       ),
                     )
                   : CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Colors.grey[300],
+                      radius: 24,
+                      backgroundColor: t.surfaceElevated,
                       child: ClipOval(
                         child: CachedNetworkImage(
-                          imageUrl: data['profilePic'] ?? "",
-                          width: 56,
-                          height: 56,
+                          imageUrl: pic,
+                          width: 48,
+                          height: 48,
                           fit: BoxFit.cover,
-                          placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                          placeholder: (_, __) => Center(
+                            child: SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: t.signalCoral,
+                              ),
+                            ),
                           ),
-                          errorWidget: (context, url, error) => const Icon(
-                            Icons.person,
-                            color: Colors.grey,
-                            size: 30,
+                          errorWidget: (_, __, ___) => Icon(
+                            Icons.person_outline_rounded,
+                            color: t.inkMuted,
+                            size: 24,
                           ),
                         ),
                       ),
                     ),
             ),
-            const SizedBox(width: 15),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text(
-                        data['name'] ??
-                            AppLocalizations.of(context)?.anonymousUser ??
-                            "Anonymous",
-                        style: GoogleFonts.poppins(
-                            fontSize: 15, fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.display(
+                            color: t.inkPrimary,
+                            fontSize: 15,
+                            letterSpacing: -0.25,
+                          ),
+                        ),
                       ),
-                      UserBadgeWidget(userData: data, iconSize: 16),
+                      const SizedBox(width: 4),
+                      UserBadgeWidget(userData: data, iconSize: 15),
                     ],
                   ),
-                  Text(
-                    data['username'] ?? "",
-                    style:
-                        GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
-                  ),
+                  if (username.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      username.startsWith('@') ? username : '@$username',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.mono(
+                        color: t.inkMuted,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
+            Icon(Icons.arrow_forward_rounded, color: t.inkMuted, size: 17),
           ],
         ),
       ),

@@ -8,10 +8,10 @@ class FirestoreConstants {
   static const int trendingLimit = 6;
   static const int followingChunkSize = 10;
 
-  // Default placeholder images
-  static const String defaultProfilePic = 'https://picsum.photos/150';
-  static const String defaultCoverPic = 'https://picsum.photos/600/300?blur=2';
-  static const String placeholderImage = 'https://picsum.photos/150';
+  // Default placeholder images (empty strings trigger local fallback widgets)
+  static const String defaultProfilePic = '';
+  static const String defaultCoverPic = '';
+  static const String placeholderImage = '';
 
   // Default values
   static const String defaultUsername = '@new_user';

@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:share_plus/share_plus.dart';
-import 'chat/new_message_search_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
+import 'chat/new_message_search_screen.dart';
 
 class PhotoDetailScreen extends StatefulWidget {
   final String imageUrl;
@@ -37,6 +41,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
 
   void _toggleLike() async {
     if (currentUserId == null) return;
+    HapticFeedback.lightImpact();
     final docRef = FirebaseFirestore.instance
         .collection('users')
         .doc(widget.ownerId)
@@ -44,22 +49,17 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
         .doc(widget.boardId);
     final doc = await docRef.get();
     if (doc.exists) {
-      List likes = doc.data()?['likes'] ?? [];
+      final List likes = doc.data()?['likes'] ?? [];
       if (likes.contains(currentUserId)) {
-        docRef.update({
-          'likes': FieldValue.arrayRemove([currentUserId]),
-        });
+        docRef.update({'likes': FieldValue.arrayRemove([currentUserId])});
       } else {
-        docRef.update({
-          'likes': FieldValue.arrayUnion([currentUserId]),
-        });
+        docRef.update({'likes': FieldValue.arrayUnion([currentUserId])});
       }
     }
   }
 
   Future<void> _addComment() async {
     if (_commentController.text.isEmpty || currentUserId == null) return;
-
     setState(() => _isSendingComment = true);
 
     try {
@@ -80,14 +80,14 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
         'text': _commentController.text,
         'userId': currentUserId,
         'userName': userData['name'] ?? l10n.userColumn,
-        'userPic': userData['profilePic'] ?? "",
+        'userPic': userData['profilePic'] ?? '',
         'createdAt': FieldValue.serverTimestamp(),
       });
 
       _commentController.clear();
       if (mounted) FocusScope.of(context).unfocus();
     } catch (e) {
-      debugPrint("Yorum hatası: $e");
+      debugPrint('Yorum hatası: $e');
     } finally {
       if (mounted) setState(() => _isSendingComment = false);
     }
@@ -95,46 +95,50 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
 
   void _showCommentsSheet() {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF14131E) : Colors.white;
-    final surfaceColor = isDark ? const Color(0xFF1E1D2A) : Colors.grey[100]!;
-    final textColor = isDark ? Colors.white : Colors.black87;
-    final subtleTextColor = isDark ? Colors.white54 : Colors.black54;
+    final t = context.folio;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: bgColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (context) {
         return Padding(
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 12,
+            right: 12,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 12,
           ),
-          child: SizedBox(
+          child: Container(
             height: MediaQuery.of(context).size.height * 0.65,
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              border: Border.all(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
             child: Column(
               children: [
+                const SizedBox(height: 12),
                 Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 12),
-                  width: 44,
+                  width: 34,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.grey[300],
+                    color: t.borderSubtle,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
+                const SizedBox(height: 12),
                 Text(
                   l10n.comments,
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
                     fontSize: 16,
-                    color: textColor,
                   ),
                 ),
-                Divider(color: isDark ? Colors.white12 : Colors.black12),
+                const SizedBox(height: 10),
+                Divider(color: t.borderSubtle, height: 1),
                 Expanded(
                   child: StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance
@@ -147,14 +151,14 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const CommentListSkeleton(count: 4);
                       }
                       final comments = snapshot.data!.docs;
                       if (comments.isEmpty) {
                         return Center(
                           child: Text(
                             l10n.beFirstToComment,
-                            style: GoogleFonts.outfit(color: subtleTextColor),
+                            style: FolioTypography.body(color: t.inkMuted),
                           ),
                         );
                       }
@@ -165,24 +169,25 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                           final comment =
                               comments[index].data() as Map<String, dynamic>;
                           return ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage: NetworkImage(
-                                comment['userPic'] ??
-                                    "https://picsum.photos/150",
-                              ),
+                            leading: CodexAvatar(
+                              imageUrl: comment['userPic']?.toString(),
+                              name: (comment['userName'] ?? '').toString(),
                               radius: 16,
                             ),
                             title: RichText(
                               text: TextSpan(
-                                style: GoogleFonts.outfit(color: textColor, fontSize: 13),
+                                style: FolioTypography.body(
+                                  color: t.inkPrimary,
+                                  fontSize: 13,
+                                ),
                                 children: [
                                   TextSpan(
-                                    text: "${comment['userName']} ",
+                                    text: '${comment['userName']} ',
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  TextSpan(text: comment['text']),
+                                  TextSpan(text: '${comment['text']}'),
                                 ],
                               ),
                             ),
@@ -193,47 +198,51 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 8, 10),
                   decoration: BoxDecoration(
-                    color: surfaceColor,
-                    border: Border(
-                      top: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
+                    color: t.surfaceElevated,
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(FolioMetrics.outerRadius),
                     ),
+                    border: Border(top: BorderSide(color: t.borderSubtle)),
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: _commentController,
-                          style: GoogleFonts.outfit(color: textColor, fontSize: 14),
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 14,
+                          ),
                           decoration: InputDecoration(
                             hintText: l10n.writeYourOpinion,
-                            hintStyle: GoogleFonts.outfit(color: subtleTextColor, fontSize: 14),
+                            hintStyle: FolioTypography.body(
+                              color: t.inkMuted,
+                              fontSize: 14,
+                            ),
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            fillColor: Colors.transparent,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 10,
                             ),
                           ),
                         ),
                       ),
-                      IconButton(
-                        icon: _isSendingComment
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.send_rounded, color: Colors.orange),
+                      FolioIconButton(
+                        icon: Icons.send_rounded,
+                        size: 38,
+                        borderRadius: 10,
+                        backgroundColor: t.signalCoral,
+                        iconColor: Colors.white,
+                        borderColor: t.signalCoral,
                         onPressed: _isSendingComment
                             ? null
                             : () async {
                                 await _addComment();
-                                if (mounted) Navigator.pop(context);
+                                if (context.mounted) Navigator.pop(context);
                               },
                       ),
                     ],
@@ -249,7 +258,9 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
 
   void _shareExternal() {
     final l10n = AppLocalizations.of(context)!;
-    Share.share(l10n.shareImageText(widget.imageUrl));
+    SharePlus.instance.share(
+      ShareParams(text: l10n.shareImageText(widget.imageUrl)),
+    );
   }
 
   void _sendToChat() {
@@ -265,20 +276,25 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    const tDark = FolioTokens.dark;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: tDark.bgCanvas,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.white,
-            shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+        leading: Padding(
+          padding: const EdgeInsets.all(6),
+          child: FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 38,
+            borderRadius: 10,
+            backgroundColor: tDark.surfaceCard.withValues(alpha: 0.85),
+            iconColor: tDark.inkPrimary,
+            borderColor: tDark.borderSubtle,
+            onPressed: () => Navigator.pop(context),
           ),
-          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Stack(
@@ -290,15 +306,15 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
               fit: BoxFit.contain,
               loadingBuilder: (context, child, loadingProgress) {
                 if (loadingProgress == null) return child;
-                return const Center(
-                  child: CircularProgressIndicator(color: Colors.orange),
+                return Center(
+                  child: CircularProgressIndicator(color: tDark.signalCoral),
                 );
               },
             ),
           ),
           Positioned(
-            right: 10,
-            bottom: 100,
+            right: 12,
+            bottom: 92 + MediaQuery.of(context).padding.bottom,
             child: Column(
               children: [
                 StreamBuilder<DocumentSnapshot>(
@@ -309,19 +325,25 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                       .doc(widget.boardId)
                       .snapshots(),
                   builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox();
+                    if (!snapshot.hasData || snapshot.data?.data() == null) {
+                      return const SizedBox.shrink();
+                    }
                     final data = snapshot.data!.data() as Map<String, dynamic>;
                     final likes = (data['likes'] as List?) ?? [];
-                    final isLiked = currentUserId != null && likes.contains(currentUserId);
-                    return _buildRightButton(
-                      icon: isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : Colors.white,
-                      label: "${likes.length}",
+                    final isLiked =
+                        currentUserId != null && likes.contains(currentUserId);
+                    return _buildRailAction(
+                      tDark: tDark,
+                      icon: isLiked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: isLiked ? tDark.signalCoral : tDark.inkPrimary,
+                      label: '${likes.length}',
                       onTap: _toggleLike,
                     );
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
                 StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
                       .collection('users')
@@ -331,87 +353,95 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                       .collection('comments')
                       .snapshots(),
                   builder: (context, snapshot) {
-                    final l10n = AppLocalizations.of(context)!;
                     final count =
                         snapshot.hasData ? snapshot.data!.docs.length : 0;
-                    return _buildRightButton(
-                      icon: Icons.chat_bubble_outline,
-                      label: "$count",
+                    return _buildRailAction(
+                      tDark: tDark,
+                      icon: Icons.chat_bubble_outline_rounded,
+                      color: tDark.inkPrimary,
+                      label: '$count',
                       onTap: _showCommentsSheet,
                     );
                   },
                 ),
-                const SizedBox(height: 20),
-                _buildRightButton(
-                  icon: Icons.send,
+                const SizedBox(height: 14),
+                _buildRailAction(
+                  tDark: tDark,
+                  icon: Icons.send_rounded,
+                  color: tDark.inkPrimary,
                   label: l10n.send,
                   onTap: _sendToChat,
                 ),
-                const SizedBox(height: 20),
-                _buildRightButton(
-                  icon: Icons.share,
+                const SizedBox(height: 14),
+                _buildRailAction(
+                  tDark: tDark,
+                  icon: Icons.share_rounded,
+                  color: tDark.inkPrimary,
                   label: l10n.share,
                   onTap: _shareExternal,
                 ),
               ],
             ),
           ),
-          Positioned(
-            left: 16,
-            bottom: 40,
-            right: 80,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (widget.description.isNotEmpty)
-                  Text(
-                    widget.description,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black,
-                          blurRadius: 5,
-                          offset: Offset(1, 1),
-                        ),
-                      ],
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+          if (widget.description.isNotEmpty)
+            Positioned(
+              left: 16,
+              bottom: 24 + MediaQuery.of(context).padding.bottom,
+              right: 84,
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: tDark.surfaceCard.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(color: tDark.borderSubtle),
+                ),
+                child: Text(
+                  widget.description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: FolioTypography.body(
+                    color: tDark.inkPrimary,
+                    fontSize: 13.5,
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildRightButton({
+  Widget _buildRailAction({
+    required FolioTokens tDark,
     required IconData icon,
+    required Color color,
     required String label,
     required VoidCallback onTap,
-    Color color = Colors.white,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: color,
-            size: 32,
-            shadows: const [Shadow(color: Colors.black54, blurRadius: 10)],
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: tDark.surfaceCard.withValues(alpha: 0.90),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: tDark.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: GoogleFonts.outfit(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              shadows: const [Shadow(color: Colors.black54, blurRadius: 5)],
+            style: FolioTypography.mono(
+              color: tDark.inkPrimary,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

@@ -13153,7 +13153,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleGirisHatasiE.
   ///
   /// In en, this message translates to:
-  /// **'Apple Login Error: e'**
+  /// **'Apple Login Error'**
   String get appleGirisHatasiE;
 
   /// No description provided for @profiliGoruntule.
@@ -13231,7 +13231,7 @@ abstract class AppLocalizations {
   /// No description provided for @yeniBolumOlusturVe.
   ///
   /// In en, this message translates to:
-  /// **'Create and Mount New Partition'**
+  /// **'Create & Link New Chapter'**
   String get yeniBolumOlusturVe;
 
   /// No description provided for @otomatikTaslakOlusturur.
@@ -13429,13 +13429,13 @@ abstract class AppLocalizations {
   /// No description provided for @fotografYuklenemediE.
   ///
   /// In en, this message translates to:
-  /// **'Failed to load photo: e'**
+  /// **'Failed to load photo'**
   String get fotografYuklenemediE;
 
   /// No description provided for @yeniBolumOlusturulduVe.
   ///
   /// In en, this message translates to:
-  /// **'New section created and linked: placeholderTitle'**
+  /// **'New section created and linked'**
   String get yeniBolumOlusturulduVe;
 
   /// No description provided for @kanalaHenuzMesajGonderilmemis.
@@ -13585,25 +13585,25 @@ abstract class AppLocalizations {
   /// No description provided for @ceviriHatasiE.
   ///
   /// In en, this message translates to:
-  /// **'Translation error: e'**
+  /// **'Translation error'**
   String get ceviriHatasiE;
 
   /// No description provided for @hataE.
   ///
   /// In en, this message translates to:
-  /// **'Error: e'**
+  /// **'Error'**
   String get hataE;
 
   /// No description provided for @sesDosyasiSecilirkenHata.
   ///
   /// In en, this message translates to:
-  /// **'Error selecting audio file: e'**
+  /// **'Error selecting audio file'**
   String get sesDosyasiSecilirkenHata;
 
   /// No description provided for @konumAlinamadiE.
   ///
   /// In en, this message translates to:
-  /// **'Failed to get location: e'**
+  /// **'Failed to get location'**
   String get konumAlinamadiE;
 
   /// No description provided for @kayitSirasiVerileriniOnarir.
@@ -13741,7 +13741,7 @@ abstract class AppLocalizations {
   /// No description provided for @oynatmaHatasiE.
   ///
   /// In en, this message translates to:
-  /// **'Playback error: e'**
+  /// **'Playback error'**
   String get oynatmaHatasiE;
 
   /// No description provided for @gorselAfisUrlIstege.
@@ -13867,7 +13867,7 @@ abstract class AppLocalizations {
   /// No description provided for @cikar.
   ///
   /// In en, this message translates to:
-  /// **'INTEREST'**
+  /// **'REMOVE'**
   String get cikar;
 
   /// No description provided for @henuzYasVerisiBulunmuyor.
@@ -13897,7 +13897,7 @@ abstract class AppLocalizations {
   /// No description provided for @hataOlustuE.
   ///
   /// In en, this message translates to:
-  /// **'Error occurred: e'**
+  /// **'Error occurred'**
   String get hataOlustuE;
 
   /// No description provided for @bildirimlerGonderiliyor.

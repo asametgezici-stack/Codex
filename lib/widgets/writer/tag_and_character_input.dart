@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 
 class TagAndCharacterInput extends StatelessWidget {
   final TextEditingController controller;
@@ -22,50 +24,78 @@ class TagAndCharacterInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = context.folio;
+    final Color chipColor = isTag ? t.petrolTeal : t.signalCoral;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                hintText: hintText,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                prefixIcon: Icon(icon),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: InputDecoration(
+                  hintText: hintText,
+                  hintStyle:
+                      FolioTypography.body(fontSize: 13, color: t.inkMuted),
+                  filled: true,
+                  fillColor: t.surfaceCard,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(
+                        color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(
+                        color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+                  ),
+                  prefixIcon: Icon(icon, color: t.inkSecondary),
+                ),
+                onSubmitted: (_) => onAdd(),
               ),
-              onSubmitted: (_) => onAdd(),
             ),
-          ),
-          const SizedBox(width: 12),
-          IconButton.filled(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add),
-            style: IconButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                minimumSize: const Size(54, 54)),
-          )
-        ]),
+            const SizedBox(width: 8),
+            FolioIconButton(
+              icon: Icons.add_rounded,
+              onPressed: onAdd,
+              size: 50,
+              backgroundColor: t.signalCoral,
+              iconColor: Colors.white,
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
-          runSpacing: 4,
+          runSpacing: 6,
           children: items
-              .map((item) => Chip(
-                    label: Text(isTag ? "#$item" : item),
-                    onDeleted: () => onDelete(item),
-                    backgroundColor: (isTag
-                            ? theme.colorScheme.secondary
-                            : theme.colorScheme.primary)
-                        .withOpacity(0.1),
-                    labelStyle: TextStyle(
-                        color: isTag
-                            ? theme.colorScheme.secondary
-                            : theme.colorScheme.primary),
-                  ))
+              .map(
+                (item) => Chip(
+                  label: Text(isTag ? "#$item" : item),
+                  onDeleted: () => onDelete(item),
+                  deleteIconColor: chipColor,
+                  backgroundColor: chipColor.withValues(alpha: 0.12),
+                  side: BorderSide(
+                    color: chipColor.withValues(alpha: 0.35),
+                    width: FolioMetrics.hairline,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius),
+                  ),
+                  labelStyle: FolioTypography.mono(
+                    color: chipColor,
+                    fontSize: 11,
+                  ),
+                ),
+              )
               .toList(),
         ),
       ],

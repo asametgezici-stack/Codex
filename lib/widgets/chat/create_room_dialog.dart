@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/services/channel_service.dart';
-import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 class CreateRoomDialog extends StatefulWidget {
@@ -20,7 +20,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
   final _passwordController = TextEditingController();
   final ChannelService _channelService = ChannelService();
 
-  String _selectedType = 'text'; // 'text', 'broadcast', 'voice'
+  String _selectedType = 'text'; // 'text', 'broadcast'
   String? _selectedCategoryId; // Added category selection
   int _maxCapacity = 0; // 0 = unlimited
   bool _isPasswordProtected = false;
@@ -71,202 +71,201 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // Basic L10n fallback or use english strings if l10n unavailable
-    // Assuming context has l10n access
+    final t = context.folio;
+
+    InputDecoration deco(String label, IconData icon) => InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
+          filled: true,
+          fillColor: t.surfaceElevated,
+          labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+          ),
+        );
 
     return AlertDialog(
-      backgroundColor: ChannelTheme.matteSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(AppLocalizations.of(context)!.createTextChannel,
-          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _nameController,
-              style: GoogleFonts.outfit(color: Colors.white),
-              decoration: ChannelTheme.inputDecoration(
-                label: AppLocalizations.of(context)!.channelName,
-                icon: Icons.tag_rounded,
-              ),
-              validator: (val) => val == null || val.isEmpty
-                  ? AppLocalizations.of(context)!.required
-                  : null,
-            ),
-            const SizedBox(height: 16),
-            // Category Selection
-            StreamBuilder<QuerySnapshot>(
-              stream: _channelService.streamCategories(widget.channelId),
-              builder: (context, snapshot) {
-                List<DropdownMenuItem<String>> categoryItems = [
-                  DropdownMenuItem(
-                      value: null,
-                      child: Text(AppLocalizations.of(context)!.localeName == 'tr' ? "Kategori Yok" : "No Category")),
-                ];
-
-                if (snapshot.hasData) {
-                  categoryItems.addAll(snapshot.data!.docs.map((doc) {
-                    final data = doc.data() as Map<String, dynamic>;
-                    return DropdownMenuItem(
-                      value: doc.id,
-                      child: Text(data['name'] ?? 'Category'),
-                    );
-                  }));
-                }
-
-                return DropdownButtonFormField<String?>(
-                  value: _selectedCategoryId,
-                  dropdownColor: ChannelTheme.matteSurface,
-                  style: GoogleFonts.outfit(color: Colors.white),
-                  decoration: ChannelTheme.inputDecoration(
-                    label: AppLocalizations.of(context)!.localeName == 'tr' ? "Kategori" : "Category",
-                    icon: Icons.category_rounded,
-                  ),
-                  items: categoryItems,
-                  onChanged: (val) {
-                    setState(() => _selectedCategoryId = val);
-                  },
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _selectedType,
-              dropdownColor: ChannelTheme.matteSurface,
-              style: GoogleFonts.outfit(color: Colors.white),
-              decoration: ChannelTheme.inputDecoration(
-                label: AppLocalizations.of(context)!.channelType,
-                icon: Icons.layers_rounded,
-              ),
-              items: [
-                DropdownMenuItem(
-                    value: 'text',
-                    child: Text(AppLocalizations.of(context)!.textChannel)),
-                DropdownMenuItem(
-                    value: 'broadcast',
-                    child: Text(AppLocalizations.of(context)!.broadcastRoom)),
-                DropdownMenuItem(
-                    value: 'voice',
-                    child: Text(l10n.voiceRoomFree)),
-              ],
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() {
-                    _selectedType = val;
-                    if (val == 'voice') {
-                      _maxCapacity = 5;
-                    }
-                  });
-                }
-              },
-            ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              title: Text(AppLocalizations.of(context)!.localeName == 'tr' ? "Şifre Koru" : "Password Protect",
-                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
-              value: _isPasswordProtected,
-              activeColor: ChannelTheme.accentColor,
-              contentPadding: EdgeInsets.zero,
-              onChanged: (val) {
-                setState(() => _isPasswordProtected = val);
-              },
-            ),
-            if (_isPasswordProtected) ...[
-              const SizedBox(height: 8),
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      title: Text(
+        l10n.createTextChannel,
+        style: FolioTypography.display(
+          color: t.inkPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               TextFormField(
-                controller: _passwordController,
-                obscureText: true,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: AppLocalizations.of(context)!.password,
-                  icon: Icons.lock_rounded,
-                ),
+                controller: _nameController,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: deco(l10n.channelName, Icons.tag_rounded),
+                validator: (val) =>
+                    val == null || val.isEmpty ? l10n.required : null,
               ),
-              const SizedBox(height: 16),
-            ],
-            if (_selectedType == 'voice') ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: ChannelTheme.accentColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: ChannelTheme.accentColor.withOpacity(0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, color: ChannelTheme.accentColor, size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
+              const SizedBox(height: 14),
+              // Category Selection
+              StreamBuilder<QuerySnapshot>(
+                stream: _channelService.streamCategories(widget.channelId),
+                builder: (context, snapshot) {
+                  List<DropdownMenuItem<String>> categoryItems = [
+                    DropdownMenuItem(
+                      value: null,
                       child: Text(
-                        "Voice rooms are limited to 5 members in free mode.",
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        l10n.localeName == 'tr' ? "Kategori Yok" : "No Category",
                       ),
                     ),
-                  ],
-                ),
+                  ];
+
+                  if (snapshot.hasData) {
+                    categoryItems.addAll(snapshot.data!.docs.map((doc) {
+                      final data = doc.data() as Map<String, dynamic>;
+                      return DropdownMenuItem(
+                        value: doc.id,
+                        child: Text(data['name'] ?? 'Category'),
+                      );
+                    }));
+                  }
+
+                  return DropdownButtonFormField<String?>(
+                    initialValue: _selectedCategoryId,
+                    dropdownColor: t.surfaceCard,
+                    style: FolioTypography.body(color: t.inkPrimary),
+                    decoration: deco(
+                      l10n.localeName == 'tr' ? "Kategori" : "Category",
+                      Icons.category_rounded,
+                    ),
+                    items: categoryItems,
+                    onChanged: (val) {
+                      setState(() => _selectedCategoryId = val);
+                    },
+                  );
+                },
               ),
-            ],
-            if (_selectedType != 'voice') ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedType,
+                dropdownColor: t.surfaceCard,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: deco(l10n.channelType, Icons.layers_rounded),
+                items: [
+                  DropdownMenuItem(
+                    value: 'text',
+                    child: Text(l10n.textChannel),
+                  ),
+                  DropdownMenuItem(
+                    value: 'broadcast',
+                    child: Text(l10n.broadcastRoom),
+                  ),
+                ],
+                onChanged: (val) {
+                  if (val != null) {
+                    setState(() {
+                      _selectedType = val;
+                    });
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              SwitchListTile(
+                title: Text(
+                  l10n.localeName == 'tr' ? "Şifre Koru" : "Password Protect",
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                ),
+                value: _isPasswordProtected,
+                activeThumbColor: t.signalCoral,
+                contentPadding: EdgeInsets.zero,
+                onChanged: (val) {
+                  setState(() => _isPasswordProtected = val);
+                },
+              ),
+              if (_isPasswordProtected) ...[
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  style: FolioTypography.body(color: t.inkPrimary),
+                  decoration: deco(l10n.password, Icons.lock_rounded),
+                ),
+                const SizedBox(height: 14),
+              ],
+              const SizedBox(height: 12),
               // Capacity Slider
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppLocalizations.of(context)!.roomCapacity,
-                      style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
                   Text(
-                      _maxCapacity == 0
-                           ? AppLocalizations.of(context)!.unlimited
-                          : "$_maxCapacity",
-                      style: GoogleFonts.outfit(
-                          color: ChannelTheme.accentColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14)),
+                    l10n.roomCapacity,
+                    style: FolioTypography.body(
+                      color: t.inkMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(
+                    _maxCapacity == 0 ? l10n.unlimited : "$_maxCapacity",
+                    style: FolioTypography.mono(
+                      color: t.signalCoral,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: ChannelTheme.accentColor,
-                  inactiveTrackColor: Colors.white10,
-                  thumbColor: ChannelTheme.accentColor,
-                  overlayColor: ChannelTheme.accentColor.withOpacity(0.1),
+                  activeTrackColor: t.signalCoral,
+                  inactiveTrackColor: t.borderSubtle,
+                  thumbColor: t.signalCoral,
+                  overlayColor: t.signalCoral.withValues(alpha: 0.12),
                 ),
                 child: Slider(
                   value: _maxCapacity.toDouble(),
                   min: 0,
                   max: 99,
                   divisions: 99,
-                  label: _maxCapacity == 0
-                      ? AppLocalizations.of(context)!.unlimited
-                      : "$_maxCapacity",
+                  label: _maxCapacity == 0 ? l10n.unlimited : "$_maxCapacity",
                   onChanged: (val) {
                     setState(() => _maxCapacity = val.toInt());
                   },
                 ),
               ),
-            ]
-          ],
+            ],
+          ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context)!.cancel,
-              style: GoogleFonts.outfit(color: Colors.white54)),
-        ),
-        if (_isLoading)
-          const Center(child: CircularProgressIndicator(color: ChannelTheme.accentColor))
-        else
-          TextButton(
-            onPressed: _createRoom,
-            child: Text(AppLocalizations.of(context)!.create,
-                style: GoogleFonts.outfit(
-                    color: ChannelTheme.accentColor, fontWeight: FontWeight.bold)),
+          child: Text(
+            l10n.cancel,
+            style: FolioTypography.body(color: t.inkMuted),
           ),
+        ),
+        FolioTactileButton(
+          label: l10n.create,
+          height: 40,
+          phase: _isLoading ? FolioButtonPhase.loading : FolioButtonPhase.idle,
+          onPressed: _isLoading ? null : _createRoom,
+        ),
       ],
     );
   }

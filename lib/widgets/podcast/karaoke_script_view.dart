@@ -136,7 +136,7 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.05))),
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
       ),
       child: Row(
         children: [
@@ -153,17 +153,17 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
           IconButton(
             icon: const Icon(Icons.text_decrease),
             iconSize: 20,
-            color: _theme.textColor.withOpacity(0.5),
+            color: _theme.textColor.withValues(alpha: 0.5),
             onPressed: () => setState(() => _fontSize = (_fontSize - 2).clamp(14, 30)),
           ),
           Text(
             '${_fontSize.toInt()}',
-            style: TextStyle(color: _theme.textColor.withOpacity(0.5), fontSize: 12),
+            style: TextStyle(color: _theme.textColor.withValues(alpha: 0.5), fontSize: 12),
           ),
           IconButton(
             icon: const Icon(Icons.text_increase),
             iconSize: 20,
-            color: _theme.textColor.withOpacity(0.5),
+            color: _theme.textColor.withValues(alpha: 0.5),
             onPressed: () => setState(() => _fontSize = (_fontSize + 2).clamp(14, 30)),
           ),
         ],
@@ -178,7 +178,7 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? theme.accentColor.withOpacity(0.2) : Colors.transparent,
+          color: isSelected ? theme.accentColor.withValues(alpha: 0.2) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: isSelected ? Border.all(color: theme.accentColor) : null,
         ),
@@ -211,11 +211,11 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isActive 
-            ? _theme.accentColor.withOpacity(0.1)
+            ? _theme.accentColor.withValues(alpha: 0.1)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         border: isActive 
-            ? Border.all(color: _theme.accentColor.withOpacity(0.3), width: 2)
+            ? Border.all(color: _theme.accentColor.withValues(alpha: 0.3), width: 2)
             : null,
       ),
       child: Column(
@@ -229,14 +229,14 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
                 children: [
                   Icon(
                     isActive ? Icons.play_circle_filled : Icons.timer_outlined,
-                    color: isActive ? _theme.accentColor : _theme.textColor.withOpacity(0.3),
+                    color: isActive ? _theme.accentColor : _theme.textColor.withValues(alpha: 0.3),
                     size: 14,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     _formatDuration(timestamp.startTime),
                     style: GoogleFonts.robotoMono(
-                      color: isActive ? _theme.accentColor : _theme.textColor.withOpacity(0.3),
+                      color: isActive ? _theme.accentColor : _theme.textColor.withValues(alpha: 0.3),
                       fontSize: 11,
                     ),
                   ),
@@ -277,8 +277,8 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
           color: isActive 
               ? _theme.textColor 
               : isPast 
-                  ? _theme.textColor.withOpacity(0.5) 
-                  : _theme.textColor.withOpacity(0.8),
+                  ? _theme.textColor.withValues(alpha: 0.5) 
+                  : _theme.textColor.withValues(alpha: 0.8),
           fontSize: _fontSize,
           height: 1.8,
           fontWeight: isActive ? FontWeight.w500 : FontWeight.normal,
@@ -308,8 +308,8 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
                 color: isActive 
                     ? _theme.textColor 
                     : isPast 
-                        ? _theme.textColor.withOpacity(0.5) 
-                        : _theme.textColor.withOpacity(0.8),
+                        ? _theme.textColor.withValues(alpha: 0.5) 
+                        : _theme.textColor.withValues(alpha: 0.8),
                 fontSize: _fontSize,
                 height: 1.8,
                 fontWeight: isActive ? FontWeight.w500 : FontWeight.normal,

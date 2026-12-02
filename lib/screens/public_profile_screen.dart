@@ -1,9 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/hive_cache_service.dart';
 import '../services/notification_service.dart';
 import '../utils/badge_helper.dart';
@@ -272,27 +274,57 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
 
   void _showReportDialog() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final TextEditingController reasonController = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.reportUser),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.reportUser,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
         content: TextField(
           controller: reasonController,
-          decoration: InputDecoration(hintText: l10n.reportReason),
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: l10n.reportReason,
+            hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 14),
+            filled: true,
+            fillColor: t.surfaceElevated,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              borderSide: BorderSide(color: t.borderSubtle),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              borderSide: BorderSide(color: t.borderSubtle),
+            ),
+          ),
           maxLines: 3,
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              l10n.cancel,
+              style: FolioTypography.body(color: t.inkSecondary, fontWeight: FontWeight.w600),
+            ),
+          ),
+          FolioTactileButton(
+            label: l10n.send,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             onPressed: () {
               if (reasonController.text.trim().isNotEmpty) {
                 Navigator.pop(ctx);
                 _reportUser(reasonController.text.trim());
               }
             },
-            child: Text(l10n.send),
           ),
         ],
       ),
@@ -301,67 +333,103 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
 
   void _showSubscribeDialog(Map<String, dynamic> userData) {
     if (currentUserId.isEmpty) return;
-    if (isSubscribedToWriter) return; 
-    
+    if (isSubscribedToWriter) return;
+
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final int price = userData['subscriptionPriceCoins'] ?? 50;
     final String benefits = userData['subscriptionBenefits'] ?? '';
-    
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.yazaraAboneOl),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.yazaraAboneOl,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.buYazariDestekleyerekDaha, 
-                style: const TextStyle(fontWeight: FontWeight.w500, fontStyle: FontStyle.italic)),
+            Text(
+              l10n.buYazariDestekleyerekDaha,
+              style: FolioTypography.body(color: t.inkSecondary, fontSize: 13.5)
+                  .copyWith(fontStyle: FontStyle.italic),
+            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.1),
-                border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
-                borderRadius: BorderRadius.circular(8),
+                color: t.signalCoral.withValues(alpha: 0.08),
+                border: Border.all(color: t.signalCoral.withValues(alpha: 0.35)),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   Row(
+                  Row(
                     children: [
-                      const Icon(Icons.stars, color: Colors.amber, size: 20),
+                      Icon(Icons.stars_rounded, color: t.signalCoral, size: 19),
                       const SizedBox(width: 8),
-                      Text(l10n.monthlySupportCoins(price), style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Expanded(
+                        child: Text(
+                          l10n.monthlySupportCoins(price),
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   if (benefits.isNotEmpty) ...[
-                    const Divider(height: 16),
-                    Text(l10n.sizeOzelAvantajlar, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    Divider(height: 16, color: t.borderSubtle),
+                    Text(
+                      l10n.sizeOzelAvantajlar,
+                      style: FolioTypography.mono(
+                        color: t.signalCoral,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11.5,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(benefits, style: const TextStyle(fontSize: 13)),
+                    Text(
+                      benefits,
+                      style: FolioTypography.body(color: t.inkSecondary, fontSize: 13),
+                    ),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            Text(l10n.onayladiginizdaBelirtilenMiktarCuzdaninizdan,
-              style: const TextStyle(fontSize: 12, color: Colors.grey)
+            const SizedBox(height: 14),
+            Text(
+              l10n.onayladiginizdaBelirtilenMiktarCuzdaninizdan,
+              style: FolioTypography.body(color: t.inkMuted, fontSize: 12),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel.toUpperCase()),
+            child: Text(
+              l10n.cancel.toUpperCase(),
+              style: FolioTypography.mono(color: t.inkSecondary, fontWeight: FontWeight.w700),
+            ),
           ),
-          ElevatedButton(
+          FolioTactileButton(
+            label: l10n.confirmUpper,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             onPressed: () async {
               Navigator.pop(ctx);
               _processSubscription(price);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber, foregroundColor: Colors.black),
-            child: Text(l10n.confirmUpper),
           ),
         ],
       ),
@@ -436,94 +504,109 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
         Map<String, dynamic> resolvedUserData;
         bool hasRealData = snapshot.hasData && snapshot.data!.exists;
 
+        final t = context.folio;
+
         if (!hasRealData && !_hasCachedData) {
           if (!snapshot.hasData) {
-            return const Scaffold(
-                body: Center(child: CircularProgressIndicator()));
+            return Scaffold(
+              backgroundColor: t.bgCanvas,
+              body: const SingleChildScrollView(child: StoryDetailSkeleton()),
+            );
           }
         }
 
-        // Bizi engelleyen kullanıcı - Instagram tarzı "Kullanıcı bulunamadı"
         if (isBlockedByThem) {
-            final l10n = AppLocalizations.of(context)!;
+          final l10n = AppLocalizations.of(context)!;
           return Scaffold(
+            backgroundColor: t.bgCanvas,
             appBar: AppBar(
-              title: Text(l10n.profile),
+              backgroundColor: t.bgCanvas,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              title: Text(l10n.profile, style: FolioTypography.display(color: t.inkPrimary, fontSize: 20)),
               centerTitle: true,
             ),
             body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.person_off_outlined,
-                      size: 80, color: Colors.grey.shade400),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.userNotFound,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                    textAlign: TextAlign.center,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person_off_outlined, size: 64, color: t.inkMuted),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.userNotFound,
+                        style: FolioTypography.display(color: t.inkSecondary, fontSize: 18),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           );
         }
 
-        // Biz engelledik - engel kaldırma seçeneği göster
         if (isBlocked) {
-            final l10n = AppLocalizations.of(context)!;
+          final l10n = AppLocalizations.of(context)!;
           return Scaffold(
+            backgroundColor: t.bgCanvas,
             appBar: AppBar(
-              title: Text(l10n.profile),
+              backgroundColor: t.bgCanvas,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              title: Text(l10n.profile, style: FolioTypography.display(color: t.inkPrimary, fontSize: 20)),
               centerTitle: true,
             ),
             body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      shape: BoxShape.circle,
-                    ),
-                    child:
-                        Icon(Icons.block, size: 60, color: Colors.red.shade400),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: t.statusDanger.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: t.statusDanger.withValues(alpha: 0.3)),
+                        ),
+                        child: Icon(Icons.block_rounded, size: 32, color: t.statusDanger),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        l10n.youBlockedThisUser,
+                        style: FolioTypography.display(color: t.inkPrimary, fontSize: 19),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.buKullaniciylaEtkilesimeGecemezsiniz,
+                        style: FolioTypography.body(color: t.inkSecondary, fontSize: 13.5),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      FolioTactileButton(
+                        label: l10n.unblock,
+                        leadingIcon: Icons.lock_open_rounded,
+                        variant: FolioButtonVariant.outlineHairline,
+                        onPressed: () async {
+                          await _discussionService.unblockUser(widget.userId);
+                          if (!context.mounted) return;
+                          setState(() => isBlocked = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.userUnblocked)),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    l10n.youBlockedThisUser,
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Text(l10n.buKullaniciylaEtkilesimeGecemezsiniz, style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey.shade600,
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      await _discussionService.unblockUser(widget.userId);
-                      if (!context.mounted) return;
-                      setState(() => isBlocked = false);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.userUnblocked)));
-                    },
-                    icon: const Icon(Icons.lock_open),
-                    label: Text(l10n.unblock),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 12),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           );
@@ -531,24 +614,37 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
 
         if (hasRealData) {
           resolvedUserData = snapshot.data!.data() as Map<String, dynamic>? ?? {};
-          if (resolvedUserData['isDeleted'] == true || resolvedUserData['deleted'] == true || resolvedUserData['status'] == 'deleted') {
+          if (resolvedUserData['isDeleted'] == true ||
+              resolvedUserData['deleted'] == true ||
+              resolvedUserData['status'] == 'deleted') {
             final l10n = AppLocalizations.of(context)!;
             return Scaffold(
-              appBar: AppBar(title: Text(l10n.profile), centerTitle: true),
+              backgroundColor: t.bgCanvas,
+              appBar: AppBar(
+                backgroundColor: t.bgCanvas,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                title: Text(l10n.profile, style: FolioTypography.display(color: t.inkPrimary, fontSize: 20)),
+                centerTitle: true,
+              ),
               body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.no_accounts_rounded, size: 80, color: Colors.grey.shade400),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.userNotFound,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.grey.shade600,
-                          ),
-                      textAlign: TextAlign.center,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.no_accounts_rounded, size: 64, color: t.inkMuted),
+                        const SizedBox(height: 14),
+                        Text(
+                          l10n.userNotFound,
+                          style: FolioTypography.display(color: t.inkSecondary, fontSize: 18),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             );
@@ -558,7 +654,6 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
           resolvedUserData = _cachedUserData;
         }
         final userData = resolvedUserData;
-        // Safe casting for stats Map
         final Map<String, dynamic> stats = userData['stats'] != null
             ? Map<String, dynamic>.from(userData['stats'] as Map)
             : {};
@@ -573,6 +668,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
         final bool isOfficial = widget.userId == "codex_library_official";
 
         return Scaffold(
+          backgroundColor: t.bgCanvas,
           body: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               PublicProfileHeader(
@@ -596,76 +692,59 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                   pinned: true,
                   delegate: _SliverAppBarDelegate(
                     PreferredSize(
-                      preferredSize: const Size.fromHeight(52),
-                      child: ClipRect(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 6, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF0D0D1A).withValues(alpha: 0.85)
-                                  : Colors.grey.shade50.withValues(alpha: 0.85),
-                              border: Border(
-                                  bottom: BorderSide(
-                                      color: isDark
-                                          ? Colors.white.withValues(alpha: 0.08)
-                                          : Colors.black.withValues(alpha: 0.04),
-                                      width: 0.5)),
+                      preferredSize: const Size.fromHeight(54),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 6, horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: t.bgCanvas,
+                          border: Border(
+                            bottom: BorderSide(
+                              color: t.borderSubtle,
+                              width: FolioMetrics.hairline,
                             ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.06)
-                                    : Colors.black.withValues(alpha: 0.03),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.08)
-                                      : Colors.black.withValues(alpha: 0.04),
-                                ),
-                              ),
-                              child: TabBar(
-                                controller: _tabController,
-                                indicatorColor: Colors.transparent,
-                                indicator: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFF8C00),
-                                      Color(0xFFE65100),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.orange.withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                labelColor: Colors.white,
-                                unselectedLabelColor: Colors.grey,
-                                labelStyle: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w700, fontSize: 11),
-                                unselectedLabelStyle: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.w500, fontSize: 11),
-                                isScrollable: true,
-                                dividerColor: Colors.transparent,
-                                labelPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                indicatorPadding: const EdgeInsets.symmetric(
-                                    vertical: 3),
-                                tabs: [
-                                  Tab(text: l10n.stories.toUpperCase()),
-                                  Tab(text: l10n.boards.toUpperCase()),
-                                  Tab(text: l10n.discussionTitle.toUpperCase()),
-                                  Tab(text: l10n.readingLists.toUpperCase()),
-                                  Tab(text: l10n.achievements.toUpperCase()),
-                                ],
-                              ),
+                          ),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: t.surfaceCard,
+                            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                            border: Border.all(
+                              color: t.borderSubtle,
+                              width: FolioMetrics.hairline,
                             ),
+                          ),
+                          child: TabBar(
+                            controller: _tabController,
+                            indicatorColor: Colors.transparent,
+                            indicator: BoxDecoration(
+                              color: t.contrastBlock,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            labelColor: t.contrastInk,
+                            unselectedLabelColor: t.inkSecondary,
+                            labelStyle: FolioTypography.mono(
+                              color: t.contrastInk,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                            unselectedLabelStyle: FolioTypography.mono(
+                              color: t.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11,
+                            ),
+                            isScrollable: true,
+                            dividerColor: Colors.transparent,
+                            labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            tabs: [
+                              Tab(text: l10n.stories.toUpperCase()),
+                              Tab(text: l10n.boards.toUpperCase()),
+                              Tab(text: l10n.discussionTitle.toUpperCase()),
+                              Tab(text: l10n.readingLists.toUpperCase()),
+                              Tab(text: l10n.achievements.toUpperCase()),
+                            ],
                           ),
                         ),
                       ),
@@ -675,23 +754,20 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
               else
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 20, horizontal: 20),
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center, // Centered
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Divider(),
-                        const SizedBox(height: 10),
-                        Text(
-                          l10n.stories.toUpperCase(),
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: Colors.orange,
-                          ),
+                        Divider(color: t.borderSubtle),
+                        const SizedBox(height: 8),
+                        FolioMonoBadge(
+                          label: l10n.stories.toUpperCase(),
+                          backgroundColor: t.contrastBlock,
+                          textColor: t.contrastInk,
+                          borderColor: t.contrastBlock,
                         ),
-                        const SizedBox(height: 5),
-                        Container(height: 2, width: 40, color: Colors.orange),
+                        const SizedBox(height: 6),
+                        Container(height: 2, width: 36, color: t.signalCoral),
                       ],
                     ),
                   ),
@@ -732,15 +808,18 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
               return Padding(
                 padding: EdgeInsets.only(
                     bottom: 85 + MediaQuery.of(context).padding.bottom),
-                child: FloatingActionButton(
-                  onPressed: () =>
-                      _boardsTabKey.currentState?.pickAndUploadImage(),
-                  backgroundColor: Colors.orange,
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                  child:
-                      const Icon(Icons.add_a_photo_rounded, color: Colors.white),
+                child: GestureDetector(
+                  onTap: () => _boardsTabKey.currentState?.pickAndUploadImage(),
+                  child: Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: t.signalCoral,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: t.contrastBlock, width: 1.5),
+                    ),
+                    child: const Icon(Icons.add_a_photo_rounded, color: Colors.white, size: 22),
+                  ),
                 ),
               );
             },

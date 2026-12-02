@@ -1,12 +1,18 @@
+import 'dart:io';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../services/admin_service.dart';
 import '../../../services/user_repair_service.dart';
+import '../../../services/user_session_stream.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../widgets/admin/tabs/admin_dashboard_tab.dart';
 import '../../../widgets/admin/tabs/admin_sales_tab.dart';
 import '../../../widgets/admin/tabs/admin_withdrawals_tab.dart';
@@ -36,9 +42,10 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   final AdminService _adminService = AdminService();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedTabIndex = 0;
   bool _isFixingData = false;
-  final bool _isUploadingLogo = false;
+  bool _isUploadingLogo = false;
 
   bool get isLocalUser => Localizations.localeOf(context).languageCode == 'tr';
   String get currencySym => isLocalUser ? "₺" : "\$";
@@ -72,7 +79,7 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -95,7 +102,7 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -129,11 +136,11 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
   }
 
   void _showNotificationDialog({String? specificUserId, String? userName}) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final titleController = TextEditingController(text: l10n.sistemMesaji);
     final messageController = TextEditingController();
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -148,16 +155,18 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
             children: [
               TextField(
                 controller: titleController,
-                decoration: InputDecoration(labelText: l10n.editorPicksTitleLabel,
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.editorPicksTitleLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 14),
               TextField(
                 controller: messageController,
                 maxLines: 4,
-                decoration: InputDecoration(labelText: l10n.mesajiniz,
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.mesajiniz,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -170,29 +179,40 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
           ),
           ElevatedButton.icon(
             onPressed: () async {
-              if (messageController.text.trim().isEmpty) return;
+              final title = titleController.text.trim();
+              final message = messageController.text.trim();
+              if (message.isEmpty) return;
               Navigator.pop(ctx);
               setState(() => _isFixingData = true);
 
-              if (specificUserId != null) {
-                await _adminService.sendSystemNotification(
-                  targetUserIds: [specificUserId],
-                  title: titleController.text,
-                  message: messageController.text,
-                );
-              } else {
-                await _adminService.sendSystemNotification(
-                  title: titleController.text,
-                  message: messageController.text,
-                );
-              }
+              try {
+                if (specificUserId != null) {
+                  await _adminService.sendSystemNotification(
+                    targetUserIds: [specificUserId],
+                    title: title,
+                    message: message,
+                  );
+                } else {
+                  await _adminService.sendSystemNotification(
+                    title: title,
+                    message: message,
+                  );
+                }
 
-              if (mounted) {
-                setState(() => _isFixingData = false);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text(l10n.countKullaniciyaBildirimGonderildi),
-                  backgroundColor: Colors.green,
-                ));
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(l10n.countKullaniciyaBildirimGonderildi),
+                    backgroundColor: Colors.green,
+                  ));
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.redAccent),
+                  );
+                }
+              } finally {
+                if (mounted) setState(() => _isFixingData = false);
               }
             },
             style: ElevatedButton.styleFrom(
@@ -205,7 +225,12 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        titleController.dispose();
+        messageController.dispose();
+      });
+    });
   }
 
   void _showLanguageNotificationDialog() {
@@ -218,8 +243,32 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
     );
   }
 
+  Future<void> _pickAndUploadLogo() async {
+    final l10n = AppLocalizations.of(context)!;
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+    setState(() => _isUploadingLogo = true);
+    try {
+      await _adminService.uploadLogo(kIsWeb ? picked : File(picked.path));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.save), backgroundColor: Colors.green),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.redAccent),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingLogo = false);
+    }
+  }
+
   void _showPackageDialog({DocumentSnapshot? doc}) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final coinController = TextEditingController(text: doc != null ? doc['amount'].toString() : '');
     final priceController = TextEditingController(text: doc != null ? doc['price'].toString() : '');
     final priceUsdController = TextEditingController(
@@ -229,7 +278,7 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
       text: doc != null ? (doc.data() as Map)['productId']?.toString() ?? '' : '',
     );
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -243,7 +292,7 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
                 TextField(
                   controller: coinController,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l10n.coinMiktari1, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l10n.coinMiktari1, border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -255,12 +304,12 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
                 TextField(
                   controller: priceUsdController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l10n.fiyatUsd, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l10n.fiyatUsd, border: const OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: productIdController,
-                  decoration: InputDecoration(labelText: l10n.magazaUrunIdSku, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: l10n.magazaUrunIdSku, border: const OutlineInputBorder()),
                 ),
               ],
             ),
@@ -272,22 +321,39 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
             onPressed: () async {
               final int? coins = int.tryParse(coinController.text);
               final double? price = double.tryParse(priceController.text);
+              final priceUsd = double.tryParse(priceUsdController.text);
+              final productId = productIdController.text.trim().isEmpty ? null : productIdController.text.trim();
               if (coins == null || price == null) return;
-              await _adminService.addOrUpdateCoinPackage(
-                docId: doc?.id,
-                coins: coins,
-                price: price,
-                priceUSD: double.tryParse(priceUsdController.text),
-                productId: productIdController.text.trim().isEmpty ? null : productIdController.text.trim(),
-              );
-              if (mounted) Navigator.pop(ctx);
+              try {
+                await _adminService.addOrUpdateCoinPackage(
+                  docId: doc?.id,
+                  coins: coins,
+                  price: price,
+                  priceUSD: priceUsd,
+                  productId: productId,
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.redAccent),
+                  );
+                }
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
             child: Text(l10n.editorPicksSave),
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        coinController.dispose();
+        priceController.dispose();
+        priceUsdController.dispose();
+        productIdController.dispose();
+      });
+    });
   }
 
   // --- NAVIGATION ITEMS DEFINITION ---
@@ -360,22 +426,26 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
     }
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').doc(currentUser.uid).snapshots(),
+      stream: UserSessionStream.instance.streamFor(currentUser.uid),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return Scaffold(
+            backgroundColor: CodexTokens.of(context).bgCanvas,
+            body: const SingleChildScrollView(child: StoryDetailSkeleton()),
+          );
         }
 
+        final tokens = CodexTokens.of(context);
         final userData = snapshot.data!.data() as Map<String, dynamic>? ?? {};
         if (userData['role'] != 'admin') {
-              return Scaffold(
-            backgroundColor: isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF9FAFB),
+          return Scaffold(
+            backgroundColor: tokens.bgCanvas,
             body: Center(
               child: Container(
                 padding: const EdgeInsets.all(40),
                 constraints: const BoxConstraints(maxWidth: 480),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1B1B26) : Colors.white,
+                  color: tokens.surfaceCard,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20),
@@ -388,7 +458,9 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
                     const SizedBox(height: 20),
                     Text(l10n.yetkisizErisim, style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    Text(l10n.yoneticiPaneliYalnizcaSistem, textAlign: TextAlign.center,
+                    Text(
+                      l10n.yoneticiPaneliYalnizcaSistem,
+                      textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(color: Colors.grey, height: 1.5),
                     ),
                     const SizedBox(height: 24),
@@ -408,24 +480,28 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
           );
         }
 
+        final isNarrow = MediaQuery.sizeOf(context).width < 920;
+
         return Scaffold(
-          backgroundColor: isDark ? const Color(0xFF0D0E15) : const Color(0xFFF3F4F8),
+          key: _scaffoldKey,
+          backgroundColor: tokens.bgCanvas,
+          drawer: isNarrow ? Drawer(child: SafeArea(child: _buildSidebar(isDark))) : null,
           body: Column(
             children: [
               // Top Executive Bar
-              _buildTopBar(isDark, userData),
+              _buildTopBar(isDark, userData, isNarrow: isNarrow),
 
               // Main Workspace Split
               Expanded(
                 child: Row(
                   children: [
                     // Left Navigation Console
-                    _buildSidebar(isDark),
+                    if (!isNarrow) _buildSidebar(isDark),
 
                     // Right Active Management Pane
                     Expanded(
                       child: Container(
-                        color: isDark ? const Color(0xFF0A0B10) : const Color(0xFFF8F9FD),
+                        color: tokens.bgCanvas,
                         child: _buildSelectedTabContent(),
                       ),
                     ),
@@ -439,21 +515,27 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
     );
   }
 
-  Widget _buildTopBar(bool isDark, Map<String, dynamic> userData) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildTopBar(bool isDark, Map<String, dynamic> userData, {bool isNarrow = false}) {
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     return Container(
       height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: EdgeInsets.symmetric(horizontal: isNarrow ? 14 : 28),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         border: Border(
-          bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
-          ),
+          bottom: BorderSide(color: tokens.borderSubtle),
         ),
       ),
       child: Row(
         children: [
+          if (isNarrow) ...[
+            IconButton(
+              icon: Icon(Icons.menu_rounded, color: tokens.textPrimary),
+              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+            ),
+            const SizedBox(width: 6),
+          ],
           // Logo & Badge
           Row(
             children: [
@@ -585,14 +667,13 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
   }
 
   Widget _buildSidebar(bool isDark) {
+    final tokens = CodexTokens.of(context);
     return Container(
       width: 280,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         border: Border(
-          right: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
-          ),
+          right: BorderSide(color: tokens.borderSubtle),
         ),
       ),
       child: ListView.builder(
@@ -754,7 +835,7 @@ class _WebAdminScreenState extends State<WebAdminScreen> {
       case 10:
         return AdminConfigTab(
           isUploadingLogo: _isUploadingLogo,
-          onPickLogo: () {},
+          onPickLogo: _pickAndUploadLogo,
           onResetLogo: _adminService.resetLogo,
           onUpdateGeneral: _adminService.updateGeneralConfig,
           onUpdateColor: _adminService.updateColorConfig,

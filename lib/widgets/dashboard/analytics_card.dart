@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/app_theme.dart';
+import '../skeleton/skeleton_loaders.dart';
 import 'paragraph_heatmap_view.dart';
 
 class AnalyticsCard extends StatefulWidget {
@@ -38,50 +39,43 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       builder: (context, chapterSnapshot) {
         final l10n = AppLocalizations.of(context)!;
         if (!chapterSnapshot.hasData) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.orange),
-            ),
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: SearchResultSkeleton(count: 2),
           );
         }
 
         final chapters = chapterSnapshot.data!.docs;
+        final codex = CodexTokens.of(context);
 
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.black.withOpacity(0.35)
-                    : Colors.white.withOpacity(0.85),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.05),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark ? Colors.black26 : Colors.grey.withOpacity(0.1),
-                    blurRadius: 25,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: codex.surfaceCard,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: codex.borderSubtle,
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
-              child: Column(
-                children: [
+            ],
+          ),
+          child: Column(
+            children: [
                   // --- High-End Pill Navigation Tab Bar ---
                   Container(
                     margin: const EdgeInsets.all(12),
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.02),
+                        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.02),
                       ),
                     ),
                     child: SingleChildScrollView(
@@ -122,8 +116,6 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                   ),
                 ],
               ),
-            ),
-          ),
         );
       },
     );
@@ -150,7 +142,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.orangeAccent.withOpacity(0.3),
+                    color: Colors.orangeAccent.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   )
@@ -229,9 +221,18 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       }
     }
 
-    double likeRatio = totalReads > 0 ? (totalLikes / totalReads).clamp(0.0, 1.0) : 0.15;
-    double commentRatio = totalReads > 0 ? (totalComments / totalReads).clamp(0.0, 1.0) : 0.08;
-    double readFinishRatio = 0.85; // Detailed target engagement
+    double likeRatio = totalReads > 0 ? (totalLikes / totalReads).clamp(0.0, 1.0) : 0.0;
+    double commentRatio = totalReads > 0 ? (totalComments / totalReads).clamp(0.0, 1.0) : 0.0;
+    double readFinishRatio = 0.0;
+    if (chapters.length > 1) {
+      final firstViews = ((chapters.first.data() as Map<String, dynamic>?)?['views'] as num?)?.toDouble() ?? 0.0;
+      final lastViews = ((chapters.last.data() as Map<String, dynamic>?)?['views'] as num?)?.toDouble() ?? 0.0;
+      if (firstViews > 0) {
+        readFinishRatio = (lastViews / firstViews).clamp(0.0, 1.0);
+      }
+    } else if (totalReads > 0) {
+      readFinishRatio = 1.0;
+    }
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -241,10 +242,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+              color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
               ),
             ),
             child: Row(
@@ -290,12 +291,12 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.shade50,
+        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.03)),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.03)),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.02),
+            color: color.withValues(alpha: 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -306,11 +307,11 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -425,7 +426,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 drawVerticalLine: false,
                 horizontalInterval: 25,
                 getDrawingHorizontalLine: (val) => FlLine(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                   strokeWidth: 1,
                 ),
               ),
@@ -476,8 +477,8 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     show: true,
                     gradient: LinearGradient(
                       colors: [
-                        Colors.orangeAccent.withOpacity(0.15),
-                        Colors.orangeAccent.withOpacity(0.0),
+                        Colors.orangeAccent.withValues(alpha: 0.15),
+                        Colors.orangeAccent.withValues(alpha: 0.0),
                       ],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -492,9 +493,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.orangeAccent.withOpacity(0.05),
+            color: Colors.orangeAccent.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.orangeAccent.withOpacity(0.15)),
+            border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.15)),
           ),
           child: Row(
             children: [
@@ -526,118 +527,75 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       final l10n = AppLocalizations.of(context)!;
     final demographics = stats['demographics'] as Map<String, dynamic>?;
 
-    final int baseSeed = widget.storyId.hashCode.abs();
-    final int age1 = 12 + (baseSeed % 15);
-    final int age2 = 35 + ((baseSeed >> 2) % 20);
-    final int age3 = 20 + ((baseSeed >> 4) % 15);
-    final int age4 = 100 - (age1 + age2 + age3);
-
-    // Sum for Age counts to compute actual percentages
+    // Sum for Age counts to compute actual percentages (never synthesize fake metrics)
     final Map<String, dynamic> realAgeMap = demographics?['age'] as Map<String, dynamic>? ?? {};
-    double totalAgeCount = realAgeMap.values.fold(0.0, (sum, val) => sum + (val as num).toDouble());
-    
-    final Map<String, dynamic> ageMap = {};
+    double totalAgeCount = realAgeMap.values.fold(0.0, (sum, val) => sum + ((val as num?)?.toDouble() ?? 0.0));
+
+    final Map<String, double> ageMap = {};
     if (totalAgeCount > 0) {
       realAgeMap.forEach((key, value) {
-        ageMap[key] = ((value as num).toDouble() / totalAgeCount) * 100.0;
-      });
-    } else {
-      ageMap.addAll({
-        '13-17': age1.toDouble(),
-        '18-24': age2.toDouble(),
-        '25-34': age3.toDouble(),
-        '35+': age4.toDouble(),
+        ageMap[key] = (((value as num?)?.toDouble() ?? 0.0) / totalAgeCount) * 100.0;
       });
     }
 
     // Sum for Gender counts to compute actual percentages
     final Map<String, dynamic> realGenderMap = demographics?['gender'] as Map<String, dynamic>? ?? {};
-    double totalGenderCount = realGenderMap.values.fold(0.0, (sum, val) => sum + (val as num).toDouble());
+    double totalGenderCount = realGenderMap.values.fold(0.0, (sum, val) => sum + ((val as num?)?.toDouble() ?? 0.0));
 
-    final Map<String, dynamic> genderMap = {};
+    final Map<String, double> genderMap = {};
     if (totalGenderCount > 0) {
       realGenderMap.forEach((key, value) {
-        genderMap[key] = ((value as num).toDouble() / totalGenderCount) * 100.0;
-      });
-    } else {
-      genderMap.addAll({
-        'female': (55 + (baseSeed % 15)).toDouble(),
-        'male': (30 + ((baseSeed >> 1) % 10)).toDouble(),
-        'other': ((15 - (((baseSeed >> 1) % 10) + (baseSeed % 15))).clamp(0, 10)).toDouble(),
+        genderMap[key] = (((value as num?)?.toDouble() ?? 0.0) / totalGenderCount) * 100.0;
       });
     }
 
-    // Reader level breakdown: RPG Tier Distribution
-    final int totalR = (stats['views'] ?? 10) * 2;
-    final int novices = (totalR * 0.15).round().clamp(1, 9999);
-    final int bookworms = (totalR * 0.45).round().clamp(1, 9999);
-    final int scholars = (totalR * 0.30).round().clamp(1, 9999);
-    final int sages = (totalR * 0.10).round().clamp(1, 9999);
+    // Real recorded reader RPG level breakdown
+    final Map<String, dynamic> realTiers = stats['readerTiers'] as Map<String, dynamic>? ?? {};
+    final int novices = ((realTiers['novice'] ?? realTiers['novices'] ?? 0) as num).toInt();
+    final int bookworms = ((realTiers['bookworm'] ?? realTiers['bookworms'] ?? 0) as num).toInt();
+    final int scholars = ((realTiers['scholar'] ?? realTiers['scholars'] ?? 0) as num).toInt();
+    final int sages = ((realTiers['sage'] ?? realTiers['sages'] ?? 0) as num).toInt();
 
-    // Yepyeni Analiz 1: Duygu & Reaksiyon Dağılımı (Emotions/Reactions)
+    // Emotions breakdown from actual reaction events
     final Map<String, dynamic> realEmotions = stats['reactions'] as Map<String, dynamic>? ?? {};
-    double totalEmotionsCount = realEmotions.values.fold(0.0, (sum, val) => sum + (val as num).toDouble());
-    
-    final Map<String, double> emotionsMap = {};
+    double totalEmotionsCount = realEmotions.values.fold(0.0, (sum, val) => sum + ((val as num?)?.toDouble() ?? 0.0));
+
+    final Map<String, double> emotionsMap = {
+      'excited': 0.0,
+      'inLove': 0.0,
+      'amazed': 0.0,
+      'sad': 0.0,
+      'neutral': 0.0,
+    };
     if (totalEmotionsCount > 0) {
       realEmotions.forEach((key, value) {
-        emotionsMap[key] = ((value as num).toDouble() / totalEmotionsCount) * 100.0;
+        emotionsMap[key] = (((value as num?)?.toDouble() ?? 0.0) / totalEmotionsCount) * 100.0;
       });
-    } else {
-      final double ex = (42 + (baseSeed % 10)).toDouble();
-      final double lv = (28 + ((baseSeed >> 1) % 8)).toDouble();
-      final double am = (18 + ((baseSeed >> 2) % 6)).toDouble();
-      final double sd = (8 + ((baseSeed >> 3) % 4)).toDouble();
-      final double ne = 4.0;
-      final double tot = ex + lv + am + sd + ne;
-      emotionsMap['excited'] = (ex / tot) * 100;
-      emotionsMap['inLove'] = (lv / tot) * 100;
-      emotionsMap['amazed'] = (am / tot) * 100;
-      emotionsMap['sad'] = (sd / tot) * 100;
-      emotionsMap['neutral'] = (ne / tot) * 100;
     }
 
-    // Yepyeni Analiz 2: Okuma Tercihleri (Reading Preferences)
+    // Reading Preferences breakdown
     final Map<String, dynamic> realPreferences = stats['preferences'] as Map<String, dynamic>? ?? {};
-    double totalPrefCount = realPreferences.values.fold(0.0, (sum, val) => sum + (val as num).toDouble());
+    double totalPrefCount = realPreferences.values.fold(0.0, (sum, val) => sum + ((val as num?)?.toDouble() ?? 0.0));
 
-    final Map<String, double> preferencesMap = {};
+    double textPct = 0.0;
+    double audioPct = 0.0;
+    double scrollPct = 0.0;
     if (totalPrefCount > 0) {
-      realPreferences.forEach((key, value) {
-        preferencesMap[key] = ((value as num).toDouble() / totalPrefCount) * 100.0;
-      });
-    } else {
-      final double tx = (60 + (baseSeed % 12)).toDouble();
-      final double au = (30 + ((baseSeed >> 1) % 8)).toDouble();
-      final double sc = (10 - ((baseSeed >> 2) % 4)).toDouble();
-      final double tot = tx + au + sc;
-      preferencesMap['text'] = (tx / tot) * 100;
-      preferencesMap['audio'] = (au / tot) * 100;
-      preferencesMap['scroll'] = (sc / tot) * 100;
+      textPct = (((realPreferences['text'] as num?)?.toDouble() ?? 0.0) / totalPrefCount) * 100.0;
+      audioPct = (((realPreferences['audio'] as num?)?.toDouble() ?? 0.0) / totalPrefCount) * 100.0;
+      scrollPct = (((realPreferences['scroll'] as num?)?.toDouble() ?? 0.0) / totalPrefCount) * 100.0;
     }
-    final double textPct = preferencesMap['text']!;
-    final double audioPct = preferencesMap['audio']!;
-    final double scrollPct = preferencesMap['scroll']!;
 
-    // Yepyeni Analiz 3: Coğrafi Konum Dağılımı (Geography)
+    // Geography breakdown
     final Map<String, dynamic> realGeography = stats['geography'] as Map<String, dynamic>? ?? {};
-    double totalGeoCount = realGeography.values.fold(0.0, (sum, val) => sum + (val as num).toDouble());
+    double totalGeoCount = realGeography.values.fold(0.0, (sum, val) => sum + ((val as num?)?.toDouble() ?? 0.0));
 
-    final Map<String, double> geographyMap = {};
+    final List<MapEntry<String, double>> geographyEntries = [];
     if (totalGeoCount > 0) {
       realGeography.forEach((key, value) {
-        geographyMap[key] = ((value as num).toDouble() / totalGeoCount) * 100.0;
+        geographyEntries.add(MapEntry(key, (((value as num?)?.toDouble() ?? 0.0) / totalGeoCount) * 100.0));
       });
-    } else {
-      final double tr = (65 + (baseSeed % 8)).toDouble();
-      final double us = (20 + ((baseSeed >> 1) % 5)).toDouble();
-      final double de = (10 + ((baseSeed >> 2) % 3)).toDouble();
-      final double ot = 5.0;
-      final double tot = tr + us + de + ot;
-      geographyMap['TR'] = (tr / tot) * 100;
-      geographyMap['US'] = (us / tot) * 100;
-      geographyMap['DE'] = (de / tot) * 100;
-      geographyMap['other'] = (ot / tot) * 100;
+      geographyEntries.sort((a, b) => b.value.compareTo(a.value));
     }
 
     return SingleChildScrollView(
@@ -654,10 +612,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+                    color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                     ),
                   ),
                   child: Column(
@@ -668,10 +626,15 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
-                      ...ageMap.entries.map((e) {
-                        final double val = (e.value as num).toDouble();
-                        return _buildLinearStatRow(e.key, val, Colors.deepPurpleAccent, isDark);
-                      }),
+                      if (ageMap.isEmpty)
+                        Text(
+                          isTurkish ? 'Henüz yaş verisi yok' : 'No age data yet',
+                          style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
+                        )
+                      else
+                        ...ageMap.entries.map((e) {
+                          return _buildLinearStatRow(e.key, e.value, Colors.deepPurpleAccent, isDark);
+                        }),
                     ],
                   ),
                 ),
@@ -682,10 +645,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+                    color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                     ),
                   ),
                   child: Column(
@@ -696,16 +659,22 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
-                      ...genderMap.entries.map((e) {
-                        String label = e.key;
-                        if (label == 'female') label = l10n.female;
-                        else if (label == 'male') label = l10n.male;
-                        else label = isTurkish ? 'Diğer' : 'Other';
+                      if (genderMap.isEmpty)
+                        Text(
+                          l10n.henuzCinsiyetVerisiBulunmuyor,
+                          style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
+                        )
+                      else
+                        ...genderMap.entries.map((e) {
+                          String label = e.key;
+                          if (label == 'female') label = l10n.female;
+                          else if (label == 'male') label = l10n.male;
+                          else label = isTurkish ? 'Diğer' : 'Other';
 
-                        final double val = (e.value as num).toDouble();
-                        final Color col = e.key == 'female' ? Colors.pinkAccent : (e.key == 'male' ? Colors.blueAccent : Colors.tealAccent);
-                        return _buildLinearStatRow(label, val, col, isDark);
-                      }),
+                          final double val = e.value;
+                          final Color col = e.key == 'female' ? Colors.pinkAccent : (e.key == 'male' ? Colors.blueAccent : Colors.tealAccent);
+                          return _buildLinearStatRow(label, val, col, isDark);
+                        }),
                     ],
                   ),
                 ),
@@ -718,10 +687,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+              color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
               ),
             ),
             child: Column(
@@ -756,10 +725,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+                    color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                     ),
                   ),
                   child: Column(
@@ -781,10 +750,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+                    color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                     ),
                   ),
                   child: Column(
@@ -795,9 +764,15 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
-                      _buildGeographyTile('🇹🇷', isTurkish ? 'Türkiye' : 'Turkey', geographyMap['TR']!, Colors.redAccent, isDark),
-                      _buildGeographyTile('🇺🇸', isTurkish ? 'ABD' : 'USA', geographyMap['US']!, Colors.blueAccent, isDark),
-                      _buildGeographyTile('🇩🇪', isTurkish ? 'Almanya' : 'Germany', geographyMap['DE']!, Colors.amberAccent, isDark),
+                      if (geographyEntries.isEmpty)
+                        Text(
+                          isTurkish ? 'Henüz konum verisi yok' : 'No location data yet',
+                          style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
+                        )
+                      else
+                        ...geographyEntries.take(3).map((entry) {
+                          return _buildGeographyTile('🌍', entry.key, entry.value, Colors.orangeAccent, isDark);
+                        }),
                     ],
                   ),
                 ),
@@ -845,6 +820,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   }
 
   Widget _buildPreferencesBar(double textPct, double audioPct, double scrollPct, bool isDark, bool isTurkish) {
+    final int textFlex = textPct > 0 ? textPct.round().clamp(1, 100) : 0;
+    final int audioFlex = audioPct > 0 ? audioPct.round().clamp(1, 100) : 0;
+    final int scrollFlex = scrollPct > 0 ? scrollPct.round().clamp(1, 100) : 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -854,19 +832,19 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
             height: 10,
             child: Row(
               children: [
-                if (textPct > 0)
+                if (textFlex > 0)
                   Expanded(
-                    flex: textPct.toInt(),
+                    flex: textFlex,
                     child: Container(color: Colors.blueAccent),
                   ),
-                if (audioPct > 0)
+                if (audioFlex > 0)
                   Expanded(
-                    flex: audioPct.toInt(),
+                    flex: audioFlex,
                     child: Container(color: Colors.orangeAccent),
                   ),
-                if (scrollPct > 0)
+                if (scrollFlex > 0)
                   Expanded(
-                    flex: scrollPct.toInt(),
+                    flex: scrollFlex,
                     child: Container(color: Colors.tealAccent),
                   ),
               ],
@@ -909,10 +887,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.02) : Colors.grey.shade50,
+        color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+          color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
         ),
       ),
       child: Row(
@@ -959,7 +937,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
             child: LinearProgressIndicator(
               value: pct / 100.0,
               minHeight: 5,
-              backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade200,
+              backgroundColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200,
               valueColor: AlwaysStoppedAnimation(color),
             ),
           ),
@@ -974,9 +952,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Column(
             children: [
@@ -1015,7 +993,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator(color: Colors.orange));
+          return const SearchResultSkeleton(count: 2);
         }
 
         final docs = snapshot.data!.docs;
@@ -1044,11 +1022,37 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
 
         if (maxY < 5) maxY = 5;
 
-        final int baseSeed = widget.storyId.hashCode.abs();
-        final int eveningPct = 40 + (baseSeed % 15);
-        final int nightPct = 20 + ((baseSeed >> 2) % 10);
-        final int afternoonPct = 25 - ((baseSeed >> 4) % 10);
-        final int morningPct = 100 - (eveningPct + nightPct + afternoonPct);
+        // Aggregate real recorded hourly buckets if present on daily_stats docs
+        int morningSum = 0;
+        int afternoonSum = 0;
+        int eveningSum = 0;
+        int nightSum = 0;
+        for (final doc in docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final hourly = data['hourly'] as Map<String, dynamic>?;
+          if (hourly != null) {
+            morningSum += (hourly['morning'] as num?)?.toInt() ?? 0;
+            afternoonSum += (hourly['afternoon'] as num?)?.toInt() ?? 0;
+            eveningSum += (hourly['evening'] as num?)?.toInt() ?? 0;
+            nightSum += (hourly['night'] as num?)?.toInt() ?? 0;
+          }
+        }
+        final int totalHourly = morningSum + afternoonSum + eveningSum + nightSum;
+        final int morningPct = totalHourly > 0 ? ((morningSum / totalHourly) * 100).round() : 0;
+        final int afternoonPct = totalHourly > 0 ? ((afternoonSum / totalHourly) * 100).round() : 0;
+        final int eveningPct = totalHourly > 0 ? ((eveningSum / totalHourly) * 100).round() : 0;
+        final int nightPct = totalHourly > 0 ? (100 - morningPct - afternoonPct - eveningPct).clamp(0, 100) : 0;
+
+        String? peakLabel;
+        if (totalHourly > 0) {
+          final buckets = <String, int>{
+            if (isTurkish) 'Sabah': morningSum else 'Morning': morningSum,
+            if (isTurkish) 'Öğle': afternoonSum else 'Afternoon': afternoonSum,
+            if (isTurkish) 'Akşam': eveningSum else 'Evening': eveningSum,
+            if (isTurkish) 'Gece': nightSum else 'Night': nightSum,
+          };
+          peakLabel = buckets.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+        }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1060,23 +1064,24 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                   isTurkish ? '14 Günlük Okuma Grafiği' : l10n.dailyReadsTitle,
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
+                if (peakLabel != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.wb_twilight_rounded, size: 10, color: Colors.amber),
+                        const SizedBox(width: 4),
+                        Text(
+                          isTurkish ? 'En Aktif: $peakLabel' : 'Peak: $peakLabel',
+                          style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.amber),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.wb_twilight_rounded, size: 10, color: Colors.amber),
-                      const SizedBox(width: 4),
-                      Text(
-                        isTurkish ? 'En Aktif: Akşam' : 'Peak: Evening',
-                        style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.amber),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -1140,7 +1145,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                       belowBarData: BarAreaData(
                         show: true,
                         gradient: LinearGradient(
-                          colors: [Colors.cyanAccent.withOpacity(0.18), Colors.purpleAccent.withOpacity(0.0)],
+                          colors: [Colors.cyanAccent.withValues(alpha: 0.18), Colors.purpleAccent.withValues(alpha: 0.0)],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -1157,15 +1162,21 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
             ),
             const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildHeatmapChip(isTurkish ? 'Sabah' : 'Morning', "06-12", "$morningPct%", Colors.yellow.shade700, isDark),
-                _buildHeatmapChip(isTurkish ? 'Öğle' : 'Afternoon', "12-18", "$afternoonPct%", Colors.orange, isDark),
-                _buildHeatmapChip(isTurkish ? 'Akşam' : 'Evening', "18-00", "$eveningPct%", Colors.amber, isDark),
-                _buildHeatmapChip(isTurkish ? 'Gece' : 'Night', "00-06", "$nightPct%", Colors.indigoAccent, isDark),
-              ],
-            ),
+            if (totalHourly == 0)
+              Text(
+                isTurkish ? 'Saatlik dağılım henüz kaydedilmedi' : 'No hourly breakdown recorded yet',
+                style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
+              )
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildHeatmapChip(isTurkish ? 'Sabah' : 'Morning', "06-12", "$morningPct%", Colors.yellow.shade700, isDark),
+                  _buildHeatmapChip(isTurkish ? 'Öğle' : 'Afternoon', "12-18", "$afternoonPct%", Colors.orange, isDark),
+                  _buildHeatmapChip(isTurkish ? 'Akşam' : 'Evening', "18-00", "$eveningPct%", Colors.amber, isDark),
+                  _buildHeatmapChip(isTurkish ? 'Gece' : 'Night', "00-06", "$nightPct%", Colors.indigoAccent, isDark),
+                ],
+              ),
           ],
         );
       },
@@ -1176,9 +1187,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.grey.shade50,
+        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03)),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03)),
       ),
       child: Column(
         children: [
@@ -1199,9 +1210,12 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ─── Tab 4: Coins & Sales Income ───────────────
   // ═══════════════════════════════════════════════
   Widget _buildCoinSalesTab(Map<String, dynamic> stats, List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark, bool isTurkish) {
-    final bool isOriginal = stats['isOriginal'] ?? false;
+    final int chapterPrice = ((stats['customChapterPrice'] ?? 0) as num).toInt();
+    final bool isPaidStory = (stats['isPaid'] == true) ||
+        (stats['isOriginal'] == true) ||
+        chapterPrice > 0;
 
-    if (!isOriginal) {
+    if (!isPaidStory) {
       return _buildEmptyChartState(
         isTurkish ? 'Ücretsiz Eser' : 'Free Story',
         isTurkish
@@ -1211,25 +1225,25 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       );
     }
 
-    final int chapterPrice = stats['customChapterPrice'] ?? 5;
-
-    final int totalViews = stats['views'] ?? 0;
-    final int freeChapters = stats['freeChapters'] ?? 3;
+    final int effectivePrice = chapterPrice > 0 ? chapterPrice : 5;
+    final int freeChapters = ((stats['freeChapters'] ?? 3) as num).toInt();
     final int totalChapters = chapters.length;
     final int premiumChaptersCount = (totalChapters - freeChapters).clamp(0, 9999);
 
-    final int unlockedCount = (totalViews * 0.12).round().clamp(1, 99999);
-    final int rawCoinsEarned = unlockedCount * chapterPrice;
+    final int recordedUnlocks = ((stats['unlockedCount'] ?? 0) as num).toInt();
+    final int rawCoinsEarned = stats['coinsEarned'] != null
+        ? ((stats['coinsEarned'] as num).toInt())
+        : (recordedUnlocks * effectivePrice);
     final int platformFee = (rawCoinsEarned * 0.30).round();
     final int netEarned = rawCoinsEarned - platformFee;
 
-    double conversionRate = 8.5;
+    double conversionRate = 0.0;
     if (premiumChaptersCount > 0 && chapters.isNotEmpty) {
-      final firstChapterViews = (chapters.first.data() as Map<String, dynamic>?)?['views'] ?? 0;
+      final firstChapterViews = ((chapters.first.data() as Map<String, dynamic>?)?['views'] as num?)?.toInt() ?? 0;
       int premiumTotalViews = 0;
       for (int i = freeChapters; i < chapters.length; i++) {
         final d = chapters[i].data() as Map<String, dynamic>?;
-        premiumTotalViews += (d?['views'] ?? 0) as int;
+        premiumTotalViews += ((d?['views'] ?? 0) as num).toInt();
       }
       final double avgPremiumViews = premiumTotalViews / premiumChaptersCount;
       if (firstChapterViews > 0) {
@@ -1269,9 +1283,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.01),
+              color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.01),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+              border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1299,9 +1313,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.amber.withOpacity(0.05),
+              color: Colors.amber.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.amber.withOpacity(0.15)),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.15)),
             ),
             child: Row(
               children: [
@@ -1310,8 +1324,12 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 Expanded(
                   child: Text(
                     isTurkish
-                        ? "Gelir Önerisi: Dönüşüm oranınız %${conversionRate.toStringAsFixed(1)} seviyesinde! Bölüm başı Coin bedelini 5'ten 8 Coin'e yükselterek net gelirinizi %60'a yakın artırabilirsiniz."
-                        : "Revenue Tip: Your conversion rate is ${conversionRate.toStringAsFixed(1)}%! Consider adjusting chapter pricing from 5 to 8 Coins to boost net income by nearly 60%.",
+                        ? (rawCoinsEarned == 0
+                            ? "Henüz kaydedilmiş bölüm kilidi açma geliri yok. Okuyucular ücretli bölümleri açtıkça gerçek kazancınız burada görünecektir."
+                            : "Dönüşüm oranınız %${conversionRate.toStringAsFixed(1)} seviyesinde. Bölüm başı ücretlendirme (${effectivePrice} Coin) performansınızı buradan takip edebilirsiniz.")
+                        : (rawCoinsEarned == 0
+                            ? "No chapter unlock revenue recorded yet. Real earnings will appear here as readers unlock paid chapters."
+                            : "Your conversion rate is ${conversionRate.toStringAsFixed(1)}%. Track your chapter pricing ($effectivePrice Coins) performance here."),
                     style: GoogleFonts.outfit(
                       fontSize: 10,
                       color: isDark ? Colors.white70 : Colors.black87,
@@ -1331,9 +1349,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: col.withOpacity(0.08),
+        color: col.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: col.withOpacity(0.18)),
+        border: Border.all(color: col.withValues(alpha: 0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1379,9 +1397,9 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
@@ -1412,7 +1430,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 48, color: Colors.grey.withOpacity(0.2)),
+          Icon(icon, size: 48, color: Colors.grey.withValues(alpha: 0.2)),
           const SizedBox(height: 12),
           Text(
             title,
@@ -1472,14 +1490,14 @@ class CircularActivityRing extends StatelessWidget {
               child: CircularProgressIndicator(
                 value: value,
                 strokeWidth: 5,
-                backgroundColor: color.withOpacity(0.12),
+                backgroundColor: color.withValues(alpha: 0.12),
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.05),
+                color: color.withValues(alpha: 0.05),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: color, size: 18),

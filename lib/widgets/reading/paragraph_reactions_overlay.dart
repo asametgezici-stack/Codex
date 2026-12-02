@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/reaction_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 import 'emoji_reaction_bar.dart';
 
 /// Overlay widget that displays reactions alongside paragraphs
@@ -31,6 +35,7 @@ class ParagraphReactionsOverlay extends StatefulWidget {
 
 class _ParagraphReactionsOverlayState extends State<ParagraphReactionsOverlay> {
   final ReactionService _reactionService = ReactionService();
+  StreamSubscription<Map<int, Map<String, int>>>? _reactionsSub;
   Map<int, Map<String, int>> _paragraphReactions = {};
   int? _showingPickerForParagraph;
   Offset? _pickerPosition;
@@ -41,8 +46,24 @@ class _ParagraphReactionsOverlayState extends State<ParagraphReactionsOverlay> {
     _loadReactions();
   }
 
+  @override
+  void didUpdateWidget(ParagraphReactionsOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storyId != widget.storyId ||
+        oldWidget.chapterId != widget.chapterId) {
+      _loadReactions();
+    }
+  }
+
+  @override
+  void dispose() {
+    _reactionsSub?.cancel();
+    super.dispose();
+  }
+
   void _loadReactions() {
-    _reactionService
+    _reactionsSub?.cancel();
+    _reactionsSub = _reactionService
         .streamChapterReactions(
       storyId: widget.storyId,
       chapterId: widget.chapterId,
@@ -51,6 +72,8 @@ class _ParagraphReactionsOverlayState extends State<ParagraphReactionsOverlay> {
       if (mounted) {
         setState(() => _paragraphReactions = reactions);
       }
+    }, onError: (Object e) {
+      debugPrint('ParagraphReactionsOverlay stream error: $e');
     });
   }
 
@@ -138,70 +161,70 @@ class ParagraphReactionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final totalReactions =
         reactions.values.fold(0, (sum, count) => sum + count);
 
-    // Sort by count
     final sortedReactions = reactions.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(
+          20, 14, 20, MediaQuery.of(context).padding.bottom + 20),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey[900] : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius)),
+        border: Border.all(
+            color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: t.borderSubtle,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 AppLocalizations.of(context)!.reactionsLabel,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
+                style: FolioTypography.display(fontSize: 20, color: t.inkPrimary),
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${totalReactions} ${AppLocalizations.of(context)!.totalLabel}',
-                  style: TextStyle(
-                    color: Colors.orange[700],
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              FolioMonoBadge(
+                label:
+                    '$totalReactions ${AppLocalizations.of(context)!.totalLabel}',
+                backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                textColor: t.signalCoral,
               ),
             ],
           ),
-          const SizedBox(height: 20),
-
-          // Reaction list
+          const SizedBox(height: 18),
           ...sortedReactions.map((entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   children: [
-                    Text(entry.key, style: const TextStyle(fontSize: 28)),
-                    const SizedBox(width: 16),
+                    Text(entry.key, style: const TextStyle(fontSize: 26)),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
-                          value: entry.value / totalReactions,
-                          backgroundColor: Colors.grey.withOpacity(0.2),
+                          value: totalReactions > 0
+                              ? entry.value / totalReactions
+                              : 0,
+                          backgroundColor: t.surfaceElevated,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            _getEmojiColor(entry.key),
+                            _getEmojiColor(entry.key, t),
                           ),
                           minHeight: 8,
                         ),
@@ -210,18 +233,16 @@ class ParagraphReactionsSheet extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       '${entry.value}',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white70 : Colors.black54,
+                      style: FolioTypography.mono(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: t.inkPrimary,
                       ),
                     ),
                   ],
                 ),
               )),
-
-          const SizedBox(height: 20),
-
-          // Add reaction button
+          const SizedBox(height: 16),
           Center(
             child: EmojiReactionBar(
               storyId: storyId,
@@ -229,33 +250,25 @@ class ParagraphReactionsSheet extends StatelessWidget {
               paragraphIndex: paragraphIndex,
             ),
           ),
-
-          const SizedBox(height: 20),
         ],
       ),
     );
   }
 
-  Color _getEmojiColor(String emoji) {
+  Color _getEmojiColor(String emoji, FolioTokens t) {
     switch (emoji) {
       case '😍':
-        return Colors.pink;
-      case '🔥':
-        return Colors.orange;
-      case '😢':
-        return Colors.blue;
-      case '😱':
-        return Colors.purple;
       case '❤️':
-        return Colors.red;
-      case '😂':
-        return Colors.yellow[700]!;
+        return t.signalCoral;
+      case '🔥':
+        return t.statusWarning;
+      case '😢':
       case '👏':
-        return Colors.teal;
-      case '🤯':
-        return Colors.deepPurple;
+        return t.petrolTeal;
+      case '😂':
+        return t.statusSuccess;
       default:
-        return Colors.grey;
+        return t.inkSecondary;
     }
   }
 }
@@ -321,6 +334,7 @@ class _QuickReactionButtonState extends State<QuickReactionButton>
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -337,21 +351,22 @@ class _QuickReactionButtonState extends State<QuickReactionButton>
           ),
         const SizedBox(height: 8),
         GestureDetector(
-          onTap: _togglePicker,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            _togglePicker();
+          },
           onLongPress: widget.onLongPress,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
               color: _currentEmoji != null
-                  ? Colors.orange.withOpacity(0.1)
-                  : Colors.grey.withOpacity(0.1),
+                  ? t.signalCoral.withValues(alpha: 0.14)
+                  : t.surfaceCard,
               shape: BoxShape.circle,
               border: Border.all(
-                color: _currentEmoji != null
-                    ? Colors.orange
-                    : Colors.grey.withOpacity(0.3),
-                width: 2,
+                color: _currentEmoji != null ? t.signalCoral : t.borderSubtle,
+                width: 1.5,
               ),
             ),
             child: Text(

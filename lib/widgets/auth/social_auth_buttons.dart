@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, Tar
 import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/app_config_service.dart';
+import '../../theme/app_theme.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class SocialAuthButtons extends StatelessWidget {
   final VoidCallback onGoogleTap;
@@ -15,12 +17,15 @@ class SocialAuthButtons extends StatelessWidget {
     this.isDark = true,
   });
 
-  // App Store Guideline 4.8: Üçüncü taraf giriş sunulan Apple cihazlarında Sign in with Apple zorunludur
-  bool get _showAppleButton =>
-      (!kIsWeb &&
-          (defaultTargetPlatform == TargetPlatform.iOS ||
-              defaultTargetPlatform == TargetPlatform.macOS)) ||
-      AppConfig.isAppleAuthEnabled;
+  // App Store Guideline 4.8: iOS/macOS cihazlarında Sign in with Apple zorunlu;
+  // Android için webAuthenticationOptions yapılandırılmadığından yalnızca Apple platformları veya Web'de gösterilir.
+  bool get _showAppleButton {
+    if (!kIsWeb) {
+      return defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS;
+    }
+    return AppConfig.isAppleAuthEnabled;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,19 +36,33 @@ class SocialAuthButtons extends StatelessWidget {
         const SizedBox(height: 20),
         Row(
           children: [
-            Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.black12)),
+            Expanded(
+              child: Divider(
+                color: !kIsWeb
+                    ? context.folio.borderSubtle
+                    : (isDark ? Colors.white12 : Colors.black12),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 l10n.or,
                 style: TextStyle(
-                  color: isDark ? Colors.white38 : Colors.grey.shade600,
+                  color: !kIsWeb
+                      ? context.folio.inkMuted
+                      : (isDark ? Colors.white38 : Colors.grey.shade600),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.black12)),
+            Expanded(
+              child: Divider(
+                color: !kIsWeb
+                    ? context.folio.borderSubtle
+                    : (isDark ? Colors.white12 : Colors.black12),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 18),
@@ -55,7 +74,11 @@ class SocialAuthButtons extends StatelessWidget {
                 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_Logo.png',
                 height: 22,
                 width: 22,
-                errorBuilder: (c, e, s) => const Icon(Icons.g_mobiledata_rounded, color: Colors.white, size: 28),
+                errorBuilder: (c, e, s) => Icon(
+                  Icons.g_mobiledata_rounded,
+                  color: !kIsWeb ? context.folio.inkPrimary : Colors.white,
+                  size: 28,
+                ),
               ),
               onTap: onGoogleTap,
             ),
@@ -65,7 +88,9 @@ class SocialAuthButtons extends StatelessWidget {
                 iconWidget: Icon(
                   Icons.apple_rounded,
                   size: 26,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: !kIsWeb
+                      ? context.folio.inkPrimary
+                      : (isDark ? Colors.white : Colors.black87),
                 ),
                 onTap: onAppleTap!,
               ),
@@ -80,28 +105,56 @@ class SocialAuthButtons extends StatelessWidget {
     required Widget iconWidget,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1B202E) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+    return Builder(
+      builder: (context) {
+        if (!kIsWeb) {
+          final t = context.folio;
+          return Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: t.surfaceCard,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.borderSubtle,
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: Center(child: iconWidget),
+              ),
             ),
-          ],
-        ),
-        child: Center(child: iconWidget),
-      ),
+          );
+        }
+        final codex = CodexTokens.of(context);
+        return InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: codex.surfaceCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: codex.borderSubtle,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(child: iconWidget),
+          ),
+        );
+      },
     );
   }
 }

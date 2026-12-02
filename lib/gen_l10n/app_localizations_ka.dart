@@ -6985,7 +6985,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get ornCodex32Buyuk => 'მაგ: Codex 3.2 ძირითადი განახლება!';
 
   @override
-  String get yeniBolumOlusturVe => 'შექმენით და დაამონტაჟეთ ახალი დანაყოფი';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'ავტომატურად ქმნის მონახაზებს';
@@ -7096,8 +7096,7 @@ class AppLocalizationsKa extends AppLocalizations {
   String get fotografYuklenemediE => 'ფოტო ვერ ჩაიტვირთა: ე';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'შეიქმნა და მიბმული ახალი სექცია: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'შეიქმნა და მიბმული ახალი სექცია';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>

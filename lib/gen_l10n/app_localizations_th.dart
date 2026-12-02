@@ -6880,7 +6880,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sekmeBulunamadi => 'ไม่พบแท็บ';
 
   @override
-  String get appleGirisHatasiE => 'ข้อผิดพลาดในการเข้าสู่ระบบ Apple: e';
+  String get appleGirisHatasiE => 'ข้อผิดพลาดในการเข้าสู่ระบบ Apple';
 
   @override
   String get profiliGoruntule => 'ดูโปรไฟล์';
@@ -6922,7 +6922,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get ornCodex32Buyuk => 'ตัวอย่าง: Codex 3.2 อัปเดตครั้งใหญ่!';
 
   @override
-  String get yeniBolumOlusturVe => 'สร้างและเมานต์พาร์ติชั่นใหม่';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'สร้างแบบร่างโดยอัตโนมัติ';
@@ -7031,11 +7031,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get dileOzelBildirim => 'ประกาศเฉพาะภาษา';
 
   @override
-  String get fotografYuklenemediE => 'ไม่สามารถโหลดรูปภาพ: e';
+  String get fotografYuklenemediE => 'ไม่สามารถโหลดรูปภาพ';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'สร้างและเชื่อมโยงส่วนใหม่แล้ว: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'สร้างและเชื่อมโยงส่วนใหม่แล้ว';
 
   @override
   String get kanalaHenuzMesajGonderilmemis => 'ยังไม่มีข้อความส่งถึงช่อง';
@@ -7113,16 +7112,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get onizleTest => 'ดูตัวอย่าง (ทดสอบ)';
 
   @override
-  String get ceviriHatasiE => 'ข้อผิดพลาดในการแปล: e';
+  String get ceviriHatasiE => 'ข้อผิดพลาดในการแปล';
 
   @override
-  String get hataE => 'ข้อผิดพลาด: e';
+  String get hataE => 'ข้อผิดพลาด';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'เกิดข้อผิดพลาดในการเลือกไฟล์เสียง: e';
+  String get sesDosyasiSecilirkenHata => 'เกิดข้อผิดพลาดในการเลือกไฟล์เสียง';
 
   @override
-  String get konumAlinamadiE => 'ไม่สามารถรับตำแหน่ง: e';
+  String get konumAlinamadiE => 'ไม่สามารถรับตำแหน่ง';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'การซ่อมแซมบันทึกข้อมูลลำดับ';
@@ -7196,7 +7195,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get yorumBegenisi => 'แสดงความคิดเห็น ชอบ';
 
   @override
-  String get oynatmaHatasiE => 'ข้อผิดพลาดในการเล่น: e';
+  String get oynatmaHatasiE => 'ข้อผิดพลาดในการเล่น';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7278,7 +7277,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get mesajiniz => 'ข้อความของคุณ...';
 
   @override
-  String get hataOlustuE => 'เกิดข้อผิดพลาด: e';
+  String get hataOlustuE => 'เกิดข้อผิดพลาด';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 กำลังส่งการแจ้งเตือน...';

@@ -1,9 +1,12 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import '../widgets/story_world/characters_tab.dart';
 import '../widgets/story_world/glossary_tab.dart';
@@ -28,29 +31,22 @@ class StoryWorldScreen extends StatefulWidget {
   State<StoryWorldScreen> createState() => _StoryWorldScreenState();
 }
 
-class _StoryWorldScreenState extends State<StoryWorldScreen>
-    with TickerProviderStateMixin {
+class _StoryWorldScreenState extends State<StoryWorldScreen> {
   int _selectedIndex = 0;
   bool _isSearching = false;
   final _searchController = TextEditingController();
   String _searchQuery = "";
-  late AnimationController _bgAnimController;
-  late Animation<double> _bgAnimation;
   String? _coverUrl;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(
-        () => setState(() => _searchQuery = _searchController.text));
-    _bgAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 20),
-    )..repeat(reverse: true);
-    _bgAnimation = Tween<double>(begin: 0.0, end: 30.0).animate(
-      CurvedAnimation(parent: _bgAnimController, curve: Curves.easeInOut),
-    );
+    _searchController.addListener(_onSearchChanged);
     _loadCover();
+  }
+
+  void _onSearchChanged() {
+    if (mounted) setState(() => _searchQuery = _searchController.text);
   }
 
   Future<void> _loadCover() async {
@@ -65,15 +61,15 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
 
   @override
   void dispose() {
+    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
-    _bgAnimController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     final tabs = [
       _TabItem(l10n.charactersTab, Icons.people_alt_rounded),
@@ -85,33 +81,25 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
     ];
 
     return Scaffold(
+      backgroundColor: t.bgCanvas,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // ─── Animated Cinematic Background ───
-          _buildCinematicBackground(isDark),
-
-          // ─── Main Content ───
+          _buildEditorialBackground(),
           SafeArea(
             child: Column(
               children: [
-                // ─── App Bar ───
-                _buildGlassAppBar(isDark, l10n),
-
-                // ─── Tab Bar (Pill Scroll) ───
-                _buildPillTabBar(tabs, isDark),
-
+                _buildEditorialAppBar(l10n),
+                _buildPillTabBar(tabs),
                 const SizedBox(height: 8),
-
-                // ─── Tab Content ───
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 350),
+                    duration: const Duration(milliseconds: 280),
                     transitionBuilder: (child, animation) => FadeTransition(
                       opacity: animation,
                       child: SlideTransition(
                         position: Tween<Offset>(
-                          begin: const Offset(0.03, 0),
+                          begin: const Offset(0.02, 0),
                           end: Offset.zero,
                         ).animate(CurvedAnimation(
                             parent: animation, curve: Curves.easeOut)),
@@ -130,237 +118,134 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
   }
 
   // ═══════════════════════════════════════════════
-  // ─── Cinematic Background ──────────────────────
+  // ─── Editorial Backdrop ────────────────────────
   // ═══════════════════════════════════════════════
-  Widget _buildCinematicBackground(bool isDark) {
-    return AnimatedBuilder(
-      animation: _bgAnimation,
-      builder: (context, child) {
-        return Stack(
-          fit: StackFit.expand,
+  Widget _buildEditorialBackground() {
+    final t = context.folio;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_coverUrl != null && _coverUrl!.isNotEmpty)
+          Opacity(
+            opacity: 0.14,
+            child: CodexCachedImage(
+              imageUrl: _coverUrl!,
+              fit: BoxFit.cover,
+            ),
+          )
+        else
+          Container(color: t.bgCanvas),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                t.bgCanvas.withValues(alpha: 0.72),
+                t.bgCanvas.withValues(alpha: 0.96),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ═══════════════════════════════════════════════
+  // ─── Editorial Header Bar ──────────────────────
+  // ═══════════════════════════════════════════════
+  Widget _buildEditorialAppBar(AppLocalizations l10n) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        borderRadius: FolioMetrics.outerRadius,
+        child: Row(
           children: [
-            // Cover image or gradient fallback
-            if (_coverUrl != null)
-              Transform.scale(
-                scale: 1.1,
-                child: Transform.translate(
-                  offset: Offset(0, _bgAnimation.value),
-                  child: CachedNetworkImage(
-                    imageUrl: _coverUrl!,
-                    fit: BoxFit.cover,
-                    errorWidget: (c, u, e) => _buildGradientFallback(isDark),
-                  ),
-                ),
-              )
-            else
-              _buildGradientFallback(isDark),
-
-            // Blur overlay
-            BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isDark
-                        ? [
-                            Colors.black.withValues(alpha: 0.7),
-                            const Color(0xFF0D0D1A).withValues(alpha: 0.9),
-                          ]
-                        : [
-                            Colors.white.withValues(alpha: 0.5),
-                            const Color(0xFFF5F0FF).withValues(alpha: 0.85),
-                          ],
-                  ),
-                ),
+            FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              size: 40,
+              onPressed: () => Navigator.pop(context),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _isSearching
+                  ? TextField(
+                      controller: _searchController,
+                      autofocus: true,
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        fontSize: 15,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: '${l10n.search}...',
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.storyWorldTitle.toUpperCase(),
+                          style: FolioTypography.mono(
+                            fontSize: 9.5,
+                            color: t.signalCoral,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.storyTitle ?? '',
+                          style: FolioTypography.display(
+                            fontSize: 16,
+                            color: t.inkPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+            ),
+            FolioIconButton(
+              icon: _isSearching ? Icons.close_rounded : Icons.search_rounded,
+              size: 40,
+              onPressed: () => setState(() {
+                _isSearching = !_isSearching;
+                if (!_isSearching) _searchController.clear();
+              }),
+            ),
+            if (widget.isAuthor) ...[
+              const SizedBox(width: 6),
+              FolioIconButton(
+                icon: Icons.settings_rounded,
+                size: 40,
+                iconColor: t.signalCoral,
+                backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                borderColor: t.signalCoral.withValues(alpha: 0.3),
+                onPressed: _showAuthorControls,
               ),
-            ),
-
-            // Subtle animated particles/sparkles
-            ...List.generate(6, (i) {
-              final progress = (_bgAnimation.value + i * 5) % 30 / 30;
-              return Positioned(
-                left: (i * 67.0) % MediaQuery.of(context).size.width,
-                top: progress * MediaQuery.of(context).size.height,
-                child: Container(
-                  width: 3 + (i % 3) * 2.0,
-                  height: 3 + (i % 3) * 2.0,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.amber.withValues(alpha: 0.15 + (i % 3) * 0.05),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.amber.withValues(alpha: 0.1),
-                        blurRadius: 6,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+            ],
           ],
-        );
-      },
-    );
-  }
-
-  Widget _buildGradientFallback(bool isDark) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF1A0A2E), const Color(0xFF16213E)]
-              : [const Color(0xFFE8D5F5), const Color(0xFFD4E7FE)],
         ),
       ),
     );
   }
 
   // ═══════════════════════════════════════════════
-  // ─── Glass App Bar ─────────────────────────────
+  // ─── Kinetic Tab Strip ─────────────────────────
   // ═══════════════════════════════════════════════
-  Widget _buildGlassAppBar(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.6),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Back button
-          _glassIconButton(
-            icon: Icons.arrow_back_ios_rounded,
-            onTap: () => Navigator.pop(context),
-            isDark: isDark,
-          ),
-          const SizedBox(width: 12),
-
-          // Title or Search
-          Expanded(
-            child: _isSearching
-                ? TextField(
-                    controller: _searchController,
-                    autofocus: true,
-                    style: GoogleFonts.outfit(
-                      color: isDark ? Colors.white : Colors.black87,
-                      fontSize: 15,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: '${l10n.search}...',
-                      hintStyle: GoogleFonts.outfit(
-                        color: isDark ? Colors.white38 : Colors.black26,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.storyWorldTitle,
-                        style: GoogleFonts.outfit(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.amber.shade400,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      Text(
-                        widget.storyTitle ?? '',
-                        style: GoogleFonts.merriweather(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-          ),
-
-          // Search toggle
-          _glassIconButton(
-            icon: _isSearching ? Icons.close_rounded : Icons.search_rounded,
-            onTap: () => setState(() {
-              _isSearching = !_isSearching;
-              if (!_isSearching) _searchController.clear();
-            }),
-            isDark: isDark,
-          ),
-
-          // Author controls
-          if (widget.isAuthor) ...[
-            const SizedBox(width: 6),
-            _glassIconButton(
-              icon: Icons.settings_rounded,
-              onTap: _showAuthorControls,
-              isDark: isDark,
-              color: Colors.amber,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _glassIconButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required bool isDark,
-    Color? color,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(
-          icon,
-          size: 20,
-          color: color ?? (isDark ? Colors.white70 : Colors.black54),
-        ),
-      ),
-    );
-  }
-
-  // ═══════════════════════════════════════════════
-  // ─── Pill Tab Bar ──────────────────────────────
-  // ═══════════════════════════════════════════════
-  Widget _buildPillTabBar(List<_TabItem> tabs, bool isDark) {
+  Widget _buildPillTabBar(List<_TabItem> tabs) {
+    final t = context.folio;
     return SizedBox(
-      height: 48,
+      height: 44,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: tabs.length,
         itemBuilder: (context, index) {
           final isSelected = _selectedIndex == index;
@@ -369,85 +254,34 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
           return GestureDetector(
             onTap: () => setState(() => _selectedIndex = index),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
-              transform: Matrix4.identity()..scale(isSelected ? 1.05 : 1.0),
-              transformAlignment: Alignment.center,
-              margin: const EdgeInsets.only(right: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                gradient: isSelected
-                    ? LinearGradient(
-                        colors: [
-                          Colors.amber.shade500,
-                          Colors.orange.shade800,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        )
-                    : null,
-                color: isSelected
-                    ? null
-                    : isDark
-                        ? Colors.white.withValues(alpha: 0.04)
-                        : Colors.white.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(24),
+                color: isSelected ? t.contrastBlock : t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 border: Border.all(
-                  color: isSelected
-                      ? Colors.amber.withValues(alpha: 0.6)
-                      : isDark
-                          ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.05),
-                  width: isSelected ? 1.5 : 1.0,
+                  color: isSelected ? t.contrastBlock : t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isSelected
-                        ? Colors.orange.shade800.withValues(alpha: 0.35)
-                        : Colors.black.withValues(alpha: isDark ? 0.08 : 0.015),
-                    blurRadius: 14,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: isSelected
-                        ? Colors.amber.shade400.withValues(alpha: 0.2)
-                        : Colors.transparent,
-                    blurRadius: 6,
-                    spreadRadius: -1,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedRotation(
-                    duration: const Duration(milliseconds: 300),
-                    turns: isSelected ? 0.02 : 0,
-                    child: Icon(
-                      tab.icon,
-                      size: 16,
-                      color: isSelected
-                          ? Colors.white
-                          : isDark
-                              ? Colors.white54
-                              : Colors.black45,
-                    ),
+                  Icon(
+                    tab.icon,
+                    size: 15,
+                    color: isSelected ? t.signalCoral : t.inkMuted,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 7),
                   Text(
                     tab.label,
-                    style: GoogleFonts.outfit(
-                      fontSize: 13,
+                    style: FolioTypography.body(
+                      fontSize: 12.5,
                       fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w600,
-                      color: isSelected
-                          ? Colors.white
-                          : isDark
-                              ? Colors.white70
-                              : Colors.black54,
-                      letterSpacing: 0.2,
+                          isSelected ? FontWeight.w700 : FontWeight.w600,
+                      color: isSelected ? t.contrastInk : t.inkSecondary,
                     ),
                   ),
                 ],
@@ -510,88 +344,89 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
   }
 
   void _showAuthorControls() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        height: MediaQuery.of(context).size.height * 0.6,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.6,
+          decoration: BoxDecoration(
+            color: t.surfaceCard,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(FolioMetrics.outerRadius),
+            ),
+            border: Border.all(
+              color: t.borderSubtle,
+              width: FolioMetrics.hairline,
+            ),
           ),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: t.inkMuted.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.authorControls,
-              style: GoogleFonts.merriweather(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: isDark ? Colors.white : Colors.black87,
+              const SizedBox(height: 16),
+              FolioMonoBadge(
+                label: folioUpper(context, l10n.authorControls),
+                backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                textColor: t.signalCoral,
+                borderColor: t.signalCoral.withValues(alpha: 0.3),
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: FutureBuilder<Map<String, int>>(
-                future: _getWorldStats(),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(
-                        child: CircularProgressIndicator());
-                  }
-                  final stats = snapshot.data!;
-                  return ListView(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20),
-                    children: [
-                      Text(
-                        l10n.worldStats,
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.amber,
+              const SizedBox(height: 18),
+              Expanded(
+                child: FutureBuilder<Map<String, int>>(
+                  future: _getWorldStats(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: CommentListSkeleton(count: 3),
+                      );
+                    }
+                    final stats = snapshot.data!;
+                    return ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      children: [
+                        FolioSectionHeader(
+                          title: l10n.worldStats,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildStatBar(l10n.charactersTab,
-                          stats['characters'] ?? 0, 20, Colors.blue),
-                      _buildStatBar(l10n.glossaryTab,
-                          stats['glossary'] ?? 0, 30, Colors.green),
-                      _buildStatBar(l10n.timelineTab,
-                          stats['timeline'] ?? 0, 20, Colors.orange),
-                      _buildStatBar(l10n.factionsTab,
-                          stats['factions'] ?? 0, 10, Colors.orange),
-                      _buildStatBar(l10n.relationMapTab,
-                          stats['relations'] ?? 0, 20, Colors.red),
-                      _buildStatBar(l10n.worldMapTab,
-                          stats['mapPins'] ?? 0, 15, Colors.teal),
-                    ],
-                  );
-                },
+                        const SizedBox(height: 14),
+                        _buildStatBar(l10n.charactersTab,
+                            stats['characters'] ?? 0, 20, t.petrolTeal),
+                        _buildStatBar(l10n.glossaryTab, stats['glossary'] ?? 0,
+                            30, t.statusSuccess),
+                        _buildStatBar(l10n.timelineTab, stats['timeline'] ?? 0,
+                            20, t.signalCoral),
+                        _buildStatBar(l10n.factionsTab, stats['factions'] ?? 0,
+                            10, t.contrastBlock),
+                        _buildStatBar(l10n.relationMapTab,
+                            stats['relations'] ?? 0, 20, t.statusDanger),
+                        _buildStatBar(l10n.worldMapTab, stats['mapPins'] ?? 0,
+                            15, t.petrolTeal),
+                      ],
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -617,45 +452,50 @@ class _StoryWorldScreenState extends State<StoryWorldScreen>
   }
 
   Widget _buildStatBar(String label, int value, int max, Color color) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final progress = (value / max).clamp(0.0, 1.0);
+    final barColor = color == t.contrastBlock ? t.inkPrimary : color;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: GoogleFonts.outfit(
-                  fontSize: 13,
-                  color: isDark ? Colors.white70 : Colors.black54,
+      child: FolioBentoCard(
+        backgroundColor: t.surfaceElevated,
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  label,
+                  style: FolioTypography.body(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: t.inkPrimary,
+                  ),
                 ),
-              ),
-              Text(
-                '$value / $max',
-                style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+                Text(
+                  '$value / $max',
+                  style: FolioTypography.mono(
+                    fontSize: 11.5,
+                    color: barColor,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor:
-                  isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey[200],
-              valueColor: AlwaysStoppedAnimation(color),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                backgroundColor: t.borderSubtle,
+                valueColor: AlwaysStoppedAnimation(barColor),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

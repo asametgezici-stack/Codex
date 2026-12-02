@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 class WritingMarathonScreen extends StatefulWidget {
   const WritingMarathonScreen({super.key});
@@ -15,93 +18,162 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
-      body: CustomScrollView(slivers: [
-        SliverAppBar(
-          expandedHeight: 220,
-          pinned: true,
-          backgroundColor: Colors.transparent,
-          flexibleSpace: FlexibleSpaceBar(
-            title: Text(l10n.marathonTitle, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18)),
-            background: Container(
-              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF667eea), Color(0xFF764ba2)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-              child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('✍️', style: TextStyle(fontSize: 48)),
-                const SizedBox(height: 8),
-                Text(l10n.marathonStyle, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
-              ])),
+      backgroundColor: t.bgCanvas,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 200,
+            pinned: true,
+            backgroundColor: t.bgCanvas,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            leadingWidth: 58,
+            leading: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: FolioIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  size: 38,
+                  backgroundColor: t.surfaceCard,
+                  iconColor: t.inkPrimary,
+                ),
+              ),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                l10n.marathonTitle,
+                style: FolioTypography.display(
+                    fontSize: 17, color: t.contrastInk),
+              ),
+              background: Container(
+                padding: const EdgeInsets.fromLTRB(20, 64, 20, 46),
+                decoration: BoxDecoration(
+                  color: t.contrastBlock,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: t.signalCoral,
+                      width: 3,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FolioMonoBadge(
+                      label: folioUpper(context, l10n.marathonTitle),
+                      backgroundColor: t.signalCoral,
+                      textColor: Colors.white,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.marathonStyle,
+                      style: FolioTypography.body(
+                        color: t.contrastInk.withValues(alpha: 0.78),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-        // Active events
-        SliverToBoxAdapter(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l10n.marathonActiveEvents, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18, color: isDark ? Colors.white : Colors.black87)),
-            const SizedBox(height: 12),
-          ]),
-        )),
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('events').where('status', isEqualTo: 'active').orderBy('startDate', descending: true).snapshots(),
-          builder: (ctx, snap) {
-            if (!snap.hasData) return const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator()));
-            if (snap.data!.docs.isEmpty) {
-              return SliverToBoxAdapter(child: _buildNoEventsCard(isDark));
-            }
-            return SliverList(delegate: SliverChildBuilderDelegate(
-              (ctx, i) => _buildEventCard(snap.data!.docs[i], isDark),
-              childCount: snap.data!.docs.length,
-            ));
-          },
-        ),
-        // Leaderboard
-        SliverToBoxAdapter(child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(height: 16),
-            Text(l10n.marathonLeaderboard, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18, color: isDark ? Colors.white : Colors.black87)),
-            const SizedBox(height: 12),
-          ]),
-        )),
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('users').orderBy('stats.written_words', descending: true).limit(20).snapshots(),
-          builder: (ctx, snap) {
-            if (!snap.hasData) return const SliverToBoxAdapter(child: SizedBox());
-            return SliverList(delegate: SliverChildBuilderDelegate(
-              (ctx, i) => _buildLeaderRow(snap.data!.docs[i], i, isDark),
-              childCount: snap.data!.docs.length,
-            ));
-          },
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 80)),
-      ]),
-    );
-  }
-
-  Widget _buildNoEventsCard(bool isDark) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 20, 0, 12),
+              child: FolioSectionHeader(
+                title: l10n.marathonActiveEvents,
+              ),
+            ),
+          ),
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('events')
+                .where('status', isEqualTo: 'active')
+                .orderBy('startDate', descending: true)
+                .snapshots(),
+            builder: (ctx, snap) {
+              if (!snap.hasData) {
+                return const SliverToBoxAdapter(
+                    child: SearchResultSkeleton(count: 2));
+              }
+              if (snap.data!.docs.isEmpty) {
+                return SliverToBoxAdapter(child: _buildNoEventsCard(t));
+              }
+              return SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (ctx, i) => _buildEventCard(snap.data!.docs[i], t),
+                  childCount: snap.data!.docs.length,
+                ),
+              );
+            },
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 28, 0, 12),
+              child: FolioSectionHeader(
+                title: l10n.marathonLeaderboard,
+              ),
+            ),
+          ),
+          StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .orderBy('stats.written_words', descending: true)
+                .limit(20)
+                .snapshots(),
+            builder: (ctx, snap) {
+              if (!snap.hasData) {
+                return const SliverToBoxAdapter(child: SizedBox());
+              }
+              return SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (ctx, i) => _buildLeaderRow(snap.data!.docs[i], i, t),
+                  childCount: snap.data!.docs.length,
+                ),
+              );
+            },
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 80)),
+        ],
       ),
-      child: Column(children: [
-        const Text('🗓️', style: TextStyle(fontSize: 40)),
-        const SizedBox(height: 12),
-        Text(l10n.marathonNoEvents, style: GoogleFonts.outfit(fontSize: 16, color: isDark ? Colors.white54 : Colors.grey)),
-        const SizedBox(height: 4),
-        Text(l10n.marathonComingSoon, style: GoogleFonts.outfit(fontSize: 13, color: Colors.orangeAccent)),
-      ]),
     );
   }
 
-  Widget _buildEventCard(DocumentSnapshot doc, bool isDark) {
+  Widget _buildNoEventsCard(FolioTokens t) {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.all(28),
+        backgroundColor: t.surfaceCard,
+        borderColor: t.borderSubtle,
+        child: Column(
+          children: [
+            Icon(Icons.event_note_rounded, size: 38, color: t.signalCoral),
+            const SizedBox(height: 12),
+            Text(
+              l10n.marathonNoEvents,
+              style: FolioTypography.display(fontSize: 17, color: t.inkPrimary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.marathonComingSoon,
+              style: FolioTypography.body(fontSize: 12.5, color: t.signalCoral),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEventCard(DocumentSnapshot doc, FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
     final data = doc.data() as Map<String, dynamic>;
     final title = data['title'] ?? 'Maraton';
@@ -109,61 +181,142 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
     final description = data['description'] ?? '';
     final isJoined = (data['participants'] as List?)?.contains(uid) ?? false;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF43e97b), Color(0xFF38f9d7)]),
-        borderRadius: BorderRadius.circular(20),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.all(18),
+        backgroundColor: t.contrastBlock,
+        borderColor: t.contrastBlock,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: FolioTypography.display(
+                        fontSize: 18, color: t.contrastInk),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (!isJoined)
+                  FolioTactileButton(
+                    label: l10n.marathonJoin,
+                    variant: FolioButtonVariant.primaryCoral,
+                    onPressed: () => _joinEvent(doc.id),
+                  )
+                else
+                  FolioMonoBadge(
+                    label: folioUpper(context, l10n.joined),
+                    icon: Icons.check_circle_rounded,
+                    backgroundColor: t.statusSuccess,
+                    textColor: Colors.white,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.marathonTargetWords(target),
+              style: FolioTypography.mono(color: t.signalCoral),
+            ),
+            if (description.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                description,
+                style: FolioTypography.body(
+                  fontSize: 12.5,
+                  color: t.contrastInk.withValues(alpha: 0.78),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(title, style: GoogleFonts.outfit(color: Colors.black87, fontSize: 18, fontWeight: FontWeight.bold))),
-          if (!isJoined) ElevatedButton(
-            onPressed: () => _joinEvent(doc.id),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.black87, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            child: Text(l10n.marathonJoin),
-          ),
-          if (isJoined) const Icon(Icons.check_circle, color: Colors.black54),
-        ]),
-        const SizedBox(height: 8),
-        Text(l10n.marathonTargetWords(target), style: GoogleFonts.outfit(color: Colors.black54, fontWeight: FontWeight.w600)),
-        if (description.isNotEmpty) ...[const SizedBox(height: 4), Text(description, style: GoogleFonts.outfit(color: Colors.black45, fontSize: 13))],
-      ]),
     );
   }
 
-  Widget _buildLeaderRow(DocumentSnapshot doc, int index, bool isDark) {
+  Widget _buildLeaderRow(DocumentSnapshot doc, int index, FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
     final data = doc.data() as Map<String, dynamic>;
     final name = data['name'] ?? data['displayName'] ?? 'Yazar';
-    final words = ((data['stats'] as Map?)?['written_words'] as num?)?.toInt() ?? 0;
+    final words =
+        ((data['stats'] as Map?)?['written_words'] as num?)?.toInt() ?? 0;
     final isMe = doc.id == uid;
-    final medal = index == 0 ? '🥇' : index == 1 ? '🥈' : index == 2 ? '🥉' : '${index + 1}';
+    final rankLabel = (index + 1).toString().padLeft(2, '0');
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isMe ? Colors.orangeAccent.withValues(alpha: 0.15) : (isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white),
-        borderRadius: BorderRadius.circular(14),
-        border: isMe ? Border.all(color: Colors.orangeAccent.withValues(alpha: 0.4)) : null,
+        color: isMe ? t.signalCoral.withValues(alpha: 0.1) : t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        border: Border.all(
+          color: isMe ? t.signalCoral : t.borderSubtle,
+          width: FolioMetrics.hairline,
+        ),
       ),
-      child: Row(children: [
-        SizedBox(width: 32, child: Text(medal, style: GoogleFonts.outfit(fontSize: index < 3 ? 20 : 14, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87), textAlign: TextAlign.center)),
-        const SizedBox(width: 12),
-        Expanded(child: Text(name, style: GoogleFonts.outfit(fontWeight: isMe ? FontWeight.bold : FontWeight.w500, color: isDark ? Colors.white : Colors.black87))),
-        Text('$words', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.orangeAccent)),
-        Text(' ${l10n.marathonWords}', style: GoogleFonts.outfit(fontSize: 12, color: isDark ? Colors.white38 : Colors.grey)),
-      ]),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 30,
+            decoration: BoxDecoration(
+              color: index < 3 ? t.contrastBlock : t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+            ),
+            child: Center(
+              child: Text(
+                rankLabel,
+                style: FolioTypography.mono(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: index < 3 ? t.contrastInk : t.inkPrimary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              name,
+              style: FolioTypography.body(
+                fontWeight: isMe ? FontWeight.w700 : FontWeight.w600,
+                color: t.inkPrimary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            '$words',
+            style: FolioTypography.mono(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: t.signalCoral,
+            ),
+          ),
+          Text(
+            ' ${l10n.marathonWords}',
+            style: FolioTypography.mono(fontSize: 10.5, color: t.inkMuted),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _joinEvent(String eventId) async {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     await FirebaseFirestore.instance.collection('events').doc(eventId).update({
       'participants': FieldValue.arrayUnion([uid]),
     });
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.marathonJoined), backgroundColor: Colors.green));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(l10n.marathonJoined),
+            backgroundColor: t.statusSuccess),
+      );
+    }
   }
 }

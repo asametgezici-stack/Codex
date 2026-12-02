@@ -6949,7 +6949,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sekmeBulunamadi => 'Fila nu a fost găsită';
 
   @override
-  String get appleGirisHatasiE => 'Eroare de conectare Apple: e';
+  String get appleGirisHatasiE => 'Eroare de conectare Apple';
 
   @override
   String get profiliGoruntule => 'Vizualizați profilul';
@@ -6991,7 +6991,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ex: Actualizare majoră Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Creați și montați o partiție nouă';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Creează automat schițe';
@@ -7100,11 +7100,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dileOzelBildirim => 'NOTIFICARE SPECIFICA LIMBĂ';
 
   @override
-  String get fotografYuklenemediE => 'Nu s-a încărcat fotografia: e';
+  String get fotografYuklenemediE => 'Nu s-a încărcat fotografia';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Secțiune nouă creată și legată: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Secțiune nouă creată și legată';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7186,17 +7185,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onizleTest => 'Previzualizare (Test)';
 
   @override
-  String get ceviriHatasiE => 'Eroare de traducere: e';
+  String get ceviriHatasiE => 'Eroare de traducere';
 
   @override
-  String get hataE => 'Eroare: e';
+  String get hataE => 'Eroare';
 
   @override
   String get sesDosyasiSecilirkenHata =>
-      'Eroare la selectarea fișierului audio: e';
+      'Eroare la selectarea fișierului audio';
 
   @override
-  String get konumAlinamadiE => 'Nu s-a putut obține locația: e';
+  String get konumAlinamadiE => 'Nu s-a putut obține locația';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7271,7 +7270,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get yorumBegenisi => 'Like-uri de comentariu';
 
   @override
-  String get oynatmaHatasiE => 'Eroare de redare: e';
+  String get oynatmaHatasiE => 'Eroare de redare';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7355,7 +7354,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mesajiniz => 'Mesajul tau...';
 
   @override
-  String get hataOlustuE => 'A apărut o eroare: e';
+  String get hataOlustuE => 'A apărut o eroare';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Se trimit notificări...';

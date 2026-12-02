@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminFeaturedTab extends StatefulWidget {
   final bool isFixingData;
@@ -100,8 +101,26 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                         child: OutlinedButton.icon(
                             onPressed: widget.isFixingData
                                 ? null
-                                : () => widget.onCleanup(
-                                    _selectedLanguage, currentFeaturedIds),
+                                : () async {
+                                    final messenger = ScaffoldMessenger.of(context);
+                                    try {
+                                      await widget.onCleanup(
+                                          _selectedLanguage, currentFeaturedIds);
+                                      messenger.showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Vitrin listesi temizlendi.'),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
+                                    } catch (e) {
+                                      messenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text('Temizleme hatası: $e'),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                  },
                             icon: const Icon(Icons.cleaning_services, size: 18),
                             label: Text(l10n.cleanupFeatured),
                             style: OutlinedButton.styleFrom(
@@ -135,7 +154,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (!snapshot.hasData)
-                    return const Center(child: CircularProgressIndicator());
+                    return const SearchResultSkeleton();
                   final filteredDocs = snapshot.data!.docs.where((doc) {
                     final data = doc.data() as Map<String, dynamic>;
                     return (data['title'] ?? "")
@@ -153,7 +172,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                           currentFeaturedIds.contains(doc.id);
                       return Card(
                         color:
-                            isSelected ? Colors.green.withOpacity(0.05) : null,
+                            isSelected ? Colors.green.withValues(alpha: 0.05) : null,
                         shape: isSelected
                             ? RoundedRectangleBorder(
                                 side: const BorderSide(
@@ -163,12 +182,27 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                         child: ListTile(
                           leading: ClipRRect(
                               borderRadius: BorderRadius.circular(4),
-                              child: Image.network(
-                                  data['coverUrl'] ??
-                                      "https://picsum.photos/150",
-                                  width: 40,
-                                  height: 60,
-                                  fit: BoxFit.cover)),
+                              child: (data['coverUrl'] != null &&
+                                      data['coverUrl'].toString().startsWith('http') &&
+                                      !data['coverUrl'].toString().contains('picsum.photos'))
+                                  ? Image.network(
+                                      data['coverUrl'],
+                                      width: 40,
+                                      height: 60,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        width: 40,
+                                        height: 60,
+                                        color: Colors.grey[800],
+                                        child: const Icon(Icons.book, size: 20, color: Colors.white38),
+                                      ),
+                                    )
+                                  : Container(
+                                      width: 40,
+                                      height: 60,
+                                      color: Colors.grey[800],
+                                      child: const Icon(Icons.book, size: 20, color: Colors.white38),
+                                    )),
                           title: Text(data['title'] ?? "BAŞLIKSIZ",
                               style: TextStyle(
                                   fontWeight: isSelected
@@ -178,19 +212,43 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                               "${AppLocalizations.of(context)!.authorLabel}: ${data['authorName'] ?? AppLocalizations.of(context)!.unknown}"),
                           trailing: isSelected
                               ? TextButton.icon(
-                                  onPressed: () => widget.onToggle(
-                                      _selectedLanguage,
-                                      doc.id,
-                                      currentFeaturedIds),
+                                  onPressed: () async {
+                                    final messenger = ScaffoldMessenger.of(context);
+                                    try {
+                                      await widget.onToggle(
+                                          _selectedLanguage,
+                                          doc.id,
+                                          currentFeaturedIds);
+                                    } catch (e) {
+                                      messenger.showSnackBar(SnackBar(
+                                        content: Text('Vitrin güncellenemedi: $e'),
+                                        backgroundColor: Colors.red,
+                                      ));
+                                    }
+                                  },
                                   icon: const Icon(Icons.remove,
                                       color: Colors.red),
-                                  label: Text(l10n.cikar, style: TextStyle(
+                                  label: Text(l10n.remove, style: TextStyle(
                                           color: Colors.red,
                                           fontWeight: FontWeight.bold)))
                               : ElevatedButton(
                                   onPressed: currentFeaturedIds.length < 5
-                                      ? () => widget.onToggle(_selectedLanguage,
-                                          doc.id, currentFeaturedIds)
+                                      ? () async {
+                                          final messenger =
+                                              ScaffoldMessenger.of(context);
+                                          try {
+                                            await widget.onToggle(
+                                                _selectedLanguage,
+                                                doc.id,
+                                                currentFeaturedIds);
+                                          } catch (e) {
+                                            messenger.showSnackBar(SnackBar(
+                                              content: Text(
+                                                  'Vitrinden ekleme hatası: $e'),
+                                              backgroundColor: Colors.red,
+                                            ));
+                                          }
+                                        }
                                       : null,
                                   style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.orange),

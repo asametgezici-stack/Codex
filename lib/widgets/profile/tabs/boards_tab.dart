@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../mobile/folio_buttons.dart';
 import '../../../screens/photo_detail_screen.dart';
 import '../../../screens/teaser_detail_screen.dart';
 import '../../../models/story_teaser.dart';
@@ -85,19 +86,27 @@ class BoardsTabState extends State<BoardsTab> {
                             style: GoogleFonts.outfit(color: Colors.grey)),
                         if (isOwner) ...[
                           const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: () => pickAndUploadImage(),
-                            icon: const Icon(Icons.add_a_photo_rounded, size: 16),
-                            label: Text(
-                              l10n.addFirstBoardPhoto,
-                              style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold, fontSize: 12),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14)),
+                          if (!kIsWeb)
+                            FolioTactileButton(
+                              label: l10n.addFirstBoardPhoto,
+                              leadingIcon: Icons.add_a_photo_rounded,
+                              height: 42,
+                              onPressed: () => pickAndUploadImage(),
+                            )
+                          else
+                            ElevatedButton.icon(
+                              onPressed: () => pickAndUploadImage(),
+                              icon: const Icon(Icons.add_a_photo_rounded, size: 16),
+                              label: Text(
+                                l10n.addFirstBoardPhoto,
+                                style: GoogleFonts.outfit(
+                                    fontWeight: FontWeight.bold, fontSize: 12),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.orange,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14)),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 10),
                             ),

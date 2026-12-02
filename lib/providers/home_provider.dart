@@ -9,9 +9,71 @@ import '../services/firestore_helper.dart';
 import 'locale_provider.dart';
 
 import '../services/hive_cache_service.dart';
+import '../services/reading_habit_service.dart';
 import '../services/recommendation_engine.dart';
+import '../services/user_session_stream.dart';
 
 part 'home_provider.g.dart';
+
+final Map<String, Future<Map<String, dynamic>?>> _inFlightFeedDocs = {};
+
+Future<Map<String, dynamic>?> _getAggregatedHomeFeedDoc(String lang) async {
+  final cacheKey = '${HiveCacheService.keyHome}aggregated_$lang';
+  final cached = HiveCacheService.get(cacheKey, maxAgeMinutes: 45);
+  if (cached != null && cached['_isStale'] != true) {
+    return cached;
+  }
+
+  final existing = _inFlightFeedDocs[lang];
+  if (existing != null) return existing;
+
+  final future = () async {
+    try {
+      final doc = await FirestoreHelper.getSmartDoc(
+        FirebaseFirestore.instance
+            .collection('app_config')
+            .doc('home_feed_$lang'),
+        refreshInterval: const Duration(minutes: 30),
+      );
+      if (!doc.exists || doc.data() == null) return cached;
+      final data = Map<String, dynamic>.from(doc.data()! as Map);
+      await HiveCacheService.put(cacheKey, data);
+      return data;
+    } catch (e) {
+      debugPrint('HomeProvider aggregated feed fetch failed ($lang): $e');
+      return cached;
+    } finally {
+      _inFlightFeedDocs.remove(lang);
+    }
+  }();
+
+  _inFlightFeedDocs[lang] = future;
+  return future;
+}
+
+List<Map<String, dynamic>>? _extractAggregatedSection(
+  Map<String, dynamic>? feedDoc,
+  String sectionKey, {
+  bool shuffle = false,
+  int limit = 10,
+}) {
+  if (feedDoc == null) return null;
+  final raw = feedDoc[sectionKey];
+  if (raw is! List || raw.isEmpty) return null;
+  final items = raw.whereType<Map>().map((entry) {
+    final map = Map<String, dynamic>.from(entry);
+    for (final dateKey in ['publishedDate', 'createdAt']) {
+      final v = map[dateKey];
+      if (v is int) {
+        map[dateKey] = DateTime.fromMillisecondsSinceEpoch(v).toIso8601String();
+      }
+    }
+    return map;
+  }).toList();
+  if (items.isEmpty) return null;
+  if (shuffle) items.shuffle();
+  return items.take(limit).toList();
+}
 
 // --- Concurrency Limiter ---
 // Prevents 12+ providers from making simultaneous Firestore calls
@@ -143,19 +205,26 @@ Future<List<Map<String, dynamic>>> _fetchEditorsChoice(Ref ref, String lang, Str
 
     if (storyIds.isEmpty) return <Map<String, dynamic>>[];
 
-    final result = await FirebaseFirestore.instance
-        .collection('stories')
-        .where(FieldPath.documentId, whereIn: storyIds)
-        .where('isPublished', isEqualTo: true)
-        .get();
+    final List<DocumentSnapshot> fetchedDocs = [];
+    for (int i = 0; i < storyIds.length; i += 30) {
+      final chunk = storyIds.sublist(i, (i + 30).clamp(0, storyIds.length));
+      final result = await FirestoreHelper.getSmartData(
+        FirebaseFirestore.instance
+            .collection('stories')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .where('isPublished', isEqualTo: true),
+        refreshInterval: const Duration(minutes: 20),
+      );
+      fetchedDocs.addAll(result.docs);
+    }
 
-    final storyMap = {for (var doc in result.docs) doc.id: doc};
+    final storyMap = {for (var doc in fetchedDocs) doc.id: doc};
     final docs = storyIds
         .map((id) => storyMap[id])
         .where((doc) => doc != null)
         .cast<DocumentSnapshot>()
         .toList();
-        
+
     final mapped = _processStories(docs, limit: docs.length);
     // 3. Save to cache
     HiveCacheService.putList(cacheKey, mapped);
@@ -192,6 +261,13 @@ Future<void> _refreshPopularStories(Ref ref, String lang, String cacheKey) async
 
 Future<List<Map<String, dynamic>>> _fetchPopularStories(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
+    final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+    final agg = _extractAggregatedSection(feedDoc, 'popular', limit: 10);
+    if (agg != null && agg.isNotEmpty) {
+      HiveCacheService.putList(cacheKey, agg);
+      return agg;
+    }
+
     var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
         .collection('stories')
         .where('isPublished', isEqualTo: true)
@@ -237,6 +313,18 @@ Future<void> _refreshOriginalStories(Ref ref, String lang, String cacheKey) asyn
 
 Future<List<Map<String, dynamic>>> _fetchOriginalStories(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
+    final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+    final agg = _extractAggregatedSection(
+      feedDoc,
+      'originals',
+      shuffle: true,
+      limit: 10,
+    );
+    if (agg != null && agg.isNotEmpty) {
+      HiveCacheService.putList(cacheKey, agg);
+      return agg;
+    }
+
     var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
         .collection('stories')
         .where('isPublished', isEqualTo: true)
@@ -264,21 +352,20 @@ Future<QuerySnapshot> writersOfTheDay(Ref ref) async {
   DateTime now = DateTime.now();
   DateTime startOfToday = DateTime(now.year, now.month, now.day);
 
-  // 1. Önce bugün aktif olan kullanıcıları dene
+  // 1. Önce bugün aktif olan kullanıcıları dene (FirestoreHelper cache throttle ile)
   try {
-    final activeSnap = await FirebaseFirestore.instance
-        .collection('users')
-        .where('stats.last_active_date', isGreaterThanOrEqualTo: startOfToday)
-        .limit(50)
-        .get()
-        .timeout(const Duration(seconds: 8));
+    final activeSnap = await FirestoreHelper.getSmartData(
+      FirebaseFirestore.instance
+          .collection('users')
+          .where('stats.last_active_date', isGreaterThanOrEqualTo: startOfToday)
+          .limit(50),
+      refreshInterval: const Duration(minutes: 30),
+    ).timeout(const Duration(seconds: 8));
 
-    // Bozuk profilleri filtrele (User_xxx, silinmiş vb.)
     final validDocs = activeSnap.docs.where((doc) {
       final data = doc.data() as Map<String, dynamic>? ?? {};
       if (data['isDeleted'] == true || data['deleted'] == true) return false;
       final name = (data['name'] as String?)?.trim() ?? '';
-      // User_xxx isimli bozuk profilleri gösterme
       if (name.isEmpty || name.startsWith('User_') || name.startsWith('user_') || name.toLowerCase() == 'user') return false;
       return true;
     }).toList();
@@ -293,13 +380,14 @@ Future<QuerySnapshot> writersOfTheDay(Ref ref) async {
   // 2. Fallback: Son 7 gün içinde katılan kullanıcılar
   try {
     DateTime sevenDaysAgo = now.subtract(const Duration(days: 7));
-    final recentSnap = await FirebaseFirestore.instance
-        .collection('users')
-        .where('joinedAt', isGreaterThanOrEqualTo: sevenDaysAgo)
-        .orderBy('joinedAt', descending: true)
-        .limit(50)
-        .get()
-        .timeout(const Duration(seconds: 8));
+    final recentSnap = await FirestoreHelper.getSmartData(
+      FirebaseFirestore.instance
+          .collection('users')
+          .where('joinedAt', isGreaterThanOrEqualTo: sevenDaysAgo)
+          .orderBy('joinedAt', descending: true)
+          .limit(50),
+      refreshInterval: const Duration(minutes: 30),
+    ).timeout(const Duration(seconds: 8));
 
     if (recentSnap.docs.isNotEmpty) {
       return recentSnap;
@@ -309,12 +397,13 @@ Future<QuerySnapshot> writersOfTheDay(Ref ref) async {
   }
 
   // 3. Son Fallback: En son katılan kullanıcılar (joinIndex ile)
-  return FirebaseFirestore.instance
-      .collection('users')
-      .orderBy('joinIndex', descending: true)
-      .limit(50)
-      .get()
-      .timeout(const Duration(seconds: 8));
+  return FirestoreHelper.getSmartData(
+    FirebaseFirestore.instance
+        .collection('users')
+        .orderBy('joinIndex', descending: true)
+        .limit(50),
+    refreshInterval: const Duration(minutes: 30),
+  ).timeout(const Duration(seconds: 8));
 }
 
 @Riverpod(keepAlive: true)
@@ -340,6 +429,18 @@ Future<void> _refreshStoriesOfTheDay(Ref ref, String lang, String cacheKey) asyn
 
 Future<List<Map<String, dynamic>>> _fetchStoriesOfTheDay(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
+    final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+    final agg = _extractAggregatedSection(
+      feedDoc,
+      'liked',
+      shuffle: true,
+      limit: 10,
+    );
+    if (agg != null && agg.isNotEmpty) {
+      HiveCacheService.putList(cacheKey, agg);
+      return agg;
+    }
+
     var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
         .collection('stories')
         .where('isPublished', isEqualTo: true)
@@ -430,6 +531,13 @@ Future<void> _refreshCompletedStories(Ref ref, String lang, String cacheKey) asy
 
 Future<List<Map<String, dynamic>>> _fetchCompletedStories(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
+    final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+    final agg = _extractAggregatedSection(feedDoc, 'completed', limit: 10);
+    if (agg != null && agg.isNotEmpty) {
+      HiveCacheService.putList(cacheKey, agg);
+      return agg;
+    }
+
     var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
         .collection('stories')
         .where('language', isEqualTo: lang)
@@ -502,7 +610,7 @@ Future<List<Map<String, dynamic>>> smartRecommendations(Ref ref) async {
 
   final cached = HiveCacheService.getList(cacheKey);
   if (cached != null && cached.isNotEmpty) {
-    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 60)) return cached;
+    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 15)) return cached;
     _refreshSmartRecommendations(ref, cacheKey);
     return cached;
   }
@@ -511,7 +619,7 @@ Future<List<Map<String, dynamic>>> smartRecommendations(Ref ref) async {
 
 Future<void> _refreshSmartRecommendations(Ref ref, String cacheKey) async {
   Future.microtask(() async {
-    await Future.delayed(const Duration(milliseconds: 4000));
+    await Future.delayed(const Duration(milliseconds: 2500));
     _fetchSmartRecommendations(ref, cacheKey);
   });
 }
@@ -521,139 +629,215 @@ Future<List<Map<String, dynamic>>> _fetchSmartRecommendations(Ref ref, String ca
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
     try {
       final lang = await ref.watch(contentLanguageProvider.future);
-      Map<String, dynamic> affinity = {};
-      List<String> topGenres = [];
+      final habit = await ReadingHabitService.instance.getProfile(
+        userId: currentUserId.isEmpty ? null : currentUserId,
+      );
+      Map<String, dynamic> affinity = {
+        for (final e in habit.genreWeights.entries) e.key: e.value,
+      };
+      List<String> topGenres = habit.topGenres(limit: 8);
+      final List<String> recentTags = habit.topTags(limit: 12);
       Set<String> libraryStoryIds = {};
 
       if (currentUserId.isNotEmpty) {
         try {
-          final userDoc = await FirestoreHelper.getSmartDoc(
-              FirebaseFirestore.instance.collection('users').doc(currentUserId));
-          final userData = userDoc.data() as Map<String, dynamic>?;
-
-          // Get genre affinity map
-          affinity = userData?['stats']?['genre_affinity'] as Map<String, dynamic>? ?? {};
-
-          if (affinity.isNotEmpty) {
-            var sortedEntries = affinity.entries.toList()
-              ..sort((a, b) => (b.value as int).compareTo(a.value as int));
-            topGenres = sortedEntries.take(5).map((e) => e.key).toList();
-          } else {
-            topGenres = (userData?['genres'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          Map<String, dynamic>? userData = UserSessionStream.instance.latestData;
+          if (userData == null) {
+            final userDoc = await FirestoreHelper.getSmartDoc(
+              FirebaseFirestore.instance.collection('users').doc(currentUserId),
+              refreshInterval: const Duration(minutes: 15),
+            );
+            userData = userDoc.data() as Map<String, dynamic>?;
           }
 
-          // User's library stories to deprioritize already read
-          final libSnap = await FirebaseFirestore.instance
-              .collection('users')
-              .doc(currentUserId)
-              .collection('library')
-              .limit(40)
-              .get();
+          final serverAffinity =
+              userData?['stats']?['genre_affinity'] as Map<String, dynamic>? ?? {};
+          serverAffinity.forEach((k, v) {
+            if (v is num) {
+              final existing = (affinity[k] as num?)?.toDouble() ?? 0.0;
+              if (v.toDouble() > existing) affinity[k] = v.toDouble();
+            }
+          });
+
+          if (topGenres.isEmpty && affinity.isNotEmpty) {
+            var sortedEntries = affinity.entries.toList()
+              ..sort((a, b) =>
+                  ((b.value as num?) ?? 0).compareTo((a.value as num?) ?? 0));
+            topGenres = sortedEntries.take(8).map((e) => e.key).toList();
+          } else if (topGenres.isEmpty) {
+            topGenres = (userData?['genres'] as List?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                [];
+          }
+
+          final libSnap = await FirestoreHelper.getSmartData(
+            FirebaseFirestore.instance
+                .collection('users')
+                .doc(currentUserId)
+                .collection('library')
+                .limit(60),
+            refreshInterval: const Duration(minutes: 10),
+          );
           libraryStoryIds = libSnap.docs.map((d) => d.id).toSet();
         } catch (_) {}
       }
 
       if (topGenres.length > 10) topGenres = topGenres.sublist(0, 10);
 
-      // 1. Aday Havuzu A: Kullanıcının ilgi duyduğu türler
-      List<DocumentSnapshot> affinityDocs = [];
+      final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+      final aggTrend = _extractAggregatedSection(feedDoc, 'popular', limit: 15);
+      final aggFresh = _extractAggregatedSection(feedDoc, 'latest', limit: 15);
+
+      // 1. Aday Havuzu A: Kullanıcının okuma alışkanlıklarına uygun türler & favori yazarlar
+      final List<DocumentSnapshot> affinityDocs = [];
       if (topGenres.isNotEmpty) {
         var affResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
             .collection('stories')
             .where('isPublished', isEqualTo: true)
             .where('language', isEqualTo: lang)
             .where('categories', arrayContainsAny: topGenres)
-            .limit(25));
+            .limit(35));
         if (affResult.docs.isEmpty) {
           affResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
               .collection('stories')
               .where('isPublished', isEqualTo: true)
               .where('categories', arrayContainsAny: topGenres)
-              .limit(25));
+              .limit(30));
         }
-        affinityDocs = affResult.docs;
+        affinityDocs.addAll(affResult.docs);
       }
 
-      // 2. Aday Havuzu B: Platform geneli en yüksek etkileşimli trend hikayeler
-      var trendResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
-          .collection('stories')
-          .where('isPublished', isEqualTo: true)
-          .where('language', isEqualTo: lang)
-          .orderBy('stats.views', descending: true)
-          .limit(20));
-      if (trendResult.docs.isEmpty) {
-        trendResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
+      // Favori yazarların yeni hikayelerini aday havuzuna ekle
+      final topAuthorIds = (habit.authorWeights.entries.toList()
+            ..sort((a, b) => b.value.compareTo(a.value)))
+          .take(5)
+          .map((e) => e.key)
+          .where((id) => id.isNotEmpty)
+          .toList();
+      if (topAuthorIds.isNotEmpty) {
+        try {
+          final authorSnap = await FirestoreHelper.getSmartData(
+            FirebaseFirestore.instance
+                .collection('stories')
+                .where('authorId', whereIn: topAuthorIds)
+                .where('isPublished', isEqualTo: true)
+                .limit(12),
+            refreshInterval: const Duration(minutes: 20),
+          );
+          affinityDocs.addAll(authorSnap.docs);
+        } catch (_) {}
+      }
+
+      // 2. Aday Havuzu B: Trend hikayeler (alışkanlıklara göre yeniden sıralanır)
+      List<Map<String, dynamic>> scoredTrending;
+      if (aggTrend != null && aggTrend.isNotEmpty) {
+        scoredTrending = _processStoryMaps(
+          aggTrend,
+          userGenreAffinity: affinity,
+          userRecentTags: recentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habit,
+          sortByScore: true,
+          limit: 12,
+        );
+      } else {
+        var trendResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
             .collection('stories')
             .where('isPublished', isEqualTo: true)
+            .where('language', isEqualTo: lang)
             .orderBy('stats.views', descending: true)
-            .limit(20));
+            .limit(25));
+        if (trendResult.docs.isEmpty) {
+          trendResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
+              .collection('stories')
+              .where('isPublished', isEqualTo: true)
+              .orderBy('stats.views', descending: true)
+              .limit(25));
+        }
+        scoredTrending = _processStories(
+          trendResult.docs,
+          userGenreAffinity: affinity,
+          userRecentTags: recentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habit,
+          sortByScore: true,
+          limit: 12,
+        );
       }
 
       // 3. Aday Havuzu C: Taze / Yeni Keşfedilen hikayeler
-      var freshResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
-          .collection('stories')
-          .where('isPublished', isEqualTo: true)
-          .where('language', isEqualTo: lang)
-          .orderBy('createdAt', descending: true)
-          .limit(20));
-      if (freshResult.docs.isEmpty) {
-        freshResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
+      List<Map<String, dynamic>> scoredFresh;
+      if (aggFresh != null && aggFresh.isNotEmpty) {
+        scoredFresh = _processStoryMaps(
+          aggFresh,
+          userGenreAffinity: affinity,
+          userRecentTags: recentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habit,
+          sortByScore: true,
+          limit: 12,
+        );
+      } else {
+        var freshResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
             .collection('stories')
             .where('isPublished', isEqualTo: true)
-            .orderBy('createdAt', descending: true)
-            .limit(20));
+            .where('language', isEqualTo: lang)
+            .orderBy('publishedDate', descending: true)
+            .limit(25));
+        if (freshResult.docs.isEmpty) {
+          freshResult = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
+              .collection('stories')
+              .where('isPublished', isEqualTo: true)
+              .orderBy('publishedDate', descending: true)
+              .limit(25));
+        }
+        scoredFresh = _processStories(
+          freshResult.docs,
+          userGenreAffinity: affinity,
+          userRecentTags: recentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habit,
+          sortByScore: true,
+          limit: 12,
+        );
       }
 
-      // Her aday grubunu RecommendationEngine ile skorla
       final scoredAffinity = _processStories(
         affinityDocs,
         userGenreAffinity: affinity,
+        userRecentTags: recentTags,
         libraryStoryIds: libraryStoryIds,
+        habitProfile: habit,
         sortByScore: true,
-        limit: 15,
-      );
-      final scoredTrending = _processStories(
-        trendResult.docs,
-        userGenreAffinity: affinity,
-        libraryStoryIds: libraryStoryIds,
-        sortByScore: true,
-        limit: 10,
-      );
-      final scoredFresh = _processStories(
-        freshResult.docs,
-        userGenreAffinity: affinity,
-        libraryStoryIds: libraryStoryIds,
-        sortByScore: true,
-        limit: 10,
+        limit: 18,
       );
 
-      // TikTok & Instagram tarzı 80/20 kuralı ile çeşitlilik harmanlaması
       final blended = RecommendationEngine.blendStories(
         affinityStories: scoredAffinity.isNotEmpty ? scoredAffinity : scoredTrending,
         trendingStories: scoredTrending,
         freshStories: scoredFresh,
-        limit: 12,
+        limit: 14,
       );
 
       HiveCacheService.putList(cacheKey, blended);
       return blended;
     } catch (e) {
-      // Fallback
       final lang = await ref.watch(contentLanguageProvider.future);
       var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
           .collection('stories')
           .where('language', isEqualTo: lang)
           .where('isPublished', isEqualTo: true)
           .orderBy('stats.views', descending: true)
-          .limit(20));
+          .limit(25));
       if (result.docs.isEmpty) {
         result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
             .collection('stories')
             .where('isPublished', isEqualTo: true)
             .orderBy('stats.views', descending: true)
-            .limit(20));
+            .limit(25));
       }
-      final mapped = _processStories(result.docs, shuffle: true, limit: 10);
+      final mapped = _processStories(result.docs, sortByScore: true, limit: 12);
       HiveCacheService.putList(cacheKey, mapped);
       return mapped;
     }
@@ -806,10 +990,9 @@ Future<List<Map<String, dynamic>>> _fetchFreshAuthorsStories(Ref ref, String lan
       }
 
       // 3. Batch fetch stories for all authors at once (whereIn max 30)
-      // Split into chunks of 10 for whereIn limit
-      List<DocumentSnapshot> allStories = [];
-      for (int i = 0; i < authorIds.length; i += 10) {
-        final chunk = authorIds.sublist(i, (i + 10).clamp(0, authorIds.length));
+      final List<DocumentSnapshot> allStories = [];
+      for (int i = 0; i < authorIds.length; i += 30) {
+        final chunk = authorIds.sublist(i, (i + 30).clamp(0, authorIds.length));
         final storySnap = await FirestoreHelper.getSmartData(FirebaseFirestore
             .instance
             .collection('stories')
@@ -879,6 +1062,18 @@ Future<void> _refreshWaitingToBeDiscovered(Ref ref, String lang, String cacheKey
 
 Future<List<Map<String, dynamic>>> _fetchWaitingToBeDiscovered(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
+    final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+    final agg = _extractAggregatedSection(
+      feedDoc,
+      'hiddenGems',
+      shuffle: true,
+      limit: 10,
+    );
+    if (agg != null && agg.isNotEmpty) {
+      HiveCacheService.putList(cacheKey, agg);
+      return agg;
+    }
+
     // 1. Fetch stories with low/medium views but published for some time
     var result = await FirestoreHelper.getSmartData(FirebaseFirestore.instance
         .collection('stories')
@@ -949,15 +1144,36 @@ Future<List<Map<String, dynamic>>?> adultStories(Ref ref) async {
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) return Future.value(null); // Or empty snapshot
 
-  final userDoc =
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
-  if (!userDoc.exists) return Future.value(null);
+  String? birthDateStr;
+  try {
+    final privateDoc = await FirestoreHelper.getSmartDoc(
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('private')
+          .doc('account'),
+      refreshInterval: const Duration(hours: 6),
+    );
+    birthDateStr = (privateDoc.data() as Map<String, dynamic>?)?['birthDate']
+        ?.toString();
+  } catch (_) {}
 
-  final data = userDoc.data();
-  if (data == null || !data.containsKey('birthDate')) return Future.value(null);
+  if (birthDateStr == null || birthDateStr.isEmpty) {
+    final cachedUser = UserSessionStream.instance.latestData;
+    if (cachedUser != null) {
+      birthDateStr = cachedUser['birthDate']?.toString();
+    } else {
+      final userDoc = await FirestoreHelper.getSmartDoc(
+        FirebaseFirestore.instance.collection('users').doc(user.uid),
+        refreshInterval: const Duration(hours: 6),
+      );
+      if (!userDoc.exists) return Future.value(null);
+      birthDateStr =
+          (userDoc.data() as Map<String, dynamic>?)?['birthDate']?.toString();
+    }
+  }
 
-  String? birthDateStr = data['birthDate'];
-  if (birthDateStr == null) return Future.value(null);
+  if (birthDateStr == null || birthDateStr.isEmpty) return Future.value(null);
 
   // Parse birthDate (Assuming DD/MM/YYYY or similar, need to be robust)
   // Register form uses: "${selectedBirthDate!.day}/${selectedBirthDate!.month}/${selectedBirthDate!.year}"
@@ -1054,17 +1270,58 @@ Future<List<Map<String, dynamic>>?> _fetchAdultStories(Ref ref, String cacheKey)
 
 /// --- ALGORITHM HELPERS ---
 
-/// Calculates an algorithmic score using the RecommendationEngine
+/// Calculates an algorithmic score using the habit-aware RecommendationEngine
 double _calculateScore(
   Map<String, dynamic> data, {
   Map<String, dynamic>? userGenreAffinity,
+  List<String>? userRecentTags,
   Set<String>? libraryStoryIds,
+  UserHabitProfile? habitProfile,
 }) {
   return RecommendationEngine.calculateStoryScore(
     data,
     userGenreAffinity: userGenreAffinity,
+    userRecentTags: userRecentTags,
     libraryStoryIds: libraryStoryIds,
+    habitProfile: habitProfile,
   );
+}
+
+/// Scores and sorts pre-serialized story maps from aggregated discovery feeds.
+List<Map<String, dynamic>> _processStoryMaps(
+  List<Map<String, dynamic>> maps, {
+  bool shuffle = false,
+  bool sortByScore = false,
+  Map<String, dynamic>? userGenreAffinity,
+  List<String>? userRecentTags,
+  Set<String>? libraryStoryIds,
+  UserHabitProfile? habitProfile,
+  int limit = 10,
+}) {
+  final uniqueMaps = <String, Map<String, dynamic>>{};
+  for (final m in maps) {
+    final id = m['_id']?.toString() ?? '';
+    if (id.isNotEmpty) uniqueMaps[id] = m;
+  }
+  final processed = uniqueMaps.values.toList();
+  if (sortByScore) {
+    processed.sort((a, b) => _calculateScore(
+          b,
+          userGenreAffinity: userGenreAffinity,
+          userRecentTags: userRecentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habitProfile,
+        ).compareTo(_calculateScore(
+          a,
+          userGenreAffinity: userGenreAffinity,
+          userRecentTags: userRecentTags,
+          libraryStoryIds: libraryStoryIds,
+          habitProfile: habitProfile,
+        )));
+  } else if (shuffle) {
+    processed.shuffle();
+  }
+  return processed.take(limit).toList();
 }
 
 /// Helper to process story lists: Deduplicate -> (Shuffle OR Sort) -> Limit -> convert to Map
@@ -1073,7 +1330,9 @@ List<Map<String, dynamic>> _processStories(
   bool shuffle = false,
   bool sortByScore = false,
   Map<String, dynamic>? userGenreAffinity,
+  List<String>? userRecentTags,
   Set<String>? libraryStoryIds,
+  UserHabitProfile? habitProfile,
   int limit = 10,
 }) {
   // 1. Deduplication (just in case)
@@ -1081,7 +1340,7 @@ List<Map<String, dynamic>> _processStories(
   for (var doc in docs) {
     uniqueDocs[doc.id] = doc;
   }
-  
+
   // Convert to maps right away
   var processed = uniqueDocs.values.map((d) {
     final map = d.data() as Map<String, dynamic>;
@@ -1094,11 +1353,15 @@ List<Map<String, dynamic>> _processStories(
     processed.sort((a, b) => _calculateScore(
           b,
           userGenreAffinity: userGenreAffinity,
+          userRecentTags: userRecentTags,
           libraryStoryIds: libraryStoryIds,
+          habitProfile: habitProfile,
         ).compareTo(_calculateScore(
           a,
           userGenreAffinity: userGenreAffinity,
+          userRecentTags: userRecentTags,
           libraryStoryIds: libraryStoryIds,
+          habitProfile: habitProfile,
         )));
   } else if (shuffle) {
     processed.shuffle();

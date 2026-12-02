@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../services/edge_tts_service.dart';
+import '../../services/tts_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class AppearanceSettingsSheet extends StatefulWidget {
   final Color bgColor;
@@ -10,7 +13,7 @@ class AppearanceSettingsSheet extends StatefulWidget {
   final String fontFamily;
   final List<String> fontOptions;
   final double warmthLevel;
-  final EdgeTtsService ttsService;
+  final TtsService ttsService;
   final String selectedTtsLanguage;
   final ScrollController? scrollController;
 
@@ -45,7 +48,6 @@ class AppearanceSettingsSheet extends StatefulWidget {
 
 class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
   double _currentSpeechRate = 1.0;
-  String? _currentVoice;
   String _currentLanguage = 'tr-TR';
   double _currentWarmth = 0.0;
   Color _currentBgColor = const Color(0xFFFFFFFF);
@@ -57,7 +59,6 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
   void initState() {
     super.initState();
     _currentSpeechRate = widget.ttsService.speechRate;
-    _currentVoice = widget.ttsService.selectedVoice;
     _currentLanguage = widget.selectedTtsLanguage;
     _currentWarmth = widget.warmthLevel;
     _currentBgColor = widget.bgColor;
@@ -175,18 +176,21 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       decoration: BoxDecoration(
-          color: _currentBgColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 20,
-                offset: const Offset(0, -10))
-          ]),
+        color: _currentBgColor,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: _currentTextColor.withValues(alpha: 0.14)),
+          left: BorderSide(color: _currentTextColor.withValues(alpha: 0.14)),
+          right: BorderSide(color: _currentTextColor.withValues(alpha: 0.14)),
+        ),
+      ),
       child: SingleChildScrollView(
         controller: widget.scrollController,
         child: Column(
@@ -195,30 +199,47 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
           children: [
             Center(
               child: Container(
-                margin: const EdgeInsets.only(bottom: 20),
-                width: 44,
-                height: 5,
+                margin: const EdgeInsets.only(bottom: 16),
+                width: 38,
+                height: 4,
                 decoration: BoxDecoration(
-                    color: _currentTextColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(3)),
+                  color: _currentTextColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             Row(
               children: [
-                Icon(Icons.palette_outlined, color: _currentTextColor, size: 24),
-                const SizedBox(width: 10),
-                Text(l10n.appearanceSettings,
-                    style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                        color: _currentTextColor)),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FolioMonoBadge(
+                      label: folioUpper(context, l10n.appearanceSettings),
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                      textColor: t.signalCoral,
+                      fontSize: 12.5,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                    ),
+                  ),
+                ),
+                FolioIconButton(
+                  icon: Icons.close_rounded,
+                  size: 36,
+                  iconColor: _currentTextColor,
+                  backgroundColor: _currentTextColor.withValues(alpha: 0.06),
+                  borderColor: _currentTextColor.withValues(alpha: 0.14),
+                  onPressed: () => Navigator.pop(context),
+                ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Estetik Okuma Temaları
             _sectionLabel("Estetik Okuma Temaları & Pastel Modlar"),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -227,28 +248,40 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
                 crossAxisCount: 3,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 2.2,
+                childAspectRatio: 2.25,
               ),
               itemBuilder: (context, index) {
-                final t = _aestheticThemes[index];
-                return _themeBtn(t['id'] as String, t['name'] as String,
-                    t['bg'] as Color, t['text'] as Color);
+                final theme = _aestheticThemes[index];
+                return _themeBtn(
+                  t,
+                  theme['id'] as String,
+                  theme['name'] as String,
+                  theme['bg'] as Color,
+                  theme['text'] as Color,
+                );
               },
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             // Göz Dinlendirme / Sıcaklık Filtresi (Warmth Filter)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _sectionLabel("👁 Göz Dinlendirme (Mavi Işık Filtresi)"),
-                Text(
-                  _currentWarmth > 0
+                _sectionLabel(
+                  l10n.localeName == 'tr'
+                      ? 'Göz Dinlendirme (Mavi Işık Filtresi)'
+                      : 'Eye Comfort (Blue Light Filter)',
+                ),
+                FolioMonoBadge(
+                  label: _currentWarmth > 0
                       ? "%${(_currentWarmth * 250).toInt()}"
-                      : "Kapalı",
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold,
-                      color: _currentWarmth > 0 ? Colors.amber[800] : _currentTextColor.withValues(alpha: 0.5)),
+                      : (l10n.localeName == 'tr' ? "KAPALI" : "OFF"),
+                  backgroundColor: _currentWarmth > 0
+                      ? t.signalCoral.withValues(alpha: 0.14)
+                      : _currentTextColor.withValues(alpha: 0.07),
+                  textColor: _currentWarmth > 0
+                      ? t.signalCoral
+                      : _currentTextColor.withValues(alpha: 0.6),
                 ),
               ],
             ),
@@ -256,97 +289,90 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
               value: _currentWarmth,
               min: 0.0,
               max: 0.40,
-              activeColor: Colors.amber[700],
-              inactiveColor: _currentTextColor.withValues(alpha: 0.1),
+              activeColor: t.signalCoral,
+              inactiveColor: _currentTextColor.withValues(alpha: 0.12),
               onChanged: (val) {
                 setState(() => _currentWarmth = val);
                 widget.onWarmthChanged(val);
               },
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
             // Font Size Controls (Slider + A- / A+ buttons)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _sectionLabel(l10n.fontSize),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    "${_currentFontSize.toInt()} px",
-                    style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Colors.orange[800],
-                    ),
-                  ),
+                FolioMonoBadge(
+                  label: "${_currentFontSize.toInt()} PX",
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                  textColor: t.signalCoral,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(
               children: [
-                // A- Button (Decrease font size)
-                IconButton(
+                FolioIconButton(
+                  icon: Icons.text_decrease_rounded,
+                  size: 38,
+                  tooltip: l10n.kucult,
+                  iconColor: _currentFontSize > 14
+                      ? t.signalCoral
+                      : _currentTextColor.withValues(alpha: 0.3),
+                  backgroundColor: _currentTextColor.withValues(alpha: 0.05),
+                  borderColor: _currentTextColor.withValues(alpha: 0.14),
                   onPressed: _currentFontSize > 14
                       ? () {
-                          final newSize = (_currentFontSize - 1.0).clamp(14.0, 36.0);
+                          final newSize =
+                              (_currentFontSize - 1.0).clamp(14.0, 36.0);
                           setState(() => _currentFontSize = newSize);
                           widget.onFontSizeChanged(newSize);
                         }
                       : null,
-                  icon: Icon(
-                    Icons.text_decrease,
-                    color: _currentFontSize > 14
-                        ? Colors.orange
-                        : _currentTextColor.withValues(alpha: 0.3),
-                  ),
-                  tooltip: l10n.kucult,
                 ),
-                // Slider
+                const SizedBox(width: 6),
                 Expanded(
                   child: Slider(
                     value: _currentFontSize,
                     min: 14,
                     max: 36,
-                    activeColor: Colors.orange,
-                    inactiveColor: Colors.orange.withValues(alpha: 0.15),
+                    activeColor: t.signalCoral,
+                    inactiveColor: t.signalCoral.withValues(alpha: 0.15),
                     onChanged: (val) {
                       setState(() => _currentFontSize = val);
                       widget.onFontSizeChanged(val);
                     },
                   ),
                 ),
-                // A+ Button (Increase font size)
-                IconButton(
+                const SizedBox(width: 6),
+                FolioIconButton(
+                  icon: Icons.text_increase_rounded,
+                  size: 38,
+                  tooltip: l10n.buyut,
+                  iconColor: _currentFontSize < 36
+                      ? t.signalCoral
+                      : _currentTextColor.withValues(alpha: 0.3),
+                  backgroundColor: _currentTextColor.withValues(alpha: 0.05),
+                  borderColor: _currentTextColor.withValues(alpha: 0.14),
                   onPressed: _currentFontSize < 36
                       ? () {
-                          final newSize = (_currentFontSize + 1.0).clamp(14.0, 36.0);
+                          final newSize =
+                              (_currentFontSize + 1.0).clamp(14.0, 36.0);
                           setState(() => _currentFontSize = newSize);
                           widget.onFontSizeChanged(newSize);
                         }
                       : null,
-                  icon: Icon(
-                    Icons.text_increase,
-                    color: _currentFontSize < 36
-                        ? Colors.orange
-                        : _currentTextColor.withValues(alpha: 0.3),
-                  ),
-                  tooltip: l10n.buyut,
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
 
             // Font Family - Tüm Google Fonts seçenekleri
             _sectionLabel("Edebi & Estetik Yazı Tipleri"),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             SizedBox(
-              height: 48,
+              height: 44,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: widget.fontOptions.length,
@@ -360,19 +386,22 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
                         setState(() => _currentFontFamily = family);
                         widget.onFontFamilyChanged(family);
                       },
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
+                            horizontal: 15, vertical: 8),
                         decoration: BoxDecoration(
                           color: isSel
-                              ? Colors.orange
-                              : _currentTextColor.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(16),
+                              ? t.signalCoral
+                              : _currentTextColor.withValues(alpha: 0.05),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
                           border: Border.all(
-                              color: isSel
-                                  ? Colors.orange
-                                  : _currentTextColor.withValues(alpha: 0.12)),
+                            color: isSel
+                                ? t.signalCoral
+                                : _currentTextColor.withValues(alpha: 0.14),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -380,10 +409,9 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
                           style: _safeGoogleFont(
                             family,
                             color: isSel ? Colors.white : _currentTextColor,
-                            fontWeight: isSel
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            fontSize: 14,
+                            fontWeight:
+                                isSel ? FontWeight.bold : FontWeight.w500,
+                            fontSize: 13.5,
                           ),
                         ),
                       ),
@@ -393,95 +421,138 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
               ),
             ),
 
-            const SizedBox(height: 28),
-            Divider(color: _currentTextColor.withValues(alpha: 0.15)),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
+            Divider(color: _currentTextColor.withValues(alpha: 0.14)),
+            const SizedBox(height: 16),
 
             // TTS Section
             Row(
               children: [
-                Icon(Icons.headset_outlined, color: _currentTextColor, size: 22),
-                const SizedBox(width: 8),
-                Text(l10n.sesliOkumaTts, style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: _currentTextColor)),
+                Flexible(
+                  child: FolioMonoBadge(
+                    label: folioUpper(context, l10n.sesliOkumaTts),
+                    backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                    textColor: t.petrolTeal,
+                    fontSize: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
-            _sectionLabel("Dil"),
-            const SizedBox(height: 10),
-            _buildDropdown(
-              value: _currentLanguage,
-              items: [
-                _buildLanguageItem("tr-TR", "Türkçe (Ahmet/Emel)"),
-              ],
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _currentLanguage = val);
-                  widget.ttsService.setVoice(val == "tr-TR"
-                      ? "tr-TR-AhmetNeural"
-                      : "en-US-EmmaMultilingualNeural");
-                  widget.onTtsLanguageChanged(val);
-                  setState(() {
-                    _currentVoice = widget.ttsService.selectedVoice;
-                  });
-                }
-              },
-            ),
+            _sectionLabel(l10n.dilLanguage),
+            const SizedBox(height: 8),
+            ...() {
+              final normalizedCurrent =
+                  TtsService.normalizeLocale(_currentLanguage);
+              final langOptions = List<Map<String, String>>.from(
+                TtsService.supportedTtsLanguages,
+              );
+              final hasExact =
+                  langOptions.any((m) => m['code'] == normalizedCurrent);
+              if (!hasExact) {
+                langOptions.insert(0, {
+                  'code': normalizedCurrent,
+                  'label': normalizedCurrent,
+                });
+              }
+              return [
+                _buildDropdown(
+                  value: normalizedCurrent,
+                  items: langOptions
+                      .map((m) => _buildLanguageItem(m['code']!, m['label']!))
+                      .toList(),
+                  onChanged: (val) async {
+                    if (val == null) return;
+                    final resolved = await widget.ttsService.setLanguage(val);
+                    if (!mounted) return;
+                    setState(() => _currentLanguage = resolved);
+                    widget.onTtsLanguageChanged(resolved);
+                  },
+                ),
+              ];
+            }(),
 
-            const SizedBox(height: 20),
-            if (_currentLanguage == "tr-TR") ...[
-              _sectionLabel("Ses"),
-              const SizedBox(height: 10),
-              _buildDropdown(
-                value: widget.ttsService.selectedVoice,
-                items: widget.ttsService.voices
-                    .map((v) => DropdownMenuItem(
-                          value: v["name"],
-                          child: Text(v["label"] ?? v["name"]!),
-                        ))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) {
-                    widget.ttsService.setVoice(val);
-                    setState(() {
-                      _currentVoice = val;
-                    });
-                  }
-                },
-              ),
-              const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            if (widget.ttsService.voices.isNotEmpty) ...[
+              _sectionLabel(l10n.localeName == 'tr' ? "Ses" : "Voice"),
+              const SizedBox(height: 8),
+              ...() {
+                final voices = widget.ttsService.voices;
+                final currentVoice = voices.any(
+                        (v) => v['name'] == widget.ttsService.selectedVoice)
+                    ? widget.ttsService.selectedVoice!
+                    : voices.first['name']!;
+                return [
+                  _buildDropdown(
+                    value: currentVoice,
+                    items: voices
+                        .map((v) => DropdownMenuItem<String>(
+                              value: v['name']!,
+                              child: Text(
+                                v['label'] ?? v['name']!,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ))
+                        .toList(),
+                    onChanged: (val) async {
+                      if (val == null) return;
+                      await widget.ttsService.setVoice(val, _currentLanguage);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ];
+              }(),
+              const SizedBox(height: 16),
             ],
 
-            _sectionLabel("Okuma Hızı"),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _sectionLabel(l10n.localeName == 'tr' ? "Okuma Hızı" : "Reading Speed"),
+                FolioMonoBadge(
+                  label: "${(_currentSpeechRate * 2).toStringAsFixed(1)}X",
+                  backgroundColor: _currentTextColor.withValues(alpha: 0.07),
+                  textColor: _currentTextColor,
+                ),
+              ],
+            ),
             Slider(
-              value: _currentSpeechRate,
+              value: _currentSpeechRate.clamp(0.1, 1.0),
               min: 0.1,
               max: 1.0,
-              label: _currentSpeechRate.toStringAsFixed(2),
-              activeColor: Colors.orange,
-              inactiveColor: Colors.orange.withValues(alpha: 0.1),
+              divisions: 18,
+              label: "${(_currentSpeechRate * 2).toStringAsFixed(1)}x",
+              activeColor: t.signalCoral,
+              inactiveColor: t.signalCoral.withValues(alpha: 0.14),
               onChanged: (val) {
                 setState(() => _currentSpeechRate = val);
                 widget.ttsService.setSpeechRate(val);
               },
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
-  Widget _sectionLabel(String t) => Text(t,
-      style: GoogleFonts.outfit(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: _currentTextColor.withValues(alpha: 0.65)));
+  Widget _sectionLabel(String label) => Text(
+        label.toUpperCase(),
+        style: FolioTypography.mono(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.9,
+          color: _currentTextColor.withValues(alpha: 0.65),
+        ),
+      );
 
-  Widget _themeBtn(String themeId, String name, Color bg, Color text) {
+  Widget _themeBtn(
+      FolioTokens t, String themeId, String name, Color bg, Color text) {
     bool isSelected = _currentBgColor.toARGB32() == bg.toARGB32();
     return InkWell(
       onTap: () {
@@ -491,34 +562,40 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
         });
         widget.onThemeChanged(themeId, bg, text);
       },
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
       child: Container(
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
           border: Border.all(
-              color: isSelected ? Colors.orange : _currentTextColor.withValues(alpha: 0.15),
-              width: isSelected ? 2.5 : 1),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                      color: Colors.orange.withValues(alpha: 0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2))
-                ]
-              : [
-                  BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2))
-                ],
+            color: isSelected
+                ? t.signalCoral
+                : _currentTextColor.withValues(alpha: 0.16),
+            width: isSelected ? 2 : 1,
+          ),
         ),
         alignment: Alignment.center,
-        child: Text(name,
-            style: GoogleFonts.outfit(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: text)),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isSelected) ...[
+              Icon(Icons.check_circle_rounded, size: 14, color: t.signalCoral),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                name,
+                style: FolioTypography.body(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: text,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -528,17 +605,25 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
       required List<DropdownMenuItem<String>> items,
       required Function(String?) onChanged}) {
     return DropdownButtonFormField<String>(
+      key: ValueKey<String>(value),
       initialValue: value,
       dropdownColor: _currentBgColor,
-      style: TextStyle(color: _currentTextColor, fontFamily: 'Outfit'),
+      style: FolioTypography.body(color: _currentTextColor, fontSize: 14),
       decoration: InputDecoration(
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         filled: true,
-        fillColor: _currentTextColor.withValues(alpha: 0.04),
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none),
+        fillColor: _currentTextColor.withValues(alpha: 0.05),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide:
+              BorderSide(color: _currentTextColor.withValues(alpha: 0.14)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          borderSide:
+              BorderSide(color: _currentTextColor.withValues(alpha: 0.35)),
+        ),
       ),
       items: items,
       onChanged: onChanged,

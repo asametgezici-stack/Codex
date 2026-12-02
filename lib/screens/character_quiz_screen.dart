@@ -8,6 +8,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import 'character_chat_screen.dart';
 
 class CharacterQuizScreen extends StatefulWidget {
@@ -41,135 +45,233 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
 
   Future<void> _loadQuiz() async {
     try {
-      final charSnap = await FirebaseFirestore.instance
-          .collection('stories').doc(widget.storyId)
-          .collection('characters').limit(10).get();
+      final storySnap = await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .get();
+      final storyData = storySnap.data() ?? <String, dynamic>{};
+      final rawQuiz = storyData['characterQuiz'] is Map
+          ? Map<String, dynamic>.from(storyData['characterQuiz'] as Map)
+          : null;
 
-      if (charSnap.docs.isEmpty) {
-        // Generate generic questions if no characters
-        _characters = [{'name': 'Kahraman', 'role': 'protagonist', 'description': ''}];
-      } else {
-        _characters = charSnap.docs.map((d) => {'id': d.id, ...d.data()}).toList();
+      if (rawQuiz == null || rawQuiz['enabled'] != true) {
+        if (mounted) {
+          setState(() {
+            _characters = [];
+            _questions = [];
+            _isLoading = false;
+          });
+        }
+        return;
       }
 
-      // Initialize scores
-      for (var c in _characters) { _scores[c['name'] ?? 'Unknown'] = 0; }
+      // Enrich quiz characters with image/bio from stories/{id}/characters if available
+      final charSnap = await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .collection('characters')
+          .limit(20)
+          .get();
+      final subById = <String, Map<String, dynamic>>{};
+      final subByName = <String, Map<String, dynamic>>{};
+      for (final d in charSnap.docs) {
+        final m = {'id': d.id, ...d.data()};
+        subById[d.id] = m;
+        final n = (d.data()['name'] ?? '').toString().trim().toLowerCase();
+        if (n.isNotEmpty) subByName[n] = m;
+      }
 
-      // Generate questions based on characters
-      _questions = _generateQuestions();
+      final parsedChars = <Map<String, dynamic>>[];
+      final rawQuizChars = rawQuiz['characters'] as List?;
+      if (rawQuizChars != null) {
+        for (var i = 0; i < rawQuizChars.length; i++) {
+          final item = rawQuizChars[i];
+          if (item is! Map) continue;
+          final cMap = Map<String, dynamic>.from(item);
+          final id = (cMap['id'] ?? 'char_$i').toString();
+          final name = (cMap['name'] ?? '').toString().trim();
+          if (name.isEmpty) continue;
+          final worldMatch =
+              subById[id] ?? subByName[name.toLowerCase()];
+          final desc = (cMap['description'] ?? '').toString().trim().isNotEmpty
+              ? cMap['description'].toString().trim()
+              : (worldMatch?['bio'] ?? worldMatch?['description'] ?? '')
+                  .toString()
+                  .trim();
+          final imageUrl =
+              (cMap['imageUrl'] ?? '').toString().trim().isNotEmpty
+                  ? cMap['imageUrl'].toString().trim()
+                  : (worldMatch?['imageUrl'] ?? '').toString().trim();
+          parsedChars.add({
+            'id': id,
+            'name': name,
+            'role': (cMap['role'] ?? worldMatch?['role'] ?? '').toString(),
+            'description': desc,
+            if (imageUrl.isNotEmpty) 'imageUrl': imageUrl,
+          });
+        }
+      }
+
+      if (parsedChars.isEmpty) {
+        parsedChars.addAll(
+          charSnap.docs.map((d) => {'id': d.id, ...d.data()}),
+        );
+      }
+
+      final parsedQuestions = <_QuizQuestion>[];
+      final rawQuestions = rawQuiz['questions'] as List? ?? const [];
+      for (final qItem in rawQuestions) {
+        if (qItem is! Map) continue;
+        final qMap = Map<String, dynamic>.from(qItem);
+        final stem = (qMap['question'] ?? '').toString().trim();
+        if (stem.isEmpty) continue;
+        final rawOpts = qMap['options'] as List? ?? const [];
+        final opts = <_QuizOption>[];
+        for (final oItem in rawOpts) {
+          if (oItem is! Map) continue;
+          final oMap = Map<String, dynamic>.from(oItem);
+          final text = (oMap['text'] ?? '').toString().trim();
+          if (text.isEmpty) continue;
+          opts.add(_QuizOption(
+            text,
+            const {},
+            characterId: oMap['characterId']?.toString(),
+            characterName: oMap['characterName']?.toString(),
+          ));
+        }
+        if (opts.length >= 2) {
+          parsedQuestions.add(_QuizQuestion(stem, opts));
+        }
+      }
+
+      _characters = parsedChars;
+      _questions = parsedQuestions;
+      _scores.clear();
+      for (final c in _characters) {
+        final key = (c['id'] ?? c['name'] ?? 'Unknown').toString();
+        _scores[key] = 0;
+      }
+
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      _anim.forward();
+      if (_questions.isNotEmpty) _anim.forward();
     } catch (e) {
       debugPrint('Quiz load error: $e');
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
-  List<_QuizQuestion> _generateQuestions() {
-    // 10 personality-based questions
-    return [
-      _QuizQuestion('Bir tehlikeyle karşılaştığında ilk tepkin ne olur?', [
-        _QuizOption('Hemen harekete geçerim', {'cesaret': 3}),
-        _QuizOption('Önce analiz ederim', {'zeka': 3}),
-        _QuizOption('Başkalarını korumaya çalışırım', {'fedakarlik': 3}),
-        _QuizOption('Durumu diplomatik çözmeye çalışırım', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Seni en iyi tanımlayan özellik hangisi?', [
-        _QuizOption('Kararlılık ve güç', {'cesaret': 3}),
-        _QuizOption('Bilgelik ve strateji', {'zeka': 3}),
-        _QuizOption('Empati ve şefkat', {'fedakarlik': 3}),
-        _QuizOption('Karizmatik liderlik', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Boş zamanlarında ne yaparsın?', [
-        _QuizOption('Macera ve keşif', {'cesaret': 2, 'diplomasi': 1}),
-        _QuizOption('Kitap okur, araştırma yaparım', {'zeka': 3}),
-        _QuizOption('Arkadaşlarımla vakit geçiririm', {'fedakarlik': 2, 'diplomasi': 1}),
-        _QuizOption('Stratejik oyunlar oynarım', {'zeka': 2, 'cesaret': 1}),
-      ]),
-      _QuizQuestion('Bir grupta hangi rolü üstlenirsin?', [
-        _QuizOption('Lider — ben yönetirim', {'cesaret': 2, 'diplomasi': 1}),
-        _QuizOption('Danışman — plan yaparım', {'zeka': 3}),
-        _QuizOption('Arabulucu — herkes mutlu olsun', {'fedakarlik': 2, 'diplomasi': 1}),
-        _QuizOption('Gizli güç — sessizce hallederim', {'cesaret': 1, 'zeka': 2}),
-      ]),
-      _QuizQuestion('Hayatta en önemli değerin?', [
-        _QuizOption('Özgürlük', {'cesaret': 3}),
-        _QuizOption('Bilgi', {'zeka': 3}),
-        _QuizOption('Sevgi', {'fedakarlik': 3}),
-        _QuizOption('Adalet', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Zor bir karar vermek zorundasın. Ne yaparsın?', [
-        _QuizOption('İçgüdüme güvenirim', {'cesaret': 3}),
-        _QuizOption('Tüm verileri toplarım', {'zeka': 3}),
-        _QuizOption('Kalbime danışırım', {'fedakarlik': 3}),
-        _QuizOption('Güvendiğim insanlara sorarım', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Savaşta hangi silahı seçersin?', [
-        _QuizOption('Kılıç — doğrudan ve güçlü', {'cesaret': 3}),
-        _QuizOption('Büyü — bilgi güçtür', {'zeka': 3}),
-        _QuizOption('Kalkan — korurum', {'fedakarlik': 3}),
-        _QuizOption('Kelimeler — diplomasi en iyi silahtır', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Bir arkadaşın seni hayal kırıklığına uğrattı. Ne yaparsın?', [
-        _QuizOption('Yüzleşirim, doğrudan konuşurum', {'cesaret': 2, 'diplomasi': 1}),
-        _QuizOption('Durumu analiz edip neden anlamaya çalışırım', {'zeka': 3}),
-        _QuizOption('Affederim, herkes hata yapar', {'fedakarlik': 3}),
-        _QuizOption('Diplomatik bir şekilde çözüm bulurum', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Rüyalarında ne görürsün?', [
-        _QuizOption('Büyük savaşlar ve zaferler', {'cesaret': 3}),
-        _QuizOption('Gizemli yerler ve bulmacalar', {'zeka': 3}),
-        _QuizOption('Sevdiklerini ve huzuru', {'fedakarlik': 3}),
-        _QuizOption('Kalabalıklara ilham verdiğini', {'diplomasi': 3}),
-      ]),
-      _QuizQuestion('Son soru: Senin hikâyen nasıl bitsin?', [
-        _QuizOption('Efsane olarak hatırlanan bir kahramanla', {'cesaret': 3}),
-        _QuizOption('Dünyayı değiştiren bir buluşla', {'zeka': 3}),
-        _QuizOption('Sevdikleriyle huzurlu bir yaşamla', {'fedakarlik': 3}),
-        _QuizOption('Barış getiren bir lider olarak', {'diplomasi': 3}),
-      ]),
-    ];
-  }
-
   void _selectOption(_QuizOption option) {
-    // Add trait scores
-    option.traitScores.forEach((trait, score) {
-      // Map traits to closest character based on role
-      for (var c in _characters) {
-        final role = (c['role'] ?? '').toString().toLowerCase();
-        int bonus = 0;
-        if (trait == 'cesaret' && (role.contains('warrior') || role.contains('protagonist') || role.contains('hero'))) bonus = score;
-        if (trait == 'zeka' && (role.contains('mage') || role.contains('scholar') || role.contains('strategist'))) bonus = score;
-        if (trait == 'fedakarlik' && (role.contains('healer') || role.contains('companion') || role.contains('friend'))) bonus = score;
-        if (trait == 'diplomasi' && (role.contains('leader') || role.contains('king') || role.contains('queen'))) bonus = score;
-        // Default: distribute evenly with some randomness
-        if (bonus == 0) bonus = (score * 0.5).round();
-        _scores[c['name'] ?? 'Unknown'] = (_scores[c['name'] ?? 'Unknown'] ?? 0) + bonus;
+    if (_characters.isEmpty) return;
+
+    // Score directly to the author-assigned character
+    Map<String, dynamic>? targetChar;
+    if (option.characterId != null && option.characterId!.isNotEmpty) {
+      for (final c in _characters) {
+        if (c['id']?.toString() == option.characterId) {
+          targetChar = c;
+          break;
+        }
       }
-    });
+    }
+    if (targetChar == null &&
+        option.characterName != null &&
+        option.characterName!.trim().isNotEmpty) {
+      final needle = option.characterName!.trim().toLowerCase();
+      for (final c in _characters) {
+        if ((c['name'] ?? '').toString().trim().toLowerCase() == needle) {
+          targetChar = c;
+          break;
+        }
+      }
+    }
+    targetChar ??= _characters.first;
+
+    final scoreKey =
+        (targetChar['id'] ?? targetChar['name'] ?? 'Unknown').toString();
+    _scores[scoreKey] = (_scores[scoreKey] ?? 0) + 1;
 
     if (_currentQ < _questions.length - 1) {
       _anim.reset();
       setState(() => _currentQ++);
       _anim.forward();
     } else {
-      // Find winner
-      String winner = _characters.first['name'] ?? 'Kahraman';
-      int maxScore = 0;
-      _scores.forEach((name, score) {
-        if (score > maxScore) { maxScore = score; winner = name; }
-      });
-      _resultChar = _characters.firstWhere((c) => c['name'] == winner, orElse: () => _characters.first);
+      Map<String, dynamic> winner = _characters.first;
+      int maxScore = -1;
+      for (final c in _characters) {
+        final k = (c['id'] ?? c['name'] ?? 'Unknown').toString();
+        final s = _scores[k] ?? 0;
+        if (s > maxScore) {
+          maxScore = s;
+          winner = c;
+        }
+      }
+      _resultChar = winner;
       setState(() => _showResult = true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0D0D1A),
-        body: Center(child: CircularProgressIndicator(color: Colors.orange)),
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: const SingleChildScrollView(child: SearchResultSkeleton(count: 4)),
+      );
+    }
+    if (_characters.isEmpty || _questions.isEmpty) {
+      final isTr = Localizations.localeOf(context).languageCode == 'tr';
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        appBar: AppBar(
+          backgroundColor: t.bgCanvas,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leadingWidth: 64,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Center(
+              child: FolioIconButton(
+                icon: Icons.arrow_back_rounded,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: FolioBentoCard(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: t.signalCoral.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: t.signalCoral.withValues(alpha: 0.25)),
+                    ),
+                    child: Icon(Icons.quiz_outlined, size: 28, color: t.signalCoral),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    isTr
+                        ? 'Yazar henüz bu hikaye için karakter testi hazırlayıp açmamış.'
+                        : 'The author has not created and opened a character quiz for this story yet.',
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(color: t.inkSecondary, fontSize: 15),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
     if (_showResult) return _buildResultScreen();
@@ -178,178 +280,274 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
 
   Widget _buildQuestionScreen() {
     final q = _questions[_currentQ];
+    final t = context.folio;
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent, elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: Text('${_currentQ + 1} / ${_questions.length}', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
-        centerTitle: true,
-      ),
-      body: SafeArea(child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(children: [
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: (_currentQ + 1) / _questions.length,
-              minHeight: 5,
-              backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation(Colors.orange),
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
             ),
           ),
-          const SizedBox(height: 40),
-          // Question
-          FadeTransition(opacity: _anim, child: Text(
-            q.question,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.merriweather(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold, height: 1.4),
-          )),
-          const SizedBox(height: 40),
-          // Options
-          ...q.options.asMap().entries.map((e) {
-            final delay = e.key * 100;
-            return TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.0, end: 1.0),
-              duration: Duration(milliseconds: 400 + delay),
-              builder: (ctx, val, child) => Opacity(opacity: val, child: Transform.translate(offset: Offset(0, 20 * (1 - val)), child: child)),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Material(
-                  color: Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: () => _selectOption(e.value),
-                    borderRadius: BorderRadius.circular(16),
-                    hoverColor: Colors.orange.withValues(alpha: 0.1),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
-                      child: Text(e.value.text, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16)),
+        ),
+        title: FolioMonoBadge(
+          label: '${_currentQ + 1} / ${_questions.length}',
+          backgroundColor: t.contrastBlock,
+          textColor: t.contrastInk,
+          borderColor: t.contrastBlock,
+        ),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: (_currentQ + 1) / _questions.length,
+                  minHeight: 6,
+                  backgroundColor: t.surfaceElevated,
+                  valueColor: AlwaysStoppedAnimation(t.signalCoral),
+                ),
+              ),
+              const SizedBox(height: 30),
+              FadeTransition(
+                opacity: _anim,
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(22),
+                  child: Text(
+                    q.question,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.merriweather(
+                      color: t.inkPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      height: 1.45,
                     ),
                   ),
                 ),
               ),
-            );
-          }),
-        ]),
-      )),
+              const SizedBox(height: 24),
+              ...q.options.asMap().entries.map((e) {
+                final delay = e.key * 80;
+                return TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  duration: Duration(milliseconds: 360 + delay),
+                  builder: (ctx, val, child) => Opacity(
+                    opacity: val,
+                    child: Transform.translate(
+                      offset: Offset(0, 16 * (1 - val)),
+                      child: child,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                      borderRadius: FolioMetrics.midRadius,
+                      onTap: () => _selectOption(e.value),
+                      child: Row(
+                        children: [
+                          FolioMonoBadge(
+                            label: "${e.key + 1}",
+                            backgroundColor: t.surfaceElevated,
+                            textColor: t.signalCoral,
+                            borderColor: t.borderSubtle,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              e.value.text,
+                              style: FolioTypography.body(
+                                color: t.inkPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Icon(Icons.arrow_forward_rounded, size: 16, color: t.inkMuted),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildResultScreen() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final char = _resultChar!;
     final name = char['name'] ?? 'Bilinmeyen';
     final desc = char['description'] ?? '';
     final imageUrl = char['imageUrl'] as String?;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
-      body: SafeArea(child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(children: [
-          const SizedBox(height: 20),
-          Text(l10n.quizYouAre, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 18)),
-          const SizedBox(height: 16),
-          // Result card
-          RepaintBoundary(
-            key: _resultKey,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF241914), Color(0xFF14131D)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.orange.withValues(alpha: 0.35), width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.15),
-                    blurRadius: 28,
-                    spreadRadius: 2,
+      backgroundColor: t.bgCanvas,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  FolioIconButton(
+                    icon: Icons.close_rounded,
+                    onPressed: () => Navigator.pop(context),
                   ),
+                  FolioMonoBadge(
+                    label: folioUpper(context, widget.storyTitle),
+                  ),
+                  const SizedBox(width: 44),
                 ],
               ),
-              child: Column(children: [
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.orange, width: 2.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.orange.withValues(alpha: 0.3),
-                        blurRadius: 16,
+              const SizedBox(height: 16),
+              Text(
+                l10n.quizYouAre,
+                style: FolioTypography.body(color: t.inkSecondary, fontSize: 16),
+              ),
+              const SizedBox(height: 14),
+              RepaintBoundary(
+                key: _resultKey,
+                child: FolioBentoCard(
+                  backgroundColor: t.contrastBlock,
+                  borderColor: t.signalCoral,
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: t.signalCoral, width: 2.5),
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: imageUrl != null && imageUrl.isNotEmpty
+                            ? CircleAvatar(
+                                radius: 46,
+                                backgroundImage: CachedNetworkImageProvider(imageUrl),
+                              )
+                            : CircleAvatar(
+                                radius: 46,
+                                backgroundColor: t.contrastInk.withValues(alpha: 0.14),
+                                child: Text(
+                                  name[0],
+                                  style: GoogleFonts.merriweather(
+                                    fontSize: 34,
+                                    color: t.contrastInk,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.merriweather(
+                          color: t.contrastInk,
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FolioMonoBadge(
+                        label: widget.storyTitle,
+                        backgroundColor: t.signalCoral,
+                        textColor: Colors.white,
+                        borderColor: t.signalCoral,
+                      ),
+                      if (desc.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          desc,
+                          textAlign: TextAlign.center,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.body(
+                            color: t.contrastInk.withValues(alpha: 0.78),
+                            fontSize: 13.5,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      Text(
+                        l10n.appName.toUpperCase(),
+                        style: FolioTypography.mono(
+                          color: t.contrastInk.withValues(alpha: 0.45),
+                          fontSize: 11,
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.all(4),
-                  child: imageUrl != null && imageUrl.isNotEmpty
-                      ? CircleAvatar(radius: 48, backgroundImage: CachedNetworkImageProvider(imageUrl))
-                      : CircleAvatar(
-                          radius: 48,
-                          backgroundColor: Colors.white24,
-                          child: Text(name[0], style: GoogleFonts.merriweather(fontSize: 34, color: Colors.white, fontWeight: FontWeight.bold)),
-                        ),
                 ),
-                const SizedBox(height: 20),
-                Text(name, textAlign: TextAlign.center, style: GoogleFonts.merriweather(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text(widget.storyTitle, style: GoogleFonts.outfit(color: Colors.orange.shade300, fontSize: 14, fontWeight: FontWeight.w600)),
-                if (desc.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(desc, textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, height: 1.5)),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: FolioTactileButton(
+                      label: l10n.sharePost,
+                      leadingIcon: Icons.share_rounded,
+                      expanded: true,
+                      onPressed: _shareResult,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FolioTactileButton(
+                      label: l10n.sohbetEt,
+                      leadingIcon: Icons.chat_bubble_outline_rounded,
+                      variant: FolioButtonVariant.petrolSecondary,
+                      expanded: true,
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CharacterChatScreen(
+                              storyId: widget.storyId,
+                              storyTitle: widget.storyTitle,
+                              characterName: name,
+                              characterDescription: desc,
+                              characterImageUrl: imageUrl,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
-                const SizedBox(height: 20),
-                Text(l10n.appName.toUpperCase(), style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.bold)),
-              ]),
-            ),
+              ),
+              const SizedBox(height: 14),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  l10n.focusModeClose,
+                  style: FolioTypography.body(color: t.inkSecondary, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 24),
-          // Action buttons
-          Row(children: [
-            Expanded(child: ElevatedButton.icon(
-              onPressed: _shareResult,
-              icon: const Icon(Icons.share_rounded, size: 18),
-              label: Text(l10n.sharePost),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                elevation: 0,
-              ),
-            )),
-            const SizedBox(width: 12),
-            Expanded(child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => CharacterChatScreen(
-                  storyId: widget.storyId, storyTitle: widget.storyTitle,
-                  characterName: name, characterDescription: desc, characterImageUrl: imageUrl,
-                )));
-              },
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-              label: Text(l10n.sohbetEt),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.orange,
-                side: const BorderSide(color: Colors.orange),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            )),
-          ]),
-          const SizedBox(height: 16),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.focusModeClose, style: GoogleFonts.outfit(color: Colors.white54))),
-        ]),
-      )),
+        ),
+      ),
     );
   }
 
@@ -378,5 +576,12 @@ class _QuizQuestion {
 class _QuizOption {
   final String text;
   final Map<String, int> traitScores;
-  _QuizOption(this.text, this.traitScores);
+  final String? characterId;
+  final String? characterName;
+  _QuizOption(
+    this.text,
+    this.traitScores, {
+    this.characterId,
+    this.characterName,
+  });
 }

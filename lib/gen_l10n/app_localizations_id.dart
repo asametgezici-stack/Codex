@@ -6939,7 +6939,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get sekmeBulunamadi => 'Tab tidak ditemukan';
 
   @override
-  String get appleGirisHatasiE => 'Kesalahan Masuk Apple: e';
+  String get appleGirisHatasiE => 'Kesalahan Masuk Apple';
 
   @override
   String get profiliGoruntule => 'Lihat Profil';
@@ -6981,7 +6981,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get ornCodex32Buyuk => 'Contoh: Pembaruan Besar Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Buat dan Pasang Partisi Baru';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Secara otomatis membuat draf';
@@ -7092,11 +7092,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get dileOzelBildirim => 'PEMBERITAHUAN KHUSUS BAHASA';
 
   @override
-  String get fotografYuklenemediE => 'Gagal memuat foto: e';
+  String get fotografYuklenemediE => 'Gagal memuat foto';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Bagian baru dibuat dan ditautkan: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Bagian baru dibuat dan ditautkan';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7177,16 +7176,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get onizleTest => 'Pratinjau (Uji)';
 
   @override
-  String get ceviriHatasiE => 'Kesalahan penerjemahan: e';
+  String get ceviriHatasiE => 'Kesalahan penerjemahan';
 
   @override
-  String get hataE => 'Kesalahan: e';
+  String get hataE => 'Kesalahan';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Kesalahan memilih file audio: e';
+  String get sesDosyasiSecilirkenHata => 'Kesalahan memilih file audio';
 
   @override
-  String get konumAlinamadiE => 'Gagal mendapatkan lokasi: e';
+  String get konumAlinamadiE => 'Gagal mendapatkan lokasi';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Perbaikan menyimpan data urutan.';
@@ -7260,7 +7259,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get yorumBegenisi => 'Komentar Suka';
 
   @override
-  String get oynatmaHatasiE => 'Kesalahan pemutaran: e';
+  String get oynatmaHatasiE => 'Kesalahan pemutaran';
 
   @override
   String get gorselAfisUrlIstege => 'URL Gambar / Spanduk (Opsional - Umum)';
@@ -7343,7 +7342,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get mesajiniz => 'Pesanmu...';
 
   @override
-  String get hataOlustuE => 'Terjadi kesalahan: e';
+  String get hataOlustuE => 'Terjadi kesalahan';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Pemberitahuan sedang dikirim...';

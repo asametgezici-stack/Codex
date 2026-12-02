@@ -107,41 +107,52 @@ class AudioPlayerState {
 
 @Riverpod(keepAlive: true)
 class GlobalAudioPlayer extends _$GlobalAudioPlayer {
-  late AudioPlayer _player;
+  AudioPlayer? _player;
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
   StreamSubscription<PlayerState>? _playerStateSubscription;
+  StreamSubscription<PlaybackEvent>? _playbackEventSubscription;
   Timer? _progressSaveTimer;
   String? _lastSavedChapterId;
   Duration _lastSavedPosition = Duration.zero;
 
   @override
   AudioPlayerState build() {
-    _player = AudioPlayer();
-    _setupListeners();
-
     ref.onDispose(() {
+      _progressSaveTimer?.cancel();
+      _progressSaveTimer = null;
+      _saveProgressToFirestore();
       _positionSubscription?.cancel();
       _durationSubscription?.cancel();
       _playerStateSubscription?.cancel();
-      _player.dispose();
+      _playbackEventSubscription?.cancel();
+      _player?.dispose();
+      _player = null;
     });
 
     return const AudioPlayerState();
   }
 
-  void _setupListeners() {
-    _positionSubscription = _player.positionStream.listen((pos) {
+  AudioPlayer _ensurePlayer() {
+    if (_player != null) return _player!;
+    final player = AudioPlayer();
+    _player = player;
+    _setupListeners(player);
+    return player;
+  }
+
+  void _setupListeners(AudioPlayer player) {
+    _positionSubscription = player.positionStream.listen((pos) {
       state = state.copyWith(position: pos);
     });
 
-    _durationSubscription = _player.durationStream.listen((dur) {
+    _durationSubscription = player.durationStream.listen((dur) {
       if (dur != null) {
         state = state.copyWith(duration: dur);
       }
     });
 
-    _playerStateSubscription = _player.playerStateStream.listen((playerState) {
+    _playerStateSubscription = player.playerStateStream.listen((playerState) {
       state = state.copyWith(
         isPlaying: playerState.playing,
         isLoading: playerState.processingState == ProcessingState.loading ||
@@ -164,12 +175,14 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
     });
 
     // Listen for errors
-    _player.playbackEventStream.listen((event) {},
-        onError: (Object e, StackTrace stackTrace) {
-      debugPrint('🔴 [GlobalAudioPlayer] Playback Error: $e');
-      state = state.copyWith(
-          error: e.toString(), isLoading: false, isPlaying: false);
-    });
+    _playbackEventSubscription = player.playbackEventStream.listen(
+      (event) {},
+      onError: (Object e, StackTrace stackTrace) {
+        debugPrint('🔴 [GlobalAudioPlayer] Playback Error: $e');
+        state = state.copyWith(
+            error: e.toString(), isLoading: false, isPlaying: false);
+      },
+    );
   }
 
   /// Start playing a narration
@@ -186,9 +199,11 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
     Duration? initialPosition,
   }) async {
     try {
+      final player = _ensurePlayer();
+
       // If already playing THIS narration, just resume/do nothing
       if (state.currentNarration?.id == narration.id && state.isActive) {
-        if (!_player.playing) _player.play();
+        if (!player.playing) player.play();
         return;
       }
 
@@ -208,15 +223,15 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
       );
 
       debugPrint('🟣 [GlobalAudioPlayer] Loading URL: ${narration.audioUrl}');
-      await _player.setUrl(narration.audioUrl);
+      await player.setUrl(narration.audioUrl);
 
       if (initialPosition != null && initialPosition > Duration.zero) {
         debugPrint('🟡 [GlobalAudioPlayer] Resuming from: $initialPosition');
-        await _player.seek(initialPosition);
+        await player.seek(initialPosition);
       }
 
       debugPrint('🟢 [GlobalAudioPlayer] Loaded URL. Starting playback...');
-      await _player.play();
+      await player.play();
       debugPrint('🟢 [GlobalAudioPlayer] Playback started.');
 
       state = state.copyWith(isLoading: false, isPlaying: true);
@@ -233,49 +248,53 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
 
   /// Toggle play/pause
   void togglePlay() {
+    final player = _player;
+    if (player == null) return;
     if (state.isPlaying) {
-      _player.pause();
+      player.pause();
     } else {
-      _player.play();
+      player.play();
     }
   }
 
   /// Pause playback
   void pause() {
-    _player.pause();
+    _player?.pause();
   }
 
   /// Resume playback
   void resume() {
-    _player.play();
+    _player?.play();
   }
 
   /// Stop playback and hide mini player
   void stop() {
-    _player.stop();
+    _player?.stop();
     state = const AudioPlayerState();
   }
 
   /// Seek to position
   void seekTo(Duration position) {
-    _player.seek(position);
+    _player?.seek(position);
   }
 
   /// Skip forward/backward
   void skip(int seconds) {
+    final player = _player;
+    if (player == null) return;
     final newPosition = state.position + Duration(seconds: seconds);
     if (newPosition < Duration.zero) {
-      _player.seek(Duration.zero);
+      player.seek(Duration.zero);
     } else if (newPosition > state.duration) {
-      _player.seek(state.duration);
+      player.seek(state.duration);
     } else {
-      _player.seek(newPosition);
+      player.seek(newPosition);
     }
   }
 
   /// Change playback speed
   void setSpeed(double speed) {
-    _player.setSpeed(speed);
+    _player?.setSpeed(speed);
     state = state.copyWith(playbackSpeed: speed);
   }
 
@@ -305,7 +324,8 @@ class GlobalAudioPlayer extends _$GlobalAudioPlayer {
 
   void _startProgressTimer() {
     _progressSaveTimer?.cancel();
-    _progressSaveTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
+    // Save periodically every 60s instead of every 5s (pause/seek/completion also save)
+    _progressSaveTimer = Timer.periodic(const Duration(seconds: 60), (timer) {
       _saveProgressToFirestore();
     });
   }

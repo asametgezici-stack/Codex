@@ -1,5 +1,4 @@
 import 'package:codex_app/widgets/chat/refreshing_message_tile.dart';
-import 'package:codex_app/widgets/chat/voice_chat_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,8 +10,11 @@ import 'package:codex_app/widgets/chat/channel_drawer.dart';
 import 'package:codex_app/screens/chat/channels/channel_info_screen.dart';
 import 'package:codex_app/screens/auth_screen.dart';
 import 'package:codex_app/screens/public_profile_screen.dart';
-import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/mobile/folio_buttons.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ChannelChatScreen extends StatefulWidget {
@@ -61,13 +63,20 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
 
   void _showPinnedMessages() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: Colors.black87,
-          title: Text(l10n.pinnedMessages,
-              style: const TextStyle(color: Colors.white)),
+          backgroundColor: t.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          title: Text(
+            l10n.pinnedMessages,
+            style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+          ),
           content: SizedBox(
             width: double.maxFinite,
             child: StreamBuilder<QuerySnapshot>(
@@ -75,31 +84,37 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                   .collection('channels')
                   .doc(widget.channelId)
                   .collection(_currentRoomId != null ? 'rooms' : 'messages')
-                  .doc(_currentRoomId ??
-                      widget
-                          .channelId) // Simplified for the sake of logic, need to be careful with paths
+                  .doc(_currentRoomId ?? widget.channelId)
                   .collection('messages')
                   .where('isPinned', isEqualTo: true)
                   .snapshots(),
               builder: (context, snapshot) {
-                // ... logic to show pinned messages (simplified for now)
-                if (!snapshot.hasData)
-                  return const Center(child: CircularProgressIndicator());
+                if (!snapshot.hasData) {
+                  return const CommentListSkeleton(count: 3);
+                }
                 final docs = snapshot.data!.docs;
-                if (docs.isEmpty)
-                  return Text(l10n.noPinnedMessages,
-                      style: const TextStyle(color: Colors.white54));
+                if (docs.isEmpty) {
+                  return Text(
+                    l10n.noPinnedMessages,
+                    style: FolioTypography.body(color: t.inkSecondary, fontSize: 14),
+                  );
+                }
                 return ListView.builder(
                   shrinkWrap: true,
                   itemCount: docs.length,
                   itemBuilder: (context, index) {
                     final data = docs[index].data() as Map<String, dynamic>;
                     return ListTile(
-                      title: Text(data['content'] ?? '',
-                          style: const TextStyle(color: Colors.white)),
-                      subtitle: Text(l10n.pinnedBy(data['senderName'] ?? ''),
-                          style: const TextStyle(
-                              color: Colors.white54, fontSize: 10)),
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.push_pin_rounded, color: t.signalCoral, size: 18),
+                      title: Text(
+                        data['content'] ?? '',
+                        style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                      ),
+                      subtitle: Text(
+                        l10n.pinnedBy(data['senderName'] ?? ''),
+                        style: FolioTypography.mono(color: t.inkMuted, fontSize: 10.5),
+                      ),
                     );
                   },
                 );
@@ -108,8 +123,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.close)),
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                l10n.close,
+                style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         );
       },
@@ -201,7 +220,6 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   void _sendMessage() {
-    final l10n = AppLocalizations.of(context)!;
     if (_messageController.text.trim().isEmpty) {
       return;
     }
@@ -333,86 +351,155 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
 
   void _showMediaOptions() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.black87,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.image, color: Colors.blueAccent),
-            title: Text(l10n.shareImage,
-                style: const TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              _pickAndSendMedia(ImageSource.gallery);
-            },
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                leading: Icon(Icons.image_outlined, color: t.signalCoral),
+                title: Text(
+                  l10n.shareImage,
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndSendMedia(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                leading: Icon(Icons.videocam_outlined, color: t.petrolTeal),
+                title: Text(
+                  l10n.shareVideo,
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndSendMedia(ImageSource.gallery, isVideo: true);
+                },
+              ),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                leading: Icon(Icons.camera_alt_outlined, color: t.inkPrimary),
+                title: Text(
+                  l10n.camera,
+                  style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndSendMedia(ImageSource.camera);
+                },
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.videocam, color: Colors.blueAccent),
-            title: Text(l10n.shareVideo,
-                style: const TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              _pickAndSendMedia(ImageSource.gallery, isVideo: true);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.camera_alt, color: Colors.blueAccent),
-            title:
-                Text(l10n.camera, style: const TextStyle(color: Colors.white)),
-            onTap: () {
-              Navigator.pop(context);
-              _pickAndSendMedia(ImageSource.camera);
-            },
-          ),
-        ],
+        ),
       ),
     );
   }
 
   void _showModerationSettings() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.black87,
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (context) {
         return StatefulBuilder(builder: (context, setModalState) {
-          return Container(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.moderationSettings,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 20),
-                Text(l10n.slowMode,
-                    style: const TextStyle(color: Colors.white)),
-                Slider(
-                  value: _slowModeCooldown.toDouble(),
-                  min: 0,
-                  max: 3600,
-                  divisions: 60,
-                  label: "${_slowModeCooldown}s",
-                  onChanged: (val) {
-                    setModalState(() => _slowModeCooldown = val.toInt());
-                    setState(() {});
-                  },
-                  onChangeEnd: (val) {
-                    _channelService.updateChannelSettings(widget.channelId, {
-                      'slowMode': val.toInt(),
-                    });
-                  },
-                ),
-                Text(l10n.slowModeCooldownDesc(_slowModeCooldown),
-                    style:
-                        const TextStyle(color: Colors.white54, fontSize: 12)),
-                const SizedBox(height: 20),
-              ],
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: t.borderSubtle,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.moderationSettings,
+                    style: FolioTypography.display(color: t.inkPrimary, fontSize: 19),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.slowMode,
+                        style: FolioTypography.body(
+                          color: t.inkPrimary,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      FolioMonoBadge(label: "${_slowModeCooldown}s"),
+                    ],
+                  ),
+                  Slider(
+                    value: _slowModeCooldown.toDouble(),
+                    min: 0,
+                    max: 3600,
+                    divisions: 60,
+                    activeColor: t.signalCoral,
+                    inactiveColor: t.surfaceElevated,
+                    label: "${_slowModeCooldown}s",
+                    onChanged: (val) {
+                      setModalState(() => _slowModeCooldown = val.toInt());
+                      setState(() {});
+                    },
+                    onChangeEnd: (val) {
+                      _channelService.updateChannelSettings(widget.channelId, {
+                        'slowMode': val.toInt(),
+                      });
+                    },
+                  ),
+                  Text(
+                    l10n.slowModeCooldownDesc(_slowModeCooldown),
+                    style: FolioTypography.body(color: t.inkSecondary, fontSize: 12.5),
+                  ),
+                ],
+              ),
             ),
           );
         });
@@ -421,10 +508,16 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   void _showMuteDurationPicker(String userId) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
-      backgroundColor: ChannelTheme.matteSurface,
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (context) {
         final durations = {
           "1 Hour": const Duration(hours: 1),
@@ -432,26 +525,49 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
           "1 Week": const Duration(days: 7),
           "Permanent (100 Years)": const Duration(days: 36500),
         };
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: durations.entries.map((entry) {
-              return ListTile(
-                title: Text(entry.key,
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () async {
-                  Navigator.pop(context);
-                  await _channelService.muteMember(
-                      widget.channelId, userId, entry.value);
-                  if (mounted) {
-                      final l10n = AppLocalizations.of(context)!;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.userMutedFor(entry.key))));
-                  }
-                },
-              );
-            }).toList(),
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: t.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                ...durations.entries.map((entry) {
+                  return ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.timer_outlined, color: t.signalCoral, size: 20),
+                    title: Text(
+                      entry.key,
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _channelService.muteMember(
+                          widget.channelId, userId, entry.value);
+                      if (mounted) {
+                        final l10n = AppLocalizations.of(context)!;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.userMutedFor(entry.key))));
+                      }
+                    },
+                  );
+                }),
+              ],
+            ),
           ),
         );
       },
@@ -463,130 +579,174 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     if (!_isMember || user['uid'] == null) return;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
     final isOwner = currentUserId == widget.ownerId;
-    // We assume backend or upstream checks current user role properly,
-    // but we can fetch it or trust 'isOwner' for now.
-    // In a real app, we'd store currentUserRole in state.
-
-    // For simplicity, let's assume if I'm owner I can do everything.
-    // If I'm admin I can kick/ban members (but not owner).
+    final t = context.folio;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: ChannelTheme.matteSurface,
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 40,
-                backgroundImage: NetworkImage(user['profilePic'] ??
-                    user['photoUrl'] ??
-                    'https://picsum.photos/150'),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                user['name'] ?? user['username'] ?? 'Unknown',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              if (currentUserId == user['uid'])
-                ListTile(
-                  leading: const Icon(Icons.person, color: Colors.white70),
-                  title: Text(l10n.myProfile,
-                      style: const TextStyle(color: Colors.white)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                PublicProfileScreen(userId: user['uid'])));
-                  },
-                )
-              else ...[
-                ListTile(
-                  leading: const Icon(Icons.person, color: Colors.white70),
-                  title: Text(l10n.viewProfile,
-                      style: const TextStyle(color: Colors.white)),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                PublicProfileScreen(userId: user['uid'])));
-                  },
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: t.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-                // Admin / Owner Actions
-                if (isOwner) ...[
-                  if (role != 'admin')
-                    ListTile(
-                        leading:
-                            const Icon(Icons.shield, color: Color(0xFF57F287)),
-                        title: Text(l10n.promoteToAdmin,
-                            style: GoogleFonts.outfit(color: Colors.white)),
+                CodexAvatar(
+                  imageUrl: (user['profilePic'] ?? user['photoUrl'] ?? '').toString(),
+                  name: (user['name'] ?? user['username'] ?? '').toString(),
+                  radius: 36,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  user['name'] ?? user['username'] ?? 'Unknown',
+                  style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+                ),
+                const SizedBox(height: 16),
+                if (currentUserId == user['uid'])
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.person_outline_rounded, color: t.inkPrimary),
+                    title: Text(
+                      l10n.myProfile,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PublicProfileScreen(userId: user['uid']),
+                        ),
+                      );
+                    },
+                  )
+                else ...[
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.person_outline_rounded, color: t.inkPrimary),
+                    title: Text(
+                      l10n.viewProfile,
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PublicProfileScreen(userId: user['uid']),
+                        ),
+                      );
+                    },
+                  ),
+                  if (isOwner) ...[
+                    if (role != 'admin')
+                      ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                        ),
+                        leading: Icon(Icons.shield_rounded, color: t.statusSuccess),
+                        title: Text(
+                          l10n.promoteToAdmin,
+                          style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
                         onTap: () async {
                           Navigator.pop(context);
                           await _channelService.updateMemberRole(
                               widget.channelId, user['uid'], 'admin');
-                        }),
-                  if (role == 'admin')
-                    ListTile(
-                        leading: const Icon(Icons.remove_moderator,
-                            color: Colors.white54),
-                        title: Text(l10n.demoteAdmin,
-                            style: const TextStyle(color: Colors.white)),
+                        },
+                      ),
+                    if (role == 'admin')
+                      ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                        ),
+                        leading: Icon(Icons.remove_moderator_outlined, color: t.inkSecondary),
+                        title: Text(
+                          l10n.demoteAdmin,
+                          style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
                         onTap: () async {
                           Navigator.pop(context);
                           await _channelService.updateMemberRole(
                               widget.channelId, user['uid'], 'member');
-                        }),
-                ],
-
-                // Check if current user has authority over target user
-                if (isOwner ||
-                    (_currentUserRole == 'admin' &&
-                        role != 'admin' &&
-                        role != 'owner')) ...[
-                  ListTile(
-                      leading: const Icon(Icons.volume_off,
-                          color: Colors.amberAccent),
-                      title: Text(l10n.muteUser,
-                          style: const TextStyle(color: Colors.white)),
-                      subtitle: Text(l10n.selectDuration,
-                          style: const TextStyle(
-                              color: Colors.white54, fontSize: 10)),
+                        },
+                      ),
+                  ],
+                  if (isOwner ||
+                      (_currentUserRole == 'admin' &&
+                          role != 'admin' &&
+                          role != 'owner')) ...[
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      ),
+                      leading: Icon(Icons.volume_off_rounded, color: t.statusWarning),
+                      title: Text(
+                        l10n.muteUser,
+                        style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        l10n.selectDuration,
+                        style: FolioTypography.mono(color: t.inkMuted, fontSize: 10.5),
+                      ),
                       onTap: () {
                         Navigator.pop(context);
                         _showMuteDurationPicker(user['uid']);
-                      }),
-                  ListTile(
-                      leading: const Icon(Icons.person_remove,
-                          color: Colors.orangeAccent),
-                      title: Text(l10n.kick,
-                          style: const TextStyle(color: Colors.white)),
+                      },
+                    ),
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      ),
+                      leading: Icon(Icons.person_remove_rounded, color: t.signalCoral),
+                      title: Text(
+                        l10n.kick,
+                        style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
                       onTap: () async {
                         Navigator.pop(context);
                         await _channelService.kickMember(
                             widget.channelId, user['uid']);
-                      }),
-                  ListTile(
-                      leading: const Icon(Icons.block, color: Colors.redAccent),
-                      title: Text(l10n.ban,
-                          style: const TextStyle(color: Colors.white)),
+                      },
+                    ),
+                    ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      ),
+                      leading: Icon(Icons.block_rounded, color: t.statusDanger),
+                      title: Text(
+                        l10n.ban,
+                        style: FolioTypography.body(color: t.statusDanger, fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
                       onTap: () async {
                         Navigator.pop(context);
                         await _channelService.banMember(
                             widget.channelId, user['uid']);
-                      }),
-                ]
-              ]
-            ],
+                      },
+                    ),
+                  ],
+                ],
+              ],
+            ),
           ),
         );
       },
@@ -610,86 +770,123 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
 
   void _showMessageOptions(Map<String, dynamic> msgData, String msgId) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showModalBottomSheet(
       context: context,
-      backgroundColor: ChannelTheme.matteSurface,
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (context) {
         final isMyMessage = msgData['senderId'] == currentUserId;
         final isOwner = widget.ownerId == currentUserId;
 
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Quick Reactions
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: ['👍', '❤️', '😂', '😮', '😢', '🔥'].map((emoji) {
-                    return InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                        _channelService.addReaction(
-                          channelId: widget.channelId,
-                          messageId: msgId,
-                          emoji: emoji,
-                          roomId: _currentRoomId,
-                        );
-                      },
-                      child: Text(emoji, style: const TextStyle(fontSize: 24)),
-                    );
-                  }).toList(),
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: t.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const Divider(color: Colors.white10),
-              ListTile(
-                leading: const Icon(Icons.reply, color: Colors.white70),
-                title: Text(l10n.reply,
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() {
-                    _replyingTo = {
-                      'messageId': msgId,
-                      'content': msgData['content'],
-                      'senderName': msgData['senderName'],
-                    };
-                  });
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.push_pin,
-                    color: msgData['isPinned'] == true
-                        ? Colors.amberAccent
-                        : Colors.white70),
-                title: Text(
-                    msgData['isPinned'] == true
-                        ? l10n.unpinMessage
-                        : l10n.pinMessage,
-                    style: const TextStyle(color: Colors.white)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _channelService.togglePinMessage(
-                    channelId: widget.channelId,
-                    messageId: msgId,
-                    isPinned: !(msgData['isPinned'] == true),
-                    roomId: _currentRoomId,
-                  );
-                },
-              ),
-              if (isMyMessage || isOwner)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: ['👍', '❤️', '😂', '😮', '😢', '🔥'].map((emoji) {
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _channelService.addReaction(
+                            channelId: widget.channelId,
+                            messageId: msgId,
+                            emoji: emoji,
+                            roomId: _currentRoomId,
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: t.surfaceElevated,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: t.borderSubtle),
+                          ),
+                          child: Text(emoji, style: const TextStyle(fontSize: 22)),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                Divider(color: t.borderSubtle),
                 ListTile(
-                  leading: const Icon(Icons.delete, color: Colors.red),
-                  title: Text(l10n.deleteMessage,
-                      style: GoogleFonts.outfit(color: Colors.redAccent)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(Icons.reply_rounded, color: t.signalCoral),
+                  title: Text(
+                    l10n.reply,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
                   onTap: () {
                     Navigator.pop(context);
-                    // logic to delete message
+                    setState(() {
+                      _replyingTo = {
+                        'messageId': msgId,
+                        'content': msgData['content'],
+                        'senderName': msgData['senderName'],
+                      };
+                    });
                   },
                 ),
-            ],
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  ),
+                  leading: Icon(
+                    Icons.push_pin_rounded,
+                    color: msgData['isPinned'] == true ? t.signalCoral : t.inkSecondary,
+                  ),
+                  title: Text(
+                    msgData['isPinned'] == true ? l10n.unpinMessage : l10n.pinMessage,
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _channelService.togglePinMessage(
+                      channelId: widget.channelId,
+                      messageId: msgId,
+                      isPinned: !(msgData['isPinned'] == true),
+                      roomId: _currentRoomId,
+                    );
+                  },
+                ),
+                if (isMyMessage || isOwner)
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    ),
+                    leading: Icon(Icons.delete_outline_rounded, color: t.statusDanger),
+                    title: Text(
+                      l10n.deleteMessage,
+                      style: FolioTypography.body(color: t.statusDanger, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -699,11 +896,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final isOwner = widget.ownerId == currentUserId;
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: ChannelTheme.darkBackground,
+      backgroundColor: t.bgCanvas,
       drawer: ChannelDrawer(
         channelId: widget.channelId,
         currentRoomId: _currentRoomId,
@@ -728,11 +926,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         headerSliverBuilder: (context, innerBoxIsScrolled) {
           return [
             SliverAppBar(
-              expandedHeight: 180,
+              expandedHeight: 168,
               floating: false,
               pinned: true,
               stretch: true,
-              backgroundColor: ChannelTheme.darkBackground,
+              backgroundColor: t.surfaceCard,
+              surfaceTintColor: Colors.transparent,
               elevation: 0,
               leading: IconButton(
                 icon: const Icon(Icons.menu_rounded, color: Colors.white),
@@ -740,7 +939,10 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
               ),
               actions: [
                 IconButton(
-                  icon: Icon(_isSearching ? Icons.close : Icons.search_rounded, color: Colors.white),
+                  icon: Icon(
+                    _isSearching ? Icons.close_rounded : Icons.search_rounded,
+                    color: Colors.white,
+                  ),
                   onPressed: () => setState(() {
                     _isSearching = !_isSearching;
                     if (!_isSearching) {
@@ -755,8 +957,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                 ),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-                  color: ChannelTheme.matteSurface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  color: t.surfaceCard,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
                   onSelected: (val) {
                     if (val == 'pinned') _showPinnedMessages();
                     if (val == 'settings') _showModerationSettings();
@@ -765,16 +970,16 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                   itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'info',
-                      child: _buildPopupItem(Icons.info_outline_rounded, l10n.channelDesc),
+                      child: _buildPopupItem(t, Icons.info_outline_rounded, l10n.channelDesc),
                     ),
                     PopupMenuItem(
                       value: 'pinned',
-                      child: _buildPopupItem(Icons.push_pin_outlined, l10n.pinnedMessages),
+                      child: _buildPopupItem(t, Icons.push_pin_outlined, l10n.pinnedMessages),
                     ),
                     if (isOwner || _currentUserRole == 'admin')
                       PopupMenuItem(
                         value: 'settings',
-                        child: _buildPopupItem(Icons.settings_outlined, l10n.settings),
+                        child: _buildPopupItem(t, Icons.settings_outlined, l10n.settings),
                       ),
                   ],
                 ),
@@ -787,10 +992,10 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     ? TextField(
                         controller: _searchController,
                         autofocus: true,
-                        style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+                        style: FolioTypography.body(color: Colors.white, fontSize: 14),
                         decoration: InputDecoration(
                           hintText: l10n.searchMessagesHint,
-                          hintStyle: GoogleFonts.outfit(color: Colors.white38),
+                          hintStyle: FolioTypography.body(color: Colors.white60, fontSize: 14),
                           border: InputBorder.none,
                         ),
                         onSubmitted: (val) async {
@@ -802,14 +1007,16 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                         },
                       )
                     : Column(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Text(
                             widget.channelName,
-                            style: GoogleFonts.outfit(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FolioTypography.display(
                               color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
+                              fontSize: 17.5,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -819,19 +1026,18 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF57F287),
+                                decoration: BoxDecoration(
+                                  color: t.statusSuccess,
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Text(
                                 _currentRoomName.toUpperCase(),
-                                style: GoogleFonts.outfit(
+                                style: FolioTypography.mono(
                                   color: Colors.white70,
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.0,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -841,18 +1047,22 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                 background: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      widget.channelImage,
-                      fit: BoxFit.cover,
-                    ),
+                    if (widget.channelImage.isNotEmpty)
+                      Image.network(
+                        widget.channelImage,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(color: t.contrastBlock),
+                      )
+                    else
+                      Container(color: t.contrastBlock),
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.black.withValues(alpha: 0.3),
-                            ChannelTheme.darkBackground,
+                            Colors.black.withValues(alpha: 0.45),
+                            Colors.black.withValues(alpha: 0.78),
                           ],
                         ),
                       ),
@@ -870,31 +1080,22 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                   ? _buildSearchResults()
                   : _buildMessageList(),
             ),
-            if (_currentRoomType == 'voice')
-              VoiceChatOverlay(
-                roomName: _currentRoomName,
-                roomId: _currentRoomId!,
-                channelId: widget.channelId,
-                onLeave: () => setState(() {
-                  _currentRoomId = null;
-                  _currentRoomName = 'general';
-                  _currentRoomType = 'text';
-                }),
-              )
-            else
-              _buildFloatingInputArea(),
+            _buildFloatingInputArea(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPopupItem(IconData icon, String text) {
+  Widget _buildPopupItem(FolioTokens t, IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white70, size: 20),
+        Icon(icon, color: t.inkSecondary, size: 19),
         const SizedBox(width: 12),
-        Text(text, style: GoogleFonts.outfit(color: Colors.white)),
+        Text(
+          text,
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
@@ -922,25 +1123,47 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   Widget _buildMessageList() {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: _channelService.streamMessages(widget.channelId, roomId: _currentRoomId),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) return const NotificationListSkeleton();
         final docs = snapshot.data!.docs;
         if (docs.isEmpty) {
-            final l10n = AppLocalizations.of(context)!;
+          final l10n = AppLocalizations.of(context)!;
           return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.tag_rounded, size: 48, color: Colors.white10),
-                const SizedBox(height: 16),
-                Text(l10n.welcomeToRoom(_currentRoomName),
-                    style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                const SizedBox(height: 8),
-                Text(l10n.startConversation, style: GoogleFonts.outfit(color: Colors.white24)),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: FolioBentoCard(
+                padding: const EdgeInsets.all(26),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: t.signalCoral.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: t.signalCoral.withValues(alpha: 0.25)),
+                      ),
+                      child: Icon(Icons.tag_rounded, size: 28, color: t.signalCoral),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.welcomeToRoom(_currentRoomName),
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.startConversation,
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.body(color: t.inkSecondary, fontSize: 13.5),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         }
@@ -949,7 +1172,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
           controller: _scrollController,
           reverse: true,
           itemCount: docs.length,
-          padding: const EdgeInsets.symmetric(vertical: 20),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           itemBuilder: (context, index) {
             final data = docs[index].data() as Map<String, dynamic>;
             bool isSameAuthor = false;
@@ -974,44 +1197,34 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
 
   Widget _buildFloatingInputArea() {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     if (!_isMember) {
-        final l10n = AppLocalizations.of(context)!;
       return Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: ChannelTheme.matteSurface,
-          border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.05))),
+          color: t.surfaceCard,
+          border: Border(
+            top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
         ),
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            width: double.infinity,
+          child: FolioTactileButton(
+            label: l10n.joinChannel.toUpperCase(),
+            expanded: true,
             height: 50,
-            child: ElevatedButton(
-              onPressed: _joinChannel,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ChannelTheme.accentColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 0,
-              ),
-              child: Text(l10n.joinChannel.toUpperCase(),
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, letterSpacing: 1.1)),
-            ),
+            onPressed: _joinChannel,
           ),
         ),
       );
     }
 
     if (!_canSendMessages) {
-        final l10n = AppLocalizations.of(context)!;
       return _buildPermanentInfoBar(l10n.onlyAdminsCanPostInRoom);
     }
-    
-    // Permission Check for Announcement Channels
+
     final isOwner = widget.ownerId == currentUserId;
     if (_channelType == 'announcement' && !isOwner && _currentUserRole != 'admin') {
-        final l10n = AppLocalizations.of(context)!;
       return _buildPermanentInfoBar(l10n.onlyAdminsCanPost);
     }
 
@@ -1024,10 +1237,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       decoration: BoxDecoration(
-        color: ChannelTheme.darkBackground,
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.03))),
+        color: t.bgCanvas,
+        border: Border(
+          top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -1036,13 +1251,20 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
           children: [
             if (_replyingTo != null) _buildReplyPreview(l10n),
             Container(
-              decoration: ChannelTheme.matteDecoration(borderRadius: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.add_circle_rounded, color: Colors.white54, size: 22),
+                    icon: Icon(Icons.add_circle_outline_rounded, color: t.inkSecondary, size: 22),
                     onPressed: _showMediaOptions,
                   ),
                   Expanded(
@@ -1051,28 +1273,36 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                       maxLines: 5,
                       minLines: 1,
                       enabled: cooldownRemaining == 0,
-                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 15),
+                      style: FolioTypography.body(color: t.inkPrimary, fontSize: 14.5),
                       decoration: InputDecoration(
                         hintText: cooldownRemaining > 0
                             ? l10n.slowModeHint(cooldownRemaining)
                             : l10n.messageInRoomHint(_currentRoomName),
-                        hintStyle: GoogleFonts.outfit(color: Colors.white24, fontSize: 14),
+                        hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 14),
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 6, right: 4),
+                    padding: const EdgeInsets.only(bottom: 5, right: 4),
                     child: GestureDetector(
                       onTap: cooldownRemaining > 0 ? null : _sendMessage,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
-                          color: ChannelTheme.accentColor,
-                          shape: BoxShape.circle,
+                          color: cooldownRemaining > 0 ? t.surfaceElevated : t.signalCoral,
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(
+                            color: cooldownRemaining > 0 ? t.borderSubtle : t.contrastBlock,
+                          ),
                         ),
-                        child: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                        child: Icon(
+                          Icons.arrow_upward_rounded,
+                          color: cooldownRemaining > 0 ? t.inkMuted : Colors.white,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),
@@ -1086,17 +1316,29 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   Widget _buildPermanentInfoBar(String text) {
+    final t = context.folio;
     return Container(
-      padding: const EdgeInsets.all(20),
-      color: ChannelTheme.matteSurface,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        border: Border(
+          top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.lock_outline_rounded, color: Colors.white24, size: 18),
+            Icon(Icons.lock_outline_rounded, color: t.inkMuted, size: 17),
             const SizedBox(width: 8),
-            Text(text, style: GoogleFonts.outfit(color: Colors.white54, fontStyle: FontStyle.italic)),
+            Flexible(
+              child: Text(
+                text,
+                style: FolioTypography.body(color: t.inkSecondary, fontSize: 13.5)
+                    .copyWith(fontStyle: FontStyle.italic),
+              ),
+            ),
           ],
         ),
       ),
@@ -1104,29 +1346,31 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   Widget _buildReplyPreview(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(8),
-        border: const Border(left: BorderSide(color: ChannelTheme.accentColor, width: 3)),
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: Row(
         children: [
-          const Icon(Icons.reply_rounded, size: 16, color: ChannelTheme.accentColor),
+          Container(width: 3, height: 22, color: t.signalCoral),
+          const SizedBox(width: 8),
+          Icon(Icons.reply_rounded, size: 16, color: t.signalCoral),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               l10n.replyingTo(_replyingTo!['senderName']),
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
+              style: FolioTypography.body(color: t.inkSecondary, fontSize: 13),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 16, color: Colors.white38),
+            icon: Icon(Icons.close_rounded, size: 16, color: t.inkMuted),
             onPressed: () => setState(() => _replyingTo = null),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -1137,15 +1381,15 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   Widget _buildSearchResults() {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     if (_searchResults.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
+      final l10n = AppLocalizations.of(context)!;
       return Center(
         child: Text(
           _searchController.text.isEmpty
               ? l10n.typeToSearch
               : l10n.noResultsFor(_searchController.text),
-          style: const TextStyle(color: Colors.white54),
+          style: FolioTypography.body(color: t.inkSecondary, fontSize: 14),
         ),
       );
     }

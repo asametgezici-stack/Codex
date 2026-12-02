@@ -6,6 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../services/notification_service.dart';
 import 'package:codex_app/services/story_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 import 'interactive_node_editor_screen.dart';
 
@@ -53,6 +56,186 @@ class _InteractiveStoryDashboardScreenState
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        appBar: AppBar(
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Center(
+              child: FolioIconButton(
+                icon: Icons.arrow_back_rounded,
+                size: 40,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.storyData['title'] ?? l10n.formatInteractive,
+                style: FolioTypography.display(
+                  fontSize: 16.5,
+                  color: t.inkPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                'BRANCHING GRAPH STUDIO',
+                style: FolioTypography.mono(
+                  fontSize: 9.5,
+                  color: t.signalCoral,
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: t.surfaceCard,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                border: Border(
+                  top: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                  bottom: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                indicatorColor: t.signalCoral,
+                indicatorWeight: 2.5,
+                dividerColor: Colors.transparent,
+                labelColor: t.inkPrimary,
+                unselectedLabelColor: t.inkMuted,
+                labelStyle: FolioTypography.mono(
+                    fontSize: 11.5, color: t.inkPrimary),
+                tabs: [
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.list_alt_rounded, size: 16),
+                        const SizedBox(width: 6),
+                        Text(l10n.nodes),
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.account_tree_rounded, size: 16),
+                        const SizedBox(width: 6),
+                        Text(l10n.roadmap),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            if (!_isPublished)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Center(
+                  child: FolioTactileButton(
+                    label: l10n.publishNow,
+                    leadingIcon: Icons.rocket_launch_rounded,
+                    variant: FolioButtonVariant.primaryCoral,
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    onPressed: _publishStory,
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Center(
+                child: FolioIconButton(
+                  icon: Icons.help_outline_rounded,
+                  size: 38,
+                  iconColor: t.signalCoral,
+                  tooltip: l10n.nasilYapilir,
+                  onPressed: () => _showTutorialDialog(context),
+                ),
+              ),
+            ),
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'delete') _deleteEntireStory();
+              },
+              icon: Icon(Icons.more_vert_rounded, color: t.inkPrimary),
+              color: t.surfaceCard,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_forever_rounded,
+                          color: t.statusDanger),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.delete,
+                        style: FolioTypography.body(color: t.statusDanger),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 6),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _openNodeEditor(null),
+          backgroundColor: t.signalCoral,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          ),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(
+            l10n.addNode,
+            style: FolioTypography.display(fontSize: 14, color: Colors.white),
+          ),
+        ),
+        body: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('stories')
+              .doc(widget.storyId)
+              .collection('chapters')
+              .orderBy('createdAt', descending: false)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(
+                child: CircularProgressIndicator(color: t.signalCoral),
+              );
+            }
+
+            final nodes = snapshot.data?.docs ?? [];
+
+            return TabBarView(
+              controller: _tabController,
+              children: [
+                _buildNodeListTab(nodes, isDark),
+                _buildTreeMapTab(nodes, isDark),
+              ],
+            );
+          },
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor:
@@ -189,6 +372,103 @@ class _InteractiveStoryDashboardScreenState
   }
 
   Widget _buildGuideCard(bool isDark, bool isEmpty) {
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: FolioBentoCard(
+          backgroundColor: t.contrastBlock,
+          borderColor: t.contrastBlock,
+          borderRadius: FolioMetrics.outerRadius,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: t.signalCoral.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: t.signalCoral.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.lightbulb_rounded,
+                      color: t.signalCoral,
+                      size: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.howToWriteInteractive,
+                      style: FolioTypography.display(
+                        fontSize: 16,
+                        color: t.contrastInk,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close_rounded,
+                        size: 18, color: t.contrastInk.withValues(alpha: 0.7)),
+                    onPressed: () => setState(() => _showGuide = false),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildGuideStep(
+                  "1",
+                  AppLocalizations.of(context)!.howToWriteStep1Title,
+                  AppLocalizations.of(context)!.howToWriteStep1Desc,
+                  Icons.play_arrow_rounded,
+                  t.statusSuccess),
+              _buildGuideStep(
+                  "2",
+                  AppLocalizations.of(context)!.howToWriteStep2Title,
+                  AppLocalizations.of(context)!.howToWriteStep2Desc,
+                  Icons.edit_note_rounded,
+                  t.petrolTeal),
+              _buildGuideStep(
+                  "3",
+                  AppLocalizations.of(context)!.howToWriteStep3Title,
+                  AppLocalizations.of(context)!.howToWriteStep3Desc,
+                  Icons.call_split_rounded,
+                  t.signalCoral),
+              _buildGuideStep(
+                  "4",
+                  AppLocalizations.of(context)!.howToWriteStep4Title,
+                  AppLocalizations.of(context)!.howToWriteStep4Desc,
+                  Icons.link_rounded,
+                  t.signalCoral),
+              _buildGuideStep(
+                  "5",
+                  AppLocalizations.of(context)!.howToWriteStep5Title,
+                  AppLocalizations.of(context)!.howToWriteStep5Desc,
+                  Icons.flag_rounded,
+                  t.statusDanger),
+              if (!isEmpty) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    onPressed: () => setState(() => _showGuide = false),
+                    child: Text(
+                      AppLocalizations.of(context)!.gotItClose,
+                      style: FolioTypography.mono(
+                          fontSize: 11.5, color: t.signalCoral),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
@@ -273,6 +553,57 @@ class _InteractiveStoryDashboardScreenState
 
   Widget _buildGuideStep(
       String number, String title, String desc, IconData icon, Color color) {
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              ),
+              child: Center(
+                child: Text(
+                  number,
+                  style: FolioTypography.mono(
+                    color: Colors.white,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: t.contrastInk,
+                    ),
+                  ),
+                  Text(
+                    desc,
+                    style: FolioTypography.body(
+                      fontSize: 11.5,
+                      color: t.contrastInk.withValues(alpha: 0.72),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -326,6 +657,34 @@ class _InteractiveStoryDashboardScreenState
       }
     }
 
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          borderRadius: FolioMetrics.midRadius,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildStatChip("$totalNodes",
+                  AppLocalizations.of(context)!.totalNodes, t.signalCoral),
+              _buildStatChip("$endNodes",
+                  AppLocalizations.of(context)!.endPoints, t.statusDanger),
+              _buildStatChip(
+                  "$noOptionNodes",
+                  AppLocalizations.of(context)!.noChoiceNodes,
+                  noOptionNodes > 0 ? t.signalCoral : t.statusSuccess),
+              _buildStatChip(
+                  "$unlinkedOptions",
+                  AppLocalizations.of(context)!.unlinkedOptions,
+                  unlinkedOptions > 0 ? t.statusDanger : t.statusSuccess),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -357,6 +716,17 @@ class _InteractiveStoryDashboardScreenState
   }
 
   Widget _buildStatChip(String value, String label, Color color) {
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Column(
+        children: [
+          Text(value, style: FolioTypography.display(fontSize: 20, color: color)),
+          const SizedBox(height: 2),
+          Text(label.toUpperCase(),
+              style: FolioTypography.mono(fontSize: 9.5, color: t.inkMuted)),
+        ],
+      );
+    }
     return Column(
       children: [
         Text(value,
@@ -368,7 +738,69 @@ class _InteractiveStoryDashboardScreenState
   }
 
   Widget _buildEmptyState() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: FolioBentoCard(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: t.signalCoral.withValues(alpha: 0.12),
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.signalCoral.withValues(alpha: 0.3),
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: Icon(Icons.auto_awesome_rounded,
+                      size: 32, color: t.signalCoral),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.henuzBirBolumYok,
+                  textAlign: TextAlign.center,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.sifirdanBaslayabilirVeyaHazir,
+                  textAlign: TextAlign.center,
+                  style: FolioTypography.body(
+                      color: t.inkSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 22),
+                FolioTactileButton(
+                  label: l10n.sihirbazlaBaslaGiris2,
+                  leadingIcon: Icons.auto_awesome_rounded,
+                  variant: FolioButtonVariant.primaryCoral,
+                  onPressed: _setupBinaryTemplate,
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: () => _openNodeEditor(null),
+                  icon: Icon(Icons.add_rounded, color: t.signalCoral),
+                  label: Text(l10n.bosBolumEkle,
+                      style: FolioTypography.body(
+                          color: t.signalCoral, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -492,7 +924,126 @@ class _InteractiveStoryDashboardScreenState
               backgroundColor: Colors.red));
         }
       },
-      child: Card(
+      child: !kIsWeb
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Builder(builder: (context) {
+                final t = context.folio;
+                final nodeAccent = isRoot
+                    ? t.statusSuccess
+                    : (isEndNode ? t.statusDanger : t.signalCoral);
+                final mappedStatusColor = statusColor == Colors.green
+                    ? t.statusSuccess
+                    : (statusColor == Colors.redAccent
+                        ? t.statusDanger
+                        : t.signalCoral);
+                return FolioBentoCard(
+                  onTap: () => _openNodeEditor(doc),
+                  padding: const EdgeInsets.all(14),
+                  borderRadius: FolioMetrics.outerRadius,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: nodeAccent,
+                              borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius - 2),
+                            ),
+                            child: Icon(
+                              isRoot
+                                  ? Icons.play_arrow_rounded
+                                  : (isEndNode
+                                      ? Icons.stop_rounded
+                                      : Icons.route_rounded),
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    if (isRoot)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 6),
+                                        child: FolioMonoBadge(
+                                          label: l10n.str1BuradanBasla
+                                              .toUpperCase(),
+                                          backgroundColor: t.statusSuccess,
+                                          textColor: Colors.white,
+                                          borderColor: t.statusSuccess,
+                                          fontSize: 8.5,
+                                        ),
+                                      ),
+                                    Expanded(
+                                      child: Text(
+                                        title,
+                                        style: FolioTypography.display(
+                                          fontSize: 15.5,
+                                          color: t.inkPrimary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  content.isEmpty ? "İçerik boş..." : content,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FolioTypography.body(
+                                    color: t.inkSecondary,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded, color: t.inkMuted),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(height: 1, color: t.borderSubtle),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(statusIcon,
+                              size: 15, color: mappedStatusColor),
+                          const SizedBox(width: 6),
+                          Text(
+                            statusText,
+                            style: FolioTypography.mono(
+                              fontSize: 10.5,
+                              color: mappedStatusColor,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            l10n.detayIcinTikla,
+                            style: FolioTypography.mono(
+                              fontSize: 9.5,
+                              color: t.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            )
+          : Card(
         margin: const EdgeInsets.only(bottom: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
@@ -685,11 +1236,19 @@ class _InteractiveStoryDashboardScreenState
     );
   }
 
+  static const int _maxTreeDepth = 20;
+
   Widget _buildTreeNode(Map<String, dynamic> node,
-      List<Map<String, dynamic>> allNodes, bool isDark, int depth) {
+      List<Map<String, dynamic>> allNodes, bool isDark, int depth,
+      [Set<String> visited = const {}]) {
     final bool isRoot = node['isRoot'] == true;
     final bool isEndNode = node['isEndNode'] == true;
-    final List options = node['options'] as List;
+    final List options = (node['options'] as List?) ?? const [];
+    final String? nodeId = node['id']?.toString();
+    final Set<String> pathVisited = {
+      ...visited,
+      if (nodeId != null && nodeId.isNotEmpty) nodeId,
+    };
 
     Color nodeColor = isRoot
         ? Colors.green
@@ -752,7 +1311,7 @@ class _InteractiveStoryDashboardScreenState
                             letterSpacing: 1.2),
                       ),
                       Text(
-                        node['title'] as String,
+                        (node['title'] ?? '').toString(),
                         style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
@@ -836,8 +1395,45 @@ class _InteractiveStoryDashboardScreenState
                     ),
                     // Hedef Düğüm
                     if (targetNode.isNotEmpty)
-                      _buildTreeNode(
-                          targetNode.first, allNodes, isDark, depth + 1)
+                      if ((targetId != null &&
+                              pathVisited.contains(targetId.toString())) ||
+                          depth >= _maxTreeDepth)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 30, bottom: 16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: Colors.blueAccent.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(
+                                  color:
+                                      Colors.blueAccent.withValues(alpha: 0.5),
+                                  width: 1.5),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.loop_rounded,
+                                    size: 18, color: Colors.blueAccent),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    '↺ ${(targetNode.first['title'] ?? targetId).toString()}',
+                                    style: GoogleFonts.outfit(
+                                        fontSize: 12,
+                                        color: Colors.blueAccent,
+                                        fontWeight: FontWeight.w700),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else
+                        _buildTreeNode(targetNode.first, allNodes, isDark,
+                            depth + 1, pathVisited)
                     else
                       Padding(
                         padding: const EdgeInsets.only(left: 30, bottom: 16),
@@ -1002,7 +1598,7 @@ class _InteractiveStoryDashboardScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.hataE),
+          content: Text(l10n.error(e.toString())),
           backgroundColor: Colors.red,
         ));
       }
@@ -1010,7 +1606,82 @@ class _InteractiveStoryDashboardScreenState
   }
 
   void _showTutorialDialog(BuildContext context) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    if (!kIsWeb) {
+      final t = context.folio;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: t.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, color: t.signalCoral),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.harikaBirHikayeYaz,
+                  style: FolioTypography.display(
+                    fontSize: 18,
+                    color: t.inkPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _tutorialStep("1", "Buradan Başla",
+                  "İlk bölüme tıkla ve hikayeni anlatmaya başla."),
+              const SizedBox(height: 12),
+              _tutorialStep("2", "Seçenekleri Yaz",
+                  "Okurun yapabileceği 2 farklı kararı düzenle."),
+              const SizedBox(height: 12),
+              _tutorialStep("3", "Sonları Ayarla",
+                  "Okurun seçimine göre varacağı 2 farklı sonu yaz."),
+              const SizedBox(height: 18),
+              FolioBentoCard(
+                backgroundColor: t.signalCoral.withValues(alpha: 0.08),
+                borderColor: t.signalCoral.withValues(alpha: 0.3),
+                borderRadius: FolioMetrics.midRadius,
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Icon(Icons.lightbulb_outline,
+                        color: t.signalCoral, size: 18),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.isaretledigimizYerlereDokunarakHemen,
+                        style: FolioTypography.body(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: t.inkPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            FolioTactileButton(
+              label: l10n.hemenBaslayalim,
+              variant: FolioButtonVariant.primaryCoral,
+              height: 42,
+              onPressed: () => Navigator.pop(ctx),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(

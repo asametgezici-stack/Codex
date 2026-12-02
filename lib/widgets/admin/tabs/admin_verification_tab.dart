@@ -2,6 +2,8 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../user_badge_widget.dart';
+import '../../common/codex_cached_image.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminVerificationTab extends StatelessWidget {
   final Function(String) onApprove;
@@ -22,7 +24,7 @@ class AdminVerificationTab extends StatelessWidget {
           .where('verificationRequested', isEqualTo: true)
           .snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) return const NotificationListSkeleton();
         if (snapshot.data!.docs.isEmpty) return Center(child: Text(l10n.noPendingRequests));
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -35,8 +37,11 @@ class AdminVerificationTab extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: CircleAvatar(
-                        backgroundImage: NetworkImage(data['profilePic'] ?? "https://picsum.photos/150")),
+                    leading: CodexAvatar(
+                      imageUrl: data['profilePic']?.toString(),
+                      name: (data['name'] ?? 'İSİMSİZ').toString(),
+                      radius: 20,
+                    ),
                     title: Row(
                       children: [
                         Flexible(

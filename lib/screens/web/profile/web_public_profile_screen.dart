@@ -4,10 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
-import '../../../providers/locale_provider.dart';
-import '../../../providers/theme_mode_provider.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../widgets/user_badge_widget.dart';
 import '../../../widgets/author_avatar.dart';
 import '../../../widgets/profile/reader_level_badge.dart';
@@ -20,11 +22,8 @@ import '../../../utils/badge_helper.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../widgets/web/web_native_ad_widget.dart';
 
-import '../../leaderboard_screen.dart';
-import '../../notification_screen.dart';
-import '../../discover_feed_screen.dart';
+import '../widgets/web_app_shell.dart';
 import '../web_chat_screen.dart';
-import '../web_main_screen.dart';
 import '../../../widgets/profile/tabs/my_stories_tab.dart';
 import '../../../widgets/profile/tabs/boards_tab.dart';
 import '../../../widgets/profile/tabs/discussions_tab.dart';
@@ -47,7 +46,6 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
   bool isSubscribedToWriter = false;
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   int _selectedTab = 0;
-  final TextEditingController _searchController = TextEditingController();
   late final Stream<DocumentSnapshot> _userStream =
       FirebaseFirestore.instance.collection('users').doc(widget.userId).snapshots();
 
@@ -58,12 +56,6 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
     _checkFollowStatus();
     _checkBlockStatus();
     _checkSubscriptionStatus();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   void _checkFollowStatus() async {
@@ -131,7 +123,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
       );
       if (mounted) setState(() => isFollowing = !isFollowing);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.hataE)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
     }
   }
 
@@ -171,7 +163,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
   void _showReportDialog() {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController();
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.reportUser, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
@@ -184,9 +176,10 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
+              final reason = controller.text.trim();
+              if (reason.isNotEmpty) {
                 Navigator.pop(ctx);
-                _reportUser(controller.text.trim());
+                _reportUser(reason);
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6C5CE7), foregroundColor: Colors.white),
@@ -194,7 +187,9 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    });
   }
 
   Future<void> _reportUser(String reason) async {
@@ -336,402 +331,68 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
     );
   }
 
-  void _onNavigateTab(int index, {String? query}) {
-    if (Navigator.canPop(context)) {
-      if (query != null && query.isNotEmpty) {
-        Navigator.pop(context, {'tab': index, 'query': query});
-      } else {
-        Navigator.pop(context, index);
-      }
-    } else {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => WebMainScreen(
-            isDarkMode: isDark,
-            toggleTheme: _toggleTheme,
-            initialTabIndex: index,
-          ),
-        ),
-      );
-    }
-  }
-
-  void _toggleTheme() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    ref.read(themeModeProvider.notifier).setMode(
-      isDark ? ThemeMode.light : ThemeMode.dark,
-    );
-  }
-
-  // ==========================================
-  // TOP APP BAR (ÜST MENÜ)
-  // ==========================================
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, bool isDark, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
-    final iconColor = isDark ? Colors.white : Colors.black87;
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(88.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-        ),
-        child: Row(
-          children: [
-            // Logo & Back Button
-            InkWell(
-              onTap: () => _onNavigateTab(0),
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/logo.png', height: 72, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 16),
-            IconButton(
-              icon: Icon(Icons.arrow_back_rounded, color: iconColor),
-              tooltip: l10n.geri,
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  _onNavigateTab(0);
-                }
-              },
-            ),
-            const SizedBox(width: 24),
-
-            // Search Bar
-            Expanded(
-              child: Container(
-                height: 45,
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (query) {
-                    if (query.trim().isNotEmpty) {
-                      _onNavigateTab(1, query: query.trim());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: l10n.searchBookTitle,
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(25),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.withValues(alpha: 0.1),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-
-            // Header Actions (Coins, Leaderboard, Messages, Notifications, Theme, Lang, Avatar)
-            StreamBuilder<DocumentSnapshot>(
-              stream: currentUserId.isEmpty
-                  ? null
-                  : FirebaseFirestore.instance.collection('users').doc(currentUserId).snapshots(),
-              builder: (context, userSnap) {
-                final curUserData = userSnap.data?.data() as Map<String, dynamic>?;
-                final int coins = curUserData?['codexCoins'] ?? 0;
-
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (currentUserId.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 15),
-                        child: ElevatedButton.icon(
-                          onPressed: () => LoginDialog.show(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
-                            foregroundColor: Colors.white,
-                            elevation: 1,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          ),
-                          icon: const Icon(Icons.login_rounded, size: 16),
-                          label: Text(l10n.login, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        ),
-                      )
-                    else
-                      Container(
-                        margin: const EdgeInsets.only(right: 15),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                            const SizedBox(width: 6),
-                            Text("$coins", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    IconButton(
-                      icon: Icon(Icons.explore_outlined, color: iconColor),
-                      tooltip: l10n.codyTitle,
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const DiscoverFeedScreen()));
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.emoji_events_outlined, color: iconColor),
-                      tooltip: l10n.leaderboard,
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const LeaderboardScreen()));
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.notifications_outlined, color: iconColor),
-                      tooltip: l10n.notifications,
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const NotificationScreen()));
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    PopupMenuButton<String>(
-                      tooltip: l10n.dilLanguage,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.language, color: iconColor, size: 18),
-                            const SizedBox(width: 6),
-                            Text(
-                              currentLangCode.toUpperCase(),
-                              style: TextStyle(color: iconColor, fontWeight: FontWeight.bold, fontSize: 12),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-                          ],
-                        ),
-                      ),
-                      onSelected: (String code) {
-                        ref.read(localeProvider.notifier).setLocale(code);
-                      },
-                      itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-                        final name = kLanguageNames[code] ?? code.toUpperCase();
-                        final isSelected = code == currentLangCode;
-                        return PopupMenuItem<String>(
-                          value: code,
-                          child: Row(
-                            children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? Colors.orange : null,
-                                ),
-                              ),
-                              if (isSelected) ...[
-                                const Spacer(),
-                                const Icon(Icons.check, size: 18, color: Colors.orange),
-                              ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ==========================================
-  // GUEST BANNER
-  // ==========================================
-  Widget _buildGuestBanner(BuildContext context, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.orange.shade800,
-            Colors.deepOrange.shade600,
-          ],
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  "✨ Codex'teki hikayeleri ve bölümleri okumak için lütfen giriş yapın.",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.deepOrange.shade700,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: Text(
-                  l10n.login,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _launchSocialUrl(String rawUrl) async {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return;
+    final uri = Uri.tryParse(trimmed.startsWith('http') ? trimmed : 'https://$trimmed');
+    if (uri == null) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    // Determine selected index for Left NavigationRail
     final int? railIndex = widget.userId == currentUserId ? 6 : null;
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF9FAFB),
-      appBar: _buildTopAppBar(context, isDark, l10n),
-      body: Column(
-        children: [
-          if (currentUserId.isEmpty) _buildGuestBanner(context, l10n),
-          Expanded(
-            child: Row(
-              children: [
-                // 1. SOL MENÜ (NavigationRail)
-                NavigationRail(
-                  selectedIndex: railIndex,
-                  onDestinationSelected: _onNavigateTab,
-                  labelType: NavigationRailLabelType.all,
-                  minWidth: 100,
-                  destinations: [
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home),
-                      label: Text(l10n.homeTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.explore_outlined),
-                      selectedIcon: const Icon(Icons.explore),
-                      label: Text(l10n.explore),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.forum_outlined),
-                      selectedIcon: const Icon(Icons.forum),
-                      label: Text(l10n.discussionTitle),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.mark_chat_unread_outlined),
-                      selectedIcon: const Icon(Icons.mark_chat_unread),
-                      label: Text(l10n.messagesTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.edit_note_outlined),
-                      selectedIcon: const Icon(Icons.edit_note),
-                      label: Text(l10n.writeTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.book_outlined),
-                      selectedIcon: const Icon(Icons.book),
-                      label: Text(l10n.library),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.person_outline),
-                      selectedIcon: const Icon(Icons.person),
-                      label: Text(l10n.profile),
-                    ),
-                  ],
-                ),
-                const VerticalDivider(thickness: 1, width: 1),
+    return WebAppShell(
+      selectedTabIndex: railIndex,
+      returnPath: '/user?id=${widget.userId}',
+      returnTitle: '${l10n.profile} - Codex',
+      constrainContent: false,
+      child: StreamBuilder<DocumentSnapshot>(
+        stream: _userStream,
+        builder: (context, snapshot) {
+          if (isBlockedByThem) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.person_off_outlined, size: 80, color: Colors.grey.shade400),
+                  const SizedBox(height: 16),
+                  Text(l10n.userNotFound, style: GoogleFonts.outfit(fontSize: 20, color: Colors.grey.shade600)),
+                ],
+              ),
+            );
+          }
 
-                // 2. MAIN PROFILE BODY
-                Expanded(
-                  child: StreamBuilder<DocumentSnapshot>(
-                    stream: _userStream,
-                    builder: (context, snapshot) {
-                      if (isBlockedByThem) {
-                          final l10n = AppLocalizations.of(context)!;
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.person_off_outlined, size: 80, color: Colors.grey.shade400),
-                              const SizedBox(height: 16),
-                              Text(l10n.userNotFound, style: GoogleFonts.outfit(fontSize: 20, color: Colors.grey.shade600)),
-                            ],
-                          ),
-                        );
-                      }
+          if (isBlocked) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
+                    child: Icon(Icons.block, size: 60, color: Colors.red.shade400),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(l10n.youBlockedThisUser, style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 32),
+                  OutlinedButton.icon(
+                    onPressed: _unblockUser,
+                    icon: const Icon(Icons.lock_open),
+                    label: Text(l10n.unblock),
+                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)),
+                  ),
+                ],
+              ),
+            );
+          }
 
-                      if (isBlocked) {
-                          final l10n = AppLocalizations.of(context)!;
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
-                                child: Icon(Icons.block, size: 60, color: Colors.red.shade400),
-                              ),
-                              const SizedBox(height: 24),
-                              Text(l10n.youBlockedThisUser, style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 32),
-                              OutlinedButton.icon(
-                                onPressed: _unblockUser,
-                                icon: const Icon(Icons.lock_open),
-                                label: Text(l10n.unblock),
-                                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-
-                      if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
+          if (!snapshot.hasData) {
+            return const SingleChildScrollView(child: StoryDetailSkeleton());
+          }
 
                       if (!snapshot.data!.exists) {
                         return Center(
@@ -761,7 +422,11 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                                 ),
                                 const SizedBox(height: 24),
                                 ElevatedButton.icon(
-                                  onPressed: () => _onNavigateTab(0),
+                                  onPressed: () {
+                                    if (Navigator.canPop(context)) {
+                                      Navigator.pop(context, 0);
+                                    }
+                                  },
                                   icon: const Icon(Icons.home_rounded, size: 18),
                                   label: Text(l10n.anaSayfayaDon),
                                   style: ElevatedButton.styleFrom(
@@ -806,7 +471,11 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                                 ),
                                 const SizedBox(height: 24),
                                 ElevatedButton.icon(
-                                  onPressed: () => _onNavigateTab(0),
+                                  onPressed: () {
+                                    if (Navigator.canPop(context)) {
+                                      Navigator.pop(context, 0);
+                                    }
+                                  },
                                   icon: const Icon(Icons.home_rounded, size: 18),
                                   label: Text(l10n.anaSayfayaDon),
                                   style: ElevatedButton.styleFrom(
@@ -883,27 +552,41 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                                 _buildCinematicHeader(context, userData, stats, authorName, avatar, isDark, l10n),
 
                                 // 2. Content Area
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Left Panel: About, Stats, Level, Story DNA & Badges
-                                      _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
-                                      const SizedBox(width: 36),
-
-                                      // Right Panel: Tabs Content
-                                      Expanded(
-                                        child: Column(
-                                          children: [
-                                            _buildWebTabs(l10n, isDark),
-                                            const SizedBox(height: 24),
-                                            _buildTabContent(stats, badges, userData),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final isWide = constraints.maxWidth >= 960;
+                                    return Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: isWide ? 40 : 16, vertical: 36),
+                                      child: isWide
+                                          ? Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
+                                                const SizedBox(width: 36),
+                                                Expanded(
+                                                  child: Column(
+                                                    children: [
+                                                      _buildWebTabs(l10n, isDark),
+                                                      const SizedBox(height: 24),
+                                                      _buildTabContent(stats, badges, userData),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : Column(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              children: [
+                                                const SizedBox(height: 48),
+                                                _buildWebTabs(l10n, isDark),
+                                                const SizedBox(height: 24),
+                                                _buildTabContent(stats, badges, userData),
+                                                const SizedBox(height: 28),
+                                                _buildProfileLeftPanel(userData, stats, badges, isDark, l10n),
+                                              ],
+                                            ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -912,12 +595,6 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                       );
                     },
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -961,17 +638,18 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(
-                bannerUrl,
+              CodexCachedImage(
+                imageUrl: bannerUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
+                memCacheWidth: 1400,
+                errorWidget: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: isDark
-                          ? [const Color(0xFF1E1B4B), const Color(0xFF0F0F0F)]
-                          : [Colors.indigo.shade100, const Color(0xFFF9FAFB)],
+                          ? [const Color(0xFF1E1B4B), CodexTokens.of(context).bgCanvas]
+                          : [Colors.indigo.shade100, CodexTokens.of(context).bgCanvas],
                     ),
                   ),
                 ),
@@ -983,7 +661,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.black.withValues(alpha: 0.2),
-                      isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF9FAFB),
+                      CodexTokens.of(context).bgCanvas,
                     ],
                   ),
                 ),
@@ -1007,7 +685,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  onTap: () => _onNavigateTab(0),
+                  onTap: () => WebAppShell.navigateToTab(context, 0),
                   child: Text(l10n.yazarlar, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
                 ),
                 const Padding(
@@ -1254,8 +932,8 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF1E1B4B), const Color(0xFF13141F)]
-                    : [const Color(0xFFEEF2FF), Colors.white],
+                    ? [const Color(0xFF1E1B4B), CodexTokens.of(context).surfaceCard]
+                    : [const Color(0xFFEEF2FF), CodexTokens.of(context).surfaceCard],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -1322,10 +1000,10 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF13141F) : Colors.white,
+              color: CodexTokens.of(context).surfaceCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                color: CodexTokens.of(context).borderSubtle,
               ),
             ),
             child: Column(
@@ -1392,14 +1070,40 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                     (userData['tiktok']?.toString().isNotEmpty ?? false) ||
                     (userData['customUrl']?.toString().isNotEmpty ?? false)) ...[
                   const Divider(height: 24),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       if (userData['instagram']?.toString().isNotEmpty ?? false)
-                        _buildSocialPill(Icons.camera_alt_outlined, "Instagram", isDark),
+                        _buildSocialPill(
+                          Icons.camera_alt_outlined,
+                          "Instagram",
+                          isDark,
+                          onTap: () {
+                            final handle = userData['instagram'].toString().trim().replaceAll('@', '');
+                            _launchSocialUrl(handle.startsWith('http') ? handle : 'https://instagram.com/$handle');
+                          },
+                        ),
                       if (userData['twitter']?.toString().isNotEmpty ?? false)
-                        _buildSocialPill(Icons.alternate_email, "Twitter / X", isDark),
+                        _buildSocialPill(
+                          Icons.alternate_email,
+                          "Twitter / X",
+                          isDark,
+                          onTap: () {
+                            final handle = userData['twitter'].toString().trim().replaceAll('@', '');
+                            _launchSocialUrl(handle.startsWith('http') ? handle : 'https://x.com/$handle');
+                          },
+                        ),
                       if (userData['tiktok']?.toString().isNotEmpty ?? false)
-                        _buildSocialPill(Icons.music_note, "TikTok", isDark),
+                        _buildSocialPill(
+                          Icons.music_note,
+                          "TikTok",
+                          isDark,
+                          onTap: () {
+                            final handle = userData['tiktok'].toString().trim().replaceAll('@', '');
+                            _launchSocialUrl(handle.startsWith('http') ? handle : 'https://www.tiktok.com/@$handle');
+                          },
+                        ),
                       if (userData['customUrl']?.toString().isNotEmpty ?? false)
                         _buildSocialPill(
                           Icons.link,
@@ -1407,6 +1111,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                               ? userData['customUrlTitle']
                               : "Website",
                           isDark,
+                          onTap: () => _launchSocialUrl(userData['customUrl'].toString()),
                         ),
                     ],
                   ),
@@ -1428,10 +1133,10 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF13141F) : Colors.white,
+              color: CodexTokens.of(context).surfaceCard,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                color: CodexTokens.of(context).borderSubtle,
               ),
             ),
             child: Column(
@@ -1442,7 +1147,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
                 const Divider(height: 24),
                 _buildStatItemRow(l10n.works, stats['works'] ?? 0, Icons.auto_stories_outlined, isDark),
                 const Divider(height: 24),
-                _buildStatItemRow("Okunan Kelime", stats['wordsRead'] ?? stats['words'] ?? 0, Icons.text_fields_rounded, isDark),
+                _buildStatItemRow(l10n.kelimeStat, stats['wordsRead'] ?? stats['words'] ?? 0, Icons.text_fields_rounded, isDark),
               ],
             ),
           ),
@@ -1453,10 +1158,10 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF13141F) : Colors.white,
+                color: CodexTokens.of(context).surfaceCard,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                  color: CodexTokens.of(context).borderSubtle,
                 ),
               ),
               child: Column(
@@ -1535,19 +1240,21 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
     );
   }
 
-  Widget _buildSocialPill(IconData icon, String tooltip, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
+  Widget _buildSocialPill(IconData icon, String tooltip, bool isDark, {VoidCallback? onTap}) {
+    final tokens = CodexTokens.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
       child: Tooltip(
         message: tooltip,
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+            color: tokens.surfaceElevated,
             shape: BoxShape.circle,
-            border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+            border: Border.all(color: tokens.borderSubtle),
           ),
-          child: Icon(icon, size: 16, color: isDark ? Colors.white70 : Colors.black87),
+          child: Icon(icon, size: 16, color: tokens.textSecondary),
         ),
       ),
     );
@@ -1593,10 +1300,10 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: CodexTokens.of(context).surfaceCard,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+          color: CodexTokens.of(context).borderSubtle,
         ),
       ),
       child: Row(

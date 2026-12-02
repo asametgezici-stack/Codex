@@ -6763,7 +6763,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sekmeBulunamadi => '未找到选项卡';
 
   @override
-  String get appleGirisHatasiE => '苹果登录错误：e';
+  String get appleGirisHatasiE => '苹果登录错误';
 
   @override
   String get profiliGoruntule => '查看资料';
@@ -6802,7 +6802,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ornCodex32Buyuk => '例如：Codex 3.2 主要更新！';
 
   @override
-  String get yeniBolumOlusturVe => '创建并挂载新分区';
+  String get yeniBolumOlusturVe => '创建并链接新章节';
 
   @override
   String get otomatikTaslakOlusturur => '自动创建草稿';
@@ -6902,10 +6902,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dileOzelBildirim => '语言特定通知';
 
   @override
-  String get fotografYuklenemediE => '无法加载照片：e';
+  String get fotografYuklenemediE => '无法加载照片';
 
   @override
-  String get yeniBolumOlusturulduVe => '创建并链接新部分：placeholderTitle';
+  String get yeniBolumOlusturulduVe => '创建并链接新部分';
 
   @override
   String get kanalaHenuzMesajGonderilmemis => '尚未向该频道发送任何消息。';
@@ -6980,16 +6980,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onizleTest => '预览（测试）';
 
   @override
-  String get ceviriHatasiE => '翻译错误：e';
+  String get ceviriHatasiE => '翻译错误';
 
   @override
-  String get hataE => '错误：e';
+  String get hataE => '错误';
 
   @override
-  String get sesDosyasiSecilirkenHata => '选择音频文件时出错：e';
+  String get sesDosyasiSecilirkenHata => '选择音频文件时出错';
 
   @override
-  String get konumAlinamadiE => '无法获取位置：e';
+  String get konumAlinamadiE => '无法获取位置';
 
   @override
   String get kayitSirasiVerileriniOnarir => '修复保存序列数据。';
@@ -7058,7 +7058,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get yorumBegenisi => '评论点赞';
 
   @override
-  String get oynatmaHatasiE => '播放错误：e';
+  String get oynatmaHatasiE => '播放错误';
 
   @override
   String get gorselAfisUrlIstege => '图片/横幅 URL（可选 - 通用）';
@@ -7137,7 +7137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mesajiniz => '您的留言...';
 
   @override
-  String get hataOlustuE => '发生错误：e';
+  String get hataOlustuE => '发生错误';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 通知正在发送中...';

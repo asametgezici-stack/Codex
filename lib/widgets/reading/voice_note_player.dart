@@ -2,7 +2,11 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/voice_note_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Mini voice note player widget for displaying in a list
 class VoiceNotePlayer extends StatefulWidget {
@@ -118,122 +122,107 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[850] : Colors.grey[100],
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
-        ),
-      ),
-      child: Row(
-        children: [
-          // User avatar
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: Colors.grey[300],
-            backgroundImage: widget.voiceNote.userPhoto.isNotEmpty
-                ? CachedNetworkImageProvider(widget.voiceNote.userPhoto)
-                : null,
-            child: widget.voiceNote.userPhoto.isEmpty
-                ? const Icon(Icons.person, size: 20, color: Colors.grey)
-                : null,
-          ),
-          const SizedBox(width: 12),
-
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.voiceNote.userName.isEmpty ||
-                          widget.voiceNote.userName == 'Anonim' ||
-                          widget.voiceNote.userName == 'Anonymous'
-                      ? AppLocalizations.of(context)!.anonymousLabel
-                      : widget.voiceNote.userName,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  widget.voiceNote.formattedDuration,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.all(12),
+        backgroundColor: t.surfaceCard,
+        borderColor: t.borderSubtle,
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: t.surfaceElevated,
+              backgroundImage: widget.voiceNote.userPhoto.isNotEmpty
+                  ? CachedNetworkImageProvider(widget.voiceNote.userPhoto)
+                  : null,
+              child: widget.voiceNote.userPhoto.isEmpty
+                  ? Icon(Icons.person_rounded, size: 20, color: t.inkMuted)
+                  : null,
             ),
-          ),
-
-          // Like button
-          Column(
-            children: [
-              GestureDetector(
-                onTap: _toggleLike,
-                child: Icon(
-                  _isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: _isLiked ? Colors.red : Colors.grey,
-                  size: 20,
-                ),
-              ),
-              if (_likes > 0)
-                Text(
-                  '$_likes',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey[600],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.voiceNote.userName.isEmpty ||
+                            widget.voiceNote.userName == 'Anonim' ||
+                            widget.voiceNote.userName == 'Anonymous'
+                        ? AppLocalizations.of(context)!.anonymousLabel
+                        : widget.voiceNote.userName,
+                    style: FolioTypography.body(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 12),
-
-          // Play button
-          GestureDetector(
-            onTap: _togglePlay,
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: _isPlaying
-                      ? [Colors.red, Colors.red[700]!]
-                      : [Colors.orange, Colors.deepOrange],
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: (_isPlaying ? Colors.red : Colors.orange)
-                        .withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.voiceNote.formattedDuration,
+                    style: FolioTypography.mono(color: t.inkMuted),
                   ),
                 ],
               ),
-              child: Icon(
-                _isPlaying ? Icons.stop : Icons.play_arrow,
-                color: Colors.white,
-                size: 24,
+            ),
+            Column(
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    _toggleLike();
+                  },
+                  child: Icon(
+                    _isLiked
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color: _isLiked ? t.signalCoral : t.inkMuted,
+                    size: 20,
+                  ),
+                ),
+                if (_likes > 0)
+                  Text(
+                    '$_likes',
+                    style: FolioTypography.mono(
+                      fontSize: 10,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            GestureDetector(
+              onTap: () {
+                HapticFeedback.mediumImpact();
+                _togglePlay();
+              },
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: _isPlaying ? t.statusDanger : t.signalCoral,
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+                child: Icon(
+                  _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
             ),
-          ),
-
-          // More options
-          IconButton(
-            icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-            onPressed: _showOptions,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(Icons.more_vert_rounded, color: t.inkSecondary),
+              onPressed: _showOptions,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -255,7 +244,6 @@ class VoiceNotesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final voiceNoteService = VoiceNoteService();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return StreamBuilder<List<VoiceNote>>(
       stream: paragraphIndex != null
@@ -346,65 +334,57 @@ class VoiceNotesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
+        maxHeight: MediaQuery.of(context).size.height * 0.72,
       ),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey[900] : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius)),
+        border: Border.all(
+            color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Handle
           Center(
             child: Container(
               margin: const EdgeInsets.only(top: 12),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[400],
+                color: t.borderSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-
-          // Header
           Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  paragraphIndex != null
-                      ? '${AppLocalizations.of(context)!.paragraph} ${paragraphIndex! + 1} - ${AppLocalizations.of(context)!.voiceNotesLabel}'
-                      : AppLocalizations.of(context)!.voiceNotesLabel,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+                Expanded(
+                  child: Text(
+                    paragraphIndex != null
+                        ? '${AppLocalizations.of(context)!.paragraph} ${paragraphIndex! + 1} - ${AppLocalizations.of(context)!.voiceNotesLabel}'
+                        : AppLocalizations.of(context)!.voiceNotesLabel,
+                    style: FolioTypography.display(
+                        fontSize: 18, color: t.inkPrimary),
                   ),
                 ),
-                ElevatedButton.icon(
+                const SizedBox(width: 8),
+                FolioTactileButton(
+                  label: AppLocalizations.of(context)!.recordLabel,
+                  leadingIcon: Icons.mic_rounded,
+                  variant: FolioButtonVariant.primaryCoral,
                   onPressed: onAddNote,
-                  icon: const Icon(Icons.mic, size: 18),
-                  label: Text(AppLocalizations.of(context)!.recordLabel),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
                 ),
               ],
             ),
           ),
-
-          // List
           Expanded(
             child: SingleChildScrollView(
               child: VoiceNotesList(

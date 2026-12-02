@@ -6920,7 +6920,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sekmeBulunamadi => 'Karta nenalezena';
 
   @override
-  String get appleGirisHatasiE => 'Chyba přihlášení Apple: e';
+  String get appleGirisHatasiE => 'Chyba přihlášení Apple';
 
   @override
   String get profiliGoruntule => 'Zobrazit profil';
@@ -6962,7 +6962,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get ornCodex32Buyuk => 'Příklad: Hlavní aktualizace Codexu 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Vytvořte a připojte nový oddíl';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Automaticky vytváří koncepty';
@@ -7073,11 +7073,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dileOzelBildirim => 'OZNÁMENÍ SPECIFICKÉ PRO JAZYK';
 
   @override
-  String get fotografYuklenemediE => 'Nepodařilo se načíst fotografii: e';
+  String get fotografYuklenemediE => 'Nepodařilo se načíst fotografii';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Byla vytvořena a propojena nová sekce: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Byla vytvořena a propojena nová sekce';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7157,17 +7156,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onizleTest => 'Náhled (test)';
 
   @override
-  String get ceviriHatasiE => 'Chyba překladu: e';
+  String get ceviriHatasiE => 'Chyba překladu';
 
   @override
-  String get hataE => 'Chyba: e';
+  String get hataE => 'Chyba';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'Chyba při výběru zvukového souboru: e';
+  String get sesDosyasiSecilirkenHata => 'Chyba při výběru zvukového souboru';
 
   @override
-  String get konumAlinamadiE => 'Nepodařilo se zjistit polohu: e';
+  String get konumAlinamadiE => 'Nepodařilo se zjistit polohu';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Opravy ukládají sekvenční data.';
@@ -7242,7 +7240,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get yorumBegenisi => 'Komentáře Líbí se mi';
 
   @override
-  String get oynatmaHatasiE => 'Chyba přehrávání: e';
+  String get oynatmaHatasiE => 'Chyba přehrávání';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7324,7 +7322,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get mesajiniz => 'Vaše zpráva...';
 
   @override
-  String get hataOlustuE => 'Došlo k chybě: e';
+  String get hataOlustuE => 'Došlo k chybě';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Oznámení se zasílají...';

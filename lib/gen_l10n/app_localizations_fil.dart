@@ -6983,7 +6983,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get sekmeBulunamadi => 'Hindi nahanap ang tab';
 
   @override
-  String get appleGirisHatasiE => 'Apple Login Error: e';
+  String get appleGirisHatasiE => 'Apple Login Error';
 
   @override
   String get profiliGoruntule => 'Tingnan ang Profile';
@@ -7025,7 +7025,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get ornCodex32Buyuk => 'Hal: Codex 3.2 Major Update!';
 
   @override
-  String get yeniBolumOlusturVe => 'Gumawa at I-mount ang Bagong Partition';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Awtomatikong gumagawa ng mga draft';
@@ -7135,11 +7135,10 @@ class AppLocalizationsFil extends AppLocalizations {
   String get dileOzelBildirim => 'PAUNAWA SA TIYAK NA WIKA';
 
   @override
-  String get fotografYuklenemediE => 'Nabigong i-load ang larawan: e';
+  String get fotografYuklenemediE => 'Nabigong i-load ang larawan';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Bagong seksyon na ginawa at naka-link: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Bagong seksyon na ginawa at naka-link';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7220,16 +7219,16 @@ class AppLocalizationsFil extends AppLocalizations {
   String get onizleTest => 'Preview (Pagsusulit)';
 
   @override
-  String get ceviriHatasiE => 'Error sa pagsasalin: e';
+  String get ceviriHatasiE => 'Error sa pagsasalin';
 
   @override
-  String get hataE => 'Error: e';
+  String get hataE => 'Error';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Error sa pagpili ng audio file: e';
+  String get sesDosyasiSecilirkenHata => 'Error sa pagpili ng audio file';
 
   @override
-  String get konumAlinamadiE => 'Nabigong makuha ang lokasyon: e';
+  String get konumAlinamadiE => 'Nabigong makuha ang lokasyon';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7305,7 +7304,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get yorumBegenisi => 'Comment Likes';
 
   @override
-  String get oynatmaHatasiE => 'Error sa pag-playback: e';
+  String get oynatmaHatasiE => 'Error sa pag-playback';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7389,7 +7388,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get mesajiniz => 'Ang iyong mensahe...';
 
   @override
-  String get hataOlustuE => 'Nagkaroon ng error: e';
+  String get hataOlustuE => 'Nagkaroon ng error';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Ang mga abiso ay ipinapadala...';

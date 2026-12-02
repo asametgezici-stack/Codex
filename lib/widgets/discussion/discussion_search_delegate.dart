@@ -3,12 +3,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/discussion_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../screens/discussion_detail_screen.dart';
 import '../../screens/profile_screen.dart';
 import '../../screens/public_profile_screen.dart';
+import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 import 'discussion_item_card.dart';
 import 'discussion_actions.dart';
+import '../skeleton/skeleton_loaders.dart';
 
 class DiscussionSearchDelegate extends SearchDelegate {
   final DiscussionService service;
@@ -19,13 +23,23 @@ class DiscussionSearchDelegate extends SearchDelegate {
 
   @override
   ThemeData appBarTheme(BuildContext context) {
+    final t = context.folio;
     final ThemeData theme = Theme.of(context);
     return theme.copyWith(
+      scaffoldBackgroundColor: t.bgCanvas,
       appBarTheme: theme.appBarTheme.copyWith(
-        backgroundColor: theme.scaffoldBackgroundColor,
+        backgroundColor: t.bgCanvas,
         surfaceTintColor: Colors.transparent,
+        foregroundColor: t.inkPrimary,
+        elevation: 0,
       ),
-      inputDecorationTheme: const InputDecorationTheme(border: InputBorder.none),
+      inputDecorationTheme: InputDecorationTheme(
+        border: InputBorder.none,
+        hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 15),
+      ),
+      textTheme: theme.textTheme.copyWith(
+        titleLarge: FolioTypography.body(color: t.inkPrimary, fontSize: 16, fontWeight: FontWeight.w600),
+      ),
     );
   }
 
@@ -34,12 +48,23 @@ class DiscussionSearchDelegate extends SearchDelegate {
 
   @override
   List<Widget>? buildActions(BuildContext context) {
-    return [if (query.isNotEmpty) IconButton(icon: const Icon(Icons.clear), onPressed: () => query = "")];
+    final t = context.folio;
+    return [
+      if (query.isNotEmpty)
+        IconButton(
+          icon: Icon(Icons.close_rounded, color: t.inkPrimary),
+          onPressed: () => query = "",
+        ),
+    ];
   }
 
   @override
   Widget? buildLeading(BuildContext context) {
-    return IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => close(context, null));
+    final t = context.folio;
+    return IconButton(
+      icon: Icon(Icons.arrow_back_rounded, color: t.inkPrimary),
+      onPressed: () => close(context, null),
+    );
   }
 
   @override
@@ -47,42 +72,97 @@ class DiscussionSearchDelegate extends SearchDelegate {
 
   @override
   Widget buildSuggestions(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     if (query.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
+      final l10n = AppLocalizations.of(context)!;
       return Container(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: t.bgCanvas,
         child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(l10n.trendingTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            FolioSectionHeader(
+              title: l10n.trendingTitle,
+              padding: const EdgeInsets.only(bottom: 12),
             ),
             FutureBuilder<List<Map<String, dynamic>>>(
               future: service.getTrendingTags(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return const LinearProgressIndicator();
-                if (!snapshot.hasData || snapshot.data!.isEmpty) return ListTile(title: Text(l10n.noTrendingTags));
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return LinearProgressIndicator(
+                    color: t.signalCoral,
+                    backgroundColor: t.surfaceElevated,
+                  );
+                }
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return FolioBentoCard(
+                    child: Text(
+                      l10n.noTrendingTags,
+                      style: FolioTypography.body(color: t.inkSecondary, fontSize: 14),
+                    ),
+                  );
+                }
                 return Column(
                   children: snapshot.data!.map((trend) {
-                    return ListTile(
-                      leading: const Icon(Icons.trending_up, color: Colors.orange),
-                      title: Text(trend['tag'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text("${trend['count']} ${l10n.discussionTitle}"),
-                      onTap: () { query = trend['tag']; showResults(context); },
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: FolioBentoCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        borderRadius: FolioMetrics.midRadius,
+                        onTap: () {
+                          query = trend['tag'];
+                          showResults(context);
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: t.signalCoral.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(Icons.trending_up_rounded, color: t.signalCoral, size: 18),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    trend['tag'].toString(),
+                                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 14, fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "${trend['count']} ${l10n.discussionTitle}",
+                                    style: FolioTypography.mono(color: t.inkMuted, fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.arrow_outward_rounded, size: 16, color: t.inkMuted),
+                          ],
+                        ),
+                      ),
                     );
                   }).toList(),
                 );
               },
             ),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(l10n.quickSearch, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            FolioSectionHeader(
+              title: l10n.quickSearch,
+              padding: const EdgeInsets.only(bottom: 10),
             ),
-            _searchSuggestionItem(context, "#Edebiyat"),
-            _searchSuggestionItem(context, "#Roman"),
-            _searchSuggestionItem(context, "#Klasikler"),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _searchSuggestionItem(context, "#Edebiyat"),
+                _searchSuggestionItem(context, "#Roman"),
+                _searchSuggestionItem(context, "#Klasikler"),
+              ],
+            ),
           ],
         ),
       );
@@ -91,21 +171,33 @@ class DiscussionSearchDelegate extends SearchDelegate {
   }
 
   Widget _searchSuggestionItem(BuildContext context, String text) {
-    final l10n = AppLocalizations.of(context)!;
-    return ListTile(
-      leading: const Icon(Icons.search, size: 20, color: Colors.grey),
-      title: Text(text),
-      onTap: () { query = text; showResults(context); },
+    final t = context.folio;
+    return GestureDetector(
+      onTap: () {
+        query = text;
+        showResults(context);
+      },
+      child: FolioMonoBadge(
+        label: text,
+        backgroundColor: t.surfaceCard,
+        textColor: t.inkPrimary,
+        borderColor: t.borderSubtle,
+        icon: Icons.search_rounded,
+        fontSize: 12,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
     );
   }
 
   Widget _buildSearchResults(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: t.bgCanvas,
       child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -116,24 +208,75 @@ class DiscussionSearchDelegate extends SearchDelegate {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(l10n.books, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.orange)),
+                    FolioSectionHeader(
+                      title: l10n.books,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
                     ),
                     ListView.builder(
-                      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: snapshot.data!.length,
                       itemBuilder: (context, index) {
                         final story = snapshot.data![index];
-                        return ListTile(
-                          leading: story['coverUrl'] != "" ? Image.network(story['coverUrl'], width: 40, fit: BoxFit.cover) : const Icon(Icons.book),
-                          title: Text(story['title']),
-                          subtitle: Text(story['author']),
-                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => StoryDetailScreen(storyId: story['id'], storyTitle: story['title'], imageUrl: story['coverUrl']))),
+                        final coverUrl = (story['coverUrl'] ?? '').toString();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: FolioBentoCard(
+                            padding: const EdgeInsets.all(10),
+                            borderRadius: FolioMetrics.midRadius,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => StoryDetailScreen(
+                                  storyId: story['id'],
+                                  storyTitle: story['title'],
+                                  imageUrl: coverUrl,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: coverUrl.isNotEmpty
+                                      ? CodexCachedImage(imageUrl: coverUrl, width: 42, height: 58, fit: BoxFit.cover)
+                                      : Container(
+                                          width: 42,
+                                          height: 58,
+                                          color: t.surfaceElevated,
+                                          child: Icon(Icons.menu_book_rounded, color: t.inkMuted),
+                                        ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        (story['title'] ?? '').toString(),
+                                        style: FolioTypography.body(color: t.inkPrimary, fontSize: 15, fontWeight: FontWeight.w700),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        (story['author'] ?? '').toString(),
+                                        style: FolioTypography.mono(color: t.inkSecondary, fontSize: 11),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.arrow_forward_rounded, size: 16, color: t.inkMuted),
+                              ],
+                            ),
+                          ),
                         );
                       },
                     ),
-                    const Divider(),
+                    Divider(height: 24, color: t.borderSubtle),
                   ],
                 );
               },
@@ -141,14 +284,26 @@ class DiscussionSearchDelegate extends SearchDelegate {
             FutureBuilder<List<DocumentSnapshot>>(
               future: service.searchDiscussions(query),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(20.0), child: CircularProgressIndicator()));
-                if (!snapshot.hasData || snapshot.data!.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(20.0), child: Text(l10n.noResults)));
+                if (snapshot.connectionState == ConnectionState.waiting) return const SearchResultSkeleton(count: 4);
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: FolioBentoCard(
+                        child: Text(
+                          l10n.noResults,
+                          style: FolioTypography.body(color: t.inkSecondary, fontSize: 14),
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(l10n.discussionTitle, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.orange)),
+                    FolioSectionHeader(
+                      title: l10n.discussionTitle,
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                     ),
                     ListView.builder(
                       shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),

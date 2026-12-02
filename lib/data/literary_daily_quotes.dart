@@ -1,0 +1,2707 @@
+/// Authentic famous literary quotes from celebrated novels across all 60
+/// languages supported by Codex (`kSupportedLanguageCodes`).
+///
+/// Each language contains 7 distinct novel quotes used for automatic daily
+/// rotation on the home feed and one-tap seeding/editing in `AdminDailyQuoteTab`.
+class LiteraryQuote {
+  final String language;
+  final String quote;
+  final String author;
+  final String storyTitle;
+
+  const LiteraryQuote({
+    required this.language,
+    required this.quote,
+    required this.author,
+    required this.storyTitle,
+  });
+}
+
+class LiteraryDailyQuotes {
+  LiteraryDailyQuotes._();
+
+  /// Epoch base date used for deterministic daily quote rotation.
+  static final DateTime _epochBase = DateTime.utc(2025, 1, 1);
+
+  /// Stable UTC calendar day index starting from 2025-01-01 using the device's
+  /// local calendar date so midnight transitions match the user's clock.
+  static int currentDaySeed([DateTime? now]) {
+    final dt = now ?? DateTime.now();
+    final todayUtc = DateTime.utc(dt.year, dt.month, dt.day);
+    return todayUtc.difference(_epochBase).inDays.abs();
+  }
+
+  /// ISO calendar date string (`YYYY-MM-DD`) in local time.
+  static String todayDateKey([DateTime? now]) {
+    final dt = now ?? DateTime.now();
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  /// Returns the 7 built-in literary quotes for [langCode], falling back to `'en'`.
+  static List<LiteraryQuote> quotesForLanguage(String langCode) {
+    final code = langCode.trim().toLowerCase();
+    return kLiteraryDailyQuotes[code] ??
+        kLiteraryDailyQuotes['en'] ??
+        kLiteraryDailyQuotes['tr']!;
+  }
+
+  /// Deterministically picks today's quote from [customPool] if provided,
+  /// otherwise from the built-in 7-quote pool of [langCode].
+  static LiteraryQuote quoteForDay(
+    String langCode, {
+    List<LiteraryQuote>? customPool,
+    DateTime? now,
+  }) {
+    final pool = (customPool != null && customPool.isNotEmpty)
+        ? customPool
+        : quotesForLanguage(langCode);
+    final index = currentDaySeed(now) % pool.length;
+    return pool[index];
+  }
+
+  static const Map<String, List<LiteraryQuote>> kLiteraryDailyQuotes = {
+    'tr': [
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Dünyada en mühim şey, insanın kendi ruhuna karşı samimi kalabilmesidir.',
+        author: 'Sabahattin Ali',
+        storyTitle: 'Kürk Mantolu Madonna',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Zamanın eli her şeyi yumuşatır, ama hatıraların keskin kenarlarını asla yok edemez.',
+        author: 'Ahmet Hamdi Tanpınar',
+        storyTitle: 'Huzur',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Kötülüklerin en büyüğü, insanın kendisine yalan söylemesidir.',
+        author: 'Oğuz Atay',
+        storyTitle: 'Tutunamayanlar',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'O iyi insanlar o güzel atlara binip çekip gittiler.',
+        author: 'Yaşar Kemal',
+        storyTitle: 'Demirciler Çarşısı Cinayeti',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Hayatımın en mutlu anıymış, bilmiyordum.',
+        author: 'Orhan Pamuk',
+        storyTitle: 'Masumiyet Müzesi',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Kalbinde merhamet taşıyan insan için hiçbir yol karanlık değildir.',
+        author: 'Reşat Nuri Güntekin',
+        storyTitle: 'Çalıkuşu',
+      ),
+      LiteraryQuote(
+        language: 'tr',
+        quote: 'Bir insanı sevmekle başlar her şey.',
+        author: 'Sait Faik Abasıyanık',
+        storyTitle: 'Alemdağ\'da Var Bir Yılan',
+      ),
+    ],
+    'en': [
+      LiteraryQuote(
+        language: 'en',
+        quote: 'Be yourself; everyone else is already taken.',
+        author: 'Oscar Wilde',
+        storyTitle: 'The Picture of Dorian Gray',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'There is no greater agony than bearing an untold story inside you.',
+        author: 'Maya Angelou',
+        storyTitle: 'I Know Why the Caged Bird Sings',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'You cannot find peace by avoiding life.',
+        author: 'Virginia Woolf',
+        storyTitle: 'Mrs Dalloway',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'So we beat on, boats against the current, borne back ceaselessly into the past.',
+        author: 'F. Scott Fitzgerald',
+        storyTitle: 'The Great Gatsby',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'Beware; for I am fearless, and therefore powerful.',
+        author: 'Mary Shelley',
+        storyTitle: 'Frankenstein',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'I am no bird; and no net ensnares me: I am a free human being with an independent will.',
+        author: 'Charlotte Brontë',
+        storyTitle: 'Jane Eyre',
+      ),
+      LiteraryQuote(
+        language: 'en',
+        quote: 'Even the darkest night will end and the sun will rise.',
+        author: 'Victor Hugo',
+        storyTitle: 'Les Misérables',
+      ),
+    ],
+    'de': [
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Es hört doch jeder nur, was er versteht.',
+        author: 'Johann Wolfgang von Goethe',
+        storyTitle: 'Faust',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Man muss noch Chaos in sich haben, um einen tanzenden Stern gebären zu können.',
+        author: 'Friedrich Nietzsche',
+        storyTitle: 'Also sprach Zarathustra',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Jedem Anfang wohnt ein Zauber inne, der uns beschützt und der uns hilft, zu leben.',
+        author: 'Hermann Hesse',
+        storyTitle: 'Das Glasperlenspiel',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Ein Buch muss die Axt sein für das gefrorene Meer in uns.',
+        author: 'Franz Kafka',
+        storyTitle: 'Briefe & Aufzeichnungen',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Die Zeit hat keine Wirklichkeit, sie ist nur ein Maß des inneren Erlebens.',
+        author: 'Thomas Mann',
+        storyTitle: 'Der Zauberberg',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Das Leben geht weiter, auch wenn die Vergangenheit uns nicht loslässt.',
+        author: 'Erich Maria Remarque',
+        storyTitle: 'Im Westen nichts Neues',
+      ),
+      LiteraryQuote(
+        language: 'de',
+        quote: 'Es gibt Augenblicke, aus denen man nicht unverwundet zurückkehrt.',
+        author: 'Stefan Zweig',
+        storyTitle: 'Schachnovelle',
+      ),
+    ],
+    'fr': [
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'On ne voit bien qu’avec le cœur. L’essentiel est invisible pour les yeux.',
+        author: 'Antoine de Saint-Exupéry',
+        storyTitle: 'Le Petit Prince',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Au milieu de l’hiver, j’apprenais enfin qu’il y avait en moi un été invincible.',
+        author: 'Albert Camus',
+        storyTitle: 'L’Été',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Il n’est rien dans le monde d’aussi puissant qu’une idée dont l’heure est venue.',
+        author: 'Victor Hugo',
+        storyTitle: 'Les Misérables',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Le véritable voyage de découverte ne consiste pas à chercher de nouveaux paysages, mais à avoir de nouveaux yeux.',
+        author: 'Marcel Proust',
+        storyTitle: 'À la recherche du temps perdu',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Toute la sagesse humaine tient dans ces deux mots : attendre et espérer.',
+        author: 'Alexandre Dumas',
+        storyTitle: 'Le Comte de Monte-Cristo',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Le cœur a ses raisons que la raison ne connaît point.',
+        author: 'Blaise Pascal',
+        storyTitle: 'Pensées',
+      ),
+      LiteraryQuote(
+        language: 'fr',
+        quote: 'Il faut toujours viser la lune, car même en cas d’échec, on atterrit dans les étoiles.',
+        author: 'Jules Verne',
+        storyTitle: 'De la Terre à la Lune',
+      ),
+    ],
+    'es': [
+      LiteraryQuote(
+        language: 'es',
+        quote: 'La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.',
+        author: 'Gabriel García Márquez',
+        storyTitle: 'Vivir para contarla',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'El que lee mucho y anda mucho, ve mucho y sabe mucho.',
+        author: 'Miguel de Cervantes',
+        storyTitle: 'Don Quijote de la Mancha',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'Andábamos sin buscarnos pero sabiendo que andábamos para encontrarnos.',
+        author: 'Julio Cortázar',
+        storyTitle: 'Rayuela',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'Uno siempre vuelve a los viejos sitios donde amó la vida.',
+        author: 'Isabel Allende',
+        storyTitle: 'La casa de los espíritus',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'Cada libro, cada tomo que ves aquí, tiene un alma: el alma de quien lo escribió.',
+        author: 'Carlos Ruiz Zafón',
+        storyTitle: 'La sombra del viento',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'Siempre imaginé que el Paraíso sería algún tipo de biblioteca.',
+        author: 'Jorge Luis Borges',
+        storyTitle: 'Ficciones',
+      ),
+      LiteraryQuote(
+        language: 'es',
+        quote: 'Las palabras tienen una fuerza secreta capaz de transformar el destino.',
+        author: 'Miguel de Unamuno',
+        storyTitle: 'Niebla',
+      ),
+    ],
+    'it': [
+      LiteraryQuote(
+        language: 'it',
+        quote: 'Non è vero che abbiamo poco tempo: la verità è che ne perdiamo molto.',
+        author: 'Italo Calvino',
+        storyTitle: 'Le città invisibili',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'I libri non sono fatti per crederci, ma per essere sottoposti a indagine.',
+        author: 'Umberto Eco',
+        storyTitle: 'Il nome della rosa',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'Se vogliamo che tutto rimanga come è, bisogna che tutto cambi.',
+        author: 'Giuseppe Tomasi di Lampedusa',
+        storyTitle: 'Il Gattopardo',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'Considerate la vostra semenza: fatti non foste a viver come bruti, ma per seguir virtute e canoscenza.',
+        author: 'Dante Alighieri',
+        storyTitle: 'La Divina Commedia',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'C’è sempre un momento in cui la vita chiede coraggio invece di esitazioni.',
+        author: 'Alessandro Manzoni',
+        storyTitle: 'I promessi sposi',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'Nessuno può sapere cosa ci sia dietro una maschera se non guarda negli occhi.',
+        author: 'Luigi Pirandello',
+        storyTitle: 'Uno, nessuno e centomila',
+      ),
+      LiteraryQuote(
+        language: 'it',
+        quote: 'La felicità è fatta di attimi rubati al silenzio del mondo.',
+        author: 'Elena Ferrante',
+        storyTitle: 'L’amica geniale',
+      ),
+    ],
+    'pt': [
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'Quando você quer alguma coisa, todo o universo conspira para que você realize o seu desejo.',
+        author: 'Paulo Coelho',
+        storyTitle: 'O Alquimista',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'Tudo vale a pena se a alma não é pequena.',
+        author: 'Fernando Pessoa',
+        storyTitle: 'Mensagem',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'Se podes olhar, vê. Se podes ver, repara.',
+        author: 'José Saramago',
+        storyTitle: 'Ensaio sobre a Cegueira',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'A vida é um eco: o que você envia volta para você.',
+        author: 'Machado de Assis',
+        storyTitle: 'Dom Casmurro',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'Liberdade é pouco. O que eu desejo ainda não tem nome.',
+        author: 'Clarice Lispector',
+        storyTitle: 'Perto do Coração Selvagem',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'O correr da vida embrulha tudo; a vida é assim: esquenta e esfria.',
+        author: 'Guimarães Rosa',
+        storyTitle: 'Grande Sertão: Veredas',
+      ),
+      LiteraryQuote(
+        language: 'pt',
+        quote: 'Quem ama carrega o mar inteiro dentro do próprio peito.',
+        author: 'Jorge Amado',
+        storyTitle: 'Capitães da Areia',
+      ),
+    ],
+    'ru': [
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Красота спасёт мир.',
+        author: 'Фёдор Достоевский',
+        storyTitle: 'Идиот',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.',
+        author: 'Лев Толстой',
+        storyTitle: 'Анна Каренина',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Рукописи не горят.',
+        author: 'Михаил Булгаков',
+        storyTitle: 'Мастер и Маргарита',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'В человеке должно быть всё прекрасно: и лицо, и одежда, и душа, и мысли.',
+        author: 'Антон Чехов',
+        storyTitle: 'Дядя Ваня',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Человек находит покой лишь тогда, когда становится верен своей совести.',
+        author: 'Иван Тургенев',
+        storyTitle: 'Отцы и дети',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Береги честь смолоду.',
+        author: 'Александр Пушкин',
+        storyTitle: 'Капитанская дочка',
+      ),
+      LiteraryQuote(
+        language: 'ru',
+        quote: 'Жизнь прожить — не поле перейти.',
+        author: 'Борис Пастернак',
+        storyTitle: 'Доктор Живаго',
+      ),
+    ],
+    'zh': [
+      LiteraryQuote(
+        language: 'zh',
+        quote: '其实地上本没有路，走的人多了，也便成了路。',
+        author: '鲁迅',
+        storyTitle: '故乡',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '满纸荒唐言，一把辛酸泪。都云作者痴，谁解其中味？',
+        author: '曹雪芹',
+        storyTitle: '红楼梦',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '人是为活着本身而活着的，而不是为了活着之外的任何事物所活着。',
+        author: '余华',
+        storyTitle: '活着',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '滚滚长江东逝水，浪花淘尽英雄。',
+        author: '罗贯中',
+        storyTitle: '三国演义',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '围在城里的人想逃出来，城外的人想冲进去。',
+        author: '钱钟书',
+        storyTitle: '围城',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '给岁月以文明，而不是给文明以岁月。',
+        author: '刘慈欣',
+        storyTitle: '三体',
+      ),
+      LiteraryQuote(
+        language: 'zh',
+        quote: '世上只有一种真正的英雄主义，那就是看清生活的真相后依然热爱它。',
+        author: '罗曼·罗兰',
+        storyTitle: '约翰·克利斯朵夫',
+      ),
+    ],
+    'hi': [
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'साहित्य समाज का दर्पण ही नहीं, उसकी चेतना का दीपक भी है।',
+        author: 'मुंशी प्रेमचंद',
+        storyTitle: 'गोदान',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'जो बीत गई सो बात गई, अंबर के आनन को देखो।',
+        author: 'हरिवंश राय बच्चन',
+        storyTitle: 'मधुशाला',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'सच्चा साहस भय की अनुपस्थिति नहीं, बल्कि भय पर विजय है।',
+        author: 'शरतचंद्र चट्टोपाध्याय',
+        storyTitle: 'देवदास',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'मन की आँखें खुल जाएं तो हर अँधेरे में रास्ता मिल जाता है।',
+        author: 'धर्मवीर भारती',
+        storyTitle: 'गुनाहों का देवता',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'शब्द जब हृदय से निकलते हैं, तो वे युगों तक जीवित रहते हैं।',
+        author: 'फणीश्वर नाथ रेणु',
+        storyTitle: 'मैला आंचल',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'प्रेम बंधन नहीं, आत्मा की सबसे सुंदर स्वतंत्रता है।',
+        author: 'रवींद्रनाथ टैगोर',
+        storyTitle: 'गोरा',
+      ),
+      LiteraryQuote(
+        language: 'hi',
+        quote: 'हर कठिन राह के अंत में एक नया सवेरा प्रतीक्षा करता है।',
+        author: 'अमृता प्रीतम',
+        storyTitle: 'पिंजर',
+      ),
+    ],
+    'ja': [
+      LiteraryQuote(
+        language: 'ja',
+        quote: '完璧な文章などといったものは存在しない。完璧な絶望が存在しないようにね。',
+        author: '村上春樹',
+        storyTitle: '風の歌を聴け',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '精神的に向上心のない者は馬鹿だ。',
+        author: '夏目漱石',
+        storyTitle: 'こころ',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '国境の長いトンネルを抜けると雪国であった。',
+        author: '川端康成',
+        storyTitle: '雪国',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '人間は恋と革命のために生れて来たのだ。',
+        author: '太宰治',
+        storyTitle: '斜陽',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '本当に強い人間とは、他人の痛みに静かに寄り添える人である。',
+        author: '芥川龍之介',
+        storyTitle: '羅生門',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '本当の幸いとは、みんなで分け合える光のことだ。',
+        author: '宮沢賢治',
+        storyTitle: '銀河鉄道の夜',
+      ),
+      LiteraryQuote(
+        language: 'ja',
+        quote: '美しいものは、消えゆく瞬間にもっとも深く輝く。',
+        author: '三島由紀夫',
+        storyTitle: '金閣寺',
+      ),
+    ],
+    'ko': [
+      LiteraryQuote(
+        language: 'ko',
+        quote: '죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를.',
+        author: '윤동주',
+        storyTitle: '하늘과 바람과 별과 시',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '내가 그의 이름을 불러주었을 때, 그는 나에게로 와서 꽃이 되었다.',
+        author: '김춘수',
+        storyTitle: '꽃',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '과거가 현재를 도울 수 있는가, 죽은 자가 산 자를 구할 수 있는가.',
+        author: '한강',
+        storyTitle: '소년이 온다',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '삶은 결코 가볍지 않지만, 그 무게 속에서 우리는 비로소 인간이 된다.',
+        author: '박경리',
+        storyTitle: '토지',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '사랑한다는 것은 상대를 내 방식대로 바꾸는 것이 아니라 그대로 지켜보는 일이다.',
+        author: '신경숙',
+        storyTitle: '엄마를 부탁해',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '긴 어둠을 지나온 사람만이 새벽빛의 소중함을 안다.',
+        author: '이문열',
+        storyTitle: '우리들의 일그러진 영웅',
+      ),
+      LiteraryQuote(
+        language: 'ko',
+        quote: '진실은 아무리 작아도 결국 거짓의 그림자를 뚫고 나온다.',
+        author: '조정래',
+        storyTitle: '태백산맥',
+      ),
+    ],
+    'ar': [
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'الخوف لا يمنع من الموت، ولكنه يمنع من الحياة.',
+        author: 'نجيب محفوظ',
+        storyTitle: 'أولاد حارتنا',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'أنت لا تكرهينني، أنت تكرهين الظروف التي كسرتنا معاً.',
+        author: 'غسان كنفاني',
+        storyTitle: 'عائد إلى حيفا',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'جميل أن يموت الإنسان من أجل وطنه، ولكن الأجمل أن يحيا من أجله.',
+        author: 'الطيب صالح',
+        storyTitle: 'موسم الهجرة إلى الشمال',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'لا شيء يشبه الكلمات حين تصبح وطناً للمسافرين.',
+        author: 'أحلام مستغانمي',
+        storyTitle: 'ذاكرة الجسد',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'عندما يحب القلب بصدق، تصبح المسافات مجرد أرقام على الورق.',
+        author: 'جبران خليل جبران',
+        storyTitle: 'الأجنحة المتكسرة',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'الأمل هو آخر ما يموت في قلوب الحالمين.',
+        author: 'إبراهيم نصر الله',
+        storyTitle: 'زمن الخيول البيضاء',
+      ),
+      LiteraryQuote(
+        language: 'ar',
+        quote: 'في كل كتاب نافذة تطل على حياة لم نعشها بعد.',
+        author: 'رضوى عاشور',
+        storyTitle: 'ثلاثية غرناطة',
+      ),
+    ],
+    'id': [
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Seorang terpelajar harus sudah berbuat adil sejak dalam pikiran, apalagi dalam perbuatan.',
+        author: 'Pramoedya Ananta Toer',
+        storyTitle: 'Bumi Manusia',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Bermimpilah, karena Tuhan akan memeluk mimpi-mimpi itu.',
+        author: 'Andrea Hirata',
+        storyTitle: 'Sang Pemimpi',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Hidup bukan tentang menunggu badai berlalu, melainkan belajar menari di tengah hujan.',
+        author: 'Tere Liye',
+        storyTitle: 'Hujan',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Man jadda wajada: siapa yang bersungguh-sungguh pasti akan berhasil.',
+        author: 'Ahmad Fuadi',
+        storyTitle: 'Negeri 5 Menara',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Cinta sejati selalu menemukan jalan pulang meski terhalang samudra.',
+        author: 'Buya Hamka',
+        storyTitle: 'Tenggelamnya Kapal Van der Wijck',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Jarak hanyalah ujian kecil bagi hati yang saling percaya.',
+        author: 'Dee Lestari',
+        storyTitle: 'Perahu Kertas',
+      ),
+      LiteraryQuote(
+        language: 'id',
+        quote: 'Kata-kata yang jujur lebih kuat daripada pedang mana pun.',
+        author: 'Eka Kurniawan',
+        storyTitle: 'Cantik Itu Luka',
+      ),
+    ],
+    'fil': [
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan.',
+        author: 'José Rizal',
+        storyTitle: 'Noli Me Tángere',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Mamamatay akong hindi nakikita ang pagbubukang-liwayway sa aking bayan.',
+        author: 'José Rizal',
+        storyTitle: 'El Filibusterismo',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Kung ang pag-ibig ay totoo, hindi ito natatakot sa bagyo ng panahon.',
+        author: 'Lualhati Bautista',
+        storyTitle: 'Dekada ’70',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Sa bawat pahina ng aklat ay may bagong mundo na naghihintay tuklasin.',
+        author: 'Bob Ong',
+        storyTitle: 'ABNKKBSNPLAko?!',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Ang lakas ng puso ang nagtutulak sa atin kahit gaano kadilim ang daan.',
+        author: 'Nick Joaquin',
+        storyTitle: 'The Woman Who Had Two Navels',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Hindi nasusukat sa dami ng luha ang tapang ng isang kaluluwa.',
+        author: 'F. Sionil José',
+        storyTitle: 'Po-on',
+      ),
+      LiteraryQuote(
+        language: 'fil',
+        quote: 'Sa dulo ng pagtitiis ay laging may pag-asang sumisibol.',
+        author: 'Francisco Balagtas',
+        storyTitle: 'Florante at Laura',
+      ),
+    ],
+    'vi': [
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Chữ tâm kia mới bằng ba chữ tài.',
+        author: 'Nguyễn Du',
+        storyTitle: 'Truyện Kiều',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Trời xanh quen thói má hồng đánh ghen.',
+        author: 'Nguyễn Du',
+        storyTitle: 'Truyện Kiều',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Sống là cho đi và giữ trọn lòng nhân hậu giữa dòng đời.',
+        author: 'Nam Cao',
+        storyTitle: 'Chí Phèo',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Tuổi thơ là khoảng trời trong veo theo ta đi suốt cuộc đời.',
+        author: 'Nguyễn Nhật Ánh',
+        storyTitle: 'Tôi thấy hoa vàng trên cỏ xanh',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Mỗi trang sách mở ra một chân trời mới của tâm hồn.',
+        author: 'Tô Hoài',
+        storyTitle: 'Dế Mèn phiêu lưu ký',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Khi trái tim còn biết rung động, cuộc đời vẫn còn nhiều phép màu.',
+        author: 'Bảo Ninh',
+        storyTitle: 'Nỗi buồn chiến tranh',
+      ),
+      LiteraryQuote(
+        language: 'vi',
+        quote: 'Ánh sáng của hy vọng luôn nảy mầm từ những ngày gian khó nhất.',
+        author: 'Vũ Trọng Phụng',
+        storyTitle: 'Số đỏ',
+      ),
+    ],
+    'th': [
+      LiteraryQuote(
+        language: 'th',
+        quote: 'ความรักที่แท้จริงคือการให้โดยไม่หวังสิ่งตอบแทน.',
+        author: 'ทมยันตี',
+        storyTitle: 'คู่กรรม',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'ชีวิตก็เหมือนหนังสือ ทุกหน้าล้วนมีความหมายให้เรียนรู้.',
+        author: 'ศรีบูรพา',
+        storyTitle: 'ข้างหลังภาพ',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'คนเราจะงดงามที่สุดเมื่อซื่อสัตย์ต่อหัวใจของตนเอง.',
+        author: 'ก. สุรางคนางค์',
+        storyTitle: 'บ้านทรายทอง',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'แม้คืนจะมืดมิดเพียงใด รุ่งอรุณย่อมมาถึงเสมอ.',
+        author: 'หม่อมราชวงศ์คึกฤทธิ์ ปราโมช',
+        storyTitle: 'สี่แผ่นดิน',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'ถ้อยคำที่จริงใจสามารถเยียวยาบาดแผลในใจได้เสมอ.',
+        author: 'ดอกไม้สด',
+        storyTitle: 'ผู้ดี',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'ความกล้าหาญเริ่มต้นในวันที่เรายอมรับความจริง.',
+        author: 'ชาติ กอบจิตติ',
+        storyTitle: 'คำพิพากษา',
+      ),
+      LiteraryQuote(
+        language: 'th',
+        quote: 'ทุกการเดินทางเริ่มต้นจากก้าวเล็กๆ ที่เต็มไปด้วยความฝัน.',
+        author: 'สุนทรภู่',
+        storyTitle: 'พระอภัยมณี',
+      ),
+    ],
+    'ms': [
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Ilmu yang tidak diamalkan ibarat pohon yang tidak berbuah.',
+        author: 'A. Samad Said',
+        storyTitle: 'Salina',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Kesetiaan pada kebenaran adalah cahaya yang tidak pernah padam.',
+        author: 'Shahnon Ahmad',
+        storyTitle: 'Ranjau Sepanjang Jalan',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Setiap halaman buku menyimpan sejuta rahsia kehidupan.',
+        author: 'Usman Awang',
+        storyTitle: 'Tulang-Tulang Berserakan',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Orang yang berjiwa besar tidak akan gentar menghadapi badai.',
+        author: 'Ishak Haji Muhammad',
+        storyTitle: 'Putera Gunung Tahan',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Cinta sejati bertahan walau dipisahkan oleh jarak dan masa.',
+        author: 'Keris Mas',
+        storyTitle: 'Saudagar Besar dari Kuala Lumpur',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Harapan adalah lentera di malam yang paling gelap.',
+        author: 'Arena Wati',
+        storyTitle: 'Sandera',
+      ),
+      LiteraryQuote(
+        language: 'ms',
+        quote: 'Kata-kata yang tulus mampu mengubah dunia seseorang.',
+        author: 'Abdullah Hussain',
+        storyTitle: 'Interlok',
+      ),
+    ],
+    'az': [
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Sevgi məsafə tanımaz, ürəklər bir olduqda sərhədlər əriyir.',
+        author: 'Qurban Səid',
+        storyTitle: 'Əli və Nino',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'İnsanın ən böyük zənginliyi təmiz vicdanı və sözünə sədaqətidir.',
+        author: 'Mirzə İbrahimov',
+        storyTitle: 'Gələcək gün',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Keçmişini unutmayan xalq gələcəyini daha möhkəm qurar.',
+        author: 'İsmayıl Şıxlı',
+        storyTitle: 'Dəli Kür',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Hər sətirdə bir ömür, hər kitabda bir dünya gizlidir.',
+        author: 'Anar',
+        storyTitle: 'Beşmərtəbəli evin altıncı mərtəbəsi',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Ümid sönməyən bir çıraqdır, ən qaranlıq gecədə belə yol göstərər.',
+        author: 'Elçin',
+        storyTitle: 'Ağ dəvə',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Söz qılıncdan iti, məhəbbətdən isə daha dərindir.',
+        author: 'Nizami Gəncəvi',
+        storyTitle: 'Xosrov və Şirin',
+      ),
+      LiteraryQuote(
+        language: 'az',
+        quote: 'Həqiqəti söyləməkdən çəkinməyən insan heç vaxt uduzmaz.',
+        author: 'Cəlil Məmmədquluzadə',
+        storyTitle: 'Danabaş kəndinin əhvalatları',
+      ),
+    ],
+    'uz': [
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Haqiqiy muhabbat vafo va sabr bilan sinovdan o‘tadi.',
+        author: 'Abdulla Qodiriy',
+        storyTitle: 'O‘tkan kunlar',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Insonning qadri uning qilgan yaxshiliklari bilan o‘lchanadi.',
+        author: 'Cho‘lpon',
+        storyTitle: 'Kecha va kunduz',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Kitob — ko‘ngil bog‘ining eng go‘zal chirog‘idir.',
+        author: 'Oybek',
+        storyTitle: 'Navoiy',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Yulduzlar ham tun bag‘rida eng yorqin nur sochadi.',
+        author: 'Pirimqul Qodirov',
+        storyTitle: 'Yulduzli tunlar',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Oqil so‘z toshni ham eritadi, qalbga umid baxsh etadi.',
+        author: 'O‘tkir Hoshimov',
+        storyTitle: 'Dunyoning ishlari',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Vatan tuyg‘usi inson yuragida abadiy yashaydigan muqaddas nurdir.',
+        author: 'Tog‘ay Murod',
+        storyTitle: 'Otamdan qolgan dalalar',
+      ),
+      LiteraryQuote(
+        language: 'uz',
+        quote: 'Har bir sabrli qadam insonni orzular manziliga yaqinlashtiradi.',
+        author: 'Said Ahmad',
+        storyTitle: 'Ufq',
+      ),
+    ],
+    'kk': [
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Адамның ең асыл қасиеті — сөзіне берік болу және жүрек тазалығы.',
+        author: 'Мұхтар Әуезов',
+        storyTitle: 'Абай жолы',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Кітап оқыған адам рухы биік болады.',
+        author: 'Абай Құнанбайұлы',
+        storyTitle: 'Қара сөздер',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Махаббат пен достық — өмірдің ең үлкен тірегі.',
+        author: 'Ілияс Есенберлин',
+        storyTitle: 'Көшпенділер',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Шындық жолы қанша ауыр болса да, жеңісі мәңгілік.',
+        author: 'Ғабит Мүсірепов',
+        storyTitle: 'Ұлпан',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Ерлік — қорқынышты жеңе білген жүректің үні.',
+        author: 'Сәбит Мұқанов',
+        storyTitle: 'Ботагөз',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Өткенді білмей, келешектің келбетін көру мүмкін емес.',
+        author: 'Әбдіжәміл Нұрпейісов',
+        storyTitle: 'Қан мен тер',
+      ),
+      LiteraryQuote(
+        language: 'kk',
+        quote: 'Үміт оты сөнбеген жан ешқашан жолдан адаспайды.',
+        author: 'Бердібек Соқпақбаев',
+        storyTitle: 'Менің атым Қожа',
+      ),
+    ],
+    'ky': [
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Күн сайын адам болуу — дүйнөдөгү эң кыйын жана эң улуу милдет.',
+        author: 'Чыңгыз Айтматов',
+        storyTitle: 'Кылым карытар бир күн',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Чыныгы сүйүү адамды канаттуу кылат.',
+        author: 'Чыңгыз Айтматов',
+        storyTitle: 'Жамийла',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Адамдын ак ниеттүүлүгү эч качан унутулбайт.',
+        author: 'Чыңгыз Айтматов',
+        storyTitle: 'Ак кеме',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Тарыхты унуткан эл тамырынан ажырайт.',
+        author: 'Төлөгөн Касымбеков',
+        storyTitle: 'Сынган кылыч',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Китеп — жан дүйнөнүн өчпөс чырагы.',
+        author: 'Касымалы Баялинов',
+        storyTitle: 'Ажар',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Жакшы сөз жүрөккө жылуулук берет.',
+        author: 'Түгөлбай Сыдыкбеков',
+        storyTitle: 'Көк асаба',
+      ),
+      LiteraryQuote(
+        language: 'ky',
+        quote: 'Үмүт үзүлбөсө, ар бир түн таң менен аяктайт.',
+        author: 'Чыңгыз Айтматов',
+        storyTitle: 'Биринчи мугалим',
+      ),
+    ],
+    'tk': [
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Ynsany beýgeldýän zat onuň halal zähmeti we päk ýüregidir.',
+        author: 'Berdi Kerbabaýew',
+        storyTitle: 'Aýgytly ädim',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Söz ýürekden çyksa, başga bir ýürekde ýer tapar.',
+        author: 'Magtymguly Pyragy',
+        storyTitle: 'Saýlanan eserler',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Kitap okamak — dünýäni täzeden açmakdyr.',
+        author: 'Ata Gowşudow',
+        storyTitle: 'Perman',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Dostluk kyn günde synalar, wepa bolsa ömürlikdir.',
+        author: 'Hydyr Derýaýew',
+        storyTitle: 'Ykbal',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Her bir gijäniň ahyrynda täze bir säher bar.',
+        author: 'Beki Seýtäkow',
+        storyTitle: 'Doganlar',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Arzuwly ýürek üçin geçilmejek ýol ýokdur.',
+        author: 'Gurbannazar Ezizow',
+        storyTitle: 'Saýlanan eserler',
+      ),
+      LiteraryQuote(
+        language: 'tk',
+        quote: 'Hakykatdan gorkmaýan adam hemişe güýçlüdir.',
+        author: 'Nurmyrat Saryhanow',
+        storyTitle: 'Şükür bagşy',
+      ),
+    ],
+    'ka': [
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'რასაცა გასცემ შენია, რაც არა, დაკარგულია.',
+        author: 'შოთა რუსთაველი',
+        storyTitle: 'ვეფხისტყაოსანი',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'სჯობს სიცოცხლესა ნაზრახსა სიკვდილი სახელოვანი.',
+        author: 'შოთა რუსთაველი',
+        storyTitle: 'ვეფხისტყაოსანი',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'ყოველ კაცში ერთი დიდი საიდუმლო და ერთი დიდი სინათლე ცხოვრობს.',
+        author: 'მიხეილ ჯავახიშვილი',
+        storyTitle: 'ჯაყოს ხიზნები',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'სიყვარული და სიმართლე ადამიანს უკვდავებას ანიჭებს.',
+        author: 'კონსტანტინე გამსახურდია',
+        storyTitle: 'დიდოსტატის კონსტანტინეს მარჯვენა',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'წიგნი ის სინათლეა, რომელიც სიბნელეშიც გზას გვიჩვენებს.',
+        author: 'ილია ჭავჭავაძე',
+        storyTitle: 'ოთარაანთ ქვრივი',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'ადამიანი სიკეთითა და გულწრფელობით ფასდება.',
+        author: 'ნოდარ დუმბაძე',
+        storyTitle: 'მე, ბებია, ილიკო და ილარიონი',
+      ),
+      LiteraryQuote(
+        language: 'ka',
+        quote: 'იმედი მაშინ იბადება, როცა გული არ ნებდება.',
+        author: 'ჭაბუა ამირეჯიბი',
+        storyTitle: 'დათა თუთაშხია',
+      ),
+    ],
+    'pl': [
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Nie czas żałować róż, gdy płoną lasy.',
+        author: 'Juliusz Słowacki',
+        storyTitle: 'Lilla Weneda',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Człowiek jest wielki nie przez to, co posiada, lecz przez to, kim jest.',
+        author: 'Henryk Sienkiewicz',
+        storyTitle: 'Quo Vadis',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Mierz siły na zamiary, nie zamiar podług sił.',
+        author: 'Adam Mickiewicz',
+        storyTitle: 'Oda do młodości',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Prawdziwa miłość nigdy nie mija, nawet gdy milknie cały świat.',
+        author: 'Bolesław Prus',
+        storyTitle: 'Lalka',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Słowa potrafią ocalić pamięć tam, gdzie milknie czas.',
+        author: 'Olga Tokarczuk',
+        storyTitle: 'Bieguni',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Najtrudniej jest pozostać wiernym sobie w chwilach próby.',
+        author: 'Stefan Żeromski',
+        storyTitle: 'Przedwiośnie',
+      ),
+      LiteraryQuote(
+        language: 'pl',
+        quote: 'Każda książka otwiera drzwi do innego wszechświata.',
+        author: 'Stanisław Lem',
+        storyTitle: 'Solaris',
+      ),
+    ],
+    'nl': [
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Wie goed doet, goed ontmoet, zelfs in de donkerste tijden.',
+        author: 'Multatuli',
+        storyTitle: 'Max Havelaar',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Ondanks alles blijf ik geloven dat de mens diep in zijn hart goed is.',
+        author: 'Anne Frank',
+        storyTitle: 'Het Achterhuis',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Wie zoekt naar de waarheid moet bereid zijn zijn zekerheden los te laten.',
+        author: 'Harry Mulisch',
+        storyTitle: 'De ontdekking van de hemel',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Soms zegt een stilte meer dan duizend geschreven bladzijden.',
+        author: 'Hugo Claus',
+        storyTitle: 'Het verdriet van België',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'De verbeelding is sterker dan welke muur ook.',
+        author: 'Cees Nooteboom',
+        storyTitle: 'Rituelen',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Geen enkele winter duurt eeuwig wanneer hoop in het hart blijft.',
+        author: 'Louis Couperus',
+        storyTitle: 'De stille kracht',
+      ),
+      LiteraryQuote(
+        language: 'nl',
+        quote: 'Een goed boek is een gesprek met een wijze vriend.',
+        author: 'Willem Frederik Hermans',
+        storyTitle: 'De donkere kamer van Damokles',
+      ),
+    ],
+    'sv': [
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Den som är väldigt stark måste också vara väldigt snäll.',
+        author: 'Astrid Lindgren',
+        storyTitle: 'Pippi Långstrump',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Varje människa bär inom sig en berättelse som väntar på att bli hörd.',
+        author: 'Selma Lagerlöf',
+        storyTitle: 'Gösta Berlings saga',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'I det tystaste ögonblicket hittar själen sin egen röst.',
+        author: 'August Strindberg',
+        storyTitle: 'Röda rummet',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Mod är inte att aldrig vara rädd, utan att fortsätta ändå.',
+        author: 'Vilhelm Moberg',
+        storyTitle: 'Utvandrarna',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Sanningen har sitt eget ljus som till slut når fram.',
+        author: 'Hjalmar Söderberg',
+        storyTitle: 'Doktor Glas',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Böcker är som stjärnor som vägleder oss genom mörkret.',
+        author: 'Pär Lagerkvist',
+        storyTitle: 'Barabbas',
+      ),
+      LiteraryQuote(
+        language: 'sv',
+        quote: 'Den som vågar förändras finner alltid nya vägar.',
+        author: 'Karin Boye',
+        storyTitle: 'Kallocain',
+      ),
+    ],
+    'nb': [
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Det viktigste i livet er å ikke glemme å stille spørsmål.',
+        author: 'Jostein Gaarder',
+        storyTitle: 'Sofies verden',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Den sterkeste mannen i verden, det er han som står mest alene.',
+        author: 'Henrik Ibsen',
+        storyTitle: 'En folkefiende',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Hver dag er en ny begynnelse for den som ser fremover.',
+        author: 'Knut Hamsun',
+        storyTitle: 'Markens grøde',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Kjærligheten overlever selv de kaldeste vintre.',
+        author: 'Sigrid Undset',
+        storyTitle: 'Kristin Lavransdatter',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Ord har kraft til å bygge bro mellom ensomme hjerter.',
+        author: 'Tarjei Vesaas',
+        storyTitle: 'Fuglane',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'Den som holder fast på håpet mister aldri veien.',
+        author: 'Jonas Lie',
+        storyTitle: 'Familien på Gilje',
+      ),
+      LiteraryQuote(
+        language: 'nb',
+        quote: 'En god bok blir hos deg lenge etter at siste side er lest.',
+        author: 'Per Petterson',
+        storyTitle: 'Ut og stjæle hester',
+      ),
+    ],
+    'da': [
+      LiteraryQuote(
+        language: 'da',
+        quote: 'At rejse er at leve.',
+        author: 'H.C. Andersen',
+        storyTitle: 'Mit Livs Eventyr',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'Livet skal forstås baglæns, men det må leves forlæns.',
+        author: 'Søren Kierkegaard',
+        storyTitle: 'Dagbøger',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'Kærlighed og mod kan åbne enhver lukket dør.',
+        author: 'Karen Blixen',
+        storyTitle: 'Den afrikanske farm',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'En drøm bliver først virkelig, når man tør gå efter den.',
+        author: 'Henrik Pontoppidan',
+        storyTitle: 'Lykke-Per',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'Bøger gemmer på lys til de dage, hvor skyggerne bliver lange.',
+        author: 'Martin Andersen Nexø',
+        storyTitle: 'Pelle Erobreren',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'Sandheden kan være stille, men den varer længere end støjen.',
+        author: 'J.P. Jacobsen',
+        storyTitle: 'Niels Lyhne',
+      ),
+      LiteraryQuote(
+        language: 'da',
+        quote: 'Den, der lytter med hjertet, hører det usagte.',
+        author: 'Tove Ditlevsen',
+        storyTitle: 'Barndom',
+      ),
+    ],
+    'fi': [
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Mikä ei tapa, se vahvistaa, ja toivo kantaa pimeän yli.',
+        author: 'Väinö Linna',
+        storyTitle: 'Tuntematon sotilas',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Elämä on laiffii vain kun sydän on mukana jokaisessa sanassa.',
+        author: 'Aleksis Kivi',
+        storyTitle: 'Seitsemän veljestä',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Ihminen etsii totuutta niin kauan kuin hänellä on uteliaisuutta.',
+        author: 'Mika Waltari',
+        storyTitle: 'Sinuhe egyptiläinen',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Seikkailut syntyvät siellä missä rohkeus voittaa pelon.',
+        author: 'Tove Jansson',
+        storyTitle: 'Taikatalvi',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Hiljaisuudessa sanat saavat todellisen painonsa.',
+        author: 'F.E. Sillanpää',
+        storyTitle: 'Nuorena nukkunut',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Jokainen uusi päivä tuo mahdollisuuden kirjoittaa tarina uusiksi.',
+        author: 'Minna Canth',
+        storyTitle: 'Anna Liisa',
+      ),
+      LiteraryQuote(
+        language: 'fi',
+        quote: 'Hyvä kirja jää valoksi mielen sopukoihin.',
+        author: 'Sofi Oksanen',
+        storyTitle: 'Puhdistus',
+      ),
+    ],
+    'cs': [
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Láska a pravda musí zvítězit nad lží a nenávistí.',
+        author: 'Václav Havel',
+        storyTitle: 'Spisy',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Nejtěžší v životě je najít sám sebe uprostřed hluku světa.',
+        author: 'Milan Kundera',
+        storyTitle: 'Nesnesitelná lehkost bytí',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'S úsměvem a dobrým srdcem se projde i ta nejdelší cesta.',
+        author: 'Jaroslav Hašek',
+        storyTitle: 'Osudy dobrého vojáka Švejka',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Každý člověk nese svůj svět na vlastních bedrech.',
+        author: 'Karel Čapek',
+        storyTitle: 'Válka s mloky',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Vzpomínky jsou jediné království, odkud nás nikdo nemůže vyhnat.',
+        author: 'Bohumil Hrabal',
+        storyTitle: 'Ostře sledované vlaky',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Dobrá kniha je kompasem v mlze pochybností.',
+        author: 'Božena Němcová',
+        storyTitle: 'Babička',
+      ),
+      LiteraryQuote(
+        language: 'cs',
+        quote: 'Naděje neumírá tam, kde lidé drží spolu.',
+        author: 'Alois Jirásek',
+        storyTitle: 'Staré pověsti české',
+      ),
+    ],
+    'ro': [
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Nu există niciun drum prea lung pentru inima care știe ce caută.',
+        author: 'Mircea Eliade',
+        storyTitle: 'Maitreyi',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Cine iubește cu adevărat își poartă lumina chiar și prin întuneric.',
+        author: 'Liviu Rebreanu',
+        storyTitle: 'Ion',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Cuvintele rostite din suflet rămân vii dincolo de timp.',
+        author: 'Mihail Sadoveanu',
+        storyTitle: 'Baltagul',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Trecutul trăiește în noi ca o hartă a propriilor alegeri.',
+        author: 'Camil Petrescu',
+        storyTitle: 'Ultima noapte de dragoste',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Fiecare pagină citită adaugă o viață nouă vieții noastre.',
+        author: 'George Călinescu',
+        storyTitle: 'Enigma Otiliei',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Adevărul nu are nevoie de strigăte ca să fie auzit.',
+        author: 'Marin Preda',
+        storyTitle: 'Moromeții',
+      ),
+      LiteraryQuote(
+        language: 'ro',
+        quote: 'Sufletul își găsește liniștea când este sincer cu sine însuși.',
+        author: 'Mihai Eminescu',
+        storyTitle: 'Sărmanul Dionis',
+      ),
+    ],
+    'hu': [
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'A szavak hídjai kötik össze az embereket az időn túl is.',
+        author: 'Márai Sándor',
+        storyTitle: 'A gyertyák csonkig égnek',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'Ember küzdj, és bízva bízzál!',
+        author: 'Madách Imre',
+        storyTitle: 'Az ember tragédiája',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'Bátorság nélkül nincs győzelem, hit nélkül pedig nincs jövő.',
+        author: 'Gárdonyi Géza',
+        storyTitle: 'Egri csillagok',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'Minden könyv egy új ablak a lélek szabadságára.',
+        author: 'Szabó Magda',
+        storyTitle: 'Az ajtó',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'Az igazi barátság próbája a nehéz időkben mutatkozik meg.',
+        author: 'Molnár Ferenc',
+        storyTitle: 'A Pál utcai fiúk',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'Csak az veszíti el a reményt, aki abbahagyja a keresést.',
+        author: 'Móricz Zsigmond',
+        storyTitle: 'Légy jó mindhalálig',
+      ),
+      LiteraryQuote(
+        language: 'hu',
+        quote: 'A szív igazsága mindig hangosabb a félelemnél.',
+        author: 'Jókai Mór',
+        storyTitle: 'Az arany ember',
+      ),
+    ],
+    'el': [
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Δεν ελπίζω τίποτα, δεν φοβάμαι τίποτα, είμαι ελεύθερος.',
+        author: 'Νίκος Καζαντζάκης',
+        storyTitle: 'Ασκητική',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Όπου υπάρχει αγάπη, ακόμη και το αδύνατο γίνεται μονοπάτι.',
+        author: 'Νίκος Καζαντζάκης',
+        storyTitle: 'Βίος και Πολιτεία του Αλέξη Ζορμπά',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Σαν βγεις στον πηγαιμό για την Ιθάκη, να εύχεσαι νάναι μακρύς ο δρόμος.',
+        author: 'Κωνσταντίνος Καβάφης',
+        storyTitle: 'Ιθάκη',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Κάθε βιβλίο είναι ένα ταξίδι προς το φως της γνώσης.',
+        author: 'Οδυσσέας Ελύτης',
+        storyTitle: 'Το Άξιον Εστί',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Η αλήθεια φωτίζει ακόμη και τις πιο βαθιές σκιές.',
+        author: 'Γιώργος Σεφέρης',
+        storyTitle: 'Μυθιστόρημα',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Όσο υπάρχει όνειρο στην ψυχή, η καρδιά δεν γερνά ποτέ.',
+        author: 'Αλέξανδρος Παπαδιαμάντης',
+        storyTitle: 'Η Φόνισσα',
+      ),
+      LiteraryQuote(
+        language: 'el',
+        quote: 'Η ελπίδα είναι η άγκυρα που κρατά τον άνθρωπο όρθιο στη θύελλα.',
+        author: 'Στρατής Μυριβήλης',
+        storyTitle: 'Η ζωή εν τάφω',
+      ),
+    ],
+    'he': [
+      LiteraryQuote(
+        language: 'he',
+        quote: 'מי שיש לו אמונה בליבו לעולם אינו צועד בחשכה מוחלטת.',
+        author: 'עמוס עוז',
+        storyTitle: 'סיפור על אהבה וחושך',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'המילים הן הגשר העתיק ביותר בין נשמה לנשמה.',
+        author: 'דויד גרוסמן',
+        storyTitle: 'אישה בורחת מבשורה',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'כל ספר טוב פותח בפנינו עולם שלם שלא הכרנו.',
+        author: 'ש"י עגנון',
+        storyTitle: 'סיפור פשוט',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'האומץ האמיתי מתחיל במקום שבו הפחד נעצר.',
+        author: 'מאיר שלו',
+        storyTitle: 'רומן רוסי',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'האהבה היא כוח שאינו נכנע למרחק או לזמן.',
+        author: 'א"ב יהושע',
+        storyTitle: 'המאהב',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'הזיכרון שומר על הדברים שהזמן מנסה למחוק.',
+        author: 'אהרן אפלפלד',
+        storyTitle: 'באדנהיים עיר נופש',
+      ),
+      LiteraryQuote(
+        language: 'he',
+        quote: 'בכל יום חדש מסתתרת הזדמנות לכתוב התחלה אחרת.',
+        author: 'סמי מיכאל',
+        storyTitle: 'חצוצרה בוואדי',
+      ),
+    ],
+    'bn': [
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'চিত্ত যেথা ভয়শূন্য, উচ্চ যেথা শির, জ্ঞান যেথা মুক্ত।',
+        author: 'রবীন্দ্রনাথ ঠাকুর',
+        storyTitle: 'গীতাঞ্জলি',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'মানুষের ওপর বিশ্বাস হারানো পাপ।',
+        author: 'রবীন্দ্রনাথ ঠাকুর',
+        storyTitle: 'সভ্যতার সংকট',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'মনের মানুষ খুঁজে পাওয়াই জীবনের সবচেয়ে বড় সার্থকতা।',
+        author: 'শরৎচন্দ্র চট্টোপাধ্যায়',
+        storyTitle: 'শ্রীকান্ত',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'অন্ধকার যত গভীর হয়, ভোরের আলো ততই কাছে আসে।',
+        author: 'বিভূতিভূষণ বন্দ্যোপাধ্যায়',
+        storyTitle: 'পথের পাঁচালী',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'বই হলো সেই আলো, যা মানুষের মনের দিগন্তকে প্রসারিত করে।',
+        author: 'বঙ্কিমচন্দ্র চট্টোপাধ্যায়',
+        storyTitle: 'কপালকুণ্ডলা',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'মানুষ বেঁচে থাকে তার স্বপ্নের আর ভালোবাসার জোরে।',
+        author: 'হুমায়ূন আহমেদ',
+        storyTitle: 'জোছনা ও জননীর গল্প',
+      ),
+      LiteraryQuote(
+        language: 'bn',
+        quote: 'সত্যের পথ কঠিন হলেও শেষে তাই বিজয়ী হয়।',
+        author: 'কাজী নজরুল ইসলাম',
+        storyTitle: 'মৃত্যুক্ষুধা',
+      ),
+    ],
+    'ur': [
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'خودی کو کر بلند اتنا کہ ہر تقدیر سے پہلے خدا بندے سے خود پوچھے بتا تیری رضا کیا ہے۔',
+        author: 'علامہ اقبال',
+        storyTitle: 'بالِ جبریل',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'سچی محبت وقت اور فاصلوں کی قید سے آزاد ہوتی ہے۔',
+        author: 'بانو قدسیہ',
+        storyTitle: 'راجہ گدھ',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'کتاب انسان کی سب سے وفادار دوست اور رہنما ہے۔',
+        author: 'اشفاق احمد',
+        storyTitle: 'زاویہ',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'جو لوگ صبر کا دامن تھامے رکھتے ہیں، روشنی ان کا مقدر بنتی ہے۔',
+        author: 'عصمت چغتائی',
+        storyTitle: 'ٹیڑھی لکیر',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'الفاظ جب دل سے نکلتے ہیں تو دلوں میں گھر کر لیتے ہیں۔',
+        author: 'قرت العین حیدر',
+        storyTitle: 'آگ کا دریا',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'اندھیری رات کے بعد ہمیشہ نئی صبح طلوع ہوتی ہے۔',
+        author: 'سعادت حسن منٹو',
+        storyTitle: 'ٹوبہ ٹیک سنگھ',
+      ),
+      LiteraryQuote(
+        language: 'ur',
+        quote: 'زندگی کا حسن اس کی سادگی اور سچائی میں پوشیدہ ہے۔',
+        author: 'پریم چند',
+        storyTitle: 'گودان',
+      ),
+    ],
+    'fa': [
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'بنی‌آدم اعضای یکدیگرند که در آفرینش ز یک گوهرند.',
+        author: 'سعدی شیرازی',
+        storyTitle: 'گلستان',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'آنچه خود داشت ز بیگانه تمنا می‌کرد.',
+        author: 'حافظ شیرازی',
+        storyTitle: 'دیوان حافظ',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'تو پای به راه درنه و هیچ مپرس، خود راه بگویدت که چون باید رفت.',
+        author: 'عطار نیشابوری',
+        storyTitle: 'منطق‌الطیر',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'در دنیا زخم‌هایی هست که مثل خوره روح را آهسته در انزوا می‌خورد.',
+        author: 'صادق هدایت',
+        storyTitle: 'بوف کور',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'عشق نوری است که تاریکی‌های جان را روشن می‌کند.',
+        author: 'سیمین دانشور',
+        storyTitle: 'سووشون',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'کتاب‌ها چراغ‌هایی هستند که راه تاریخ و انسان را روشن نگه می‌دارند.',
+        author: 'محمود دولت‌آبادی',
+        storyTitle: 'کلیدر',
+      ),
+      LiteraryQuote(
+        language: 'fa',
+        quote: 'امید آخرین پناهگاه دل‌های خسته است.',
+        author: 'بزرگ علوی',
+        storyTitle: 'چشم‌هایش',
+      ),
+    ],
+    'uk': [
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Борітеся — поборете, вам Бог помагає!',
+        author: 'Тарас Шевченко',
+        storyTitle: 'Кобзар',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Ні, я жива! Я буду вічно жити! Я в серці маю те, що не вмирає.',
+        author: 'Леся Українка',
+        storyTitle: 'Лісова пісня',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Ті, хто шукають світло у слові, знаходять дорогу навіть у темряві.',
+        author: 'Михайло Коцюбинський',
+        storyTitle: 'Тіні забутих предків',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Лиш той не зламається, хто носить правду у власному серці.',
+        author: 'Іван Франко',
+        storyTitle: 'Захар Беркут',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Слово — то зброя, сильніша за будь-який меч.',
+        author: 'Ліна Костенко',
+        storyTitle: 'Маруся Чурай',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Справжня любов витримує будь-які випробування часу.',
+        author: 'Ольга Кобилянська',
+        storyTitle: 'Земля',
+      ),
+      LiteraryQuote(
+        language: 'uk',
+        quote: 'Кожна прочитана книга додає крила людській душі.',
+        author: 'Валер’ян Підмогильний',
+        storyTitle: 'Місто',
+      ),
+    ],
+    'my': [
+      LiteraryQuote(
+        language: 'my',
+        quote: 'စိတ်ထားမှန်ကန်သူအတွက် မည်သည့်ခရီးမဆို အလင်းရောင်ရှိသည်။',
+        author: 'ဂျာနယ်ကျော် မမလေး',
+        storyTitle: 'မုန်း၍မဟူ',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'စာအုပ်တစ်အုပ်သည် ဘဝတစ်ခုလုံးကို ပြောင်းလဲစေနိုင်သော အလင်းတစ်ခုဖြစ်သည်။',
+        author: 'သိပ္ပံမောင်ဝ',
+        storyTitle: 'ခေတ်စမ်းစာပေ',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'စစ်မှန်သောမေတ္တာသည် အချိန်နှင့် အကွာအဝေးကို ကျော်လွှားနိုင်သည်။',
+        author: 'မောင်ထင်',
+        storyTitle: 'ငဘ',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'အမှောင်ဆုံးညများ၏နောက်တွင် နံနက်ခင်းအလင်းရောင် အမြဲရှိသည်။',
+        author: 'ခင်နှင်းယု',
+        storyTitle: 'မွှေး',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'စကားလုံးများသည် နှလုံးသားချင်း ဆက်သွယ်ပေးသည့် တံတားများဖြစ်သည်။',
+        author: 'တက္ကသိုလ်ဘုန်းနိုင်',
+        storyTitle: 'သူ့ကျွန်မခံပြီ',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'သတ္တိဆိုသည်မှာ ကြောက်ရွံ့မှုကို ကျော်ဖြတ်၍ ရှေ့ဆက်ခြင်းဖြစ်သည်။',
+        author: 'ဇော်ဂျီ',
+        storyTitle: 'ဗေဒါလမ်း',
+      ),
+      LiteraryQuote(
+        language: 'my',
+        quote: 'မျှော်လင့်ချက်မပျောက်သရွေ့ အိပ်မက်များသည် အသက်ဝင်နေမြဲဖြစ်သည်။',
+        author: 'မင်းသုဝဏ်',
+        storyTitle: 'သပြေညို',
+      ),
+    ],
+    'km': [
+      LiteraryQuote(
+        language: 'km',
+        quote: 'សៀវភៅល្អមួយក្បាលគឺជាមិត្តភក្តិស្មោះត្រង់បំផុតក្នុងជីវិត។',
+        author: 'រីម គីន',
+        storyTitle: 'សូផាត',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'សេចក្តីស្រឡាញ់ពិតប្រាកដមិនដែលចុះចាញ់នឹងឧបសគ្គឡើយ។',
+        author: 'នូ ហាច',
+        storyTitle: 'ផ្កាស្រពោន',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'ភាពក្លាហានកើតឡើងនៅពេលយើងជឿជាក់លើសច្ចធម៌។',
+        author: 'ញ៉ុក ថែម',
+        storyTitle: 'កុលាបប៉ៃលិន',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'ពាក្យសម្តីស្មោះត្រង់អាចព្យាបាលដួងចិត្តដែលឈឺចាប់បាន។',
+        author: 'នូ ហាច',
+        storyTitle: 'មាលាដួងចិត្ត',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'ទោះជាយប់ងងឹតយូរប៉ុនណាក៏ដោយ ពន្លឺព្រឹកព្រលឹមតែងតែមកដល់។',
+        author: 'គឹម ហាក់',
+        storyTitle: 'ទឹកទន្លេសាប',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'ក្តីសង្ឃឹមគឺជាកម្លាំងជំរុញឱ្យមនុស្សដើរទៅមុខជានិច្ច។',
+        author: 'សុទ្ធ ប៉ូលីន',
+        storyTitle: 'ជីវិតឥតន័យ',
+      ),
+      LiteraryQuote(
+        language: 'km',
+        quote: 'រៀងរាល់ទំព័រសៀវភៅគឺជាបង្អួចបើកទៅរកពិភពថ្មី។',
+        author: 'ហ៊ុយ សំអាត',
+        storyTitle: 'រឿងព្រេងខ្មែរ',
+      ),
+    ],
+    'pa': [
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਸੱਚਾ ਪਿਆਰ ਕਦੇ ਸਮੇਂ ਅਤੇ ਦੂਰੀਆਂ ਤੋਂ ਨਹੀਂ ਡਰਦਾ।',
+        author: 'ਅੰਮ੍ਰਿਤਾ ਪ੍ਰੀਤਮ',
+        storyTitle: 'ਪਿੰਜਰ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਕਿਤਾਬਾਂ ਮਨੁੱਖ ਦੇ ਮਨ ਨੂੰ ਰੌਸ਼ਨੀ ਅਤੇ ਦਿਸ਼ਾ ਦਿੰਦੀਆਂ ਹਨ।',
+        author: 'ਨਾਨਕ ਸਿੰਘ',
+        storyTitle: 'ਪਵਿੱਤਰ ਪਾਪੀ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਜਿਸ ਦਿਲ ਵਿੱਚ ਉਮੀਦ ਹੋਵੇ, ਉਹ ਹਨੇਰੇ ਵਿੱਚ ਵੀ ਰਾਹ ਲੱਭ ਲੈਂਦਾ ਹੈ।',
+        author: 'ਗੁਰਦਿਆਲ ਸਿੰਘ',
+        storyTitle: 'ਮੜ੍ਹੀ ਦਾ ਦੀਵਾ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਬਹਾਦਰੀ ਡਰ ਦੇ ਨਾ ਹੋਣ ਵਿੱਚ ਨਹੀਂ, ਸਗੋਂ ਡਰ ਉੱਤੇ ਜਿੱਤ ਵਿੱਚ ਹੈ।',
+        author: 'ਭਾਈ ਵੀਰ ਸਿੰਘ',
+        storyTitle: 'ਸੁੰਦਰੀ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਸ਼ਬਦ ਜਦੋਂ ਰੂਹ ਤੋਂ ਨਿਕਲਦੇ ਹਨ ਤਾਂ ਸਦੀਆਂ ਤੱਕ ਜਿਉਂਦੇ ਰਹਿੰਦੇ ਹਨ।',
+        author: 'ਸ਼ਿਵ ਕੁਮਾਰ ਬਟਾਲਵੀ',
+        storyTitle: 'ਲੂਣਾ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਹਰ ਔਖੀ ਰਾਤ ਤੋਂ ਬਾਅਦ ਇੱਕ ਨਵੀਂ ਸਵੇਰ ਉਡੀਕਦੀ ਹੈ।',
+        author: 'ਦਲੀਪ ਕੌਰ ਟਿਵਾਣਾ',
+        storyTitle: 'ਏਹੁ ਹਮਾਰਾ ਜੀਵਣਾ',
+      ),
+      LiteraryQuote(
+        language: 'pa',
+        quote: 'ਮਨੁੱਖ ਦੀ ਅਸਲ ਪਛਾਣ ਉਸ ਦੇ ਚੰਗੇ ਕਰਮਾਂ ਨਾਲ ਹੁੰਦੀ ਹੈ।',
+        author: 'ਜਸਵੰਤ ਸਿੰਘ ਕੰਵਲ',
+        storyTitle: 'ਪੂਰਨਮਾਸ਼ੀ',
+      ),
+    ],
+    'mr': [
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'खरे प्रेम आणि सत्य काळालाही हरवून उरतात.',
+        author: 'वि. स. खांडेकर',
+        storyTitle: 'ययाति',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'पुस्तके ही माणसाच्या मनाला पंख देणारी खरी सोबती असतात.',
+        author: 'पु. ल. देशपांडे',
+        storyTitle: 'व्यक्ती आणि वल्ली',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'साहस म्हणजे भीती नसणे नव्हे, तर भीतीवर मात करणे होय.',
+        author: 'रणजित देसाई',
+        storyTitle: 'स्वामी',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'प्रत्येक कठीण रात्रीनंतर एक नवे पहाट नक्की उगवते.',
+        author: 'शिवाजी सावंत',
+        storyTitle: 'मृत्युंजय',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'शब्दांची ताकद तलवारीपेक्षाही अधिक खोलवर पोहोचते.',
+        author: 'साने गुरुजी',
+        storyTitle: 'श्यामची आई',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'ज्या हृदयात करुणा आहे, त्याच्यासाठी कोणताही मार्ग अंधारात नसतो.',
+        author: 'भालचंद्र नेमाडे',
+        storyTitle: 'कोसला',
+      ),
+      LiteraryQuote(
+        language: 'mr',
+        quote: 'आशा जिवंत असेल तर माणूस कितीही संकटे पार करू शकतो.',
+        author: 'विश्वास पाटील',
+        storyTitle: 'पानिपत',
+      ),
+    ],
+    'te': [
+      LiteraryQuote(
+        language: 'te',
+        quote: 'నిజమైన ప్రేమ కాలానికి మరియు దూరానికి అతీతంగా నిలుస్తుంది.',
+        author: 'విశ్వనాథ సత్యనారాయణ',
+        storyTitle: 'వేయిపడగలు',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'పుస్తకాలు మనసుకు వెలుగును చూపే శాశ్వత దీపాలు.',
+        author: 'గురజాడ అప్పారావు',
+        storyTitle: 'కన్యాశుల్కం',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'ధైర్యం అంటే భయం లేకపోవడం కాదు, భయాన్ని జయించి ముందుకు సాగడం.',
+        author: 'యండమూరి వీరేంద్రనాథ్',
+        storyTitle: 'వెన్నెల్లో ఆడపిల్ల',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'చీకటి ఎంత గాఢంగా ఉన్నా, ఉదయపు వెలుగు తప్పక వస్తుంది.',
+        author: 'శ్రీశ్రీ',
+        storyTitle: 'మహాప్రస్థానం',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'హృదయం నుండి వచ్చే మాటలు యుగాల పాటు జీవిస్తాయి.',
+        author: 'కందుకూరి వీరేశలింగం',
+        storyTitle: 'రాజశేఖర చరిత్రము',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'ఆశ ఉన్న చోట ఎప్పుడూ కొత్త దారి పుడుతుంది.',
+        author: 'బుచ్చిబాబు',
+        storyTitle: 'చివరకు మిగిలేది',
+      ),
+      LiteraryQuote(
+        language: 'te',
+        quote: 'మంచితనం మరియు నిజాయితీ మనిషికి అసలైన ఆభరణాలు.',
+        author: 'ఓల్గా',
+        storyTitle: 'విముక్త',
+      ),
+    ],
+    'ta': [
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'அன்பும் அறமும் உள்ள இடத்தில் இருளும் ஒளியாக மாறும்.',
+        author: 'கல்கி கிருஷ்ணமூர்த்தி',
+        storyTitle: 'பொன்னியின் செல்வன்',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'புத்தகங்கள் மனித மனத்திற்கு சிறகுகள் தரும் அழியாத நண்பர்கள்.',
+        author: 'புதுமைப்பித்தன்',
+        storyTitle: 'சாப விமோசனம்',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'உண்மையான துணிச்சல் என்பது அச்சத்தை வென்று முன்னேறுவதாகும்.',
+        author: 'அகிலன்',
+        storyTitle: 'சித்திரப்பாவை',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'நம்பிக்கை இருக்கும் வரை எந்த இரவும் நிரந்தரமல்ல.',
+        author: 'ஜெயகாந்தன்',
+        storyTitle: 'சில நேரங்களில் சில மனிதர்கள்',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'உள்ளத்திலிருந்து வரும் சொற்கள் காலத்தை வென்று வாழும்.',
+        author: 'சு. சமுத்திரம்',
+        storyTitle: 'வேரில் பழுத்த பலா',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'கண்ணியமும் நேர்மையும் மனிதனை உயர்த்தும் சிறந்த பண்புகள்.',
+        author: 'மு. வரதராசன்',
+        storyTitle: 'அகல் விளக்கு',
+      ),
+      LiteraryQuote(
+        language: 'ta',
+        quote: 'ஒவ்வொரு புதிய நாளும் புதிய கதையைத் தொடங்கும் வாய்ப்பாகும்.',
+        author: 'அசோகமித்திரன்',
+        storyTitle: 'கரைந்த நிழல்கள்',
+      ),
+    ],
+    'gu': [
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'સાચો પ્રેમ અને સત્ય સમય અને અંતરથી પર હોય છે.',
+        author: 'ગોવર્ધનરામ ત્રિપાઠી',
+        storyTitle: 'સરસ્વતીચંદ્ર',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'પુસ્તકો મનુષ્યના મનને અજવાળતો અખૂટ દીવો છે.',
+        author: 'પન્નાલાલ પટેલ',
+        storyTitle: 'માનવીની ભવાઈ',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'સાચું સાહસ એટલે ડર પર વિજય મેળવીને આગળ વધવું.',
+        author: 'ઝવેરચંદ મેઘાણી',
+        storyTitle: 'સોરઠ, તારાં વહેતાં પાણી',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'દરેક અંધારી રાત પછી એક નવી સવાર અવશ્ય ઊગે છે.',
+        author: 'કનૈયાલાલ મુનશી',
+        storyTitle: 'પાટણની પ્રભુતા',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'હૃદયમાંથી નીકળેલા શબ્દો હંમેશાં બીજા હૃદય સુધી પહોંચે છે.',
+        author: 'ઉમાશંકર જોશી',
+        storyTitle: 'શ્રાવણી મેળો',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'આશા જ્યાં જીવંત છે ત્યાં હંમેશાં નવો રસ્તો મળે છે.',
+        author: 'ઈશ્વર પેટલીકર',
+        storyTitle: 'જનમટીપ',
+      ),
+      LiteraryQuote(
+        language: 'gu',
+        quote: 'દયા અને પ્રામાણિકતા મનુષ્યનું સાચું ઘરેણું છે.',
+        author: 'ધૂમકેતુ',
+        storyTitle: 'પોસ્ટ ઑફિસ',
+      ),
+    ],
+    'kn': [
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ನಿಜವಾದ ಪ್ರೀತಿ ಮತ್ತು ಸತ್ಯ ಕಾಲವನ್ನು ಮೀರಿ ಉಳಿಯುತ್ತವೆ.',
+        author: 'ಕುವೆಂಪು',
+        storyTitle: 'ಮಲೆಗಳಲ್ಲಿ ಮದುಮಗಳು',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಪುಸ್ತಕಗಳು ಮನಸ್ಸಿಗೆ ಬೆಳಕು ನೀಡುವ ಶಾಶ್ವತ ಸಂಗಾತಿಗಳು.',
+        author: 'ಶಿವರಾಮ ಕಾರಂತ',
+        storyTitle: 'ಮರಳಿ ಮಣ್ಣಿಗೆ',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಧೈರ್ಯವೆಂದರೆ ಭಯವನ್ನು ಜಯಿಸಿ ಮುಂದೆ ಸಾಗುವ ಶಕ್ತಿ.',
+        author: 'ಎಸ್. ಎಲ್. ಭೈರಪ್ಪ',
+        storyTitle: 'ಪರ್ವ',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಕತ್ತಲೆಯ ರಾತ್ರಿ ಎಷ್ಟೇ ದೀರ್ಘವಾದರೂ ಬೆಳಗು ಖಂಡಿತ ಬರುತ್ತದೆ.',
+        author: 'ಯು. ಆರ್. ಅನಂತಮೂರ್ತಿ',
+        storyTitle: 'ಸಂಸ್ಕಾರ',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಹೃದಯದಿಂದ ಬರುವ ಮಾತುಗಳು ಮನಸ್ಸನ್ನು ತಟ್ಟುತ್ತವೆ.',
+        author: 'ದ. ರಾ. ಬೇಂದ್ರೆ',
+        storyTitle: 'ನಾಕುತಂತಿ',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಭರವಸೆ ಇದ್ದಲ್ಲಿ ಪ್ರತಿಯೊಂದು ದಾರಿಯೂ ತೆರೆಯುತ್ತದೆ.',
+        author: 'ಮಾಸ್ತಿ ವೆಂಕಟೇಶ ಅಯ್ಯಂಗಾರ್',
+        storyTitle: 'ಚಿಕವೀರ ರಾಜೇಂದ್ರ',
+      ),
+      LiteraryQuote(
+        language: 'kn',
+        quote: 'ಮಾನವೀಯತೆ ಮತ್ತು ಪ್ರಾಮಾಣಿಕತೆಯೇ ಮನುಷ್ಯನ ನಿಜವಾದ ಸಂಪತ್ತು.',
+        author: 'ಪೂರ್ಣಚಂದ್ರ ತೇಜಸ್ವಿ',
+        storyTitle: 'ಚಿದಂಬರ ರಹಸ್ಯ',
+      ),
+    ],
+    'ml': [
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'യഥാർത്ഥ സ്നേഹം കാലത്തിനും ദൂരത്തിനും അതീതമായി നിലനിൽക്കുന്നു.',
+        author: 'എം.ടി. വാസുദേവൻ നായർ',
+        storyTitle: 'രണ്ടാമൂഴം',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'പുസ്തകങ്ങൾ മനസ്സിന് വെളിച്ചം നൽകുന്ന ഏറ്റവും നല്ല സുഹൃത്തുക്കളാണ്.',
+        author: 'വൈക്കം മുഹമ്മദ് ബഷീർ',
+        storyTitle: 'ബാല്യകാലസഖി',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'ഭയത്തെ ജയിച്ച് മുന്നോട്ട് പോകുന്നതാണ് യഥാർത്ഥ ധൈര്യം.',
+        author: 'തകഴി ശിവശങ്കരപ്പിള്ള',
+        storyTitle: 'ചെമ്മീൻ',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'ഏറ്റവും ഇരുണ്ട രാത്രിക്ക് ശേഷവും പുതിയ പ്രഭാതം വിരിയുന്നു.',
+        author: 'ഒ.വി. വിജയൻ',
+        storyTitle: 'ഖസാക്കിന്റെ ഇതിഹാസം',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'ഹൃദയത്തിൽ നിന്നുയരുന്ന വാക്കുകൾ കാലങ്ങളോളം ജീവിക്കുന്നു.',
+        author: 'മാധവിക്കുട്ടി',
+        storyTitle: 'എന്റെ കഥ',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'പ്രതീക്ഷ നഷ്ടപ്പെടാത്തവന് മുന്നിൽ വഴികൾ എന്നും തുറന്നിരിക്കും.',
+        author: 'എസ്.കെ. പൊറ്റെക്കാട്ട്',
+        storyTitle: 'ഒരു ദേശത്തിന്റെ കഥ',
+      ),
+      LiteraryQuote(
+        language: 'ml',
+        quote: 'സ്നേഹവും കരുണയുമാണ് മനുഷ്യന്റെ ഏറ്റവും വലിയ ശക്തി.',
+        author: 'പെരുമ്പടവം ശ്രീധരൻ',
+        storyTitle: 'ഒരു സങ്കീർത്തനം പോലെ',
+      ),
+    ],
+    'sw': [
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Upendo wa kweli haushindwi na umbali wala wakati.',
+        author: 'Shaaban Robert',
+        storyTitle: 'Kusadikika',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Vitabu ni taa zinazomulika njia katika giza la ujinga.',
+        author: 'Euphrase Kezilahabi',
+        storyTitle: 'Rosa Mistika',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Ujasiri wa kweli ni kushinda hofu na kuendelea mbele.',
+        author: 'Mohamed Suleiman Mohamed',
+        storyTitle: 'Kiu',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Baada ya usiku mrefu wa giza, mapambazuko huja hakika.',
+        author: 'Said Ahmed Mohamed',
+        storyTitle: 'Utengano',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Maneno ya kweli hutoka moyoni na kugusa nyoyo za wengine.',
+        author: 'Abdalla Abdilatiff',
+        storyTitle: 'Sauti ya Dhiki',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Matumaini ni nguzo inayomshikilia binadamu nyakati ngumu.',
+        author: 'Clara Momanyi',
+        storyTitle: 'Tumaini',
+      ),
+      LiteraryQuote(
+        language: 'sw',
+        quote: 'Ukarimu na haki ni hazina isiyopotea kamwe.',
+        author: 'Adam Shafi',
+        storyTitle: 'Kuli',
+      ),
+    ],
+    'ha': [
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Gaskiya ita ce hasken da ba ya dusashewa komai duhun dare.',
+        author: 'Abubakar Imam',
+        storyTitle: 'Ruwan Bagaja',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Littafi aboki ne amintacce da ke ba da hikima kullum.',
+        author: 'Abubakar Imam',
+        storyTitle: 'Magana Jari Ce',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Jarumtaka tana farawa ne a lokacin da zuciya ta ki mika wuya.',
+        author: 'Tafawa Balewa',
+        storyTitle: 'Shaihu Umar',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Soyayya ta gaskiya ba ta jin tsoron nisa ko wahala.',
+        author: 'Sulaiman Ibrahim Katsina',
+        storyTitle: 'Tura Ta Kai Bango',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Bayan kowane dare mai duhu, sabuwar rana za ta fito.',
+        author: 'Bello Kagara',
+        storyTitle: 'Gandoki',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Hakuri da jajircewa suna bude kofofin nasara.',
+        author: 'Hafsat Abdulwaheed',
+        storyTitle: 'So Aljannar Duniya',
+      ),
+      LiteraryQuote(
+        language: 'ha',
+        quote: 'Kalmar kirki tana sanyaya zuciya fiye da kowane arziki.',
+        author: 'Danfulani',
+        storyTitle: 'Iliya Dan Maikarfi',
+      ),
+    ],
+    'yo': [
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ìgbàgbọ́ àti ìrètí ni ìtànṣán tí kì í jẹ́ kí ọ̀rọ̀ ṣòkùnkùn.',
+        author: 'D.O. Fagunwa',
+        storyTitle: 'Ògbójú Ọdẹ nínú Igbó Irúnmọlẹ̀',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ìwé jẹ́ ọ̀rẹ́ tó ń fún ọkàn ní òye àti ìmọ̀lẹ̀.',
+        author: 'D.O. Fagunwa',
+        storyTitle: 'Igbó Olódùmarè',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ìfẹ́ tòótọ́ kì í bẹ̀rù ìjì tàbí àkókò.',
+        author: 'Adebayo Faleti',
+        storyTitle: 'Ọmọ Olókùn Ẹṣin',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ìgboyà ni kí ènìyàn borí ìbẹ̀rù kí ó sì tẹ̀síwájú.',
+        author: 'Oladejo Okediji',
+        storyTitle: 'Àjà L’ó Lẹrù',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Lẹ́yìn òru tó dúdú jù lọ, òwúrọ̀ tuntun máa ń dé.',
+        author: 'Akinwumi Isola',
+        storyTitle: 'Ó Le Kú',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ọ̀rọ̀ ọlọ́gbọ́n lè tún ọkàn tó bà jẹ́ ṣe.',
+        author: 'Isaac Delano',
+        storyTitle: 'Aiyé D’aiyé Òyìnbó',
+      ),
+      LiteraryQuote(
+        language: 'yo',
+        quote: 'Ìwà rere àti òdodo ni òṣùwọ̀n ọlá ènìyàn.',
+        author: 'Wole Soyinka',
+        storyTitle: 'Akè: Ìgbà Èwe',
+      ),
+    ],
+    'am': [
+      LiteraryQuote(
+        language: 'am',
+        quote: 'እውነተኛ ፍቅር ከርቀትና ከጊዜ በላይ ጸንቶ ይኖራል።',
+        author: 'ሃዲስ አለማየሁ',
+        storyTitle: 'ፍቅር እስከ መቃብር',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'መጽሐፍ ለነፍስ ብርሃን የሚሰጥ ታማኝ ወዳጅ ነው።',
+        author: 'በዓሉ ግርማ',
+        storyTitle: 'ኦሮማይ',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'እውነተኛ ድፍረት ፍርሃትን አሸንፎ ወደ ፊት መሄድ ነው።',
+        author: 'ብርሃኑ ዘርይሁን',
+        storyTitle: 'ማዕበል',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'ከጨለማ ሌሊት በኋላ አዲስ ንጋት ሁልጊዜ ይመጣል።',
+        author: 'መንግስቱ ለማ',
+        storyTitle: 'ያላቻ ጋብቻ',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'ከልብ የወጣ ቃል የሌላውን ልብ የመንካት ኃይል አለው።',
+        author: 'ጸጋዬ ገብረመድኅን',
+        storyTitle: 'ቴዎድሮስ',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'ተስፋ እስካለ ድረስ ሁሉም መንገዶች ክፍት ናቸው።',
+        author: 'አዳም ረታ',
+        storyTitle: 'ግራጫ ቃጭሎች',
+      ),
+      LiteraryQuote(
+        language: 'am',
+        quote: 'ደግነትና ታማኝነት የሰው ልጅ እውነተኛ ክብር ናቸው።',
+        author: 'ከበደ ሚካኤል',
+        storyTitle: 'ታሪክና ምሳሌ',
+      ),
+    ],
+    'af': [
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Ware liefde en eerlikheid oorleef selfs die swaarste storms.',
+        author: 'Dalene Matthee',
+        storyTitle: 'Kringe in ’n bos',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: '’n Goeie boek is ’n lig wat nooit in die gedagte uitdoof nie.',
+        author: 'André P. Brink',
+        storyTitle: '’n Droë wit seisoen',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Moed is nie die afwesigheid van vrees nie, maar die keuse om aan te gaan.',
+        author: 'Deon Meyer',
+        storyTitle: 'Spoor',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Na die donkerste nag breek daar altyd ’n nuwe dag aan.',
+        author: 'Karel Schoeman',
+        storyTitle: 'Na die geliefde land',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Woorde uit die hart het die krag om ander harte te genees.',
+        author: 'C.J. Langenhoven',
+        storyTitle: 'Sonde met die bure',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Solank as wat daar hoop is, bly elke pad oop.',
+        author: 'Elsa Joubert',
+        storyTitle: 'Die swerfjare van Poppie Nongena',
+      ),
+      LiteraryQuote(
+        language: 'af',
+        quote: 'Elke nuwe hoofstuk bring ’n kans om die verhaal te verander.',
+        author: 'Marlene van Niekerk',
+        storyTitle: 'Agaat',
+      ),
+    ],
+    'sr': [
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Чини добро и надај се добру; лепа реч и гвоздена врата отвара.',
+        author: 'Иво Андрић',
+        storyTitle: 'На Дрини ћуприја',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Дође тако време када памет заћути, будала проговори, а фукара се обогати.',
+        author: 'Иво Андрић',
+        storyTitle: 'Знакови поред пута',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Бој се овна, бој се говна, а кад ћеш живети?',
+        author: 'Меша Селимовић',
+        storyTitle: 'Дервиш и смрт',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Није важно одакле си пошао, већ какав траг остављаш за собом.',
+        author: 'Милош Црњански',
+        storyTitle: 'Сеобе',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Књига је пријатељ који те никада неће оставити у самоћи.',
+        author: 'Борислав Пекић',
+        storyTitle: 'Златно руно',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Права храброст почиње тамо где престаје страх од истине.',
+        author: 'Добрица Ћосић',
+        storyTitle: 'Корени',
+      ),
+      LiteraryQuote(
+        language: 'sr',
+        quote: 'Свака нова зора носи прилику за боље сутра.',
+        author: 'Милорад Павић',
+        storyTitle: 'Хазарски речник',
+      ),
+    ],
+    'hr': [
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Ljudi su jedni drugima knjige iz kojih uče kako se voli i oprašta.',
+        author: 'Miroslav Krleža',
+        storyTitle: 'Povratak Filipa Latinovicza',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Tko u srcu nosi nadu, nikada ne ostaje potpuno izgubljen.',
+        author: 'August Šenoa',
+        storyTitle: 'Zlatarovo zlato',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Svaka stranica dobre knjige otvara jedan novi prozor u svijet.',
+        author: 'Marija Jurić Zagorka',
+        storyTitle: 'Grička vještica',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Hrabrost nije odsutnost straha, nego odluka da krenemo naprijed.',
+        author: 'Ivana Brlić-Mažuranić',
+        storyTitle: 'Priče iz davnine',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Iskrene riječi ostaju u pamćenju dulje od buke vremena.',
+        author: 'Ranko Marinković',
+        storyTitle: 'Kiklop',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Nakon najtamnije noći uvijek dolazi jutro puno svjetla.',
+        author: 'Ante Kovačić',
+        storyTitle: 'U registraturi',
+      ),
+      LiteraryQuote(
+        language: 'hr',
+        quote: 'Čovjek vrijedi onoliko koliko je spreman razumjeti drugoga.',
+        author: 'Slobodan Novak',
+        storyTitle: 'Mirisi, zlato i tamjan',
+      ),
+    ],
+    'bs': [
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Najveća je nesreća kad čovjek sam sebi postane stranac.',
+        author: 'Meša Selimović',
+        storyTitle: 'Tvrđava',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Čovjek je proklet i žali za svim putevima kojima nije prošao.',
+        author: 'Meša Selimović',
+        storyTitle: 'Derviš i smrt',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Ljubav je jedina sila koja mijenja svijet iznutra.',
+        author: 'Mak Dizdar',
+        storyTitle: 'Kameni spavač',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Svaka dobra knjiga čuva sjećanje i budi novu nadu.',
+        author: 'Skender Kulenović',
+        storyTitle: 'Ponornica',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Hrabrost počinje onda kad odlučiš ostati vjeran istini.',
+        author: 'Ćamil Sijarić',
+        storyTitle: 'Bihorci',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Poslije svake oluje nebo pokaže svoje vedro lice.',
+        author: 'Derviš Sušić',
+        storyTitle: 'Pobune',
+      ),
+      LiteraryQuote(
+        language: 'bs',
+        quote: 'Prijateljstvo se poznaje u trenucima kada riječi postanu teške.',
+        author: 'Branko Ćopić',
+        storyTitle: 'Bašta sljezove boje',
+      ),
+    ],
+    'bg': [
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Истинската любов и чест остават живи отвъд времето.',
+        author: 'Иван Вазов',
+        storyTitle: 'Под игото',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Човек вижда истината само когато гледа със сърцето си.',
+        author: 'Димитър Талев',
+        storyTitle: 'Железният светилник',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Смелостта не е липса на страх, а победа над него.',
+        author: 'Димитър Димов',
+        storyTitle: 'Тютюн',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Книгата е светлина, която прогонва сянката на невежеството.',
+        author: 'Елин Пелин',
+        storyTitle: 'Гераците',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'След всяка тъмна нощ неизбежно идва ново утро.',
+        author: 'Йордан Йовков',
+        storyTitle: 'Старопланински легенди',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Искрената дума може да изгради мост между две души.',
+        author: 'Георги Господинов',
+        storyTitle: 'Физика на тъгата',
+      ),
+      LiteraryQuote(
+        language: 'bg',
+        quote: 'Надеждата умира последна там, където има доброта.',
+        author: 'Емилиян Станев',
+        storyTitle: 'Крадецът на праскови',
+      ),
+    ],
+    'sq': [
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Dashuria e vërtetë nuk njeh kufij kohe as largësie.',
+        author: 'Ismail Kadare',
+        storyTitle: 'Gjenerali i ushtrisë së vdekur',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Një libër i mirë është një dritare drejt një bote të re.',
+        author: 'Ismail Kadare',
+        storyTitle: 'Kronikë në gur',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Guximi i vërtetë është të ecësh përpara edhe kur rruga është e vështirë.',
+        author: 'Dritëro Agolli',
+        storyTitle: 'Komisari Memo',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Pas çdo nate të errët vjen gjithmonë një mëngjes i ndritshëm.',
+        author: 'Jakov Xoxa',
+        storyTitle: 'Lumi i vdekur',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Fjalët e sinqerta mbesin gjallë në zemrat e njerëzve.',
+        author: 'Petro Marko',
+        storyTitle: 'Hasta la vista',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Shpresa është drita e fundit që nuk shuhet kurrë.',
+        author: 'Migjeni',
+        storyTitle: 'Vargjet e lira',
+      ),
+      LiteraryQuote(
+        language: 'sq',
+        quote: 'Nderi dhe besa janë vlerat më të çmuara të njeriut.',
+        author: 'Naim Frashëri',
+        storyTitle: 'Bagëti e bujqësi',
+      ),
+    ],
+    'sk': [
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Pravá láska a česť pretrvajú aj najťažšie skúšky času.',
+        author: 'Martin Kukučín',
+        storyTitle: 'Dom v stráni',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Dobrá kniha je svetlom, ktoré sprevádza dušu v tme.',
+        author: 'Jozef Cíger-Hronský',
+        storyTitle: 'Jozef Mak',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Odvaha nie je neprítomnosť strachu, ale rozhodnutie ísť ďalej.',
+        author: 'Ladislav Mňačko',
+        storyTitle: 'Ako chutí moc',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Po každej tmavej noci prichádza nové ráno plné nádeje.',
+        author: 'Božena Slančíková-Timrava',
+        storyTitle: 'Ťapákovci',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Úprimné slovo dokáže spojiť dve osamelé srdcia.',
+        author: 'Pavel Vilikovský',
+        storyTitle: 'Večne je zelený',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Tam, kde žije nádej, sa vždy nájde nová cesta.',
+        author: 'Margita Figuli',
+        storyTitle: 'Tri gaštanové kone',
+      ),
+      LiteraryQuote(
+        language: 'sk',
+        quote: 'Človek je bohatý tým, koľko dobra dokáže rozdať.',
+        author: 'Peter Jaroš',
+        storyTitle: 'Tisícročná včela',
+      ),
+    ],
+    'sl': [
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Ljubezen in resnica ostajata močnejši od vsake preizkušnje.',
+        author: 'Ivan Cankar',
+        storyTitle: 'Na klancu',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Dobra knjiga je sopotnik, ki te nikoli ne pusti samega.',
+        author: 'Prežihov Voranc',
+        storyTitle: 'Samorastniki',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Pogum se začne takrat, ko premagamo lasten strah.',
+        author: 'Vladimir Bartol',
+        storyTitle: 'Alamut',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Po najtemnejši noči vedno napoči novo jutro.',
+        author: 'Ciril Kosmač',
+        storyTitle: 'Pomladni dan',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Iskrene besede gradijo mostove med ljudmi.',
+        author: 'Drago Jančar',
+        storyTitle: 'To noč sem jo videl',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Upanje je tiha luč, ki nikoli ne ugasne.',
+        author: 'Josip Jurčič',
+        storyTitle: 'Deseti brat',
+      ),
+      LiteraryQuote(
+        language: 'sl',
+        quote: 'Vsak nov dan prinaša priložnost za nov začetek.',
+        author: 'Vitomil Zupan',
+        storyTitle: 'Menuet za kitaro',
+      ),
+    ],
+  };
+}

@@ -5,6 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../../services/story_service.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../dashboard/web_story_dashboard_screen.dart';
 import '../../interactive_story_dashboard_screen.dart';
 import '../create/web_create_story_modal.dart';
@@ -116,7 +119,6 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   }
 
   Future<void> _createStoryInFirestore(Map<String, dynamic> storyData, bool isPublished) async {
-    final l10n = AppLocalizations.of(context)!;
     final storyService = StoryService.instance;
     try {
       final userDoc = await FirebaseFirestore.instance.collection('users').doc(currentUserId).get();
@@ -131,23 +133,27 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
       } else if (storyData["img"] != null && storyData["img"].toString().startsWith('http')) {
         storyData["coverUrl"] = storyData["img"];
       } else {
-        storyData["coverUrl"] = "https://picsum.photos/300/450";
-        storyData["img"] = storyData["coverUrl"];
+        storyData["coverUrl"] = "";
+        storyData["img"] = "";
       }
 
       await storyService.createStory(storyData: storyData, authorName: authorName, isPublished: isPublished);
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
+        final tokens = CodexTokens.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.greenAccent),
+                Icon(Icons.check_circle, color: tokens.statusSuccess),
                 const SizedBox(width: 8),
-                Text(l10n.draftSaved),
+                Text(
+                  l10n.draftSaved,
+                  style: GoogleFonts.outfit(color: tokens.textPrimary),
+                ),
               ],
             ),
-            backgroundColor: const Color(0xFF1E1E2C),
+            backgroundColor: tokens.surfaceElevated,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -155,11 +161,11 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
       }
     } catch (e) {
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.error(e.toString())),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: CodexTokens.of(context).statusDanger,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -168,47 +174,65 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   }
 
   Future<void> _confirmDeleteStory(String storyId, String storyTitle) async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final bool isTr = l10n.localeName == 'tr';
     final bool? shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF14141E),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        title: Text(l10n.hikayeyiSil, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          "\"$storyTitle\" adlı hikayeyi ve tüm bölümlerini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.",
-          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.vazgec, style: GoogleFonts.outfit(color: Colors.white60)),
+      builder: (dlgCtx) {
+        final tokens = CodexTokens.of(dlgCtx);
+        return AlertDialog(
+          backgroundColor: tokens.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: tokens.borderSubtle),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          title: Text(
+            l10n.hikayeyiSil,
+            style: GoogleFonts.outfit(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.bold,
             ),
-            child: Text(l10n.yesDelete, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           ),
-        ],
-      ),
+          content: Text(
+            isTr
+                ? "\"$storyTitle\" adlı hikayeyi ve tüm bölümlerini kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz."
+                : "Are you sure you want to permanently delete \"$storyTitle\" and all of its chapters? This action cannot be undone.",
+            style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dlgCtx, false),
+              child: Text(
+                l10n.vazgec,
+                style: GoogleFonts.outfit(color: tokens.textSecondary),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dlgCtx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: tokens.statusDanger,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: Text(l10n.yesDelete, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      },
     );
 
     if (shouldDelete == true) {
       try {
-        await FirebaseFirestore.instance.collection('stories').doc(storyId).delete();
+        await StoryService.instance.deleteStory(storyId);
         if (mounted) {
+          final tokens = CodexTokens.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.hikayeBasariylaSilindi),
-              backgroundColor: const Color(0xFF1E1E2C),
+              content: Text(
+                l10n.hikayeBasariylaSilindi,
+                style: GoogleFonts.outfit(color: tokens.textPrimary),
+              ),
+              backgroundColor: tokens.surfaceElevated,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -216,7 +240,10 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.redAccent),
+            SnackBar(
+              content: Text(l10n.error(e.toString())),
+              backgroundColor: CodexTokens.of(context).statusDanger,
+            ),
           );
         }
       }
@@ -232,28 +259,40 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
 
     if (currentUserId.isEmpty) {
       return Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0A0A10) : const Color(0xFFF5F5F7),
+        backgroundColor: tokens.bgCanvas,
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.lock_outline_rounded, size: 64, color: Colors.orangeAccent),
-              const SizedBox(height: 16),
-              Text(
-                "Yazarlık Stüdyosu'na erişmek için lütfen giriş yapın.",
-                style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white70),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.lock_outline_rounded, size: 64, color: tokens.accentPrimary),
+                const SizedBox(height: 16),
+                Text(
+                  isTr
+                      ? "Yazarlık Stüdyosu'na erişmek için lütfen giriş yapın."
+                      : "Please sign in to access the Writer Studio.",
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF09090F) : const Color(0xFFF5F5F7),
+      backgroundColor: tokens.bgCanvas,
       body: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
@@ -310,51 +349,63 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                           totalChapters,
                         ),
 
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 36),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // 2. DASHBOARD TOOLS (Tabs, Search, Sort)
-                              _buildDashboardToolbar(l10n, isDark, allDocs),
-                              const SizedBox(height: 32),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final bool isWide = constraints.maxWidth >= 980;
+                            final double hPad = isWide ? 48.0 : 20.0;
+                            final mainContent = _buildActiveTabContent(
+                              context,
+                              l10n,
+                              isDark,
+                              allDocs,
+                              totalReads,
+                              totalLikes,
+                              storyCount,
+                              followersCount,
+                              totalChapters,
+                              storySnapshot.connectionState == ConnectionState.waiting,
+                            );
+                            final sidebar = _buildDesktopSidebar(
+                              isDark,
+                              followersCount,
+                              totalLikes,
+                              storyCount,
+                              totalReads,
+                            );
 
-                              Row(
+                            return Padding(
+                              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: isWide ? 36 : 24),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // 3. MAIN CONTENT: STORY GRID OR ANALYTICS
-                                  Expanded(
-                                    flex: 68,
-                                    child: _buildActiveTabContent(
-                                      context,
-                                      l10n,
-                                      isDark,
-                                      allDocs,
-                                      totalReads,
-                                      totalLikes,
-                                      storyCount,
-                                      followersCount,
-                                      totalChapters,
-                                      storySnapshot.connectionState == ConnectionState.waiting,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 32),
+                                  // 2. DASHBOARD TOOLS (Tabs, Search, Sort)
+                                  _buildDashboardToolbar(l10n, isDark, allDocs),
+                                  const SizedBox(height: 32),
 
-                                  // 4. DESKTOP SIDEBAR: WRITER TOOLS & ACTIVITY
-                                  Expanded(
-                                    flex: 32,
-                                    child: _buildDesktopSidebar(
-                                      isDark,
-                                      followersCount,
-                                      totalLikes,
-                                      storyCount,
-                                      totalReads,
+                                  if (isWide)
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // 3. MAIN CONTENT: STORY GRID OR ANALYTICS
+                                        Expanded(flex: 68, child: mainContent),
+                                        const SizedBox(width: 32),
+                                        // 4. DESKTOP SIDEBAR: WRITER TOOLS & ACTIVITY
+                                        Expanded(flex: 32, child: sidebar),
+                                      ],
+                                    )
+                                  else
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        mainContent,
+                                        const SizedBox(height: 32),
+                                        sidebar,
+                                      ],
                                     ),
-                                  ),
                                 ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 80),
@@ -382,6 +433,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     int storyCount,
     int totalChapters,
   ) {
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(40, 40, 40, 32),
@@ -390,11 +444,11 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF181824), const Color(0xFF0D0D15)]
-              : [Colors.white, const Color(0xFFF0F0F5)],
+              ? [tokens.surfaceCard, tokens.bgCanvas]
+              : [tokens.surfaceCard, tokens.surfaceElevated],
         ),
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          bottom: BorderSide(color: tokens.borderSubtle),
         ),
       ),
       child: LayoutBuilder(
@@ -404,22 +458,11 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
           final authorInfo = Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
+              CodexAvatar(
+                imageUrl: profilePic,
+                name: userName,
                 radius: 40,
-                backgroundColor: Colors.orange,
-                backgroundImage: (profilePic != null && profilePic.isNotEmpty)
-                    ? NetworkImage(profilePic)
-                    : null,
-                child: (profilePic == null || profilePic.isEmpty)
-                    ? Text(
-                        userName.isNotEmpty ? userName[0].toUpperCase() : 'Y',
-                        style: GoogleFonts.outfit(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      )
-                    : null,
+                showBorder: true,
               ),
               const SizedBox(width: 20),
               Expanded(
@@ -432,22 +475,26 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                       spacing: 8,
                       runSpacing: 4,
                       children: [
-                        Text(l10n.hosGeldinUsername(FirebaseAuth.instance.currentUser?.displayName ?? 'Yazar'), style: GoogleFonts.outfit(
+                        Text(
+                          l10n.hosGeldinUsername(FirebaseAuth.instance.currentUser?.displayName ?? userName),
+                          style: GoogleFonts.outfit(
                             fontSize: 24,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -0.5,
-                            color: isDark ? Colors.white : Colors.black87,
+                            color: tokens.textPrimary,
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.15),
+                            color: tokens.accentPrimary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
+                            border: Border.all(color: tokens.accentPrimary.withValues(alpha: 0.4)),
                           ),
-                          child: Text(l10n.yazarStudyosu1, style: GoogleFonts.outfit(
-                              color: Colors.orangeAccent,
+                          child: Text(
+                            l10n.yazarStudyosu1,
+                            style: GoogleFonts.outfit(
+                              color: tokens.accentText,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.8,
@@ -457,7 +504,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(l10n.yeniKurgulariniYazBolumlerini, style: GoogleFonts.outfit(fontSize: 13, color: Colors.white60),
+                    Text(
+                      l10n.yeniKurgulariniYazBolumlerini,
+                      style: GoogleFonts.outfit(fontSize: 13, color: tokens.textSecondary),
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -467,7 +516,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                         ElevatedButton.icon(
                           onPressed: _openCreateStoryModal,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF6B00),
+                            backgroundColor: tokens.accentPrimary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -475,21 +524,21 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                           ),
                           icon: const Icon(Icons.add_rounded, size: 18),
                           label: Text(
-                            "Yeni Hikaye Yaz",
+                            isTr ? "Yeni Hikaye Yaz" : "Write New Story",
                             style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         ),
                         OutlinedButton.icon(
                           onPressed: _openCreateCodysScreen,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+                            foregroundColor: tokens.textPrimary,
+                            side: BorderSide(color: tokens.borderSubtle),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
-                          icon: const Icon(Icons.auto_awesome_rounded, color: Colors.orangeAccent, size: 15),
+                          icon: Icon(Icons.auto_awesome_rounded, color: tokens.accentText, size: 15),
                           label: Text(
-                            "Cody's Teaser Paylaş",
+                            isTr ? "Cody's Teaser Paylaş" : "Share Cody's Teaser",
                             style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
                           ),
                         ),
@@ -501,7 +550,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
             ],
           );
 
-          final highlights = _buildHeroHighlights(isDark, totalReads, followers, storyCount, totalChapters);
+          final highlights = _buildHeroHighlights(tokens, isTr, totalReads, followers, storyCount, totalChapters);
 
           if (isStacked) {
             return Column(
@@ -526,36 +575,36 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     );
   }
 
-  Widget _buildHeroHighlights(bool isDark, int totalReads, int followers, int storyCount, int totalChapters) {
+  Widget _buildHeroHighlights(CodexTokens tokens, bool isTr, int totalReads, int followers, int storyCount, int totalChapters) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _highlightItem("Hikayeler", "$storyCount", Icons.library_books_rounded, Colors.orangeAccent),
-          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.white10),
-          _highlightItem("Bölümler", "$totalChapters", Icons.format_list_numbered_rounded, Colors.cyanAccent),
-          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.white10),
-          _highlightItem("Okunma", _formatNumber(totalReads), Icons.remove_red_eye_rounded, Colors.greenAccent),
-          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.white10),
-          _highlightItem("Takipçi", _formatNumber(followers), Icons.people_alt_rounded, Colors.orangeAccent),
+          _highlightItem(tokens, isTr ? "Hikayeler" : "Stories", "$storyCount", Icons.library_books_rounded, tokens.accentText),
+          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: tokens.borderSubtle),
+          _highlightItem(tokens, isTr ? "Bölümler" : "Chapters", "$totalChapters", Icons.format_list_numbered_rounded, tokens.accentSecondary),
+          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: tokens.borderSubtle),
+          _highlightItem(tokens, isTr ? "Okunma" : "Reads", _formatNumber(totalReads), Icons.remove_red_eye_rounded, tokens.statusSuccess),
+          Container(width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 16), color: tokens.borderSubtle),
+          _highlightItem(tokens, isTr ? "Takipçi" : "Followers", _formatNumber(followers), Icons.people_alt_rounded, tokens.accentPrimary),
         ],
       ),
     );
   }
 
-  Widget _highlightItem(String label, String value, IconData icon, Color color) {
+  Widget _highlightItem(CodexTokens tokens, String label, String value, IconData icon, Color color) {
     return Column(
       children: [
         Icon(icon, color: color, size: 18),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white54, fontWeight: FontWeight.w600)),
+        Text(value, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w900, color: tokens.textPrimary)),
+        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: tokens.textSecondary, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -579,6 +628,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
       return 0;
     }
 
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isTight = constraints.maxWidth < 1100;
@@ -588,17 +640,17 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
           physics: const BouncingScrollPhysics(),
           child: Row(
             children: [
-              _buildDesktopTab("Tüm Hikayeler", 'all', Icons.auto_awesome_mosaic_rounded, countForTab('all')),
+              _buildDesktopTab(isTr ? "Tüm Hikayeler" : "All Stories", 'all', Icons.auto_awesome_mosaic_rounded, countForTab('all')),
               const SizedBox(width: 8),
-              _buildDesktopTab("Devam Edenler", 'ongoing', Icons.edit_note_rounded, countForTab('ongoing')),
+              _buildDesktopTab(isTr ? "Devam Edenler" : "Ongoing", 'ongoing', Icons.edit_note_rounded, countForTab('ongoing')),
               const SizedBox(width: 8),
-              _buildDesktopTab("Tamamlananlar", 'completed', Icons.check_circle_rounded, countForTab('completed')),
+              _buildDesktopTab(isTr ? "Tamamlananlar" : "Completed", 'completed', Icons.check_circle_rounded, countForTab('completed')),
               const SizedBox(width: 8),
-              _buildDesktopTab("Taslaklar", 'drafts', Icons.description_rounded, countForTab('drafts')),
+              _buildDesktopTab(l10n.draft, 'drafts', Icons.description_rounded, countForTab('drafts')),
               const SizedBox(width: 8),
-              _buildDesktopTab("İnteraktif", 'interactive', Icons.alt_route_rounded, countForTab('interactive')),
+              _buildDesktopTab(l10n.badgeInteractive, 'interactive', Icons.alt_route_rounded, countForTab('interactive')),
               const SizedBox(width: 8),
-              _buildDesktopTab("Analiz", 'analytics', Icons.bar_chart_rounded, null),
+              _buildDesktopTab(isTr ? "Analiz" : "Analytics", 'analytics', Icons.bar_chart_rounded, null),
             ],
           ),
         );
@@ -606,21 +658,21 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
         final sortWidget = Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF14141E),
+            color: tokens.surfaceCard,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: tokens.borderSubtle),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: _sortBy,
-              dropdownColor: const Color(0xFF1A1A28),
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
-              icon: const Icon(Icons.sort_rounded, color: Colors.white60, size: 18),
+              dropdownColor: tokens.surfaceElevated,
+              style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 13),
+              icon: Icon(Icons.sort_rounded, color: tokens.textSecondary, size: 18),
               items: [
                 DropdownMenuItem(value: 'updatedAt', child: Text(l10n.sonGuncellenen)),
                 DropdownMenuItem(value: 'views', child: Text(l10n.enCokOkunan)),
                 DropdownMenuItem(value: 'likes', child: Text(l10n.enCokBegenilen)),
-                DropdownMenuItem(value: 'title', child: Text("Alfabetik")),
+                DropdownMenuItem(value: 'title', child: Text(isTr ? "Alfabetik" : "Alphabetical")),
               ],
               onChanged: (val) {
                 if (val != null) setState(() => _sortBy = val);
@@ -633,22 +685,22 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
           width: isTight ? null : 240,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF14141E),
+            color: tokens.surfaceCard,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: tokens.borderSubtle),
           ),
           child: Row(
             children: [
-              const Icon(Icons.search_rounded, color: Colors.white54, size: 18),
+              Icon(Icons.search_rounded, color: tokens.textSecondary, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
-                  style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
+                  style: GoogleFonts.outfit(fontSize: 13, color: tokens.textPrimary),
                   decoration: InputDecoration(
                     hintText: l10n.searchInStories,
-                    hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white38),
+                    hintStyle: GoogleFonts.outfit(fontSize: 13, color: tokens.textMuted),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
@@ -661,7 +713,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                     _searchController.clear();
                     setState(() => _searchQuery = "");
                   },
-                  child: const Icon(Icons.close_rounded, color: Colors.white54, size: 16),
+                  child: Icon(Icons.close_rounded, color: tokens.textSecondary, size: 16),
                 ),
             ],
           ),
@@ -699,6 +751,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
 
   Widget _buildDesktopTab(String label, String tab, IconData icon, int? count) {
     final isSelected = _currentTab == tab;
+    final tokens = CodexTokens.of(context);
 
     return InkWell(
       onTap: () => setState(() => _currentTab = tab),
@@ -707,22 +760,22 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.orange.withValues(alpha: 0.15) : const Color(0xFF14141E),
+          color: isSelected ? tokens.accentPrimary.withValues(alpha: 0.15) : tokens.surfaceCard,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.08),
+            color: isSelected ? tokens.accentPrimary : tokens.borderSubtle,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? Colors.orangeAccent : Colors.white60, size: 16),
+            Icon(icon, color: isSelected ? tokens.accentText : tokens.textSecondary, size: 16),
             const SizedBox(width: 8),
             Text(
               label,
               style: GoogleFonts.outfit(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 13,
-                color: isSelected ? Colors.orangeAccent : Colors.white70,
+                color: isSelected ? tokens.accentText : tokens.textPrimary,
               ),
             ),
             if (count != null) ...[
@@ -730,13 +783,13 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.orange : Colors.white.withValues(alpha: 0.08),
+                  color: isSelected ? tokens.accentPrimary : tokens.surfaceElevated,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   "$count",
                   style: GoogleFonts.outfit(
-                    color: isSelected ? Colors.white : Colors.white60,
+                    color: isSelected ? Colors.white : tokens.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -766,11 +819,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     }
 
     if (isLoading && allDocs.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 80),
-          child: CircularProgressIndicator(color: Colors.orangeAccent),
-        ),
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: SearchResultSkeleton(count: 4),
       );
     }
 
@@ -851,25 +902,27 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   }
 
   Widget _buildDesktopStoryCard(String id, Map<String, dynamic> data) {
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
     final isPublished = data['isPublished'] == true;
     final isCompleted = data['isCompleted'] == true;
     final isInteractive = data['storyFormat'] == 'interactive';
-    final int chapterCount = data['chapterCount'] ?? 0;
+    final int chapterCount = (data['chapterCount'] as num? ?? 0).toInt();
     final int views = (data['stats']?['views'] as num? ?? 0).toInt();
     final int likes = (data['stats']?['likes'] as num? ?? 0).toInt();
-    final String title = data['title'] ?? "İsimsiz Hikaye";
+    final String title = data['title'] ?? l10n.untitled;
     final String coverUrl = data['coverUrl'] ?? data['img'] ?? "";
     final List categories = data['categories'] as List? ?? [];
-    final String mainCategory = categories.isNotEmpty ? categories.first.toString() : "Kurgu";
+    final String mainCategory = categories.isNotEmpty ? categories.first.toString() : (isTr ? "Kurgu" : "Fiction");
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
+            color: Colors.black.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.3 : 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -888,19 +941,20 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (coverUrl.isNotEmpty && coverUrl.startsWith('http'))
-                      Image.network(
-                        coverUrl,
+                    if (CodexCachedImage.isValidUrl(coverUrl))
+                      CodexCachedImage(
+                        imageUrl: coverUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: const Color(0xFF1E1E2C),
-                          child: const Icon(Icons.book, color: Colors.white24, size: 36),
+                        memCacheWidth: 320,
+                        errorWidget: Container(
+                          color: tokens.surfaceElevated,
+                          child: Icon(Icons.book, color: tokens.textMuted, size: 36),
                         ),
                       )
                     else
                       Container(
-                        color: const Color(0xFF1E1E2C),
-                        child: const Icon(Icons.book, color: Colors.white24, size: 36),
+                        color: tokens.surfaceElevated,
+                        child: Icon(Icons.book, color: tokens.textMuted, size: 36),
                       ),
                     DecoratedBox(
                       decoration: BoxDecoration(
@@ -918,7 +972,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.85),
+                            color: tokens.accentPrimary.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Row(
@@ -926,7 +980,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                             children: [
                               const Icon(Icons.alt_route_rounded, size: 10, color: Colors.white),
                               const SizedBox(width: 3),
-                              Text(l10n.badgeInteractive, style: GoogleFonts.outfit(
+                              Text(
+                                l10n.badgeInteractive,
+                                style: GoogleFonts.outfit(
                                   color: Colors.white,
                                   fontSize: 8,
                                   fontWeight: FontWeight.w900,
@@ -955,44 +1011,47 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: !isPublished
-                                ? Colors.orange.withValues(alpha: 0.15)
+                                ? tokens.statusWarning.withValues(alpha: 0.15)
                                 : isCompleted
-                                    ? Colors.green.withValues(alpha: 0.15)
-                                    : Colors.blue.withValues(alpha: 0.15),
+                                    ? tokens.statusSuccess.withValues(alpha: 0.15)
+                                    : tokens.accentSecondary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: !isPublished
-                                  ? Colors.orangeAccent
+                                  ? tokens.statusWarning
                                   : isCompleted
-                                      ? Colors.greenAccent
-                                      : Colors.blueAccent,
+                                      ? tokens.statusSuccess
+                                      : tokens.accentSecondary,
                               width: 0.8,
                             ),
                           ),
                           child: Text(
-                            !isPublished ? "TASLAK" : isCompleted ? "TAMAMLANDI" : "YAYINDA",
+                            !isPublished ? l10n.draft : isCompleted ? l10n.completed : l10n.published,
                             style: GoogleFonts.outfit(
                               color: !isPublished
-                                  ? Colors.orangeAccent
+                                  ? tokens.statusWarning
                                   : isCompleted
-                                      ? Colors.greenAccent
-                                      : Colors.blueAccent,
+                                      ? tokens.statusSuccess
+                                      : tokens.accentSecondary,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          mainCategory,
-                          style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                        Expanded(
+                          child: Text(
+                            mainCategory,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 11),
+                          ),
                         ),
-                        const Spacer(),
 
                         // More Actions Popup Menu
                         PopupMenuButton<String>(
-                          icon: const Icon(Icons.more_vert_rounded, color: Colors.white54, size: 18),
-                          color: const Color(0xFF1A1A28),
+                          icon: Icon(Icons.more_vert_rounded, color: tokens.textSecondary, size: 18),
+                          color: tokens.surfaceElevated,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           onSelected: (val) {
                             if (val == 'manage') {
@@ -1008,9 +1067,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                               value: 'manage',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.edit_note_rounded, color: Colors.orangeAccent, size: 16),
+                                  Icon(Icons.edit_note_rounded, color: tokens.accentText, size: 16),
                                   const SizedBox(width: 8),
-                                  Text(l10n.bolumleriYonet, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                                  Text(l10n.bolumleriYonet, style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1018,9 +1077,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                               value: 'preview',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.visibility_rounded, color: Colors.cyanAccent, size: 16),
+                                  Icon(Icons.visibility_rounded, color: tokens.accentSecondary, size: 16),
                                   const SizedBox(width: 8),
-                                  Text(l10n.hikayeyiGoruntule, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                                  Text(l10n.hikayeyiGoruntule, style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1029,9 +1088,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                               value: 'delete',
                               child: Row(
                                 children: [
-                                  const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 16),
+                                  Icon(Icons.delete_outline_rounded, color: tokens.statusDanger, size: 16),
                                   const SizedBox(width: 8),
-                                  Text(l10n.hikayeyiSil, style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)),
+                                  Text(l10n.hikayeyiSil, style: GoogleFonts.outfit(color: tokens.statusDanger, fontSize: 12)),
                                 ],
                               ),
                             ),
@@ -1049,24 +1108,24 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
-                        color: Colors.white,
+                        color: tokens.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
 
                     // Chapter count & format
                     Text(
-                      "$chapterCount Bölüm",
-                      style: GoogleFonts.outfit(fontSize: 12, color: Colors.white60),
+                      l10n.chaptercountBolum(chapterCount),
+                      style: GoogleFonts.outfit(fontSize: 12, color: tokens.textSecondary),
                     ),
                     const Spacer(),
 
                     // Stats Row
                     Row(
                       children: [
-                        _cardSmallStat(Icons.remove_red_eye_rounded, _formatNumber(views)),
+                        _cardSmallStat(tokens, Icons.remove_red_eye_rounded, _formatNumber(views)),
                         const SizedBox(width: 14),
-                        _cardSmallStat(Icons.favorite_rounded, _formatNumber(likes)),
+                        _cardSmallStat(tokens, Icons.favorite_rounded, _formatNumber(likes)),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -1078,14 +1137,16 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                       child: ElevatedButton.icon(
                         onPressed: () => _openStoryDashboard(id, data, isPublished),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
-                          foregroundColor: Colors.white,
+                          backgroundColor: tokens.surfaceElevated,
+                          foregroundColor: tokens.textPrimary,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
-                        icon: const Icon(Icons.edit_rounded, size: 13, color: Colors.orangeAccent),
-                        label: Text(l10n.yonetDuzenle, style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+                        icon: Icon(Icons.edit_rounded, size: 13, color: tokens.accentText),
+                        label: Text(
+                          l10n.yonetDuzenle,
+                          style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -1099,38 +1160,44 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     );
   }
 
-  Widget _cardSmallStat(IconData icon, String value) {
+  Widget _cardSmallStat(CodexTokens tokens, IconData icon, String value) {
     return Row(
       children: [
-        Icon(icon, size: 13, color: Colors.white54),
+        Icon(icon, size: 13, color: tokens.textMuted),
         const SizedBox(width: 4),
-        Text(value, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.bold)),
+        Text(value, style: GoogleFonts.outfit(fontSize: 11, color: tokens.textSecondary, fontWeight: FontWeight.bold)),
       ],
     );
   }
 
   Widget _buildDesktopSidebar(bool isDark, int followers, int totalLikes, int storyCount, int totalReads) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Writer Quick Tools Card
         _buildSidebarCard(
-          "YAZARLIK ARAÇLARI",
+          tokens,
+          isTr ? "YAZARLIK ARAÇLARI" : "WRITER TOOLS",
           Column(
             children: [
               _buildSidebarActionTile(
+                tokens: tokens,
                 icon: Icons.add_circle_outline_rounded,
-                iconColor: Colors.orangeAccent,
+                iconColor: tokens.accentPrimary,
                 title: l10n.yeniHikayeBaslat,
                 subtitle: l10n.romanVeyaOykuKurgusuOlusturun,
                 onTap: _openCreateStoryModal,
               ),
               const SizedBox(height: 10),
               _buildSidebarActionTile(
+                tokens: tokens,
                 icon: Icons.auto_awesome_rounded,
-                iconColor: Colors.cyanAccent,
-                title: "Cody's Teaser Oluştur",
+                iconColor: tokens.accentSecondary,
+                title: isTr ? "Cody's Teaser Oluştur" : "Create Cody's Teaser",
                 subtitle: l10n.kesifAkisindaAlintiPaylasin,
                 onTap: _openCreateCodysScreen,
               ),
@@ -1142,7 +1209,8 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
 
         // 2. Notifications & Recent Activity
         _buildSidebarCard(
-          "SON AKTİVİTELER",
+          tokens,
+          isTr ? "SON AKTİVİTELER" : "RECENT ACTIVITY",
           StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
                 .collection('users')
@@ -1156,7 +1224,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
-                    child: Text(l10n.henuzYeniBirAktivite, style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
+                    child: Text(
+                      l10n.henuzYeniBirAktivite,
+                      style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
                     ),
                   ),
                 );
@@ -1170,16 +1240,17 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                   if (timestamp != null) {
                     final diff = DateTime.now().difference(timestamp.toDate());
                     if (diff.inMinutes < 60) {
-                      timeStr = "${diff.inMinutes}dk önce";
+                      timeStr = isTr ? "${diff.inMinutes}dk önce" : "${diff.inMinutes}m ago";
                     } else if (diff.inHours < 24) {
-                      timeStr = "${diff.inHours}s önce";
+                      timeStr = isTr ? "${diff.inHours}s önce" : "${diff.inHours}h ago";
                     } else {
-                      timeStr = "${diff.inDays}g önce";
+                      timeStr = isTr ? "${diff.inDays}g önce" : "${diff.inDays}d ago";
                     }
                   }
 
                   return _activityItem(
-                    data['title'] ?? "Bildirim",
+                    tokens,
+                    data['title'] ?? (isTr ? "Bildirim" : "Notification"),
                     data['body'] ?? data['message'] ?? "",
                     timeStr,
                   );
@@ -1193,13 +1264,14 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
 
         // 3. Performance Summary Card
         _buildSidebarCard(
-          "PERFORMANS METRİKLERİ",
+          tokens,
+          isTr ? "PERFORMANS METRİKLERİ" : "PERFORMANCE METRICS",
           Column(
             children: [
-              _sidebarMetricRow("Toplam Okunma", _formatNumber(totalReads), true),
-              _sidebarMetricRow("Toplam Beğeni", _formatNumber(totalLikes), true),
-              _sidebarMetricRow("Takipçiler", _formatNumber(followers), true),
-              _sidebarMetricRow("Yayınlanan Hikayeler", "$storyCount", true),
+              _sidebarMetricRow(tokens, isTr ? "Toplam Okunma" : "Total Reads", _formatNumber(totalReads), true),
+              _sidebarMetricRow(tokens, isTr ? "Toplam Beğeni" : "Total Likes", _formatNumber(totalLikes), true),
+              _sidebarMetricRow(tokens, isTr ? "Takipçiler" : "Followers", _formatNumber(followers), true),
+              _sidebarMetricRow(tokens, isTr ? "Yayınlanan Hikayeler" : "Published Stories", "$storyCount", true),
             ],
           ),
           isDark,
@@ -1209,6 +1281,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   }
 
   Widget _buildSidebarActionTile({
+    required CodexTokens tokens,
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -1221,9 +1294,9 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: tokens.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          border: Border.all(color: tokens.borderSubtle),
         ),
         child: Row(
           children: [
@@ -1242,32 +1315,32 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     subtitle,
-                    style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                    style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 11),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white38, size: 12),
+            Icon(Icons.arrow_forward_ios_rounded, color: tokens.textMuted, size: 12),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSidebarCard(String title, Widget content, bool isDark) {
+  Widget _buildSidebarCard(CodexTokens tokens, String title, Widget content, bool isDark) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -1281,7 +1354,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
             style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.w900,
-              color: Colors.white54,
+              color: tokens.textSecondary,
               letterSpacing: 1.2,
             ),
           ),
@@ -1292,19 +1365,19 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     );
   }
 
-  Widget _sidebarMetricRow(String label, String value, bool isPositive) {
+  Widget _sidebarMetricRow(CodexTokens tokens, String label, String value, bool isPositive) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13)),
+          Text(label, style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 13)),
           Text(
             value,
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: Colors.white,
+              color: tokens.textPrimary,
             ),
           ),
         ],
@@ -1312,7 +1385,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
     );
   }
 
-  Widget _activityItem(String title, String msg, String time) {
+  Widget _activityItem(CodexTokens tokens, String title, String msg, String time) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -1322,7 +1395,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
             margin: const EdgeInsets.only(top: 4),
             width: 7,
             height: 7,
-            decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: tokens.accentPrimary, shape: BoxShape.circle),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1331,13 +1404,13 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: tokens.textPrimary),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   msg,
-                  style: GoogleFonts.outfit(fontSize: 11, color: Colors.white54),
+                  style: GoogleFonts.outfit(fontSize: 11, color: tokens.textSecondary),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1345,7 +1418,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          Text(time, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+          Text(time, style: GoogleFonts.outfit(fontSize: 10, color: tokens.textMuted)),
         ],
       ),
     );
@@ -1354,46 +1427,72 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   Widget _buildAnalyticsView(int totalReads, int totalLikes, int storyCount, int followers, int totalChapters) {
     final double avgReads = storyCount > 0 ? totalReads / storyCount : 0;
     final double avgLikes = storyCount > 0 ? totalLikes / storyCount : 0;
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
 
-    return Column(
-      children: [
-        Row(
+    final cards = [
+      _buildGlassStatCard(tokens, isTr ? "TOPLAM OKUNMA" : "TOTAL READS", _formatNumber(totalReads), Icons.visibility_rounded, tokens.accentSecondary),
+      _buildGlassStatCard(tokens, isTr ? "TOPLAM BEĞENİ" : "TOTAL LIKES", _formatNumber(totalLikes), Icons.favorite_rounded, Colors.pinkAccent),
+      _buildGlassStatCard(tokens, isTr ? "YAYINLANAN HİKAYE" : "PUBLISHED STORIES", "$storyCount", Icons.library_books_rounded, tokens.accentPrimary),
+      _buildGlassStatCard(tokens, isTr ? "TOPLAM BÖLÜM" : "TOTAL CHAPTERS", "$totalChapters", Icons.format_list_numbered_rounded, tokens.statusSuccess),
+      _buildGlassStatCard(tokens, isTr ? "ORTALAMA OKUNMA / HİKAYE" : "AVG READS / STORY", _formatNumber(avgReads.toInt()), Icons.trending_up_rounded, tokens.statusWarning),
+      _buildGlassStatCard(tokens, isTr ? "ORTALAMA BEĞENİ / HİKAYE" : "AVG LIKES / STORY", _formatNumber(avgLikes.toInt()), Icons.favorite_border_rounded, Colors.pinkAccent),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 640) {
+          return Column(
+            children: [
+              for (int i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(height: 16),
+                cards[i],
+              ],
+            ],
+          );
+        }
+        return Column(
           children: [
-            Expanded(child: _buildGlassStatCard("TOPLAM OKUNMA", _formatNumber(totalReads), Icons.visibility_rounded, Colors.cyanAccent)),
-            const SizedBox(width: 16),
-            Expanded(child: _buildGlassStatCard("TOPLAM BEĞENİ", _formatNumber(totalLikes), Icons.favorite_rounded, Colors.pinkAccent)),
+            Row(
+              children: [
+                Expanded(child: cards[0]),
+                const SizedBox(width: 16),
+                Expanded(child: cards[1]),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: cards[2]),
+                const SizedBox(width: 16),
+                Expanded(child: cards[3]),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: cards[4]),
+                const SizedBox(width: 16),
+                Expanded(child: cards[5]),
+              ],
+            ),
           ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildGlassStatCard("YAYINLANAN HİKAYE", "$storyCount", Icons.library_books_rounded, Colors.orangeAccent)),
-            const SizedBox(width: 16),
-            Expanded(child: _buildGlassStatCard("TOPLAM BÖLÜM", "$totalChapters", Icons.format_list_numbered_rounded, Colors.greenAccent)),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildGlassStatCard("ORTALAMA OKUNMA / HİKAYE", _formatNumber(avgReads.toInt()), Icons.trending_up_rounded, Colors.amberAccent)),
-            const SizedBox(width: 16),
-            Expanded(child: _buildGlassStatCard("ORTALAMA BEĞENİ / HİKAYE", _formatNumber(avgLikes.toInt()), Icons.favorite_border_rounded, Colors.pinkAccent)),
-          ],
-        ),
-      ],
+        );
+      },
     );
   }
 
-  Widget _buildGlassStatCard(String label, String value, IconData icon, Color color) {
+  Widget _buildGlassStatCard(CodexTokens tokens, String label, String value, IconData icon, Color color) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -1419,7 +1518,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                   style: GoogleFonts.outfit(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white54,
+                    color: tokens.textSecondary,
                     letterSpacing: 1.0,
                   ),
                 ),
@@ -1429,7 +1528,7 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
                   style: GoogleFonts.outfit(
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: tokens.textPrimary,
                   ),
                 ),
               ],
@@ -1441,26 +1540,33 @@ class _WebWriteScreenState extends State<WebWriteScreen> {
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 60),
         child: Column(
           children: [
-            Icon(Icons.auto_stories_outlined, size: 80, color: Colors.white.withValues(alpha: 0.15)),
+            Icon(Icons.auto_stories_outlined, size: 80, color: tokens.textMuted.withValues(alpha: 0.4)),
             const SizedBox(height: 20),
-            Text(l10n.henuzHikayeBulunamadi, style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white70),
+            Text(
+              l10n.henuzHikayeBulunamadi,
+              style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: tokens.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
-              "İlk hikayenizi oluşturmak için 'Yeni Hikaye Yaz' butonunu kullanın.",
-              style: GoogleFonts.outfit(fontSize: 14, color: Colors.white38),
+              isTr
+                  ? "İlk hikayenizi oluşturmak için 'Yeni Hikaye Yaz' butonunu kullanın."
+                  : "Use the 'Write New Story' button to create your first story.",
+              style: GoogleFonts.outfit(fontSize: 14, color: tokens.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _openCreateStoryModal,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFF6B00),
+                backgroundColor: tokens.accentPrimary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

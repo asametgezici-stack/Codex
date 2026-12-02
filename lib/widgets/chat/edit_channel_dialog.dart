@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:codex_app/services/channel_service.dart';
-import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 class EditChannelDialog extends StatefulWidget {
@@ -91,9 +91,10 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
       );
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -102,11 +103,42 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
+    InputDecoration deco(String label, IconData icon) => InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
+          filled: true,
+          fillColor: t.surfaceElevated,
+          labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.borderSubtle),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+          ),
+        );
+
     return AlertDialog(
-      backgroundColor: ChannelTheme.matteSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(AppLocalizations.of(context)!.editChannel,
-          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
+      title: Text(
+        l10n.editChannel,
+        style: FolioTypography.display(
+          color: t.inkPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -119,66 +151,68 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
                   child: Stack(
                     children: [
                       Container(
-                        width: 110,
-                        height: 110,
+                        width: 104,
+                        height: 104,
                         decoration: BoxDecoration(
-                          color: ChannelTheme.darkBackground,
+                          color: t.surfaceElevated,
                           shape: BoxShape.circle,
-                          border: Border.all(color: ChannelTheme.accentColor.withOpacity(0.3), width: 2),
+                          border: Border.all(
+                            color: t.signalCoral.withValues(alpha: 0.45),
+                            width: 2,
+                          ),
                           image: DecorationImage(
                             image: _newImageFile != null
-                                ? (kIsWeb 
-                                    ? NetworkImage((_newImageFile as XFile).path) 
-                                    : FileImage(_newImageFile! as File)) as ImageProvider
+                                ? (kIsWeb
+                                    ? NetworkImage((_newImageFile as XFile).path)
+                                    : FileImage(_newImageFile! as File))
+                                    as ImageProvider
                                 : NetworkImage(widget.currentImage),
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
                       Positioned(
-                        right: 4,
-                        bottom: 4,
+                        right: 2,
+                        bottom: 2,
                         child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                              color: ChannelTheme.accentColor,
-                              shape: BoxShape.circle),
-                          child: const Icon(Icons.camera_alt_rounded,
-                              size: 18, color: Colors.white),
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: t.surfaceCard, width: 2),
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               TextFormField(
                 controller: _nameController,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: AppLocalizations.of(context)!.channelName,
-                  icon: Icons.tag_rounded,
-                ),
-                validator: (val) => val!.isEmpty
-                    ? AppLocalizations.of(context)!.required
-                    : null,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: deco(l10n.channelName, Icons.tag_rounded),
+                validator: (val) => val!.isEmpty ? l10n.required : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextFormField(
                 controller: _imageController,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: l10n.imageUrlOptional,
-                  icon: Icons.link_rounded,
-                ),
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: deco(l10n.imageUrlOptional, Icons.link_rounded),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               TextFormField(
                 controller: _descController,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: AppLocalizations.of(context)!.channelDescription,
-                  icon: Icons.description_rounded,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: deco(
+                  l10n.channelDescription,
+                  Icons.description_rounded,
                 ),
                 maxLines: 3,
               ),
@@ -186,16 +220,21 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
           ),
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.outfit(color: Colors.white54))),
-        if (_isLoading)
-          const Center(child: CircularProgressIndicator(color: ChannelTheme.accentColor))
-        else
-          TextButton(
-              onPressed: _saveChanges,
-              child: Text(AppLocalizations.of(context)!.save, style: GoogleFonts.outfit(color: ChannelTheme.accentColor, fontWeight: FontWeight.bold))),
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            l10n.cancel,
+            style: FolioTypography.body(color: t.inkMuted),
+          ),
+        ),
+        FolioTactileButton(
+          label: l10n.save,
+          height: 40,
+          phase: _isLoading ? FolioButtonPhase.loading : FolioButtonPhase.idle,
+          onPressed: _isLoading ? null : _saveChanges,
+        ),
       ],
     );
   }

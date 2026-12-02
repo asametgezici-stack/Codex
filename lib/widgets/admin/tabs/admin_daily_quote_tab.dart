@@ -1,9 +1,43 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import '../../../data/literary_daily_quotes.dart';
+import '../../../providers/locale_provider.dart';
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
+import '../../mobile/folio_buttons.dart';
+import '../../skeleton/skeleton_loaders.dart';
+
+enum _QuotePublishMode { pool, todayOnly, permanent }
+
+class _PreviewQuote {
+  final String quote;
+  final String author;
+  final String storyTitle;
+  final String? storyId;
+  final bool isLive;
+  final bool isTodayOverride;
+  final bool isPermanentPin;
+  final int activeIndex;
+  final int poolLength;
+  final String? activeDocId;
+
+  const _PreviewQuote({
+    required this.quote,
+    required this.author,
+    required this.storyTitle,
+    required this.storyId,
+    required this.isLive,
+    required this.isTodayOverride,
+    required this.isPermanentPin,
+    required this.activeIndex,
+    required this.poolLength,
+    this.activeDocId,
+  });
+}
 
 class AdminDailyQuoteTab extends StatefulWidget {
   const AdminDailyQuoteTab({super.key});
@@ -14,260 +48,188 @@ class AdminDailyQuoteTab extends StatefulWidget {
 
 class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  bool _isSeeding = false;
   String _selectedLangCode = 'tr';
 
-  static const List<Map<String, String>> _supportedLanguages = [
-    {'code': 'tr', 'name': 'Türkçe', 'flag': '🇹🇷'},
-    {'code': 'en', 'name': 'English', 'flag': '🇬🇧'},
-    {'code': 'de', 'name': 'Deutsch', 'flag': '🇩🇪'},
-    {'code': 'es', 'name': 'Español', 'flag': '🇪🇸'},
-    {'code': 'fr', 'name': 'Français', 'flag': '🇫🇷'},
-    {'code': 'ru', 'name': 'Русский', 'flag': '🇷🇺'},
-    {'code': 'ar', 'name': 'العربية', 'flag': '🇸🇦'},
-    {'code': 'pt', 'name': 'Português', 'flag': '🇧🇷'},
-    {'code': 'it', 'name': 'Italiano', 'flag': '🇮🇹'},
-    {'code': 'ja', 'name': '日本語', 'flag': '🇯🇵'},
-    {'code': 'all', 'name': 'Tüm Diller', 'flag': '🌐'},
-  ];
+  static List<String> get _filterCodes => ['all', ...kSupportedLanguageCodes];
 
-  String _getLanguageName(String code) {
-    for (final l in _supportedLanguages) {
-      if (l['code'] == code) return l['name']!;
-    }
-    return code.toUpperCase();
+  String _getLanguageRaw(String code) {
+    if (code == 'all') return '🌐 Tüm Diller';
+    return kLanguageNames[code] ?? code.toUpperCase();
   }
 
   String _getLanguageFlag(String code) {
-    for (final l in _supportedLanguages) {
-      if (l['code'] == code) return l['flag']!;
-    }
-    return '🌐';
+    final raw = _getLanguageRaw(code);
+    final parts = raw.split(' ');
+    return parts.isNotEmpty ? parts.first : '🌐';
   }
 
-  // --- MULTI-LANGUAGE SEED SAMPLE QUOTES ---
-  final List<Map<String, String>> _sampleQuotes = [
-    // Türkçe
-    {
-      'lang': 'tr',
-      'quote': 'Kelimeler gökyüzündeki yıldızlar gibidir; tek başlarına parıldarlar ama bir araya geldiklerinde bir evren yaratırlar.',
-      'author': 'Sabahattin Ali',
-      'storyTitle': 'Kürk Mantolu Madonna',
-    },
-    {
-      'lang': 'tr',
-      'quote': 'İnsan sevmeye başladı mı, yaşamaya da başlar.',
-      'author': 'Lev Tolstoy',
-      'storyTitle': 'Savaş ve Barış',
-    },
-    {
-      'lang': 'tr',
-      'quote': 'Hayatta en kıymetli hediye, bir insanın sana ayırdığı zamandır.',
-      'author': 'Oğuz Atay',
-      'storyTitle': 'Tutunamayanlar',
-    },
-    {
-      'lang': 'tr',
-      'quote': 'Zamanın eli her şeyi yumuşatır, ama hatıraların keskin kenarlarını asla yok edemez.',
-      'author': 'Ahmet Hamdi Tanpınar',
-      'storyTitle': 'Huzur',
-    },
-    // English
-    {
-      'lang': 'en',
-      'quote': 'Be yourself; everyone else is already taken.',
-      'author': 'Oscar Wilde',
-      'storyTitle': 'The Picture of Dorian Gray',
-    },
-    {
-      'lang': 'en',
-      'quote': 'There is no greater agony than bearing an untold story inside you.',
-      'author': 'Maya Angelou',
-      'storyTitle': 'I Know Why the Caged Bird Sings',
-    },
-    {
-      'lang': 'en',
-      'quote': 'You cannot find peace by avoiding life.',
-      'author': 'Virginia Woolf',
-      'storyTitle': 'Mrs Dalloway',
-    },
-    // Deutsch
-    {
-      'lang': 'de',
-      'quote': 'Es hört doch jeder nur, was er versteht.',
-      'author': 'Johann Wolfgang von Goethe',
-      'storyTitle': 'Faust',
-    },
-    // Français
-    {
-      'lang': 'fr',
-      'quote': 'On ne voit bien qu’avec le cœur. L’essentiel est invisible pour les yeux.',
-      'author': 'Antoine de Saint-Exupéry',
-      'storyTitle': 'Le Petit Prince',
-    },
-    // Español
-    {
-      'lang': 'es',
-      'quote': 'La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.',
-      'author': 'Gabriel García Márquez',
-      'storyTitle': 'Vivir para contarla',
-    },
-  ];
-
-  Future<void> _seedSampleQuotes() async {
-    setState(() => _isSeeding = true);
-    try {
-      final batch = _firestore.batch();
-      final currentUid = FirebaseAuth.instance.currentUser?.uid ?? 'admin';
-      final Map<String, Map<String, dynamic>> activeLanguages = {};
-
-      for (var i = 0; i < _sampleQuotes.length; i++) {
-        final item = _sampleQuotes[i];
-        final docRef = _firestore.collection('daily_quotes').doc();
-        final lang = item['lang'] ?? 'tr';
-        final isFirstOfLang = !activeLanguages.containsKey(lang);
-
-        batch.set(docRef, {
-          'id': docRef.id,
-          'quote': item['quote'],
-          'author': item['author'],
-          'storyTitle': item['storyTitle'],
-          'language': lang,
-          'storyId': null,
-          'coverUrl': null,
-          'isActive': isFirstOfLang,
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-          'addedBy': currentUid,
-        });
-
-        if (isFirstOfLang) {
-          activeLanguages[lang] = {
-            'quoteId': docRef.id,
-            'quote': item['quote'],
-            'author': item['author'],
-            'storyTitle': item['storyTitle'],
-            'language': lang,
-            'storyId': null,
-            'coverUrl': null,
-            'isActive': true,
-            'updatedAt': FieldValue.serverTimestamp(),
-          };
-        }
-      }
-
-      // Update app_config/daily_quote with multi-language map and root fallback
-      final configRef = _firestore.collection('app_config').doc('daily_quote');
-      final trQuote = activeLanguages['tr'] ?? activeLanguages.values.first;
-
-      batch.set(configRef, {
-        'quoteId': trQuote['quoteId'],
-        'quote': trQuote['quote'],
-        'author': trQuote['author'],
-        'storyTitle': trQuote['storyTitle'],
-        'storyId': null,
-        'coverUrl': null,
-        'isActive': true,
-        'languages': activeLanguages,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      await batch.commit();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Çok dilli örnek alıntılar başarıyla yüklendi ve yayınlandı!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSeeding = false);
-    }
+  String _getLanguageName(String code) {
+    if (code == 'all') return 'Tüm Diller';
+    final raw = kLanguageNames[code];
+    if (raw == null) return code.toUpperCase();
+    final spaceIdx = raw.indexOf(' ');
+    return spaceIdx != -1 ? raw.substring(spaceIdx + 1) : raw;
   }
 
   // --- PUBLISH QUOTE TO HOMEPAGE FOR A SPECIFIC LANGUAGE ---
-  Future<void> _publishQuote(DocumentSnapshot doc) async {
+  Future<void> _publishQuoteData({
+    required String docId,
+    required String quoteLang,
+    required String quote,
+    required String author,
+    required String storyTitle,
+    String? storyId,
+    String? coverUrl,
+    required _QuotePublishMode mode,
+  }) async {
+    final String todayKey = LiteraryDailyQuotes.todayDateKey();
+    final bool isPerm = mode == _QuotePublishMode.permanent;
+    final String? overrideDate =
+        mode == _QuotePublishMode.todayOnly ? todayKey : null;
+
+    final langPayload = {
+      'quoteId': docId,
+      'quote': quote,
+      'author': author,
+      'storyTitle': storyTitle,
+      'storyId': storyId,
+      'coverUrl': coverUrl,
+      'language': quoteLang,
+      'isActive': true,
+      'isPermanentPin': isPerm,
+      'overrideDate': overrideDate,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    final Map<String, dynamic> updateData = {
+      'languages': {
+        quoteLang: langPayload,
+      },
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    if (quoteLang == 'tr') {
+      updateData.addAll({
+        'quoteId': docId,
+        'quote': quote,
+        'author': author,
+        'storyTitle': storyTitle,
+        'storyId': storyId,
+        'coverUrl': coverUrl,
+        'isActive': true,
+        'isPermanentPin': isPerm,
+        'overrideDate': overrideDate,
+      });
+    }
+
+    await _firestore.collection('app_config').doc('daily_quote').set(
+          updateData,
+          SetOptions(merge: true),
+        );
+  }
+
+  Future<void> _publishFromDoc(
+    DocumentSnapshot doc, {
+    _QuotePublishMode mode = _QuotePublishMode.todayOnly,
+  }) async {
     try {
       final data = doc.data() as Map<String, dynamic>;
       final quoteId = doc.id;
       final quoteLang = (data['language'] as String?)?.toLowerCase() ?? 'tr';
 
-      final langPayload = {
-        'quoteId': quoteId,
-        'quote': data['quote'] ?? '',
-        'author': data['author'] ?? '',
-        'storyTitle': data['storyTitle'] ?? '',
-        'storyId': data['storyId'],
-        'coverUrl': data['coverUrl'],
-        'language': quoteLang,
-        'isActive': true,
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
-
-      Map<String, dynamic> updateData = {
-        'languages': {
-          quoteLang: langPayload,
-        },
-        'updatedAt': FieldValue.serverTimestamp(),
-      };
-
-      // If published in Turkish or if root has no quote, sync to root fallback
-      if (quoteLang == 'tr') {
-        updateData.addAll({
-          'quoteId': quoteId,
-          'quote': data['quote'] ?? '',
-          'author': data['author'] ?? '',
-          'storyTitle': data['storyTitle'] ?? '',
-          'storyId': data['storyId'],
-          'coverUrl': data['coverUrl'],
-          'isActive': true,
-        });
-      }
-
-      await _firestore.collection('app_config').doc('daily_quote').set(
-        updateData,
-        SetOptions(merge: true),
+      await _publishQuoteData(
+        docId: quoteId,
+        quoteLang: quoteLang,
+        quote: (data['quote'] ?? '').toString(),
+        author: (data['author'] ?? '').toString(),
+        storyTitle: (data['storyTitle'] ?? 'Codex').toString(),
+        storyId: data['storyId'] as String?,
+        coverUrl: data['coverUrl'] as String?,
+        mode: mode,
       );
 
-      // Mark this quote active in daily_quotes
       await _firestore.collection('daily_quotes').doc(quoteId).update({
         'isActive': true,
         'publishedAt': FieldValue.serverTimestamp(),
       });
 
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('🌟 Alıntı [${_getLanguageFlag(quoteLang)} ${_getLanguageName(quoteLang)}] dili için ana sayfada yayınlandı!'),
-            backgroundColor: const Color(0xFFFF9800),
+            content: Text(
+              mode == _QuotePublishMode.permanent
+                  ? '${_getLanguageFlag(quoteLang)} ${_getLanguageName(quoteLang)} için sürekli sabitlendi!'
+                  : '${_getLanguageFlag(quoteLang)} ${_getLanguageName(quoteLang)} için bugün yayınlandı (yarın oto-değişecek).',
+            ),
+            backgroundColor: t.signalCoral,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Yayınlama hatası: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Yayınlama hatası: $e'),
+            backgroundColor: t.statusDanger,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _enableAutoRotationForLang(String langCode) async {
+    try {
+      await _firestore.collection('app_config').doc('daily_quote').set({
+        'languages': {
+          langCode: {
+            'isActive': true,
+            'isPermanentPin': false,
+            'overrideDate': FieldValue.delete(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+        },
+        if (langCode == 'tr') ...{
+          'isActive': true,
+          'isPermanentPin': false,
+          'overrideDate': FieldValue.delete(),
+        },
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      if (mounted) {
+        final t = context.folio;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${_getLanguageName(langCode)} için otomatik günlük rotasyon aktif edildi.',
+            ),
+            backgroundColor: t.statusSuccess,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        final t = context.folio;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Hata: $e'), backgroundColor: t.statusDanger),
         );
       }
     }
   }
 
   // --- TOGGLE PUBLISHED STATUS FOR A LANGUAGE ---
-  Future<void> _togglePublishStatusForLang(String langCode, bool currentStatus) async {
+  Future<void> _togglePublishStatusForLang(
+      String langCode, bool currentStatus) async {
     try {
       final newStatus = !currentStatus;
       await _firestore.collection('app_config').doc('daily_quote').set({
         'languages': {
           langCode: {
             'isActive': newStatus,
+            'updatedAt': FieldValue.serverTimestamp(),
           },
         },
         if (langCode == 'tr') 'isActive': newStatus,
@@ -275,19 +237,21 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       }, SetOptions(merge: true));
 
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(newStatus
-                ? '✅ ${_getLanguageName(langCode)} dili için alıntı ana sayfada aktif edildi.'
-                : '⏸️ ${_getLanguageName(langCode)} dili için alıntı pasife alındı.'),
-            backgroundColor: newStatus ? Colors.green : Colors.grey.shade800,
+                ? '${_getLanguageName(langCode)} dili için Günün Alıntısı aktif edildi.'
+                : '${_getLanguageName(langCode)} dili için Günün Alıntısı gizlendi.'),
+            backgroundColor: newStatus ? t.statusSuccess : t.inkSecondary,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Hata: $e'), backgroundColor: t.statusDanger),
         );
       }
     }
@@ -295,21 +259,41 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
 
   // --- DELETE QUOTE ---
   Future<void> _deleteQuote(String quoteId) async {
+    final t = context.folio;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Alıntıyı Sil', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        content: const Text('Bu alıntıyı havuzdan silmek istediğinize emin misiniz?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('İptal', style: TextStyle(color: Colors.grey)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle),
+        ),
+        title: Text(
+          'Alıntıyı Sil',
+          style: FolioTypography.display(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: t.inkPrimary,
           ),
-          ElevatedButton(
+        ),
+        content: Text(
+          'Bu alıntıyı havuzdan silmek istediğinize emin misiniz?',
+          style: FolioTypography.body(color: t.inkSecondary),
+        ),
+        actions: [
+          FolioTactileButton(
+            label: 'İptal',
+            variant: FolioButtonVariant.outlineHairline,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          FolioTactileButton(
+            label: 'Sil',
+            variant: FolioButtonVariant.primaryCoral,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: const Text('Sil', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -321,15 +305,175 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       await _firestore.collection('daily_quotes').doc(quoteId).delete();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Alıntı silindi.'), backgroundColor: Colors.orange),
+          SnackBar(
+            content: const Text('Alıntı silindi.'),
+            backgroundColor: t.signalCoral,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Silinemedi: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Silinemedi: $e'),
+            backgroundColor: t.statusDanger,
+          ),
         );
       }
+    }
+  }
+
+  // --- OPEN 60-LANGUAGE SEARCH PICKER ---
+  Future<void> _openLanguagePickerModal() async {
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final t = ctx.folio;
+        String query = '';
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final filtered = _filterCodes.where((code) {
+              if (query.isEmpty) return true;
+              final name = _getLanguageName(code).toLowerCase();
+              return name.contains(query) || code.toLowerCase().contains(query);
+            }).toList();
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.78,
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(FolioMetrics.outerRadius),
+                ),
+                border: Border(
+                  top: BorderSide(color: t.borderSubtle),
+                  left: BorderSide(color: t.borderSubtle),
+                  right: BorderSide(color: t.borderSubtle),
+                ),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: t.borderSubtle,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                    child: Row(
+                      children: [
+                        FolioMonoBadge(
+                          label: '60 DİL',
+                          backgroundColor:
+                              t.petrolTeal.withValues(alpha: 0.14),
+                          textColor: t.petrolTeal,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Hedef Dil Seçimi',
+                            style: FolioTypography.display(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                        ),
+                        FolioIconButton(
+                          icon: Icons.close_rounded,
+                          size: 36,
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      onChanged: (v) =>
+                          setModalState(() => query = v.trim().toLowerCase()),
+                      style:
+                          FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: 'Dil adı veya kodu ara (örn: ja, Almanca)...',
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        prefixIcon:
+                            Icon(Icons.search_rounded, color: t.inkSecondary),
+                        filled: true,
+                        fillColor: t.surfaceElevated,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.signalCoral),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      itemBuilder: (context, index) {
+                        final code = filtered[index];
+                        final isSel = _selectedLangCode == code;
+                        return FolioBentoCard(
+                          onTap: () => Navigator.pop(ctx, code),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 11),
+                          borderRadius: FolioMetrics.midRadius,
+                          backgroundColor: isSel
+                              ? t.signalCoral.withValues(alpha: 0.12)
+                              : t.surfaceElevated,
+                          borderColor: isSel ? t.signalCoral : t.borderSubtle,
+                          child: Row(
+                            children: [
+                              Text(_getLanguageFlag(code),
+                                  style: const TextStyle(fontSize: 18)),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _getLanguageName(code),
+                                  style: FolioTypography.body(
+                                    fontWeight: FontWeight.w700,
+                                    color:
+                                        isSel ? t.signalCoral : t.inkPrimary,
+                                  ),
+                                ),
+                              ),
+                              FolioMonoBadge(
+                                label: code.toUpperCase(),
+                                backgroundColor: t.surfaceCard,
+                                textColor: t.inkSecondary,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (chosen != null && mounted) {
+      setState(() => _selectedLangCode = chosen);
     }
   }
 
@@ -343,63 +487,82 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         String query = "";
         return StatefulBuilder(
           builder: (context, setPickerState) {
-            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final t = context.folio;
             return Container(
               height: MediaQuery.of(context).size.height * 0.75,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF14131B) : Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                color: t.surfaceCard,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(FolioMetrics.outerRadius),
+                ),
+                border: Border(
+                  top: BorderSide(color: t.borderSubtle),
+                  left: BorderSide(color: t.borderSubtle),
+                  right: BorderSide(color: t.borderSubtle),
+                ),
               ),
               child: Column(
                 children: [
                   Center(
                     child: Container(
                       margin: const EdgeInsets.only(top: 12, bottom: 8),
-                      width: 40,
+                      width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.3),
+                        color: t.borderSubtle,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
                       children: [
-                        const Icon(Icons.menu_book_rounded, color: Color(0xFFFF9800)),
+                        Icon(Icons.menu_book_rounded, color: t.signalCoral),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Platformdaki Kitaplardan Seç',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
+                            style: FolioTypography.display(
                               fontSize: 17,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
+                              color: t.inkPrimary,
                             ),
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded),
+                        FolioIconButton(
+                          icon: Icons.close_rounded,
+                          size: 36,
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     child: TextField(
+                      style:
+                          FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                       decoration: InputDecoration(
                         hintText: 'Kitap veya yazar adı ara...',
-                        prefixIcon: const Icon(Icons.search_rounded),
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        prefixIcon:
+                            Icon(Icons.search_rounded, color: t.inkSecondary),
                         filled: true,
-                        fillColor: isDark
-                            ? Colors.white.withValues(alpha: 0.05)
-                            : Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
+                        fillColor: t.surfaceElevated,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.signalCoral),
                         ),
                       ),
                       onChanged: (val) {
@@ -407,7 +570,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       },
                     ),
                   ),
-                  const Divider(height: 20),
+                  Divider(height: 16, color: t.borderSubtle),
                   Expanded(
                     child: StreamBuilder<QuerySnapshot>(
                       stream: _firestore
@@ -417,12 +580,15 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                           .snapshots(),
                       builder: (context, snapshot) {
                         if (!snapshot.hasData) {
-                          return const Center(child: CircularProgressIndicator());
+                          return const SearchResultSkeleton(count: 4);
                         }
                         final docs = snapshot.data!.docs.where((d) {
                           final data = d.data() as Map<String, dynamic>;
-                          final title = (data['title'] ?? '').toString().toLowerCase();
-                          final author = (data['authorName'] ?? '').toString().toLowerCase();
+                          final title =
+                              (data['title'] ?? '').toString().toLowerCase();
+                          final author = (data['authorName'] ?? '')
+                              .toString()
+                              .toLowerCase();
                           if (query.isEmpty) return true;
                           return title.contains(query) || author.contains(query);
                         }).toList();
@@ -431,75 +597,26 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                           return Center(
                             child: Text(
                               'Eşleşen kitap bulunamadı.',
-                              style: GoogleFonts.outfit(color: Colors.grey),
+                              style:
+                                  FolioTypography.body(color: t.inkSecondary),
                             ),
                           );
                         }
 
                         return ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
                           itemCount: docs.length,
                           separatorBuilder: (_, __) => const SizedBox(height: 8),
                           itemBuilder: (context, i) {
                             final doc = docs[i];
                             final data = doc.data() as Map<String, dynamic>;
                             final title = data['title'] ?? 'Başlıksız';
-                            final author = data['authorName'] ?? 'Bilinmeyen Yazar';
+                            final author =
+                                data['authorName'] ?? 'Bilinmeyen Yazar';
                             final coverUrl = data['coverUrl'] as String?;
 
-                            return ListTile(
-                              tileColor: isDark
-                                  ? Colors.white.withValues(alpha: 0.03)
-                                  : Colors.grey.shade50,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: coverUrl != null && coverUrl.isNotEmpty
-                                    ? CachedNetworkImage(
-                                        imageUrl: coverUrl,
-                                        width: 44,
-                                        height: 56,
-                                        fit: BoxFit.cover,
-                                        placeholder: (_, __) => Container(
-                                          width: 44,
-                                          height: 56,
-                                          color: Colors.grey.shade800,
-                                        ),
-                                        errorWidget: (_, __, ___) => Container(
-                                          width: 44,
-                                          height: 56,
-                                          color: Colors.grey.shade800,
-                                          child: const Icon(Icons.book, size: 20),
-                                        ),
-                                      )
-                                    : Container(
-                                        width: 44,
-                                        height: 56,
-                                        color: Colors.orange.withValues(alpha: 0.2),
-                                        child: const Icon(Icons.book, color: Colors.orange),
-                                      ),
-                              ),
-                              title: Text(
-                                title,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5,
-                                ),
-                              ),
-                              subtitle: Text(
-                                author,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12.5,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              trailing: const Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                size: 14,
-                                color: Color(0xFFFF9800),
-                              ),
+                            return FolioBentoCard(
                               onTap: () {
                                 Navigator.pop(ctx, {
                                   'storyId': doc.id,
@@ -508,6 +625,73 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                   'coverUrl': coverUrl,
                                 });
                               },
+                              padding: const EdgeInsets.all(10),
+                              borderRadius: FolioMetrics.midRadius,
+                              backgroundColor: t.surfaceElevated,
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.innerRadius),
+                                    child: coverUrl != null &&
+                                            coverUrl.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: coverUrl,
+                                            width: 44,
+                                            height: 56,
+                                            fit: BoxFit.cover,
+                                            placeholder: (_, __) => Container(
+                                              width: 44,
+                                              height: 56,
+                                              color: t.surfaceCard,
+                                            ),
+                                            errorWidget: (_, __, ___) =>
+                                                Container(
+                                              width: 44,
+                                              height: 56,
+                                              color: t.surfaceCard,
+                                              child: Icon(Icons.book,
+                                                  color: t.inkMuted, size: 20),
+                                            ),
+                                          )
+                                        : Container(
+                                            width: 44,
+                                            height: 56,
+                                            color: t.signalCoral
+                                                .withValues(alpha: 0.14),
+                                            child: Icon(Icons.book,
+                                                color: t.signalCoral),
+                                          ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          title,
+                                          style: FolioTypography.body(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14,
+                                            color: t.inkPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          author,
+                                          style: FolioTypography.body(
+                                            fontSize: 12,
+                                            color: t.inkSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(Icons.arrow_forward_ios_rounded,
+                                      size: 14, color: t.signalCoral),
+                                ],
+                              ),
                             );
                           },
                         );
@@ -524,111 +708,152 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   }
 
   // --- CREATE / EDIT QUOTE DIALOG ---
-  void _showQuoteDialog({DocumentSnapshot? existingDoc}) {
+  void _showQuoteDialog({
+    DocumentSnapshot? existingDoc,
+    _QuotePublishMode initialMode = _QuotePublishMode.pool,
+  }) {
     final existingData = existingDoc?.data() as Map<String, dynamic>?;
 
-    final quoteController = TextEditingController(text: existingData?['quote'] ?? '');
-    final authorController = TextEditingController(text: existingData?['author'] ?? '');
-    final storyTitleController = TextEditingController(text: existingData?['storyTitle'] ?? '');
+    final quoteController = TextEditingController(
+      text: existingData?['quote'] ?? '',
+    );
+    final authorController = TextEditingController(
+      text: existingData?['author'] ?? '',
+    );
+    final storyTitleController = TextEditingController(
+      text: existingData?['storyTitle'] ?? '',
+    );
 
-    String selectedLang = existingData?['language'] ?? (_selectedLangCode == 'all' ? 'tr' : _selectedLangCode);
-    String? selectedStoryId = existingData?['storyId'];
-    String? selectedCoverUrl = existingData?['coverUrl'];
-    bool publishNow = true;
+    String selectedLang = existingData?['language'] ??
+        (_selectedLangCode == 'all' ? 'tr' : _selectedLangCode);
+    if (!kSupportedLanguageCodes.contains(selectedLang)) {
+      selectedLang = 'tr';
+    }
+    String? selectedStoryId = existingData?['storyId'] as String?;
+    String? selectedCoverUrl = existingData?['coverUrl'] as String?;
+    _QuotePublishMode publishMode = initialMode;
     bool isSaving = false;
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final t = context.folio;
 
           return Dialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            backgroundColor: isDark ? const Color(0xFF16151F) : Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              side: BorderSide(color: t.borderSubtle),
+            ),
+            backgroundColor: t.surfaceCard,
             child: Container(
               constraints: const BoxConstraints(maxWidth: 540),
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(20),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF9800).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
+                            color: t.contrastBlock,
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
                           ),
-                          child: const Icon(
-                            Icons.format_quote_rounded,
-                            color: Color(0xFFFF9800),
-                            size: 22,
-                          ),
+                          child: Icon(Icons.format_quote_rounded,
+                              color: t.signalCoral, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            existingDoc == null ? 'YENİ GÜNÜN ALINTISI' : 'ALINTIYI DÜZENLE',
-                            style: GoogleFonts.outfit(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              FolioMonoBadge(
+                                label: existingDoc == null ? 'YENİ' : 'DÜZENLE',
+                                backgroundColor:
+                                    t.signalCoral.withValues(alpha: 0.14),
+                                textColor: t.signalCoral,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                existingDoc == null
+                                    ? 'Yeni Günün Alıntısı'
+                                    : 'Alıntıyı Düzenle',
+                                style: FolioTypography.display(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
 
-                    // Language Selector Dropdown
+                    // All 60 languages selector dropdown
                     Text(
-                      'Alıntı Dili *',
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      'Alıntı Dili (60 Sistem Dili) *',
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10.5,
+                        color: t.inkSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark ? Colors.white24 : Colors.black12,
-                        ),
-                        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade50,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(color: t.borderSubtle),
+                        color: t.surfaceElevated,
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedLang,
                           isExpanded: true,
-                          dropdownColor: isDark ? const Color(0xFF1E1C28) : Colors.white,
-                          items: _supportedLanguages
-                              .where((l) => l['code'] != 'all')
-                              .map((l) => DropdownMenuItem<String>(
-                                    value: l['code'],
+                          dropdownColor: t.surfaceCard,
+                          items: kSupportedLanguageCodes
+                              .map((code) => DropdownMenuItem<String>(
+                                    value: code,
                                     child: Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(l['flag']!, style: const TextStyle(fontSize: 18)),
+                                        Text(_getLanguageFlag(code),
+                                            style:
+                                                const TextStyle(fontSize: 16)),
                                         const SizedBox(width: 10),
                                         Text(
-                                          '${l['name']} (${l['code']!.toUpperCase()})',
-                                          style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
+                                          '${_getLanguageName(code)} (${code.toUpperCase()})',
+                                          style: FolioTypography.body(
+                                            fontWeight: FontWeight.w600,
+                                            color: t.inkPrimary,
+                                            fontSize: 13.5,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
                                   ))
                               .toList(),
                           onChanged: (val) {
-                            if (val != null) setDialogState(() => selectedLang = val);
+                            if (val != null) {
+                              setDialogState(() => selectedLang = val);
+                            }
                           },
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
-                    // Story quick picker button
-                    InkWell(
+                    FolioBentoCard(
                       onTap: () async {
                         final picked = await _openStoryPicker();
                         if (picked != null) {
@@ -640,168 +865,295 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                           });
                         }
                       },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF9800).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFFFF9800).withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.auto_stories_rounded, color: Color(0xFFFF9800), size: 20),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                selectedStoryId != null
-                                    ? 'Bağlı Kitap: ${storyTitleController.text} (Değiştir)'
-                                    : 'Platformdaki Bir Kitaptan Otomatik Seç',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFFF9800),
-                                ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 11),
+                      borderRadius: FolioMetrics.midRadius,
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.08),
+                      borderColor: t.signalCoral.withValues(alpha: 0.35),
+                      child: Row(
+                        children: [
+                          Icon(Icons.auto_stories_rounded,
+                              color: t.signalCoral, size: 19),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              selectedStoryId != null
+                                  ? 'Bağlı Kitap: ${storyTitleController.text} (Değiştir)'
+                                  : 'Platformdaki Bir Kitaptan Otomatik Seç',
+                              style: FolioTypography.body(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: t.signalCoral,
                               ),
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: Color(0xFFFF9800)),
-                          ],
-                        ),
+                          ),
+                          Icon(Icons.chevron_right_rounded,
+                              color: t.signalCoral),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
-                    // Quote Text
                     Text(
                       'Alıntı Metni *',
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10.5,
+                        color: t.inkSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: quoteController,
                       maxLines: 4,
-                      style: GoogleFonts.cormorantGaramond(
-                        fontSize: 16,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 15,
                         fontStyle: FontStyle.italic,
+                        color: t.inkPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: '“İnsan sevmeye başladı mı, yaşamaya da başlar...”',
-                        hintStyle: GoogleFonts.cormorantGaramond(fontSize: 15, color: Colors.grey),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        hintStyle: GoogleFonts.merriweather(
+                            fontSize: 14, color: t.inkMuted),
+                        filled: true,
+                        fillColor: t.surfaceElevated,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.signalCoral),
+                        ),
                         contentPadding: const EdgeInsets.all(12),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
 
-                    // Author Name
                     Text(
                       'Yazar Adı *',
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10.5,
+                        color: t.inkSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: authorController,
-                      style: GoogleFonts.outfit(fontSize: 14),
+                      style: FolioTypography.body(
+                          fontSize: 14, color: t.inkPrimary),
                       decoration: InputDecoration(
                         hintText: 'Örn: Sabahattin Ali',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        filled: true,
+                        fillColor: t.surfaceElevated,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.signalCoral),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
 
-                    // Story / Book Title
                     Text(
                       'Kitap / Eser Başlığı',
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10.5,
+                        color: t.inkSecondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: storyTitleController,
-                      style: GoogleFonts.outfit(fontSize: 14),
+                      style: FolioTypography.body(
+                          fontSize: 14, color: t.inkPrimary),
                       decoration: InputDecoration(
                         hintText: 'Örn: Kürk Mantolu Madonna',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        hintStyle: FolioTypography.body(color: t.inkMuted),
+                        filled: true,
+                        fillColor: t.surfaceElevated,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.signalCoral),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                       ),
                     ),
                     const SizedBox(height: 14),
 
-                    // Publish immediately checkbox
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Bu Dil İçin Hemen Yayınla [${_getLanguageFlag(selectedLang)} ${_getLanguageName(selectedLang)}]',
-                        style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    Text(
+                      'YAYINLAMA MODU',
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10.5,
+                        color: t.inkSecondary,
                       ),
-                      subtitle: Text(
-                        'İşaretlenirse bu dildeki kullanıcıların ana sayfasındaki Günün Alıntısı anında bu alıntıyı gösterecektir.',
-                        style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey),
-                      ),
-                      value: publishNow,
-                      activeThumbColor: const Color(0xFFFF9800),
-                      onChanged: (v) => setDialogState(() => publishNow = v),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 8),
+                    ...[
+                      (
+                        _QuotePublishMode.pool,
+                        'Havuza Kaydet (Oto-Rotasyon)',
+                        'Sırası geldiğinde her gün otomatik değişen havuza eklenir.'
+                      ),
+                      (
+                        _QuotePublishMode.todayOnly,
+                        'Yalnızca Bugün Yayınla',
+                        'Bugün ana sayfada görünür; yarın otomatik rotasyona döner.'
+                      ),
+                      (
+                        _QuotePublishMode.permanent,
+                        'Sürekli Sabitle',
+                        'Siz kaldırana kadar bu dilde sabit olarak görünür.'
+                      ),
+                    ].map((opt) {
+                      final isSel = publishMode == opt.$1;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: FolioBentoCard(
+                          onTap: () =>
+                              setDialogState(() => publishMode = opt.$1),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          borderRadius: FolioMetrics.midRadius,
+                          backgroundColor: isSel
+                              ? t.signalCoral.withValues(alpha: 0.10)
+                              : t.surfaceElevated,
+                          borderColor:
+                              isSel ? t.signalCoral : t.borderSubtle,
+                          child: Row(
+                            children: [
+                              Icon(
+                                isSel
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_off_rounded,
+                                size: 18,
+                                color: isSel ? t.signalCoral : t.inkMuted,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      opt.$2,
+                                      style: FolioTypography.body(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                        color: isSel
+                                            ? t.signalCoral
+                                            : t.inkPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      opt.$3,
+                                      style: FolioTypography.body(
+                                        fontSize: 11,
+                                        color: t.inkSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 14),
 
-                    // Action buttons
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        TextButton(
+                        FolioTactileButton(
+                          label: 'İptal',
+                          variant: FolioButtonVariant.outlineHairline,
+                          height: 42,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                           onPressed: () => Navigator.pop(ctx),
-                          child: Text(
-                            'İptal',
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey,
-                            ),
-                          ),
                         ),
                         const SizedBox(width: 8),
-                        ElevatedButton.icon(
+                        FolioTactileButton(
+                          label: publishMode == _QuotePublishMode.pool
+                              ? 'Havuza Kaydet'
+                              : 'Kaydet ve Yayınla',
+                          leadingIcon: Icons.check_rounded,
+                          variant: FolioButtonVariant.primaryCoral,
+                          phase: isSaving
+                              ? FolioButtonPhase.loading
+                              : FolioButtonPhase.idle,
+                          height: 42,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           onPressed: isSaving
                               ? null
                               : () async {
                                   final quoteText = quoteController.text.trim();
-                                  final authorText = authorController.text.trim();
-                                  final storyText = storyTitleController.text.trim();
+                                  final authorText =
+                                      authorController.text.trim();
+                                  final storyText =
+                                      storyTitleController.text.trim();
 
                                   if (quoteText.isEmpty || authorText.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Lütfen alıntı metni ve yazar adını giriniz.'),
-                                        backgroundColor: Colors.orange,
+                                      SnackBar(
+                                        content: const Text(
+                                            'Lütfen alıntı metni ve yazar adını giriniz.'),
+                                        backgroundColor: t.signalCoral,
                                       ),
                                     );
                                     return;
                                   }
 
                                   setDialogState(() => isSaving = true);
-                                  final messenger = ScaffoldMessenger.of(context);
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
                                   try {
-                                    final currentUid =
-                                        FirebaseAuth.instance.currentUser?.uid ?? 'admin';
+                                    final currentUid = FirebaseAuth
+                                            .instance.currentUser?.uid ??
+                                        'admin';
 
-                                    String docId = existingDoc?.id ??
-                                        _firestore.collection('daily_quotes').doc().id;
+                                    final String docId = existingDoc?.id ??
+                                        _firestore
+                                            .collection('daily_quotes')
+                                            .doc()
+                                            .id;
 
-                                    final quoteData = {
+                                    final Map<String, dynamic> quoteData = {
                                       'id': docId,
                                       'quote': quoteText,
                                       'author': authorText,
-                                      'storyTitle': storyText.isEmpty ? 'Codex' : storyText,
+                                      'storyTitle': storyText.isEmpty
+                                          ? 'Codex'
+                                          : storyText,
                                       'storyId': selectedStoryId,
                                       'coverUrl': selectedCoverUrl,
                                       'language': selectedLang,
-                                      'isActive': publishNow,
+                                      'isActive': true,
                                       'updatedAt': FieldValue.serverTimestamp(),
                                     };
 
                                     if (existingDoc == null) {
-                                      quoteData['createdAt'] = FieldValue.serverTimestamp();
+                                      quoteData['createdAt'] =
+                                          FieldValue.serverTimestamp();
                                       quoteData['addedBy'] = currentUid;
                                     }
 
@@ -810,53 +1162,32 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                         .doc(docId)
                                         .set(quoteData, SetOptions(merge: true));
 
-                                    // If publishNow is true, set in app_config/daily_quote under languages.<selectedLang>
-                                    if (publishNow) {
-                                      final langPayload = {
-                                        'quoteId': docId,
-                                        'quote': quoteText,
-                                        'author': authorText,
-                                        'storyTitle': storyText.isEmpty ? 'Codex' : storyText,
-                                        'storyId': selectedStoryId,
-                                        'coverUrl': selectedCoverUrl,
-                                        'language': selectedLang,
-                                        'isActive': true,
-                                        'updatedAt': FieldValue.serverTimestamp(),
-                                      };
-
-                                      Map<String, dynamic> configUpdate = {
-                                        'languages': {
-                                          selectedLang: langPayload,
-                                        },
-                                        'updatedAt': FieldValue.serverTimestamp(),
-                                      };
-
-                                      if (selectedLang == 'tr') {
-                                        configUpdate.addAll({
-                                          'quoteId': docId,
-                                          'quote': quoteText,
-                                          'author': authorText,
-                                          'storyTitle': storyText.isEmpty ? 'Codex' : storyText,
-                                          'storyId': selectedStoryId,
-                                          'coverUrl': selectedCoverUrl,
-                                          'isActive': true,
-                                        });
-                                      }
-
-                                      await _firestore
-                                          .collection('app_config')
-                                          .doc('daily_quote')
-                                          .set(configUpdate, SetOptions(merge: true));
+                                    if (publishMode != _QuotePublishMode.pool) {
+                                      await _publishQuoteData(
+                                        docId: docId,
+                                        quoteLang: selectedLang,
+                                        quote: quoteText,
+                                        author: authorText,
+                                        storyTitle: storyText.isEmpty
+                                            ? 'Codex'
+                                            : storyText,
+                                        storyId: selectedStoryId,
+                                        coverUrl: selectedCoverUrl,
+                                        mode: publishMode,
+                                      );
                                     }
 
                                     if (ctx.mounted) Navigator.pop(ctx);
                                     if (mounted) {
                                       messenger.showSnackBar(
                                         SnackBar(
-                                          content: Text(publishNow
-                                              ? '🌟 Alıntı kaydedildi ve ${_getLanguageName(selectedLang)} için yayınlandı!'
-                                              : '✅ Alıntı havuzuna kaydedildi.'),
-                                          backgroundColor: Colors.green,
+                                          content: Text(
+                                            publishMode ==
+                                                    _QuotePublishMode.pool
+                                                ? 'Alıntı havuza kaydedildi (oto-rotasyona dahil).'
+                                                : 'Alıntı kaydedildi ve ${_getLanguageName(selectedLang)} için yayınlandı!',
+                                          ),
+                                          backgroundColor: t.statusSuccess,
                                         ),
                                       );
                                     }
@@ -865,36 +1196,16 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                       messenger.showSnackBar(
                                         SnackBar(
                                           content: Text('Hata: $e'),
-                                          backgroundColor: Colors.red,
+                                          backgroundColor: t.statusDanger,
                                         ),
                                       );
                                     }
                                   } finally {
-                                    if (mounted) setDialogState(() => isSaving = false);
+                                    if (mounted) {
+                                      setDialogState(() => isSaving = false);
+                                    }
                                   }
                                 },
-                          icon: isSaving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(Icons.check_rounded, size: 18),
-                          label: Text(
-                            publishNow ? 'KAYDET VE YAYINLA' : 'HAVUZA KAYDET',
-                            style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF9800),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
                         ),
                       ],
                     ),
@@ -905,104 +1216,92 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           );
         },
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        quoteController.dispose();
+        authorController.dispose();
+        storyTitleController.dispose();
+      });
+    });
   }
 
-  // --- LANGUAGE SELECTOR BAR ---
-  Widget _buildLanguageSelectorBar(bool isDark) {
+  // --- LANGUAGE SELECTOR BAR (ALL 60 SYSTEM LANGUAGES + SEARCH MODAL) ---
+  Widget _buildLanguageSelectorBar(FolioTokens t) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isCompact = constraints.maxWidth < 480;
-            if (isCompact) {
-              return Column(
+        Row(
+          children: [
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'HEDEF CİHAZ DİLİ FİLTRESİ',
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                    'HEDEF CİHAZ DİLİ (60 DİL)',
+                    style: FolioTypography.mono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: t.inkSecondary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Cihaz dili seçilen dille eşleşen kullanıcılara gösterilir',
-                    style: GoogleFonts.outfit(fontSize: 10.5, color: Colors.grey),
+                    'Her dilde 7 roman sözü yer alır; sabitlenmedikçe günde 1 kez otomatik değişir.',
+                    style:
+                        FolioTypography.body(fontSize: 11.5, color: t.inkMuted),
                   ),
                 ],
-              );
-            }
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'HEDEF CİHAZ DİLİ FİLTRESİ',
-                  style: GoogleFonts.outfit(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                    color: isDark ? Colors.white60 : Colors.black54,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    'Cihaz dili seçilen dille eşleşen kullanıcılara gösterilir',
-                    style: GoogleFonts.outfit(fontSize: 10.5, color: Colors.grey),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            const SizedBox(width: 8),
+            FolioTactileButton(
+              label: '60 Dilde Ara',
+              leadingIcon: Icons.translate_rounded,
+              variant: FolioButtonVariant.outlineHairline,
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              onPressed: _openLanguagePickerModal,
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         SizedBox(
           height: 38,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: _supportedLanguages.length,
+            itemCount: _filterCodes.length,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
-              final lang = _supportedLanguages[index];
-              final isSelected = _selectedLangCode == lang['code'];
+              final code = _filterCodes[index];
+              final isSelected = _selectedLangCode == code;
 
               return InkWell(
-                onTap: () {
-                  setState(() => _selectedLangCode = lang['code']!);
-                },
-                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _selectedLangCode = code),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  duration: const Duration(milliseconds: 180),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFFFF9800)
-                        : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
-                    borderRadius: BorderRadius.circular(12),
+                    color: isSelected ? t.contrastBlock : t.surfaceCard,
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                     border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFFFF9800)
-                          : (isDark ? Colors.white12 : Colors.black12),
-                      width: 1.2,
+                      color: isSelected ? t.signalCoral : t.borderSubtle,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(lang['flag']!, style: const TextStyle(fontSize: 14)),
+                      Text(_getLanguageFlag(code),
+                          style: const TextStyle(fontSize: 14)),
                       const SizedBox(width: 6),
                       Text(
-                        lang['name']!,
-                        style: GoogleFonts.outfit(
+                        _getLanguageName(code),
+                        style: FolioTypography.body(
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                          color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? t.contrastInk : t.inkPrimary,
                         ),
                       ),
                     ],
@@ -1017,207 +1316,314 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   }
 
   // --- FIRESTORE ERROR CARD ---
-  Widget _buildFirestoreErrorCard(String errorMsg, bool isDark) {
-    return Container(
-      width: double.infinity,
+  Widget _buildFirestoreErrorCard(String errorMsg, FolioTokens t) {
+    return FolioBentoCard(
       padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.5), width: 1.2),
-      ),
+      borderRadius: FolioMetrics.outerRadius,
+      backgroundColor: t.surfaceCard,
+      borderColor: t.statusWarning,
+      enableHaptics: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.security_rounded, color: Colors.amber, size: 20),
+              Icon(Icons.security_rounded, color: t.statusWarning, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Firestore Güvenlik Kuralı İzni Gerekli (PERMISSION_DENIED)',
-                  style: GoogleFonts.outfit(
-                    fontSize: 13,
+                  'Firestore Güvenlik Kuralı İzni Gerekli',
+                  style: FolioTypography.display(
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: t.inkPrimary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
-            'Uygulama yerel firestore.rules dosyası güncellendi fakat Firebase Console veritabanına henüz deploy edilmediği için okuma izni reddedildi. Kuralları Firebase Console > Firestore Database > Rules alanına yapıştırabilirsiniz.',
-            style: GoogleFonts.outfit(fontSize: 11.5, color: isDark ? Colors.white70 : Colors.black87, height: 1.3),
+            errorMsg,
+            style: FolioTypography.body(fontSize: 11.5, color: t.inkSecondary),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: () {
-                  Clipboard.setData(const ClipboardData(
-                    text: "match /daily_quotes/{quoteId} {\n  allow read: if true;\n  allow write: if isSignedIn();\n}",
-                  ));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Kural panoya kopyalandı! Firebase Console\'a yapıştırabilirsiniz.')),
-                  );
-                },
-                icon: const Icon(Icons.copy_rounded, size: 14),
-                label: const Text('Kuralı Kopyala'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.amber,
-                  side: const BorderSide(color: Colors.amber),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  visualDensity: VisualDensity.compact,
+          FolioTactileButton(
+            label: 'Kuralı Kopyala',
+            leadingIcon: Icons.copy_rounded,
+            variant: FolioButtonVariant.outlineHairline,
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            onPressed: () {
+              Clipboard.setData(const ClipboardData(
+                text:
+                    "match /daily_quotes/{quoteId} {\n  allow read: if true;\n  allow write: if isAdmin();\n}",
+              ));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Kural panoya kopyalandı.'),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ],
       ),
     );
   }
 
+  List<QueryDocumentSnapshot> _sortPoolDocs(List<QueryDocumentSnapshot> docs) {
+    final sorted = List<QueryDocumentSnapshot>.from(docs);
+    sorted.sort((a, b) {
+      final da = a.data() as Map<String, dynamic>;
+      final db = b.data() as Map<String, dynamic>;
+      final oa = (da['sortOrder'] as num?)?.toInt();
+      final ob = (db['sortOrder'] as num?)?.toInt();
+      if (oa != null && ob != null && oa != ob) return oa.compareTo(ob);
+      final ta = (da['createdAt'] as Timestamp?)?.millisecondsSinceEpoch;
+      final tb = (db['createdAt'] as Timestamp?)?.millisecondsSinceEpoch;
+      if (ta != null && tb != null && ta != tb) return ta.compareTo(tb);
+      return a.id.compareTo(b.id);
+    });
+    return sorted;
+  }
+
+  _PreviewQuote _resolvePreviewQuote({
+    required String targetLang,
+    required Map<String, dynamic>? rootData,
+    required List<QueryDocumentSnapshot> langDocs,
+  }) {
+    final languages = rootData?['languages'] as Map<String, dynamic>?;
+    final langData =
+        (languages != null && languages[targetLang] is Map<String, dynamic>)
+            ? languages[targetLang] as Map<String, dynamic>
+            : null;
+
+    final bool isLive = langData != null
+        ? (langData['isActive'] ?? true) == true
+        : (rootData?['isActive'] ?? true) == true;
+
+    final String todayKey = LiteraryDailyQuotes.todayDateKey();
+    final Map<String, dynamic>? overrideSrc = langData ??
+        ((targetLang == 'tr' &&
+                (rootData?['isPermanentPin'] == true ||
+                    rootData?['overrideDate'] == todayKey))
+            ? rootData
+            : null);
+
+    if (overrideSrc != null) {
+      final bool isPerm = overrideSrc['isPermanentPin'] == true;
+      final bool isToday = overrideSrc['overrideDate'] == todayKey;
+      final String? overrideQuote = overrideSrc['quote'] as String?;
+      if ((isPerm || isToday) &&
+          overrideQuote != null &&
+          overrideQuote.trim().isNotEmpty) {
+        return _PreviewQuote(
+          quote: overrideQuote.trim(),
+          author: (overrideSrc['author'] ?? 'Bilinmeyen Yazar').toString(),
+          storyTitle: (overrideSrc['storyTitle'] ?? 'Codex').toString(),
+          storyId: overrideSrc['storyId'] as String?,
+          isLive: isLive,
+          isTodayOverride: isToday,
+          isPermanentPin: isPerm,
+          activeIndex: 0,
+          poolLength: langDocs.isEmpty ? 1 : langDocs.length,
+          activeDocId: overrideSrc['quoteId'] as String?,
+        );
+      }
+    }
+
+    final sortedDocs = _sortPoolDocs(langDocs);
+    final List<({String id, String quote, String author, String storyTitle, String? storyId})>
+        candidates = [];
+
+    for (final doc in sortedDocs) {
+      final d = doc.data() as Map<String, dynamic>;
+      final q = (d['quote'] as String?)?.trim() ?? '';
+      if (q.isEmpty) continue;
+      candidates.add((
+        id: doc.id,
+        quote: q,
+        author: (d['author'] as String?)?.trim() ?? '',
+        storyTitle: (d['storyTitle'] as String?)?.trim() ?? 'Codex',
+        storyId: d['storyId'] as String?,
+      ));
+    }
+
+    if (candidates.isEmpty) {
+      return const _PreviewQuote(
+        quote: 'Bu dilde henüz canlı alıntı eklenmedi.',
+        author: 'Codex',
+        storyTitle: 'Yeni Alıntı ekleyerek bu dilin günlük rotasyonunu başlatın.',
+        storyId: null,
+        isLive: false,
+        isTodayOverride: false,
+        isPermanentPin: false,
+        activeIndex: 0,
+        poolLength: 0,
+        activeDocId: null,
+      );
+    }
+
+    final idx = LiteraryDailyQuotes.currentDaySeed() % candidates.length;
+    final picked = candidates[idx];
+    return _PreviewQuote(
+      quote: picked.quote,
+      author: picked.author,
+      storyTitle: picked.storyTitle,
+      storyId: picked.storyId,
+      isLive: isLive,
+      isTodayOverride: false,
+      isPermanentPin: false,
+      activeIndex: idx,
+      poolLength: candidates.length,
+      activeDocId: picked.id.isNotEmpty ? picked.id : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
+    final targetLang = _selectedLangCode == 'all' ? 'tr' : _selectedLangCode;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Language selector bar
-          _buildLanguageSelectorBar(isDark),
+          _buildLanguageSelectorBar(t),
           const SizedBox(height: 14),
 
-          // 2. Live Preview Hero Card for selected language
-          _buildLivePreviewCard(isDark),
-          const SizedBox(height: 20),
+          _buildLivePreviewCard(t, targetLang),
+          const SizedBox(height: 16),
 
-          // 3. Action Header
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _selectedLangCode == 'all'
-                      ? 'KAYITLI ALINTILAR HAVUZU (TÜM DİLLER)'
-                      : 'KAYITLI ALINTILAR (${_getLanguageFlag(_selectedLangCode)} ${_getLanguageName(_selectedLangCode).toUpperCase()})',
-                  style: GoogleFonts.outfit(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: () => _showQuoteDialog(),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(
-                  'YENİ ALINTI',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF9800),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // 4. Quotes Pool Stream
-          StreamBuilder<QuerySnapshot>(
-            stream: _firestore
-                .collection('daily_quotes')
-                .orderBy('createdAt', descending: true)
-                .snapshots(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return _buildFirestoreErrorCard(snapshot.error.toString(), isDark);
-              }
-
-              if (!snapshot.hasData) {
-                return const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              final allDocs = snapshot.data!.docs;
-              final docs = _selectedLangCode == 'all'
-                  ? allDocs
-                  : allDocs.where((d) {
-                      final data = d.data() as Map<String, dynamic>;
-                      final lang = (data['language'] as String?)?.toLowerCase() ?? 'tr';
-                      return lang == _selectedLangCode;
-                    }).toList();
-
-              if (docs.isEmpty) {
-                return Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF14131B) : Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.08),
-                    ),
-                  ),
+          // Live Firestore Quotes Pool Header
+          FolioBentoCard(
+            padding: const EdgeInsets.all(14),
+            borderRadius: FolioMetrics.outerRadius,
+            backgroundColor: t.surfaceCard,
+            enableHaptics: false,
+            child: Row(
+              children: [
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.format_quote_rounded, size: 48, color: Color(0xFFFF9800)),
-                      const SizedBox(height: 12),
-                      Text(
-                        _selectedLangCode == 'all'
-                            ? 'Henüz Kayıtlı Alıntı Bulunmuyor'
-                            : '${_getLanguageName(_selectedLangCode)} Dilinde Kayıtlı Alıntı Yok',
-                        style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold),
+                      FolioMonoBadge(
+                        label: 'CANLI ALINTI HAVUZU · OTO-ROTASYON',
+                        backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                        textColor: t.petrolTeal,
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Bu dil için hemen yeni bir alıntı oluşturabilir veya çok dilli örnek seçkiyi tek tıkla yükleyebilirsiniz.',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: _isSeeding ? null : _seedSampleQuotes,
-                        icon: _isSeeding
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                              )
-                            : const Icon(Icons.download_rounded, size: 18),
-                        label: Text(
-                          _isSeeding ? 'Yükleniyor...' : 'Çok Dilli Örnek Alıntıları Yükle (6 Dil)',
-                          style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.purple,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        _selectedLangCode == 'all'
+                            ? 'Kayıtlı Canlı Alıntılar (Tüm Diller)'
+                            : '${_getLanguageFlag(_selectedLangCode)} ${_getLanguageName(_selectedLangCode)} Canlı Havuzu',
+                        style: FolioTypography.display(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: t.inkPrimary,
                         ),
                       ),
                     ],
                   ),
-                );
-              }
+                ),
+                const SizedBox(width: 8),
+                FolioTactileButton(
+                  label: 'Yeni',
+                  leadingIcon: Icons.add_rounded,
+                  variant: FolioButtonVariant.primaryCoral,
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  onPressed: () => _showQuoteDialog(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
 
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: docs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final doc = docs[index];
-                  return _buildQuotePoolCard(doc, isDark);
+          // Quotes Pool Stream
+          StreamBuilder<DocumentSnapshot>(
+            stream:
+                _firestore.collection('app_config').doc('daily_quote').snapshots(),
+            builder: (context, configSnap) {
+              return StreamBuilder<QuerySnapshot>(
+                stream: _firestore.collection('daily_quotes').snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return _buildFirestoreErrorCard(
+                        snapshot.error.toString(), t);
+                  }
+
+                  if (!snapshot.hasData) {
+                    return const SearchResultSkeleton(count: 4);
+                  }
+
+                  final allDocs = _sortPoolDocs(snapshot.data!.docs);
+                  final filteredDocs = _selectedLangCode == 'all'
+                      ? allDocs
+                      : allDocs.where((d) {
+                          final data = d.data() as Map<String, dynamic>;
+                          final lang =
+                              (data['language'] as String?)?.toLowerCase() ??
+                                  'tr';
+                          return lang == _selectedLangCode;
+                        }).toList();
+
+                  final rootData =
+                      configSnap.data?.data() as Map<String, dynamic>?;
+                  final activeForSelected = _selectedLangCode == 'all'
+                      ? null
+                      : _resolvePreviewQuote(
+                          targetLang: _selectedLangCode,
+                          rootData: rootData,
+                          langDocs: filteredDocs,
+                        );
+
+                  if (filteredDocs.isEmpty) {
+                    return FolioBentoCard(
+                      padding: const EdgeInsets.all(20),
+                      borderRadius: FolioMetrics.midRadius,
+                      backgroundColor: t.surfaceCard,
+                      enableHaptics: false,
+                      child: Center(
+                        child: Text(
+                          'Seçili dil için henüz canlı alıntı bulunmuyor. "Yeni" butonunu kullanarak ilk alıntıyı ekleyin.',
+                          textAlign: TextAlign.center,
+                          style: FolioTypography.body(
+                            fontSize: 13,
+                            color: t.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: filteredDocs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final doc = filteredDocs[index];
+                      final docData = doc.data() as Map<String, dynamic>;
+                      final isCurrentToday = activeForSelected != null &&
+                          ((activeForSelected.activeDocId == doc.id) ||
+                              (activeForSelected.quote ==
+                                  (docData['quote'] ?? '')
+                                      .toString()
+                                      .trim()));
+                      return _buildQuotePoolCard(
+                        doc: doc,
+                        t: t,
+                        isShowingToday: isCurrentToday,
+                        isPinned: isCurrentToday &&
+                            (activeForSelected.isTodayOverride ||
+                                activeForSelected.isPermanentPin),
+                      );
+                    },
+                  );
                 },
               );
             },
@@ -1228,441 +1634,337 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   }
 
   // --- LIVE PREVIEW CARD ---
-  Widget _buildLivePreviewCard(bool isDark) {
+  Widget _buildLivePreviewCard(FolioTokens t, String targetLang) {
     return StreamBuilder<DocumentSnapshot>(
       stream: _firestore.collection('app_config').doc('daily_quote').snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return _buildFirestoreErrorCard(snapshot.error.toString(), isDark);
+      builder: (context, configSnap) {
+        if (configSnap.hasError) {
+          return _buildFirestoreErrorCard(configSnap.error.toString(), t);
         }
 
-        final rootData = snapshot.data?.data() as Map<String, dynamic>?;
-        final languages = rootData?['languages'] as Map<String, dynamic>?;
+        return StreamBuilder<QuerySnapshot>(
+          stream: _firestore
+              .collection('daily_quotes')
+              .where('language', isEqualTo: targetLang)
+              .snapshots(),
+          builder: (context, poolSnap) {
+            final rootData = configSnap.data?.data() as Map<String, dynamic>?;
+            final preview = _resolvePreviewQuote(
+              targetLang: targetLang,
+              rootData: rootData,
+              langDocs: poolSnap.data?.docs ?? const [],
+            );
 
-        final targetLang = _selectedLangCode == 'all' ? 'tr' : _selectedLangCode;
-        final Map<String, dynamic>? langData = (languages != null && languages[targetLang] is Map<String, dynamic>)
-            ? (languages[targetLang] as Map<String, dynamic>)
-            : null;
+            final bool isOverride =
+                preview.isTodayOverride || preview.isPermanentPin;
 
-        final bool hasLangSpecific = langData != null && (langData['quote'] as String?)?.isNotEmpty == true;
-        final bool isLive = hasLangSpecific
-            ? (langData['isActive'] ?? true)
-            : ((rootData?['isActive'] ?? true) && (rootData?['quote'] != null));
+            final String statusLabel = !preview.isLive
+                ? 'PASİF / GİZLİ'
+                : preview.isPermanentPin
+                    ? 'SÜREKLİ SABİT'
+                    : preview.isTodayOverride
+                        ? 'BUGÜN SABİT (YARIN OTO)'
+                        : 'OTO-ROTASYON · ${preview.activeIndex + 1}/${preview.poolLength}';
 
-        final String quote = hasLangSpecific
-            ? (langData['quote'] ?? '')
-            : (rootData?['quote'] ??
-                '“Kelimeler gökyüzündeki yıldızlar gibidir; tek başlarına parıldarlar ama bir araya geldiklerinde bir evren yaratırlar.”');
-        final String author = hasLangSpecific
-            ? (langData['author'] ?? 'Bilinmeyen Yazar')
-            : (rootData?['author'] ?? 'Codex Edebiyat Kulübü');
-        final String storyTitle = hasLangSpecific
-            ? (langData['storyTitle'] ?? '')
-            : (rootData?['storyTitle'] ?? 'Yıldızların Fısıltısı');
-        final String? storyId = hasLangSpecific ? langData['storyId'] : rootData?['storyId'];
+            final Color statusColor = !preview.isLive
+                ? t.statusDanger
+                : (isOverride ? t.signalCoral : t.statusSuccess);
 
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [const Color(0xFF231C28), const Color(0xFF16131C)]
-                  : [const Color(0xFFFFF9F2), const Color(0xFFFFF0DC)],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.35 : 0.45),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            return FolioBentoCard(
+              padding: const EdgeInsets.all(16),
+              borderRadius: FolioMetrics.outerRadius,
+              backgroundColor: t.contrastBlock,
+              borderColor: t.signalCoral.withValues(alpha: 0.45),
+              enableHaptics: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.live_tv_rounded, color: Color(0xFFFF9800), size: 18),
-                        const SizedBox(width: 8),
-                        Text(
-                          _getLanguageFlag(targetLang),
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            '[${_getLanguageName(targetLang).toUpperCase()}] ŞU AN YAYINDA',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              color: const Color(0xFFFF9800),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isLive ? Colors.green.withValues(alpha: 0.15) : Colors.red.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isLive ? Colors.green.withValues(alpha: 0.4) : Colors.red.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: isLive ? Colors.greenAccent : Colors.redAccent,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          isLive ? 'YAYINDA (CANLI)' : 'PASİF / GİZLİ',
-                          style: GoogleFonts.outfit(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: isLive ? Colors.green : Colors.redAccent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              if (!hasLangSpecific && _selectedLangCode != 'all') ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
+                  Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded, size: 14, color: Colors.blueAccent),
+                      Text(_getLanguageFlag(targetLang),
+                          style: const TextStyle(fontSize: 16)),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Bu dil için özel alıntı henüz seçilmedi. Cihaz dili ${_getLanguageName(targetLang)} olan kullanıcılara genel varsayılan gösteriliyor.',
-                          style: GoogleFonts.outfit(fontSize: 11, color: Colors.blueAccent),
+                          '${_getLanguageName(targetLang).toUpperCase()} · BUGÜNÜN YAYINI',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.mono(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: t.contrastInk.withValues(alpha: 0.75),
+                          ),
+                        ),
+                      ),
+                      FolioMonoBadge(
+                        label: statusLabel,
+                        backgroundColor: statusColor.withValues(alpha: 0.20),
+                        textColor: statusColor,
+                        borderColor: statusColor.withValues(alpha: 0.45),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.only(left: 12),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: t.signalCoral, width: 2.5),
+                      ),
+                    ),
+                    child: Text(
+                      preview.quote,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 15,
+                        fontStyle: FontStyle.italic,
+                        color: t.contrastInk,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              preview.author,
+                              style: FolioTypography.display(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                                color: t.contrastInk,
+                              ),
+                            ),
+                            Text(
+                              preview.storyTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.body(
+                                fontSize: 11.5,
+                                color: t.contrastInk.withValues(alpha: 0.72),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-              const SizedBox(height: 12),
-
-              // Quote Text
-              Text(
-                quote,
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 17,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w600,
-                  height: 1.4,
-                  color: isDark ? Colors.white.withValues(alpha: 0.95) : Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Author & Story Footer
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          author,
-                          style: GoogleFonts.outfit(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (isOverride)
+                        FolioTactileButton(
+                          label: 'Otomatik Rotasyona Dön',
+                          leadingIcon: Icons.autorenew_rounded,
+                          variant: FolioButtonVariant.petrolSecondary,
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          onPressed: () =>
+                              _enableAutoRotationForLang(targetLang),
                         ),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                storyTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: isDark ? Colors.white60 : Colors.black54,
-                                ),
-                              ),
-                            ),
-                            if (storyId != null && storyId.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: Colors.purple.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  'Kitaba Bağlı',
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.purpleAccent,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _togglePublishStatusForLang(targetLang, isLive),
-                    icon: Icon(
-                      isLive ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                      size: 15,
-                    ),
-                    label: Text(
-                      isLive ? 'Bu Dilde Kaldır' : 'Bu Dilde Yayına Al',
-                      style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: isLive ? Colors.redAccent : Colors.green,
-                      side: BorderSide(
-                        color: isLive
-                            ? Colors.redAccent.withValues(alpha: 0.5)
-                            : Colors.green.withValues(alpha: 0.5),
+                      FolioTactileButton(
+                        label: preview.isLive
+                            ? 'Bu Dilde Kaldır'
+                            : 'Bu Dilde Yayına Al',
+                        leadingIcon: preview.isLive
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                        variant: preview.isLive
+                            ? FolioButtonVariant.outlineHairline
+                            : FolioButtonVariant.primaryCoral,
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        onPressed: () => _togglePublishStatusForLang(
+                            targetLang, preview.isLive),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
   // --- QUOTE POOL ITEM CARD ---
-  Widget _buildQuotePoolCard(DocumentSnapshot doc, bool isDark) {
+  Widget _buildQuotePoolCard({
+    required DocumentSnapshot doc,
+    required FolioTokens t,
+    required bool isShowingToday,
+    required bool isPinned,
+  }) {
     final data = doc.data() as Map<String, dynamic>;
     final String quote = data['quote'] ?? '';
     final String author = data['author'] ?? 'Bilinmeyen Yazar';
     final String storyTitle = data['storyTitle'] ?? '';
     final String quoteLang = (data['language'] as String?)?.toLowerCase() ?? 'tr';
-    final String? coverUrl = data['coverUrl'];
+    final String? coverUrl = data['coverUrl'] as String?;
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _firestore.collection('app_config').doc('daily_quote').snapshots(),
-      builder: (context, activeSnap) {
-        final activeData = activeSnap.data?.data() as Map<String, dynamic>?;
-        final languages = activeData?['languages'] as Map<String, dynamic>?;
-        final langData = languages != null ? languages[quoteLang] as Map<String, dynamic>? : null;
-
-        final bool isCurrentActive =
-            (langData?['quoteId'] == doc.id) ||
-            (quoteLang == 'tr' && activeData?['quoteId'] == doc.id) ||
-            (langData?['quote'] == quote && langData?['author'] == author);
-
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF14131B) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isCurrentActive
-                  ? const Color(0xFFFF9800)
-                  : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08)),
-              width: isCurrentActive ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return FolioBentoCard(
+      padding: const EdgeInsets.all(14),
+      borderRadius: FolioMetrics.midRadius,
+      backgroundColor: t.surfaceCard,
+      borderColor: isShowingToday ? t.signalCoral : t.borderSubtle,
+      enableHaptics: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              // Top Status Badge & Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Language Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
-                        ),
-                        child: Text(
-                          '${_getLanguageFlag(quoteLang)} ${quoteLang.toUpperCase()}',
-                          style: GoogleFonts.outfit(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.blueAccent,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      if (isCurrentActive)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF9800).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            '★ YAYINDA',
-                            style: GoogleFonts.outfit(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFFFF9800),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => _showQuoteDialog(existingDoc: doc),
-                        tooltip: 'Düzenle',
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => _deleteQuote(doc.id),
-                        tooltip: 'Sil',
-                      ),
-                    ],
-                  ),
-                ],
+              FolioMonoBadge(
+                label: '${_getLanguageFlag(quoteLang)} ${quoteLang.toUpperCase()}',
+                backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                textColor: t.petrolTeal,
               ),
-              const SizedBox(height: 8),
-
-              // Quote Body
-              Text(
-                quote,
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 15.5,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w600,
-                  height: 1.35,
-                  color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
+              if (isShowingToday) ...[
+                const SizedBox(width: 6),
+                FolioMonoBadge(
+                  label: isPinned ? 'BUGÜN SABİT' : 'BUGÜN YAYINDA',
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                  textColor: t.signalCoral,
+                ),
+              ],
+              const Spacer(),
+              FolioIconButton(
+                icon: Icons.edit_outlined,
+                size: 34,
+                tooltip: 'Düzenle',
+                onPressed: () => _showQuoteDialog(
+                  existingDoc: doc,
+                  initialMode: isPinned
+                      ? _QuotePublishMode.todayOnly
+                      : _QuotePublishMode.pool,
                 ),
               ),
-              const SizedBox(height: 10),
-
-              // Author & Story Row + Publish Action
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        if (coverUrl != null && coverUrl.isNotEmpty) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: CachedNetworkImage(
-                              imageUrl: coverUrl,
-                              width: 24,
-                              height: 32,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                author,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                              Text(
-                                storyTitle,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 11,
-                                  color: Colors.grey,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  ElevatedButton.icon(
-                    onPressed: isCurrentActive ? null : () => _publishQuote(doc),
-                    icon: Icon(
-                      isCurrentActive ? Icons.check_circle_rounded : Icons.rocket_launch_rounded,
-                      size: 14,
-                    ),
-                    label: Text(
-                      isCurrentActive ? 'Yayında' : 'Bu Dilde Yayınla',
-                      style: GoogleFonts.outfit(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isCurrentActive
-                          ? Colors.grey.shade700
-                          : const Color(0xFFFF9800),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 4),
+              FolioIconButton(
+                icon: Icons.delete_outline_rounded,
+                size: 34,
+                iconColor: t.statusDanger,
+                tooltip: 'Sil',
+                onPressed: () => _deleteQuote(doc.id),
               ),
             ],
           ),
-        );
-      },
+          const SizedBox(height: 8),
+          Text(
+            quote,
+            style: GoogleFonts.merriweather(
+              fontSize: 14,
+              fontStyle: FontStyle.italic,
+              color: t.inkPrimary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    if (coverUrl != null && coverUrl.isNotEmpty) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: CachedNetworkImage(
+                          imageUrl: coverUrl,
+                          width: 24,
+                          height: 32,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            author,
+                            style: FolioTypography.body(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                          Text(
+                            storyTitle,
+                            style: FolioTypography.body(
+                              fontSize: 11.5,
+                              color: t.inkSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              PopupMenuButton<_QuotePublishMode>(
+                onSelected: (mode) => _publishFromDoc(doc, mode: mode),
+                color: t.surfaceCard,
+                itemBuilder: (ctx) => [
+                  PopupMenuItem(
+                    value: _QuotePublishMode.todayOnly,
+                    child: Text(
+                      'Bugün İçin Yayınla (Yarın Oto)',
+                      style: FolioTypography.body(color: t.inkPrimary),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _QuotePublishMode.permanent,
+                    child: Text(
+                      'Sürekli Sabitle',
+                      style: FolioTypography.body(color: t.inkPrimary),
+                    ),
+                  ),
+                ],
+                child: Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: isShowingToday ? t.surfaceElevated : t.signalCoral,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius - 2),
+                    border: Border.all(
+                      color: isShowingToday ? t.borderSubtle : t.signalCoral,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isShowingToday
+                            ? Icons.check_circle_rounded
+                            : Icons.rocket_launch_rounded,
+                        size: 14,
+                        color: isShowingToday ? t.statusSuccess : Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        isShowingToday ? 'Yayında' : 'Yayınla',
+                        style: FolioTypography.mono(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: isShowingToday ? t.inkPrimary : Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

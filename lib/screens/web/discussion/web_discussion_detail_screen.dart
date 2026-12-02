@@ -11,20 +11,18 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../gen_l10n/app_localizations.dart';
-import '../../../providers/locale_provider.dart';
-import '../../../providers/theme_mode_provider.dart';
 import '../../../services/discussion_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../utils/author_resolver.dart';
 import '../../../widgets/user_badge_widget.dart';
 import '../../../widgets/author_avatar.dart';
 import '../../../widgets/auth/login_dialog.dart';
 import '../../../widgets/discussion/discussion_actions.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
+import '../widgets/web_app_shell.dart';
 import '../profile/web_public_profile_screen.dart';
 import '../story_detail/web_story_detail_screen.dart';
-import '../leaderboard/web_leaderboard_screen.dart';
-import '../notification/web_notification_screen.dart';
-import '../web_main_screen.dart';
 
 class WebDiscussionDetailScreen extends ConsumerStatefulWidget {
   final String postId;
@@ -39,7 +37,6 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
   final DiscussionService _service = DiscussionService();
   final DiscussionActions _actions = DiscussionActions();
   final ScrollController _scrollController = ScrollController();
-  final TextEditingController _searchController = TextEditingController();
   final TextEditingController _commentController = TextEditingController();
   final FocusNode _commentFocusNode = FocusNode();
 
@@ -47,6 +44,7 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
   String? _replyToUserName;
   String? _replyToAuthorId;
   String? _postOwnerId;
+  String? _lastSeoKey;
   bool _isSendingComment = false;
   bool _hasCommentText = false;
 
@@ -69,35 +67,9 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
   @override
   void dispose() {
     _scrollController.dispose();
-    _searchController.dispose();
     _commentController.dispose();
     _commentFocusNode.dispose();
     super.dispose();
-  }
-
-  void _onNavigateTab(int index, {String? query}) {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(query != null ? {'tab': index, 'query': query} : index);
-    } else {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => WebMainScreen(
-            isDarkMode: isDark,
-            toggleTheme: _toggleTheme,
-            initialTabIndex: index,
-          ),
-        ),
-      );
-    }
-  }
-
-  void _toggleTheme() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    ref.read(themeModeProvider.notifier).setMode(
-      isDark ? ThemeMode.light : ThemeMode.dark,
-    );
   }
 
   void _navigateToProfile(String userId) {
@@ -228,409 +200,133 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
     }
   }
 
-  // ─── TOP APP BAR ─────────────────────────────────────────────
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, bool isDark, AppLocalizations l10n) {
-    final iconColor = isDark ? Colors.white : Colors.black87;
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(88.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-        ),
-        child: Row(
-          children: [
-            // Logo (navigates home on tap)
-            InkWell(
-              onTap: () => _onNavigateTab(0),
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/logo.png', height: 72, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 24),
-            // Global Search Bar
-            Expanded(
-              child: Container(
-                height: 45,
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (query) {
-                    if (query.trim().isNotEmpty) {
-                      _onNavigateTab(1, query: query.trim());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: l10n.searchBookTitle,
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(25),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.withValues(alpha: 0.1),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            // User Coins / Diamond Badge
-            StreamBuilder<DocumentSnapshot>(
-              stream: _currentUserId.isEmpty
-                  ? null
-                  : FirebaseFirestore.instance.collection('users').doc(_currentUserId).snapshots(),
-              builder: (context, userSnap) {
-                final curUserData = userSnap.data?.data() as Map<String, dynamic>?;
-                final int coins = curUserData?['codexCoins'] ?? 0;
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_currentUserId.isEmpty)
-                      ElevatedButton(
-                        onPressed: () => LoginDialog.show(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.orange,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        ),
-                        child: Text(l10n.login, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      )
-                    else
-                      Container(
-                        margin: const EdgeInsets.only(right: 15),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                            const SizedBox(width: 6),
-                            Text("$coins", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    IconButton(
-                      icon: Icon(Icons.emoji_events_outlined, color: iconColor),
-                      tooltip: l10n.leaderboard,
-                      onPressed: () {
-                        WebUrlHelper.setUrl('/leaderboard');
-                        WebUrlHelper.setTitle('${l10n.leaderboard} - Codex');
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const WebLeaderboardScreen())).then((_) {
-                          WebUrlHelper.replaceUrl('/discussions?id=${widget.postId}');
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.notifications_outlined, color: iconColor),
-                      tooltip: l10n.notifications,
-                      onPressed: () {
-                        WebUrlHelper.setUrl('/notifications');
-                        WebUrlHelper.setTitle('${l10n.notifications} - Codex');
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const WebNotificationScreen())).then((_) {
-                          WebUrlHelper.replaceUrl('/discussions?id=${widget.postId}');
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    PopupMenuButton<String>(
-                      tooltip: l10n.dilLanguage,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.language, color: iconColor, size: 18),
-                            const SizedBox(width: 6),
-                            Text(
-                              currentLangCode.toUpperCase(),
-                              style: TextStyle(color: iconColor, fontWeight: FontWeight.bold, fontSize: 12),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-                          ],
-                        ),
-                      ),
-                      onSelected: (String code) {
-                        ref.read(localeProvider.notifier).setLocale(code);
-                      },
-                      itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-                        final name = kLanguageNames[code] ?? code.toUpperCase();
-                        final isSelected = code == currentLangCode;
-                        return PopupMenuItem<String>(
-                          value: code,
-                          child: Row(
-                            children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? Colors.orange : null,
-                                ),
-                              ),
-                              if (isSelected) ...[
-                                const Spacer(),
-                                const Icon(Icons.check, size: 18, color: Colors.orange),
-                              ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─── GUEST BANNER ────────────────────────────────────────────
-  Widget _buildGuestBanner(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.orange.shade800,
-            Colors.deepOrange.shade600,
-          ],
-        ),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.webGuestBannerText,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.deepOrange.shade700,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: Text(
-                  l10n.login,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   // ─── BUILD ───────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0A0A0F) : const Color(0xFFF5F6FA);
+    final tokens = CodexTokens.of(context);
 
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: _buildTopAppBar(context, isDark, l10n),
-      body: Column(
-        children: [
-          if (_currentUserId.isEmpty) _buildGuestBanner(context, l10n),
-          Expanded(
-            child: Row(
-              children: [
-                // 1. SOL MENÜ (NavigationRail)
-                NavigationRail(
-                  selectedIndex: 2, // 2 = Tartışmalar / Discussions
-                  onDestinationSelected: _onNavigateTab,
-                  labelType: NavigationRailLabelType.all,
-                  minWidth: 100,
-                  destinations: [
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home),
-                      label: Text(l10n.homeTab),
+    return WebAppShell(
+      selectedTabIndex: 2,
+      returnPath: '/discussions?id=${widget.postId}',
+      returnTitle: '${l10n.tartismaCodex} - Codex',
+      constrainContent: false,
+      child: StreamBuilder<DocumentSnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('discussions')
+            .doc(widget.postId)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: const SingleChildScrollView(
+                  child: StoryDetailSkeleton(),
+                ),
+              ),
+            );
+          }
+          if (!snapshot.hasData || !snapshot.data!.exists) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.forum_outlined, size: 64, color: Colors.grey.withValues(alpha: 0.4)),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.discussionDeleted,
+                    style: GoogleFonts.outfit(
+                      color: tokens.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.explore_outlined),
-                      selectedIcon: const Icon(Icons.explore),
-                      label: Text(l10n.explore),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final postDoc = snapshot.data!;
+          final postData = postDoc.data() as Map<String, dynamic>?;
+          _postOwnerId = postData?['authorId'] as String?;
+
+          final List likes = postData?['likes'] ?? [];
+          final List reposts = postData?['reposts'] ?? [];
+          final bool isLiked = likes.contains(_currentUserId);
+          final bool isReposted = reposts.contains(_currentUserId);
+          final int viewCount = (postData?['views'] as num?)?.toInt() ?? 0;
+          final int commentCount = (postData?['commentCount'] as num?)?.toInt() ?? 0;
+          final bool isQuote = postData?['isQuote'] ?? false;
+          final bool isStoryShare = postData?['storyId'] != null;
+          final DateTime postDate = (postData?['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now();
+
+          final content = (postData?['content'] ?? '').toString();
+          final authorName = (postData?['authorName'] ?? l10n.anonymous).toString();
+
+          final seoKey = '${widget.postId}|${content.hashCode}|$authorName';
+          if (_lastSeoKey != seoKey) {
+            _lastSeoKey = seoKey;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              WebUrlHelper.setDiscussionSeo(
+                title: content.isNotEmpty
+                    ? (content.length > 60 ? "${content.substring(0, 57)}..." : content)
+                    : "${l10n.discussionTitle} - $authorName",
+                content: content,
+                author: authorName,
+                postId: widget.postId,
+              );
+            });
+          }
+
+          final hPad = MediaQuery.sizeOf(context).width < 700 ? 14.0 : 24.0;
+
+          return SingleChildScrollView(
+            controller: _scrollController,
+            padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 960),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ─── MAIN POST CARD ──────────────────
+                    _buildMainPostCard(
+                      context: context,
+                      postDoc: postDoc,
+                      postData: postData,
+                      isDark: isDark,
+                      l10n: l10n,
+                      authorName: authorName,
+                      content: content,
+                      postDate: postDate,
+                      viewCount: viewCount,
+                      commentCount: commentCount,
+                      likes: likes,
+                      reposts: reposts,
+                      isLiked: isLiked,
+                      isReposted: isReposted,
+                      isQuote: isQuote,
+                      isStoryShare: isStoryShare,
                     ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.forum_outlined),
-                      selectedIcon: const Icon(Icons.forum),
-                      label: Text(l10n.discussionTitle),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.mark_chat_unread_outlined),
-                      selectedIcon: const Icon(Icons.mark_chat_unread),
-                      label: Text(l10n.messagesTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.edit_note_outlined),
-                      selectedIcon: const Icon(Icons.edit_note),
-                      label: Text(l10n.writeTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.book_outlined),
-                      selectedIcon: const Icon(Icons.book),
-                      label: Text(l10n.library),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.person_outline),
-                      selectedIcon: const Icon(Icons.person),
-                      label: Text(l10n.profile),
-                    ),
+
+                    const SizedBox(height: 24),
+
+                    // ─── COMMENT COMPOSER (TOP INLINE) ───
+                    _buildInlineCommentComposer(isDark, l10n),
+
+                    const SizedBox(height: 24),
+
+                    // ─── COMMENTS THREAD SECTION ─────────
+                    _buildCommentsSection(isDark, l10n),
                   ],
                 ),
-                const VerticalDivider(thickness: 1, width: 1),
-
-                // 2. MAIN DISCUSSION DETAIL STREAM & CONTENT
-                Expanded(
-                  child: StreamBuilder<DocumentSnapshot>(
-                    stream: FirebaseFirestore.instance
-                        .collection('discussions')
-                        .doc(widget.postId)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      if (!snapshot.hasData || !snapshot.data!.exists) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.forum_outlined, size: 64, color: Colors.grey.withValues(alpha: 0.4)),
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.discussionDeleted,
-                                style: GoogleFonts.outfit(
-                                  color: isDark ? Colors.white70 : Colors.black87,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-
-                      final postDoc = snapshot.data!;
-                      final postData = postDoc.data() as Map<String, dynamic>?;
-                      _postOwnerId = postData?['authorId'] as String?;
-
-                      final List likes = postData?['likes'] ?? [];
-                      final List reposts = postData?['reposts'] ?? [];
-                      final bool isLiked = likes.contains(_currentUserId);
-                      final bool isReposted = reposts.contains(_currentUserId);
-                      final int viewCount = postData?['views'] ?? 0;
-                      final int commentCount = postData?['commentCount'] ?? 0;
-                      final bool isQuote = postData?['isQuote'] ?? false;
-                      final bool isStoryShare = postData?['storyId'] != null;
-                      final DateTime postDate = (postData?['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now();
-
-                      final content = (postData?['content'] ?? '') as String;
-                      final authorName = (postData?['authorName'] ?? l10n.anonymous) as String;
-
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        WebUrlHelper.setDiscussionSeo(
-                          title: content.isNotEmpty
-                              ? (content.length > 60 ? "${content.substring(0, 57)}..." : content)
-                              : "${l10n.discussionTitle} - $authorName",
-                          content: content,
-                          author: authorName,
-                          postId: widget.postId,
-                        );
-                      });
-
-                      return SingleChildScrollView(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 960),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // ─── MAIN POST CARD ──────────────────
-                                _buildMainPostCard(
-                                  context: context,
-                                  postDoc: postDoc,
-                                  postData: postData,
-                                  isDark: isDark,
-                                  l10n: l10n,
-                                  authorName: authorName,
-                                  content: content,
-                                  postDate: postDate,
-                                  viewCount: viewCount,
-                                  commentCount: commentCount,
-                                  likes: likes,
-                                  reposts: reposts,
-                                  isLiked: isLiked,
-                                  isReposted: isReposted,
-                                  isQuote: isQuote,
-                                  isStoryShare: isStoryShare,
-                                ),
-
-                                const SizedBox(height: 24),
-
-                                // ─── COMMENT COMPOSER (TOP INLINE) ───
-                                _buildInlineCommentComposer(isDark, l10n),
-
-                                const SizedBox(height: 24),
-
-                                // ─── COMMENTS THREAD SECTION ─────────
-                                _buildCommentsSection(isDark, l10n),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -654,8 +350,9 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
     required bool isQuote,
     required bool isStoryShare,
   }) {
-    final cardBg = isDark ? const Color(0xFF161522) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
+    final tokens = CodexTokens.of(context);
+    final cardBg = tokens.surfaceCard;
+    final borderColor = tokens.borderSubtle;
     final authorId = postData?['authorId'] ?? '';
 
     return Container(
@@ -923,8 +620,9 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
 
   // ─── INLINE COMMENT COMPOSER ─────────────────────────────────
   Widget _buildInlineCommentComposer(bool isDark, AppLocalizations l10n) {
-    final cardBg = isDark ? const Color(0xFF161522) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
+    final tokens = CodexTokens.of(context);
+    final cardBg = tokens.surfaceCard;
+    final borderColor = tokens.borderSubtle;
 
     return Container(
       decoration: BoxDecoration(
@@ -1070,17 +768,18 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
       stream: _service.getComments(widget.postId),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
+          return const CommentListSkeleton(count: 4);
         }
+        final tokens = CodexTokens.of(context);
         final comments = snapshot.data?.docs ?? [];
         if (comments.isEmpty) {
           return Container(
             padding: const EdgeInsets.all(40),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF161522) : Colors.white,
+              color: tokens.surfaceCard,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                color: tokens.borderSubtle,
               ),
             ),
             child: Center(
@@ -1138,8 +837,9 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
     required bool isDark,
     required AppLocalizations l10n,
   }) {
-    final cardBg = isDark ? const Color(0xFF161522) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
+    final tokens = CodexTokens.of(context);
+    final cardBg = tokens.surfaceCard;
+    final borderColor = tokens.borderSubtle;
     final authorId = commentData['authorId'] ?? '';
     final rawName = commentData['authorName']?.toString().trim() ?? '';
     final rawUserName = commentData['userName']?.toString().trim() ?? '';
@@ -1574,9 +1274,17 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
               children: [
                 CircleAvatar(
                   radius: 12,
-                  backgroundImage: CachedNetworkImageProvider(
-                    data['originalAuthorImage'] ?? "https://picsum.photos/50",
-                  ),
+                  backgroundColor: Colors.grey.shade700,
+                  backgroundImage: (data['originalAuthorImage'] != null &&
+                          data['originalAuthorImage'].toString().startsWith('http') &&
+                          !data['originalAuthorImage'].toString().contains('picsum.photos'))
+                      ? CachedNetworkImageProvider(data['originalAuthorImage'])
+                      : null,
+                  child: (data['originalAuthorImage'] == null ||
+                          !data['originalAuthorImage'].toString().startsWith('http') ||
+                          data['originalAuthorImage'].toString().contains('picsum.photos'))
+                      ? const Icon(Icons.person_rounded, size: 12, color: Colors.white70)
+                      : null,
                 ),
                 const SizedBox(width: 8),
                 Text(

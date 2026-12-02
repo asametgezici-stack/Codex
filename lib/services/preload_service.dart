@@ -2,41 +2,36 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart' show compute, kIsWeb;
+import 'package:flutter/foundation.dart' show compute;
 import '../database/app_database.dart';
 import '../database/models/cached_story.dart';
 import '../database/models/cached_chapter.dart';
 import '../database/models/cached_user.dart';
 import '../database/models/sync_status.dart';
+import 'firestore_helper.dart';
+import 'hive_cache_service.dart';
+import 'user_session_stream.dart';
 
-/// Pre-loading service that loads critical data on app startup
-/// Implements 3-phase loading strategy for optimal UX
+/// Pre-loading service that warms local caches on app startup
+/// while sharing aggregated feed documents with [HomeProvider] and UI grids.
 class PreloadService {
   static FirebaseFirestore get _firestore => FirebaseFirestore.instance;
   static FirebaseAuth get _auth => FirebaseAuth.instance;
-  
+
   static bool _isLoadingCritical = false;
   static bool _isLoadingExtended = false;
   static bool _criticalDataLoaded = false;
-  
+
   static double _progress = 0.0;
   static String _currentTask = '';
 
-  /// Get current loading progress (0.0 to 1.0)
   static double get progress => _progress;
-  
-  /// Get current loading task description
   static String get currentTask => _currentTask;
-  
-  /// Check if critical data has been loaded
   static bool get isCriticalDataLoaded => _criticalDataLoaded;
 
   // ==================== PHASE 1: CRITICAL DATA ====================
-  // Loaded during splash screen (blocking)
-  // Target: Essential data for app to function
-  // Time: ~2-5 seconds
 
-  /// Load critical data synchronously (blocks app startup)
+  /// Warms essential caches without blocking UI startup.
   static Future<void> loadCriticalData() async {
     if (_isLoadingCritical || _criticalDataLoaded) {
       debugPrint('⏭️ Critical data already loading or loaded');
@@ -45,16 +40,15 @@ class PreloadService {
 
     _isLoadingCritical = true;
     _progress = 0.0;
-    
+
     try {
       debugPrint('🚀 Starting PHASE 1: Critical Data Loading (OPTIMIZED)...');
-      
-      // Quick check for network connectivity
+
       final connectivity = await Connectivity().checkConnectivity().timeout(
         const Duration(seconds: 2),
         onTimeout: () => [ConnectivityResult.wifi],
       );
-      
+
       if (connectivity.contains(ConnectivityResult.none)) {
         debugPrint('📵 No internet - using cached data only');
         _criticalDataLoaded = true;
@@ -62,32 +56,51 @@ class PreloadService {
         return;
       }
 
-      _currentTask = 'Loading vital data...';
-      
-      // 1. Profil ve Kategorileri paralel y\u00FCkle
-      await Future.wait([
-        _loadCurrentUserProfile().catchError((e) => debugPrint('Error user profile: $e')),
-        _loadCategories().catchError((e) => debugPrint('Error categories: $e')),
-      ]);
-      _progress = 0.3;
-
-      // 2. Dil tespiti (HomeProvider ile aynı mantık)
       final String lang = _getDeviceLanguageCode();
-      debugPrint('🌍 Preloading content for language: $lang');
+      final bool hasFreshHomeCache = HiveCacheService.isFresh(
+        '${HiveCacheService.keyHome}popularStories_$lang',
+        maxAgeMinutes: 45,
+      );
+      final bool needsCriticalSync = AppDatabase.shouldSync('critical_data');
+
+      if (!needsCriticalSync &&
+          hasFreshHomeCache &&
+          AppDatabase.getCategories().isNotEmpty) {
+        debugPrint('⏭️ PHASE 1 skipped — critical cache already fresh');
+        _progress = 1.0;
+        _currentTask = 'Ready!';
+        _criticalDataLoaded = true;
+        return;
+      }
+
+      _currentTask = 'Loading vital data...';
+
+      await Future.wait([
+        _loadCurrentUserProfile()
+            .catchError((e) => debugPrint('Error user profile: $e')),
+        _loadCategories().catchError((e) => debugPrint('Error categories: $e')),
+        _loadAggregatedCategoryCounts()
+            .catchError((e) => debugPrint('Error category counts: $e')),
+      ]);
+      _progress = 0.35;
 
       _currentTask = 'Loading story feeds...';
-      // 3. Ana Sayfa İçerikleri (HomeProvider'ın beklediği cache'i doldur)
-      // Bu sayede HomeProvider veriyi Hive'dan anında çeker.
-      await Future.wait([
-        _loadTrendingStories(lang: lang, limit: 12).catchError((e) => debugPrint('Error trending: $e')),
-        _loadFeaturedContent(lang: lang, limit: 12).catchError((e) => debugPrint('Error featured: $e')),
-        _loadOriginalStories(lang: lang, limit: 12).catchError((e) => debugPrint('Error originals: $e')),
-      ]);
+      final bool seededFromAggregate =
+          await _loadAggregatedHomeFeed(lang: lang);
+
+      if (!seededFromAggregate) {
+        await Future.wait([
+          _loadTrendingStories(lang: lang, limit: 12)
+              .catchError((e) => debugPrint('Error trending: $e')),
+          _loadFeaturedContent(lang: lang, limit: 12)
+              .catchError((e) => debugPrint('Error featured: $e')),
+          _loadOriginalStories(lang: lang, limit: 12)
+              .catchError((e) => debugPrint('Error originals: $e')),
+        ]);
+      }
       _progress = 0.8;
 
       _currentTask = 'Preparing reading environment...';
-      
-      // PHASE 1.5: Preload first chapters for top trending stories
       final trendingIds = AppDatabase.getTrendingStoryIds();
       if (trendingIds.isNotEmpty) {
         await _preloadStoryChapters(trendingIds.first, limit: 3);
@@ -96,15 +109,15 @@ class PreloadService {
       await AppDatabase.saveSyncStatus(SyncStatus(
         collectionName: 'critical_data',
         lastSyncTime: DateTime.now(),
-        itemsSynced: 0,
+        itemsSynced: trendingIds.length,
         isFullSync: true,
       ));
-      
+
       _progress = 1.0;
       _currentTask = 'Ready!';
       _criticalDataLoaded = true;
-      
-      debugPrint('✅ PHASE 1 Complete (Seeded Home Cache)');
+
+      debugPrint('✅ PHASE 1 Complete (Seeded Unified Home & AppDatabase Cache)');
     } catch (e) {
       debugPrint('❌ Error loading critical data: $e');
       _criticalDataLoaded = true;
@@ -113,15 +126,123 @@ class PreloadService {
     }
   }
 
-  // ==================== PHASE 2: EXTENDED DATA ====================
-  // Loaded in background after home screen shows (non-blocking)
-  // Target: Enhanced UX with more content
-  // Time: ~10-30 seconds
+  /// Reads the single pre-compiled `app_config/home_feed_{lang}` document
+  /// and seeds both [HiveCacheService] (for HomeProvider) and [AppDatabase].
+  static Future<bool> _loadAggregatedHomeFeed({required String lang}) async {
+    try {
+      final doc = await FirestoreHelper.getSmartDoc(
+        _firestore.collection('app_config').doc('home_feed_$lang'),
+        refreshInterval: const Duration(minutes: 30),
+      );
+      if (!doc.exists || doc.data() == null) return false;
 
-  /// Load extended data in background (non-blocking)
+      final data = Map<String, dynamic>.from(doc.data()! as Map);
+      await HiveCacheService.put(
+        '${HiveCacheService.keyHome}aggregated_$lang',
+        data,
+      );
+
+      final sections = <String, String>{
+        'popular': '${HiveCacheService.keyHome}popularStories_$lang',
+        'liked': '${HiveCacheService.keyHome}storiesOfTheDay_$lang',
+        'originals': '${HiveCacheService.keyHome}originalStories_$lang',
+        'completed': '${HiveCacheService.keyHome}completedStories_$lang',
+        'hiddenGems': '${HiveCacheService.keyHome}waitingToBeDiscovered_$lang',
+      };
+
+      final List<CachedStory> toCache = [];
+      final Set<String> seenIds = {};
+      final List<String> trendingIds = [];
+
+      for (final entry in sections.entries) {
+        final rawList = data[entry.key];
+        if (rawList is! List || rawList.isEmpty) continue;
+
+        final normalized = rawList
+            .whereType<Map>()
+            .map((e) => _normalizeFeedItem(Map<String, dynamic>.from(e)))
+            .toList();
+
+        if (normalized.isNotEmpty) {
+          await HiveCacheService.putList(entry.value, normalized);
+          for (final item in normalized) {
+            final id = item['_id']?.toString() ?? '';
+            if (id.isEmpty) continue;
+            if (entry.key == 'popular' && trendingIds.length < 15) {
+              trendingIds.add(id);
+            }
+            if (seenIds.add(id)) {
+              toCache.add(CachedStory.fromFirestore(item, id));
+            }
+          }
+        }
+      }
+
+      if (toCache.isNotEmpty) {
+        await AppDatabase.saveStories(toCache);
+      }
+      if (trendingIds.isNotEmpty) {
+        await AppDatabase.saveTrendingIds(trendingIds);
+      }
+
+      return toCache.isNotEmpty;
+    } catch (e) {
+      debugPrint('⚠️ Aggregated home_feed_$lang preload unavailable: $e');
+      return false;
+    }
+  }
+
+  static Future<void> _loadAggregatedCategoryCounts() async {
+    try {
+      final doc = await FirestoreHelper.getSmartDoc(
+        _firestore.collection('app_config').doc('category_counts'),
+        refreshInterval: const Duration(minutes: 60),
+      );
+      if (!doc.exists || doc.data() == null) return;
+      final data = Map<String, dynamic>.from(doc.data()! as Map);
+      final rawCounts = data['counts'];
+      if (rawCounts is Map) {
+        final parsed = <String, int>{};
+        rawCounts.forEach((key, value) {
+          if (value is num) parsed[key.toString()] = value.toInt();
+        });
+        await AppDatabase.saveCategoryCounts(parsed);
+        await HiveCacheService.put('category_counts_doc', {
+          'counts': parsed,
+          'totalPublished': data['totalPublished'] ?? 0,
+        });
+      }
+    } catch (e) {
+      debugPrint('⚠️ Category counts preload failed: $e');
+    }
+  }
+
+  static Map<String, dynamic> _normalizeFeedItem(Map<String, dynamic> item) {
+    final normalized = Map<String, dynamic>.from(item);
+    for (final key in ['publishedDate', 'createdAt']) {
+      final val = normalized[key];
+      if (val is int) {
+        normalized[key] =
+            DateTime.fromMillisecondsSinceEpoch(val).toIso8601String();
+      }
+    }
+    return normalized;
+  }
+
+  // ==================== PHASE 2: EXTENDED DATA ====================
+
   static Future<void> loadExtendedDataInBackground() async {
     if (_isLoadingExtended) {
       debugPrint('⏭️ Extended data already loading');
+      return;
+    }
+
+    // Throttle extended background prefetch to at most once every 6 hours.
+    final extStatus = AppDatabase.getSyncStatus('extended_data');
+    if (extStatus != null &&
+        DateTime.now().difference(extStatus.lastSyncTime) <
+            const Duration(hours: 6)) {
+      debugPrint('⏭️ Extended data cache still within 6h window');
       return;
     }
 
@@ -130,29 +251,21 @@ class PreloadService {
     try {
       debugPrint('🔄 Starting PHASE 2: Extended Data Loading (background)...');
 
-      // Wait a bit to avoid overwhelming the network immediately
       await Future.delayed(const Duration(seconds: 2));
 
-      // Check if user is on WiFi (be conservative on mobile data)
       final connectivity = await Connectivity().checkConnectivity();
-      final isWiFi = connectivity.contains(ConnectivityResult.wifi);
-      
-      final int storyLimit = isWiFi ? 50 : 30; // More on WiFi, less on mobile
+      if (connectivity.contains(ConnectivityResult.none)) return;
 
-      // 1. Load more trending stories
-      await _loadTrendingStories(limit: storyLimit, offset: 20);
-
-      // 2. Load user's library (saved stories)
       await _loadUserLibrary();
-
-      // 3. Load followed authors
       await _loadFollowedAuthors();
-
-      // 4. Load recently read chapters
       await _loadRecentlyReadChapters();
 
-      // 5. Load leaderboards/featured
-      await _loadFeaturedContent();
+      await AppDatabase.saveSyncStatus(SyncStatus(
+        collectionName: 'extended_data',
+        lastSyncTime: DateTime.now(),
+        itemsSynced: 1,
+        isFullSync: false,
+      ));
 
       debugPrint('✅ PHASE 2 Complete: Extended data loaded');
     } catch (e) {
@@ -163,11 +276,7 @@ class PreloadService {
   }
 
   // ==================== PHASE 3: PREDICTIVE LOADING ====================
-  // Loaded based on user behavior
-  // Target: Anticipate user needs
-  // Time: Continuous
 
-  /// Load data predictively based on user behavior
   static Future<void> loadPredictiveData({
     List<String>? categoryIds,
     List<String>? authorIds,
@@ -176,23 +285,20 @@ class PreloadService {
     try {
       debugPrint('🎯 PHASE 3: Predictive loading...');
 
-      // Load stories from categories user browses
       if (categoryIds != null && categoryIds.isNotEmpty) {
-        for (var categoryId in categoryIds.take(3)) {
+        for (final categoryId in categoryIds.take(3)) {
           await _loadStoriesByCategory(categoryId, limit: 10);
         }
       }
 
-      // Load more content from authors user likes
       if (authorIds != null && authorIds.isNotEmpty) {
-        for (var authorId in authorIds.take(5)) {
+        for (final authorId in authorIds.take(5)) {
           await _loadAuthorStories(authorId, limit: 5);
         }
       }
 
-      // Pre-load chapters for stories user is reading
       if (storyIds != null && storyIds.isNotEmpty) {
-        for (var storyId in storyIds.take(3)) {
+        for (final storyId in storyIds.take(3)) {
           await _preloadStoryChapters(storyId, limit: 5);
         }
       }
@@ -205,15 +311,26 @@ class PreloadService {
 
   // ==================== HELPER METHODS ====================
 
-  /// Load current user's profile
   static Future<void> _loadCurrentUserProfile() async {
     final user = _auth.currentUser;
     if (user == null || user.uid.isEmpty) return;
 
     try {
-      final doc = await _firestore.collection('users').doc(user.uid).get();
-      if (doc.exists) {
-        final cachedUser = CachedUser.fromFirestore(doc.data()!, user.uid);
+      // Reuse already-active shared session snapshot if present
+      final cachedData = UserSessionStream.instance.latestData;
+      if (cachedData != null) {
+        await AppDatabase.saveUser(
+            CachedUser.fromFirestore(cachedData, user.uid));
+        return;
+      }
+
+      final doc = await FirestoreHelper.getSmartDoc(
+        _firestore.collection('users').doc(user.uid),
+        refreshInterval: const Duration(minutes: 15),
+      );
+      if (doc.exists && doc.data() != null) {
+        final cachedUser = CachedUser.fromFirestore(
+            doc.data()! as Map<String, dynamic>, user.uid);
         await AppDatabase.saveUser(cachedUser);
         debugPrint('👤 User profile cached: ${cachedUser.username}');
       }
@@ -222,26 +339,34 @@ class PreloadService {
     }
   }
 
-  /// Load app categories
   static Future<void> _loadCategories() async {
     try {
-      final snapshot = await _firestore
-          .collection('categories')
-          .orderBy('order')
-          .get();
+      if (AppDatabase.getCategories().isNotEmpty &&
+          !AppDatabase.shouldSync('categories_meta')) {
+        return;
+      }
+      final snapshot = await FirestoreHelper.getSmartData(
+        _firestore.collection('categories').orderBy('order'),
+        refreshInterval: const Duration(hours: 12),
+      );
 
       final categories = snapshot.docs
-          .map((doc) => {'id': doc.id, ...doc.data()})
+          .map((doc) => {'id': doc.id, ...doc.data() as Map<String, dynamic>})
           .toList();
 
       await AppDatabase.saveCategories(categories);
+      await AppDatabase.saveSyncStatus(SyncStatus(
+        collectionName: 'categories_meta',
+        lastSyncTime: DateTime.now(),
+        itemsSynced: categories.length,
+        isFullSync: false,
+      ));
       debugPrint('📚 Categories cached: ${categories.length} items');
     } catch (e) {
       debugPrint('❌ Error loading categories: $e');
     }
   }
-  
-  /// Helper for background processing of stories
+
   static List<CachedStory> _convertStories(List<Map<String, dynamic>> rawList) {
     return CachedStory.fromFirestoreList(rawList);
   }
@@ -255,7 +380,7 @@ class PreloadService {
       Query query = _firestore
           .collection('stories')
           .where('isPublished', isEqualTo: true);
-      
+
       if (lang != null) {
         query = query.where('language', isEqualTo: lang);
       }
@@ -264,23 +389,20 @@ class PreloadService {
 
       final snapshot = await query.get();
       if (snapshot.docs.isEmpty && lang != null) {
-        // Fallback to global trending if language specific is empty
         return _loadTrendingStories(limit: limit, offset: offset);
       }
 
       if (snapshot.docs.isEmpty) return;
 
-      // Save to Home Cache removed to resolve lag/freezing issues
-      // Using direct Firestore fetching with native persistence instead.
+      final rawData = snapshot.docs
+          .map((doc) => {
+                'id': doc.id,
+                'data': doc.data() as Map<String, dynamic>,
+              })
+          .toList();
 
-      // Extract raw data for compute
-      final rawData = snapshot.docs.map((doc) => {
-        'id': doc.id,
-        'data': doc.data() as Map<String, dynamic>,
-      }).toList();
-
-      // Offload conversion to background isolate
-      final List<CachedStory> storiesToCache = await compute(_convertStories, rawData);
+      final List<CachedStory> storiesToCache =
+          await compute(_convertStories, rawData);
       final List<String> storyIds = storiesToCache.map((s) => s.id).toList();
 
       await AppDatabase.saveStories(storiesToCache);
@@ -294,55 +416,31 @@ class PreloadService {
     }
   }
 
-  /// Load popular stories
-  static Future<void> _loadPopularStories({required int limit}) async {
-    try {
-      final snapshot = await _firestore
-          .collection('stories')
-          .where('isPublished', isEqualTo: true)
-          .orderBy('stats.views', descending: true)
-          .limit(limit)
-          .get();
-      
-      if (snapshot.docs.isEmpty) return;
-
-      final rawData = snapshot.docs.map((doc) => {
-        'id': doc.id,
-        'data': doc.data(),
-      }).toList();
-
-      final List<CachedStory> storiesToCache = await compute(_convertStories, rawData);
-      await AppDatabase.saveStories(storiesToCache);
-    } catch (e) {
-      debugPrint('❌ Error loading popular stories: $e');
-    }
-  }
-
-  /// Load original stories
-  static Future<void> _loadOriginalStories({required int limit, String? lang}) async {
+  static Future<void> _loadOriginalStories(
+      {required int limit, String? lang}) async {
     try {
       Query query = _firestore
           .collection('stories')
           .where('isPublished', isEqualTo: true)
           .where('isOriginal', isEqualTo: true);
-      
+
       if (lang != null) {
         query = query.where('language', isEqualTo: lang);
       }
-      
+
       final snapshot = await query.limit(limit).get();
       if (snapshot.docs.isEmpty) return;
 
-      // Save to Home Cache removed for performance reasons
+      final rawData = snapshot.docs
+          .map((doc) => {
+                'id': doc.id,
+                'data': doc.data() as Map<String, dynamic>,
+              })
+          .toList();
 
-      // Use compute for mapping to avoid main thread lag
-      final rawData = snapshot.docs.map((doc) => {
-        'id': doc.id,
-        'data': doc.data() as Map<String, dynamic>,
-      }).toList();
+      final List<CachedStory> storiesToCache =
+          await compute(_convertStories, rawData);
 
-      final List<CachedStory> storiesToCache = await compute(_convertStories, rawData);
-      
       await AppDatabase.saveStories(storiesToCache);
       debugPrint('✨ Original stories cached: ${storiesToCache.length}');
     } catch (e) {
@@ -350,29 +448,7 @@ class PreloadService {
     }
   }
 
-  /// Load daily stories
-  static Future<void> _loadDailyStories({required int limit}) async {
-    try {
-      final snapshot = await _firestore
-          .collection('stories')
-          .where('isPublished', isEqualTo: true)
-          .orderBy('stats.likes', descending: true)
-          .limit(limit)
-          .get();
-      
-      final List<CachedStory> storiesToCache = snapshot.docs
-          .map((doc) => CachedStory.fromFirestore(doc.data() as Map<String, dynamic>, doc.id))
-          .toList();
-      
-      await AppDatabase.saveStories(storiesToCache);
-      debugPrint('🌅 Daily stories cached: ${storiesToCache.length}');
-    } catch (e) {
-      debugPrint('❌ Error loading daily stories: $e');
-    }
-  }
-
-  /// Load user's library (saved/bookmarked stories)
-  /// OPTIMIZED: batch whereIn instead of N+1 individual gets
+  /// Load user's library (batched in chunks of 30 per Firestore limit).
   static Future<void> _loadUserLibrary() async {
     final user = _auth.currentUser;
     if (user == null || user.uid.isEmpty) return;
@@ -385,7 +461,6 @@ class PreloadService {
           .limit(30)
           .get();
 
-      // Collect all story IDs first
       final storyIds = snapshot.docs
           .map((doc) => doc.data()['storyId'] as String?)
           .where((id) => id != null)
@@ -395,19 +470,19 @@ class PreloadService {
 
       if (storyIds.isEmpty) return;
 
-      // Batch fetch stories using whereIn (max 10 per query)
       final List<CachedStory> storiesToCache = [];
-      for (var i = 0; i < storyIds.length; i += 10) {
-        final batch = storyIds.sublist(i, (i + 10).clamp(0, storyIds.length));
+      for (var i = 0; i < storyIds.length; i += 30) {
+        final batch = storyIds.sublist(i, (i + 30).clamp(0, storyIds.length));
         final storySnap = await _firestore
             .collection('stories')
             .where(FieldPath.documentId, whereIn: batch)
             .get();
-        for (var storyDoc in storySnap.docs) {
-          storiesToCache.add(CachedStory.fromFirestore(storyDoc.data(), storyDoc.id));
+        for (final storyDoc in storySnap.docs) {
+          storiesToCache
+              .add(CachedStory.fromFirestore(storyDoc.data(), storyDoc.id));
         }
       }
-      
+
       if (storiesToCache.isNotEmpty) {
         await AppDatabase.saveStories(storiesToCache);
       }
@@ -418,8 +493,7 @@ class PreloadService {
     }
   }
 
-  /// Load followed authors
-  /// OPTIMIZED: batch whereIn instead of N+1 individual gets
+  /// Load followed authors (batched in chunks of 30 per Firestore limit).
   static Future<void> _loadFollowedAuthors() async {
     final user = _auth.currentUser;
     if (user == null || user.uid.isEmpty) return;
@@ -429,22 +503,22 @@ class PreloadService {
           .collection('users')
           .doc(user.uid)
           .collection('following')
-          .limit(20)
+          .limit(30)
           .get();
 
       final authorIds = snapshot.docs.map((doc) => doc.id).toList();
       if (authorIds.isEmpty) return;
 
-      // Batch fetch author profiles using whereIn (max 10 per query)
       final List<CachedUser> usersToCache = [];
-      for (var i = 0; i < authorIds.length; i += 10) {
-        final batch = authorIds.sublist(i, (i + 10).clamp(0, authorIds.length));
+      for (var i = 0; i < authorIds.length; i += 30) {
+        final batch = authorIds.sublist(i, (i + 30).clamp(0, authorIds.length));
         final authorSnap = await _firestore
             .collection('users')
             .where(FieldPath.documentId, whereIn: batch)
             .get();
-        for (var authorDoc in authorSnap.docs) {
-          usersToCache.add(CachedUser.fromFirestore(authorDoc.data(), authorDoc.id));
+        for (final authorDoc in authorSnap.docs) {
+          usersToCache
+              .add(CachedUser.fromFirestore(authorDoc.data(), authorDoc.id));
         }
       }
 
@@ -458,8 +532,6 @@ class PreloadService {
     }
   }
 
-  /// Load recently read chapters
-  /// OPTIMIZED: group by storyId and batch fetch chapters
   static Future<void> _loadRecentlyReadChapters() async {
     final user = _auth.currentUser;
     if (user == null || user.uid.isEmpty) return;
@@ -473,9 +545,8 @@ class PreloadService {
           .limit(10)
           .get();
 
-      // Group chapter IDs by story ID for efficient fetching
       final Map<String, List<String>> storyChapterMap = {};
-      for (var doc in snapshot.docs) {
+      for (final doc in snapshot.docs) {
         final storyId = doc.data()['storyId'] as String?;
         final chapterId = doc.data()['currentChapter'] as String?;
         if (storyId != null && chapterId != null) {
@@ -485,21 +556,20 @@ class PreloadService {
 
       if (storyChapterMap.isEmpty) return;
 
-      // Fetch chapters grouped by story (1 query per story instead of 1 per chapter)
       final List<CachedChapter> chaptersToCache = [];
-      for (var entry in storyChapterMap.entries) {
+      for (final entry in storyChapterMap.entries) {
         final storyId = entry.key;
         final chapterIds = entry.value;
-        // Use whereIn for batch fetch (max 10 per query)
-        for (var i = 0; i < chapterIds.length; i += 10) {
-          final batch = chapterIds.sublist(i, (i + 10).clamp(0, chapterIds.length));
+        for (var i = 0; i < chapterIds.length; i += 30) {
+          final batch =
+              chapterIds.sublist(i, (i + 30).clamp(0, chapterIds.length));
           final chapterSnap = await _firestore
               .collection('stories')
               .doc(storyId)
               .collection('chapters')
               .where(FieldPath.documentId, whereIn: batch)
               .get();
-          for (var chapterDoc in chapterSnap.docs) {
+          for (final chapterDoc in chapterSnap.docs) {
             chaptersToCache.add(CachedChapter.fromFirestore(
               chapterDoc.data(),
               chapterDoc.id,
@@ -519,8 +589,8 @@ class PreloadService {
     }
   }
 
-  /// Load featured/editor's choice content
-  static Future<void> _loadFeaturedContent({int limit = 15, String? lang}) async {
+  static Future<void> _loadFeaturedContent(
+      {int limit = 15, String? lang}) async {
     try {
       Query query = _firestore
           .collection('stories')
@@ -533,21 +603,21 @@ class PreloadService {
 
       final snapshot = await query.limit(limit).get();
       if (snapshot.docs.isEmpty && lang != null) {
-        // Fallback for featured
         return _loadFeaturedContent(limit: limit);
       }
 
       if (snapshot.docs.isEmpty) return;
 
-      // Save to Home Cache removed for performance reasons
+      final rawData = snapshot.docs
+          .map((doc) => {
+                'id': doc.id,
+                'data': doc.data() as Map<String, dynamic>,
+              })
+          .toList();
 
-      final rawData = snapshot.docs.map((doc) => {
-        'id': doc.id,
-        'data': doc.data() as Map<String, dynamic>,
-      }).toList();
+      final List<CachedStory> storiesToCache =
+          await compute(_convertStories, rawData);
 
-      final List<CachedStory> storiesToCache = await compute(_convertStories, rawData);
-      
       if (storiesToCache.isNotEmpty) {
         await AppDatabase.saveStories(storiesToCache);
       }
@@ -558,8 +628,8 @@ class PreloadService {
     }
   }
 
-  /// Load stories by category
-  static Future<void> _loadStoriesByCategory(String categoryId, {int limit = 10}) async {
+  static Future<void> _loadStoriesByCategory(String categoryId,
+      {int limit = 10}) async {
     try {
       final snapshot = await _firestore
           .collection('stories')
@@ -568,23 +638,24 @@ class PreloadService {
           .limit(limit)
           .get();
 
-      final List<CachedStory> storiesToCache = [];
-      for (var doc in snapshot.docs) {
-        storiesToCache.add(CachedStory.fromFirestore(doc.data() as Map<String, dynamic>, doc.id));
-      }
-      
+      final List<CachedStory> storiesToCache = snapshot.docs
+          .map((doc) =>
+              CachedStory.fromFirestore(doc.data(), doc.id))
+          .toList();
+
       if (storiesToCache.isNotEmpty) {
         await AppDatabase.saveStories(storiesToCache);
       }
 
-      debugPrint('📂 Category stories loaded: ${snapshot.docs.length} for $categoryId');
+      debugPrint(
+          '📂 Category stories loaded: ${snapshot.docs.length} for $categoryId');
     } catch (e) {
       debugPrint('❌ Error loading category stories: $e');
     }
   }
 
-  /// Load stories by author
-  static Future<void> _loadAuthorStories(String authorId, {int limit = 5}) async {
+  static Future<void> _loadAuthorStories(String authorId,
+      {int limit = 5}) async {
     try {
       final snapshot = await _firestore
           .collection('stories')
@@ -593,23 +664,24 @@ class PreloadService {
           .limit(limit)
           .get();
 
-      final List<CachedStory> storiesToCache = [];
-      for (var doc in snapshot.docs) {
-        storiesToCache.add(CachedStory.fromFirestore(doc.data() as Map<String, dynamic>, doc.id));
-      }
-      
+      final List<CachedStory> storiesToCache = snapshot.docs
+          .map((doc) =>
+              CachedStory.fromFirestore(doc.data(), doc.id))
+          .toList();
+
       if (storiesToCache.isNotEmpty) {
         await AppDatabase.saveStories(storiesToCache);
       }
 
-      debugPrint('✍️ Author stories loaded: ${snapshot.docs.length} for $authorId');
+      debugPrint(
+          '✍️ Author stories loaded: ${snapshot.docs.length} for $authorId');
     } catch (e) {
       debugPrint('❌ Error loading author stories: $e');
     }
   }
 
-  /// Pre-load next chapters of a story
-  static Future<void> _preloadStoryChapters(String storyId, {int limit = 5}) async {
+  static Future<void> _preloadStoryChapters(String storyId,
+      {int limit = 5}) async {
     try {
       final snapshot = await _firestore
           .collection('stories')
@@ -619,32 +691,47 @@ class PreloadService {
           .limit(limit)
           .get();
 
-      final List<CachedChapter> chaptersToCache = [];
-      for (var doc in snapshot.docs) {
-        chaptersToCache.add(CachedChapter.fromFirestore(
-          doc.data() as Map<String, dynamic>,
-          doc.id,
-          storyId,
-        ));
-      }
-      
+      final List<CachedChapter> chaptersToCache = snapshot.docs
+          .map((doc) => CachedChapter.fromFirestore(
+                doc.data(),
+                doc.id,
+                storyId,
+              ))
+          .toList();
+
       if (chaptersToCache.isNotEmpty) {
         await AppDatabase.saveChapters(chaptersToCache);
       }
 
-      debugPrint('📚 Story chapters pre-loaded: ${snapshot.docs.length} for $storyId');
+      debugPrint(
+          '📚 Story chapters pre-loaded: ${snapshot.docs.length} for $storyId');
     } catch (e) {
       debugPrint('❌ Error pre-loading chapters: $e');
     }
   }
 
-  /// Maps device locale to supported content language code
   static String _getDeviceLanguageCode() {
     try {
-      final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale.toString();
-      final languageCode = deviceLocale.split('_').first.split('-').first.toLowerCase();
+      final deviceLocale =
+          WidgetsBinding.instance.platformDispatcher.locale.toString();
+      final languageCode =
+          deviceLocale.split('_').first.split('-').first.toLowerCase();
 
-      const supportedLanguages = ['tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'hi', 'ja', 'ko', 'ar'];
+      const supportedLanguages = [
+        'tr',
+        'en',
+        'de',
+        'fr',
+        'es',
+        'it',
+        'pt',
+        'ru',
+        'zh',
+        'hi',
+        'ja',
+        'ko',
+        'ar'
+      ];
       if (supportedLanguages.contains(languageCode)) return languageCode;
       return 'en';
     } catch (e) {
@@ -652,7 +739,6 @@ class PreloadService {
     }
   }
 
-  /// Get loading statistics
   static Map<String, dynamic> getStats() {
     return {
       'criticalLoaded': _criticalDataLoaded,

@@ -8,6 +8,7 @@ import '../../../services/admin_service.dart';
 import '../../../services/user_repair_service.dart';
 import '../../../widgets/author_avatar.dart';
 import '../../../widgets/user_badge_widget.dart';
+import '../../skeleton/skeleton_loaders.dart';
 import '../../../screens/public_profile_screen.dart';
 import '../../../screens/web/profile/web_public_profile_screen.dart';
 
@@ -267,62 +268,6 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     }
   }
 
-  Future<void> _runDeleteTestAccounts() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: const [
-            Icon(Icons.delete_sweep_rounded, color: Colors.redAccent),
-            SizedBox(width: 8),
-            Text('Test Hesaplarını Temizle'),
-          ],
-        ),
-        content: const Text(
-          '2025 öncesi eklenmiş yapay test hesapları ve bot verileri veritabanından kalıcı olarak silinecektir.\n\n'
-          '✅ Yönetici (Admin) hesapları\n'
-          '✅ Sırası sabitlenmiş hesaplar\n'
-          '✅ Aktif hikayesi olan yazarlar\n'
-          'KORUNUR ve asla silinmez.\n\n'
-          'İşlem bittikten sonra tüm gerçek kullanıcılarınız #1, #2, #3... şeklinde kronolojik olarak baştan sıralanacaktır.\n\n'
-          'Devam etmek istiyor musunuz?',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
-            child: const Text('Test Hesaplarını Sil ve Sırala'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    setState(() => _isLoading = true);
-    try {
-      final res = await _adminService.deleteTestAccounts();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('✅ ${res['deleted']} test hesabı silindi. ${res['remaining']} gerçek kullanıcı #1\'den başlayarak sıralandı.'),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 4),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
   Future<void> _deleteSingleUser(DocumentSnapshot doc) async {
     final data = doc.data() as Map<String, dynamic>;
     final name = (data['name'] as String?)?.trim() ?? 'Kullanıcı';
@@ -376,10 +321,13 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .limit(1000)
+          .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator(color: Colors.orange));
+          return const NotificationListSkeleton();
         }
 
         final docs = snapshot.data!.docs;
@@ -554,18 +502,6 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                 label: const Text('Akıllı Kronolojik Sıralama'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber.shade700,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  textStyle: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
-                ),
-              ),
-              ElevatedButton.icon(
-                onPressed: _isLoading ? null : _runDeleteTestAccounts,
-                icon: const Icon(Icons.delete_sweep_rounded, size: 16),
-                label: const Text('Test Hesaplarını Temizle'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent.shade400,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

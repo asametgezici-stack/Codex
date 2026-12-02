@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
+import '../../mobile/folio_buttons.dart';
 import '../../../screens/playlist_detail_screen.dart';
 
 class ReadingListsTab extends StatelessWidget {
@@ -55,23 +58,31 @@ class ReadingListsTab extends StatelessWidget {
                   ),
                   if (isOwner) ...[
                     const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: () => _showCreateListDialog(context, l10n),
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: Text(
-                        l10n.yeniListeOlustur,
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold, fontSize: 12),
+                    if (!kIsWeb)
+                      FolioTactileButton(
+                        label: l10n.yeniListeOlustur,
+                        leadingIcon: Icons.add_rounded,
+                        height: 42,
+                        onPressed: () => _showCreateListDialog(context, l10n),
+                      )
+                    else
+                      ElevatedButton.icon(
+                        onPressed: () => _showCreateListDialog(context, l10n),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: Text(
+                          l10n.yeniListeOlustur,
+                          style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 10),
+                        ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                      ),
-                    ),
                   ],
                 ],
               ),
@@ -159,15 +170,41 @@ class ReadingListsTab extends StatelessWidget {
 
   Future<void> _showCreateListDialog(BuildContext context, AppLocalizations l10n) async {
     final controller = TextEditingController();
+    final t = context.folio;
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.newReadingListTitle),
+        backgroundColor: kIsWeb ? null : t.surfaceCard,
+        shape: kIsWeb
+            ? null
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+              ),
+        title: Text(
+          l10n.newReadingListTitle,
+          style: kIsWeb
+              ? null
+              : FolioTypography.display(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: t.inkPrimary,
+                ),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
+          style: kIsWeb ? null : FolioTypography.body(color: t.inkPrimary),
           decoration: InputDecoration(
             hintText: l10n.enterListNameHint,
+            filled: !kIsWeb,
+            fillColor: kIsWeb ? null : t.surfaceElevated,
+            border: kIsWeb
+                ? null
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.borderSubtle),
+                  ),
           ),
         ),
         actions: [
@@ -175,14 +212,25 @@ class ReadingListsTab extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: Text(l10n.cancel.toUpperCase()),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-            child: Text(l10n.create, style: const TextStyle(color: Colors.white)),
-          ),
+          if (!kIsWeb)
+            FolioTactileButton(
+              label: l10n.create,
+              height: 38,
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            )
+          else
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+              child: Text(l10n.create, style: const TextStyle(color: Colors.white)),
+            ),
         ],
       ),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.dispose();
+    });
 
     if (name != null && name.isNotEmpty) {
       await FirebaseFirestore.instance.collection('reading_lists').add({
@@ -215,6 +263,70 @@ class _ReadingListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!kIsWeb) {
+      final t = context.folio;
+      return FolioBentoCard(
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: t.signalCoral.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.signalCoral.withValues(alpha: 0.25),
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: Icon(
+                  Icons.collections_bookmark_rounded,
+                  color: t.signalCoral,
+                  size: 24,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                name.toUpperCase(),
+                style: FolioTypography.display(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                  color: t.inkPrimary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                "$count Kitap",
+                style: FolioTypography.mono(
+                  color: t.inkMuted,
+                  fontSize: 10.5,
+                ),
+              ),
+              if (isOwner) ...[
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    _smallAction(Icons.share_outlined, t.petrolTeal, onShare),
+                    const SizedBox(width: 8),
+                    _smallAction(
+                        Icons.delete_outline_rounded, t.statusDanger, onDelete),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),

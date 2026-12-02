@@ -8,13 +8,11 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../services/notification_service.dart';
 import '../../../services/feedback_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
-import '../../../providers/locale_provider.dart';
-import '../../../providers/theme_mode_provider.dart';
 import '../../../widgets/auth/login_dialog.dart';
-import '../widgets/web_footer.dart';
-import '../web_main_screen.dart';
-import '../leaderboard/web_leaderboard_screen.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
+import '../widgets/web_app_shell.dart';
 import '../profile/web_public_profile_screen.dart';
 import '../story_detail/web_story_detail_screen.dart';
 import '../story_detail/web_reading_screen.dart';
@@ -29,15 +27,10 @@ class WebNotificationScreen extends ConsumerStatefulWidget {
 
 class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final TextEditingController _searchController = TextEditingController();
   final TextEditingController _feedbackController = TextEditingController();
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   final FeedbackService _feedbackService = FeedbackService();
   bool _isSendingFeedback = false;
-
-  late final Stream<DocumentSnapshot>? _userStream = currentUserId.isNotEmpty
-      ? FirebaseFirestore.instance.collection('users').doc(currentUserId).snapshots()
-      : null;
 
   @override
   void initState() {
@@ -49,7 +42,7 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        final activeLocale = ref.read(localeProvider) ?? Localizations.localeOf(context);
+        final activeLocale = Localizations.localeOf(context);
         WebUrlHelper.setSeo(
           title: l10n.notifications,
           description: l10n.notificationsSeoDesc,
@@ -64,340 +57,68 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
   @override
   void dispose() {
     _tabController.dispose();
-    _searchController.dispose();
     _feedbackController.dispose();
     super.dispose();
-  }
-
-  void _onNavigateRail(int index, {String? query}) {
-    final routes = [
-      '/',
-      '/explore',
-      '/discussions',
-      '/messages',
-      '/write',
-      '/library',
-      '/profile',
-    ];
-    if (index >= 0 && index < routes.length) {
-      if (index == 1 && query != null && query.isNotEmpty) {
-        WebUrlHelper.setUrl('/explore?q=${Uri.encodeComponent(query)}');
-      } else {
-        WebUrlHelper.setUrl(routes[index]);
-      }
-    }
-    if (Navigator.canPop(context)) {
-      if (query != null && query.isNotEmpty) {
-        Navigator.pop(context, {'tab': index, 'query': query});
-      } else {
-        Navigator.pop(context, index);
-      }
-    } else {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => WebMainScreen(
-            isDarkMode: isDark,
-            toggleTheme: () => ref.read(themeModeProvider.notifier).toggleLightDark(),
-            initialTabIndex: index,
-          ),
-        ),
-      );
-    }
-  }
-
-  Widget _buildWebHeaderActions(Color iconColor, Map<String, dynamic>? userData, AppLocalizations l10n) {
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-    final int coins = userData?['codexCoins'] ?? 0;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (currentUserId.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(right: 15),
-            child: ElevatedButton.icon(
-              onPressed: () => LoginDialog.show(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange,
-                foregroundColor: Colors.white,
-                elevation: 1,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-              icon: const Icon(Icons.login_rounded, size: 16),
-              label: Text(
-                l10n.login,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-            ),
-          )
-        else
-          Container(
-            margin: const EdgeInsets.only(right: 15),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                const SizedBox(width: 6),
-                Text("$coins", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        IconButton(
-          icon: Icon(Icons.emoji_events_outlined, color: iconColor),
-          tooltip: l10n.leaderboard,
-          onPressed: () {
-            WebUrlHelper.setUrl('/leaderboard');
-            Navigator.push(context, MaterialPageRoute(builder: (c) => const WebLeaderboardScreen())).then((_) {
-              WebUrlHelper.setUrl('/notifications');
-            });
-          },
-        ),
-        IconButton(
-          icon: const Icon(Icons.notifications, color: Colors.orange),
-          tooltip: l10n.notifications,
-          onPressed: () {},
-        ),
-        IconButton(
-          icon: Icon(Theme.of(context).brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode, color: iconColor),
-          onPressed: () => ref.read(themeModeProvider.notifier).toggleLightDark(),
-        ),
-        const SizedBox(width: 6),
-        PopupMenuButton<String>(
-          tooltip: l10n.dilLanguage,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.language, color: iconColor, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  currentLangCode.toUpperCase(),
-                  style: TextStyle(
-                    color: iconColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-              ],
-            ),
-          ),
-          onSelected: (String code) {
-            ref.read(localeProvider.notifier).setLocale(code);
-          },
-          itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-            final name = kLanguageNames[code] ?? code.toUpperCase();
-            final isSelected = code == currentLangCode;
-            return PopupMenuItem<String>(
-              value: code,
-              child: Row(
-                children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.orange : null,
-                    ),
-                  ),
-                  if (isSelected) ...[
-                    const Spacer(),
-                    const Icon(Icons.check, size: 18, color: Colors.orange),
-                  ],
-                ],
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(width: 10),
-      ],
-    );
-  }
-
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, bool isDark, AppLocalizations l10n, Color iconColor, Map<String, dynamic>? userData) {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(88.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-        ),
-        child: Row(
-          children: [
-            InkWell(
-              onTap: () => _onNavigateRail(0),
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/logo.png', height: 72, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 40),
-            Expanded(
-              child: Container(
-                height: 45,
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (query) {
-                    if (query.trim().isNotEmpty) {
-                      _onNavigateRail(1, query: query.trim());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: l10n.searchBookTitle,
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(25),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.withValues(alpha: 0.1),
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            _buildWebHeaderActions(iconColor, userData, l10n),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconColor = isDark ? Colors.white : Colors.black87;
+    final tabHeight = (MediaQuery.sizeOf(context).height - 320).clamp(420.0, 720.0);
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _userStream,
-      builder: (context, snapshot) {
-        final userData = snapshot.data?.data() as Map<String, dynamic>?;
-
-        return Scaffold(
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          appBar: _buildTopAppBar(context, isDark, l10n, iconColor, userData),
-          body: Row(
-            children: [
-              NavigationRail(
-                selectedIndex: null,
-                onDestinationSelected: _onNavigateRail,
-                labelType: NavigationRailLabelType.all,
-                minWidth: 100,
-                destinations: [
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home),
-                    label: Text(l10n.homeTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.explore_outlined),
-                    selectedIcon: const Icon(Icons.explore),
-                    label: Text(l10n.explore),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.forum_outlined),
-                    selectedIcon: const Icon(Icons.forum),
-                    label: Text(l10n.discussionTitle),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.mark_chat_unread_outlined),
-                    selectedIcon: const Icon(Icons.mark_chat_unread),
-                    label: Text(l10n.messagesTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.edit_note_outlined),
-                    selectedIcon: const Icon(Icons.edit_note),
-                    label: Text(l10n.writeTab),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.book_outlined),
-                    selectedIcon: const Icon(Icons.book),
-                    label: Text(l10n.library),
-                  ),
-                  NavigationRailDestination(
-                    icon: const Icon(Icons.person_outline),
-                    selectedIcon: const Icon(Icons.person),
-                    label: Text(l10n.profile),
-                  ),
-                ],
-              ),
-              const VerticalDivider(thickness: 1, width: 1),
-              Expanded(
-                child: SingleChildScrollView(
+    return WebAppShell(
+      activeArea: WebShellActiveArea.notifications,
+      constrainContent: false,
+      child: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final hPad = constraints.maxWidth < 700 ? 16.0 : 40.0;
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 32),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1100),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Breadcrumb & Header
-                                _buildHeader(isDark, l10n),
-                                const SizedBox(height: 28),
-
-                                // Tabs & Actions
-                                _buildTabsBar(isDark, l10n),
-                                const SizedBox(height: 28),
-
-                                // Content Area
-                                if (currentUserId.isEmpty)
-                                  _buildLoginRequired(l10n, isDark)
-                                else
-                                  SizedBox(
-                                    height: 700,
-                                    child: TabBarView(
-                                      controller: _tabController,
-                                      children: [
-                                        _buildNotificationsList(isDark, l10n),
-                                        _buildFeedbackSection(isDark, l10n),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
+                      _buildHeader(isDark, l10n),
+                      const SizedBox(height: 28),
+                      _buildTabsBar(isDark, l10n),
+                      const SizedBox(height: 28),
+                      if (currentUserId.isEmpty)
+                        _buildLoginRequired(l10n, isDark)
+                      else
+                        SizedBox(
+                          height: tabHeight,
+                          child: TabBarView(
+                            controller: _tabController,
+                            children: [
+                              _buildNotificationsList(isDark, l10n),
+                              _buildFeedbackSection(isDark, l10n),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 60),
-                      const WebFooter(),
+                      const SizedBox(height: 40),
                     ],
                   ),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
   Widget _buildHeader(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
@@ -431,7 +152,7 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
                 Row(
                   children: [
                     InkWell(
-                      onTap: () => _onNavigateRail(0),
+                      onTap: () => WebAppShell.navigateToTab(context, 0),
                       child: Text(
                         l10n.homeTab,
                         style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500),
@@ -485,11 +206,12 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
   }
 
   Widget _buildTabsBar(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: TabBar(
         controller: _tabController,
@@ -513,6 +235,7 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
   }
 
   Widget _buildNotificationsList(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('users')
@@ -523,7 +246,10 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: Colors.orange));
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: NotificationListSkeleton(count: 8),
+          );
         }
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -546,9 +272,9 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
 
         return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF13141F) : Colors.white,
+            color: tokens.surfaceCard,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+            border: Border.all(color: tokens.borderSubtle),
           ),
           child: ListView.separated(
             padding: const EdgeInsets.all(12),
@@ -825,12 +551,13 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
   }
 
   Widget _buildFeedbackSection(bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -852,7 +579,7 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
               hintText: l10n.feedbackPlaceholder,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               filled: true,
-              fillColor: isDark ? const Color(0xFF1B1C2A) : Colors.grey.shade50,
+              fillColor: tokens.surfaceElevated,
             ),
           ),
           const SizedBox(height: 18),
@@ -904,12 +631,13 @@ class _WebNotificationScreenState extends ConsumerState<WebNotificationScreen> w
   }
 
   Widget _buildLoginRequired(AppLocalizations l10n, bool isDark) {
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.all(48),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Center(
         child: Column(

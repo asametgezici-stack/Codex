@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'user_session_stream.dart';
 
 /// XP actions and their point values
 enum XpAction {
@@ -137,7 +138,10 @@ class XpService {
           'totalXp': result.totalXp,
           'level': result.currentLevel.level,
           'timestamp': FieldValue.serverTimestamp(),
-        }).catchError((e) => debugPrint('XP history write failed: $e'));
+        }).then<void>(
+          (_) {},
+          onError: (e) => debugPrint('XP history write failed: $e'),
+        );
       }
 
       return result;
@@ -147,12 +151,24 @@ class XpService {
     }
   }
 
-  /// Get current user's XP info
+  /// Get current user's XP info (reuses cached session data when available)
   Future<XpInfo?> getCurrentXpInfo() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
 
     try {
+      final cachedData = UserSessionStream.instance.latestData;
+      if (cachedData != null && UserSessionStream.instance.activeUid == uid) {
+        final stats = (cachedData['stats'] as Map<String, dynamic>?) ?? {};
+        final xp = ((stats['xp'] as num?) ?? 0).toInt();
+        return XpInfo(
+          totalXp: xp,
+          level: ReaderLevel.fromXp(xp),
+          nextLevel: ReaderLevel.nextLevel(xp),
+          progress: ReaderLevel.progressToNext(xp),
+        );
+      }
+
       final doc = await _firestore.collection('users').doc(uid).get();
       if (!doc.exists) return null;
 
@@ -172,10 +188,10 @@ class XpService {
     }
   }
 
-  /// Stream XP updates in real-time
+  /// Stream XP updates in real-time via shared session listener
   Stream<XpInfo?> streamXpInfo(String userId) {
-    return _firestore.collection('users').doc(userId).snapshots().map((doc) {
-      if (!doc.exists) return null;
+    return UserSessionStream.instance.streamFor(userId).map((doc) {
+      if (!doc.exists || doc.data() == null) return null;
       final data = doc.data()!;
       final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
       final xp = ((stats['xp'] as num?) ?? 0).toInt();

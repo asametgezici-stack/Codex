@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'dart:ui' as ui;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class StorySearchCard extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -20,193 +20,168 @@ class StorySearchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final t = context.folio;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
     final int viewCount = stats['views'] ?? 0;
     final String authorName = data['realAuthorName'] ??
         data['authorName'] ??
-        (l10n?.author ?? "Author");
-    final String coverUrl =
-        data['coverUrl'] ?? "https://picsum.photos/150";
-    final String title = data['title'] ?? (l10n?.untitledStory ?? "Untitled");
+        (l10n?.author ?? 'Author');
+    final String coverUrl = data['coverUrl'] ?? '';
+    final String title = data['title'] ?? (l10n?.untitledStory ?? 'Untitled');
 
     final Timestamp? publishedDate = data['publishedDate'] as Timestamp?;
     bool isNew = false;
     if (publishedDate != null) {
       isNew = DateTime.now().difference(publishedDate.toDate()).inHours <= 24;
     }
-    bool isTrending = (stats['trendingScore'] ?? 0) > 50 || viewCount >= 1000;
-    bool isDuet = data['coAuthorIds'] != null &&
+    final bool isTrending =
+        (stats['trendingScore'] ?? 0) > 50 || viewCount >= 1000;
+    final bool isDuet = data['coAuthorIds'] != null &&
         data['coAuthorIds'] is List &&
         (data['coAuthorIds'] as List).isNotEmpty;
-    bool isInteractive = data['storyFormat'] == 'interactive';
+    final bool isInteractive = data['storyFormat'] == 'interactive';
+    final bool hasAudio =
+        (data['podcast'] is Map) ? (data['podcast']['isEnabled'] ?? false) : false;
     final List<String> coAuthorNames =
         List<String>.from(data['coAuthorNames'] ?? []);
-  Widget _buildCircularBadge(IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(5), // Increased from 4
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.6),
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withOpacity(0.8), width: 1.2),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 4),
-        ],
-      ),
-      child: Icon(icon, size: 14, color: color), // Increased from 12
-    );
-  }
+
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            )
-          ],
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius + 2),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius + 2),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CachedNetworkImage(
-                imageUrl: coverUrl,
-                fit: BoxFit.cover,
-                memCacheWidth: 300, // Optimize: prevents large images from exhausting MediaCodec
-                placeholder: (c, url) => Container(color: Colors.grey[900]),
-                errorWidget: (c, url, e) => Container(color: Colors.grey[900]),
-              ),
+              (coverUrl.startsWith('http') &&
+                      !coverUrl.contains('picsum.photos'))
+                  ? CachedNetworkImage(
+                      imageUrl: coverUrl,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 300,
+                      placeholder: (c, url) =>
+                          Container(color: t.surfaceElevated),
+                      errorWidget: (c, url, e) =>
+                          Container(color: t.surfaceElevated),
+                    )
+                  : Container(
+                      color: t.surfaceElevated,
+                      child: Icon(
+                        Icons.menu_book_rounded,
+                        color: t.inkMuted,
+                        size: 32,
+                      ),
+                    ),
               Positioned.fill(
-                child: Container(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withOpacity(0.1),
-                        Colors.black.withOpacity(0.9),
+                        Colors.black.withValues(alpha: 0.12),
+                        Colors.black.withValues(alpha: 0.90),
                       ],
-                      stops: const [0.5, 0.7, 1.0],
+                      stops: const [0.46, 0.68, 1.0],
                     ),
                   ),
                 ),
               ),
-              // Badges container (Trending, New)
               Positioned(
-                top: 10,
-                right: 10,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                top: 9,
+                right: 9,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (isTrending)
-                      _buildCircularBadge(Icons.whatshot, Colors.orangeAccent),
-                    if (isTrending && isNew) const SizedBox(width: 4),
-                    if (isNew)
-                      _buildCircularBadge(Icons.new_releases, Colors.greenAccent),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isTrending)
+                          _techBadge(Icons.local_fire_department_rounded, t.signalCoral),
+                        if (isTrending && isNew) const SizedBox(width: 4),
+                        if (isNew)
+                          _techBadge(Icons.fiber_new_rounded, t.statusSuccess),
+                      ],
+                    ),
+                    if (data['isCompleted'] == true) ...[
+                      const SizedBox(height: 4),
+                      _techBadge(Icons.check_rounded, t.statusSuccess),
+                    ],
                   ],
                 ),
               ),
-
-              // Badges (Top Left)
               Positioned(
-                top: 10,
-                left: 10,
+                top: 9,
+                left: 9,
                 child: Row(
                   children: [
-                    // Codex Originals Branding
-                    if (data['isOriginal'] == true || data['isCodexLibrary'] == true)
+                    if (data['isOriginal'] == true ||
+                        data['isCodexLibrary'] == true)
                       Container(
                         margin: const EdgeInsets.only(right: 4),
-                        padding: const EdgeInsets.all(4), // Increased from 3
+                        padding: const EdgeInsets.all(3.5),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          shape: BoxShape.circle,
+                          color: t.contrastBlock.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(
+                            FolioMetrics.innerRadius,
+                          ),
                           border: Border.all(
-                              color: (data['isCodexLibrary'] == true ? Colors.cyanAccent : Colors.amber)
-                                  .withOpacity(0.8),
-                              width: 1.2),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
-                          ],
+                            color: data['isCodexLibrary'] == true
+                                ? t.petrolTeal
+                                : t.signalCoral,
+                            width: 1.0,
+                          ),
                         ),
-                        child: Image.asset('assets/images/logo1.png',
-                            height: 14, width: 14, fit: BoxFit.contain), // Increased from 12
+                        child: Image.asset(
+                          'assets/images/logo1.png',
+                          height: 12,
+                          width: 12,
+                          fit: BoxFit.contain,
+                        ),
                       ),
-                    // Audio Badge
-                    if ((data['podcast'] is Map) ? (data['podcast']['isEnabled'] ?? false) : false)
-                      Container(
-                        margin: const EdgeInsets.only(right: 4),
-                        padding: const EdgeInsets.all(4), // Increased from 3
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: Colors.white.withOpacity(0.8),
-                              width: 1.2),
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
-                                blurRadius: 4)
-                          ]),
-                        child: const Icon(Icons.headphones,
-                            color: Colors.white, size: 14),
-                      ),
-                    // Interactive Badge
+                    if (hasAudio) _techBadge(Icons.headphones_rounded, t.petrolTeal),
                     if (isInteractive)
-                      Container(
-                        margin: const EdgeInsets.only(right: 6),
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.purpleAccent.withOpacity(0.8), width: 1.2),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)
-                          ],
-                        ),
-                        child: const Icon(Icons.account_tree_rounded,
-                            color: Colors.white, size: 14),
-                      ),
-                    // Duet Badge
+                      _techBadge(Icons.alt_route_rounded, t.signalCoral),
                     if (isDuet)
                       Container(
-                        padding: const EdgeInsets.all(2), // Re-added padding
-                        width: 24, // Explicit size constraints
-                        height: 24,
+                        margin: const EdgeInsets.only(left: 4),
+                        padding: const EdgeInsets.all(2),
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.purpleAccent.withOpacity(0.8), width: 1.2),
-                          boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
-                          ],
+                          color: Colors.black.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(
+                            FolioMetrics.innerRadius,
+                          ),
+                          border: Border.all(color: t.petrolTeal, width: 1.0),
                         ),
-                        child: ClipOval(
-                          child: Image.asset('assets/images/duet_badge_new.png',
-                              fit: BoxFit.cover),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: Image.asset(
+                            'assets/images/duet_badge_new.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                   ],
                 ),
               ),
-
-              // Completion Ribbon (Top Right - below new/trending if present)
-              if (data['isCompleted'] == true)
-                Positioned(
-                  top: (isTrending || isNew) ? 32 : 10,
-                  right: 10,
-                  child: _buildCircularBadge(Icons.task_alt, Colors.greenAccent),
-                ),
-
               Positioned(
-                bottom: 12,
-                left: 12,
-                right: 12,
+                bottom: 11,
+                left: 11,
+                right: 11,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -214,51 +189,64 @@ class StorySearchCard extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: FolioTypography.display(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        height: 1.2,
+                        letterSpacing: -0.25,
+                        height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          authorName,
-                          maxLines: 1,
-                          style: GoogleFonts.poppins(
-                            color: Colors.white70,
-                            fontSize: 11,
-                          ),
-                        ),
-                        if (coAuthorNames.isNotEmpty)
-                          ...coAuthorNames.map((name) => Text(
-                                name,
-                                maxLines: 1,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white60,
-                                  fontSize: 10,
-                                ),
-                              )),
-                      ],
+                    const SizedBox(height: 3),
+                    Text(
+                      authorName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.remove_red_eye_rounded,
-                            size: 14, color: Colors.orange),
-                        const SizedBox(width: 4),
-                        Text(
-                          _formatCount(viewCount),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                    if (coAuthorNames.isNotEmpty)
+                      ...coAuthorNames.take(1).map(
+                            (name) => Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.body(
+                                color: Colors.white54,
+                                fontSize: 10,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.visibility_rounded,
+                            size: 11,
+                            color: t.signalCoral,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _formatCount(viewCount),
+                            style: FolioTypography.mono(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -270,34 +258,16 @@ class StorySearchCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBadge(BuildContext context, String text, Color color) {
-    // If there is an original/library branding, move the "trending/new" badge down slightly or to the right
-    return Positioned(
-      top: 38, // Shifted down a bit to not cover the branding icons
-      left: 10,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.8),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ),
-        ),
+  Widget _techBadge(IconData icon, Color accent) {
+    return Container(
+      margin: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+        border: Border.all(color: accent, width: 1.0),
       ),
+      child: Icon(icon, size: 12, color: Colors.white),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
+import 'user_session_stream.dart';
 
 /// Manages syncing data to Android and iOS home screen widgets.
 class HomeWidgetService {
@@ -13,6 +14,8 @@ class HomeWidgetService {
   static const String iOSWidgetName = 'CodexContinueWidget';
 
   bool _initialized = false;
+  DateTime? _lastUpdateAt;
+  static const Duration _minUpdateInterval = Duration(minutes: 5);
 
   Future<void> initialize() async {
     if (_initialized || kIsWeb) return;
@@ -24,9 +27,15 @@ class HomeWidgetService {
     }
   }
 
-  /// Updates all widget data with current streak and latest read chapter.
-  Future<void> updateWidgetData() async {
+  /// Updates all widget data with current streak and latest read chapter,
+  /// throttled to avoid redundant Firestore reads unless [force] is true.
+  Future<void> updateWidgetData({bool force = false}) async {
     if (kIsWeb) return;
+    if (!force &&
+        _lastUpdateAt != null &&
+        DateTime.now().difference(_lastUpdateAt!) < _minUpdateInterval) {
+      return;
+    }
     await initialize();
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -36,13 +45,26 @@ class HomeWidgetService {
     }
 
     try {
-      // 1. Fetch user streak & today minutes
-      final userDoc =
-          await FirebaseFirestore.instance.collection('users').doc(uid).get();
-      final userData = userDoc.data() ?? {};
-      final streak = (userData['readingStreak'] ?? userData['streak'] as num?)?.toInt() ?? 0;
-      final todayMinutes =
-          (userData['dailyReadingMinutes'] ?? userData['todayMinutes'] as num?)?.toInt() ?? 0;
+      _lastUpdateAt = DateTime.now();
+
+      // 1. Reuse active session user cache if available
+      Map<String, dynamic> userData = {};
+      final cached = UserSessionStream.instance.latestData;
+      if (cached != null && UserSessionStream.instance.activeUid == uid) {
+        userData = cached;
+      } else {
+        final userDoc =
+            await FirebaseFirestore.instance.collection('users').doc(uid).get();
+        userData = userDoc.data() ?? {};
+      }
+
+      final streak =
+          (userData['readingStreak'] ?? userData['streak'] as num?)?.toInt() ??
+              0;
+      final todayMinutes = (userData['dailyReadingMinutes'] ??
+                  userData['todayMinutes'] as num?)
+              ?.toInt() ??
+          0;
       const targetMinutes = 25;
 
       // 2. Fetch last read story from library
@@ -72,7 +94,8 @@ class HomeWidgetService {
         final readChapters = (libData['readChapters'] as List?)?.length ?? 0;
         final totalChapters = (libData['totalChapters'] as num?)?.toInt() ?? 0;
         if (totalChapters > 0) {
-          progressPercent = ((readChapters / totalChapters) * 100).clamp(0, 100).toInt();
+          progressPercent =
+              ((readChapters / totalChapters) * 100).clamp(0, 100).toInt();
         } else {
           progressPercent = (libData['progress'] != null)
               ? ((libData['progress'] as num) * 100).clamp(0, 100).toInt()
@@ -80,7 +103,6 @@ class HomeWidgetService {
         }
       }
 
-      // Save keys for WidgetKit (iOS) and AppWidgetProvider (Android)
       await HomeWidget.saveWidgetData<int>('streak', streak);
       await HomeWidget.saveWidgetData<int>('todayMinutes', todayMinutes);
       await HomeWidget.saveWidgetData<int>('targetMinutes', targetMinutes);
@@ -96,7 +118,6 @@ class HomeWidgetService {
           : 'codexapp://home';
       await HomeWidget.saveWidgetData<String>('deepLink', deepLink);
 
-      // Trigger native widget refresh
       await HomeWidget.updateWidget(
         name: androidWidgetName,
         iOSName: iOSWidgetName,

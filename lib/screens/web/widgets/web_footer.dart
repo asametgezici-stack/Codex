@@ -1,6 +1,7 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/web/web_info_dialog.dart';
 import '../../../utils/web_url_helper.dart';
 
@@ -16,57 +17,71 @@ class WebFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.grey[400] : Colors.grey[600];
+    final t = CodexTokens.of(context);
+    final isNarrow = MediaQuery.sizeOf(context).width < 720;
 
     return Container(
       width: double.infinity,
-      color: isDark ? const Color(0xFF0D0D14) : Colors.grey[100],
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        border: Border(top: BorderSide(color: t.borderSubtle)),
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1440),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 60),
+            padding: EdgeInsets.symmetric(
+              vertical: 40,
+              horizontal: isNarrow ? 20 : 48,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runAlignment: WrapAlignment.start,
+                  spacing: 32,
+                  runSpacing: 24,
                   children: [
                     // Brand Column
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Image.asset('assets/images/logo.png', height: 32),
-                            const SizedBox(width: 12),
-                            Text(
-                              l10n.appName,
-                              style: GoogleFonts.outfit(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset('assets/images/logo.png', height: 32),
+                              const SizedBox(width: 12),
+                              Text(
+                                l10n.appName,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                  color: t.textPrimary,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.hikayeleriniKesfetYazVe,
-                          style: GoogleFonts.outfit(
-                            color: textColor,
-                            fontSize: 14,
-                            height: 1.4,
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.hikayeleriniKesfetYazVe,
+                            style: GoogleFonts.outfit(
+                              color: t.textSecondary,
+                              fontSize: 14,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     // Navigation Links Row
                     Wrap(
-                      spacing: 28,
-                      runSpacing: 14,
+                      spacing: 24,
+                      runSpacing: 12,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _FooterInteractiveLink(
@@ -93,28 +108,26 @@ class WebFooter extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 36),
-                Divider(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.08),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: 32),
+                Divider(color: t.borderSubtle),
+                const SizedBox(height: 20),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 16,
+                  runSpacing: 8,
                   children: [
                     Text(
                       l10n.str2026CodexTumHaklari,
                       style: GoogleFonts.outfit(
-                        color: textColor,
+                        color: t.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                     Text(
-                      'v3.1.13 • 60 Languages Supported',
+                      'v3.2.8 • 60 Languages',
                       style: GoogleFonts.outfit(
-                        color: Colors.orange.withValues(alpha: 0.8),
+                        color: t.accentPrimary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),

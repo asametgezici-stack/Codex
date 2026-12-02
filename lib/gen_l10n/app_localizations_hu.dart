@@ -6942,7 +6942,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sekmeBulunamadi => 'A lap nem található';
 
   @override
-  String get appleGirisHatasiE => 'Apple bejelentkezési hiba: e';
+  String get appleGirisHatasiE => 'Apple bejelentkezési hiba';
 
   @override
   String get profiliGoruntule => 'Profil megtekintése';
@@ -6984,7 +6984,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get ornCodex32Buyuk => 'Pl.: Codex 3.2 jelentős frissítés!';
 
   @override
-  String get yeniBolumOlusturVe => 'Új partíció létrehozása és csatlakoztatása';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur =>
@@ -7095,11 +7095,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dileOzelBildirim => 'NYELV-SPECIFIKUS MEGJEGYZÉS';
 
   @override
-  String get fotografYuklenemediE => 'Nem sikerült betölteni a fotót: e';
+  String get fotografYuklenemediE => 'Nem sikerült betölteni a fotót';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Új szakasz létrehozva és csatolva: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Új szakasz létrehozva és csatolva';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7181,16 +7180,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onizleTest => 'Előnézet (teszt)';
 
   @override
-  String get ceviriHatasiE => 'Fordítási hiba: e';
+  String get ceviriHatasiE => 'Fordítási hiba';
 
   @override
-  String get hataE => 'Hiba: e';
+  String get hataE => 'Hiba';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Hiba a hangfájl kiválasztásakor: e';
+  String get sesDosyasiSecilirkenHata => 'Hiba a hangfájl kiválasztásakor';
 
   @override
-  String get konumAlinamadiE => 'Nem sikerült lekérni a helyet: e';
+  String get konumAlinamadiE => 'Nem sikerült lekérni a helyet';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7265,7 +7264,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get yorumBegenisi => 'Hozzászólás Tetszik';
 
   @override
-  String get oynatmaHatasiE => 'Lejátszási hiba: e';
+  String get oynatmaHatasiE => 'Lejátszási hiba';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7349,7 +7348,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get mesajiniz => 'Az üzeneted...';
 
   @override
-  String get hataOlustuE => 'Hiba történt: e';
+  String get hataOlustuE => 'Hiba történt';
 
   @override
   String get bildirimlerGonderiliyor =>

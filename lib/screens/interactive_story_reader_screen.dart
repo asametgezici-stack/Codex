@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'coin_store_screen.dart';
 import '../services/ad_helper.dart';
+import '../services/app_config_service.dart';
+import '../services/notification_service.dart';
 import '../main.dart' show adSdkReady;
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../widgets/story/tip_dialog.dart';
 import '../providers/premium_provider.dart';
+import '../providers/story_provider.dart';
 
 class InteractiveStoryReaderScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> storyData;
@@ -33,6 +42,7 @@ class _InteractiveStoryReaderScreenState
     extends ConsumerState<InteractiveStoryReaderScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   DocumentSnapshot? _currentNode;
+  final List<String> _nodeHistory = [];
   bool _isLoading = true;
   String? _errorMsg;
   int _nodeTransitionCount = 0;
@@ -63,39 +73,55 @@ class _InteractiveStoryReaderScreenState
     super.dispose();
   }
 
+  bool get _canServeAds =>
+      !kIsWeb &&
+      AppConfig.adsEnabled &&
+      !ref.read(premiumProvider).isActive;
+
   // ==================== REKLAM ====================
   void _loadInterstitialAd() {
-    if (kIsWeb) return;
+    if (!_canServeAds) return;
     _cancelAdSdkListener?.call();
     _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
       _cancelAdSdkListener = null;
-      if (!mounted) return;
+      if (!mounted || !_canServeAds) return;
+      final unitId = AdHelper.readingScreenInterstitialId;
+      if (unitId.isEmpty) return;
       InterstitialAd.load(
-        adUnitId: AdHelper.readingScreenInterstitialId,
+        adUnitId: unitId,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
-            if (!mounted) {
+            if (!mounted || !_canServeAds) {
               ad.dispose();
               return;
             }
             _interstitialAd?.dispose();
             _interstitialAd = ad;
           },
-          onAdFailedToLoad: (err) =>
-              debugPrint('Interactive InterstitialAd failed to load: $err'),
+          onAdFailedToLoad: (err) => AdHelper.recordAdFailure(
+            placement: 'InteractiveInterstitialAd',
+            adUnitId: unitId,
+            code: err.code,
+            message: err.message,
+            domain: err.domain,
+          ),
         ),
       );
     });
   }
 
   void _showAdThenNavigate(String targetNodeId) {
+    final currentId = _currentNode?.id;
+    if (currentId != null && currentId.isNotEmpty) {
+      _nodeHistory.add(currentId);
+    }
     _nodeTransitionCount++;
 
-    final isPremium = ref.read(premiumProvider).isPremium;
+    final canShowAd = _canServeAds;
 
-    // Her 3 geçişte bir reklam göster (Premium değilse)
-    if (!isPremium && _nodeTransitionCount % 3 == 0 && _interstitialAd != null) {
+    // Her 3 geçişte bir reklam göster (Premium değilse ve reklamlar açıksa)
+    if (canShowAd && _nodeTransitionCount % 3 == 0 && _interstitialAd != null) {
       final adToShow = _interstitialAd!;
       _interstitialAd = null;
       adToShow.fullScreenContentCallback = FullScreenContentCallback(
@@ -113,6 +139,12 @@ class _InteractiveStoryReaderScreenState
     } else {
       _loadNodeById(targetNodeId);
     }
+  }
+
+  void _goBackNode() {
+    if (_nodeHistory.isEmpty) return;
+    final previousId = _nodeHistory.removeLast();
+    _loadNodeById(previousId);
   }
 
   // ==================== SOSYAL VERİ ====================
@@ -198,19 +230,16 @@ class _InteractiveStoryReaderScreenState
   }
 
   void _showTipDialog() {
-      final l10n = AppLocalizations.of(context)!;
     if (_currentUserId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context)!.giftLoginRequired)),
+        SnackBar(content: Text(l10n.giftLoginRequired)),
       );
       return;
     }
 
-    final authorId = widget.storyData['authorId'] ?? '';
-    
+    final authorId = (widget.storyData['authorId'] ?? '').toString();
+
     if (authorId == _currentUserId) {
-        final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.kendiHikayenizeHediyeGonderemezsiniz)),
       );
@@ -218,7 +247,6 @@ class _InteractiveStoryReaderScreenState
     }
 
     if (authorId.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.buHikayeIcinHediye)),
       );
@@ -230,35 +258,92 @@ class _InteractiveStoryReaderScreenState
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => TipDialog(
-        onTipSelected: (amount) async {
-          try {
-            await FirebaseFirestore.instance.collection('tips').add({
-              'senderId': _currentUserId,
-              'recipientId': authorId,
-              'storyId': widget.storyId,
-              'amount': amount,
-              'timestamp': FieldValue.serverTimestamp(),
-            });
+        onTipSelected: (amount) => _sendTip(amount, authorId),
+      ),
+    );
+  }
 
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content: Text(
-                        AppLocalizations.of(context)!.giftSentSuccess(amount)),
-                    backgroundColor: Colors.green),
+  Future<void> _sendTip(int amount, String authorId) async {
+    final storyTitle = (widget.storyData['title'] ?? '').toString();
+    final authorName = (widget.storyData['authorName'] ?? '').toString();
+    try {
+      await ref.read(storyDetailsProvider(widget.storyId).notifier).sendTip(
+            authorId: authorId,
+            amount: amount,
+            storyTitle: storyTitle,
+          );
+
+      if (!mounted) return;
+      FirebaseFirestore.instance.collection('users').doc(_currentUserId).set({
+        'stats': {'gifts_sent': FieldValue.increment(1)},
+      }, SetOptions(merge: true));
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.giftSentSuccess(amount)),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      final currentUser = FirebaseAuth.instance.currentUser;
+      if (currentUser != null) {
+        final senderName = currentUser.displayName ?? l10n.anonymousLabel;
+        await NotificationService.sendInAppNotification(
+          targetUserId: authorId,
+          title: l10n.giftReceivedTitle,
+          body: l10n.giftReceivedBody(senderName, storyTitle, amount),
+          type: 'gift',
+          senderName: senderName,
+          senderImg: currentUser.photoURL,
+          relatedId: widget.storyId,
+          storyTitle: storyTitle,
+        );
+        await NotificationService.sendInAppNotification(
+          targetUserId: currentUser.uid,
+          title: l10n.giftSentTitle,
+          body: l10n.giftSentBody(authorName, amount),
+          type: 'system',
+          relatedId: widget.storyId,
+          allowSelfNotification: true,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      if (e.toString().contains('YETERSİZ')) {
+        _showLowBalanceDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.giftSentError(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showLowBalanceDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.insufficientCoins),
+        content: Text(l10n.insufficientCoinsBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CoinStoreScreen()),
               );
-            }
-          } catch (e) {
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content: Text(AppLocalizations.of(context)!
-                        .giftSentError(e.toString())),
-                    backgroundColor: Colors.red),
-              );
-            }
-          }
-        },
+            },
+            child: Text(l10n.goToStore),
+          ),
+        ],
       ),
     );
   }
@@ -289,7 +374,7 @@ class _InteractiveStoryReaderScreenState
       DocumentSnapshot? rootNode;
       try {
         rootNode = qs.docs.firstWhere((doc) {
-          final Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          final Map<String, dynamic> data = doc.data();
           return data['isRoot'] == true;
         });
       } catch (_) {
@@ -298,6 +383,7 @@ class _InteractiveStoryReaderScreenState
 
       setState(() {
         _currentNode = rootNode;
+        _nodeHistory.clear();
         _isLoading = false;
         _nodeTransitionCount = 0;
       });
@@ -344,32 +430,15 @@ class _InteractiveStoryReaderScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final size = MediaQuery.of(context).size;
-    final coverUrl =
-        widget.storyData['coverUrl'] ?? 'https://picsum.photos/400/800';
+    final t = context.folio;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0E),
+      backgroundColor: t.bgCanvas,
       extendBody: true,
       body: Stack(
         children: [
           Positioned.fill(
-            child: Container(color: const Color(0xFF0A0A0E)),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.black.withValues(alpha: 0.4),
-                    Colors.black.withValues(alpha: 0.75),
-                  ],
-                ),
-              ),
-            ),
+            child: Container(color: t.bgCanvas),
           ),
 
           // 2. Content
@@ -381,58 +450,71 @@ class _InteractiveStoryReaderScreenState
             right: 16,
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
+                FolioIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: () => Navigator.pop(context),
+                  size: 40,
+                  backgroundColor: t.surfaceCard,
+                  iconColor: t.inkPrimary,
                 ),
-                const SizedBox(width: 12),
+                if (_nodeHistory.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  FolioIconButton(
+                    icon: Icons.undo_rounded,
+                    tooltip: l10n.goBack,
+                    onPressed: _goBackNode,
+                    size: 40,
+                    backgroundColor: t.surfaceCard,
+                    iconColor: t.signalCoral,
+                  ),
+                ],
+                const SizedBox(width: 8),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                      color: t.surfaceCard,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(
+                          color: t.borderSubtle, width: FolioMetrics.hairline),
                     ),
-                    child: Text(
-                      widget.storyData['title'] ?? 'İnteraktif Hikaye',
-                      style: GoogleFonts.outfit(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        FolioMonoBadge(
+                          label: '#${_nodeTransitionCount + 1}',
+                          backgroundColor:
+                              t.signalCoral.withValues(alpha: 0.14),
+                          textColor: t.signalCoral,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            widget.storyData['title'] ?? 'İnteraktif Hikaye',
+                            style: FolioTypography.body(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.inkPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-                  ),
-                  child: IconButton(
-                    icon:
-                        const Icon(Icons.refresh_rounded, color: Colors.white),
-                    onPressed: _loadRootNode,
-                  ),
+                const SizedBox(width: 8),
+                FolioIconButton(
+                  icon: Icons.refresh_rounded,
+                  onPressed: _loadRootNode,
+                  size: 40,
+                  backgroundColor: t.surfaceCard,
+                  iconColor: t.inkPrimary,
                 ),
               ],
-            ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.2),
+            ),
           ),
         ],
       ),
@@ -442,87 +524,99 @@ class _InteractiveStoryReaderScreenState
 
   // ==================== SOSYAL BAR (Alt Kısım) ====================
   Widget _buildSocialBar(bool isDark) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Container(
-      height: 75,
+      height: 68,
       margin: EdgeInsets.only(
-        left: 20,
-        right: 20,
+        left: 16,
+        right: 16,
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.capsuleRadius),
+        border: Border.all(
+          color: t.contrastBlock,
+          width: FolioMetrics.hairline,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _socialButton(
-              icon: _isLiked ? Icons.favorite : Icons.favorite_border,
-              label: _likeCount > 0 ? '$_likeCount' : l10n.begen,
-              color: _isLiked ? Colors.redAccent : Colors.white70,
-              onTap: _toggleLike,
-            ),
-            _socialButton(
-              icon: Icons.chat_bubble_outline_rounded,
-              label: _commentCount > 0 ? '$_commentCount' : l10n.yorum,
-              color: Colors.white70,
-              onTap: _showCommentsSheet,
-            ),
-            _socialButton(
-              icon: Icons.card_giftcard_rounded,
-              label: l10n.hediye,
-              color: Colors.amberAccent,
-              onTap: _showTipDialog,
-            ),
-            _socialButton(
-              icon: Icons.share_rounded,
-              label: l10n.paylas,
-              color: Colors.white70,
-              onTap: () {
-                final storyTitle = widget.storyData['title'] ?? l10n.isimsizHikaye;
-                Share.share(
-                  l10n.interaktifHikayePaylasMetni(storyTitle),
-                  subject: storyTitle,
-                );
-              },
-            ),
-          ],
-        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-    ).animate().fadeIn(duration: 800.ms, delay: 400.ms).slideY(begin: 0.5);
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _socialButton(
+            icon:
+                _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            label: _likeCount > 0 ? '$_likeCount' : l10n.begen,
+            color: _isLiked ? t.signalCoral : t.contrastInk,
+            onTap: _toggleLike,
+          ),
+          _socialButton(
+            icon: Icons.chat_bubble_outline_rounded,
+            label: _commentCount > 0 ? '$_commentCount' : l10n.yorum,
+            color: t.contrastInk,
+            onTap: _showCommentsSheet,
+          ),
+          _socialButton(
+            icon: Icons.card_giftcard_rounded,
+            label: l10n.hediye,
+            color: t.signalCoral,
+            onTap: _showTipDialog,
+          ),
+          _socialButton(
+            icon: Icons.share_rounded,
+            label: l10n.paylas,
+            color: t.contrastInk,
+            onTap: () {
+              final storyTitle =
+                  widget.storyData['title'] ?? l10n.isimsizHikaye;
+              SharePlus.instance.share(
+                ShareParams(
+                  text: l10n.interaktifHikayePaylasMetni(storyTitle),
+                  subject: storyTitle,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
   }
 
-  Widget _socialButton(
-      {required IconData icon,
-      required String label,
-      required Color color,
-      required VoidCallback onTap}) {
+  Widget _socialButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 24, color: color),
-            const SizedBox(height: 4),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    fontSize: 11,
-                    color: color.withValues(alpha: 0.9),
-                    fontWeight: FontWeight.w700)),
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: FolioTypography.mono(
+                fontSize: 10,
+                color: color,
+              ),
+            ),
           ],
         ),
       ),
@@ -531,9 +625,14 @@ class _InteractiveStoryReaderScreenState
 
   // ==================== BODY ====================
   Widget _buildBody(bool isDark) {
+    final t = context.folio;
     if (_isLoading) {
-      return const Center(
-          child: CircularProgressIndicator(color: Colors.orangeAccent));
+      return const SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 80, 20, 20),
+          child: CommentListSkeleton(count: 5),
+        ),
+      );
     }
 
     if (_errorMsg != null) {
@@ -543,21 +642,18 @@ class _InteractiveStoryReaderScreenState
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline,
-                  size: 60, color: Colors.redAccent),
+              Icon(Icons.error_outline, size: 54, color: t.statusDanger),
               const SizedBox(height: 16),
-              Text(_errorMsg!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, color: Colors.white70)),
+              Text(
+                _errorMsg!,
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(fontSize: 15, color: t.inkSecondary),
+              ),
               const SizedBox(height: 24),
-              ElevatedButton(
+              FolioTactileButton(
+                label: AppLocalizations.of(context)!.goBack,
+                variant: FolioButtonVariant.outlineHairline,
                 onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.1),
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
-                ),
-                child: Text(AppLocalizations.of(context)!.goBack),
               ),
             ],
           ),
@@ -569,7 +665,7 @@ class _InteractiveStoryReaderScreenState
       return Center(
         child: Text(
           AppLocalizations.of(context)!.noDataFound,
-          style: const TextStyle(color: Colors.white),
+          style: FolioTypography.body(fontSize: 15, color: t.inkPrimary),
         ),
       );
     }
@@ -582,14 +678,14 @@ class _InteractiveStoryReaderScreenState
 
     return SafeArea(
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 600),
-        switchInCurve: Curves.easeInOut,
-        switchOutCurve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 380),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: const Offset(0, 0.05),
+              begin: const Offset(0, 0.04),
               end: Offset.zero,
             ).animate(animation),
             child: child,
@@ -597,83 +693,94 @@ class _InteractiveStoryReaderScreenState
         ),
         child: ListView(
           key: ValueKey<String>(_currentNode!.id),
-          padding: const EdgeInsets.fromLTRB(20, 80, 20, 150),
+          padding: const EdgeInsets.fromLTRB(16, 74, 16, 130),
           children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-              ),
+            FolioBentoCard(
+              borderRadius: FolioMetrics.outerRadius,
+              padding: const EdgeInsets.all(22),
+              backgroundColor: t.surfaceCard,
+              borderColor: t.borderSubtle,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (nodeTitle.isNotEmpty)
-                    Text(
-                      nodeTitle.toUpperCase(),
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                        color: Colors.orangeAccent.shade100,
-                      ),
+                  if (nodeTitle.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Container(
+                          width: 4,
+                          height: 14,
+                          color: t.signalCoral,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            nodeTitle.toUpperCase(),
+                            style: FolioTypography.mono(
+                              fontSize: 11,
+                              letterSpacing: 1.4,
+                              color: t.signalCoral,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 14),
+                  ],
                   Text(
                     content.replaceAll('\\n', '\n'),
                     style: GoogleFonts.merriweather(
-                      fontSize: 18,
-                      height: 1.9,
-                      color: Colors.white.withValues(alpha: 0.95),
-                      letterSpacing: 0.2,
+                      fontSize: 17.5,
+                      height: 1.85,
+                      color: t.inkPrimary,
+                      letterSpacing: 0.15,
                     ),
                   ),
                 ],
               ),
-            )
-                .animate()
-                .fadeIn(duration: 800.ms)
-                .scale(begin: const Offset(0.95, 0.95)),
+            ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
-            // 2. Choices Section
             if (isEndNode)
-              _buildEndNodeUI(isDark).animate().fadeIn(delay: 400.ms)
+              _buildEndNodeUI(isDark)
             else ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                        child: Divider(color: Colors.white.withValues(alpha: 0.1))),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(l10n.kaderiniSec, style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2,
-                          color: Colors.white38,
-                        ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Divider(
+                      color: t.borderSubtle,
+                      thickness: FolioMetrics.hairline,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      l10n.kaderiniSec.toUpperCase(),
+                      style: FolioTypography.mono(
+                        letterSpacing: 1.6,
+                        color: t.inkMuted,
                       ),
                     ),
-                    Expanded(
-                        child: Divider(color: Colors.white.withValues(alpha: 0.1))),
-                  ],
-                ),
-              ).animate().fadeIn(delay: 200.ms),
-              const SizedBox(height: 24),
+                  ),
+                  Expanded(
+                    child: Divider(
+                      color: t.borderSubtle,
+                      thickness: FolioMetrics.hairline,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               if (options.isEmpty)
-                Center(child: Text(l10n.yolunSonuBelirsiz,
-                        style: TextStyle(color: Colors.white54)))
+                Center(
+                  child: Text(
+                    l10n.yolunSonuBelirsiz,
+                    style: FolioTypography.body(color: t.inkMuted),
+                  ),
+                )
               else
-                ...options
-                    .asMap()
-                    .entries
-                    .map((entry) =>
-                        _buildOptionButton(entry.value, isDark, entry.key))
-                    .toList(),
+                ...options.asMap().entries.map(
+                    (entry) => _buildOptionButton(entry.value, isDark, entry.key)),
             ],
           ],
         ),
@@ -682,10 +789,16 @@ class _InteractiveStoryReaderScreenState
   }
 
   Widget _buildOptionButton(Map opt, bool isDark, int index) {
+    final t = context.folio;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: InkWell(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FolioBentoCard(
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
+        backgroundColor: t.surfaceCard,
+        borderColor: t.borderSubtle,
         onTap: () {
+          HapticFeedback.mediumImpact();
           if (opt['targetNodeId'] != null) {
             _showAdThenNavigate(opt['targetNodeId']);
           } else {
@@ -695,136 +808,99 @@ class _InteractiveStoryReaderScreenState
             );
           }
         },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 24),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    String.fromCharCode(65 + index),
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white70,
-                    ),
-                  ),
-                ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: t.contrastBlock,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
               ),
-              const SizedBox(width: 16),
-              Expanded(
+              child: Center(
                 child: Text(
-                  opt['text'] ?? AppLocalizations.of(context)!.notSet,
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                    color: Colors.white.withValues(alpha: 0.9),
-                    height: 1.2,
+                  String.fromCharCode(65 + index),
+                  style: FolioTypography.mono(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: t.contrastInk,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Transform.rotate(
-                angle: index == 0 ? -0.4 : (index == 2 ? 0.4 : 0),
-                child: Icon(
-                    index == 0
-                        ? Icons.north_east_rounded
-                        : (index == 2
-                            ? Icons.south_east_rounded
-                            : Icons.east_rounded),
-                    size: 18,
-                    color: Colors.white.withValues(alpha: 0.5)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                opt['text'] ?? AppLocalizations.of(context)!.notSet,
+                style: FolioTypography.body(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: t.inkPrimary,
+                  height: 1.3,
+                ),
               ),
-            ],
-          ),
-        ),
-      ),
-    )
-        .animate()
-        .fadeIn(duration: 600.ms, delay: (400 + (index * 100)).ms)
-        .slideX(begin: 0.1);
-  }
-
-  Widget _buildEndNodeUI(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.25)),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.orangeAccent.withValues(alpha: 0.15),
-            Colors.transparent,
+            ),
+            const SizedBox(width: 8),
+            Transform.rotate(
+              angle: index == 0 ? -0.4 : (index == 2 ? 0.4 : 0),
+              child: Icon(
+                index == 0
+                    ? Icons.north_east_rounded
+                    : (index == 2
+                        ? Icons.south_east_rounded
+                        : Icons.east_rounded),
+                size: 18,
+                color: t.signalCoral,
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildEndNodeUI(bool isDark) {
+    final t = context.folio;
+    return FolioBentoCard(
+      borderRadius: FolioMetrics.outerRadius,
+      padding: const EdgeInsets.all(28),
+      backgroundColor: t.surfaceCard,
+      borderColor: t.signalCoral,
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.orangeAccent.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
+              color: t.signalCoral.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             ),
-            child: const Icon(Icons.auto_awesome_rounded,
-                size: 48, color: Colors.orangeAccent),
+            child: Icon(Icons.auto_awesome_rounded,
+                size: 40, color: t.signalCoral),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           Text(
             AppLocalizations.of(context)!.storyEnd.toUpperCase(),
-            style: GoogleFonts.outfit(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 4,
-              color: Colors.white,
+            style: FolioTypography.display(
+              fontSize: 22,
+              letterSpacing: 1.5,
+              color: t.inkPrimary,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             AppLocalizations.of(context)!.storyEndSteps(_nodeTransitionCount),
             textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-                fontSize: 14,
-                color: Colors.white60,
-                fontWeight: FontWeight.w500),
+            style: FolioTypography.body(color: t.inkSecondary),
           ),
-          const SizedBox(height: 40),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _loadRootNode,
-              icon: const Icon(Icons.refresh_rounded,
-                  color: Colors.black, size: 20),
-              label: Text(
-                AppLocalizations.of(context)!.playAgainDiff,
-                style: GoogleFonts.outfit(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-            ),
+          const SizedBox(height: 24),
+          FolioTactileButton(
+            label: AppLocalizations.of(context)!.playAgainDiff,
+            leadingIcon: Icons.refresh_rounded,
+            variant: FolioButtonVariant.primaryCoral,
+            expanded: true,
+            trailingArrow: true,
+            onPressed: _loadRootNode,
           ),
         ],
       ),
@@ -906,7 +982,7 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -917,37 +993,46 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.7,
       minChildSize: 0.4,
       maxChildSize: 0.9,
       builder: (ctx, scrollController) {
+        final t = ctx.folio;
         return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0A0A0E) : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            color: t.surfaceCard,
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius)),
+            border: Border.all(
+                color: t.borderSubtle, width: FolioMetrics.hairline),
           ),
           child: Column(
             children: [
-              // Handle
               Container(
                 margin: const EdgeInsets.only(top: 12),
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: Colors.grey[400],
-                    borderRadius: BorderRadius.circular(2)),
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(l10n.commentsTitle, style: GoogleFonts.montserrat(
-                        fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text(
+                  l10n.commentsTitle,
+                  style: FolioTypography.display(
+                    fontSize: 18,
+                    color: t.inkPrimary,
+                  ),
+                ),
               ),
-              const Divider(height: 1),
-
-              // Yorum listesi
+              Divider(
+                  height: 1,
+                  color: t.borderSubtle,
+                  thickness: FolioMetrics.hairline),
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
@@ -959,22 +1044,26 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
                       .snapshots(),
                   builder: (ctx, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                          child:
-                              CircularProgressIndicator(color: Colors.orange));
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 12),
+                        child: CommentListSkeleton(count: 4),
+                      );
                     }
                     final comments = snapshot.data?.docs ?? [];
                     if (comments.isEmpty) {
-                        final l10n = AppLocalizations.of(context)!;
                       return Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.chat_bubble_outline,
-                                size: 48, color: Colors.grey[400]),
+                                size: 44, color: t.inkMuted),
                             const SizedBox(height: 12),
-                            Text(l10n.henuzYorumYoknilkYorumu, textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey[600])),
+                            Text(
+                              l10n.henuzYorumYoknilkYorumu,
+                              textAlign: TextAlign.center,
+                              style:
+                                  FolioTypography.body(color: t.inkSecondary),
+                            ),
                           ],
                         ),
                       );
@@ -982,58 +1071,70 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
                     return ListView.builder(
                       controller: scrollController,
                       itemCount: comments.length,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
                       itemBuilder: (ctx, i) {
                         final data = comments[i].data() as Map<String, dynamic>;
-                        return _buildCommentTile(data, isDark);
+                        return _buildCommentTile(data, t);
                       },
                     );
                   },
                 ),
               ),
-
-              // Yorum yazma alanı
               Container(
                 padding: EdgeInsets.only(
                   left: 16,
-                  right: 8,
-                  top: 8,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 8,
+                  right: 12,
+                  top: 10,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[900] : Colors.grey[100],
+                  color: t.bgCanvas,
                   border: Border(
-                      top: BorderSide(color: Colors.grey.withValues(alpha: 0.3))),
+                    top: BorderSide(
+                        color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: _commentController,
+                        style: FolioTypography.body(color: t.inkPrimary),
                         decoration: InputDecoration(
                           hintText: l10n.yorumunuzuYazin,
+                          hintStyle: FolioTypography.body(
+                              fontSize: 13, color: t.inkMuted),
                           border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide.none),
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                            borderSide: BorderSide(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                            borderSide: BorderSide(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline),
+                          ),
                           filled: true,
-                          fillColor: isDark ? Colors.grey[800] : Colors.white,
+                          fillColor: t.surfaceCard,
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 10),
+                              horizontal: 14, vertical: 10),
                         ),
                         maxLines: 3,
                         minLines: 1,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    IconButton(
+                    FolioIconButton(
+                      icon: Icons.send_rounded,
                       onPressed: _isSending ? null : _sendComment,
-                      icon: _isSending
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.send_rounded,
-                              color: Colors.orange),
+                      size: 40,
+                      backgroundColor: t.signalCoral,
+                      iconColor: Colors.white,
                     ),
                   ],
                 ),
@@ -1045,7 +1146,7 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
     );
   }
 
-  Widget _buildCommentTile(Map<String, dynamic> data, bool isDark) {
+  Widget _buildCommentTile(Map<String, dynamic> data, FolioTokens t) {
     final l10n = AppLocalizations.of(context);
     final timestamp = data['timestamp'] as Timestamp?;
     final timeStr = timestamp != null ? _formatTimeAgo(timestamp.toDate()) : '';
@@ -1055,17 +1156,10 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
+          CodexAvatar(
+            imageUrl: (data['userAvatar'] ?? '').toString(),
+            name: (data['userName'] ?? 'A').toString(),
             radius: 18,
-            backgroundColor: Colors.orange.withValues(alpha: 0.2),
-            backgroundImage: (data['userAvatar'] ?? '').isNotEmpty
-                ? NetworkImage(data['userAvatar'])
-                : null,
-            child: (data['userAvatar'] ?? '').isEmpty
-                ? Text((data['userName'] ?? 'A')[0].toUpperCase(),
-                    style: const TextStyle(
-                        color: Colors.orange, fontWeight: FontWeight.bold))
-                : null,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1074,20 +1168,29 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
               children: [
                 Row(
                   children: [
-                    Text(data['userName'] ?? (l10n?.anonim ?? 'Anonim'),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 13)),
+                    Text(
+                      data['userName'] ?? (l10n?.anonim ?? 'Anonim'),
+                      style: FolioTypography.body(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: t.inkPrimary,
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Text(timeStr,
-                        style:
-                            TextStyle(fontSize: 10, color: Colors.grey[500])),
+                    Text(
+                      timeStr,
+                      style: FolioTypography.mono(
+                        fontSize: 10,
+                        color: t.inkMuted,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(data['text'] ?? '',
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.white70 : Colors.black87)),
+                Text(
+                  data['text'] ?? '',
+                  style: FolioTypography.body(color: t.inkSecondary),
+                ),
               ],
             ),
           ),

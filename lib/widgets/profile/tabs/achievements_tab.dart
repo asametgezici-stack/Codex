@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../../theme/mobile_folio_theme.dart';
+import '../../mobile/folio_bento.dart';
 import '../../../utils/badge_helper.dart';
 import '../story_dna_card.dart';
 import '../reader_level_badge.dart';
@@ -104,9 +106,55 @@ class AchievementsTab extends StatelessWidget {
   }
 
   Widget _buildXpSection(BuildContext context, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
     final xp = ((stats['xp'] as num?) ?? 0).toInt();
     final isTr = l10n.localeName == 'tr';
+    if (!kIsWeb) {
+      final t = context.folio;
+      final level = ReaderLevel.fromXp(xp);
+      final levelColor = Color(level.color);
+      return FolioBentoCard(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: levelColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: levelColor.withValues(alpha: 0.35),
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Icon(
+                Icons.emoji_events_rounded,
+                color: levelColor,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isTr ? level.nameTr : level.name,
+                    style: FolioTypography.display(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  XpProgressBar(xp: xp, width: double.infinity),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -118,7 +166,7 @@ class AchievementsTab extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-            color: isDark ? Colors.white10 : Colors.indigo.withOpacity(0.1)),
+            color: isDark ? Colors.white10 : Colors.indigo.withValues(alpha: 0.1)),
       ),
       child: Row(
         children: [
@@ -128,7 +176,7 @@ class AchievementsTab extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(ReaderLevel.fromXp(xp).color).withOpacity(0.15),
+              color: Color(ReaderLevel.fromXp(xp).color).withValues(alpha: 0.15),
             ),
             child: Icon(
               Icons.emoji_events_rounded,
@@ -184,12 +232,53 @@ class AchievementsTab extends StatelessWidget {
   }
 
   Widget _buildStatCard(String label, dynamic value, IconData icon, Color color, bool isDark) {
+    if (!kIsWeb) {
+      return Builder(
+        builder: (context) {
+          final t = context.folio;
+          return FolioBentoCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 17, color: color),
+                    const SizedBox(width: 8),
+                    Text(
+                      _formatValue(value),
+                      style: FolioTypography.display(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label.toUpperCase(),
+                  style: FolioTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: t.inkMuted,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05)),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -197,7 +286,7 @@ class AchievementsTab extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: color.withOpacity(0.8)),
+              Icon(icon, size: 16, color: color.withValues(alpha: 0.8)),
               const SizedBox(width: 8),
               Text(
                 _formatValue(value),
@@ -230,12 +319,89 @@ class AchievementsTab extends StatelessWidget {
         final bool isUnlocked = level > 0;
         final Color rankColor = BadgeHelper.getBorderColor(level);
 
+        if (!kIsWeb) {
+          final t = context.folio;
+          return FolioBentoCard(
+            padding: const EdgeInsets.all(16),
+            borderColor: isUnlocked ? rankColor.withValues(alpha: 0.45) : null,
+            child: Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: isUnlocked
+                        ? rankColor.withValues(alpha: 0.14)
+                        : t.surfaceElevated,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: isUnlocked ? rankColor : t.borderSubtle,
+                      width: isUnlocked ? 1.5 : FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: Icon(
+                    isUnlocked
+                        ? (badge['icon'] as IconData?)
+                        : Icons.lock_outline_rounded,
+                    color: isUnlocked ? rankColor : t.inkMuted,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              badge['name'] ?? '',
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.display(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: isUnlocked ? t.inkPrimary : t.inkMuted,
+                              ),
+                            ),
+                          ),
+                          if (isUnlocked) ...[
+                            const SizedBox(width: 8),
+                            FolioMonoBadge(
+                              label: BadgeHelper.getLevelName(level, l10n)
+                                  .toUpperCase(),
+                              backgroundColor: rankColor,
+                              textColor: Colors.white,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          backgroundColor: t.surfaceElevated,
+                          color: isUnlocked ? rankColor : t.inkMuted,
+                          minHeight: 5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.02),
+            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: isUnlocked ? rankColor.withOpacity(0.3) : (isDark ? Colors.white10 : Colors.black12)),
+            border: Border.all(color: isUnlocked ? rankColor.withValues(alpha: 0.3) : (isDark ? Colors.white10 : Colors.black12)),
           ),
           child: Row(
             children: [
@@ -244,7 +410,7 @@ class AchievementsTab extends StatelessWidget {
                 width: 54, height: 54,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isUnlocked ? rankColor.withOpacity(0.1) : (isDark ? Colors.white10 : Colors.grey[200]),
+                  color: isUnlocked ? rankColor.withValues(alpha: 0.1) : (isDark ? Colors.white10 : Colors.grey[200]),
                   border: Border.all(color: isUnlocked ? rankColor : Colors.grey[400]!, width: 2),
                 ),
                 child: Icon(
@@ -354,6 +520,69 @@ class _RankCard extends StatelessWidget {
           }
         }
 
+        if (!kIsWeb) {
+          final t = context.folio;
+          return Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: t.contrastBlock,
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              border: Border.all(
+                color: t.signalCoral.withValues(alpha: 0.35),
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: t.signalCoral.withValues(alpha: 0.16),
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.signalCoral.withValues(alpha: 0.35),
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: t.signalCoral,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.globalRanking.toUpperCase(),
+                        style: FolioTypography.mono(
+                          color: t.contrastInk.withValues(alpha: 0.7),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        rank > 0 ? "#$rank" : "...",
+                        style: FolioTypography.display(
+                          color: t.contrastInk,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -365,7 +594,7 @@ class _RankCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: Colors.orange.withOpacity(0.3),
+                color: Colors.orange.withValues(alpha: 0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               )
@@ -376,7 +605,7 @@ class _RankCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 32),
@@ -389,7 +618,7 @@ class _RankCard extends StatelessWidget {
                     Text(
                       l10n.globalRanking,
                       style: GoogleFonts.outfit(
-                        color: Colors.white.withOpacity(0.8),
+                        color: Colors.white.withValues(alpha: 0.8),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,

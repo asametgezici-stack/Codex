@@ -6798,7 +6798,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sekmeBulunamadi => '탭을 찾을 수 없습니다';
 
   @override
-  String get appleGirisHatasiE => 'Apple 로그인 오류: e';
+  String get appleGirisHatasiE => 'Apple 로그인 오류';
 
   @override
   String get profiliGoruntule => '프로필 보기';
@@ -6837,7 +6837,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ornCodex32Buyuk => '예: Codex 3.2 주요 업데이트!';
 
   @override
-  String get yeniBolumOlusturVe => '새 파티션 생성 및 마운트';
+  String get yeniBolumOlusturVe => '새 챕터 만들기 및 연결';
 
   @override
   String get otomatikTaslakOlusturur => '초안을 자동으로 생성합니다.';
@@ -6939,10 +6939,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dileOzelBildirim => '언어별 고지 사항';
 
   @override
-  String get fotografYuklenemediE => '사진을 로드하지 못했습니다: e';
+  String get fotografYuklenemediE => '사진을 로드하지 못했습니다';
 
   @override
-  String get yeniBolumOlusturulduVe => '새 섹션이 생성되고 연결됨: placeholderTitle';
+  String get yeniBolumOlusturulduVe => '새 섹션이 생성되고 연결됨';
 
   @override
   String get kanalaHenuzMesajGonderilmemis => '아직 채널로 전송된 메시지가 없습니다.';
@@ -7018,16 +7018,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onizleTest => '미리보기(테스트)';
 
   @override
-  String get ceviriHatasiE => '번역 오류: e';
+  String get ceviriHatasiE => '번역 오류';
 
   @override
   String get hataE => '오류: 전자';
 
   @override
-  String get sesDosyasiSecilirkenHata => '오디오 파일 선택 오류: e';
+  String get sesDosyasiSecilirkenHata => '오디오 파일 선택 오류';
 
   @override
-  String get konumAlinamadiE => '위치를 가져오지 못했습니다: e';
+  String get konumAlinamadiE => '위치를 가져오지 못했습니다';
 
   @override
   String get kayitSirasiVerileriniOnarir => '저장 시퀀스 데이터를 복구합니다.';
@@ -7100,7 +7100,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get yorumBegenisi => '댓글 좋아요';
 
   @override
-  String get oynatmaHatasiE => '재생 오류: e';
+  String get oynatmaHatasiE => '재생 오류';
 
   @override
   String get gorselAfisUrlIstege => '이미지/배너 URL(선택 - 공통)';
@@ -7179,7 +7179,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mesajiniz => '귀하의 메시지...';
 
   @override
-  String get hataOlustuE => '오류가 발생했습니다: e';
+  String get hataOlustuE => '오류가 발생했습니다';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 알림을 보내는 중입니다...';

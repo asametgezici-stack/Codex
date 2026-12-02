@@ -58,6 +58,9 @@ FlutterTts tts(Ref ref) {
   tts.setLanguage("tr-TR");
   tts.setPitch(1.0);
   tts.setSpeechRate(0.65);
+  ref.onDispose(() {
+    tts.stop();
+  });
   return tts;
 }
 

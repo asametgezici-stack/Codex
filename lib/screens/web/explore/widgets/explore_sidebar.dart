@@ -1,6 +1,7 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../../utils/category_helper.dart';
 
 class ExploreSidebar extends StatelessWidget {
@@ -20,17 +21,15 @@ class ExploreSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = CodexTokens.of(context);
     final categories = ["Tümü", ...CategoryHelper.allCategories];
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13121C) : Colors.white,
+        color: t.surfaceCard,
         border: Border(
-          right: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-          ),
+          right: BorderSide(color: t.borderSubtle),
         ),
       ),
       child: SingleChildScrollView(
@@ -40,28 +39,36 @@ class ExploreSidebar extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.filter_list_rounded, color: Colors.orange, size: 20),
+                Icon(Icons.filter_list_rounded, color: t.accentPrimary, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   l10n.filter,
-                  style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800),
+                  style: GoogleFonts.outfit(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: t.textPrimary,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 18),
-            
+
             // Search Input
             TextField(
-              style: GoogleFonts.outfit(fontSize: 14),
+              style: GoogleFonts.outfit(fontSize: 14, color: t.textPrimary),
               decoration: InputDecoration(
                 hintText: l10n.ara,
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: Colors.orange),
+                hintStyle: GoogleFonts.outfit(fontSize: 13, color: t.textMuted),
+                prefixIcon: Icon(Icons.search_rounded, size: 20, color: t.accentPrimary),
                 filled: true,
-                fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+                fillColor: t.surfaceElevated,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+                  borderSide: BorderSide(color: t.borderSubtle),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: t.borderSubtle),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -76,15 +83,26 @@ class ExploreSidebar extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
                 letterSpacing: 1.1,
-                color: isDark ? Colors.white54 : Colors.grey.shade600,
+                color: t.textSecondary,
               ),
             ),
             const SizedBox(height: 8),
-            _buildSortOption("newest", l10n.enYeni, isDark),
-            _buildSortOption("popular", l10n.enPopuler, isDark),
-            _buildSortOption("likes", l10n.enCokBegenilen, isDark),
+            RadioGroup<String>(
+              groupValue: selectedSort,
+              onChanged: (val) {
+                if (val != null) onFilterChanged(selectedCategory, val);
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildSortOption("newest", l10n.enYeni, t),
+                  _buildSortOption("popular", l10n.enPopuler, t),
+                  _buildSortOption("likes", l10n.enCokBegenilen, t),
+                ],
+              ),
+            ),
 
-            Divider(height: 36, color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
+            Divider(height: 36, color: t.borderSubtle),
 
             // Categories
             Text(
@@ -93,38 +111,37 @@ class ExploreSidebar extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
                 letterSpacing: 1.1,
-                color: isDark ? Colors.white54 : Colors.grey.shade600,
+                color: t.textSecondary,
               ),
             ),
             const SizedBox(height: 10),
-            ...categories.map((c) => _buildCategoryOption(c, l10n, isDark)),
+            ...categories.map((c) => _buildCategoryOption(c, l10n, t)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSortOption(String value, String label, bool isDark) {
+  Widget _buildSortOption(String value, String label, CodexTokens t) {
     return RadioListTile<String>(
       title: Text(
         label,
         style: GoogleFonts.outfit(
           fontSize: 13.5,
+          color: t.textPrimary,
           fontWeight: selectedSort == value ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
       value: value,
-      groupValue: selectedSort,
-      onChanged: (val) {
-        if (val != null) onFilterChanged(selectedCategory, val);
-      },
       contentPadding: EdgeInsets.zero,
       dense: true,
-      activeColor: Colors.orange,
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? t.accentPrimary : t.textMuted,
+      ),
     );
   }
 
-  Widget _buildCategoryOption(String category, AppLocalizations l10n, bool isDark) {
+  Widget _buildCategoryOption(String category, AppLocalizations l10n, CodexTokens t) {
     final isSelected = selectedCategory == category;
     final displayName = category == "Tümü"
         ? l10n.all
@@ -137,11 +154,11 @@ class ExploreSidebar extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 3),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.orange.withValues(alpha: 0.14)
+              ? t.accentPrimary.withValues(alpha: 0.14)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           border: isSelected
-              ? Border.all(color: Colors.orange.withValues(alpha: 0.35), width: 1)
+              ? Border.all(color: t.accentPrimary.withValues(alpha: 0.35), width: 1)
               : null,
         ),
         child: Row(
@@ -149,14 +166,14 @@ class ExploreSidebar extends StatelessWidget {
             Icon(
               isSelected ? Icons.check_circle_rounded : Icons.circle_outlined,
               size: 16,
-              color: isSelected ? Colors.orange : (isDark ? Colors.white30 : Colors.grey.shade400),
+              color: isSelected ? t.accentPrimary : t.textMuted,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 displayName,
                 style: GoogleFonts.outfit(
-                  color: isSelected ? Colors.orange : (isDark ? Colors.white70 : Colors.black87),
+                  color: isSelected ? t.accentPrimary : t.textPrimary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 13,
                 ),

@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../data/global_data.dart';
 import '../../utils/category_helper.dart';
-import '../../screens/search_screen.dart';
 
 class GlassCategoryRail extends StatelessWidget {
   final Color headerColor;
@@ -52,18 +51,7 @@ class GlassCategoryRail extends StatelessWidget {
               final config = _getCategoryConfig(category);
 
               return GestureDetector(
-                onTap: () {
-                  if (onCategoryTap != null) {
-                    onCategoryTap!(category);
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (c) => SearchScreen(initialCategory: category),
-                      ),
-                    );
-                  }
-                },
+                onTap: () => onCategoryTap?.call(category),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(

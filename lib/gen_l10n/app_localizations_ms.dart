@@ -6938,7 +6938,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get sekmeBulunamadi => 'Tab tidak ditemui';
 
   @override
-  String get appleGirisHatasiE => 'Ralat Log Masuk Apple: e';
+  String get appleGirisHatasiE => 'Ralat Log Masuk Apple';
 
   @override
   String get profiliGoruntule => 'Lihat Profil';
@@ -6980,7 +6980,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get ornCodex32Buyuk => 'Cth: Kemas Kini Utama Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Buat dan Lekapkan Partition Baharu';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Membuat draf secara automatik';
@@ -7090,11 +7090,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get dileOzelBildirim => 'NOTIS KHUSUS BAHASA';
 
   @override
-  String get fotografYuklenemediE => 'Gagal memuatkan foto: e';
+  String get fotografYuklenemediE => 'Gagal memuatkan foto';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Bahagian baharu dibuat dan dipautkan: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Bahagian baharu dibuat dan dipautkan';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7175,16 +7174,16 @@ class AppLocalizationsMs extends AppLocalizations {
   String get onizleTest => 'Pratonton (Ujian)';
 
   @override
-  String get ceviriHatasiE => 'Ralat terjemahan: e';
+  String get ceviriHatasiE => 'Ralat terjemahan';
 
   @override
-  String get hataE => 'Ralat: e';
+  String get hataE => 'Ralat';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Ralat semasa memilih fail audio: e';
+  String get sesDosyasiSecilirkenHata => 'Ralat semasa memilih fail audio';
 
   @override
-  String get konumAlinamadiE => 'Gagal mendapatkan lokasi: e';
+  String get konumAlinamadiE => 'Gagal mendapatkan lokasi';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Pembaikan menyimpan data urutan.';
@@ -7258,7 +7257,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get yorumBegenisi => 'Suka Komen';
 
   @override
-  String get oynatmaHatasiE => 'Ralat main balik: e';
+  String get oynatmaHatasiE => 'Ralat main balik';
 
   @override
   String get gorselAfisUrlIstege => 'URL Imej / Sepanduk (Pilihan - Biasa)';
@@ -7341,7 +7340,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get mesajiniz => 'Mesej anda...';
 
   @override
-  String get hataOlustuE => 'Ralat berlaku: e';
+  String get hataOlustuE => 'Ralat berlaku';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Pemberitahuan sedang dihantar...';

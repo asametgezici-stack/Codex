@@ -1,6 +1,8 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
 import '../../../../utils/category_helper.dart';
@@ -19,13 +21,16 @@ class WebRankingGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final headerColor = isDark ? Colors.white : Colors.black87;
+    final headerColor = CodexTokens.of(context).textPrimary;
 
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: future,
       builder: (context, snapshot) {
         if (!snapshot.hasData && snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator(color: Colors.orange)));
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SearchResultSkeleton(count: 4),
+          );
         }
 
         final stories = (snapshot.data ?? []).take(10).toList();
@@ -198,9 +203,12 @@ class _RankingItemState extends State<_RankingItem> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final rawCover = widget.story['coverUrl'] ?? widget.story['img'] ?? widget.story['coverImage'] ?? widget.story['imageUrl'] ?? '';
-    final coverUrl = (rawCover is String && rawCover.trim().isNotEmpty && rawCover.startsWith('http'))
+    final coverUrl = (rawCover is String &&
+            rawCover.trim().isNotEmpty &&
+            rawCover.startsWith('http') &&
+            !rawCover.contains('picsum.photos'))
         ? rawCover.trim()
-        : 'https://picsum.photos/120/180';
+        : '';
     final title = widget.story['title'] ?? l10n.untitledStory;
     final author = widget.story['authorName'] ?? '';
     final stats = widget.story['stats'] as Map<String, dynamic>? ?? {};
@@ -214,6 +222,7 @@ class _RankingItemState extends State<_RankingItem> {
     final isInteractive = widget.story['storyFormat'] == 'interactive';
     final isAudio = widget.story['hasAudio'] == true || widget.story['isAudio'] == true || widget.story['audioUrl'] != null;
 
+    final t = CodexTokens.of(context);
     final isTop3 = widget.rank <= 3;
     final rankColor = widget.rank == 1
         ? const Color(0xFFFFB800)
@@ -221,7 +230,7 @@ class _RankingItemState extends State<_RankingItem> {
             ? const Color(0xFFE0E0E0)
             : widget.rank == 3
                 ? const Color(0xFFCD7F32)
-                : (widget.isDark ? Colors.white38 : Colors.black38);
+                : t.textMuted;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -233,14 +242,10 @@ class _RankingItemState extends State<_RankingItem> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: _isHovered
-                ? (widget.isDark ? const Color(0xFF1E1E2C) : Colors.white)
-                : (widget.isDark ? const Color(0xFF14141E).withValues(alpha: 0.6) : Colors.grey.withValues(alpha: 0.05)),
+            color: _isHovered ? t.surfaceElevated : t.surfaceCard,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: _isHovered
-                  ? Colors.orange.withValues(alpha: 0.4)
-                  : (widget.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
+              color: _isHovered ? t.accentPrimary.withValues(alpha: 0.45) : t.borderSubtle,
             ),
           ),
           child: Row(
@@ -273,17 +278,25 @@ class _RankingItemState extends State<_RankingItem> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: Image.network(
-                      coverUrl,
-                      width: 54,
-                      height: 76,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 54,
-                        height: 76,
-                        color: Colors.grey[800],
-                      ),
-                    ),
+                    child: coverUrl.isNotEmpty
+                        ? Image.network(
+                            coverUrl,
+                            width: 54,
+                            height: 76,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 54,
+                              height: 76,
+                              color: Colors.grey[800],
+                              child: const Icon(Icons.book, size: 22, color: Colors.white38),
+                            ),
+                          )
+                        : Container(
+                            width: 54,
+                            height: 76,
+                            color: Colors.grey[800],
+                            child: const Icon(Icons.book, size: 22, color: Colors.white38),
+                          ),
                   ),
                   if (isOriginal || isDuet || isInteractive || isAudio)
                     Positioned(

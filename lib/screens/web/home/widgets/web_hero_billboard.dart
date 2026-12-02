@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../../../providers/home_provider.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
 import '../../../../widgets/auth/login_dialog.dart';
 import '../../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
@@ -155,9 +157,12 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
               final currentStory = _stories[_currentIndex];
               final storyData = currentStory.data() as Map<String, dynamic>;
               final rawCover = storyData['coverUrl'] as String?;
-              final coverUrl = (rawCover != null && rawCover.isNotEmpty && rawCover.startsWith('http'))
+              final coverUrl = (rawCover != null &&
+                      rawCover.isNotEmpty &&
+                      rawCover.startsWith('http') &&
+                      !rawCover.contains('picsum.photos'))
                   ? rawCover
-                  : 'https://picsum.photos/600/900';
+                  : '';
               final title = storyData['title'] ?? '';
               final author = storyData['authorName'] ?? l10n.codexYazari;
               final synopsis = storyData['synopsis'] ?? storyData['description'] ?? '';
@@ -194,15 +199,21 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
                       // 1. Ambient Blurred Backdrop with Crossfade
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 600),
-                        child: Image.network(
-                          coverUrl,
-                          key: ValueKey<String>(coverUrl),
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                          alignment: Alignment.topCenter,
-                          errorBuilder: (_, __, ___) => Container(color: const Color(0xFF14141E)),
-                        ),
+                        child: coverUrl.isNotEmpty
+                            ? Image.network(
+                                coverUrl,
+                                key: ValueKey<String>(coverUrl),
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
+                                alignment: Alignment.topCenter,
+                                errorBuilder: (_, __, ___) =>
+                                    Container(color: CodexTokens.of(context).surfaceElevated),
+                              )
+                            : Container(
+                                key: const ValueKey<String>('empty_hero_cover'),
+                                color: CodexTokens.of(context).surfaceElevated,
+                              ),
                       ),
 
                       // 2. High-Tech Multi-Stop Gradient Scrims
@@ -809,9 +820,9 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
                                       color: isSelected ? Colors.orange : Colors.white.withValues(alpha: 0.25),
                                       width: isSelected ? 2 : 1,
                                     ),
-                                    image: thumbCover.isNotEmpty
+                                    image: CodexCachedImage.safeProvider(thumbCover) != null
                                         ? DecorationImage(
-                                            image: NetworkImage(thumbCover),
+                                            image: CodexCachedImage.safeProvider(thumbCover)!,
                                             fit: BoxFit.cover,
                                             colorFilter: isSelected
                                                 ? null
@@ -840,10 +851,17 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
         height: 440,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF14141E),
+          color: CodexTokens.of(context).surfaceCard,
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: CodexTokens.of(context).borderSubtle),
         ),
-        child: const Center(child: CircularProgressIndicator(color: Colors.orange)),
+        child: Center(
+          child: Icon(
+            Icons.auto_stories_rounded,
+            size: 48,
+            color: CodexTokens.of(context).textMuted,
+          ),
+        ),
       ),
       error: (_, __) => const SizedBox.shrink(),
     );

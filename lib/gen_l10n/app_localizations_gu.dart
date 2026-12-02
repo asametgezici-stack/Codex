@@ -6918,7 +6918,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get sekmeBulunamadi => 'ટેબ મળી નથી';
 
   @override
-  String get appleGirisHatasiE => 'Apple લૉગિન ભૂલ: e';
+  String get appleGirisHatasiE => 'Apple લૉગિન ભૂલ';
 
   @override
   String get profiliGoruntule => 'પ્રોફાઇલ જુઓ';
@@ -6959,7 +6959,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get ornCodex32Buyuk => 'ઉદાહરણ તરીકે: કોડેક્સ 3.2 મુખ્ય અપડેટ!';
 
   @override
-  String get yeniBolumOlusturVe => 'નવું પાર્ટીશન બનાવો અને માઉન્ટ કરો';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'આપમેળે ડ્રાફ્ટ્સ બનાવે છે';
@@ -7067,7 +7067,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get dileOzelBildirim => 'ભાષા વિશેષ સૂચના';
 
   @override
-  String get fotografYuklenemediE => 'ફોટો લોડ કરવામાં નિષ્ફળ: e';
+  String get fotografYuklenemediE => 'ફોટો લોડ કરવામાં નિષ્ફળ';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7150,16 +7150,16 @@ class AppLocalizationsGu extends AppLocalizations {
   String get onizleTest => 'પૂર્વાવલોકન (પરીક્ષણ)';
 
   @override
-  String get ceviriHatasiE => 'અનુવાદ ભૂલ: e';
+  String get ceviriHatasiE => 'અનુવાદ ભૂલ';
 
   @override
-  String get hataE => 'ભૂલ: e';
+  String get hataE => 'ભૂલ';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'ઑડિઓ ફાઇલ પસંદ કરવામાં ભૂલ: e';
+  String get sesDosyasiSecilirkenHata => 'ઑડિઓ ફાઇલ પસંદ કરવામાં ભૂલ';
 
   @override
-  String get konumAlinamadiE => 'સ્થાન મેળવવામાં નિષ્ફળ: e';
+  String get konumAlinamadiE => 'સ્થાન મેળવવામાં નિષ્ફળ';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'સમારકામ ક્રમ ડેટા સાચવે છે.';
@@ -7233,7 +7233,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get yorumBegenisi => 'લાઈક્સ કોમેન્ટ કરો';
 
   @override
-  String get oynatmaHatasiE => 'પ્લેબેક ભૂલ: e';
+  String get oynatmaHatasiE => 'પ્લેબેક ભૂલ';
 
   @override
   String get gorselAfisUrlIstege => 'છબી / બેનર URL (વૈકલ્પિક - સામાન્ય)';
@@ -7314,7 +7314,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get mesajiniz => 'તમારો સંદેશ...';
 
   @override
-  String get hataOlustuE => 'ભૂલ આવી: e';
+  String get hataOlustuE => 'ભૂલ આવી';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 સૂચનાઓ મોકલવામાં આવી રહી છે...';

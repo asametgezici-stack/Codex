@@ -6988,7 +6988,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sekmeBulunamadi => 'Onglet introuvable';
 
   @override
-  String get appleGirisHatasiE => 'Erreur de connexion Apple : e';
+  String get appleGirisHatasiE => 'Erreur de connexion Apple';
 
   @override
   String get profiliGoruntule => 'Voir le profil';
@@ -7030,7 +7030,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ex : Mise à jour majeure du Codex 3.2 !';
 
   @override
-  String get yeniBolumOlusturVe => 'Créer et monter une nouvelle partition';
+  String get yeniBolumOlusturVe => 'Créer et lier un nouveau chapitre';
 
   @override
   String get otomatikTaslakOlusturur => 'Crée automatiquement des brouillons';
@@ -7141,11 +7141,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dileOzelBildirim => 'AVIS SPÉCIFIQUE À LA LANGUE';
 
   @override
-  String get fotografYuklenemediE => 'Échec du chargement de la photo : e';
+  String get fotografYuklenemediE => 'Échec du chargement de la photo';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Nouvelle section créée et liée : placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Nouvelle section créée et liée';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7227,17 +7226,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onizleTest => 'Aperçu (Test)';
 
   @override
-  String get ceviriHatasiE => 'Erreur de traduction : e';
+  String get ceviriHatasiE => 'Erreur de traduction';
 
   @override
-  String get hataE => 'Erreur : e';
+  String get hataE => 'Erreur';
 
   @override
   String get sesDosyasiSecilirkenHata =>
-      'Erreur lors de la sélection du fichier audio : e';
+      'Erreur lors de la sélection du fichier audio';
 
   @override
-  String get konumAlinamadiE => 'Échec de l\'obtention de l\'emplacement : e';
+  String get konumAlinamadiE => 'Échec de l\'obtention de l\'emplacement';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7314,7 +7313,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yorumBegenisi => 'Commentaires J\'aime';
 
   @override
-  String get oynatmaHatasiE => 'Erreur de lecture : e';
+  String get oynatmaHatasiE => 'Erreur de lecture';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7402,7 +7401,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mesajiniz => 'Votre message...';
 
   @override
-  String get hataOlustuE => 'Une erreur s\'est produite : e';
+  String get hataOlustuE => 'Une erreur s\'est produite';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Des notifications sont envoyées...';

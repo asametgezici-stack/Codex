@@ -57,9 +57,6 @@ class BadgeHelper {
     int chaptersRead = (stats['chapters'] as num?)?.toInt() ?? 0;
     int worksPublished = (stats['works'] as num?)?.toInt() ?? 0;
     int writtenWords = (stats['written_words'] as num?)?.toInt() ?? 0;
-    int followerCount = (userData['followerCount'] as num?)?.toInt() ??
-        (stats['followers'] as num?)?.toInt() ??
-        0;
     int currentStreak = (stats['streak'] as num?)?.toInt() ?? 0;
     int libraryCount = (stats['library_count'] as num?)?.toInt() ?? 0;
 
@@ -188,7 +185,7 @@ class BadgeHelper {
       case 4:
         return const Color(0xFF00E5FF);
       default:
-        return Colors.grey.withOpacity(0.3);
+        return Colors.grey.withValues(alpha: 0.3);
     }
   }
 

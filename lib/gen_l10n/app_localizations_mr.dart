@@ -6971,7 +6971,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get ornCodex32Buyuk => 'उदा: कोडेक्स ३.२ प्रमुख अपडेट!';
 
   @override
-  String get yeniBolumOlusturVe => 'नवीन विभाजन तयार करा आणि माउंट करा';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'स्वयंचलितपणे मसुदे तयार करते';
@@ -7081,11 +7081,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get dileOzelBildirim => 'भाषा विशिष्ट सूचना';
 
   @override
-  String get fotografYuklenemediE => 'फोटो लोड करण्यात अयशस्वी: e';
+  String get fotografYuklenemediE => 'फोटो लोड करण्यात अयशस्वी';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'नवीन विभाग तयार केला आणि लिंक केला: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'नवीन विभाग तयार केला आणि लिंक केला';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7170,10 +7169,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get hataE => 'त्रुटी: ई';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'ऑडिओ फाइल निवडताना त्रुटी: e';
+  String get sesDosyasiSecilirkenHata => 'ऑडिओ फाइल निवडताना त्रुटी';
 
   @override
-  String get konumAlinamadiE => 'स्थान मिळवण्यात अयशस्वी: e';
+  String get konumAlinamadiE => 'स्थान मिळवण्यात अयशस्वी';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'दुरुस्ती अनुक्रम डेटा वाचवते.';

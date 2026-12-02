@@ -6902,7 +6902,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get ornCodex32Buyuk => 'לדוגמה: עדכון מרכזי של Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'צור והעלה מחיצה חדשה';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'יוצר טיוטות באופן אוטומטי';
@@ -7011,7 +7011,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get fotografYuklenemediE => 'טעינת התמונה נכשלה: ה';
 
   @override
-  String get yeniBolumOlusturulduVe => 'קטע חדש נוצר וקישר: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'קטע חדש נוצר וקישר';
 
   @override
   String get kanalaHenuzMesajGonderilmemis => 'עדיין לא נשלחו הודעות לערוץ.';

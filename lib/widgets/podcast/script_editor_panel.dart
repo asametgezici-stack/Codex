@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/podcast_service.dart';
@@ -61,39 +60,15 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
     return _textController.text.split('\n\n').where((p) => p.trim().isNotEmpty).toList();
   }
 
-  void _addTimestamp(int paragraphIndex) {
-    final timestamp = ScriptTimestamp(
-      paragraphIndex: paragraphIndex,
-      startTime: Duration(seconds: widget.recordingSeconds),
-      text: _paragraphs[paragraphIndex],
-    );
-    
-    setState(() {
-      // Remove existing timestamp for this paragraph
-      _timestamps.removeWhere((t) => t.paragraphIndex == paragraphIndex);
-      _timestamps.add(timestamp);
-      _timestamps.sort((a, b) => a.paragraphIndex.compareTo(b.paragraphIndex));
-    });
-    
-    widget.onTimestampAdded(paragraphIndex, timestamp.startTime);
-    HapticFeedback.mediumImpact();
-  }
-
-  String _formatTime(Duration duration) {
-    final m = duration.inMinutes.toString().padLeft(2, '0');
-    final s = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
       decoration: BoxDecoration(
-        color: _darkMode ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02),
+        color: _darkMode ? Colors.white.withValues(alpha: 0.02) : Colors.black.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -127,7 +102,7 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+        color: Colors.white.withValues(alpha: 0.03),
       ),
       child: Row(
         children: [
@@ -152,8 +127,8 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
               dividerHeight: 0,
               indicatorSize: TabBarIndicatorSize.tab,
               tabs: [
-                Tab(text: l10n.scriptReading ?? 'Okuma'),
-                Tab(text: l10n.scriptWriting ?? 'Yazma'),
+                Tab(text: l10n.scriptReading),
+                Tab(text: l10n.scriptWriting),
               ],
             ),
           ),
@@ -183,24 +158,10 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, color: Colors.white60, size: 16),
-      ),
-    );
-  }
-
-  Widget _buildIconButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: Colors.white54, size: 18),
       ),
     );
   }
@@ -230,7 +191,6 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
         itemCount: _paragraphs.length,
         itemBuilder: (context, index) {
           final paragraph = _paragraphs[index];
-          final timestamp = _timestamps.where((t) => t.paragraphIndex == index).firstOrNull;
           
           return AnimatedOpacity(
             duration: const Duration(milliseconds: 500),
@@ -240,7 +200,7 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
               child: Text(
                 paragraph,
                 style: GoogleFonts.lora(
-                  color: _darkMode ? Colors.white.withOpacity(0.95) : Colors.black87,
+                  color: _darkMode ? Colors.white.withValues(alpha: 0.95) : Colors.black87,
                   fontSize: displayFontSize,
                   height: 1.6,
                   fontWeight: widget.isRecording ? FontWeight.w500 : FontWeight.normal,
@@ -265,9 +225,9 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.amber.withOpacity(0.1),
+              color: Colors.amber.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withOpacity(0.3)),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
@@ -275,7 +235,7 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    l10n.scriptWritingHint ?? 'Dinleyicilerin takip edeceği metin. Paragraflar arasında boş satır bırakın.',
+                    l10n.scriptWritingHint,
                     style: GoogleFonts.poppins(color: Colors.amber, fontSize: 12),
                   ),
                 ),
@@ -290,7 +250,7 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
               decoration: BoxDecoration(
                 color: Colors.black12,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withOpacity(0.03)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
               ),
               child: TextField(
                 controller: _textController,
@@ -298,14 +258,14 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,
                 style: GoogleFonts.lora(
-                  color: _darkMode ? Colors.white.withOpacity(0.9) : Colors.black87,
+                  color: _darkMode ? Colors.white.withValues(alpha: 0.9) : Colors.black87,
                   fontSize: _fontSize,
                   height: 1.7,
                 ),
                 decoration: InputDecoration(
                   contentPadding: const EdgeInsets.all(24),
                   border: InputBorder.none,
-                  hintText: l10n.enterScriptHint ?? 'Hikaye metnini buraya yazın...',
+                  hintText: l10n.enterScriptHint,
                   hintStyle: const TextStyle(color: Colors.white12),
                 ),
                 onChanged: widget.onTextChanged,

@@ -192,13 +192,15 @@ class CollectionService {
   }
 
   /// Get public collections from a user
-  Stream<List<StoryCollection>> streamUserPublicCollections(String userId) {
+  Stream<List<StoryCollection>> streamUserPublicCollections(String userId,
+      {int limit = 30}) {
     return _firestore
         .collection('users')
         .doc(userId)
         .collection('collections')
         .where('isPublic', isEqualTo: true)
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => StoryCollection.fromFirestore(doc))

@@ -13,8 +13,12 @@ import '../../../services/hive_cache_service.dart';
 import '../../../services/notification_service.dart';
 import '../../../services/community_poll_service.dart';
 import '../../../services/chapter_version_service.dart';
+import '../../../services/story_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/category_helper.dart';
 import '../../../utils/web_url_helper.dart';
+import '../../../widgets/common/codex_cached_image.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 
 import '../../../widgets/dashboard/analytics_card.dart';
 import '../../../widgets/dashboard/edit_story_modal.dart';
@@ -53,6 +57,8 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
   final ImagePicker _picker = ImagePicker();
   bool _isUploadingCover = false;
   bool _isSavingSettings = false;
+  late final TextEditingController _settingsTitleController;
+  late final TextEditingController _settingsBlurbController;
 
   // Local Drafts
   List<Map<String, dynamic>> _drafts = [];
@@ -64,9 +70,20 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
   void initState() {
     super.initState();
     _drafts = [];
+    _settingsTitleController =
+        TextEditingController(text: widget.storyData['title'] ?? "");
+    _settingsBlurbController = TextEditingController(
+        text: widget.storyData['blurb'] ?? widget.storyData['summary'] ?? "");
     final title = widget.storyData['title'] ?? 'Hikaye';
     WebUrlHelper.setTitle('$title - Yönet - Codex');
     _loadDrafts();
+  }
+
+  @override
+  void dispose() {
+    _settingsTitleController.dispose();
+    _settingsBlurbController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadDrafts() async {
@@ -103,31 +120,56 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
         final String title = story['title'] ?? l10n.untitled;
         final String? coverUrl = story['coverUrl'] ?? story['img'];
 
-        return Scaffold(
-          backgroundColor: isDark ? const Color(0xFF0C0D14) : const Color(0xFFF6F8FC),
-          body: Row(
-            children: [
-              // 1. Studio Left Navigation Sidebar
-              _buildSidebar(context, story, isDark, l10n),
+        final tokens = CodexTokens.of(context);
 
-              // 2. Main Studio Content Area
-              Expanded(
-                child: Column(
-                  children: [
-                    // 2.1 Studio Topbar (No back buttons, web actions only)
-                    _buildTopbar(context, story, title, coverUrl, isPublished, isDark, l10n),
-
-                    // 2.2 Studio Content Body
-                    Expanded(
-                      child: SelectionArea(
-                        child: _buildContentBody(context, story, isPublished, isDark, l10n),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final bool showPermanentSidebar = constraints.maxWidth >= 960;
+            return Scaffold(
+              backgroundColor: tokens.bgCanvas,
+              drawer: showPermanentSidebar
+                  ? null
+                  : Drawer(
+                      width: 270,
+                      backgroundColor: tokens.surfaceCard,
+                      child: SafeArea(
+                        child: _buildSidebar(context, story, isDark, l10n),
                       ),
                     ),
-                  ],
-                ),
+              body: Row(
+                children: [
+                  if (showPermanentSidebar)
+                    _buildSidebar(context, story, isDark, l10n),
+
+                  // 2. Main Studio Content Area
+                  Expanded(
+                    child: Column(
+                      children: [
+                        // 2.1 Studio Topbar (No back buttons, web actions only)
+                        _buildTopbar(
+                          context,
+                          story,
+                          title,
+                          coverUrl,
+                          isPublished,
+                          isDark,
+                          l10n,
+                          showMenuButton: !showPermanentSidebar,
+                        ),
+
+                        // 2.2 Studio Content Body
+                        Expanded(
+                          child: SelectionArea(
+                            child: _buildContentBody(context, story, isPublished, isDark, l10n),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -136,17 +178,16 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
   // --- 1. Left Sidebar ---
   Widget _buildSidebar(BuildContext context, Map<String, dynamic> story, bool isDark, AppLocalizations l10n) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     final String? coverUrl = story['coverUrl'] ?? story['img'];
     final String title = story['title'] ?? l10n.untitled;
 
     return Container(
       width: 270,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         border: Border(
-          right: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-          ),
+          right: BorderSide(color: tokens.borderSubtle),
         ),
       ),
       child: Column(
@@ -159,24 +200,25 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: coverUrl != null && coverUrl.isNotEmpty
-                      ? Image.network(
-                          coverUrl,
+                  child: CodexCachedImage.isValidUrl(coverUrl)
+                      ? CodexCachedImage(
+                          imageUrl: coverUrl!,
                           width: 42,
                           height: 42,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
+                          memCacheWidth: 120,
+                          errorWidget: Container(
                             width: 42,
                             height: 42,
-                            color: Colors.orange.withValues(alpha: 0.2),
-                            child: const Icon(Icons.book_rounded, color: Colors.orangeAccent, size: 20),
+                            color: tokens.accentPrimary.withValues(alpha: 0.2),
+                            child: Icon(Icons.book_rounded, color: tokens.accentText, size: 20),
                           ),
                         )
                       : Container(
                           width: 42,
                           height: 42,
-                          color: Colors.orange.withValues(alpha: 0.2),
-                          child: const Icon(Icons.book_rounded, color: Colors.orangeAccent, size: 20),
+                          color: tokens.accentPrimary.withValues(alpha: 0.2),
+                          child: Icon(Icons.book_rounded, color: tokens.accentText, size: 20),
                         ),
                 ),
                 const SizedBox(width: 14),
@@ -207,7 +249,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            story['isPublished'] == true ? "Yayında" : "Taslak Modu",
+                            story['isPublished'] == true ? l10n.published : l10n.draft,
                             style: GoogleFonts.outfit(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -357,126 +399,166 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
     String? coverUrl,
     bool isPublished,
     bool isDark,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    bool showMenuButton = false,
+  }) {
     final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    final bool isTr = l10n.localeName == 'tr';
+
     return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      constraints: const BoxConstraints(minHeight: 72),
+      padding: EdgeInsets.symmetric(horizontal: showMenuButton ? 16 : 32, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         border: Border(
-          bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-          ),
+          bottom: BorderSide(color: tokens.borderSubtle),
         ),
       ),
-      child: Row(
-        children: [
-          // Breadcrumb Title
-          Text(l10n.yazarStudyosu, style: GoogleFonts.outfit(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white38 : Colors.black38,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(Icons.chevron_right_rounded, size: 18, color: isDark ? Colors.white24 : Colors.black26),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 350),
-            child: Text(
-              title,
-              style: GoogleFonts.outfit(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black87,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool isCompact = constraints.maxWidth < 760;
+
+          final leading = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showMenuButton)
+                Builder(
+                  builder: (bCtx) => IconButton(
+                    onPressed: () => Scaffold.of(bCtx).openDrawer(),
+                    icon: Icon(Icons.menu_rounded, color: tokens.textPrimary),
+                    tooltip: isTr ? 'Menü' : 'Menu',
+                  ),
+                ),
+              if (!isCompact) ...[
+                Text(
+                  l10n.yazarStudyosu,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.textMuted,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right_rounded, size: 18, color: tokens.textMuted),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isCompact ? 180 : 350),
+                  child: Text(
+                    title,
+                    style: GoogleFonts.outfit(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: tokens.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: isPublished
-                  ? Colors.green.withValues(alpha: 0.12)
-                  : Colors.orange.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: isPublished
-                    ? Colors.greenAccent.withValues(alpha: 0.4)
-                    : Colors.orangeAccent.withValues(alpha: 0.4),
-                width: 0.8,
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (isPublished ? tokens.statusSuccess : tokens.statusWarning).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: (isPublished ? tokens.statusSuccess : tokens.statusWarning).withValues(alpha: 0.4),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  isPublished ? l10n.published : l10n.draft,
+                  style: GoogleFonts.outfit(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    color: isPublished ? tokens.statusSuccess : tokens.statusWarning,
+                  ),
+                ),
               ),
-            ),
-            child: Text(
-              isPublished ? "YAYINDA" : "TASLAK",
-              style: GoogleFonts.outfit(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.6,
-                color: isPublished ? Colors.greenAccent : Colors.orangeAccent,
+            ],
+          );
+
+          final actions = Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.end,
+            children: [
+              // Action 1: Story Preview
+              OutlinedButton.icon(
+                onPressed: () => _previewStory(story),
+                icon: const Icon(Icons.remove_red_eye_outlined, size: 16),
+                label: Text(l10n.previewAction),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: tokens.textPrimary,
+                  side: BorderSide(color: tokens.borderSubtle),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-          ),
 
-          const Spacer(),
+              // Action 2: Publish / Unpublish Toggle
+              ElevatedButton.icon(
+                onPressed: () => _togglePublishStatus(isPublished),
+                icon: Icon(
+                  isPublished ? Icons.check_circle_outline_rounded : Icons.rocket_launch_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  isPublished
+                      ? (isTr ? "Yayından Al" : "Unpublish")
+                      : (isTr ? "Hikayeyi Yayınla" : "Publish Story"),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isPublished ? tokens.surfaceElevated : tokens.statusSuccess,
+                  foregroundColor: isPublished ? tokens.textSecondary : Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+              ),
 
-          // Action 1: Story Preview
-          OutlinedButton.icon(
-            onPressed: () => _previewStory(story),
-            icon: const Icon(Icons.remove_red_eye_outlined, size: 16),
-            label: Text(l10n.previewAction),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: isDark ? Colors.white70 : Colors.black87,
-              side: BorderSide(color: isDark ? Colors.white12 : Colors.black12),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ),
-          const SizedBox(width: 12),
+              // Action 3: New Chapter CTA
+              ElevatedButton.icon(
+                onPressed: () => _goToTextEditor(story, null, null),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(l10n.newChapter),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: tokens.accentSecondary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          );
 
-          // Action 2: Publish / Unpublish Toggle
-          ElevatedButton.icon(
-            onPressed: () => _togglePublishStatus(isPublished),
-            icon: Icon(
-              isPublished ? Icons.check_circle_outline_rounded : Icons.rocket_launch_rounded,
-              size: 16,
-            ),
-            label: Text(isPublished ? "Yayından Al" : "Hikayeyi Yayınla"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isPublished
-                  ? (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200)
-                  : const Color(0xFF10B981),
-              foregroundColor: isPublished
-                  ? (isDark ? Colors.white70 : Colors.black87)
-                  : Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
-            ),
-          ),
-          const SizedBox(width: 12),
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                leading,
+                const SizedBox(height: 10),
+                actions,
+              ],
+            );
+          }
 
-          // Action 3: New Chapter CTA
-          ElevatedButton.icon(
-            onPressed: () => _goToTextEditor(story, null, null),
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(l10n.newChapter),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6C5CE7),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              textStyle: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
+          return Row(
+            children: [
+              Expanded(child: leading),
+              const SizedBox(width: 12),
+              actions,
+            ],
+          );
+        },
       ),
     );
   }
@@ -523,11 +605,15 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
     final String title = story['title'] ?? l10n.untitled;
     final String blurb = story['blurb'] ?? story['summary'] ?? "Hikaye açıklaması henüz eklenmemiş.";
     final rawCover = (story['coverUrl'] ?? story['img']) as String?;
-    final String coverUrl = (rawCover != null && rawCover.isNotEmpty && rawCover.startsWith('http'))
+    final String coverUrl = (rawCover != null &&
+            rawCover.isNotEmpty &&
+            rawCover.startsWith('http') &&
+            !rawCover.contains('picsum.photos'))
         ? rawCover
-        : "https://picsum.photos/300/450";
+        : "";
     final List<dynamic> categories = story['categories'] as List<dynamic>? ?? [story['category'] ?? "Genel"];
 
+    final tokens = CodexTokens.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
       child: Center(
@@ -540,11 +626,9 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF13141F) : Colors.white,
+                  color: tokens.surfaceCard,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-                  ),
+                  border: Border.all(color: tokens.borderSubtle),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
@@ -578,16 +662,24 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
-                                child: Image.network(
-                                  coverUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    color: Colors.grey[900],
-                                    child: const Center(
-                                      child: Icon(Icons.broken_image_rounded, color: Colors.white24, size: 36),
-                                    ),
-                                  ),
-                                ),
+                                child: CodexCachedImage.isValidUrl(coverUrl)
+                                    ? CodexCachedImage(
+                                        imageUrl: coverUrl,
+                                        fit: BoxFit.cover,
+                                        memCacheWidth: 340,
+                                        errorWidget: Container(
+                                          color: tokens.surfaceElevated,
+                                          child: Center(
+                                            child: Icon(Icons.broken_image_rounded, color: tokens.textMuted, size: 36),
+                                          ),
+                                        ),
+                                      )
+                                    : Container(
+                                        color: tokens.surfaceElevated,
+                                        child: Center(
+                                          child: Icon(Icons.menu_book_rounded, color: tokens.textMuted, size: 36),
+                                        ),
+                                      ),
                               ),
                             ),
                             Positioned.fill(
@@ -659,7 +751,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  isPublished ? "YAYINDA" : "TASLAK",
+                                  isPublished ? l10n.published : l10n.draft,
                                   style: GoogleFonts.outfit(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
@@ -836,10 +928,10 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF13141F) : Colors.white,
+                        color: CodexTokens.of(context).surfaceCard,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
+                          color: CodexTokens.of(context).borderSubtle,
                         ),
                       ),
                       child: Column(
@@ -848,7 +940,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                           Text(l10n.copyrightsLabel, style: GoogleFonts.outfit(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black87,
+                              color: CodexTokens.of(context).textPrimary,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -867,14 +959,13 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
   }
 
   Widget _buildMetricCard(String label, String value, IconData icon, Color color, bool isDark) {
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-        ),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -984,8 +1075,12 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
           .orderBy('publishedDate', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
+        final tokens = CodexTokens.of(context);
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 40, vertical: 36),
+            child: ChapterListSkeleton(count: 6),
+          );
         }
 
         final chapters = snapshot.data!.docs;
@@ -1065,11 +1160,9 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
                   else
                     Container(
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF13141F) : Colors.white,
+                        color: tokens.surfaceCard,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-                        ),
+                        border: Border.all(color: tokens.borderSubtle),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
@@ -1229,7 +1322,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
         ),
       ),
       child: Text(
-        isPublished ? "YAYINDA" : "TASLAK",
+        isPublished ? l10n.published : l10n.draft,
         style: GoogleFonts.outfit(
           fontSize: 10,
           fontWeight: FontWeight.bold,
@@ -1336,11 +1429,9 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF13141F) : Colors.white,
+              color: CodexTokens.of(context).surfaceCard,
               border: Border(
-                bottom: BorderSide(
-                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-                ),
+                bottom: BorderSide(color: CodexTokens.of(context).borderSubtle),
               ),
             ),
             child: TabBar(
@@ -1437,7 +1528,13 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
               const SizedBox(height: 28),
               AnalyticsCard(
                 storyId: widget.storyId,
-                storyStats: story['stats'] as Map<String, dynamic>? ?? {},
+                storyStats: () {
+                  final stats = Map<String, dynamic>.from(story['stats'] as Map? ?? {});
+                  for (final k in const ['isOriginal', 'isPaid', 'customChapterPrice', 'freeChapters', 'coinsEarned', 'unlockedCount']) {
+                    if (story.containsKey(k)) stats[k] = story[k];
+                  }
+                  return stats;
+                }(),
               ),
             ],
           ),
@@ -1465,8 +1562,8 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
     AppLocalizations l10n,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final TextEditingController titleController = TextEditingController(text: story['title'] ?? "");
-    final TextEditingController blurbController = TextEditingController(text: story['blurb'] ?? story['summary'] ?? "");
+    final titleController = _settingsTitleController;
+    final blurbController = _settingsBlurbController;
     String selectedCategory = story['category'] ?? "Genel";
     String selectedCopyright = _normalizeCopyright(story['copyright']);
     bool isCompleted = story['isCompleted'] == true;
@@ -1508,11 +1605,9 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF13141F) : Colors.white,
+                  color: CodexTokens.of(context).surfaceCard,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-                  ),
+                  border: Border.all(color: CodexTokens.of(context).borderSubtle),
                 ),
                 child: StatefulBuilder(
                   builder: (context, setFormState) {
@@ -1822,7 +1917,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
         );
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.hataE)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
     }
   }
 
@@ -2020,7 +2115,7 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
 
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bolumSilindi)));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.hataE)));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
     }
   }
 
@@ -2059,38 +2154,42 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
     final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.deleteStoryQuestion, style: const TextStyle(color: Colors.red)),
-            content: Text(l10n.deleteStoryWarning),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel.toUpperCase())),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                child: Text(l10n.yesDelete),
+          builder: (ctx) {
+            final tokens = CodexTokens.of(ctx);
+            return AlertDialog(
+              backgroundColor: tokens.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: tokens.borderSubtle),
               ),
-            ],
-          ),
+              title: Text(
+                l10n.deleteStoryQuestion,
+                style: GoogleFonts.outfit(color: tokens.statusDanger, fontWeight: FontWeight.bold),
+              ),
+              content: Text(
+                l10n.deleteStoryWarning,
+                style: GoogleFonts.outfit(color: tokens.textSecondary),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l10n.cancel.toUpperCase(), style: GoogleFonts.outfit(color: tokens.textSecondary)),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  style: ElevatedButton.styleFrom(backgroundColor: tokens.statusDanger, foregroundColor: Colors.white),
+                  child: Text(l10n.yesDelete),
+                ),
+              ],
+            );
+          },
         ) ??
         false;
 
     if (!confirm) return;
 
     try {
-      final firestore = FirebaseFirestore.instance;
-      final chapters = await firestore.collection('stories').doc(widget.storyId).collection('chapters').get();
-      final batch = firestore.batch();
-
-      for (var doc in chapters.docs) {
-        batch.delete(doc.reference);
-      }
-      batch.delete(firestore.collection('stories').doc(widget.storyId));
-
-      if (widget.isPublished == true) {
-        batch.update(firestore.collection('users').doc(currentUserId), {"stats.works": FieldValue.increment(-1)});
-      }
-
-      await batch.commit();
+      await StoryService.instance.deleteStory(widget.storyId);
       if (mounted) {
         Navigator.pop(context);
       }

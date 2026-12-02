@@ -6904,7 +6904,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sekmeBulunamadi => 'टैब नहीं मिला';
 
   @override
-  String get appleGirisHatasiE => 'Apple लॉगिन त्रुटि: e';
+  String get appleGirisHatasiE => 'Apple लॉगिन त्रुटि';
 
   @override
   String get profiliGoruntule => 'प्रोफ़ाइल देखें';
@@ -6945,7 +6945,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ornCodex32Buyuk => 'उदाहरण: कोडेक्स 3.2 प्रमुख अद्यतन!';
 
   @override
-  String get yeniBolumOlusturVe => 'नया विभाजन बनाएं और माउंट करें';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'स्वचालित रूप से ड्राफ्ट बनाता है';
@@ -7145,10 +7145,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get hataE => 'त्रुटि: ई';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'ऑडियो फ़ाइल चुनने में त्रुटि: e';
+  String get sesDosyasiSecilirkenHata => 'ऑडियो फ़ाइल चुनने में त्रुटि';
 
   @override
-  String get konumAlinamadiE => 'स्थान प्राप्त करने में विफल: e';
+  String get konumAlinamadiE => 'स्थान प्राप्त करने में विफल';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'मरम्मत अनुक्रम डेटा सहेजें।';

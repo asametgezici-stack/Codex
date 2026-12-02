@@ -7,8 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/home_provider.dart';
 import '../../../../providers/locale_provider.dart';
 import '../../../../services/discussion_service.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
+import '../../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../../widgets/discussion/web_create_discussion_dialog.dart';
-import '../../../discover_feed_screen.dart';
+import '../../codys/web_codys_screen.dart';
 import '../../discussion/web_discussion_detail_screen.dart';
 import '../../profile/web_public_profile_screen.dart';
 import '../../../../utils/web_url_helper.dart';
@@ -29,7 +32,7 @@ class _WebCodysCardState extends State<WebCodysCard> {
     WebUrlHelper.setTitle("Cody's - Codex");
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (c) => const DiscoverFeedScreen()),
+      MaterialPageRoute(builder: (c) => const WebCodysScreen()),
     ).then((_) {
       WebUrlHelper.setUrl('/');
       WebUrlHelper.setTitle('Codex');
@@ -218,17 +221,17 @@ class WebTopWritersCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = CodexTokens.of(context);
     final writersAsync = ref.watch(writersOfTheDayProvider);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161622) : Colors.white,
+        color: t.surfaceCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+          color: t.borderSubtle,
         ),
         boxShadow: [
           BoxShadow(
@@ -255,7 +258,7 @@ class WebTopWritersCard extends ConsumerWidget {
               Text(l10n.writersOfTheDay, style: GoogleFonts.outfit(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: t.textPrimary,
                 ),
               ),
               const Spacer(),
@@ -330,16 +333,10 @@ class WebTopWritersCard extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                         child: Row(
                           children: [
-                            CircleAvatar(
+                            CodexAvatar(
+                              imageUrl: profilePic,
+                              name: name,
                               radius: 18,
-                              backgroundColor: Colors.orange.shade700,
-                              backgroundImage: profilePic.isNotEmpty ? NetworkImage(profilePic) : null,
-                              child: profilePic.isEmpty
-                                  ? Text(
-                                      name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                    )
-                                  : null,
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -356,7 +353,7 @@ class WebTopWritersCard extends ConsumerWidget {
                                           style: GoogleFonts.outfit(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white : Colors.black87,
+                                            color: t.textPrimary,
                                           ),
                                         ),
                                       ),
@@ -368,7 +365,7 @@ class WebTopWritersCard extends ConsumerWidget {
                                   ),
                                   Text(l10n.codexYazari, style: GoogleFonts.outfit(
                                       fontSize: 11,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: t.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -395,12 +392,7 @@ class WebTopWritersCard extends ConsumerWidget {
                 }).toList(),
               );
             },
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(12),
-                child: CircularProgressIndicator(color: Colors.orange, strokeWidth: 2),
-              ),
-            ),
+            loading: () => const NotificationListSkeleton(count: 3),
             error: (_, __) => const SizedBox.shrink(),
           ),
         ],
@@ -459,6 +451,7 @@ class _WebCommunityPulseCardState extends ConsumerState<WebCommunityPulseCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = CodexTokens.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
     final currentLang = activeLocale.languageCode.toLowerCase();
@@ -472,10 +465,10 @@ class _WebCommunityPulseCardState extends ConsumerState<WebCommunityPulseCard> {
       margin: const EdgeInsets.only(bottom: 24),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161622) : Colors.white,
+        color: t.surfaceCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+          color: t.borderSubtle,
         ),
         boxShadow: [
           BoxShadow(
@@ -549,12 +542,7 @@ class _WebCommunityPulseCardState extends ConsumerState<WebCommunityPulseCard> {
             future: _discussionsFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting && !_isRefreshing) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(
-                    child: CircularProgressIndicator(color: Colors.orange, strokeWidth: 2),
-                  ),
-                );
+                return const NotificationListSkeleton(count: 3);
               }
 
               final docs = snapshot.data ?? [];
@@ -600,7 +588,7 @@ class _WebCommunityPulseCardState extends ConsumerState<WebCommunityPulseCard> {
                   final title = data['title'] ?? data['content'] ?? l10n.untitled;
                   final author = data['authorName'] ?? data['userName'] ?? l10n.user;
                   final commentCount = data['commentCount'] ?? data['commentsCount'] ?? 0;
-                  final int views = (data['views'] ?? data['viewsCount'] ?? 0) as int;
+                  final int views = ((data['views'] ?? data['viewsCount'] ?? 0) as num).toInt();
                   final String viewsFormatted = views > 1000 ? "${(views / 1000).toStringAsFixed(1)}K" : "$views";
 
                   Color rankColor;

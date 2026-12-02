@@ -7012,7 +7012,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get ornCodex32Buyuk => 'ဥပမာ- Codex 3.2 အဓိက အပ်ဒိတ်။';
 
   @override
-  String get yeniBolumOlusturVe => 'Partition အသစ်ကိုဖန်တီးပြီး Mount လုပ်ပါ။';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur =>

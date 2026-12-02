@@ -1,11 +1,14 @@
-import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'cinematic_poster_card.dart';
+import 'package:flutter/material.dart';
 import '../../screens/story_detail_screen.dart';
-import '../skeleton/skeleton_loaders.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
+import '../mobile/folio_bento.dart';
+import '../skeleton/skeleton_loaders.dart';
+import 'cinematic_poster_card.dart';
 
+/// Neo-Swiss horizontal showcase rail using [FolioSectionHeader] and
+/// [CinematicPosterCard], preserving adult filtering & long-press preview.
 class HomeSection extends StatelessWidget {
   final String title;
   final Future<List<Map<String, dynamic>>> future;
@@ -13,6 +16,7 @@ class HomeSection extends StatelessWidget {
   final double dynamicWidth;
   final Function(BuildContext, String, Map<String, dynamic>) onLongPress;
   final bool excludeAdultContent;
+  final String? indexTag;
 
   const HomeSection({
     super.key,
@@ -21,95 +25,77 @@ class HomeSection extends StatelessWidget {
     required this.headerColor,
     required this.dynamicWidth,
     required this.onLongPress,
-    this.excludeAdultContent = true, // Default: exclude adult content
+    this.excludeAdultContent = true,
+    this.indexTag,
   });
 
   @override
   Widget build(BuildContext context) {
-    double sectionHeight =
-        (dynamicWidth * 1.5) + 65; // Height for 2:3 poster + Title/Author space
+    final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
+    final double sectionHeight = (dynamicWidth * 1.5) + 66;
+
+    Color accent = t.signalCoral;
+    if (title == l10n.codexOriginals) {
+      accent = t.petrolTeal;
+    } else if (title == l10n.completedStories) {
+      accent = t.statusSuccess;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Row(children: [
-              Text(title,
-                  style: GoogleFonts.outfit(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                      color: headerColor)),
-              const SizedBox(width: 8),
-              if (title == AppLocalizations.of(context)!.codexOriginals ||
-                  title == AppLocalizations.of(context)!.completedStories ||
-                  title == AppLocalizations.of(context)!.fromYourVoice)
-                Icon(
-                    title == AppLocalizations.of(context)!.codexOriginals
-                        ? Icons.verified_rounded
-                        : (title ==
-                                AppLocalizations.of(context)!.completedStories
-                            ? Icons.check_circle_rounded
-                            : Icons.headset_rounded),
-                    color: title == AppLocalizations.of(context)!.codexOriginals
-                        ? Colors.blueAccent
-                        : (title ==
-                                AppLocalizations.of(context)!.completedStories
-                            ? Colors.greenAccent
-                            : Colors.orangeAccent),
-                    size: 18),
-            ])),
-        // Gradient accent line
-        Container(
-          height: 2,
-          margin: const EdgeInsets.only(left: 16, right: 80, bottom: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(1),
-            gradient: LinearGradient(
-              colors: [
-                Colors.orange.withValues(alpha: 0.5),
-                Colors.transparent,
-              ],
-            ),
+        FolioSectionHeader(
+          indexTag: indexTag,
+          title: title,
+          accentColor: accent,
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: sectionHeight,
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: future,
+            builder: (context, snapshot) =>
+                _buildHorizontalList(context, snapshot, t),
           ),
         ),
-        SizedBox(
-            height: sectionHeight,
-            child: FutureBuilder<List<Map<String, dynamic>>>(
-                future: future,
-                builder: (context, snapshot) =>
-                    _buildHorizontalList(context, snapshot))),
       ],
     );
   }
 
   Widget _buildHorizontalList(
-      BuildContext context, AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
+    BuildContext context,
+    AsyncSnapshot<List<Map<String, dynamic>>> snapshot,
+    FolioTokens t,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     if (snapshot.connectionState == ConnectionState.waiting &&
         !snapshot.hasData) {
       return _buildShimmerList(context);
     }
-    
+
     if (snapshot.hasError) {
-      debugPrint("🔴 HomeSection Error: ${snapshot.error}");
       return Container(
         height: 150,
         alignment: Alignment.center,
-        child: Text(l10n.hataSnapshoterror, style: const TextStyle(color: Colors.red)),
+        child: Text(
+          l10n.error(snapshot.error.toString()),
+          style: FolioTypography.body(color: t.statusDanger),
+        ),
       );
     }
 
     if (!snapshot.hasData || snapshot.data!.isEmpty) {
       return Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(left: 16),
-          child:
-              Text(l10n.noStories, style: const TextStyle(color: Colors.grey)));
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 16),
+        child: Text(
+          l10n.noStories,
+          style: FolioTypography.body(color: t.inkMuted),
+        ),
+      );
     }
 
-    // Filter out adult content if excludeAdultContent is true
     final docs = excludeAdultContent
         ? snapshot.data!.where((data) {
             final categories = (data['categories'] as List?)
@@ -122,15 +108,19 @@ class HomeSection extends StatelessWidget {
 
     if (docs.isEmpty) {
       return Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(left: 16),
-          child:
-              Text(l10n.noStories, style: const TextStyle(color: Colors.grey)));
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 16),
+        child: Text(
+          l10n.noStories,
+          style: FolioTypography.body(color: t.inkMuted),
+        ),
+      );
     }
 
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(left: 16),
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      physics: const BouncingScrollPhysics(),
       itemCount: docs.length,
       itemBuilder: (context, index) {
         final data = docs[index];
@@ -144,13 +134,16 @@ class HomeSection extends StatelessWidget {
             tag: 'hero_section_${title}_$docId',
             child: CinematicPosterCard(
               onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (c) => StoryDetailScreen(
-                          storyTitle: data['title'] ?? '',
-                          imageUrl: data['coverUrl'] ??
-                              FirestoreConstants.placeholderImage,
-                          storyId: docId))),
+                context,
+                MaterialPageRoute(
+                  builder: (c) => StoryDetailScreen(
+                    storyTitle: data['title'] ?? '',
+                    imageUrl: data['coverUrl'] ??
+                        FirestoreConstants.placeholderImage,
+                    storyId: docId,
+                  ),
+                ),
+              ),
               onLongPress: () => onLongPress(context, docId, data),
               title: data['title'] ?? '',
               authorName: data['realAuthorName'] ??

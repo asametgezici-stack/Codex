@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
+import '../mobile/folio_bento.dart';
 import '../skeleton/skeleton_loaders.dart';
 
-/// Spotify track listesi tarzı yoğun dikey format.
-/// 3 hikayeyi kompakt kartlarla alt alta gösterir.
+/// Compact 3-track Neo-Swiss index container inside a single `22dp` Bento card.
 class CompactStoryList extends StatelessWidget {
   final String title;
   final IconData titleIcon;
@@ -25,43 +26,27 @@ class CompactStoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.outfit(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                  color: headerColor,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(titleIcon, color: titleIconColor, size: 18),
-            ],
-          ),
+        FolioSectionHeader(
+          title: title,
+          accentColor: t.signalCoral,
         ),
-        const SizedBox(height: 4),
-
-        // Content
+        const SizedBox(height: 12),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData) {
-              return _buildShimmer(context);
+              return _buildShimmer();
             }
             if (!snapshot.hasData || snapshot.data!.isEmpty) {
               return const SizedBox.shrink();
             }
 
-            // Filter out adult content
             final stories = snapshot.data!.where((data) {
               final categories = (data['categories'] as List?)
                       ?.map((e) => e.toString())
@@ -72,40 +57,26 @@ class CompactStoryList extends StatelessWidget {
 
             if (stories.isEmpty) return const SizedBox.shrink();
 
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withOpacity(0.04)
-                    : Colors.black.withOpacity(0.03),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white.withOpacity(0.06)
-                      : Colors.black.withOpacity(0.06),
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FolioBentoCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: List.generate(stories.length, (index) {
+                    return Column(
+                      children: [
+                        _CompactStoryTile(data: stories[index], index: index),
+                        if (index < stories.length - 1)
+                          Divider(
+                            height: 1,
+                            indent: 14,
+                            endIndent: 14,
+                            color: t.borderSubtle,
+                          ),
+                      ],
+                    );
+                  }),
                 ),
-              ),
-              child: Column(
-                children: List.generate(stories.length, (index) {
-                  return Column(
-                    children: [
-                      _CompactStoryTile(
-                        data: stories[index],
-                        index: index,
-                      ),
-                      if (index < stories.length - 1)
-                        Divider(
-                          height: 1,
-                          indent: 84,
-                          endIndent: 16,
-                          color:
-                              Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.white.withOpacity(0.06)
-                                  : Colors.black.withOpacity(0.06),
-                        ),
-                    ],
-                  );
-                }),
               ),
             );
           },
@@ -114,7 +85,7 @@ class CompactStoryList extends StatelessWidget {
     );
   }
 
-  Widget _buildShimmer(BuildContext context) {
+  Widget _buildShimmer() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       child: SkeletonShim(
@@ -122,11 +93,11 @@ class CompactStoryList extends StatelessWidget {
           children: List.generate(
             3,
             (i) => Container(
-              height: 72,
-              margin: const EdgeInsets.only(bottom: 4),
+              height: 74,
+              margin: const EdgeInsets.only(bottom: 6),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
               ),
             ),
           ),
@@ -147,47 +118,56 @@ class _CompactStoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final docId = data['_id'] as String? ?? '';
-    final title = data['title'] ?? '';
-    final author = data['realAuthorName'] ?? data['authorName'] ?? '';
+    final title = (data['title'] ?? '').toString();
+    final author = (data['realAuthorName'] ?? data['authorName'] ?? '').toString();
     final coverUrl = data['coverUrl'] ?? FirestoreConstants.placeholderImage;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (c) => StoryDetailScreen(
-            storyTitle: title,
-            imageUrl: coverUrl,
-            storyId: docId,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (c) => StoryDetailScreen(
+              storyTitle: title,
+              imageUrl: coverUrl,
+              storyId: docId,
+            ),
           ),
-        ),
-      ),
+        );
+      },
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            // Index number
-            SizedBox(
-              width: 22,
-              child: Text(
-                '${index + 1}',
-                style: GoogleFonts.outfit(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white24 : Colors.black26,
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                textAlign: TextAlign.center,
+              ),
+              child: Text(
+                (index + 1).toString().padLeft(2, '0'),
+                style: FolioTypography.mono(
+                  color: index == 0 ? t.signalCoral : t.inkPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(width: 12),
-
-            // Thumbnail
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
               child: CachedNetworkImage(
                 imageUrl: coverUrl,
                 width: 48,
@@ -197,62 +177,60 @@ class _CompactStoryTile extends StatelessWidget {
                 errorWidget: (c, u, e) => Container(
                   width: 48,
                   height: 64,
-                  color: Colors.grey[800],
+                  color: t.surfaceElevated,
                 ),
               ),
             ),
             const SizedBox(width: 12),
-
-            // Info
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black87,
-                      height: 1.2,
-                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.display(
+                      color: t.inkPrimary,
+                      fontSize: 14.5,
+                      letterSpacing: -0.25,
+                      height: 1.18,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     author,
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: isDark ? Colors.white38 : Colors.black45,
-                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.body(
+                      color: t.inkSecondary,
+                      fontSize: 12,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Row(
                     children: [
-                      Icon(Icons.remove_red_eye_rounded,
-                          size: 11,
-                          color: isDark ? Colors.white24 : Colors.black26),
+                      Icon(Icons.visibility_rounded, size: 11, color: t.inkMuted),
                       const SizedBox(width: 3),
                       Text(
                         _formatNumber(stats['views'] ?? 0),
-                        style: TextStyle(
+                        style: FolioTypography.mono(
+                          color: t.inkMuted,
                           fontSize: 10,
-                          color: isDark ? Colors.white24 : Colors.black26,
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Icon(Icons.star_rounded,
-                          size: 11,
-                          color: Colors.amber.withOpacity(0.4)),
+                      Icon(
+                        Icons.star_rounded,
+                        size: 11,
+                        color: t.signalCoral,
+                      ),
                       const SizedBox(width: 3),
                       Text(
                         _formatNumber(stats['likes'] ?? 0),
-                        style: TextStyle(
+                        style: FolioTypography.mono(
+                          color: t.inkMuted,
                           fontSize: 10,
-                          color: isDark ? Colors.white24 : Colors.black26,
                         ),
                       ),
                     ],
@@ -260,12 +238,10 @@ class _CompactStoryTile extends StatelessWidget {
                 ],
               ),
             ),
-
-            // Arrow
             Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: isDark ? Colors.white12 : Colors.black12,
+              Icons.arrow_forward_rounded,
+              size: 16,
+              color: t.inkMuted,
             ),
           ],
         ),

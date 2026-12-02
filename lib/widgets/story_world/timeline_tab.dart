@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/story_world_service.dart';
+import '../../theme/app_theme.dart';
 
 class TimelineTab extends StatefulWidget {
   final String storyId;
@@ -55,7 +55,7 @@ class _TimelineTabState extends State<TimelineTab> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -103,7 +103,13 @@ class _TimelineTabState extends State<TimelineTab> {
           ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        titleController.dispose();
+        dateController.dispose();
+        descController.dispose();
+      });
+    });
   }
 
   Widget _buildField(
@@ -122,8 +128,8 @@ class _TimelineTabState extends State<TimelineTab> {
         ),
         filled: true,
         fillColor: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.black.withOpacity(0.03),
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.03),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -227,7 +233,7 @@ class _TimelineTabState extends State<TimelineTab> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withOpacity(0.3),
+                          color: Colors.orange.withValues(alpha: 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -286,24 +292,17 @@ class _TimelineTabState extends State<TimelineTab> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
+      builder: (ctx) {
+        final codex = CodexTokens.of(ctx);
+        return Container(
           height: MediaQuery.of(context).size.height * 0.55,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xE60D0D1E) : Colors.white.withOpacity(0.9),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+            color: codex.surfaceCard,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: Colors.amber.withOpacity(0.3),
-              width: 1.5,
+              color: Colors.amber.withValues(alpha: 0.3),
+              width: 1.2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.amber.withOpacity(0.15),
-                blurRadius: 30,
-                spreadRadius: 2,
-              ),
-            ],
           ),
           child: Column(
             children: [
@@ -313,7 +312,7 @@ class _TimelineTabState extends State<TimelineTab> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -328,14 +327,14 @@ class _TimelineTabState extends State<TimelineTab> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.amber.withOpacity(0.1),
+                          color: Colors.amber.withValues(alpha: 0.1),
                           border: Border.all(
-                            color: Colors.amber.withOpacity(0.4),
+                            color: Colors.amber.withValues(alpha: 0.4),
                             width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.amber.withOpacity(0.2),
+                              color: Colors.amber.withValues(alpha: 0.2),
                               blurRadius: 15,
                             ),
                           ],
@@ -356,9 +355,9 @@ class _TimelineTabState extends State<TimelineTab> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withOpacity(0.1),
+                            color: Colors.amber.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.amber.withOpacity(0.35)),
+                            border: Border.all(color: Colors.amber.withValues(alpha: 0.35)),
                           ),
                           child: Text(
                             data['date'].toString().toUpperCase(),
@@ -412,8 +411,8 @@ class _TimelineTabState extends State<TimelineTab> {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -444,31 +443,28 @@ class _PremiumTimelineNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final isLeft = index % 2 == 0;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Left side
-          Expanded(
-            child: isLeft
-                ? _buildCardSection(context)
-                : _buildDateSection(),
-          ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Left side
+        Expanded(
+          child: isLeft
+              ? _buildCardSection(context)
+              : _buildDateSection(),
+        ),
 
-          // Glowing neon path & pulsing dot
-          _PulsingTimelineNode(isFirst: isFirst, isLast: isLast),
+        // Timeline dot
+        _PulsingTimelineNode(isFirst: isFirst, isLast: isLast),
 
-          // Right side
-          Expanded(
-            child: isLeft
-                ? _buildDateSection()
-                : _buildCardSection(context),
-          ),
-        ],
-      ),
+        // Right side
+        Expanded(
+          child: isLeft
+              ? _buildDateSection()
+              : _buildCardSection(context),
+        ),
+      ],
     );
   }
 
@@ -477,32 +473,27 @@ class _PremiumTimelineNode extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        child: ClipRRect(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF1A192A).withValues(alpha: 0.88)
+              : Colors.white.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withOpacity(0.05)
-                    : Colors.white.withOpacity(0.65),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.amber.withOpacity(0.2),
-                  width: 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.amber.withOpacity(isDark ? 0.04 : 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          border: Border.all(
+            color: Colors.amber.withValues(alpha: 0.25),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.amber.withValues(alpha: isDark ? 0.04 : 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
                   Text(
                     title,
                     maxLines: 2,
@@ -528,9 +519,6 @@ class _PremiumTimelineNode extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -571,38 +559,11 @@ class _PremiumTimelineNode extends StatelessWidget {
 // ═══════════════════════════════════════════════
 // ─── Pulsing Timeline Path Node ───────────────
 // ═══════════════════════════════════════════════
-class _PulsingTimelineNode extends StatefulWidget {
+class _PulsingTimelineNode extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
 
   const _PulsingTimelineNode({required this.isFirst, required this.isLast});
-
-  @override
-  State<_PulsingTimelineNode> createState() => _PulsingTimelineNodeState();
-}
-
-class _PulsingTimelineNodeState extends State<_PulsingTimelineNode>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-    _animation = Tween<double>(begin: 1.0, end: 2.2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -617,30 +578,25 @@ class _PulsingTimelineNodeState extends State<_PulsingTimelineNode>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: widget.isFirst
+                  colors: isFirst
                       ? [Colors.transparent, Colors.amber.shade500]
                       : [Colors.amber.shade500, Colors.amber.shade500],
                 ),
               ),
             ),
           ),
-          
-          // Glowing Pulse Dot
+
+          // Static glowing node dot (avoids per-row repeating Ticker)
           Stack(
             alignment: Alignment.center,
             children: [
-              AnimatedBuilder(
-                animation: _animation,
-                builder: (context, child) {
-                  return Container(
-                    width: 12 * _animation.value,
-                    height: 12 * _animation.value,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.amber.withOpacity((1 - _controller.value).clamp(0.0, 1.0)),
-                    ),
-                  );
-                },
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.amber.withValues(alpha: 0.22),
+                ),
               ),
               Container(
                 width: 12,
@@ -652,7 +608,7 @@ class _PulsingTimelineNodeState extends State<_PulsingTimelineNode>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.amber.withOpacity(0.6),
+                      color: Colors.amber.withValues(alpha: 0.55),
                       blurRadius: 8,
                       spreadRadius: 1.5,
                     ),
@@ -661,7 +617,7 @@ class _PulsingTimelineNodeState extends State<_PulsingTimelineNode>
               ),
             ],
           ),
-          
+
           Expanded(
             child: Container(
               width: 2.5,
@@ -669,7 +625,7 @@ class _PulsingTimelineNodeState extends State<_PulsingTimelineNode>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: widget.isLast
+                  colors: isLast
                       ? [Colors.amber.shade500, Colors.transparent]
                       : [Colors.amber.shade500, Colors.amber.shade500],
                 ),
@@ -705,25 +661,19 @@ class _PremiumTimelineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final codex = CodexTokens.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ClipRRect(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: codex.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withOpacity(0.05)
-                  : Colors.white.withOpacity(0.65),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.amber.withOpacity(0.25),
-                width: 1.2,
-              ),
-            ),
-            child: Row(
+        border: Border.all(
+          color: Colors.amber.withValues(alpha: 0.25),
+          width: 1.2,
+        ),
+      ),
+      child: Row(
               children: [
                 Icon(Icons.drag_handle_rounded,
                     color: isDark ? Colors.white24 : Colors.black26),
@@ -733,9 +683,9 @@ class _PremiumTimelineCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.15),
+                    color: Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.amber.withOpacity(0.3)),
+                    border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     '#${index + 1}',
@@ -787,9 +737,6 @@ class _PremiumTimelineCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }

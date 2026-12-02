@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 import '../../screens/writing_streak_screen.dart';
 import '../../screens/follow_list_screen.dart';
 
@@ -18,10 +20,13 @@ class WriterStatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('users').doc(userId).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId)
+          .snapshots(),
       builder: (context, userSnapshot) {
         return StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance
@@ -35,8 +40,12 @@ class WriterStatsCard extends StatelessWidget {
             int streakCount = 0;
 
             if (userSnapshot.hasData && userSnapshot.data!.exists) {
-              final userData = userSnapshot.data!.data() as Map<String, dynamic>;
-              followersCount = (userData['followerCount'] ?? userData['stats']?['followers'] ?? 0).toInt();
+              final userData =
+                  userSnapshot.data!.data() as Map<String, dynamic>;
+              followersCount = (userData['followerCount'] ??
+                      userData['stats']?['followers'] ??
+                      0)
+                  .toInt();
               final stats = userData['stats'] as Map<String, dynamic>? ?? {};
               streakCount = (userData['streak'] ?? stats['streak'] ?? 0).toInt();
             }
@@ -50,103 +59,81 @@ class WriterStatsCard extends StatelessWidget {
               }
             }
 
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF161722) : Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                  if (streakCount > 0)
-                    BoxShadow(
-                      color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.08 : 0.05),
-                      blurRadius: 16,
-                      spreadRadius: 1,
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: FolioBentoCard(
+                borderRadius: FolioMetrics.outerRadius,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                backgroundColor: t.surfaceCard,
+                borderColor: t.borderSubtle,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildInteractiveStatItem(
+                        context: context,
+                        t: t,
+                        label: l10n.writerStories,
+                        value: storyCount.toString(),
+                        icon: Icons.auto_stories_rounded,
+                        color: t.signalCoral,
+                        onTap: onTapStories,
+                      ),
                     ),
-                ],
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-                  width: 1.1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  // 1. Stories
-                  Expanded(
-                    child: _buildInteractiveStatItem(
-                      context: context,
-                      label: l10n.writerStories,
-                      value: storyCount.toString(),
-                      icon: Icons.auto_stories_rounded,
-                      color: const Color(0xFFFF9800),
-                      isDark: isDark,
-                      onTap: onTapStories,
+                    _buildDivider(t),
+                    Expanded(
+                      child: _buildInteractiveStatItem(
+                        context: context,
+                        t: t,
+                        label: l10n.writerReads,
+                        value: _formatNumber(totalReads),
+                        icon: Icons.trending_up_rounded,
+                        color: t.petrolTeal,
+                      ),
                     ),
-                  ),
-                  _buildDivider(isDark),
-
-                  // 2. Total Reads
-                  Expanded(
-                    child: _buildInteractiveStatItem(
-                      context: context,
-                      label: l10n.writerReads,
-                      value: _formatNumber(totalReads),
-                      icon: Icons.trending_up_rounded,
-                      color: const Color(0xFF38B2AC),
-                      isDark: isDark,
-                    ),
-                  ),
-                  _buildDivider(isDark),
-
-                  // 3. Writing Streak
-                  Expanded(
-                    child: _buildInteractiveStatItem(
-                      context: context,
-                      label: l10n.streakTitle,
-                      value: '$streakCount',
-                      icon: Icons.local_fire_department_rounded,
-                      color: const Color(0xFFFF5722),
-                      isDark: isDark,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const WritingStreakScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  _buildDivider(isDark),
-
-                  // 4. Followers
-                  Expanded(
-                    child: _buildInteractiveStatItem(
-                      context: context,
-                      label: l10n.writerFollowers,
-                      value: _formatNumber(followersCount),
-                      icon: Icons.people_alt_rounded,
-                      color: const Color(0xFF805AD5),
-                      isDark: isDark,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => FollowListScreen(
-                              userId: userId,
-                              isFollowers: true,
+                    _buildDivider(t),
+                    Expanded(
+                      child: _buildInteractiveStatItem(
+                        context: context,
+                        t: t,
+                        label: l10n.streakTitle,
+                        value: '$streakCount',
+                        icon: Icons.local_fire_department_rounded,
+                        color: t.statusWarning,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const WritingStreakScreen(),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                    _buildDivider(t),
+                    Expanded(
+                      child: _buildInteractiveStatItem(
+                        context: context,
+                        t: t,
+                        label: l10n.writerFollowers,
+                        value: _formatNumber(followersCount),
+                        icon: Icons.people_alt_rounded,
+                        color: t.inkPrimary,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FollowListScreen(
+                                userId: userId,
+                                isFollowers: true,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           },
@@ -155,52 +142,52 @@ class WriterStatsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider(bool isDark) {
+  Widget _buildDivider(FolioTokens t) {
     return Container(
       height: 36,
-      width: 1,
-      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+      width: FolioMetrics.hairline,
+      color: t.borderSubtle,
     );
   }
 
   Widget _buildInteractiveStatItem({
     required BuildContext context,
+    required FolioTokens t,
     required String label,
     required String value,
     required IconData icon,
     required Color color,
-    required bool isDark,
     VoidCallback? onTap,
   }) {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(6),
+          width: 32,
+          height: 32,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
           ),
-          child: Icon(icon, color: color, size: 18),
+          child: Icon(icon, color: color, size: 17),
         ),
         const SizedBox(height: 8),
         Text(
           value,
-          style: GoogleFonts.outfit(
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: isDark ? Colors.white : Colors.black87,
+          style: FolioTypography.mono(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: t.inkPrimary,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 2),
         Text(
-          label,
-          style: GoogleFonts.outfit(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white60 : Colors.black54,
+          label.toUpperCase(),
+          style: FolioTypography.mono(
+            fontSize: 9,
+            color: t.inkMuted,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -212,10 +199,11 @@ class WriterStatsCard extends StatelessWidget {
     if (onTap == null) return content;
 
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      splashColor: color.withValues(alpha: 0.15),
-      highlightColor: color.withValues(alpha: 0.08),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: content,

@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/story_world_service.dart';
+import '../../theme/app_theme.dart';
 
 class GlossaryTab extends StatefulWidget {
   final String storyId;
@@ -57,7 +57,7 @@ class _GlossaryTabState extends State<GlossaryTab> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -77,7 +77,7 @@ class _GlossaryTabState extends State<GlossaryTab> {
                     maxLines: 4),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: type,
+                  initialValue: type,
                   dropdownColor:
                       isDark ? const Color(0xFF1A1A2E) : Colors.white,
                   decoration: InputDecoration(
@@ -87,8 +87,8 @@ class _GlossaryTabState extends State<GlossaryTab> {
                     ),
                     filled: true,
                     fillColor: isDark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.black.withOpacity(0.03),
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.black.withValues(alpha: 0.03),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
@@ -142,7 +142,12 @@ class _GlossaryTabState extends State<GlossaryTab> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        termController.dispose();
+        defController.dispose();
+      });
+    });
   }
 
   Widget _buildField(
@@ -161,8 +166,8 @@ class _GlossaryTabState extends State<GlossaryTab> {
         ),
         filled: true,
         fillColor: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.black.withOpacity(0.03),
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.03),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -291,7 +296,7 @@ class _GlossaryTabState extends State<GlossaryTab> {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.green.withOpacity(0.3),
+                                color: Colors.green.withValues(alpha: 0.3),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -358,23 +363,23 @@ class _GlossaryTabState extends State<GlossaryTab> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? color.withOpacity(0.15)
+                    ? color.withValues(alpha: 0.15)
                     : isDark
-                        ? Colors.white.withOpacity(0.03)
-                        : Colors.black.withOpacity(0.02),
+                        ? Colors.white.withValues(alpha: 0.03)
+                        : Colors.black.withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isSelected
-                      ? color.withOpacity(0.6)
+                      ? color.withValues(alpha: 0.6)
                       : isDark
-                          ? Colors.white.withOpacity(0.05)
-                          : Colors.black.withOpacity(0.05),
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.05),
                   width: isSelected ? 1.5 : 1.0,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: color.withOpacity(0.2),
+                          color: color.withValues(alpha: 0.2),
                           blurRadius: 8,
                           spreadRadius: 0,
                           offset: const Offset(0, 2),
@@ -434,27 +439,27 @@ class _GlossaryTabState extends State<GlossaryTab> {
       return (
         Icons.map_rounded,
         Colors.green.shade400,
-        LinearGradient(colors: [Colors.green.shade900.withOpacity(0.6), Colors.teal.shade900.withOpacity(0.6)])
+        LinearGradient(colors: [Colors.green.shade900.withValues(alpha: 0.6), Colors.teal.shade900.withValues(alpha: 0.6)])
       );
     }
     if (type == l10n.typeItem) {
       return (
         Icons.backpack_rounded,
         Colors.orange.shade400,
-        LinearGradient(colors: [Colors.orange.shade900.withOpacity(0.6), Colors.brown.shade900.withOpacity(0.6)])
+        LinearGradient(colors: [Colors.orange.shade900.withValues(alpha: 0.6), Colors.brown.shade900.withValues(alpha: 0.6)])
       );
     }
     if (type == l10n.typeMagic) {
       return (
         Icons.auto_fix_high_rounded,
         Colors.purple.shade400,
-        LinearGradient(colors: [Colors.purple.shade900.withOpacity(0.6), Colors.indigo.shade900.withOpacity(0.6)])
+        LinearGradient(colors: [Colors.purple.shade900.withValues(alpha: 0.6), Colors.indigo.shade900.withValues(alpha: 0.6)])
       );
     }
     return (
       Icons.book_rounded,
       Colors.blue.shade400,
-      LinearGradient(colors: [Colors.blue.shade900.withOpacity(0.6), Colors.cyan.shade900.withOpacity(0.6)])
+      LinearGradient(colors: [Colors.blue.shade900.withValues(alpha: 0.6), Colors.cyan.shade900.withValues(alpha: 0.6)])
     );
   }
 
@@ -472,24 +477,17 @@ class _GlossaryTabState extends State<GlossaryTab> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
+      builder: (ctx) {
+        final codex = CodexTokens.of(ctx);
+        return Container(
           height: MediaQuery.of(context).size.height * 0.65,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xE60D0D1E) : Colors.white.withOpacity(0.9),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+            color: codex.surfaceCard,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: color.withOpacity(0.3),
-              width: 1.5,
+              color: color.withValues(alpha: 0.35),
+              width: 1.2,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.15),
-                blurRadius: 30,
-                spreadRadius: 2,
-              ),
-            ],
           ),
           child: Column(
             children: [
@@ -499,7 +497,7 @@ class _GlossaryTabState extends State<GlossaryTab> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -515,17 +513,17 @@ class _GlossaryTabState extends State<GlossaryTab> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            colors: [color.withOpacity(0.2), color.withOpacity(0.05)],
+                            colors: [color.withValues(alpha: 0.2), color.withValues(alpha: 0.05)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           border: Border.all(
-                            color: color.withOpacity(0.4),
+                            color: color.withValues(alpha: 0.4),
                             width: 2,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: color.withOpacity(0.25),
+                              color: color.withValues(alpha: 0.25),
                               blurRadius: 20,
                               spreadRadius: 2,
                             ),
@@ -543,9 +541,9 @@ class _GlossaryTabState extends State<GlossaryTab> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: color.withOpacity(0.3)),
+                          border: Border.all(color: color.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           (data['type'] ?? '').toString().toUpperCase(),
@@ -599,8 +597,8 @@ class _GlossaryTabState extends State<GlossaryTab> {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -653,43 +651,38 @@ class _PremiumGlossaryCardState extends State<_PremiumGlossaryCard> {
       child: AnimatedScale(
         scale: _isPressed ? 0.97 : 1.0,
         duration: const Duration(milliseconds: 150),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.only(bottom: 12),
-          child: ClipRRect(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: widget.isDark ? widget.gradient : null,
+            color: widget.isDark
+                ? null
+                : Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(20),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: widget.isDark ? widget.gradient : null,
-                  color: widget.isDark
-                      ? null
-                      : Colors.white.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: widget.color.withOpacity(0.35),
-                    width: 1.2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.color.withOpacity(widget.isDark ? 0.08 : 0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
+            border: Border.all(
+              color: widget.color.withValues(alpha: 0.35),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(alpha: widget.isDark ? 0.08 : 0.04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
                   children: [
                     // Glowing Icon Container
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: widget.color.withOpacity(0.15),
+                        color: widget.color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: widget.color.withOpacity(0.4),
+                          color: widget.color.withValues(alpha: 0.4),
                           width: 1,
                         ),
                       ),
@@ -768,9 +761,6 @@ class _PremiumGlossaryCardState extends State<_PremiumGlossaryCard> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 

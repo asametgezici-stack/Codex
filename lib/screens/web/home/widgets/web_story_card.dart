@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../../../theme/app_theme.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
 import '../../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
 
@@ -69,9 +71,12 @@ class _WebStoryCardState extends State<WebStoryCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final rawCover = widget.data['coverUrl'] ?? widget.data['img'] ?? widget.data['coverImage'] ?? widget.data['imageUrl'] ?? '';
-    final coverUrl = (rawCover is String && rawCover.trim().isNotEmpty && rawCover.startsWith('http'))
+    final coverUrl = (rawCover is String &&
+            rawCover.trim().isNotEmpty &&
+            rawCover.startsWith('http') &&
+            !rawCover.contains('picsum.photos'))
         ? rawCover.trim()
-        : 'https://picsum.photos/300/450';
+        : '';
     final title = widget.data['title'] ?? l10n.untitledStory;
     final author = widget.data['authorName'] ?? '';
     final authorId = widget.data['authorId'] ?? '';
@@ -98,8 +103,13 @@ class _WebStoryCardState extends State<WebStoryCard> {
           width: widget.width,
           height: widget.height,
           transform: Matrix4.identity()
-            ..translate(0.0, _isHovered ? -5.0 : 0.0)
-            ..scale(_isHovered ? 1.02 : 1.0),
+            ..translateByDouble(0.0, _isHovered ? -5.0 : 0.0, 0.0, 1.0)
+            ..scaleByDouble(
+              _isHovered ? 1.02 : 1.0,
+              _isHovered ? 1.02 : 1.0,
+              1.0,
+              1.0,
+            ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
@@ -125,14 +135,28 @@ class _WebStoryCardState extends State<WebStoryCard> {
               fit: StackFit.expand,
               children: [
                 // 1. Cover Image
-                Image.network(
-                  coverUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: const Color(0xFF1E1E2C),
-                    child: const Icon(Icons.book, size: 40, color: Colors.white38),
+                if (coverUrl.isNotEmpty)
+                  CodexCachedImage(
+                    imageUrl: coverUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: Container(
+                      color: CodexTokens.of(context).surfaceElevated,
+                      child: Icon(
+                        Icons.book,
+                        size: 40,
+                        color: CodexTokens.of(context).textMuted,
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    color: CodexTokens.of(context).surfaceElevated,
+                    child: Icon(
+                      Icons.book,
+                      size: 40,
+                      color: CodexTokens.of(context).textMuted,
+                    ),
                   ),
-                ),
 
                 // 2. Multi-Stop Gradient Scrim
                 DecoratedBox(

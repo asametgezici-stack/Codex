@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
 class StoryStatsRow extends StatelessWidget {
   final int likes;
@@ -29,138 +31,118 @@ class StoryStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    final Color valueColor = isDark ? Colors.white : const Color(0xFF111116);
-    final Color labelColor = isDark ? Colors.white.withValues(alpha: 0.45) : const Color(0xFF6E6A75);
-    final Color accent = dominantColor ?? luxuryGold;
+    final t = context.folio;
 
     final bool hasRating = rating != null && rating! > 0;
     final bool hasBookmarks = bookmarks != null && bookmarks! > 0;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildStat(
+            t: t,
             icon: Icons.favorite_rounded,
             value: _formatCount(likes),
             label: l10n.likes,
-            accent: Colors.pinkAccent,
-            valueColor: valueColor,
-            labelColor: labelColor,
-            isDark: isDark,
+            accent: t.signalCoral,
           ),
+          const SizedBox(width: 8),
           _buildStat(
+            t: t,
             icon: Icons.remove_red_eye_rounded,
             value: _formatCount(views),
             label: l10n.views,
-            accent: accent,
-            valueColor: valueColor,
-            labelColor: labelColor,
-            isDark: isDark,
+            accent: dominantColor ?? t.petrolTeal,
           ),
+          const SizedBox(width: 8),
           _buildStat(
+            t: t,
             icon: Icons.menu_book_rounded,
             value: "$chapters",
             label: l10n.chapter,
-            accent: Colors.blueAccent,
-            valueColor: valueColor,
-            labelColor: labelColor,
-            isDark: isDark,
-            onTap: onChaptersTap,
+            accent: t.petrolTeal,
+            onTap: onChaptersTap == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    onChaptersTap!();
+                  },
           ),
-          if (hasRating)
+          if (hasRating) ...[
+            const SizedBox(width: 8),
             _buildStat(
+              t: t,
               icon: Icons.star_rounded,
               value: rating!.toStringAsFixed(1),
               label: l10n.ratingUpper,
-              accent: Colors.amber,
-              valueColor: valueColor,
-              labelColor: labelColor,
-              isDark: isDark,
-            )
-          else if (hasBookmarks)
+              accent: t.statusWarning,
+            ),
+          ] else if (hasBookmarks) ...[
+            const SizedBox(width: 8),
             _buildStat(
+              t: t,
               icon: Icons.bookmark_rounded,
               value: _formatCount(bookmarks!),
               label: l10n.savedUpper,
-              accent: Colors.tealAccent,
-              valueColor: valueColor,
-              labelColor: labelColor,
-              isDark: isDark,
+              accent: t.statusSuccess,
             ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildStat({
+    required FolioTokens t,
     required IconData icon,
     required String value,
     required String label,
     required Color accent,
-    required Color valueColor,
-    required Color labelColor,
-    required bool isDark,
     VoidCallback? onTap,
   }) {
     return Expanded(
-      child: GestureDetector(
+      child: FolioBentoCard(
         onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          decoration: BoxDecoration(
-            color: isDark ? Colors.white.withValues(alpha: 0.035) : Colors.black.withValues(alpha: 0.02),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: accent.withValues(alpha: isDark ? 0.22 : 0.35),
-              width: 0.8,
+        borderRadius: FolioMetrics.midRadius,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        backgroundColor: t.surfaceCard,
+        borderColor: t.borderSubtle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              ),
+              child: Icon(icon, color: accent, size: 15),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: isDark ? 0.05 : 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: FolioTypography.mono(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: t.inkPrimary,
               ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShaderMask(
-                shaderCallback: (bounds) => LinearGradient(
-                  colors: [accent, accent.withValues(alpha: 0.75)],
-                ).createShader(bounds),
-                child: Icon(icon, color: Colors.white, size: 17),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label.toUpperCase(),
+              style: FolioTypography.mono(
+                fontSize: 9,
+                letterSpacing: 0.5,
+                color: t.inkMuted,
               ),
-              const SizedBox(height: 7),
-              Text(
-                value,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: valueColor,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.bold,
-                  color: labelColor,
-                  letterSpacing: 0.4,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );

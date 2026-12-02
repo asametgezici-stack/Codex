@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import 'story_detail_screen.dart';
 
 class BookClubScreen extends StatefulWidget {
@@ -23,68 +26,179 @@ class _BookClubScreenState extends State<BookClubScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(l10n.bookClubTitle, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent, elevation: 0,
-        bottom: TabBar(controller: _tabCtrl, indicatorColor: Colors.orangeAccent, labelColor: Colors.orangeAccent, unselectedLabelColor: Colors.grey, tabs: [
-          Tab(text: l10n.bookClubDiscover), Tab(text: l10n.bookClubMine),
-        ]),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              size: 40,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.bookClubTitle),
+                backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                textColor: t.petrolTeal,
+                borderColor: t.petrolTeal.withValues(alpha: 0.35),
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: t.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              border: Border(
+                top: BorderSide(
+                    color: t.borderSubtle, width: FolioMetrics.hairline),
+                bottom: BorderSide(
+                    color: t.borderSubtle, width: FolioMetrics.hairline),
+              ),
+            ),
+            child: TabBar(
+              controller: _tabCtrl,
+              indicatorColor: t.signalCoral,
+              indicatorWeight: 2.5,
+              dividerColor: Colors.transparent,
+              labelColor: t.inkPrimary,
+              unselectedLabelColor: t.inkMuted,
+              labelStyle: FolioTypography.mono(
+                  fontSize: 11.5, color: t.inkPrimary),
+              tabs: [
+                Tab(text: l10n.bookClubDiscover.toUpperCase()),
+                Tab(text: l10n.bookClubMine.toUpperCase()),
+              ],
+            ),
+          ),
+        ),
       ),
-      body: TabBarView(controller: _tabCtrl, children: [
-        _buildDiscoverTab(isDark, l10n),
-        _buildMyClubsTab(isDark, l10n),
-      ]),
+      body: TabBarView(
+        controller: _tabCtrl,
+        children: [
+          _buildDiscoverTab(l10n),
+          _buildMyClubsTab(l10n),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCreateDialog(isDark, l10n),
-        backgroundColor: Colors.orangeAccent,
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: Text(l10n.bookClubCreate, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
+        onPressed: () => _showCreateDialog(l10n),
+        backgroundColor: t.signalCoral,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        ),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(
+          l10n.bookClubCreate,
+          style: FolioTypography.display(color: Colors.white, fontSize: 14),
+        ),
       ),
     );
   }
 
-  Widget _buildDiscoverTab(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildDiscoverTab(AppLocalizations l10n) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('book_clubs').orderBy('createdAt', descending: true).limit(20).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('book_clubs')
+          .orderBy('createdAt', descending: true)
+          .limit(20)
+          .snapshots(),
       builder: (ctx, snap) {
-        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-        if (snap.data!.docs.isEmpty) return Center(child: Text(l10n.bookClubNoClubs, style: GoogleFonts.outfit(color: Colors.grey)));
+        if (!snap.hasData) {
+          return const SingleChildScrollView(child: SearchResultSkeleton(count: 4));
+        }
+        if (snap.data!.docs.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: FolioBentoCard(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.bookClubNoClubs,
+                  style: FolioTypography.body(color: t.inkMuted),
+                ),
+              ),
+            ),
+          );
+        }
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           itemCount: snap.data!.docs.length,
-          itemBuilder: (ctx, i) => _buildClubCard(snap.data!.docs[i], isDark, l10n),
+          itemBuilder: (ctx, i) => _buildClubCard(snap.data!.docs[i], l10n),
         );
       },
     );
   }
 
-  Widget _buildMyClubsTab(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildMyClubsTab(AppLocalizations l10n) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('book_clubs').where('members', arrayContains: uid).snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('book_clubs')
+          .where('members', arrayContains: uid)
+          .snapshots(),
       builder: (ctx, snap) {
-        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-        if (snap.data!.docs.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('📖', style: TextStyle(fontSize: 48)),
-          const SizedBox(height: 12),
-          Text(l10n.bookClubNoJoined, style: GoogleFonts.outfit(color: Colors.grey, fontSize: 16)),
-        ]));
+        if (!snap.hasData) {
+          return const SingleChildScrollView(child: SearchResultSkeleton(count: 4));
+        }
+        if (snap.data!.docs.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: FolioBentoCard(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 24, vertical: 30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.menu_book_rounded,
+                        size: 46, color: t.petrolTeal),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.bookClubNoJoined,
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.body(
+                          color: t.inkSecondary, fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           itemCount: snap.data!.docs.length,
-          itemBuilder: (ctx, i) => _buildClubCard(snap.data!.docs[i], isDark, l10n),
+          itemBuilder: (ctx, i) => _buildClubCard(snap.data!.docs[i], l10n),
         );
       },
     );
   }
 
-  Widget _buildClubCard(DocumentSnapshot doc, bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildClubCard(DocumentSnapshot doc, AppLocalizations l10n) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final data = doc.data() as Map<String, dynamic>;
     final name = data['name'] ?? l10n.bookClubDefaultName;
     final description = data['description'] ?? '';
@@ -94,113 +208,303 @@ class _BookClubScreenState extends State<BookClubScreen> with SingleTickerProvid
     final currentWeek = data['currentWeek'] ?? l10n.bookClubNotStarted;
     final isMember = (data['members'] as List?)?.contains(uid) ?? false;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FolioBentoCard(
         onTap: () => _openClubDetail(doc.id, data),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Cover
+        borderRadius: FolioMetrics.outerRadius,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: coverUrl != null
-                  ? CachedNetworkImage(imageUrl: coverUrl, width: 60, height: 85, fit: BoxFit.cover)
-                  : Container(width: 60, height: 85, color: Colors.orangeAccent.withValues(alpha: 0.2), child: const Icon(Icons.book, color: Colors.orangeAccent)),
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+              child: coverUrl != null && coverUrl.isNotEmpty
+                  ? CachedNetworkImage(
+                      imageUrl: coverUrl,
+                      width: 60,
+                      height: 86,
+                      fit: BoxFit.cover,
+                    )
+                  : Container(
+                      width: 60,
+                      height: 86,
+                      decoration: BoxDecoration(
+                        color: t.petrolTeal.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      child: Icon(Icons.menu_book_rounded,
+                          color: t.petrolTeal),
+                    ),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: isDark ? Colors.white : Colors.black87)),
-              if (storyTitle.isNotEmpty) Text(storyTitle, style: GoogleFonts.outfit(fontSize: 13, color: Colors.orangeAccent)),
-              const SizedBox(height: 6),
-              if (description.isNotEmpty) Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(fontSize: 12, color: isDark ? Colors.white54 : Colors.grey)),
-              const SizedBox(height: 8),
-              Row(children: [
-                Icon(Icons.people, size: 14, color: isDark ? Colors.white38 : Colors.grey),
-                const SizedBox(width: 4),
-                Text(l10n.bookClubMembers(memberCount), style: GoogleFonts.outfit(fontSize: 12, color: isDark ? Colors.white38 : Colors.grey)),
-                const SizedBox(width: 16),
-                Icon(Icons.schedule, size: 14, color: isDark ? Colors.white38 : Colors.grey),
-                const SizedBox(width: 4),
-                Text(currentWeek, style: GoogleFonts.outfit(fontSize: 12, color: isDark ? Colors.white38 : Colors.grey)),
-              ]),
-            ])),
-            if (!isMember)
-              ElevatedButton(
-                onPressed: () => _joinClub(doc.id),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
-                child: Text(l10n.bookClubJoin, style: const TextStyle(fontSize: 12)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: FolioTypography.display(
+                      fontSize: 16,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  if (storyTitle.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      storyTitle,
+                      style: FolioTypography.mono(
+                        fontSize: 11,
+                        color: t.signalCoral,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.body(
+                        fontSize: 12.5,
+                        color: t.inkSecondary,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: [
+                      FolioMonoBadge(
+                        icon: Icons.people_rounded,
+                        label: l10n.bookClubMembers(memberCount),
+                        backgroundColor: t.surfaceElevated,
+                        textColor: t.inkSecondary,
+                        borderColor: t.borderSubtle,
+                        fontSize: 10,
+                      ),
+                      FolioMonoBadge(
+                        icon: Icons.schedule_rounded,
+                        label: currentWeek,
+                        backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
+                        textColor: t.petrolTeal,
+                        borderColor: t.petrolTeal.withValues(alpha: 0.3),
+                        fontSize: 10,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-          ]),
+            ),
+            if (!isMember) ...[
+              const SizedBox(width: 8),
+              FolioTactileButton(
+                label: l10n.bookClubJoin,
+                variant: FolioButtonVariant.primaryCoral,
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () => _joinClub(doc.id),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 
   void _openClubDetail(String clubId, Map<String, dynamic> data) {
-    // Navigate to story detail if storyId exists
     final storyId = data['storyId'] as String?;
     if (storyId != null && storyId.isNotEmpty) {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => StoryDetailScreen(
-        storyTitle: data['storyTitle'] ?? '', imageUrl: data['storyCoverUrl'] ?? '', storyId: storyId,
-      )));
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StoryDetailScreen(
+            storyTitle: data['storyTitle'] ?? '',
+            imageUrl: data['storyCoverUrl'] ?? '',
+            storyId: storyId,
+          ),
+        ),
+      );
     }
   }
 
   Future<void> _joinClub(String clubId) async {
+    final t = context.folio;
     await FirebaseFirestore.instance.collection('book_clubs').doc(clubId).update({
       'members': FieldValue.arrayUnion([uid]),
     });
     if (mounted) {
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bookClubJoined), backgroundColor: Colors.green));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.bookClubJoined),
+          backgroundColor: t.statusSuccess,
+        ),
+      );
     }
   }
 
-  void _showCreateDialog(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  void _showCreateDialog(AppLocalizations l10n) {
+    final t = context.folio;
     final nameCtrl = TextEditingController();
     final descCtrl = TextEditingController();
-    final storyIdCtrl = TextEditingController();
+    String? selectedStoryId;
+    String selectedStoryTitle = '';
+    String selectedStoryCover = '';
 
-    showDialog(context: context, builder: (ctx) => AlertDialog(
-      backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(l10n.bookClubCreate, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: nameCtrl, decoration: InputDecoration(labelText: l10n.bookClubName, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-        const SizedBox(height: 12),
-        TextField(controller: descCtrl, maxLines: 3, decoration: InputDecoration(labelText: l10n.bookClubDescription, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-        const SizedBox(height: 12),
-        TextField(controller: storyIdCtrl, decoration: InputDecoration(labelText: l10n.bookClubStoryId, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-      ])),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-        ElevatedButton(
-          onPressed: () async {
-            if (nameCtrl.text.trim().isEmpty) return;
-            await FirebaseFirestore.instance.collection('book_clubs').add({
-              'name': nameCtrl.text.trim(),
-              'description': descCtrl.text.trim(),
-              'storyId': storyIdCtrl.text.trim(),
-              'createdBy': uid,
-              'members': [uid],
-              'currentWeek': l10n.bookClubWeek1,
-              'createdAt': FieldValue.serverTimestamp(),
-            });
-            if (ctx.mounted) Navigator.pop(ctx);
-            if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bookClubCreated), backgroundColor: Colors.green));
-          },
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent, foregroundColor: Colors.white),
-          child: Text(l10n.create),
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: t.surfaceCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          title: Text(
+            l10n.bookClubCreate,
+            style: FolioTypography.display(color: t.inkPrimary, fontSize: 19),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  style: FolioTypography.body(color: t.inkPrimary),
+                  decoration: InputDecoration(
+                    labelText: l10n.bookClubName,
+                    labelStyle: FolioTypography.body(color: t.inkMuted),
+                    filled: true,
+                    fillColor: t.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(color: t.borderSubtle),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 3,
+                  style: FolioTypography.body(color: t.inkPrimary),
+                  decoration: InputDecoration(
+                    labelText: l10n.bookClubDescription,
+                    labelStyle: FolioTypography.body(color: t.inkMuted),
+                    filled: true,
+                    fillColor: t.surfaceElevated,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(color: t.borderSubtle),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FutureBuilder<QuerySnapshot>(
+                  future: FirebaseFirestore.instance
+                      .collection('stories')
+                      .where('isPublished', isEqualTo: true)
+                      .orderBy('stats.views', descending: true)
+                      .limit(20)
+                      .get(),
+                  builder: (context, storySnap) {
+                    final docs = storySnap.data?.docs ?? [];
+                    return DropdownButtonFormField<String>(
+                      initialValue: selectedStoryId,
+                      isExpanded: true,
+                      dropdownColor: t.surfaceCard,
+                      style: FolioTypography.body(color: t.inkPrimary),
+                      decoration: InputDecoration(
+                        labelText: l10n.localeName == 'tr'
+                            ? 'Kulüp Kitabı Seç (İsteğe bağlı)'
+                            : 'Pick Club Story (Optional)',
+                        labelStyle: FolioTypography.body(color: t.inkMuted),
+                        filled: true,
+                        fillColor: t.surfaceElevated,
+                        border: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          borderSide: BorderSide(color: t.borderSubtle),
+                        ),
+                      ),
+                      items: docs.map((d) {
+                        final sData = d.data() as Map<String, dynamic>;
+                        return DropdownMenuItem<String>(
+                          value: d.id,
+                          child: Text(
+                            (sData['title'] ?? '').toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val == null) return;
+                        final match = docs.firstWhere((d) => d.id == val);
+                        final sData = match.data() as Map<String, dynamic>;
+                        setDialogState(() {
+                          selectedStoryId = val;
+                          selectedStoryTitle = (sData['title'] ?? '').toString();
+                          selectedStoryCover =
+                              (sData['coverUrl'] ?? '').toString();
+                        });
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                l10n.cancel,
+                style: FolioTypography.body(color: t.inkMuted),
+              ),
+            ),
+            FolioTactileButton(
+              label: l10n.create,
+              variant: FolioButtonVariant.primaryCoral,
+              height: 40,
+              onPressed: () async {
+                if (nameCtrl.text.trim().isEmpty) return;
+                await FirebaseFirestore.instance.collection('book_clubs').add({
+                  'name': nameCtrl.text.trim(),
+                  'description': descCtrl.text.trim(),
+                  'storyId': selectedStoryId ?? '',
+                  'storyTitle': selectedStoryTitle,
+                  'storyCoverUrl': selectedStoryCover,
+                  'createdBy': uid,
+                  'members': [uid],
+                  'currentWeek': l10n.bookClubWeek1,
+                  'createdAt': FieldValue.serverTimestamp(),
+                });
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.bookClubCreated),
+                      backgroundColor: t.statusSuccess,
+                    ),
+                  );
+                }
+              },
+            ),
+          ],
         ),
-      ],
-    ));
+      ),
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameCtrl.dispose();
+        descCtrl.dispose();
+      });
+    });
   }
 }

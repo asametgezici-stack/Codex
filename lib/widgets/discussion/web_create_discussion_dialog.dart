@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/discussion_service.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/author_resolver.dart';
 import '../author_avatar.dart';
 import '../user_badge_widget.dart';
@@ -248,9 +249,10 @@ class _WebCreateDiscussionDialogState extends State<WebCreateDiscussionDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
     final user = FirebaseAuth.instance.currentUser;
-    final bg = isDark ? const Color(0xFF181724) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.1);
+    final bg = tokens.surfaceCard;
+    final borderColor = tokens.borderSubtle;
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -350,7 +352,6 @@ class _WebCreateDiscussionDialogState extends State<WebCreateDiscussionDialog> {
                               fallbackName: user.displayName ?? user.email?.split('@').first ?? 'Okur',
                             ),
                             builder: (context, snap) {
-                              final l10n = AppLocalizations.of(context)!;
                               final authorName = snap.data?['name'] ?? user.displayName ?? 'Okur';
                               final authorHandle = snap.data?['username'] ?? user.email?.split('@').first ?? 'okur';
                               final photoUrl = snap.data?['image'] ?? user.photoURL ?? '';

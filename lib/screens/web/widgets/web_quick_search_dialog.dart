@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/codex_cached_image.dart';
 import '../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
 
@@ -105,7 +106,7 @@ class _WebQuickSearchDialogState extends State<WebQuickSearchDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = CodexTokens.of(context);
 
     return CallbackShortcuts(
       bindings: {
@@ -114,200 +115,174 @@ class _WebQuickSearchDialogState extends State<WebQuickSearchDialog> {
         },
       },
       child: Center(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            width: 680,
-            constraints: const BoxConstraints(maxHeight: 520),
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF10121D).withValues(alpha: 0.92)
-                  : Colors.white.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : Colors.black.withValues(alpha: 0.08),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 32,
-                  offset: const Offset(0, 16),
-                ),
-                BoxShadow(
-                  color: const Color(0xFFFF9800).withValues(alpha: 0.08),
-                  blurRadius: 24,
-                ),
-              ],
+        child: Container(
+          width: 680,
+          constraints: const BoxConstraints(maxHeight: 520),
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            color: t.surfaceCard,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: t.borderSubtle,
+              width: 1.2,
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Search header input
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.search_rounded,
-                            color: Color(0xFFFF9800), size: 24),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: TextField(
-                            controller: _searchCtrl,
-                            focusNode: _focusNode,
-                            onChanged: _performSearch,
-                            style: GoogleFonts.outfit(
-                              fontSize: 18,
-                              color: isDark ? Colors.white : Colors.black87,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.32),
+                blurRadius: 32,
+                offset: const Offset(0, 16),
+              ),
+              BoxShadow(
+                color: t.accentPrimary.withValues(alpha: 0.08),
+                blurRadius: 24,
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Search header input
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search_rounded, color: t.accentPrimary, size: 24),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchCtrl,
+                          focusNode: _focusNode,
+                          onChanged: _performSearch,
+                          style: GoogleFonts.outfit(
+                            fontSize: 18,
+                            color: t.textPrimary,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: l10n.searchPlaceholder,
+                            hintStyle: GoogleFonts.outfit(
+                              fontSize: 16,
+                              color: t.textMuted,
                             ),
-                            decoration: InputDecoration(
-                              hintText: l10n.searchPlaceholder,
-                              hintStyle: GoogleFonts.outfit(
-                                fontSize: 16,
-                                color: isDark ? Colors.white38 : Colors.black38,
-                              ),
-                              border: InputBorder.none,
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                      if (_isLoading)
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: t.accentPrimary,
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: t.surfaceElevated,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: t.borderSubtle),
+                          ),
+                          child: Text(
+                            'ESC',
+                            style: GoogleFonts.outfit(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: t.textSecondary,
                             ),
                           ),
                         ),
-                        if (_isLoading)
-                          const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFFFF9800),
-                            ),
-                          )
-                        else
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: isDark ? Colors.white10 : Colors.black12,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'ESC',
-                              style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                    ],
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  color: t.borderSubtle,
+                ),
+
+                // Results list or Empty/Hints
+                Flexible(
+                  child: _results.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.auto_stories_outlined,
+                                size: 40,
+                                color: t.textMuted,
                               ),
-                            ),
+                              const SizedBox(height: 12),
+                              Text(
+                                _searchCtrl.text.isEmpty
+                                    ? l10n.searchPlaceholder
+                                    : l10n.noResultsFound,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 14,
+                                  color: t.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
-                  Divider(
-                    height: 1,
-                    color: isDark ? Colors.white10 : Colors.black12,
-                  ),
-
-                  // Results list or Empty/Hints
-                  Flexible(
-                    child: _results.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.auto_stories_outlined,
-                                  size: 40,
-                                  color: isDark ? Colors.white24 : Colors.black26,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  _searchCtrl.text.isEmpty
-                                      ? l10n.searchPlaceholder
-                                      : l10n.noResultsFound,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 14,
-                                    color: isDark ? Colors.white54 : Colors.black45,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView.separated(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            itemCount: _results.length,
-                            separatorBuilder: (_, __) => Divider(
-                              height: 1,
-                              indent: 68,
-                              color: isDark ? Colors.white10 : Colors.black12,
-                            ),
-                            itemBuilder: (context, index) {
-                              final doc = _results[index];
-                              final data = doc.data() as Map<String, dynamic>;
-                              final title = data['title'] ?? '';
-                              final author = data['authorName'] ?? '';
-                              final cover = data['coverUrl'] ?? '';
-
-                              return ListTile(
-                                onTap: () => _openStory(doc),
-                                hoverColor: const Color(0xFFFF9800)
-                                    .withValues(alpha: 0.1),
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 4),
-                                leading: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: cover.isNotEmpty
-                                      ? Image.network(
-                                          cover,
-                                          width: 36,
-                                          height: 48,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              Container(
-                                            width: 36,
-                                            height: 48,
-                                            color: Colors.grey[800],
-                                            child: const Icon(Icons.book,
-                                                size: 20, color: Colors.white),
-                                          ),
-                                        )
-                                      : Container(
-                                          width: 36,
-                                          height: 48,
-                                          color: Colors.grey[800],
-                                          child: const Icon(Icons.book,
-                                              size: 20, color: Colors.white),
-                                        ),
-                                ),
-                                title: Text(
-                                  title,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark ? Colors.white : Colors.black87,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  author,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 13,
-                                    color: isDark ? Colors.white60 : Colors.black54,
-                                  ),
-                                ),
-                                trailing: const Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
-                                  color: Color(0xFFFF9800),
-                                ),
-                              );
-                            },
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          itemCount: _results.length,
+                          separatorBuilder: (_, __) => Divider(
+                            height: 1,
+                            indent: 68,
+                            color: t.borderSubtle,
                           ),
-                  ),
-                ],
-              ),
+                          itemBuilder: (context, index) {
+                            final doc = _results[index];
+                            final data = doc.data() as Map<String, dynamic>;
+                            final title = data['title'] ?? '';
+                            final author = data['authorName'] ?? '';
+                            final cover = (data['coverUrl'] ?? '').toString();
+
+                            return ListTile(
+                              onTap: () => _openStory(doc),
+                              hoverColor: t.accentPrimary.withValues(alpha: 0.1),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 4),
+                              leading: CodexCachedImage(
+                                imageUrl: cover,
+                                width: 36,
+                                height: 48,
+                                fit: BoxFit.cover,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              title: Text(
+                                title,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: t.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                author,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13,
+                                  color: t.textSecondary,
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: t.accentPrimary,
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
           ),
         ),

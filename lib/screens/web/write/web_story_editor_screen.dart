@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../../services/chapter_version_service.dart';
 import '../../../services/chapter_summary_service.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../../widgets/story/version_history_sheet.dart';
 import 'package:flutter/services.dart';
 
@@ -377,21 +379,33 @@ class _WebStoryEditorScreenState extends State<WebStoryEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
 
     if (_editorState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: tokens.bgCanvas,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: const SingleChildScrollView(
+              padding: EdgeInsets.all(24),
+              child: StoryDetailSkeleton(),
+            ),
+          ),
+        ),
+      );
     }
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FD),
+      backgroundColor: tokens.bgCanvas,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1440),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
+              color: tokens.surfaceCard,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
@@ -403,79 +417,107 @@ class _WebStoryEditorScreenState extends State<WebStoryEditorScreen> {
             child: Column(
               children: [
                 // 1. Header
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                    border: Border(bottom: BorderSide(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05))),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _titleController,
-                          style: GoogleFonts.merriweather(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: -0.5),
-                          decoration: InputDecoration(
-                            hintText: l10n.bolumBasligiYazin,
-                            border: InputBorder.none,
-                            hintStyle: TextStyle(color: Colors.grey.withValues(alpha: 0.4)),
-                          ),
-                        ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final bool isCompact = constraints.maxWidth < 860;
+                    final titleField = TextField(
+                      controller: _titleController,
+                      style: GoogleFonts.merriweather(
+                        fontSize: isCompact ? 22 : 28,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                        color: tokens.textPrimary,
                       ),
-                      const SizedBox(width: 32),
+                      decoration: InputDecoration(
+                        hintText: l10n.bolumBasligiYazin,
+                        border: InputBorder.none,
+                        hintStyle: TextStyle(color: tokens.textMuted),
+                      ),
+                    );
+                    final actions = <Widget>[
                       if (_isSaving)
                         const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
                       else ...[
-                        if (widget.isEditing && widget.chapterId != null) ...[
-                          _headerActionBtn(Icons.history_rounded, l10n.versionHistory, _openVersionHistory, isDark, false),
-                          const SizedBox(width: 16),
-                        ],
-                        _headerActionBtn(Icons.auto_awesome_rounded, l10n.summarizeAction, _showChapterSummaryModal, isDark, false),
-                        const SizedBox(width: 16),
-                        _headerActionBtn(Icons.save_outlined, l10n.draft, () => _saveAndExit("draft"), isDark, false),
-                        const SizedBox(width: 16),
-                        _headerActionBtn(Icons.rocket_launch_rounded, widget.isEditing ? l10n.update : l10n.publish, () => _saveAndExit("published"), isDark, true),
+                        if (widget.isEditing && widget.chapterId != null)
+                          _headerActionBtn(tokens, Icons.history_rounded, l10n.versionHistory, _openVersionHistory, false),
+                        _headerActionBtn(tokens, Icons.auto_awesome_rounded, l10n.summarizeAction, _showChapterSummaryModal, false),
+                        _headerActionBtn(tokens, Icons.save_outlined, l10n.draft, () => _saveAndExit("draft"), false),
+                        _headerActionBtn(tokens, Icons.rocket_launch_rounded, widget.isEditing ? l10n.update : l10n.publish, () => _saveAndExit("published"), true),
                       ],
-                    ],
-                  ),
+                    ];
+
+                    return Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 20 : 40,
+                        vertical: isCompact ? 16 : 24,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.surfaceCard,
+                        border: Border(bottom: BorderSide(color: tokens.borderSubtle)),
+                      ),
+                      child: isCompact
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                titleField,
+                                const SizedBox(height: 12),
+                                Wrap(spacing: 10, runSpacing: 10, children: actions),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: titleField),
+                                const SizedBox(width: 32),
+                                Wrap(spacing: 12, runSpacing: 10, children: actions),
+                              ],
+                            ),
+                    );
+                  },
                 ),
 
                 // 2. Toolbar
                 Container(
-                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                   decoration: BoxDecoration(
-                     color: isDark ? const Color(0xFF252525) : Colors.grey.shade50,
-                     border: Border(bottom: BorderSide(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05))),
-                   ),
-                   child: Row(
-                     children: [
-                       Expanded(
-                         child: SingleChildScrollView(
-                           scrollDirection: Axis.horizontal,
-                           child: MobileToolbar(
-                             editorState: _editorState!,
-                             toolbarItems: [
-                               textDecorationMobileToolbarItem,
-                               listMobileToolbarItem,
-                               linkMobileToolbarItem,
-                               quoteMobileToolbarItem,
-                               codeMobileToolbarItem,
-                             ],
-                           ),
-                         ),
-                       ),
-                       const SizedBox(width: 24),
-                       Container(
-                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                         decoration: BoxDecoration(
-                           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-                           borderRadius: BorderRadius.circular(12),
-                           border: Border.all(color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
-                         ),
-                         child: Text(l10n.wordCountKelime(_wordCount), style: GoogleFonts.robotoMono(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.orangeAccent)),
-                       ),
-                     ],
-                   ),
+                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceElevated,
+                    border: Border(bottom: BorderSide(color: tokens.borderSubtle)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: MobileToolbar(
+                            editorState: _editorState!,
+                            toolbarItems: [
+                              textDecorationMobileToolbarItem,
+                              listMobileToolbarItem,
+                              linkMobileToolbarItem,
+                              quoteMobileToolbarItem,
+                              codeMobileToolbarItem,
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: tokens.surfaceCard,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: tokens.borderSubtle),
+                        ),
+                        child: Text(
+                          l10n.wordCountKelime(_wordCount),
+                          style: GoogleFonts.robotoMono(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: tokens.accentText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
 
                 // 3. Editor
@@ -484,7 +526,7 @@ class _WebStoryEditorScreenState extends State<WebStoryEditorScreen> {
                     behavior: HitTestBehavior.opaque,
                     onTap: _focusEditorAtEnd,
                     child: Container(
-                      color: isDark ? const Color(0xFF141414) : Colors.white,
+                      color: tokens.bgCanvas,
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 800),
@@ -501,13 +543,14 @@ class _WebStoryEditorScreenState extends State<WebStoryEditorScreen> {
                           ),
                           editorStyle: EditorStyle.desktop(
                             padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 40),
-                            cursorColor: Colors.orangeAccent,
-                            selectionColor: Colors.orangeAccent.withValues(alpha: 0.2),
+                            cursorColor: tokens.accentPrimary,
+                            selectionColor: tokens.accentPrimary.withValues(alpha: 0.2),
                             textStyleConfiguration: TextStyleConfiguration(
                               text: GoogleFonts.merriweather(
-                                  fontSize: 20,
-                                  height: 1.4,
-                                  color: isDark ? Colors.white.withValues(alpha: 0.8) : Colors.black87),
+                                fontSize: 20,
+                                height: 1.4,
+                                color: tokens.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -523,16 +566,16 @@ class _WebStoryEditorScreenState extends State<WebStoryEditorScreen> {
     );
   }
 
-  Widget _headerActionBtn(IconData icon, String label, VoidCallback onTap, bool isDark, bool isPrimary) {
+  Widget _headerActionBtn(CodexTokens tokens, IconData icon, String label, VoidCallback onTap, bool isPrimary) {
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
       label: Text(label),
       style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary ? Colors.orange : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03)),
-        foregroundColor: isPrimary ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+        backgroundColor: isPrimary ? tokens.accentPrimary : tokens.surfaceElevated,
+        foregroundColor: isPrimary ? Colors.white : tokens.textPrimary,
         elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold),
       ),

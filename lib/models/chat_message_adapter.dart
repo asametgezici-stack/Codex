@@ -19,10 +19,19 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       timestamp: _parseTimestamp(fields[4]),
       type: fields[5]?.toString() ?? 'text',
       isRead: fields[6] == true,
-      reactions: (fields[7] as List?)?.cast<String>() ?? [],
-      replyTo: (fields[8] as Map?)?.cast<String, dynamic>(),
+      reactions: (fields[7] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      replyTo: fields[8] is Map
+          ? Map<String, dynamic>.from(fields[8] as Map)
+          : null,
       isDeleted: fields[9] == true,
       isEdited: fields[10] == true,
+      // Keep backward compatibility when reading legacy 11-field entries.
+      teaserId: fields[11]?.toString(),
+      storyId: fields[12]?.toString(),
+      storyTitle: fields[13]?.toString(),
+      storyCover: fields[14]?.toString(),
+      storyAuthor: fields[15]?.toString(),
     );
   }
 
@@ -40,7 +49,7 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
   @override
   void write(BinaryWriter writer, ChatMessage obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(16)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -62,7 +71,17 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       ..writeByte(9)
       ..write(obj.isDeleted)
       ..writeByte(10)
-      ..write(obj.isEdited);
+      ..write(obj.isEdited)
+      ..writeByte(11)
+      ..write(obj.teaserId)
+      ..writeByte(12)
+      ..write(obj.storyId)
+      ..writeByte(13)
+      ..write(obj.storyTitle)
+      ..writeByte(14)
+      ..write(obj.storyCover)
+      ..writeByte(15)
+      ..write(obj.storyAuthor);
   }
 
   @override

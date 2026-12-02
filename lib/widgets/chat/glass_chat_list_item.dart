@@ -1,13 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:any_link_preview/any_link_preview.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../screens/chat/chat_detail_screen.dart';
 import '../../providers/user_provider.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
 
 class GlassChatListItem extends ConsumerWidget {
@@ -65,7 +65,9 @@ class GlassChatListItem extends ConsumerWidget {
             final userData = userSnap.data() as Map<String, dynamic>;
             
             final displayName = userData['name'] ?? l10n.userColumn;
-            final displayImg = userData['profilePic'] ?? "https://picsum.photos/150";
+            final displayImg = (userData['profilePic'] ?? "").toString();
+            final bool hasDisplayImg = displayImg.startsWith('http') &&
+                !displayImg.contains('picsum.photos');
             final Timestamp? lastSeen = userData['lastSeen'] as Timestamp?;
             final bool isOnline = lastSeen != null &&
                 DateTime.now().difference(lastSeen.toDate()).inMinutes < 10;
@@ -78,159 +80,143 @@ class GlassChatListItem extends ConsumerWidget {
                 if (matchSnap.data != true && !lastSenderIsMe) return const SizedBox.shrink();
 
                 final unreadCount = unreadAsync.maybeWhen(data: (v) => v, orElse: () => 0);
-                
+                final t = context.folio;
+
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: RepaintBoundary(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white.withOpacity(0.05)
-                            : Colors.black.withOpacity(0.02),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                           BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
-                        ],
-                        border: Border.all(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white.withOpacity(0.08)
-                              : Colors.black.withOpacity(0.05),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    borderRadius: FolioMetrics.outerRadius,
+                    borderColor: unreadCount > 0
+                        ? t.signalCoral.withValues(alpha: 0.55)
+                        : t.borderSubtle,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatDetailScreen(
+                            chatId: chatId,
+                            otherUserId: otherUserId,
+                            otherUserName: displayName,
+                            otherUserImg: displayImg,
+                          ),
                         ),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ChatDetailScreen(
-                                    chatId: chatId,
-                                    otherUserId: otherUserId,
-                                    otherUserName: displayName,
-                                    otherUserImg: displayImg,
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isOnline
+                                      ? t.statusSuccess
+                                      : (unreadCount > 0 ? t.signalCoral : t.borderSubtle),
+                                  width: isOnline || unreadCount > 0 ? 2 : 1,
+                                ),
+                              ),
+                              child: CodexAvatar(
+                                imageUrl: hasDisplayImg ? displayImg : null,
+                                name: displayName,
+                                radius: 24,
+                              ),
+                            ),
+                            if (isOnline)
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: t.statusSuccess,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: t.surfaceCard, width: 2),
                                   ),
                                 ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Row(
+                              ),
+                          ],
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Avatar with status ring
-                                  Stack(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(2),
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: isOnline ? const LinearGradient(
-                                            colors: [Colors.greenAccent, Colors.green],
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                          ) : null,
-                                        ),
-                                        child: CircleAvatar(
-                                          radius: 28,
-                                          backgroundImage: NetworkImage(displayImg),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(width: 16),
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                    child: Row(
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: Row(
-                                                children: [
-                                                  Flexible(
-                                                    child: Text(
-                                                      displayName,
-                                                      style: GoogleFonts.outfit(
-                                                        fontWeight: FontWeight.bold,
-                                                        fontSize: 16,
-                                                        color: Theme.of(context).textTheme.titleMedium?.color,
-                                                      ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
-                                                  UserBadgeWidget(userData: userData, iconSize: 16),
-                                                ],
-                                              ),
+                                        Flexible(
+                                          child: Text(
+                                            displayName,
+                                            style: FolioTypography.body(
+                                              color: t.inkPrimary,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
                                             ),
-                                            if (lastMessageTimestamp != null)
-                                              Text(
-                                                timeago.format(lastMessageTimestamp!.toDate(), locale: 'en_short'),
-                                                style: GoogleFonts.outfit(
-                                                  fontSize: 12,
-                                                  color: Theme.of(context).textTheme.bodySmall?.color,
-                                                ),
-                                              ),
-                                          ],
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                chatData['lastMessage'] ?? "",
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: GoogleFonts.outfit(
-                                                  color: unreadCount > 0 ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).textTheme.bodyMedium?.color,
-                                                  fontWeight: unreadCount > 0 ? FontWeight.bold : FontWeight.normal,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            ),
-                                            if (unreadCount > 0)
-                                              Container(
-                                                margin: const EdgeInsets.only(left: 8),
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  gradient: const LinearGradient(
-                                                    colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                                                  ),
-                                                  borderRadius: BorderRadius.circular(10),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(0xFFDD2476).withOpacity(0.4),
-                                                      blurRadius: 4,
-                                                      offset: const Offset(0, 2),
-                                                    )
-                                                  ],
-                                                ),
-                                                child: Text(
-                                                  '$unreadCount',
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
+                                        UserBadgeWidget(userData: userData, iconSize: 15),
                                       ],
                                     ),
                                   ),
+                                  if (lastMessageTimestamp != null)
+                                    Text(
+                                      timeago.format(lastMessageTimestamp!.toDate(), locale: 'en_short'),
+                                      style: FolioTypography.mono(
+                                        color: unreadCount > 0 ? t.signalCoral : t.inkMuted,
+                                        fontSize: 11,
+                                        fontWeight: unreadCount > 0 ? FontWeight.w700 : FontWeight.w500,
+                                      ),
+                                    ),
                                 ],
                               ),
-                            ),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      chatData['lastMessage'] ?? "",
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FolioTypography.body(
+                                        color: unreadCount > 0 ? t.inkPrimary : t.inkSecondary,
+                                        fontWeight: unreadCount > 0 ? FontWeight.w600 : FontWeight.w400,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                  ),
+                                  if (unreadCount > 0)
+                                    Container(
+                                      margin: const EdgeInsets.only(left: 8),
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: t.signalCoral,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        '$unreadCount',
+                                        style: FolioTypography.mono(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
                   ),
                 );
               },
@@ -241,51 +227,6 @@ class GlassChatListItem extends ConsumerWidget {
         );
       },
     );
-  }
-
-  Widget _buildLinkPreview(BuildContext context, String text) {
-    if (text.isEmpty) return const SizedBox.shrink();
-
-    final RegExp urlRegex = RegExp(
-      r"(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})",
-      caseSensitive: false,
-    );
-
-    final match = urlRegex.firstMatch(text);
-    if (match != null) {
-      final String url = match.group(0)!;
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      
-      return Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: AnyLinkPreview(
-          link: url,
-          displayDirection: UIDirection.uiDirectionHorizontal,
-          bodyMaxLines: 1,
-          previewHeight: 60,
-          borderRadius: 8,
-          removeElevation: true,
-          boxShadow: const [],
-          backgroundColor: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.05),
-          titleStyle: TextStyle(
-            color: Theme.of(context).textTheme.bodyLarge?.color, 
-            fontSize: 12, 
-            fontWeight: FontWeight.w600
-          ),
-          bodyStyle: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color, fontSize: 10),
-          placeholderWidget: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Center(child: SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))),
-          ),
-          errorWidget: const SizedBox.shrink(),
-        ),
-      );
-    }
-    return const SizedBox.shrink();
   }
 }
 

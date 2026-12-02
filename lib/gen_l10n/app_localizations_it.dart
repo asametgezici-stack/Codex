@@ -6971,7 +6971,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sekmeBulunamadi => 'Scheda non trovata';
 
   @override
-  String get appleGirisHatasiE => 'Errore di accesso Apple: e';
+  String get appleGirisHatasiE => 'Errore di accesso Apple';
 
   @override
   String get profiliGoruntule => 'Visualizza profilo';
@@ -7014,7 +7014,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Esempio: aggiornamento principale del Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Crea e monta una nuova partizione';
+  String get yeniBolumOlusturVe => 'Crea e collega un nuovo capitolo';
 
   @override
   String get otomatikTaslakOlusturur => 'Crea automaticamente bozze';
@@ -7125,11 +7125,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dileOzelBildirim => 'AVVISO SPECIFICO SULLA LINGUA';
 
   @override
-  String get fotografYuklenemediE => 'Impossibile caricare la foto: e';
+  String get fotografYuklenemediE => 'Impossibile caricare la foto';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Nuova sezione creata e collegata: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Nuova sezione creata e collegata';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7210,17 +7209,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onizleTest => 'Anteprima (prova)';
 
   @override
-  String get ceviriHatasiE => 'Errore di traduzione: e';
+  String get ceviriHatasiE => 'Errore di traduzione';
 
   @override
-  String get hataE => 'Errore: es';
+  String get hataE => 'Errore';
 
   @override
   String get sesDosyasiSecilirkenHata =>
-      'Errore nella selezione del file audio: e';
+      'Errore nella selezione del file audio';
 
   @override
-  String get konumAlinamadiE => 'Impossibile ottenere la posizione: e';
+  String get konumAlinamadiE => 'Impossibile ottenere la posizione';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7297,7 +7296,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get yorumBegenisi => 'Commenta Mi piace';
 
   @override
-  String get oynatmaHatasiE => 'Errore di riproduzione: e';
+  String get oynatmaHatasiE => 'Errore di riproduzione';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7383,7 +7382,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mesajiniz => 'Il tuo messaggio...';
 
   @override
-  String get hataOlustuE => 'Si è verificato un errore: e';
+  String get hataOlustuE => 'Si è verificato un errore';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Le notifiche vengono inviate...';

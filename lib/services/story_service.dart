@@ -10,6 +10,9 @@ import '../database/models/cached_story.dart';
 import 'firestore_helper.dart';
 import 'offline_service.dart';
 import 'hive_cache_service.dart';
+import 'chapter_version_service.dart';
+import 'community_poll_service.dart';
+import 'notification_service.dart';
 
 class StoryService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -143,8 +146,9 @@ class StoryService {
   // ==================== WRITE OPERATIONS ====================
 
   Future<String> uploadCoverImage(dynamic file) async {
-    String fileName =
-        "story_covers/${DateTime.now().millisecondsSinceEpoch}.jpg";
+    final uid = _auth.currentUser?.uid ?? 'user';
+    final fileName =
+        "story_covers/${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
     final ref = _storage.ref().child(fileName);
     
     if (file is Uint8List) {
@@ -176,7 +180,7 @@ class StoryService {
     final user = _auth.currentUser;
     if (user == null) throw Exception("User session not found");
 
-    String coverUrl = storyData["coverUrl"] ?? "https://picsum.photos/150";
+    String coverUrl = storyData["coverUrl"] ?? "";
     await _firestore.collection('stories').add({
       "title": storyData["title"],
       "title_lowercase": storyData["title"].toString().toLowerCase(),
@@ -209,12 +213,211 @@ class StoryService {
         "stats": {"works": FieldValue.increment(1)}
       }, SetOptions(merge: true));
     }
+  }
 
-    // Invalidate/Update cache?
-    // Since it's a new story, we might want to manually add it to cache immediately
-    // or let the next sync handle it. For UX, let's cache it.
-    // However, we need the ID. docRef.id gives us the ID.
-    // The data we have here is partial (missing timestamp from server), so allow sync to handle it usually.
+  /// Persists a chapter result returned from [StoryEditorScreen] (or audio studio),
+  /// handles optional voice note upload, counters, version snapshot, and poll sync.
+  Future<String> saveChapterFromEditor({
+    required String storyId,
+    required Map<String, dynamic> storyData,
+    required Map<String, dynamic> editorResult,
+    required bool isPublished,
+    String? chapterId,
+    String? fallbackStoryTitle,
+    String? fallbackChapterTitle,
+    String? fallbackAuthorName,
+  }) async {
+    final currentUser = _auth.currentUser;
+    final currentUid = currentUser?.uid ?? '';
+    final String content = (editorResult['content'] ?? '').toString();
+    final int wc = content.trim().isEmpty
+        ? 0
+        : content.trim().split(RegExp(r'\s+')).length;
+    final chapterRef =
+        _firestore.collection('stories').doc(storyId).collection('chapters');
+
+    final Map<String, dynamic> chapterData = {
+      'title': editorResult['title'],
+      'content': content,
+      'wordCount': wc,
+      'status': editorResult['status'],
+      if (editorResult.containsKey('audioUrl'))
+        'audioUrl': editorResult['audioUrl'],
+      if (editorResult.containsKey('storagePath'))
+        'storagePath': editorResult['storagePath'],
+      if (editorResult.containsKey('duration'))
+        'duration': editorResult['duration'],
+      if (editorResult.containsKey('narratorId'))
+        'narratorId': editorResult['narratorId'],
+      if (editorResult.containsKey('isPremiumOnly'))
+        'isPremiumOnly': editorResult['isPremiumOnly'],
+      if (editorResult.containsKey('hasPoll')) 'hasPoll': editorResult['hasPoll'],
+      if (editorResult.containsKey('pollQuestion'))
+        'pollQuestion': editorResult['pollQuestion'],
+      if (editorResult.containsKey('pollOptions'))
+        'pollOptions': editorResult['pollOptions'],
+    };
+
+    if (editorResult['deleteVoiceNote'] == true) {
+      chapterData['authorNoteAudioUrl'] = FieldValue.delete();
+    } else if (editorResult['authorVoiceNotePath'] != null) {
+      try {
+        final ref = _storage.ref().child(
+            'stories/$storyId/chapters/${chapterId ?? DateTime.now().millisecondsSinceEpoch}/author_note.m4a');
+
+        if (kIsWeb) {
+          final xfile = XFile(editorResult['authorVoiceNotePath']);
+          final bytes = await xfile.readAsBytes();
+          await ref.putData(bytes, SettableMetadata(contentType: 'audio/m4a'));
+        } else {
+          final file = File(editorResult['authorVoiceNotePath']);
+          await ref.putFile(file);
+        }
+        chapterData['authorNoteAudioUrl'] = await ref.getDownloadURL();
+      } catch (e) {
+        debugPrint('Sesli not yükleme hatası: $e');
+      }
+    }
+
+    final bool isOriginalStory = storyData['isOriginal'] == true;
+    final int freeChapters =
+        (storyData['freeChapters'] as num?)?.toInt() ?? 3;
+
+    Future<bool> resolveIsPaidChapter(String? targetId) async {
+      if (!isOriginalStory) return false;
+      if (targetId == null) {
+        final countSnap = await chapterRef.count().get();
+        return (countSnap.count ?? 0) >= freeChapters;
+      }
+      final ordered = await chapterRef.orderBy('publishedDate').get();
+      final idx = ordered.docs.indexWhere((d) => d.id == targetId);
+      return idx >= freeChapters;
+    }
+
+    final bool isPaidChapter = await resolveIsPaidChapter(chapterId);
+    if (isPaidChapter) {
+      chapterData['hasPrivateContent'] = true;
+      chapterData['isPaidLocked'] = true;
+      if (chapterId != null) {
+        chapterData['content'] = FieldValue.delete();
+      } else {
+        chapterData.remove('content');
+      }
+    } else {
+      chapterData['hasPrivateContent'] = false;
+      chapterData['isPaidLocked'] = false;
+    }
+
+    String targetChapterId;
+    if (chapterId != null) {
+      targetChapterId = chapterId;
+      final old = await chapterRef.doc(chapterId).get();
+      final oldData = old.data();
+      final int diff = wc - ((oldData?['wordCount'] as num?)?.toInt() ?? 0);
+
+      if (editorResult['hasPoll'] == true && oldData?['pollVotes'] == null) {
+        final opts = (editorResult['pollOptions'] as List?) ?? const [];
+        chapterData['pollVotes'] = {
+          for (int i = 0; i < opts.length; i++) i.toString(): 0,
+        };
+      }
+
+      await chapterRef.doc(chapterId).update(chapterData);
+      if (isPaidChapter) {
+        await chapterRef.doc(chapterId).collection('private').doc('content').set({
+          'content': content,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+      if (diff != 0) {
+        await _firestore
+            .collection('stories')
+            .doc(storyId)
+            .update({'stats.totalWords': FieldValue.increment(diff)});
+      }
+    } else {
+      chapterData['publishedDate'] = Timestamp.now();
+      chapterData['likes'] = 0;
+      chapterData['comments'] = 0;
+
+      if (editorResult['hasPoll'] == true) {
+        final opts = (editorResult['pollOptions'] as List?) ?? const [];
+        chapterData['pollVotes'] = {
+          for (int i = 0; i < opts.length; i++) i.toString(): 0,
+        };
+      }
+
+      final newChapterDoc = await chapterRef.add(chapterData);
+      targetChapterId = newChapterDoc.id;
+
+      if (isPaidChapter) {
+        await newChapterDoc.collection('private').doc('content').set({
+          'content': content,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      await _firestore.collection('stories').doc(storyId).update({
+        'stats.chapters': FieldValue.increment(1),
+        'stats.totalWords': FieldValue.increment(wc),
+        if (editorResult.containsKey('audioUrl')) 'podcast.isEnabled': true,
+      });
+
+      if (currentUid.isNotEmpty) {
+        await _firestore.collection('users').doc(currentUid).update({
+          'stats.chapters': FieldValue.increment(1),
+        });
+      }
+
+      if (isPublished) {
+        NotificationService.notifySubscribersOfNewChapter(
+          storyId: storyId,
+          storyTitle:
+              storyData['title']?.toString() ?? fallbackStoryTitle ?? 'Story',
+          chapterId: newChapterDoc.id,
+          chapterTitle: editorResult['title']?.toString() ??
+              fallbackChapterTitle ??
+              'New Chapter',
+          authorName:
+              currentUser?.displayName ?? fallbackAuthorName ?? 'Author',
+          authorImg: currentUser?.photoURL,
+        );
+      }
+    }
+
+    await ChapterVersionService.instance.snapshot(
+      storyId: storyId,
+      chapterId: targetChapterId,
+      title: (editorResult['title'] as String?) ?? '',
+      content: content,
+      status: (editorResult['status'] as String?) ?? '',
+      baseContent:
+          chapterId != null ? editorResult['originalContent'] as String? : null,
+      baseTitle: editorResult['originalTitle'] as String?,
+      source: (editorResult['versionSource'] as String?) ?? 'save',
+    );
+
+    final pollQuestion = (editorResult['pollQuestion'] as String?)?.trim() ?? '';
+    if (editorResult['hasPoll'] == true && pollQuestion.isNotEmpty) {
+      await CommunityPollService.instance.createOrUpdatePoll(
+        storyId: storyId,
+        chapterId: targetChapterId,
+        question: editorResult['pollQuestion'],
+        options: List<String>.from(editorResult['pollOptions'] ?? const []),
+      );
+    } else if (editorResult['hasPoll'] == false && chapterId != null) {
+      await CommunityPollService.instance.deletePoll(
+        storyId: storyId,
+        chapterId: chapterId,
+      );
+    }
+
+    if (currentUid.isNotEmpty) {
+      await HiveCacheService.delete(
+          '${HiveCacheService.keyAuthorStories}$currentUid');
+    }
+
+    return targetChapterId;
   }
 
   /// Check if a user is a co-author of a story

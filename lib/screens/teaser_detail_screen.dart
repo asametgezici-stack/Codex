@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../../models/story_teaser.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import 'discover_feed_item.dart';
 
 class TeaserDetailScreen extends StatefulWidget {
@@ -40,9 +42,7 @@ class _TeaserDetailScreenState extends State<TeaserDetailScreen> {
   Future<void> _fetchGlobalTeasers() async {
     if (_isLoadingMore || !_hasMoreGlobal) return;
 
-    setState(() {
-      _isLoadingMore = true;
-    });
+    setState(() => _isLoadingMore = true);
 
     try {
       Query query = FirebaseFirestore.instance
@@ -55,7 +55,6 @@ class _TeaserDetailScreenState extends State<TeaserDetailScreen> {
       }
 
       final snapshot = await query.get();
-
       if (snapshot.docs.isEmpty) {
         setState(() {
           _hasMoreGlobal = false;
@@ -76,25 +75,31 @@ class _TeaserDetailScreenState extends State<TeaserDetailScreen> {
         if (snapshot.docs.length < 10) _hasMoreGlobal = false;
       });
     } catch (e) {
-      debugPrint("Error fetching global teasers: $e");
-      setState(() {
-        _isLoadingMore = false;
-      });
+      debugPrint('Error fetching global teasers: $e');
+      if (mounted) setState(() => _isLoadingMore = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    const tDark = FolioTokens.dark;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: tDark.bgCanvas,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon:
-              const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+        leading: Padding(
+          padding: const EdgeInsets.all(6),
+          child: FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 38,
+            borderRadius: 10,
+            backgroundColor: tDark.surfaceCard.withValues(alpha: 0.85),
+            iconColor: tDark.inkPrimary,
+            borderColor: tDark.borderSubtle,
+            onPressed: () => Navigator.pop(context),
+          ),
         ),
       ),
       body: PageView.builder(
@@ -108,8 +113,8 @@ class _TeaserDetailScreenState extends State<TeaserDetailScreen> {
         },
         itemBuilder: (context, index) {
           if (index == _teasers.length) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.white),
+            return Center(
+              child: CircularProgressIndicator(color: tDark.signalCoral),
             );
           }
           return DiscoverFeedItem(teaser: _teasers[index]);

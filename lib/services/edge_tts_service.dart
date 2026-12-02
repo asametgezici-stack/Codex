@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -50,9 +51,11 @@ class EdgeTtsService {
   Function(bool)? onSpeakingStateChanged;
   Function(bool)? onPausedStateChanged;
   Function(double)? onProgressChanged;
+  StreamSubscription<PlayerState>? _playerStateSub;
+  StreamSubscription<Duration>? _positionSub;
 
   EdgeTtsService() {
-    _audioPlayer.onPlayerStateChanged.listen((state) {
+    _playerStateSub = _audioPlayer.onPlayerStateChanged.listen((state) {
       if (state == PlayerState.completed) {
         isSpeaking = false;
         isPaused = false;
@@ -62,7 +65,7 @@ class EdgeTtsService {
       }
     });
 
-    _audioPlayer.onPositionChanged.listen((position) async {
+    _positionSub = _audioPlayer.onPositionChanged.listen((position) async {
       var duration = await _audioPlayer.getDuration();
       if (duration != null && duration.inMilliseconds > 0) {
         onProgressChanged
@@ -176,13 +179,16 @@ class EdgeTtsService {
             "&Sec-MS-GEC-Version=" +
             secMsGecVersion;
 
+    HttpClient? client;
+    WebSocket? ws;
+    IOSink? fileStream;
     try {
       debugPrint("EdgeTtsService: Connecting to WebSocket...");
-      var client = HttpClient();
+      client = HttpClient();
       client.userAgent =
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
 
-      final ws = await WebSocket.connect(url,
+      ws = await WebSocket.connect(url,
           headers: {
             "Pragma": "no-cache",
             "Cache-Control": "no-cache",
@@ -240,17 +246,21 @@ class EdgeTtsService {
       Directory tempDir = await getTemporaryDirectory();
       File audioFile = File(tempDir.path + '/edge_tts_output.mp3');
       if (audioFile.existsSync()) audioFile.deleteSync();
-      var fileStream = audioFile.openWrite(mode: FileMode.append);
+      final sink = audioFile.openWrite(mode: FileMode.append);
+      fileStream = sink;
+      final socket = ws;
 
       bool receivedAudio = false;
 
-      await for (var data in ws) {
+      await for (var data in socket) {
         if (data is String) {
-          debugPrint("EdgeTtsService TEXT Data received: \$data");
+          debugPrint("EdgeTtsService TEXT Data received: $data");
           if (data.contains("Path: turn.end") ||
               data.contains("Path:turn.end")) {
-            await fileStream.close();
-            await ws.close();
+            await sink.close();
+            fileStream = null;
+            await socket.close();
+            ws = null;
             break;
           }
         } else if (data is List<int>) {
@@ -261,8 +271,6 @@ class EdgeTtsService {
           receivedAudio = true;
           final binaryData = data;
 
-          // Edge TTS sends a text header before the audio data in the binary message.
-          // It's separated by \r\n\r\n (13, 10, 13, 10) or "Path:audio\r\n"
           int headerEndIndex = -1;
           for (int i = 0; i < binaryData.length - 3; i++) {
             if (binaryData[i] == 13 &&
@@ -274,20 +282,16 @@ class EdgeTtsService {
             }
           }
           if (headerEndIndex != -1) {
-            fileStream.add(binaryData.sublist(headerEndIndex));
+            sink.add(binaryData.sublist(headerEndIndex));
           } else {
-            // If there's no header found, it might be pure audio data.
-            // Although Edge normally prepends headers to all binary messages,
-            // we'll just append it all if we fail to find the separator, to be safe.
-            fileStream.add(binaryData);
+            sink.add(binaryData);
           }
         } else {
           debugPrint(
-              "EdgeTtsService: Unknown data chunk type: \${data.runtimeType}");
+              "EdgeTtsService: Unknown data chunk type: ${data.runtimeType}");
         }
       }
 
-      client.close();
       if (receivedAudio) return audioFile;
       return null;
     } on SocketException catch (e, stackTrace) {
@@ -308,6 +312,14 @@ class EdgeTtsService {
           "\\n" +
           stackTrace.toString());
       return null;
+    } finally {
+      try {
+        await fileStream?.close();
+      } catch (_) {}
+      try {
+        await ws?.close();
+      } catch (_) {}
+      client?.close(force: true);
     }
   }
 
@@ -494,6 +506,8 @@ class EdgeTtsService {
   }
 
   void dispose() {
+    _playerStateSub?.cancel();
+    _positionSub?.cancel();
     _audioPlayer.dispose();
   }
 }

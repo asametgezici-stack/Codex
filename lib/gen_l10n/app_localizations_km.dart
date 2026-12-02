@@ -6960,7 +6960,7 @@ class AppLocalizationsKm extends AppLocalizations {
       'ឧទាហរណ៍៖ Codex 3.2 ការធ្វើបច្ចុប្បន្នភាពសំខាន់ៗ!';
 
   @override
-  String get yeniBolumOlusturVe => 'បង្កើត និងដំឡើងភាគថាសថ្មី។';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'បង្កើតសេចក្តីព្រាងដោយស្វ័យប្រវត្តិ';

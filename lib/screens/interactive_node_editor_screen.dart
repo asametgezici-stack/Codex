@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 class InteractiveNodeEditorScreen extends StatefulWidget {
   final String storyId;
@@ -47,6 +49,13 @@ class _InteractiveNodeEditorScreenState
         _options = List<Map<String, dynamic>>.from(data['options']);
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAllNodes() async {
@@ -102,7 +111,7 @@ class _InteractiveNodeEditorScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red));
+            SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -121,17 +130,21 @@ class _InteractiveNodeEditorScreenState
   }
 
   Future<void> _quickCreateAndLinkNode(int optionIndex) async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     final optionText = _options[optionIndex]['text']?.toString() ?? '';
-    final placeholderTitle =
-        optionText.isEmpty ? "Yeni Bölüm" : "Bölüm: $optionText";
+    final isTr = l10n.localeName == 'tr';
+    final placeholderTitle = optionText.isEmpty
+        ? (isTr ? 'Yeni Bölüm' : 'New Chapter')
+        : '${l10n.chapter}: $optionText';
 
     setState(() => _isSaving = true);
 
     try {
       final data = {
         'title': placeholderTitle,
-        'content': 'Hikayenin bu kısmını henüz yazmadınız...',
+        'content': isTr
+            ? 'Hikayenin bu kısmını henüz yazmadınız...'
+            : 'Write this part of the story...',
         'isEndNode': false,
         'options': [],
         'isRoot': false,
@@ -154,14 +167,14 @@ class _InteractiveNodeEditorScreenState
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.yeniBolumOlusturulduVe),
+          content: Text('${l10n.yeniBolumOlusturulduVe}: $placeholderTitle'),
           backgroundColor: Colors.green,
         ));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.hataE), backgroundColor: Colors.red));
+            SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -176,159 +189,248 @@ class _InteractiveNodeEditorScreenState
 
   void _showTargetNodePicker(int optionIndex) {
     showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-        builder: (ctx) {
-          return Container(
-            height: 400,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppLocalizations.of(context)!.selectTargetNode,
-                    style: GoogleFonts.montserrat(
-                        fontWeight: FontWeight.bold, fontSize: 18)),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: _allNodes.length,
-                    itemBuilder: (ctx, idx) {
-                      final node = _allNodes[idx];
-                      final nodeData = node.data() as Map<String, dynamic>;
-
-                      // Kendisini secmesini engellemek isterseniz:
-                      if (widget.nodeDoc != null &&
-                          node.id == widget.nodeDoc!.id) {
-                        return const SizedBox.shrink();
-                      }
-
-                      return ListTile(
-                        title: Text(nodeData['title'] ??
-                            AppLocalizations.of(context)!.notSet),
-                        subtitle: Text((nodeData['content'] ?? '')
-                            .toString()
-                            .replaceAll('\n', ' ')
-                            .substring(
-                                0,
-                                (nodeData['content']?.length ?? 0) > 30
-                                    ? 30
-                                    : (nodeData['content']?.length ?? 0))),
-                        onTap: () {
-                          setState(() {
-                            _options[optionIndex]['targetNodeId'] = node.id;
-                          });
-                          Navigator.pop(ctx);
-                        },
-                      );
-                    },
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Container(
+          height: 440,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: BoxDecoration(
+            color: t.surfaceCard,
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius)),
+            border: Border.all(
+                color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: t.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const Divider(),
-                ListTile(
-                  leading:
-                      const Icon(Icons.add_task_rounded, color: Colors.green),
-                  title: Text(l10n.yeniBolumOlusturVe, style: TextStyle(
-                          color: Colors.green, fontWeight: FontWeight.bold)),
-                  subtitle: Text(l10n.otomatikTaslakOlusturur),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _quickCreateAndLinkNode(optionIndex);
+              ),
+              Text(
+                AppLocalizations.of(context)!.selectTargetNode,
+                style:
+                    FolioTypography.display(fontSize: 18, color: t.inkPrimary),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _allNodes.length,
+                  itemBuilder: (ctx, idx) {
+                    final node = _allNodes[idx];
+                    final nodeData = node.data() as Map<String, dynamic>;
+
+                    if (widget.nodeDoc != null &&
+                        node.id == widget.nodeDoc!.id) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final rawContent = (nodeData['content'] ?? '')
+                        .toString()
+                        .replaceAll('\n', ' ');
+                    final previewContent = rawContent.length > 36
+                        ? '${rawContent.substring(0, 36)}...'
+                        : rawContent;
+                    final bool isRoot = nodeData['isRoot'] == true;
+                    return ListTile(
+                      leading: Icon(
+                        isRoot ? Icons.flag_rounded : Icons.article_outlined,
+                        color: isRoot ? t.signalCoral : t.inkSecondary,
+                      ),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              nodeData['title'] ??
+                                  AppLocalizations.of(context)!.notSet,
+                              style: FolioTypography.body(
+                                  fontWeight: FontWeight.w700,
+                                  color: t.inkPrimary),
+                            ),
+                          ),
+                          if (isRoot)
+                            FolioMonoBadge(
+                              label: 'KÖK',
+                              backgroundColor:
+                                  t.signalCoral.withValues(alpha: 0.14),
+                              textColor: t.signalCoral,
+                            ),
+                        ],
+                      ),
+                      subtitle: Text(
+                        previewContent,
+                        style: FolioTypography.body(
+                            fontSize: 12, color: t.inkSecondary),
+                      ),
+                      onTap: () {
+                        setState(() {
+                          _options[optionIndex]['targetNodeId'] = node.id;
+                        });
+                        Navigator.pop(ctx);
+                      },
+                    );
                   },
                 ),
-                ListTile(
-                  leading: const Icon(Icons.link_off_rounded, color: Colors.grey),
-                  title: Text(AppLocalizations.of(context)!.unlinked,
-                      style: const TextStyle(
-                          color: Colors.grey, fontWeight: FontWeight.bold)),
-                  onTap: () {
-                    setState(() {
-                      _options[optionIndex]['targetNodeId'] = null;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                )
-              ],
-            ),
-          );
-        });
+              ),
+              Divider(color: t.borderSubtle, thickness: FolioMetrics.hairline),
+              ListTile(
+                leading:
+                    Icon(Icons.add_task_rounded, color: t.statusSuccess),
+                title: Text(
+                  l10n.yeniBolumOlusturVe,
+                  style: FolioTypography.body(
+                      fontWeight: FontWeight.w700, color: t.statusSuccess),
+                ),
+                subtitle: Text(
+                  l10n.otomatikTaslakOlusturur,
+                  style: FolioTypography.body(
+                      fontSize: 12, color: t.inkSecondary),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _quickCreateAndLinkNode(optionIndex);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.link_off_rounded, color: t.inkMuted),
+                title: Text(
+                  AppLocalizations.of(context)!.unlinked,
+                  style: FolioTypography.body(
+                      fontWeight: FontWeight.w700, color: t.inkMuted),
+                ),
+                onTap: () {
+                  setState(() {
+                    _options[optionIndex]['targetNodeId'] = null;
+                  });
+                  Navigator.pop(ctx);
+                },
+              )
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final t = context.folio;
 
     return Scaffold(
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(widget.nodeDoc == null
-            ? AppLocalizations.of(context)!.addNode
-            : AppLocalizations.of(context)!.editNode),
-        backgroundColor: theme.scaffoldBackgroundColor,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leadingWidth: 58,
+        leading: Center(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+              size: 38,
+              backgroundColor: t.surfaceCard,
+              iconColor: t.inkPrimary,
+            ),
+          ),
+        ),
+        title: Text(
+          widget.nodeDoc == null
+              ? AppLocalizations.of(context)!.addNode
+              : AppLocalizations.of(context)!.editNode,
+          style: FolioTypography.display(fontSize: 18, color: t.inkPrimary),
+        ),
         actions: [
-          IconButton(
-            icon: _isSaving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.check),
-            onPressed: _isSaving ? null : _saveNode,
-            tooltip: AppLocalizations.of(context)!.save,
-          )
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FolioIconButton(
+              icon: _isSaving ? Icons.hourglass_top_rounded : Icons.check_rounded,
+              tooltip: AppLocalizations.of(context)!.save,
+              onPressed: _isSaving ? null : _saveNode,
+              size: 38,
+              backgroundColor: t.signalCoral,
+              iconColor: Colors.white,
+            ),
+          ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: FolioMetrics.hairline, color: t.borderSubtle),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Düğüm Başlığı - DÜZELTİLDİ: Decoration eklendi
             TextField(
               controller: _titleController,
-              style: GoogleFonts.montserrat(
-                  fontSize: 20, fontWeight: FontWeight.bold),
+              style: FolioTypography.display(fontSize: 19, color: t.inkPrimary),
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.nodeTitle,
                 hintText: AppLocalizations.of(context)!.nodeTitleHint,
-                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: t.surfaceCard,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
               ),
             ),
             const SizedBox(height: 16),
 
-            // Düğüm İçeriği
             TextField(
               controller: _contentController,
               maxLines: 8,
+              style: FolioTypography.body(color: t.inkPrimary),
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.nodeContent,
                 alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: t.surfaceCard,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
                 hintText: AppLocalizations.of(context)!.nodeContentHint,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
-            // Hikaye Sonu mu?
-            Container(
-              decoration: BoxDecoration(
-                color: _isEndNode
-                    ? Colors.red.withValues(alpha: 0.1)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: _isEndNode
-                        ? Colors.red.withValues(alpha: 0.5)
-                        : Colors.grey.withValues(alpha: 0.3)),
-              ),
+            FolioBentoCard(
+              borderRadius: FolioMetrics.midRadius,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              backgroundColor: _isEndNode
+                  ? t.statusDanger.withValues(alpha: 0.08)
+                  : t.surfaceCard,
+              borderColor: _isEndNode ? t.statusDanger : t.borderSubtle,
               child: CheckboxListTile(
-                title: Text(AppLocalizations.of(context)!.nodeIsEnd,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(AppLocalizations.of(context)!.nodeIsEndDesc),
+                title: Text(
+                  AppLocalizations.of(context)!.nodeIsEnd,
+                  style: FolioTypography.body(
+                      fontWeight: FontWeight.w700, color: t.inkPrimary),
+                ),
+                subtitle: Text(
+                  AppLocalizations.of(context)!.nodeIsEndDesc,
+                  style: FolioTypography.body(
+                      fontSize: 12.5, color: t.inkSecondary),
+                ),
                 value: _isEndNode,
-                activeColor: Colors.red,
+                activeColor: t.statusDanger,
                 onChanged: (val) {
                   setState(() => _isEndNode = val ?? false);
                 },
@@ -336,37 +438,46 @@ class _InteractiveNodeEditorScreenState
             ),
             const SizedBox(height: 24),
 
-            // Sadece endNode DEGILSE secenekleri goster
             if (!_isEndNode) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppLocalizations.of(context)!.options,
-                      style: GoogleFonts.montserrat(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: FolioSectionHeader(
+                      title: AppLocalizations.of(context)!.options,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
                   if (_options.length < 2)
-                    TextButton.icon(
+                    FolioTactileButton(
+                      label: AppLocalizations.of(context)!.addOption,
+                      leadingIcon: Icons.add_rounded,
+                      variant: FolioButtonVariant.outlineHairline,
+                      height: 38,
                       onPressed: _addOption,
-                      icon: const Icon(Icons.add),
-                      label: Text(AppLocalizations.of(context)!.addOption),
-                      style: TextButton.styleFrom(foregroundColor: Colors.orange),
                     )
                   else
-                    Text(l10n.enFazla2Secenek, style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+                    FolioMonoBadge(
+                      label: l10n.enFazla2Secenek,
+                      backgroundColor: t.surfaceElevated,
+                      textColor: t.inkMuted,
+                    ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               if (_options.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                FolioBentoCard(
+                  borderRadius: FolioMetrics.midRadius,
+                  padding: const EdgeInsets.all(20),
+                  backgroundColor: t.surfaceCard,
+                  borderColor: t.borderSubtle,
+                  child: Center(
+                    child: Text(
+                      l10n.henuzOkurKarariEklemediniznen,
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.body(color: t.inkMuted),
+                    ),
                   ),
-                  child: Text(l10n.henuzOkurKarariEklemediniznen, textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey)),
                 )
               else
                 ListView.builder(
@@ -377,7 +488,6 @@ class _InteractiveNodeEditorScreenState
                     final option = _options[i];
                     String targetName = "Bağlanmadı!";
                     if (option['targetNodeId'] != null) {
-                      // Hizlica node ismini allNodes icinde bulalim
                       final targetDoc = _allNodes
                           .where((doc) => doc.id == option['targetNodeId'])
                           .toList();
@@ -390,16 +500,21 @@ class _InteractiveNodeEditorScreenState
                       }
                     }
 
+                    final bool isLinked = option['targetNodeId'] != null;
+                    final bool isSelfLoop = isLinked &&
+                        widget.nodeDoc != null &&
+                        option['targetNodeId'] == widget.nodeDoc!.id;
                     return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
+                      margin: const EdgeInsets.only(bottom: 14),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey[50],
-                        borderRadius: BorderRadius.circular(16),
+                        color: t.surfaceCard,
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
                         border: Border.all(
-                          color: option['targetNodeId'] == null
-                              ? Colors.orange.withValues(alpha: 0.3)
-                              : Colors.orange.withValues(alpha: 0.2),
-                          width: 1.5,
+                          color: !isLinked
+                              ? t.signalCoral.withValues(alpha: 0.65)
+                              : (isSelfLoop ? t.statusWarning : t.statusSuccess),
+                          width: 1.2,
                         ),
                       ),
                       child: Column(
@@ -412,35 +527,42 @@ class _InteractiveNodeEditorScreenState
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: Colors.orange.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
+                                    color: t.contrastBlock,
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.innerRadius),
                                   ),
                                   child: Center(
-                                    child: Text("${i + 1}",
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.orange)),
+                                    child: Text(
+                                      "${i + 1}",
+                                      style: FolioTypography.mono(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: t.contrastInk,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
-                                  Expanded(
-                                    child: TextFormField(
-                                      initialValue: option['text'],
-                                      style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600),
-                                      decoration: InputDecoration(
-                                        hintText: l10n.secenekI1Orn,
-                                        isDense: true,
-                                        border: InputBorder.none,
-                                      ),
-                                      onChanged: (v) => option['text'] = v,
+                                Expanded(
+                                  child: TextFormField(
+                                    initialValue: option['text'],
+                                    style: FolioTypography.body(
+                                      fontWeight: FontWeight.w600,
+                                      color: t.inkPrimary,
                                     ),
+                                    decoration: InputDecoration(
+                                      hintText: l10n.secenekI1Orn,
+                                      hintStyle: FolioTypography.body(
+                                          color: t.inkMuted),
+                                      isDense: true,
+                                      border: InputBorder.none,
+                                    ),
+                                    onChanged: (v) => option['text'] = v,
                                   ),
+                                ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      color: Colors.red, size: 20),
+                                  icon: Icon(Icons.delete_outline_rounded,
+                                      color: t.statusDanger, size: 20),
                                   onPressed: () => _removeOption(i),
                                 )
                               ],
@@ -448,44 +570,50 @@ class _InteractiveNodeEditorScreenState
                           ),
                           InkWell(
                             onTap: () => _showTargetNodePicker(i),
+                            borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(FolioMetrics.midRadius)),
                             child: Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 12),
+                                  horizontal: 14, vertical: 11),
                               decoration: BoxDecoration(
-                                color: option['targetNodeId'] == null
-                                    ? Colors.orange.withValues(alpha: 0.1)
-                                    : Colors.orange.withValues(alpha: 0.05),
+                                color: t.bgCanvas,
                                 borderRadius: const BorderRadius.vertical(
-                                    bottom: Radius.circular(14)),
+                                    bottom:
+                                        Radius.circular(FolioMetrics.midRadius)),
+                                border: Border(
+                                  top: BorderSide(
+                                      color: t.borderSubtle,
+                                      width: FolioMetrics.hairline),
+                                ),
                               ),
                               child: Row(
                                 children: [
                                   Icon(
-                                    option['targetNodeId'] == null
+                                    !isLinked
                                         ? Icons.link_off_rounded
                                         : Icons.link_rounded,
                                     size: 16,
-                                    color: option['targetNodeId'] == null
-                                        ? Colors.orange
-                                        : Colors.orange,
+                                    color: !isLinked
+                                        ? t.signalCoral
+                                        : t.statusSuccess,
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      option['targetNodeId'] == null
+                                      !isLinked
                                           ? "BİR YERE BAĞLANMADI (Seçmek için dokun)"
                                           : "Hedef: $targetName",
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: option['targetNodeId'] == null
-                                              ? Colors.orange
-                                              : Colors.orange,
-                                          fontWeight: FontWeight.bold),
+                                      style: FolioTypography.mono(
+                                        fontSize: 11,
+                                        color: !isLinked
+                                            ? t.signalCoral
+                                            : t.statusSuccess,
+                                      ),
                                     ),
                                   ),
-                                  const Icon(Icons.keyboard_arrow_down_rounded,
-                                      size: 18, color: Colors.grey),
+                                  Icon(Icons.keyboard_arrow_down_rounded,
+                                      size: 18, color: t.inkMuted),
                                 ],
                               ),
                             ),

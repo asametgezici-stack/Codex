@@ -1,6 +1,8 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../theme/app_theme.dart';
 import '../../../../widgets/poster_card.dart';
 import '../../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
@@ -14,15 +16,15 @@ class ExploreGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = CodexTokens.of(context);
     if (stories.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 64, color: Colors.grey.withValues(alpha: 0.5)),
+            Icon(Icons.search_off_rounded, size: 64, color: t.textMuted),
             const SizedBox(height: 16),
-            Text(l10n.noResultsFound, style: TextStyle(color: Colors.grey, fontSize: 18)),
+            Text(l10n.noResultsFound, style: GoogleFonts.outfit(color: t.textSecondary, fontSize: 18)),
           ],
         ),
       );

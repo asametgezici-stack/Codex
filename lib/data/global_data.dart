@@ -29,20 +29,3 @@ const List<String> allAppCategories = [
   'Felsefe',
   'Novella',
 ];
-
-List<Map<String, dynamic>> allAppStories = [
-  {
-    "title": "Karanlık Sular",
-    "author": "Ahmet Yılmaz",
-    "img": "https://picsum.photos/200/300?random=1",
-    "category": "Gerilim",
-    "summary": "Derin sularda geçen bir hayatta kalma mücadelesi.",
-  },
-  {
-    "title": "Mars Günlükleri",
-    "author": "Elif S.",
-    "img": "https://picsum.photos/200/300?random=6",
-    "category": "Bilim Kurgu",
-    "summary": "Kızıl gezegende yaşamın ilk adımları.",
-  },
-];

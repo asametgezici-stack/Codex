@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../services/notification_service.dart';
 import 'package:codex_app/models/chat_message.dart';
@@ -30,7 +31,7 @@ class ChatService {
   }
 
   Stream<QuerySnapshot> streamChats(String currentUserId,
-      {bool isMatch = false}) {
+      {bool isMatch = false, int limit = 40}) {
     var query = _db
         .collection('chats')
         .where('participants', arrayContains: currentUserId);
@@ -39,7 +40,10 @@ class ChatService {
       query = query.where('isMatch', isEqualTo: true);
     }
 
-    return query.orderBy('lastMessageTimestamp', descending: true).snapshots();
+    return query
+        .orderBy('lastMessageTimestamp', descending: true)
+        .limit(limit)
+        .snapshots();
   }
 
   Stream<QuerySnapshot> streamMessages(String chatId, {int limit = 20}) {
@@ -77,15 +81,16 @@ class ChatService {
       messageData['replyTo'] = replyTo;
     }
 
-    await _db
+    final msgRef = _db
         .collection('chats')
         .doc(chatId)
         .collection('messages')
-        .add(messageData);
+        .doc();
+    await msgRef.set(messageData);
 
     // Update Local Cache Immediately
     final localMsg = ChatMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(), // Temp ID
+      id: msgRef.id,
       senderId: senderId,
       receiverId: receiverId,
       content: content,
@@ -105,29 +110,34 @@ class ChatService {
       'participants': [senderId, receiverId],
     }, SetOptions(merge: true));
 
-    // Send Notification
-    if (senderName != null) {
-      final batch = _db.batch();
-      final receiverRef = _db.collection('users').doc(receiverId);
+    // Send Notification (deterministic ID prevents duplicates with backend trigger)
+    final resolvedSenderName = (senderName != null && senderName.trim().isNotEmpty)
+        ? senderName.trim()
+        : (FirebaseAuth.instance.currentUser?.displayName?.trim().isNotEmpty == true
+            ? FirebaseAuth.instance.currentUser!.displayName!.trim()
+            : 'Yeni Mesaj');
 
-      batch.update(receiverRef, {
+    try {
+      await _db.collection('users').doc(receiverId).update({
         'unreadMessagesCount': FieldValue.increment(1),
       });
-
-      await batch.commit();
-
-      NotificationService.sendInAppNotification(
-        targetUserId: receiverId,
-        title: senderName,
-        body: type == 'image'
-            ? '📸 Fotoğraf gönderdi'
-            : (type == 'teaser' ? 'Sana bir hikaye gönderdi.' : content),
-        type: 'chat',
-        senderName: senderName,
-        senderImg: senderImg,
-        relatedId: chatId,
-      );
+    } catch (e) {
+      debugPrint('Okunmamış mesaj sayacı güncellenemedi: $e');
     }
+
+    await NotificationService.sendInAppNotification(
+      targetUserId: receiverId,
+      title: resolvedSenderName,
+      body: type == 'image'
+          ? '📸 Fotoğraf gönderdi'
+          : (type == 'teaser' ? 'Sana bir hikaye gönderdi.' : content),
+      type: 'chat',
+      senderName: resolvedSenderName,
+      senderImg: senderImg ?? FirebaseAuth.instance.currentUser?.photoURL,
+      relatedId: chatId,
+      notificationId: 'chat_msg_${msgRef.id}',
+      data: {'chatId': chatId},
+    );
   }
 
   Future<void> resetUnreadMessagesCount(String userId) async {

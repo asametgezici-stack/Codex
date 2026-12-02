@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,9 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/notification_service.dart';
 import '../services/feedback_service.dart';
 import '../widgets/notification/notification_tile.dart';
@@ -100,29 +102,43 @@ class _NotificationScreenState extends State<NotificationScreen>
 
   void _showDeleteConfirmDialog() {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Text(
           l10n.deleteAllConfirm,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : Colors.black87,
+          style: FolioTypography.display(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: t.inkPrimary,
           ),
         ),
         content: Text(
           l10n.deleteAllWarning,
-          style: GoogleFonts.outfit(
-            color: isDark ? Colors.white70 : Colors.black54,
+          style: FolioTypography.body(
+            fontSize: 14,
+            height: 1.45,
+            color: t.inkSecondary,
           ),
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel, style: TextStyle(color: isDark ? Colors.white70 : Colors.black54)),
+            child: Text(
+              l10n.cancel,
+              style: FolioTypography.body(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: t.inkMuted,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -130,10 +146,21 @@ class _NotificationScreenState extends State<NotificationScreen>
               NotificationService.deleteAllNotifications();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              backgroundColor: t.statusDanger,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              ),
             ),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.delete.toUpperCase(),
+              style: FolioTypography.display(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
           ),
         ],
       ),
@@ -162,9 +189,15 @@ class _NotificationScreenState extends State<NotificationScreen>
 
     if (mounted) {
       final l10n = AppLocalizations.of(context)!;
+      final t = context.folio;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(l10n.feedbackSent), backgroundColor: Colors.green),
+          content: Text(
+            l10n.feedbackSent,
+            style: FolioTypography.body(color: Colors.white),
+          ),
+          backgroundColor: t.statusSuccess,
+        ),
       );
     }
   }
@@ -175,10 +208,18 @@ class _NotificationScreenState extends State<NotificationScreen>
       return const WebNotificationScreen();
     }
     final l10n = AppLocalizations.of(context)!;
-    if (currentUserId.isEmpty)
-      return Scaffold(body: Center(child: Text(l10n.pleaseLogin)));
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
+    if (currentUserId.isEmpty) {
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: Center(
+          child: Text(
+            l10n.pleaseLogin,
+            style: FolioTypography.body(color: t.inkSecondary),
+          ),
+        ),
+      );
+    }
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = kIsWeb || screenWidth >= 900;
@@ -186,34 +227,50 @@ class _NotificationScreenState extends State<NotificationScreen>
     final bodyScrollView = NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         SliverAppBar(
-          expandedHeight: 120.0,
+          expandedHeight: 112.0,
           floating: false,
           pinned: true,
           stretch: true,
-          backgroundColor: isDark
-              ? const Color(0xFF0D0D1A).withValues(alpha: 0.9)
-              : Colors.grey.shade50.withValues(alpha: 0.9),
+          backgroundColor: t.bgCanvas,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leadingWidth: Navigator.canPop(context) ? 58 : 0,
+          leading: Navigator.canPop(context)
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+                  child: FolioIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    size: 40,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                )
+              : null,
           actions: [
-            IconButton(
-              icon: Icon(
-                Icons.delete_sweep_outlined,
-                color: isDark ? Colors.white70 : Colors.black54,
+            Padding(
+              padding: const EdgeInsets.only(right: 14, top: 8, bottom: 8),
+              child: FolioIconButton(
+                icon: Icons.delete_sweep_outlined,
+                size: 40,
+                tooltip: l10n.deleteAllConfirm,
+                onPressed: _showDeleteConfirmDialog,
               ),
-              tooltip: l10n.deleteAllConfirm,
-              onPressed: _showDeleteConfirmDialog,
             ),
           ],
           flexibleSpace: FlexibleSpaceBar(
-            title: Text(
-              l10n.notificationsTitle,
-              style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
-                letterSpacing: -0.5,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
+            titlePadding: const EdgeInsetsDirectional.only(
+              start: 20,
+              end: 64,
+              bottom: 14,
             ),
-            centerTitle: true,
+            title: FolioMonoBadge(
+              label: folioUpper(context, l10n.notificationsTitle),
+              backgroundColor: t.surfaceElevated,
+              textColor: t.inkPrimary,
+              borderColor: t.borderSubtle,
+              fontSize: 12.5,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            ),
+            centerTitle: false,
           ),
         ),
         SliverPersistentHeader(
@@ -221,15 +278,33 @@ class _NotificationScreenState extends State<NotificationScreen>
           delegate: _SliverAppBarDelegate(
             TabBar(
               controller: _tabController,
-              indicatorColor: Colors.orangeAccent,
-              labelColor: isDark ? Colors.white : Colors.black,
-              unselectedLabelColor: Colors.grey,
+              indicator: BoxDecoration(
+                color: t.contrastBlock,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorPadding: const EdgeInsets.all(4),
+              dividerColor: Colors.transparent,
+              labelColor: t.contrastInk,
+              unselectedLabelColor: t.inkMuted,
+              labelStyle: FolioTypography.mono(
+                color: t.contrastInk,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.9,
+              ),
+              unselectedLabelStyle: FolioTypography.mono(
+                color: t.inkMuted,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.9,
+              ),
               tabs: [
                 Tab(text: l10n.all.toUpperCase()),
                 Tab(text: l10n.systemAndFeedback.toUpperCase()),
               ],
             ),
-            isDark,
+            context.isDarkFolio,
           ),
         ),
       ],
@@ -238,11 +313,18 @@ class _NotificationScreenState extends State<NotificationScreen>
         children: [
           _buildNotificationList(filterTypes: [
             'like',
+            'like_comment',
             'comment',
             'inline_comment',
             'follow',
             'gift',
+            'gift_chapter',
             'chapter',
+            'new_chapter',
+            'new_story',
+            'mention',
+            'co_author_invite',
+            'chat',
             'social_interaction',
             'social_reply',
             'story_like',
@@ -254,7 +336,7 @@ class _NotificationScreenState extends State<NotificationScreen>
     );
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+      backgroundColor: t.bgCanvas,
       body: isDesktop
           ? Center(
               child: ConstrainedBox(
@@ -267,7 +349,7 @@ class _NotificationScreenState extends State<NotificationScreen>
   }
 
   Widget _buildSystemTabWithFeedback(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Column(
       children: [
         Expanded(
@@ -275,19 +357,31 @@ class _NotificationScreenState extends State<NotificationScreen>
             length: 2,
             child: Column(
               children: [
-                TabBar(
-                  labelColor: Colors.orange,
-                  unselectedLabelColor: Colors.grey,
-                  indicatorColor: Colors.orange,
-                  labelStyle: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w700, fontSize: 12),
-                  unselectedLabelStyle: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w500, fontSize: 12),
-                  dividerColor: Colors.transparent,
-                  tabs: [
-                    Tab(text: l10n.systemMessage),
-                    Tab(text: l10n.sendFeedback),
-                  ],
+                Container(
+                  color: t.bgCanvas,
+                  child: TabBar(
+                    labelColor: t.signalCoral,
+                    unselectedLabelColor: t.inkMuted,
+                    indicatorColor: t.signalCoral,
+                    indicatorWeight: 2,
+                    labelStyle: FolioTypography.mono(
+                      color: t.signalCoral,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11,
+                      letterSpacing: 0.8,
+                    ),
+                    unselectedLabelStyle: FolioTypography.mono(
+                      color: t.inkMuted,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 11,
+                      letterSpacing: 0.8,
+                    ),
+                    dividerColor: t.borderSubtle,
+                    tabs: [
+                      Tab(text: l10n.systemMessage.toUpperCase()),
+                      Tab(text: l10n.sendFeedback.toUpperCase()),
+                    ],
+                  ),
                 ),
                 Expanded(
                   child: TabBarView(
@@ -314,119 +408,75 @@ class _NotificationScreenState extends State<NotificationScreen>
   }
 
   Widget _buildFeedbackView(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     return Column(
       children: [
-        // Glassmorphic Feedback Form
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.white.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.black.withValues(alpha: 0.05),
+        // Feedback Form
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: FolioBentoCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FolioMonoBadge(
+                  label: folioUpper(context, l10n.sendFeedback),
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                  textColor: t.signalCoral,
+                  borderColor: t.signalCoral.withValues(alpha: 0.25),
+                  fontSize: 11.5,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4.5,
+                  ),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark
-                        ? Colors.black.withValues(alpha: 0.2)
-                        : Colors.grey.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.sendFeedback,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w700, fontSize: 15)),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _feedbackController,
-                    maxLines: 2,
-                    style: GoogleFonts.outfit(fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: l10n.feedbackPlaceholder,
-                      hintStyle: GoogleFonts.outfit(
-                          color: Colors.grey, fontSize: 13),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(
-                              color: isDark
-                                  ? Colors.white12
-                                  : Colors.grey.shade300)),
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(
-                              color: isDark
-                                  ? Colors.white12
-                                  : Colors.grey.shade300)),
-                      focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                              color: Colors.orange, width: 1.5)),
-                      filled: true,
-                      fillColor: isDark
-                          ? Colors.white.withValues(alpha: 0.04)
-                          : Colors.grey.shade50,
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _feedbackController,
+                  maxLines: 3,
+                  style: FolioTypography.body(fontSize: 14, color: t.inkPrimary),
+                  decoration: InputDecoration(
+                    hintText: l10n.feedbackPlaceholder,
+                    hintStyle: FolioTypography.body(
+                      color: t.inkMuted,
+                      fontSize: 13.5,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.orange.withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed:
-                            _isSendingFeedback ? null : _sendFeedback,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 10),
-                        ),
-                        child: _isSendingFeedback
-                            ? const SizedBox(
-                                height: 16,
-                                width: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white))
-                            : Text(l10n.send,
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(
+                        color: t.borderSubtle,
+                        width: FolioMetrics.hairline,
                       ),
                     ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(
+                        color: t.borderSubtle,
+                        width: FolioMetrics.hairline,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                      borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+                    ),
+                    filled: true,
+                    fillColor: t.surfaceElevated,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FolioTactileButton(
+                    label: l10n.send.toUpperCase(),
+                    leadingIcon: Icons.send_rounded,
+                    height: 40,
+                    phase: _isSendingFeedback
+                        ? FolioButtonPhase.loading
+                        : FolioButtonPhase.idle,
+                    onPressed: _isSendingFeedback ? null : _sendFeedback,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -436,10 +486,15 @@ class _NotificationScreenState extends State<NotificationScreen>
             stream: _feedbackService.streamUserFeedback(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const SingleChildScrollView(child: NotificationListSkeleton(count: 4));
               }
               if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                return Center(child: Text(l10n.noFeedback));
+                return Center(
+                  child: Text(
+                    l10n.noFeedback,
+                    style: FolioTypography.body(color: t.inkMuted),
+                  ),
+                );
               }
               _feedbackService.markUserRepliesAsRead();
               return ListView.builder(
@@ -482,7 +537,7 @@ class _NotificationScreenState extends State<NotificationScreen>
            if (useCache) {
              return _buildNotificationListView(_cachedNotifications, isCached: true);
            }
-           return const Center(child: CircularProgressIndicator());
+           return const SingleChildScrollView(child: NotificationListSkeleton(count: 6));
         }
         
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
@@ -505,40 +560,48 @@ class _NotificationScreenState extends State<NotificationScreen>
   }
 
   Widget _buildNotificationListView(List<Map<String, dynamic>> dataList, {List<QueryDocumentSnapshot>? docs, bool isCached = false}) {
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: dataList.length,
-          separatorBuilder: (c, i) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            final data = dataList[index];
-            final docId = docs != null ? docs[index].id : 'cached_$index';
-            
-            bool showHeader = index == 0;
-            if (index > 0) {
-              final prevData = dataList[index - 1];
-              final pDate = (prevData['timestamp'] as Timestamp?)?.toDate();
-              final cDate = (data['timestamp'] as Timestamp?)?.toDate();
-              if (pDate != null &&
-                  cDate != null &&
-                  (pDate.year != cDate.year ||
-                      pDate.month != cDate.month ||
-                      pDate.day != cDate.day)) showHeader = true;
-            }
+    final t = context.folio;
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: dataList.length,
+      separatorBuilder: (c, i) => Divider(
+        height: 1,
+        color: t.borderSubtle,
+      ),
+      itemBuilder: (context, index) {
+        final data = dataList[index];
+        final docId = docs != null ? docs[index].id : 'cached_$index';
 
-            return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (showHeader) _buildDateHeader(data['timestamp']),
-                  Opacity(
-                    opacity: isCached ? 0.6 : 1.0, // Visual cue for cached data
-                    child: NotificationTile(
-                        data: data,
-                        docId: docId,
-                        currentUserId: currentUserId),
-                  ),
-                ]);
-          },
+        bool showHeader = index == 0;
+        if (index > 0) {
+          final prevData = dataList[index - 1];
+          final pDate = (prevData['timestamp'] as Timestamp?)?.toDate();
+          final cDate = (data['timestamp'] as Timestamp?)?.toDate();
+          if (pDate != null &&
+              cDate != null &&
+              (pDate.year != cDate.year ||
+                  pDate.month != cDate.month ||
+                  pDate.day != cDate.day)) {
+            showHeader = true;
+          }
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showHeader) _buildDateHeader(data['timestamp']),
+            Opacity(
+              opacity: isCached ? 0.6 : 1.0, // Visual cue for cached data
+              child: NotificationTile(
+                data: data,
+                docId: docId,
+                currentUserId: currentUserId,
+              ),
+            ),
+          ],
         );
+      },
+    );
   }
 
   Widget _buildDateHeader(dynamic timestamp) {
@@ -556,61 +619,62 @@ class _NotificationScreenState extends State<NotificationScreen>
             ? l10n.yesterday
             : DateFormat('dd MMM yyyy').format(date);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.orange.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.orange.withValues(alpha: 0.1),
-          ),
-        ),
-        child: Text(text,
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white70 : Colors.black54,
-                fontSize: 11,
-                letterSpacing: 0.5)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: FolioMonoBadge(
+        label: text.toUpperCase(),
+        backgroundColor: t.surfaceElevated,
+        textColor: t.inkSecondary,
+        borderColor: t.borderSubtle,
       ),
     );
   }
 
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     return Center(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.orange.withValues(alpha: 0.08),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.1),
-              blurRadius: 20,
-              spreadRadius: 5,
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: t.signalCoral.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: t.signalCoral.withValues(alpha: 0.28),
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  size: 32,
+                  color: t.signalCoral,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.noNotifications,
+                textAlign: TextAlign.center,
+                style: FolioTypography.display(
+                  color: t.inkPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
         ),
-        child: Icon(Icons.notifications_none_rounded,
-            size: 56, color: Colors.orange.withValues(alpha: 0.3)),
       ),
-      const SizedBox(height: 16),
-      Text(l10n.noNotifications,
-          style: GoogleFonts.outfit(
-              color: isDark ? Colors.white38 : Colors.grey.shade500,
-              fontWeight: FontWeight.w600,
-              fontSize: 15)),
-    ]));
+    );
   }
 }
 
@@ -628,38 +692,28 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xFF0D0D1A).withValues(alpha: 0.85)
-                : Colors.grey.shade50.withValues(alpha: 0.85),
-            border: Border(
-              bottom: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.03),
-              ),
-            ),
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : Colors.black.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.04),
-              ),
-            ),
-            child: _tabBar,
+    final t = context.folio;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.bgCanvas,
+        border: Border(
+          bottom: BorderSide(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
         ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: _tabBar,
       ),
     );
   }

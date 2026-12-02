@@ -6914,7 +6914,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get sekmeBulunamadi => 'Tab tapılmadı';
 
   @override
-  String get appleGirisHatasiE => 'Apple Giriş Xətası: e';
+  String get appleGirisHatasiE => 'Apple Giriş Xətası';
 
   @override
   String get profiliGoruntule => 'Profilə baxın';
@@ -6955,7 +6955,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get ornCodex32Buyuk => 'Məsələn: Codex 3.2 Əsas Yeniləmə!';
 
   @override
-  String get yeniBolumOlusturVe => 'Yeni bölmə yaradın və quraşdırın';
+  String get yeniBolumOlusturVe => 'Yeni Bölmə Yaradın və Bağlayın';
 
   @override
   String get otomatikTaslakOlusturur => 'Qaralamaları avtomatik yaradır';
@@ -7065,11 +7065,11 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dileOzelBildirim => 'DİLƏ XÜSUSİ BİLDİRİŞ';
 
   @override
-  String get fotografYuklenemediE => 'Fotonu yükləmək alınmadı: e';
+  String get fotografYuklenemediE => 'Fotonu yükləmək alınmadı';
 
   @override
   String get yeniBolumOlusturulduVe =>
-      'Yeni bölmə yaradıldı və əlaqələndirildi: placeholderTitle';
+      'Yeni bölmə yaradıldı və əlaqələndirildi';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7150,16 +7150,16 @@ class AppLocalizationsAz extends AppLocalizations {
   String get onizleTest => 'Önizləmə (Sınaq)';
 
   @override
-  String get ceviriHatasiE => 'Tərcümə xətası: e';
+  String get ceviriHatasiE => 'Tərcümə xətası';
 
   @override
-  String get hataE => 'Səhv: e';
+  String get hataE => 'Səhv';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Audio faylı seçərkən xəta: e';
+  String get sesDosyasiSecilirkenHata => 'Audio faylı seçərkən xəta';
 
   @override
-  String get konumAlinamadiE => 'Məkanı əldə etmək alınmadı: e';
+  String get konumAlinamadiE => 'Məkanı əldə etmək alınmadı';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7234,7 +7234,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get yorumBegenisi => 'Şərh Bəyənir';
 
   @override
-  String get oynatmaHatasiE => 'Oynatma xətası: e';
+  String get oynatmaHatasiE => 'Oynatma xətası';
 
   @override
   String get gorselAfisUrlIstege => 'Şəkil / Banner URL (İstəyə görə - Ümumi)';
@@ -7315,7 +7315,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get mesajiniz => 'Mesajınız...';
 
   @override
-  String get hataOlustuE => 'Səhv baş verdi: e';
+  String get hataOlustuE => 'Səhv baş verdi';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Bildirişlər göndərilir...';

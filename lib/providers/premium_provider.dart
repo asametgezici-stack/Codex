@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import '../services/user_session_stream.dart';
 
 part 'premium_provider.g.dart';
 
@@ -48,15 +50,22 @@ class PremiumState {
 
 @Riverpod(keepAlive: true)
 class Premium extends _$Premium {
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _premiumSub;
+  String? _listeningUid;
+
   @override
   PremiumState build() {
+    ref.onDispose(() {
+      _premiumSub?.cancel();
+      _premiumSub = null;
+    });
     // Defer initialization to avoid "Tried to read the state of an uninitialized provider"
     Future.microtask(() => _initializePremiumStatus());
     return const PremiumState();
   }
 
-  /// Initialize and listen to premium status from Firestore
-  Future<void> _initializePremiumStatus() async {
+  /// Initialize and listen to premium status via shared UserSessionStream
+  Future<void> _initializePremiumStatus({bool forceRefresh = false}) async {
     if (kIsWeb) {
       state = state.copyWith(isLoading: false);
       return;
@@ -64,18 +73,28 @@ class Premium extends _$Premium {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
+      await _premiumSub?.cancel();
+      _premiumSub = null;
+      _listeningUid = null;
       state = state.copyWith(isLoading: false, isPremium: false);
       return;
     }
 
+    if (!forceRefresh && _listeningUid == user.uid && _premiumSub != null) {
+      return;
+    }
+
     try {
-      // Listen to user document for real-time premium updates
-      FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .snapshots()
-          .listen((snapshot) {
-        if (!snapshot.exists) {
+      await _premiumSub?.cancel();
+      _listeningUid = user.uid;
+
+      if (forceRefresh) {
+        UserSessionStream.instance.refresh();
+      }
+
+      _premiumSub =
+          UserSessionStream.instance.streamFor(user.uid).listen((snapshot) {
+        if (!snapshot.exists || snapshot.data() == null) {
           state = state.copyWith(isLoading: false, isPremium: false);
           return;
         }
@@ -101,6 +120,13 @@ class Premium extends _$Premium {
           subscriptionId: subscriptionId,
           isLoading: false,
         );
+      }, onError: (Object e) {
+        debugPrint('Premium status listener failed: $e');
+        state = state.copyWith(
+          isLoading: false,
+          isPremium: false,
+          error: e.toString(),
+        );
       });
     } catch (e) {
       debugPrint('Premium status check failed: $e');
@@ -115,7 +141,7 @@ class Premium extends _$Premium {
   /// Manually refresh premium status
   Future<void> checkPremiumStatus() async {
     state = state.copyWith(isLoading: true);
-    await _initializePremiumStatus();
+    await _initializePremiumStatus(forceRefresh: true);
   }
 
   /// Restore previous purchases (for subscription restoration)

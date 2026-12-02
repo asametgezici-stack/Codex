@@ -6939,7 +6939,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sekmeBulunamadi => 'Không tìm thấy thẻ';
 
   @override
-  String get appleGirisHatasiE => 'Lỗi đăng nhập Apple: e';
+  String get appleGirisHatasiE => 'Lỗi đăng nhập Apple';
 
   @override
   String get profiliGoruntule => 'Xem hồ sơ';
@@ -6981,7 +6981,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ví dụ: Cập nhật lớn Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Tạo và gắn kết phân vùng mới';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Tự động tạo bản nháp';
@@ -7091,11 +7091,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dileOzelBildirim => 'THÔNG BÁO CỤ THỂ VỀ NGÔN NGỮ';
 
   @override
-  String get fotografYuklenemediE => 'Tải ảnh không được :e';
+  String get fotografYuklenemediE => 'Tải ảnh không được';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Phần mới được tạo và liên kết: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Phần mới được tạo và liên kết';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7176,16 +7175,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onizleTest => 'Xem trước (Thử nghiệm)';
 
   @override
-  String get ceviriHatasiE => 'Lỗi dịch thuật: e';
+  String get ceviriHatasiE => 'Lỗi dịch thuật';
 
   @override
-  String get hataE => 'Lỗi: e';
+  String get hataE => 'Lỗi';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Lỗi chọn file âm thanh: e';
+  String get sesDosyasiSecilirkenHata => 'Lỗi chọn file âm thanh';
 
   @override
-  String get konumAlinamadiE => 'Không lấy được vị trí: e';
+  String get konumAlinamadiE => 'Không lấy được vị trí';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Sửa chữa lưu dữ liệu trình tự.';
@@ -7260,7 +7259,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get yorumBegenisi => 'Bình luận Thích';
 
   @override
-  String get oynatmaHatasiE => 'Lỗi phát lại: e';
+  String get oynatmaHatasiE => 'Lỗi phát lại';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7344,7 +7343,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mesajiniz => 'Tin nhắn của bạn...';
 
   @override
-  String get hataOlustuE => 'Đã xảy ra lỗi: e';
+  String get hataOlustuE => 'Đã xảy ra lỗi';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Thông báo đang được gửi...';

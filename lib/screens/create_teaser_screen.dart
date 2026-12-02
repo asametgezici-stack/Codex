@@ -8,6 +8,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../models/story_teaser.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'web/codys/web_create_codys_screen.dart';
 
@@ -236,7 +240,7 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(l10n.hataOlustuE), backgroundColor: Colors.red),
+              content: Text(l10n.error(e.toString())), backgroundColor: Colors.red),
         );
       }
     }
@@ -258,87 +262,111 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
       );
     }
 
+    final t = context.folio;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: t.surfaceCard,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.close_rounded,
+              size: 40,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
         ),
-        title: Text(
-          l10n.createCody,
-          style: GoogleFonts.outfit(
-              color: Colors.black, fontWeight: FontWeight.bold, fontSize: 18),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                l10n.createCody,
+                overflow: TextOverflow.ellipsis,
+                style: FolioTypography.display(
+                  color: t.inkPrimary,
+                  fontSize: 18,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FolioMonoBadge(
+              label: "CODY'S",
+              backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+              textColor: t.signalCoral,
+              borderColor: t.signalCoral.withValues(alpha: 0.3),
+            ),
+          ],
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: TextButton(
-              onPressed: _isUploading ? null : _publishTeaser,
-              child: _isUploading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.black))
-                  : Text(l10n.publish,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blueAccent)),
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: FolioTactileButton(
+                label: l10n.publish,
+                variant: FolioButtonVariant.primaryCoral,
+                phase: _isUploading
+                    ? FolioButtonPhase.loading
+                    : FolioButtonPhase.idle,
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                onPressed: _isUploading ? null : _publishTeaser,
+              ),
             ),
-          )
+          ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(color: Colors.grey.shade200, height: 1),
+          child: Container(color: t.borderSubtle, height: 1),
         ),
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. LIVE PREVIEW CARD SECTION
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              color: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              color: t.bgCanvas,
               child: Column(
                 children: [
-                  Text(
-                    l10n.livePreview,
-                    style: GoogleFonts.outfit(
-                        color: Colors.grey.shade600,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2),
+                  FolioMonoBadge(
+                    label: l10n.livePreview.toUpperCase(),
+                    backgroundColor: t.surfaceCard,
+                    textColor: t.inkMuted,
+                    borderColor: t.borderSubtle,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   Center(
                     child: Container(
                       width: MediaQuery.of(context).size.width * 0.65,
                       height:
                           (MediaQuery.of(context).size.width * 0.65) * (16 / 9),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10)),
-                        ],
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.outerRadius),
+                        border: Border.all(
+                          color: t.signalCoral.withValues(alpha: 0.45),
+                          width: 1.5,
+                        ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.outerRadius - 1),
                         child: Stack(
                           children: [
-                            // Background
                             if (_selectedImage != null)
                               Positioned.fill(
                                   child: kIsWeb
-                                      ? Image.network((_selectedImage as XFile).path, fit: BoxFit.cover)
-                                      : Image.file(_selectedImage! as io.File, fit: BoxFit.cover))
+                                      ? Image.network(
+                                          (_selectedImage as XFile).path,
+                                          fit: BoxFit.cover)
+                                      : Image.file(_selectedImage! as io.File,
+                                          fit: BoxFit.cover))
                             else
                               Positioned.fill(
                                 child: Container(
@@ -353,15 +381,13 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                   ),
                                 ),
                               ),
-
-                            // Dark Gradient Overlay for text readability
                             Positioned.fill(
                               child: Container(
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
                                       Colors.black.withValues(alpha: 0.0),
-                                      Colors.black.withValues(alpha: 0.6)
+                                      Colors.black.withValues(alpha: 0.62)
                                     ],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
@@ -369,8 +395,6 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                 ),
                               ),
                             ),
-
-                            // Teaser Text
                             Center(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -390,8 +414,8 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                         fontWeight: FontWeight.w600,
                                         shadows: [
                                           Shadow(
-                                              color:
-                                                  Colors.black.withValues(alpha: 0.5),
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.5),
                                               blurRadius: 8)
                                         ],
                                       ),
@@ -403,10 +427,9 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                         child: Text(
                                           _descriptionController.text,
                                           textAlign: TextAlign.center,
-                                          style: GoogleFonts.outfit(
+                                          style: FolioTypography.body(
                                             color: Colors.white70,
                                             fontSize: 12,
-                                            fontStyle: FontStyle.italic,
                                           ),
                                         ),
                                       ),
@@ -414,8 +437,6 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                 ),
                               ),
                             ),
-
-                            // Story Info Bottom Bar
                             if (_selectedStoryData != null)
                               Positioned(
                                 left: 12,
@@ -429,14 +450,12 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                           l10n.untitled,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold),
+                                      style: FolioTypography.display(
+                                          color: Colors.white, fontSize: 13.5),
                                     ),
                                     Text(
                                       '@${(widget.storyAuthorName ?? _selectedStoryData?['authorName'] ?? _selectedStoryData?['author'] ?? FirebaseAuth.instance.currentUser?.displayName ?? l10n.unknown).replaceAll(' ', '').toLowerCase()}',
-                                      style: GoogleFonts.outfit(
+                                      style: FolioTypography.mono(
                                           color: Colors.white70, fontSize: 10),
                                     ),
                                   ],
@@ -451,26 +470,35 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
             // 2. EDITOR STEPS SECTION
             Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(FolioMetrics.outerRadius),
+                ),
+                border: Border(
+                  top: BorderSide(
+                      color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // --- Step 1: Story Selection ---
-                  _buildSectionTitle(l10n.selectStoryOptional, Icons.book_rounded),
+                  _buildSectionTitle(
+                      l10n.selectStoryOptional, Icons.book_rounded),
                   const SizedBox(height: 12),
                   if (_isLoadingStories)
-                    const Center(child: CircularProgressIndicator())
+                    const SearchResultSkeleton(count: 2)
                   else if (_userStories.isEmpty)
-                    Text(l10n.noStoryNeeded,
-                        style: GoogleFonts.outfit(color: Colors.grey, fontSize: 12))
+                    Text(
+                      l10n.noStoryNeeded,
+                      style: FolioTypography.body(
+                          color: t.inkMuted, fontSize: 12.5),
+                    )
                   else
                     SizedBox(
                       height: 44,
@@ -499,26 +527,29 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                               duration: const Duration(milliseconds: 200),
                               margin: const EdgeInsets.only(right: 10),
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
+                                  const EdgeInsets.symmetric(horizontal: 14),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Colors.black
-                                    : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(12),
+                                    ? t.contrastBlock
+                                    : t.surfaceElevated,
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.midRadius - 2),
                                 border: Border.all(
-                                    color: isSelected
-                                        ? Colors.black
-                                        : Colors.grey.shade300),
+                                  color: isSelected
+                                      ? t.contrastBlock
+                                      : t.borderSubtle,
+                                  width: FolioMetrics.hairline,
+                                ),
                               ),
                               child: Text(
                                 title,
-                                style: GoogleFonts.outfit(
+                                style: FolioTypography.body(
                                   color: isSelected
-                                      ? Colors.white
-                                      : Colors.black87,
+                                      ? t.contrastInk
+                                      : t.inkPrimary,
                                   fontWeight: isSelected
-                                      ? FontWeight.bold
+                                      ? FontWeight.w700
                                       : FontWeight.w500,
                                   fontSize: 13,
                                 ),
@@ -528,9 +559,7 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                         },
                       ),
                     ),
-                  const SizedBox(height: 32),
-
-                  // --- Step 2: Content ---
+                  const SizedBox(height: 24),
                   _buildSectionTitle(
                       l10n.descriptionIntroLabel, Icons.format_quote_rounded),
                   const SizedBox(height: 12),
@@ -541,24 +570,38 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                     minLines: 2,
                     maxLength: 150,
                     style:
-                        GoogleFonts.outfit(color: Colors.black87, fontSize: 16),
+                        FolioTypography.body(color: t.inkPrimary, fontSize: 15),
                     decoration: InputDecoration(
-                      hintText:
-                          l10n.introHint,
-                      hintStyle:
-                          GoogleFonts.outfit(color: Colors.grey.shade400),
+                      hintText: l10n.introHint,
+                      hintStyle: FolioTypography.body(color: t.inkMuted),
                       filled: true,
-                      fillColor: Color(0xFFF1F3F5),
+                      fillColor: t.surfaceElevated,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.all(16),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide:
+                            BorderSide(color: t.signalCoral, width: 1.4),
+                      ),
+                      contentPadding: const EdgeInsets.all(14),
                       counterStyle:
-                          TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                          FolioTypography.mono(color: t.inkMuted, fontSize: 11),
                     ),
                   ),
-                  const SizedBox(height: 16),
-
+                  const SizedBox(height: 14),
                   _buildSectionTitle(l10n.yourComment, Icons.comment_rounded),
                   const SizedBox(height: 12),
                   TextField(
@@ -567,95 +610,104 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                     maxLines: 2,
                     maxLength: 80,
                     style:
-                        GoogleFonts.outfit(color: Colors.black87, fontSize: 14),
+                        FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                     decoration: InputDecoration(
                       hintText: l10n.bioHint,
-                      hintStyle:
-                          GoogleFonts.outfit(color: Colors.grey.shade400),
+                      hintStyle: FolioTypography.body(color: t.inkMuted),
                       filled: true,
-                      fillColor: Color(0xFFF1F3F5),
+                      fillColor: t.surfaceElevated,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none),
-                      contentPadding: const EdgeInsets.all(16),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide: BorderSide(
+                            color: t.borderSubtle,
+                            width: FolioMetrics.hairline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        borderSide:
+                            BorderSide(color: t.signalCoral, width: 1.4),
+                      ),
+                      contentPadding: const EdgeInsets.all(14),
                       counterStyle:
-                          TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                          FolioTypography.mono(color: t.inkMuted, fontSize: 11),
                     ),
                   ),
-                  const SizedBox(height: 32),
-
-                  // --- Step 3: Background & Style ---
+                  const SizedBox(height: 24),
                   _buildSectionTitle(
                       l10n.appearanceSettings, Icons.palette_rounded),
-                  const SizedBox(height: 16),
-
-                  // Color Slots
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      // Image Picker Slot
                       GestureDetector(
                         onTap: _pickImage,
                         child: Container(
-                          width: 54,
-                          height: 54,
+                          width: 52,
+                          height: 52,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F3F5),
+                            color: t.surfaceElevated,
                             border: Border.all(
-                                color: _selectedImage != null
-                                    ? Colors.blueAccent
-                                    : Colors.grey.shade300,
-                                width: 2),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Icon(Icons.add_photo_alternate_outlined,
                               color: _selectedImage != null
-                                  ? Colors.blueAccent
-                                  : Colors.grey.shade600,
-                              size: 24),
+                                  ? t.signalCoral
+                                  : t.borderSubtle,
+                              width: _selectedImage != null ? 1.8 : 1.0,
+                            ),
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                          ),
+                          child: Icon(
+                            Icons.add_photo_alternate_outlined,
+                            color: _selectedImage != null
+                                ? t.signalCoral
+                                : t.inkMuted,
+                            size: 22,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Container(
-                          width: 1, height: 40, color: Colors.grey.shade300),
+                          width: 1, height: 38, color: t.borderSubtle),
                       const SizedBox(width: 12),
-
-                      // Gradient Color Slots
                       Expanded(
                         child: SizedBox(
-                          height: 54,
+                          height: 52,
                           child: Row(
                             children: [
                               for (int i = 0; i < _selectedColors.length; i++)
                                 Padding(
-                                  padding: const EdgeInsets.only(right: 12),
+                                  padding: const EdgeInsets.only(right: 10),
                                   child: GestureDetector(
                                     onTap: () => _showColorPalette(i),
                                     child: Stack(
                                       children: [
                                         Container(
-                                          width: 54,
-                                          height: 54,
+                                          width: 52,
+                                          height: 52,
                                           decoration: BoxDecoration(
                                             color:
                                                 _hexToColor(_selectedColors[i]),
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(
+                                                FolioMetrics.midRadius),
                                             border: Border.all(
-                                                color: Colors.white, width: 3),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.1),
-                                                  blurRadius: 4)
-                                            ],
+                                              color: t.borderSubtle,
+                                              width: 1.5,
+                                            ),
                                           ),
                                           child: const Icon(Icons.colorize,
                                               color: Colors.white, size: 16),
                                         ),
                                         if (_selectedColors.length > 2)
                                           Positioned(
-                                            right: -2,
-                                            top: -2,
+                                            right: 2,
+                                            top: 2,
                                             child: GestureDetector(
                                               onTap: () {
                                                 setState(() {
@@ -665,9 +717,10 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                               child: Container(
                                                 padding:
                                                     const EdgeInsets.all(2),
-                                                decoration: const BoxDecoration(
-                                                    color: Colors.red,
-                                                    shape: BoxShape.circle),
+                                                decoration: BoxDecoration(
+                                                  color: t.statusDanger,
+                                                  shape: BoxShape.circle,
+                                                ),
                                                 child: const Icon(Icons.close,
                                                     color: Colors.white,
                                                     size: 10),
@@ -678,8 +731,6 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                     ),
                                   ),
                                 ),
-
-                              // Add Color Button
                               if (_selectedColors.length < 3)
                                 GestureDetector(
                                   onTap: () {
@@ -690,17 +741,19 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                     });
                                   },
                                   child: Container(
-                                    width: 54,
-                                    height: 54,
+                                    width: 52,
+                                    height: 52,
                                     decoration: BoxDecoration(
-                                      color: Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(16),
+                                      color: t.surfaceElevated,
+                                      borderRadius: BorderRadius.circular(
+                                          FolioMetrics.midRadius),
                                       border: Border.all(
-                                          color: Colors.grey.shade300,
-                                          style: BorderStyle.solid),
+                                        color: t.borderSubtle,
+                                        width: FolioMetrics.hairline,
+                                      ),
                                     ),
-                                    child: const Icon(Icons.add,
-                                        color: Colors.grey),
+                                    child: Icon(Icons.add_rounded,
+                                        color: t.inkMuted),
                                   ),
                                 ),
                             ],
@@ -709,18 +762,15 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 24),
-
-                  // Presets title
+                  const SizedBox(height: 22),
                   Text(
-                    l10n.gradientPresets,
-                    style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey.shade600),
+                    l10n.gradientPresets.toUpperCase(),
+                    style: FolioTypography.mono(
+                      fontSize: 10.5,
+                      color: t.inkMuted,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   SizedBox(
                     height: 44,
                     child: ListView.builder(
@@ -736,7 +786,7 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                             });
                           },
                           child: Container(
-                            margin: const EdgeInsets.only(right: 12),
+                            margin: const EdgeInsets.only(right: 10),
                             width: 60,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -745,19 +795,20 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade200),
+                              borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius - 2),
+                              border: Border.all(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline,
+                              ),
                             ),
                           ),
                         );
                       },
                     ),
                   ),
-
-                  const SizedBox(height: 40),
-
-                  // Footer Spacer for scrollability
-                  SizedBox(height: MediaQuery.of(context).padding.bottom + 40),
+                  const SizedBox(height: 36),
+                  SizedBox(height: MediaQuery.of(context).padding.bottom + 36),
                 ],
               ),
             ),
@@ -768,16 +819,16 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
   }
 
   Widget _buildSectionTitle(String title, IconData icon) {
+    final t = context.folio;
     return Row(
       children: [
-        Icon(icon, size: 18, color: Colors.blueAccent),
+        Icon(icon, size: 17, color: t.signalCoral),
         const SizedBox(width: 8),
         Text(
           title,
-          style: GoogleFonts.outfit(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+          style: FolioTypography.display(
+            fontSize: 15,
+            color: t.inkPrimary,
           ),
         ),
       ],
@@ -786,11 +837,19 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
 
   void _showColorPalette(int slotIndex) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.selectColor,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.selectColor,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
         content: SizedBox(
           width: double.maxFinite,
           child: GridView.builder(
@@ -807,15 +866,19 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
                 onTap: () {
                   setState(() {
                     _selectedColors[slotIndex] = colorHex;
-                    _selectedImage = null; // Colors override image
+                    _selectedImage = null;
                   });
                   Navigator.pop(context);
                 },
                 child: Container(
                   decoration: BoxDecoration(
                     color: _hexToColor(colorHex),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.grey.shade200, width: 1),
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                    border: Border.all(
+                      color: t.borderSubtle,
+                      width: FolioMetrics.hairline,
+                    ),
                   ),
                 ),
               );
@@ -823,10 +886,11 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          FolioTactileButton(
+            label: l10n.close,
+            variant: FolioButtonVariant.tonalSurface,
+            height: 38,
             onPressed: () => Navigator.pop(context),
-            child:
-                Text(l10n.close, style: GoogleFonts.outfit(color: Colors.black)),
           ),
         ],
       ),

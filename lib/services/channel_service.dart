@@ -120,18 +120,20 @@ class ChannelService {
   }
 
   // Get all channels (for discovery)
-  Stream<QuerySnapshot> streamValues() {
+  Stream<QuerySnapshot> streamValues({int limit = 50}) {
     return _firestore
         .collection('channels')
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots();
   }
 
   // Get all channels (for discovery)
-  Stream<QuerySnapshot> streamChannels() {
+  Stream<QuerySnapshot> streamChannels({int limit = 50}) {
     return _firestore
         .collection('channels')
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots();
   }
 
@@ -232,7 +234,7 @@ class ChannelService {
   }
 
   // Get joined channels
-  Stream<QuerySnapshot> streamJoinedChannels() {
+  Stream<QuerySnapshot> streamJoinedChannels({int limit = 50}) {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return const Stream.empty();
 
@@ -240,6 +242,7 @@ class ChannelService {
         .collection('users')
         .doc(userId)
         .collection('myChannels')
+        .limit(limit)
         .snapshots();
   }
 
@@ -569,8 +572,9 @@ class ChannelService {
     );
   }
 
-  // Stream Messages (Updated for Rooms)
-  Stream<QuerySnapshot> streamMessages(String channelId, {String? roomId}) {
+  // Stream Messages (Updated for Rooms, paginated)
+  Stream<QuerySnapshot> streamMessages(String channelId,
+      {String? roomId, int limit = 40}) {
     if (roomId != null) {
       return _firestore
           .collection('channels')
@@ -579,6 +583,7 @@ class ChannelService {
           .doc(roomId)
           .collection('messages')
           .orderBy('timestamp', descending: true)
+          .limit(limit)
           .snapshots();
     } else {
       // Legacy / General
@@ -587,12 +592,13 @@ class ChannelService {
           .doc(channelId)
           .collection('messages')
           .orderBy('timestamp', descending: true)
+          .limit(limit)
           .snapshots();
     }
   }
 
   // Stream User's Joined Channels
-  Stream<List<String>> streamUserChannelIds() {
+  Stream<List<String>> streamUserChannelIds({int limit = 50}) {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return Stream.value([]);
 
@@ -600,6 +606,7 @@ class ChannelService {
         .collection('users')
         .doc(userId)
         .collection('myChannels')
+        .limit(limit)
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.id).toList());
   }
@@ -729,7 +736,8 @@ class ChannelService {
   }
 
   // Stream Room Members
-  Stream<QuerySnapshot> streamRoomMembers(String channelId, String roomId) {
+  Stream<QuerySnapshot> streamRoomMembers(String channelId, String roomId,
+      {int limit = 50}) {
     return _firestore
         .collection('channels')
         .doc(channelId)
@@ -737,6 +745,7 @@ class ChannelService {
         .doc(roomId)
         .collection('members')
         .orderBy('joinedAt', descending: true)
+        .limit(limit)
         .snapshots();
   }
   // --- Advanced Management ---
@@ -967,8 +976,7 @@ class ChannelService {
         .add({
       'senderId': 'system_bot',
       'senderName': 'Codex Bot',
-      'senderImage':
-          'https://picsum.photos/150', // Replace with actual bot icon
+      'senderImage': '',
       'content': "$title\n$body",
       'type': type,
       'timestamp': FieldValue.serverTimestamp(),

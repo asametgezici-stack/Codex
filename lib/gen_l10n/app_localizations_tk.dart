@@ -6904,7 +6904,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get sekmeBulunamadi => 'Tab not found';
 
   @override
-  String get appleGirisHatasiE => 'Apple Login Error: e';
+  String get appleGirisHatasiE => 'Apple Login Error';
 
   @override
   String get profiliGoruntule => 'View Profile';
@@ -6946,7 +6946,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get ornCodex32Buyuk => 'Ex: Codex 3.2 Major Update!';
 
   @override
-  String get yeniBolumOlusturVe => 'Create and Mount New Partition';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Automatically creates drafts';
@@ -7054,11 +7054,10 @@ class AppLocalizationsTk extends AppLocalizations {
   String get dileOzelBildirim => 'LANGUAGE SPECIFIC NOTICE';
 
   @override
-  String get fotografYuklenemediE => 'Failed to load photo: e';
+  String get fotografYuklenemediE => 'Failed to load photo';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'New section created and linked: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'New section created and linked';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7139,16 +7138,16 @@ class AppLocalizationsTk extends AppLocalizations {
   String get onizleTest => 'Preview (Test)';
 
   @override
-  String get ceviriHatasiE => 'Translation error: e';
+  String get ceviriHatasiE => 'Translation error';
 
   @override
-  String get hataE => 'Error: e';
+  String get hataE => 'Error';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Error selecting audio file: e';
+  String get sesDosyasiSecilirkenHata => 'Error selecting audio file';
 
   @override
-  String get konumAlinamadiE => 'Failed to get location: e';
+  String get konumAlinamadiE => 'Failed to get location';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Repairs save sequence data.';
@@ -7222,7 +7221,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get yorumBegenisi => 'Comment Likes';
 
   @override
-  String get oynatmaHatasiE => 'Playback error: e';
+  String get oynatmaHatasiE => 'Playback error';
 
   @override
   String get gorselAfisUrlIstege => 'Image / Banner URL (Optional - Common)';
@@ -7303,7 +7302,7 @@ class AppLocalizationsTk extends AppLocalizations {
   String get mesajiniz => 'Your message...';
 
   @override
-  String get hataOlustuE => 'Error occurred: e';
+  String get hataOlustuE => 'Error occurred';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Notifications are being sent...';

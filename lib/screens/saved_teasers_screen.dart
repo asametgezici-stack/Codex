@@ -1,9 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../models/story_teaser.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import 'teaser_detail_screen.dart';
 
 class SavedTeasersScreen extends StatefulWidget {
@@ -19,8 +25,9 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
   bool _isLoading = true;
   bool _hasMore = true;
   DocumentSnapshot? _lastDoc;
-  final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
+  final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
 
+  @override
   void initState() {
     super.initState();
     _fetchSavedTeasers();
@@ -34,6 +41,7 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
     }
   }
 
+  @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
@@ -41,7 +49,10 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
   }
 
   Future<void> _fetchSavedTeasers({bool isInitial = true}) async {
-    if (_currentUserId.isEmpty) return;
+    if (_currentUserId.isEmpty) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
     if (!isInitial && !_hasMore) return;
 
     Query q = FirebaseFirestore.instance
@@ -57,12 +68,8 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
 
     try {
       final snapshot = await q.get();
-      if (snapshot.docs.isNotEmpty) {
-        _lastDoc = snapshot.docs.last;
-      }
-      if (snapshot.docs.length < 10) {
-        _hasMore = false;
-      }
+      if (snapshot.docs.isNotEmpty) _lastDoc = snapshot.docs.last;
+      if (snapshot.docs.length < 10) _hasMore = false;
 
       final newTeasers =
           snapshot.docs.map((doc) => StoryTeaser.fromFirestore(doc)).toList();
@@ -78,11 +85,9 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Error fetching saved teasers: $e");
+      debugPrint('Error fetching saved teasers: $e');
       if (isInitial && mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -90,78 +95,114 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: const SearchResultSkeleton(),
       );
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
-      extendBodyBehindAppBar: true,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
         elevation: 0,
-        title: Text(
-          l10n.saved,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontSize: 24,
-            shadows: [
-              Shadow(
-                color: Colors.black.withValues(alpha: 0.5),
-                blurRadius: 10,
-              )
-            ],
-          ),
+        leading: FolioIconButton(
+          icon: Icons.arrow_back_rounded,
+          size: 38,
+          borderRadius: 10,
+          onPressed: () => Navigator.pop(context),
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Row(
+          children: [
+            Text(
+              l10n.saved,
+              style: FolioTypography.display(
+                color: t.inkPrimary,
+                fontSize: 21,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const SizedBox(width: 8),
+            FolioMonoBadge(
+              label: '${_teasers.length}',
+              backgroundColor: t.contrastBlock,
+              textColor: t.contrastInk,
+              borderColor: Colors.transparent,
+              fontSize: 9.5,
+            ),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(color: t.borderSubtle, height: 1),
+        ),
       ),
       body: _teasers.isEmpty
           ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.bookmark_border, color: Colors.white54, size: 64),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.noSavedTeasers,
-                    style:
-                        GoogleFonts.outfit(color: Colors.white70, fontSize: 16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.bookmarks_outlined,
+                        color: t.signalCoral,
+                        size: 40,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.noSavedTeasers,
+                        textAlign: TextAlign.center,
+                        style: FolioTypography.display(
+                          color: t.inkSecondary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             )
           : GridView.builder(
               controller: _scrollController,
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + kToolbarHeight + 16,
-                left: 12,
-                right: 12,
-                bottom: 24,
-              ),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 0.65, // Similar ratio to 9:16
+                crossAxisCount: 3,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 0.65,
               ),
               itemCount: _teasers.length,
               itemBuilder: (context, index) {
                 return _buildGridItem(
-                    context, _teasers[index], _teasers, index, l10n);
+                  context,
+                  _teasers[index],
+                  _teasers,
+                  index,
+                  l10n,
+                  t,
+                );
               },
             ),
     );
   }
 
-  Widget _buildGridItem(BuildContext context, StoryTeaser teaser,
-      List<StoryTeaser> allTeasers, int index, AppLocalizations l10n) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildGridItem(
+    BuildContext context,
+    StoryTeaser teaser,
+    List<StoryTeaser> allTeasers,
+    int index,
+    AppLocalizations l10n,
+    FolioTokens t,
+  ) {
     Color hexToColor(String hexString) {
-      if (hexString.isEmpty) return Colors.black;
+      if (hexString.isEmpty) return t.contrastBlock;
       final buffer = StringBuffer();
       if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
       buffer.write(hexString.replaceFirst('#', ''));
@@ -170,11 +211,12 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
 
     final colors = teaser.gradientColors.map((c) => hexToColor(c)).toList();
     if (colors.length < 2) {
-      colors.add(colors.isEmpty ? Colors.grey : colors.first);
+      colors.add(colors.isEmpty ? t.surfaceElevated : colors.first);
     }
 
     return GestureDetector(
       onTap: () {
+        HapticFeedback.selectionClick();
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -187,21 +229,17 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Background Layer
               if (teaser.backgroundImageUrl != null &&
                   teaser.backgroundImageUrl!.isNotEmpty)
                 Image.network(teaser.backgroundImageUrl!, fit: BoxFit.cover)
@@ -215,37 +253,38 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
                     ),
                   ),
                 ),
-
-              // Dimming Overlay
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.black.withValues(alpha: 0.1),
-                      Colors.black.withValues(alpha: 0.4),
-                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withValues(alpha: 0.15),
+                      Colors.black.withValues(alpha: 0.45),
+                      Colors.black.withValues(alpha: 0.85),
                     ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
                 ),
               ),
-
-              // Thumbnail Indicator
-              const Positioned(
-                top: 4,
-                right: 4,
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: Colors.white70,
-                  size: 16,
+              Positioned(
+                top: 6,
+                right: 6,
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Icon(
+                    Icons.style_rounded,
+                    color: t.signalCoral,
+                    size: 13,
+                  ),
                 ),
               ),
-
-              // Content snippet
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 6.0),
                   child: Text(
                     teaser.teaserText,
                     textAlign: TextAlign.center,
@@ -253,42 +292,33 @@ class _SavedTeasersScreenState extends State<SavedTeasersScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.merriweather(
                       color: Colors.white,
-                      fontSize: 8,
+                      fontSize: 9,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                 ),
               ),
-
-              // Author info at bottom
               Positioned(
-                bottom: 4,
-                left: 4,
-                right: 4,
+                bottom: 6,
+                left: 6,
+                right: 6,
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 6,
-                      backgroundColor: Colors.white24,
-                      backgroundImage: teaser.authorPic != null
-                          ? NetworkImage(teaser.authorPic!)
-                          : null,
-                      child: teaser.authorPic == null
-                          ? const Icon(Icons.person,
-                              size: 8, color: Colors.white)
-                          : null,
+                    CodexAvatar(
+                      imageUrl: teaser.authorPic,
+                      name: teaser.authorName ?? l10n.unknown,
+                      radius: 7,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         teaser.authorName ?? l10n.unknown,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.display(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                        ),
                       ),
                     ),
                   ],

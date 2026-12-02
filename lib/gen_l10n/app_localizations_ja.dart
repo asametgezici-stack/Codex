@@ -6798,7 +6798,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sekmeBulunamadi => 'タブが見つかりません';
 
   @override
-  String get appleGirisHatasiE => 'Apple ログイン エラー: e';
+  String get appleGirisHatasiE => 'Apple ログイン エラー';
 
   @override
   String get profiliGoruntule => 'プロフィールを見る';
@@ -6837,7 +6837,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ornCodex32Buyuk => '例: Codex 3.2 メジャー アップデート!';
 
   @override
-  String get yeniBolumOlusturVe => '新しいパーティションの作成とマウント';
+  String get yeniBolumOlusturVe => '新しいチャプターを作成してリンク';
 
   @override
   String get otomatikTaslakOlusturur => '下書きを自動的に作成します';
@@ -6940,11 +6940,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dileOzelBildirim => '言語固有の注意事項';
 
   @override
-  String get fotografYuklenemediE => '写真の読み込みに失敗しました: e';
+  String get fotografYuklenemediE => '写真の読み込みに失敗しました';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      '新しいセクションが作成され、リンクされました: placeholderTitle';
+  String get yeniBolumOlusturulduVe => '新しいセクションが作成され、リンクされました';
 
   @override
   String get kanalaHenuzMesajGonderilmemis => 'チャネルにはまだメッセージが送信されていません。';
@@ -7020,16 +7019,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onizleTest => 'プレビュー (テスト)';
 
   @override
-  String get ceviriHatasiE => '翻訳エラー: e';
+  String get ceviriHatasiE => '翻訳エラー';
 
   @override
-  String get hataE => 'エラー: e';
+  String get hataE => 'エラー';
 
   @override
-  String get sesDosyasiSecilirkenHata => '音声ファイルの選択中にエラーが発生しました: e';
+  String get sesDosyasiSecilirkenHata => '音声ファイルの選択中にエラーが発生しました';
 
   @override
-  String get konumAlinamadiE => '場所の取得に失敗しました: e';
+  String get konumAlinamadiE => '場所の取得に失敗しました';
 
   @override
   String get kayitSirasiVerileriniOnarir => '保存されているシーケンスデータを修復します。';
@@ -7102,7 +7101,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yorumBegenisi => 'コメントの「いいね！」';
 
   @override
-  String get oynatmaHatasiE => '再生エラー: e';
+  String get oynatmaHatasiE => '再生エラー';
 
   @override
   String get gorselAfisUrlIstege => '画像・バナーURL（任意 - 共通）';
@@ -7181,7 +7180,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mesajiniz => 'あなたのメッセージ...';
 
   @override
-  String get hataOlustuE => 'エラーが発生しました: e';
+  String get hataOlustuE => 'エラーが発生しました';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 通知が送信されています...';

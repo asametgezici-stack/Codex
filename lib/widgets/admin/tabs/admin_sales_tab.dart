@@ -1,6 +1,7 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../skeleton/skeleton_loaders.dart';
 
 class AdminSalesTab extends StatefulWidget {
   final String currencySym;
@@ -42,7 +43,7 @@ class _AdminSalesTabState extends State<AdminSalesTab> {
                 .orderBy('timestamp', descending: true)
                 .snapshots(),
             builder: (context, snapshot) {
-              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+              if (!snapshot.hasData) return const NotificationListSkeleton();
               final filteredDocs = snapshot.data!.docs.where((doc) {
                 final data = doc.data() as Map<String, dynamic>;
                 final name = (data['userName'] ?? "").toString().toLowerCase();

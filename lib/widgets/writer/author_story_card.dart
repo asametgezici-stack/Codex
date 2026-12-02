@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import '../common/codex_cached_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../../screens/interactive_story_dashboard_screen.dart';
 import '../../screens/story_editor_screen.dart';
 import '../../screens/story_detail_screen.dart';
+import '../../services/story_service.dart';
 
 class AuthorStoryCard extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -24,11 +27,79 @@ class AuthorStoryCard extends StatelessWidget {
     this.onPreview,
   });
 
+  /// Opens the appropriate chapter creation flow and persists returned content.
+  static Future<void> openQuickAddChapter(
+    BuildContext context, {
+    required String storyId,
+    required Map<String, dynamic> storyData,
+    required bool isPublished,
+  }) async {
+    if (storyId.isEmpty) return;
+    if (storyData['storyFormat'] == 'interactive') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => InteractiveStoryDashboardScreen(
+            storyData: storyData,
+            isPublished: isPublished,
+            storyId: storyId,
+          ),
+        ),
+      );
+      return;
+    }
+
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StoryEditorScreen(
+          storyData: storyData,
+          chapterData: const {'title': '', 'content': ''},
+          isEditing: false,
+          storyId: storyId,
+        ),
+      ),
+    );
+    if (result is Map && result['action'] == 'save') {
+      try {
+        await StoryService.instance.saveChapterFromEditor(
+          storyId: storyId,
+          storyData: storyData,
+          editorResult: Map<String, dynamic>.from(result),
+          isPublished: isPublished,
+          fallbackStoryTitle: l10n.untitledStory,
+          fallbackChapterTitle: l10n.newChapterNotif(
+              (storyData['title'] ?? l10n.untitledStory).toString()),
+          fallbackAuthorName: l10n.anAuthor,
+        );
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(l10n.success),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(l10n.error(e.toString())),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    
+    final t = context.folio;
+
     final String rawCategory = (data["categories"] as List?)?.isNotEmpty == true
         ? data["categories"].first
         : (data["category"] ?? "Genel");
@@ -43,349 +114,281 @@ class AuthorStoryCard extends StatelessWidget {
     final String title = data['title'] ?? l10n.untitled;
     final String coverUrl = data["coverUrl"] ?? "";
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161722) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-          width: 1.1,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FolioBentoCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(14),
+        borderRadius: FolioMetrics.outerRadius,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Editorial Cover Frame with Status Tag
+            Stack(
               children: [
-                // 1. Cover Image with Status Overlay
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: coverUrl.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: coverUrl,
-                              width: 96,
-                              height: 140,
-                              fit: BoxFit.cover,
-                              placeholder: (c, url) => Container(
-                                width: 96,
-                                height: 140,
-                                color: isDark ? const Color(0xFF222338) : Colors.grey[200],
-                                child: const Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  ),
-                                ),
-                              ),
-                              errorWidget: (c, url, error) => Container(
-                                width: 96,
-                                height: 140,
-                                color: isDark ? const Color(0xFF222338) : Colors.grey[200],
-                                child: const Icon(Icons.book_rounded, color: Colors.grey),
-                              ),
-                            )
-                          : Container(
-                              width: 96,
-                              height: 140,
-                              color: isDark ? const Color(0xFF222338) : Colors.grey[200],
-                              child: const Icon(Icons.book_rounded, color: Colors.grey),
+                Container(
+                  width: 94,
+                  height: 138,
+                  decoration: BoxDecoration(
+                    color: t.surfaceElevated,
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.borderSubtle,
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
+                  child: ClipRRect(
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.midRadius - 1),
+                    child: coverUrl.isNotEmpty
+                        ? CodexCachedImage(
+                            imageUrl: coverUrl,
+                            width: 94,
+                            height: 138,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 240,
+                            memCacheHeight: 350,
+                            placeholder: Container(
+                              width: 94,
+                              height: 138,
+                              color: t.surfaceElevated,
                             ),
-                    ),
-
-                    // Status Badge (Top-left)
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: _buildStatusBadge(
-                        isPublished: isPublished,
-                        isCompleted: isCompleted,
-                        l10n: l10n,
-                      ),
-                    ),
-                  ],
+                            errorWidget: Container(
+                              width: 94,
+                              height: 138,
+                              color: t.surfaceElevated,
+                              child: Icon(
+                                Icons.book_rounded,
+                                color: t.inkMuted,
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: Icon(
+                              Icons.book_rounded,
+                              color: t.inkMuted,
+                            ),
+                          ),
+                  ),
                 ),
-                const SizedBox(width: 14),
-
-                // 2. Content & Actions
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Category & Format Badges
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              CategoryHelper.getTranslatedCategory(context, rawCategory).toUpperCase(),
-                              style: GoogleFonts.outfit(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFFFF9800),
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ),
-                          if (isDuet) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.purple.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.group_rounded, color: Colors.purpleAccent, size: 10),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    'DÜET',
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.purpleAccent,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          if (isInteractive) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.cyan.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.account_tree_rounded, color: Colors.cyan, size: 10),
-                                  const SizedBox(width: 3),
-                                  Text(
-                                    'İNTERAKTİF',
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.cyan,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-
-                      // Title
-                      Text(
-                        title,
-                        style: GoogleFonts.outfit(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                          height: 1.25,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 6),
-
-                      // Metrics
-                      Row(
-                        children: [
-                          _buildSmallStat(
-                            Icons.layers_rounded,
-                            "${stats['chapters'] ?? 0} ${l10n.chapter}",
-                            isDark,
-                          ),
-                          const SizedBox(width: 10),
-                          _buildSmallStat(
-                            Icons.visibility_rounded,
-                            _formatCompact(stats['views'] ?? 0),
-                            isDark,
-                          ),
-                          const SizedBox(width: 10),
-                          _buildSmallStat(
-                            Icons.favorite_rounded,
-                            _formatCompact(stats['likes'] ?? 0),
-                            isDark,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Quick Actions
-                      Row(
-                        children: [
-                          // 1. Quick + Add Chapter
-                          _buildQuickActionButton(
-                            context: context,
-                            icon: Icons.add_circle_outline_rounded,
-                            label: "+ ${l10n.chapter}",
-                            color: const Color(0xFFFF9800),
-                            isDark: isDark,
-                            onPressed: () {
-                              if (onAddChapter != null) {
-                                onAddChapter!();
-                              } else {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => StoryEditorScreen(
-                                      storyData: data,
-                                      chapterData: const {},
-                                      isEditing: false,
-                                      storyId: storyId,
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                          const SizedBox(width: 6),
-
-                          // 2. Preview
-                          _buildQuickActionButton(
-                            context: context,
-                            icon: Icons.remove_red_eye_outlined,
-                            label: l10n.previewAction,
-                            color: isDark ? Colors.white70 : Colors.black54,
-                            isDark: isDark,
-                            onPressed: () {
-                              if (onPreview != null) {
-                                onPreview!();
-                              } else if (storyId.isNotEmpty) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => StoryDetailScreen(
-                                      storyTitle: title,
-                                      imageUrl: coverUrl,
-                                      storyId: storyId,
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                          const Spacer(),
-
-                          // 3. Manage (Pano)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l10n.yonet,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFFF9800),
-                                  ),
-                                ),
-                                const SizedBox(width: 3),
-                                const Icon(Icons.arrow_forward_ios_rounded,
-                                    size: 10, color: Color(0xFFFF9800)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                Positioned(
+                  top: 6,
+                  left: 6,
+                  child: _buildStatusBadge(
+                    t: t,
+                    isPublished: isPublished,
+                    isCompleted: isCompleted,
+                    l10n: l10n,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(width: 14),
+
+            // 2. Editorial Metadata & Quick Actions
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      FolioMonoBadge(
+                        label: CategoryHelper.getTranslatedCategory(
+                          context,
+                          rawCategory,
+                        ).toUpperCase(),
+                        backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                        textColor: t.signalCoral,
+                        borderColor: t.signalCoral.withValues(alpha: 0.28),
+                        fontSize: 9.5,
+                      ),
+                      if (isDuet)
+                        FolioMonoBadge(
+                          icon: Icons.group_rounded,
+                          label: l10n.localeName == 'tr' ? 'DÜET' : 'DUET',
+                          backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
+                          textColor: t.petrolTeal,
+                          borderColor: t.petrolTeal.withValues(alpha: 0.28),
+                          fontSize: 9.5,
+                        ),
+                      if (isInteractive)
+                        FolioMonoBadge(
+                          icon: Icons.account_tree_rounded,
+                          label: folioUpper(context, l10n.interaktif),
+                          backgroundColor: t.contrastBlock,
+                          textColor: t.contrastInk,
+                          borderColor: t.contrastBlock,
+                          fontSize: 9.5,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    title,
+                    style: FolioTypography.display(
+                      fontSize: 16,
+                      color: t.inkPrimary,
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      _buildSmallStat(
+                        t,
+                        Icons.layers_rounded,
+                        "${stats['chapters'] ?? 0} ${l10n.chapter}",
+                      ),
+                      _buildSmallStat(
+                        t,
+                        Icons.visibility_rounded,
+                        _formatCompact(stats['views'] ?? 0),
+                      ),
+                      _buildSmallStat(
+                        t,
+                        Icons.favorite_rounded,
+                        _formatCompact(stats['likes'] ?? 0),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _buildQuickActionButton(
+                        t: t,
+                        icon: Icons.add_circle_outline_rounded,
+                        label: "+ ${l10n.chapter}",
+                        accentColor: t.signalCoral,
+                        onPressed: () {
+                          if (onAddChapter != null) {
+                            onAddChapter!();
+                          } else {
+                            openQuickAddChapter(
+                              context,
+                              storyId: storyId,
+                              storyData: data,
+                              isPublished: isPublished,
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                      _buildQuickActionButton(
+                        t: t,
+                        icon: Icons.remove_red_eye_outlined,
+                        label: l10n.previewAction,
+                        accentColor: t.inkSecondary,
+                        onPressed: () {
+                          if (onPreview != null) {
+                            onPreview!();
+                          } else if (storyId.isNotEmpty) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => StoryDetailScreen(
+                                  storyTitle: title,
+                                  imageUrl: coverUrl,
+                                  storyId: storyId,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.contrastBlock,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.yonet.toUpperCase(),
+                              style: FolioTypography.mono(
+                                fontSize: 10,
+                                color: t.contrastInk,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 12,
+                              color: t.contrastInk,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildStatusBadge({
+    required FolioTokens t,
     required bool isPublished,
     required bool isCompleted,
     required AppLocalizations l10n,
   }) {
-    Color badgeColor;
-    String badgeText;
+    final Color badgeColor;
+    final String badgeText;
 
     if (!isPublished) {
-      badgeColor = const Color(0xFFFF9800);
+      badgeColor = t.signalCoral;
       badgeText = l10n.draft;
     } else if (isCompleted) {
-      badgeColor = const Color(0xFF3B82F6);
+      badgeColor = t.petrolTeal;
       badgeText = l10n.completed;
     } else {
-      badgeColor = const Color(0xFF10B981);
+      badgeColor = t.statusSuccess;
       badgeText = l10n.published;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        color: badgeColor,
+        borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
       ),
       child: Text(
-        badgeText,
-        style: GoogleFonts.outfit(
+        badgeText.toUpperCase(),
+        style: FolioTypography.mono(
           fontSize: 8.5,
-          fontWeight: FontWeight.w800,
           color: Colors.white,
         ),
       ),
     );
   }
 
-  Widget _buildSmallStat(IconData icon, String value, bool isDark) {
+  Widget _buildSmallStat(FolioTokens t, IconData icon, String value) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 12, color: isDark ? Colors.white38 : Colors.black38),
-        const SizedBox(width: 3),
+        Icon(icon, size: 12, color: t.inkMuted),
+        const SizedBox(width: 4),
         Text(
           value,
-          style: GoogleFonts.outfit(
-            fontSize: 11,
-            color: isDark ? Colors.white60 : Colors.black54,
-            fontWeight: FontWeight.w600,
+          style: FolioTypography.mono(
+            fontSize: 10.5,
+            color: t.inkSecondary,
           ),
         ),
       ],
@@ -393,36 +396,35 @@ class AuthorStoryCard extends StatelessWidget {
   }
 
   Widget _buildQuickActionButton({
-    required BuildContext context,
+    required FolioTokens t,
     required IconData icon,
     required String label,
-    required Color color,
-    required bool isDark,
+    required Color accentColor,
     required VoidCallback onPressed,
   }) {
     return InkWell(
       onTap: onPressed,
-      borderRadius: BorderRadius.circular(7),
+      borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(7),
+          color: t.surfaceElevated,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 3),
+            Icon(icon, size: 12, color: accentColor),
+            const SizedBox(width: 4),
             Text(
               label,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.mono(
                 fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white70 : Colors.black87,
+                color: t.inkPrimary,
               ),
             ),
           ],

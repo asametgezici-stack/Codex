@@ -1,7 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/services/channel_service.dart';
 import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/common/codex_cached_image.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/mobile/folio_buttons.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -129,16 +133,22 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
   }
 
   void _showAddMemberDialog() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (context) {
         return StatefulBuilder(builder: (context, setState) {
           return AlertDialog(
-            backgroundColor: ChannelTheme.matteSurface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: Text(l10n.addMember,
-                style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+            backgroundColor: t.surfaceCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+            ),
+            title: Text(
+              l10n.addMember,
+              style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+            ),
             content: SizedBox(
               width: double.maxFinite,
               child: Column(
@@ -146,10 +156,11 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                 children: [
                   TextField(
                     controller: _searchController,
-                    style: GoogleFonts.outfit(color: Colors.white),
+                    style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                     decoration: ChannelTheme.inputDecoration(
                       label: l10n.searchByUsername,
                       icon: Icons.search_rounded,
+                      context: context,
                     ),
                     onChanged: (val) {
                       _searchUsers(val).then((_) => setState(() {}));
@@ -157,7 +168,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (_isSearching)
-                    const Center(child: CircularProgressIndicator(color: ChannelTheme.accentColor))
+                    const NotificationListSkeleton(count: 3)
                   else
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 250),
@@ -169,17 +180,24 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                           final uid = user['uid'] ?? user['id'];
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: CircleAvatar(
-                                radius: 20,
-                                backgroundImage: NetworkImage(
-                                    user['profilePic'] ??
-                                        'https://picsum.photos/150')),
-                            title: Text(user['name'] ?? 'Unknown',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.white, fontWeight: FontWeight.w600)),
+                            leading: CodexAvatar(
+                              imageUrl: user['profilePic']?.toString(),
+                              name: (user['name'] ?? '').toString(),
+                              radius: 20,
+                            ),
+                            title: Text(
+                              user['name'] ?? 'Unknown',
+                              style: FolioTypography.body(
+                                color: t.inkPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             trailing: IconButton(
-                              icon: const Icon(Icons.person_add_rounded,
-                                  color: ChannelTheme.accentColor),
+                              icon: Icon(
+                                Icons.person_add_rounded,
+                                color: t.signalCoral,
+                              ),
                               onPressed: () {
                                 if (uid != null) {
                                   _addMember(uid);
@@ -190,14 +208,21 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                           );
                         },
                       ),
-                    )
+                    ),
                 ],
               ),
             ),
             actions: [
               TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text("Close", style: GoogleFonts.outfit(color: Colors.white54))),
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  l10n.close,
+                  style: FolioTypography.body(
+                    color: t.inkSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           );
         });
@@ -208,191 +233,277 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
     return Scaffold(
-      backgroundColor: ChannelTheme.darkBackground,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => Navigator.pop(context),
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.share_rounded, color: Colors.white, size: 22),
-            onPressed: _shareChannel,
-            tooltip: l10n.shareChannel,
-          )
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FolioIconButton(
+              icon: Icons.share_rounded,
+              onPressed: _shareChannel,
+              tooltip: l10n.shareChannel,
+            ),
+          ),
         ],
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
             Hero(
               tag: widget.channelId,
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ChannelTheme.accentColor.withValues(alpha: 0.5), width: 2),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: t.signalCoral.withValues(alpha: 0.65),
+                    width: 2,
+                  ),
                 ),
-                child: CircleAvatar(
-                  radius: 50,
-                  backgroundImage: NetworkImage(widget.channelImage),
-                  backgroundColor: ChannelTheme.matteSurface,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: widget.channelImage.isNotEmpty
+                      ? CodexCachedImage(
+                          imageUrl: widget.channelImage,
+                          width: 96,
+                          height: 96,
+                          fit: BoxFit.cover,
+                        )
+                      : CodexAvatar(
+                          imageUrl: widget.channelImage,
+                          name: widget.channelName,
+                          radius: 48,
+                        ),
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Text(
               "#${widget.channelName.toLowerCase().replaceAll(' ', '-')}",
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0),
+              textAlign: TextAlign.center,
+              style: FolioTypography.display(
+                color: t.inkPrimary,
+                fontSize: 24,
+                letterSpacing: -0.5,
+              ),
             ),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 widget.description.isNotEmpty
                     ? widget.description
                     : "No description provided.",
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 14, height: 1.5),
+                style: FolioTypography.body(
+                  color: t.inkSecondary,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 24),
 
-            // Actions
-            _buildActionTile(
-              icon: Icons.person_add,
-              label: l10n.addMembers1,
-              onTap: _showAddMemberDialog,
+            FolioBentoCard(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+              child: Column(
+                children: [
+                  _buildActionTile(
+                    icon: Icons.person_add_rounded,
+                    label: l10n.addMembers1,
+                    onTap: _showAddMemberDialog,
+                  ),
+                  if (currentUserId == widget.ownerId) ...[
+                    _buildActionTile(
+                      icon: Icons.edit_rounded,
+                      label: l10n.editChannel1,
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => EditChannelDialog(
+                            channelId: widget.channelId,
+                            currentName: widget.channelName,
+                            currentImage: widget.channelImage,
+                            currentDescription: widget.description,
+                          ),
+                        );
+                      },
+                    ),
+                    _buildActionTile(
+                      icon: Icons.delete_forever_rounded,
+                      label: l10n.deleteChannel,
+                      subtitle: l10n.thisActionCannotBeUndone,
+                      iconColor: t.statusDanger,
+                      onTap: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: t.surfaceCard,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.outerRadius),
+                              side: BorderSide(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline,
+                              ),
+                            ),
+                            title: Text(
+                              l10n.deleteChannel1,
+                              style: FolioTypography.display(
+                                color: t.statusDanger,
+                                fontSize: 18,
+                              ),
+                            ),
+                            content: Text(
+                              "Are you sure you want to delete #${widget.channelName}? This cannot be undone.",
+                              style: FolioTypography.body(
+                                color: t.inkSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: Text(
+                                  l10n.cancel,
+                                  style: FolioTypography.body(color: t.inkSecondary),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: Text(
+                                  l10n.delete,
+                                  style: FolioTypography.body(
+                                    color: t.statusDanger,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+
+                        if (confirm == true && mounted) {
+                          await _channelService.deleteChannel(widget.channelId);
+                          if (mounted) {
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                  if (currentUserId != widget.ownerId)
+                    _buildActionTile(
+                      icon: Icons.exit_to_app_rounded,
+                      label: l10n.leaveChannel,
+                      subtitle: l10n.youWillNoLongerReceiveMessages,
+                      iconColor: t.statusDanger,
+                      onTap: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: t.surfaceCard,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.outerRadius),
+                              side: BorderSide(
+                                color: t.borderSubtle,
+                                width: FolioMetrics.hairline,
+                              ),
+                            ),
+                            title: Text(
+                              l10n.leaveChannel1,
+                              style: FolioTypography.display(
+                                color: t.statusDanger,
+                                fontSize: 18,
+                              ),
+                            ),
+                            content: Text(
+                              "Are you sure you want to leave #${widget.channelName}?",
+                              style: FolioTypography.body(
+                                color: t.inkSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: Text(
+                                  l10n.cancel,
+                                  style: FolioTypography.body(color: t.inkSecondary),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: Text(
+                                  l10n.leaveChannel1,
+                                  style: FolioTypography.body(
+                                    color: t.statusDanger,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+
+                        if (confirm == true && mounted) {
+                          await _channelService.leaveChannel(widget.channelId);
+                          if (mounted) {
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+                          }
+                        }
+                      },
+                    ),
+                  _buildActionTile(
+                    icon: Icons.share_rounded,
+                    label: l10n.shareChannel,
+                    subtitle: l10n.inviteOthersToJoin,
+                    onTap: _shareChannel,
+                  ),
+                  _buildActionTile(
+                    icon: Icons.copy_rounded,
+                    label: l10n.channelId,
+                    subtitle: widget.channelId,
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: widget.channelId));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.channelIdCopiedToClipboard),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-            if (currentUserId == widget.ownerId) ...[
-              _buildActionTile(
-                  icon: Icons.edit,
-                  label: l10n.editChannel1,
-                  onTap: () {
-                    showDialog(
-                        context: context,
-                        builder: (_) => EditChannelDialog(
-                              channelId: widget.channelId,
-                              currentName: widget.channelName,
-                              currentImage: widget.channelImage,
-                              currentDescription: widget.description,
-                            ));
-                  }),
-              _buildActionTile(
-                  icon: Icons.delete_forever_rounded,
-                  label: l10n.deleteChannel,
-                  subtitle: l10n.thisActionCannotBeUndone,
-                  onTap: () async {
-                    final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                              backgroundColor: ChannelTheme.matteSurface,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              title: Text(l10n.deleteChannel1,
-                                  style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                              content: Text(
-                                  "Are you sure you want to delete #${widget.channelName}? This cannot be undone.",
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white70)),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text("Cancel", style: GoogleFonts.outfit(color: Colors.white54)),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  style: TextButton.styleFrom(
-                                      foregroundColor: Colors.redAccent),
-                                  child: Text("Delete", style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                                ),
-                              ],
-                            ));
 
-                    if (confirm == true && mounted) {
-                      await _channelService.deleteChannel(widget.channelId);
-                      if (mounted) {
-                        Navigator.pop(context); // Close Info
-                        Navigator.pop(context); // Close Chat (back to list)
-                      }
-                    }
-                  }),
-            ],
-            if (currentUserId != widget.ownerId)
-              _buildActionTile(
-                  icon: Icons.exit_to_app_rounded,
-                  label: l10n.leaveChannel,
-                  subtitle: l10n.youWillNoLongerReceiveMessages,
-                  onTap: () async {
-                    final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                              backgroundColor: ChannelTheme.matteSurface,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              title: Text(l10n.leaveChannel1,
-                                  style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                              content: Text(
-                                  "Are you sure you want to leave #${widget.channelName}?",
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white70)),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text("Cancel", style: GoogleFonts.outfit(color: Colors.white54)),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  style: TextButton.styleFrom(
-                                      foregroundColor: Colors.redAccent),
-                                  child: Text("Leave", style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                                ),
-                              ],
-                            ));
-
-                    if (confirm == true && mounted) {
-                      await _channelService.leaveChannel(widget.channelId);
-                      if (mounted) {
-                        Navigator.pop(context); // Close Info
-                        Navigator.pop(context); // Close Chat (back to list)
-                      }
-                    }
-                  }),
-            _buildActionTile(
-              icon: Icons.share,
-              label: l10n.shareChannel,
-              subtitle: l10n.inviteOthersToJoin,
-              onTap: _shareChannel,
-            ),
-
-            _buildActionTile(
-              icon: Icons.copy_rounded,
-              label: l10n.channelId,
-              subtitle: widget.channelId,
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: widget.channelId));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                      content: Text(l10n.channelIdCopiedToClipboard)),
-                );
-              },
-            ),
-
-            const Divider(color: Colors.white10, height: 40, indent: 24, endIndent: 24),
+            const SizedBox(height: 18),
 
             if (currentUserId == widget.ownerId) _buildRoomsManagement(),
 
-            const Divider(color: Colors.white10, height: 40, indent: 24, endIndent: 24),
-
-            // Owner Info
             FutureBuilder<DocumentSnapshot>(
               future: FirebaseFirestore.instance
                   .collection('users')
@@ -402,17 +513,53 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                 if (!snapshot.hasData) return const SizedBox.shrink();
                 final ownerData =
                     snapshot.data!.data() as Map<String, dynamic>? ?? {};
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                  leading: const Icon(Icons.shield_rounded, color: Colors.amberAccent, size: 22),
-                  title: Text(l10n.channelOwner,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white24, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-                  subtitle: Text(ownerData['name'] ?? 'Unknown',
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold)),
+                return Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(
+                            Icons.shield_rounded,
+                            color: t.signalCoral,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.channelOwner.toUpperCase(),
+                                style: FolioTypography.mono(
+                                  color: t.inkMuted,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                ownerData['name'] ?? 'Unknown',
+                                style: FolioTypography.body(
+                                  color: t.inkPrimary,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
@@ -423,7 +570,8 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
   }
 
   Widget _buildRoomsManagement() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return StreamBuilder<QuerySnapshot>(
       stream: _channelService.streamRooms(widget.channelId),
       builder: (context, snapshot) {
@@ -432,75 +580,97 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
         final rooms = snapshot.data!.docs;
         if (rooms.isEmpty) return const SizedBox.shrink();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Text(l10n.roomManagement,
-                  style: GoogleFonts.outfit(
-                      color: Colors.white24,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2)),
-            ),
-            ...rooms.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              final isLocked = data['type'] == 'locked';
-              return ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                leading: Icon(isLocked ? Icons.lock_rounded : Icons.tag_rounded,
-                    color: Colors.white38, size: 20),
-                title: Text(data['name'],
-                    style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
-                trailing: isLocked
-                    ? IconButton(
-                        icon: const Icon(Icons.key_rounded,
-                            color: ChannelTheme.accentColor),
-                        tooltip: l10n.changePassword1,
-                        onPressed: () {
-                          showDialog(
+        return FolioBentoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FolioSectionHeader(
+                title: l10n.roomManagement,
+                padding: const EdgeInsets.only(bottom: 8),
+              ),
+              ...rooms.map((doc) {
+                final data = doc.data() as Map<String, dynamic>;
+                final isLocked = data['type'] == 'locked';
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: Icon(
+                    isLocked ? Icons.lock_rounded : Icons.tag_rounded,
+                    color: t.inkMuted,
+                    size: 19,
+                  ),
+                  title: Text(
+                    data['name'],
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: isLocked
+                      ? IconButton(
+                          icon: Icon(Icons.key_rounded, color: t.signalCoral),
+                          tooltip: l10n.changePassword1,
+                          onPressed: () {
+                            showDialog(
                               context: context,
                               builder: (_) => ChangeRoomPasswordDialog(
-                                    channelId: widget.channelId,
-                                    roomId: doc.id,
-                                    currentPassword: data['password'] ??
-                                        '', // Passing old password to verify
-                                  ));
-                        },
-                      )
-                    : null,
-              );
-            })
-          ],
+                                channelId: widget.channelId,
+                                roomId: doc.id,
+                                currentPassword: data['password'] ?? '',
+                              ),
+                            );
+                          },
+                        )
+                      : null,
+                );
+              }),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildActionTile(
-      {required IconData icon,
-      required String label,
-      String? subtitle,
-      required VoidCallback onTap}) {
+  Widget _buildActionTile({
+    required IconData icon,
+    required String label,
+    String? subtitle,
+    Color? iconColor,
+    required VoidCallback onTap,
+  }) {
+    final t = context.folio;
+    final color = iconColor ?? t.signalCoral;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-      leading: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: ChannelTheme.matteSurface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
-        ),
-        child: Icon(icon, color: ChannelTheme.accentColor, size: 22),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
       ),
-      title: Text(label,
-          style: GoogleFonts.outfit(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
+        ),
+        child: Icon(icon, color: color, size: 20),
+      ),
+      title: Text(
+        label,
+        style: FolioTypography.body(
+          color: t.inkPrimary,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       subtitle: subtitle != null
-          ? Text(subtitle,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13))
+          ? Text(
+              subtitle,
+              style: FolioTypography.body(color: t.inkSecondary, fontSize: 12.5),
+            )
           : null,
+      trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: t.inkMuted),
       onTap: onTap,
     );
   }

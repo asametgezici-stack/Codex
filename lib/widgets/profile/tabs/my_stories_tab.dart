@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../mobile/folio_buttons.dart';
 import '../../poster_card.dart';
 import '../../../screens/story_detail_screen.dart';
 import '../../../screens/create_story_screen.dart';
@@ -51,27 +52,39 @@ class MyStoriesTab extends StatelessWidget {
                   ),
                   if (isOwner) ...[
                     const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const CreateStoryScreen()),
+                    if (!kIsWeb)
+                      FolioTactileButton(
+                        label: l10n.createNewStory,
+                        leadingIcon: Icons.add_rounded,
+                        height: 42,
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CreateStoryScreen()),
+                        ),
+                      )
+                    else
+                      ElevatedButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CreateStoryScreen()),
+                        ),
+                        icon: const Icon(Icons.add_rounded, size: 16),
+                        label: Text(
+                          l10n.createNewStory,
+                          style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 10),
+                        ),
                       ),
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: Text(
-                        l10n.createNewStory,
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                      ),
-                    ),
                   ],
                 ],
               ),
@@ -117,9 +130,7 @@ class MyStoriesTab extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (context) => StoryDetailScreen(
                         storyTitle: data['title'] ?? '',
-                        imageUrl: data['coverUrl'] ??
-                            data['imageUrl'] ??
-                            "https://picsum.photos/150",
+                        imageUrl: data['coverUrl'] ?? data['imageUrl'] ?? "",
                         storyId: doc.id,
                       ),
                     ),
@@ -131,9 +142,7 @@ class MyStoriesTab extends StatelessWidget {
                       authorName: data['realAuthorName'] ??
                           data['authorName'] ??
                           'Anonymous',
-                      imageUrl: data['coverUrl'] ??
-                          data['imageUrl'] ??
-                          "https://picsum.photos/150",
+                      imageUrl: data['coverUrl'] ?? data['imageUrl'] ?? "",
                       viewCount: sStats['views'] ?? 0,
                       commentCount: sStats['comments'] ?? 0,
                       voteCount: sStats['likes'] ?? 0,

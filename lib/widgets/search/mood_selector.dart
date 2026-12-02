@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../theme/mobile_folio_theme.dart';
 
+/// Tactile Neo-Swiss mood filter blocks replacing legacy gradient tiles.
 class MoodSelector extends StatefulWidget {
   final Function(String mood, String label) onMoodSelected;
 
@@ -18,54 +19,63 @@ class _MoodSelectorState extends State<MoodSelector> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final bool isTr = l10n.localeName == 'tr';
 
     final List<Map<String, dynamic>> moods = [
       {
-        "label": l10n.moodSad,
-        "emoji": "🌧️",
-        "tag": "#hüzün",
-        "colors": [const Color(0xFF667eea), const Color(0xFF764ba2)],
+        'label': l10n.moodSad,
+        'code': '01',
+        'icon': Icons.water_drop_rounded,
+        'tag': isTr ? '#hüzün' : '#sad',
+        'accent': t.petrolTeal,
       },
       {
-        "label": l10n.moodExciting,
-        "emoji": "⚡",
-        "tag": "#aksiyon",
-        "colors": [const Color(0xFFf5576c), const Color(0xFFff6b6b)],
+        'label': l10n.moodExciting,
+        'code': '02',
+        'icon': Icons.bolt_rounded,
+        'tag': isTr ? '#aksiyon' : '#action',
+        'accent': t.signalCoral,
       },
       {
-        "label": l10n.moodRomantic,
-        "emoji": "💖",
-        "tag": "#aşk",
-        "colors": [const Color(0xFFf093fb), const Color(0xFFe84393)],
+        'label': l10n.moodRomantic,
+        'code': '03',
+        'icon': Icons.favorite_rounded,
+        'tag': isTr ? '#aşk' : '#romance',
+        'accent': t.signalCoral,
       },
       {
-        "label": l10n.moodScary,
-        "emoji": "👻",
-        "tag": "#korku",
-        "colors": [const Color(0xFF2D3436), const Color(0xFF636E72)],
+        'label': l10n.moodScary,
+        'code': '04',
+        'icon': Icons.nights_stay_rounded,
+        'tag': isTr ? '#korku' : '#horror',
+        'accent': t.inkPrimary,
       },
       {
-        "label": l10n.moodRelaxing,
-        "emoji": "🌿",
-        "tag": "#huzur",
-        "colors": [const Color(0xFF00b894), const Color(0xFF55efc4)],
+        'label': l10n.moodRelaxing,
+        'code': '05',
+        'icon': Icons.spa_rounded,
+        'tag': isTr ? '#huzur' : '#calm',
+        'accent': t.statusSuccess,
       },
       {
-        "label": l10n.moodMysterious,
-        "emoji": "🕵️",
-        "tag": "#gizem",
-        "colors": [const Color(0xFF0984e3), const Color(0xFF74b9ff)],
+        'label': l10n.moodMysterious,
+        'code': '06',
+        'icon': Icons.visibility_rounded,
+        'tag': isTr ? '#gizem' : '#mystery',
+        'accent': t.petrolTeal,
       },
       {
-        "label": l10n.moodFunny,
-        "emoji": "😂",
-        "tag": "#komedi",
-        "colors": [const Color(0xFFfdcb6e), const Color(0xFFf39c12)],
+        'label': l10n.moodFunny,
+        'code': '07',
+        'icon': Icons.sentiment_satisfied_alt_rounded,
+        'tag': isTr ? '#komedi' : '#comedy',
+        'accent': t.statusWarning,
       },
     ];
 
     return SizedBox(
-      height: 110,
+      height: 108,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -73,61 +83,60 @@ class _MoodSelectorState extends State<MoodSelector> {
         itemCount: moods.length,
         itemBuilder: (context, index) {
           final mood = moods[index];
-          final isSelected = _selectedIndex == index;
-          final List<Color> colors = mood['colors'];
+          final bool isSelected = _selectedIndex == index;
+          final Color accent = mood['accent'] as Color;
 
           return Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 10),
             child: GestureDetector(
               onTap: () {
+                HapticFeedback.selectionClick();
                 setState(() => _selectedIndex = index);
                 widget.onMoodSelected(mood['tag'], mood['label']);
               },
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutBack,
-                width: isSelected ? 110 : 100,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 106,
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: colors,
+                  color: isSelected ? t.contrastBlock : t.surfaceCard,
+                  borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                  border: Border.all(
+                    color: isSelected ? accent : t.borderSubtle,
+                    width: isSelected ? 1.5 : FolioMetrics.hairline,
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.first.withValues(alpha: isSelected ? 0.5 : 0.25),
-                      blurRadius: isSelected ? 16 : 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                  border: isSelected
-                      ? Border.all(color: Colors.white, width: 2)
-                      : null,
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Emoji
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 300),
-                      style: TextStyle(
-                        fontSize: isSelected ? 36 : 30,
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? accent
+                            : accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(
+                          FolioMetrics.innerRadius,
+                        ),
                       ),
-                      child: Text(mood['emoji']),
+                      child: Icon(
+                        mood['icon'] as IconData,
+                        size: 16,
+                        color: isSelected ? Colors.white : accent,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    // Label
                     Text(
-                      mood['label'],
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                      textAlign: TextAlign.center,
+                      mood['label'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: FolioTypography.display(
+                        color: isSelected ? t.contrastInk : t.inkPrimary,
+                        fontSize: 13,
+                        letterSpacing: -0.25,
+                      ),
                     ),
                   ],
                 ),

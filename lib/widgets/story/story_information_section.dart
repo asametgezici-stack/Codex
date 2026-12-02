@@ -1,8 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class StoryInformationSection extends StatefulWidget {
   final String summary;
@@ -39,7 +41,8 @@ class StoryInformationSection extends StatefulWidget {
   static const Color luxuryGold = Color(0xFFC5A059);
 
   @override
-  State<StoryInformationSection> createState() => _StoryInformationSectionState();
+  State<StoryInformationSection> createState() =>
+      _StoryInformationSectionState();
 }
 
 class _StoryInformationSectionState extends State<StoryInformationSection> {
@@ -48,27 +51,33 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-    final Color badgeAccent = widget.dominantColor ?? StoryInformationSection.luxuryGold;
+    final t = context.folio;
+    final Color badgeAccent = widget.dominantColor ?? t.signalCoral;
     final bool isLongSummary = widget.summary.length > 180;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Author's Pinned Note (if provided)
-          if (widget.authorNote != null && widget.authorNote!.trim().isNotEmpty) ...[
+          if (widget.authorNote != null && widget.authorNote!.trim().isNotEmpty)
             Container(
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? Colors.amber.withValues(alpha: 0.06) : Colors.amber.shade50.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.amber.withValues(alpha: isDark ? 0.35 : 0.45),
-                  width: 0.8,
+                color: t.statusWarning.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border(
+                  left: BorderSide(color: t.statusWarning, width: 3.5),
+                  top: BorderSide(
+                      color: t.statusWarning.withValues(alpha: 0.3),
+                      width: FolioMetrics.hairline),
+                  right: BorderSide(
+                      color: t.statusWarning.withValues(alpha: 0.3),
+                      width: FolioMetrics.hairline),
+                  bottom: BorderSide(
+                      color: t.statusWarning.withValues(alpha: 0.3),
+                      width: FolioMetrics.hairline),
                 ),
               ),
               child: Column(
@@ -76,14 +85,13 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.push_pin_rounded, color: Colors.amber, size: 14),
+                      Icon(Icons.push_pin_rounded,
+                          color: t.statusWarning, size: 14),
                       const SizedBox(width: 6),
                       Text(
                         l10n.authorsNoteUpper,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.amber,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                        style: FolioTypography.mono(
+                          color: t.statusWarning,
                           letterSpacing: 1.0,
                         ),
                       ),
@@ -92,29 +100,20 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                   const SizedBox(height: 8),
                   Text(
                     widget.authorNote!.trim(),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      height: 1.5,
-                      fontStyle: FontStyle.italic,
-                      color: isDark ? Colors.white.withValues(alpha: 0.88) : const Color(0xFF2D251A),
-                    ),
+                    style: FolioTypography.body(
+                      height: 1.55,
+                      color: t.inkPrimary,
+                    ).copyWith(fontStyle: FontStyle.italic),
                   ),
                 ],
               ),
             ),
-          ],
 
-          // High-Readability Frosted Glass Summary Card with Expand/Collapse
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.02),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: badgeAccent.withValues(alpha: isDark ? 0.25 : 0.4),
-                width: 0.8,
-              ),
-            ),
+          FolioBentoCard(
+            borderRadius: FolioMetrics.midRadius,
+            padding: const EdgeInsets.all(18),
+            backgroundColor: t.surfaceCard,
+            borderColor: t.borderSubtle,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -123,14 +122,13 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.auto_stories_outlined, color: badgeAccent, size: 14),
+                        Icon(Icons.auto_stories_outlined,
+                            color: badgeAccent, size: 15),
                         const SizedBox(width: 6),
                         Text(
                           l10n.about.toUpperCase(),
-                          style: GoogleFonts.plusJakartaSans(
-                            color: badgeAccent,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                          style: FolioTypography.mono(
+                            color: t.inkMuted,
                             letterSpacing: 1.0,
                           ),
                         ),
@@ -138,23 +136,27 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                     ),
                     if (isLongSummary)
                       GestureDetector(
-                        onTap: () => setState(() => _isSummaryExpanded = !_isSummaryExpanded),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() =>
+                              _isSummaryExpanded = !_isSummaryExpanded);
+                        },
                         child: Row(
                           children: [
                             Text(
                               _isSummaryExpanded
                                   ? l10n.showLess
                                   : l10n.readMore,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: badgeAccent,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
+                              style: FolioTypography.mono(
+                                color: t.signalCoral,
                               ),
                             ),
                             Icon(
-                              _isSummaryExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                              color: badgeAccent,
-                              size: 14,
+                              _isSummaryExpanded
+                                  ? Icons.keyboard_arrow_up_rounded
+                                  : Icons.keyboard_arrow_down_rounded,
+                              color: t.signalCoral,
+                              size: 16,
                             ),
                           ],
                         ),
@@ -167,427 +169,285 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                     widget.summary,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      height: 1.6,
-                      color: isDark ? Colors.white.withValues(alpha: 0.9) : const Color(0xFF1E1C24),
+                    style: FolioTypography.body(
+                      fontSize: 14,
+                      height: 1.65,
+                      color: t.inkPrimary,
                     ),
-                    textAlign: TextAlign.justify,
+                    textAlign: TextAlign.start,
                   ),
                   secondChild: Text(
                     widget.summary,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      height: 1.6,
-                      color: isDark ? Colors.white.withValues(alpha: 0.9) : const Color(0xFF1E1C24),
+                    style: FolioTypography.body(
+                      fontSize: 14,
+                      height: 1.65,
+                      color: t.inkPrimary,
                     ),
-                    textAlign: TextAlign.justify,
+                    textAlign: TextAlign.start,
                   ),
                   crossFadeState: _isSummaryExpanded || !isLongSummary
                       ? CrossFadeState.showSecond
                       : CrossFadeState.showFirst,
-                  duration: const Duration(milliseconds: 250),
+                  duration: const Duration(milliseconds: 240),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
-          // Story Vibes (Mood / Atmosphere Tags)
-          _buildStoryVibes(badgeAccent, isDark, l10n),
-          const SizedBox(height: 24),
-
-          // Characters section with glowing glass medallions
           if (widget.mainCharacters.isNotEmpty) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   l10n.characters.toUpperCase(),
-                  style: GoogleFonts.plusJakartaSans(
-                    color: textColor?.withValues(alpha: 0.5),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
-                    letterSpacing: 1.5,
+                  style: FolioTypography.mono(
+                    color: t.inkMuted,
+                    letterSpacing: 1.2,
                   ),
                 ),
-                Text(
-                  l10n.charactersCountNoun(widget.mainCharacters.length),
-                  style: GoogleFonts.plusJakartaSans(
-                    color: textColor?.withValues(alpha: 0.35),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
+                FolioMonoBadge(
+                  label: l10n.charactersCountNoun(widget.mainCharacters.length),
+                  backgroundColor: t.surfaceElevated,
+                  textColor: t.inkSecondary,
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             SizedBox(
-              height: 86,
+              height: 88,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: widget.mainCharacters.length,
-                separatorBuilder: (c, i) => const SizedBox(width: 18),
+                separatorBuilder: (c, i) => const SizedBox(width: 14),
                 itemBuilder: (context, idx) {
                   final charName = widget.mainCharacters[idx].toString();
-                  final whisper = _getCharacterWhisper(charName, l10n.localeName);
-                  
-                  return _CharacterCircleAvatar(
+                  return _CharacterSquircleTile(
                     charName: charName,
-                    onTap: () => _showCharacterDetailSheet(context, charName, whisper, isDark),
-                    isDark: isDark,
+                    onTap: () =>
+                        _showCharacterDetailSheet(context, charName, badgeAccent),
+                    t: t,
                     accent: badgeAccent,
                   );
                 },
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
           ],
 
-          const Divider(height: 1, thickness: 0.6, color: Colors.white24),
-          const SizedBox(height: 24),
+          Divider(
+              height: 1,
+              thickness: FolioMetrics.hairline,
+              color: t.borderSubtle),
+          const SizedBox(height: 18),
 
-          // Tags & Genres
           Wrap(
             spacing: 8,
             runSpacing: 8,
             alignment: WrapAlignment.start,
             children: [
               if (widget.isMature)
-                _buildMetaChip(l10n.adultWarning, Colors.red.withValues(alpha: 0.08), Colors.red),
+                _buildMetaChip(l10n.adultWarning,
+                    t.statusDanger.withValues(alpha: 0.12), t.statusDanger, t),
               ...widget.categories.map((c) => _buildMetaChip(
                     CategoryHelper.getTranslatedCategory(context, c.toString()),
-                    badgeAccent.withValues(alpha: 0.08),
-                    badgeAccent,
+                    t.signalCoral.withValues(alpha: 0.12),
+                    t.signalCoral,
+                    t,
                   )),
               if (widget.targetAudience != l10n.general &&
                   widget.targetAudience != 'Genel' &&
                   widget.targetAudience != 'General')
                 _buildMetaChip(
                   widget.targetAudience,
-                  isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.withValues(alpha: 0.1),
-                  textColor?.withValues(alpha: 0.7),
+                  t.surfaceElevated,
+                  t.inkPrimary,
+                  t,
                 ),
-              ...widget.tags.map((t) => _buildMetaChip(
-                    "#$t",
-                    isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.withValues(alpha: 0.05),
-                    textColor?.withValues(alpha: 0.5),
+              ...widget.tags.map((tag) => _buildMetaChip(
+                    "#$tag",
+                    t.surfaceCard,
+                    t.inkSecondary,
+                    t,
                   )),
             ],
           ),
-          const SizedBox(height: 24),
-
-          const Divider(height: 1, thickness: 0.6, color: Colors.white24),
           const SizedBox(height: 20),
 
-          // Copyright Details
-          _buildCopyrightSection(context, widget.copyright, l10n, textColor, isDark),
+          Divider(
+              height: 1,
+              thickness: FolioMetrics.hairline,
+              color: t.borderSubtle),
+          const SizedBox(height: 18),
 
+          _buildCopyrightSection(context, widget.copyright, l10n, t),
           const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: widget.onExploreWorld,
-              icon: Icon(Icons.public_rounded, size: 16, color: badgeAccent),
-              label: Text(
-                l10n.exploreStoryWorld,
-                style: TextStyle(color: badgeAccent),
-              ),
-              style: TextButton.styleFrom(
-                textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 11),
-              ),
-            ),
+
+          FolioTactileButton(
+            label: l10n.exploreStoryWorld,
+            leadingIcon: Icons.public_rounded,
+            variant: FolioButtonVariant.outlineHairline,
+            expanded: true,
+            trailingArrow: true,
+            onPressed: widget.onExploreWorld,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStoryVibes(Color accent, bool isDark, AppLocalizations l10n) {
-    // Determine vibes from tags or categories
-    final List<String> detectedVibes = [];
-    final allTerms = [
-      ...widget.tags.map((t) => t.toString().toLowerCase()),
-      ...widget.categories.map((c) => c.toString().toLowerCase()),
-    ];
-
-    if (allTerms.any((t) => t.contains('karanlık') || t.contains('dark') || t.contains('korku') || t.contains('gerilim'))) {
-      detectedVibes.add("🕯️ ${l10n.vibeDarkAtmosphere}");
-    }
-    if (allTerms.any((t) => t.contains('zaman') || t.contains('time') || t.contains('geçmiş') || t.contains('gelecek'))) {
-      detectedVibes.add("⏳ ${l10n.vibeTimeTravel}");
-    }
-    if (allTerms.any((t) => t.contains('aşk') || t.contains('romantik') || t.contains('love') || t.contains('duygu'))) {
-      detectedVibes.add("❤️ ${l10n.vibeEmotionalDepth}");
-    }
-    if (allTerms.any((t) => t.contains('gizem') || t.contains('mystery') || t.contains('dedektif') || t.contains('sır'))) {
-      detectedVibes.add("🔍 ${l10n.vibeMysteryIntrigue}");
-    }
-    if (allTerms.any((t) => t.contains('aksiyon') || t.contains('macera') || t.contains('action') || t.contains('savaş'))) {
-      detectedVibes.add("⚡ ${l10n.vibeFastPaced}");
-    }
-    if (allTerms.any((t) => t.contains('fantastik') || t.contains('büyü') || t.contains('fantasy') || t.contains('mitoloji'))) {
-      detectedVibes.add("✨ ${l10n.vibeEpicMagic}");
-    }
-
-    if (detectedVibes.isEmpty) {
-      detectedVibes.add("📖 ${l10n.vibeImmersiveStory}");
-      detectedVibes.add("✨ ${l10n.vibeUniqueWorld}");
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.storyVibesUpper,
-          style: GoogleFonts.plusJakartaSans(
-            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.4),
-            fontWeight: FontWeight.bold,
-            fontSize: 10,
-            letterSpacing: 1.2,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: detectedVibes.map((vibe) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: accent.withValues(alpha: isDark ? 0.25 : 0.35),
-                  width: 0.8,
-                ),
-              ),
-              child: Text(
-                vibe,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white.withValues(alpha: 0.88) : const Color(0xFF1E1C24),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
-  void _showCharacterDetailSheet(BuildContext context, String charName, String whisper, bool isDark) {
-    final Color accent = widget.dominantColor ?? StoryInformationSection.luxuryGold;
+  void _showCharacterDetailSheet(
+      BuildContext context, String charName, Color accent) {
     final l10n = AppLocalizations.of(context)!;
+    final bool isTr = l10n.localeName == 'tr';
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       isScrollControlled: true,
-      builder: (context) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0A0A10).withValues(alpha: 0.88) : const Color(0xFFFAF9F6).withValues(alpha: 0.95),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border.all(
-                color: accent.withValues(alpha: isDark ? 0.25 : 0.4),
-                width: 0.8,
+      builder: (sheetCtx) {
+        final t = sheetCtx.folio;
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+              24, 14, 24, MediaQuery.of(sheetCtx).padding.bottom + 24),
+          decoration: BoxDecoration(
+            color: t.surfaceCard,
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius)),
+            border:
+                Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Top handle bar
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+              const SizedBox(height: 24),
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: t.contrastBlock,
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(color: accent, width: 1.5),
                 ),
-                const SizedBox(height: 28),
-                
-                // Medallion Avatar
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: 0.3),
-                        blurRadius: 16,
-                      ),
-                    ],
-                    border: Border.all(color: accent, width: 1.2),
-                    color: isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFFDFCF9),
-                  ),
-                  child: Center(
-                    child: Text(
-                      charName.isNotEmpty ? charName[0].toUpperCase() : '?',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: isDark ? Colors.white : Colors.black87,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                      ),
+                child: Center(
+                  child: Text(
+                    charName.isNotEmpty ? charName[0].toUpperCase() : '?',
+                    style: FolioTypography.display(
+                      color: t.contrastInk,
+                      fontSize: 28,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-                
-                // Name
-                Text(
-                  charName,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                charName,
+                style: FolioTypography.display(
+                  fontSize: 22,
+                  color: t.inkPrimary,
                 ),
-                const SizedBox(height: 20),
-                
-                // Thoughts box - Holographic Terminal
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFF5F5FA),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.2),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.characterThoughtsUpper,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: accent,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        whisper,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                
-                // Glowing modern button
-                if (widget.onCharacterChatTap != null)
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                      widget.onCharacterChatTap!(charName);
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [accent, accent.withValues(alpha: 0.8)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: accent.withValues(alpha: 0.3),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.auto_awesome, size: 14, color: Colors.white),
-                          const SizedBox(width: 8),
-                          Text(
-                            "CODEX AI CHAT",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ],
+              ),
+              const SizedBox(height: 18),
+              FolioBentoCard(
+                borderRadius: FolioMetrics.midRadius,
+                padding: const EdgeInsets.all(16),
+                backgroundColor: t.bgCanvas,
+                borderColor: t.borderSubtle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.exploreStoryWorld.toUpperCase(),
+                      style: FolioTypography.mono(
+                        color: t.signalCoral,
+                        letterSpacing: 1.0,
                       ),
                     ),
-                  ),
-                const SizedBox(height: 16),
-              ],
-            ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isTr
+                          ? '$charName hakkında daha fazla bilgi için Hikaye Evreni veya AI Karakter Sohbeti\'ni açabilirsiniz.'
+                          : 'Open Story World or AI Character Chat to explore more about $charName.',
+                      style: FolioTypography.body(
+                        color: t.inkPrimary,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (widget.onCharacterChatTap != null)
+                FolioTactileButton(
+                  label: "CODEX AI CHAT",
+                  leadingIcon: Icons.auto_awesome_rounded,
+                  variant: FolioButtonVariant.primaryCoral,
+                  expanded: true,
+                  trailingArrow: true,
+                  onPressed: () {
+                    Navigator.pop(sheetCtx);
+                    widget.onCharacterChatTap!(charName);
+                  },
+                ),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildCopyrightSection(BuildContext context, String? id,
-      AppLocalizations l10n, Color? textColor, bool isDark) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _buildCopyrightSection(
+      BuildContext context, String? id, AppLocalizations l10n, FolioTokens t) {
     String label = l10n.allRightsReserved;
     String desc = l10n.allRightsReservedDesc;
     IconData icon = Icons.copyright_rounded;
-    final Color accent = widget.dominantColor ?? StoryInformationSection.luxuryGold;
-    Color color = accent;
+    Color color = t.petrolTeal;
 
     if (id == 'publicDomain') {
-        final l10n = AppLocalizations.of(context)!;
       label = l10n.publicDomain;
       desc = l10n.publicDomainDesc;
       icon = Icons.public_rounded;
-      color = Colors.green;
+      color = t.statusSuccess;
     } else if (id == 'creativeCommonsAttribution') {
       label = l10n.creativeCommonsAttribution;
       desc = l10n.creativeCommonsAttributionDesc;
       icon = Icons.copyright_rounded;
-      color = accent;
+      color = t.petrolTeal;
     } else if (id == 'creativeCommonsNonCommercial') {
       label = l10n.creativeCommonsNonCommercial;
       desc = l10n.creativeCommonsNonCommercialDesc;
       icon = Icons.copyright_rounded;
-      color = Colors.redAccent;
+      color = t.statusDanger;
     }
 
-    return Container(
-      width: double.infinity,
+    return FolioBentoCard(
+      borderRadius: FolioMetrics.midRadius,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.02) : const Color(0xFFFDFCF9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.25), width: 0.8),
-      ),
+      backgroundColor: t.surfaceCard,
+      borderColor: t.borderSubtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: color, size: 14),
+              Icon(icon, color: color, size: 15),
               const SizedBox(width: 8),
-              Text(
-                label.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: FolioTypography.mono(
+                    color: color,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
             ],
@@ -595,9 +455,9 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
           const SizedBox(height: 8),
           Text(
             desc,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.black54,
+            style: FolioTypography.body(
+              fontSize: 12.5,
+              color: t.inkSecondary,
               height: 1.5,
             ),
           ),
@@ -606,107 +466,82 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
     );
   }
 
-  Widget _buildMetaChip(String label, Color bg, Color? text) {
-    final Color accent = widget.dominantColor ?? StoryInformationSection.luxuryGold;
+  Widget _buildMetaChip(String label, Color bg, Color fg, FolioTokens t) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withOpacity(0.25), width: 0.8),
         color: bg,
+        borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+        border: Border.all(
+          color: t.borderSubtle,
+          width: FolioMetrics.hairline,
+        ),
       ),
       child: Text(
         label,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 10,
-          color: text?.withOpacity(0.85),
-          fontWeight: FontWeight.bold,
+        style: FolioTypography.mono(
+          fontSize: 10.5,
+          color: fg,
         ),
       ),
     );
   }
-
-  String _getCharacterWhisper(String charName, String locale) {
-    final List<String> trWhispers = [
-      "Burada her şey göründüğünden çok daha farklı...",
-      "Sana anlatmam gereken büyük bir sırrım var... 🤫",
-      "Karanlık yaklaşıyor, hazırlıklı olmalısın.",
-      "Zaman daralıyor. Gerçeği bulabilecek miyiz?",
-      "Geçmişin gölgeleri peşimizi bırakmıyor...",
-      "Bana gerçekten güveniyor musun?",
-    ];
-    final List<String> enWhispers = [
-      "Things are not as they seem around here...",
-      "I have a deep secret to share with you... 🤫",
-      "The darkness is closing in. Be ready.",
-      "Time is running out. Can we find the truth?",
-      "Shadows of the past won't let us go...",
-      "Do you truly trust me?",
-    ];
-    final list = locale == 'tr' ? trWhispers : enWhispers;
-    final int index = charName.hashCode.abs() % list.length;
-    return list[index];
-  }
 }
 
-class _CharacterCircleAvatar extends StatelessWidget {
+class _CharacterSquircleTile extends StatelessWidget {
   final String charName;
   final VoidCallback onTap;
-  final bool isDark;
+  final FolioTokens t;
   final Color accent;
 
-  const _CharacterCircleAvatar({
+  const _CharacterSquircleTile({
     required this.charName,
     required this.onTap,
-    required this.isDark,
+    required this.t,
     required this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withOpacity(0.2),
-                  blurRadius: 10,
-                ),
-              ],
+              color: t.surfaceCard,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
               border: Border.all(
-                color: accent.withOpacity(0.6),
-                width: 1.0,
+                color: accent.withValues(alpha: 0.55),
+                width: FolioMetrics.hairline,
               ),
-              color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
             ),
             child: Center(
               child: Text(
                 charName.isNotEmpty ? charName[0].toUpperCase() : '?',
-                style: GoogleFonts.plusJakartaSans(
-                  color: isDark ? Colors.white.withOpacity(0.87) : Colors.black87,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                style: FolioTypography.display(
+                  color: t.inkPrimary,
+                  fontSize: 19,
                 ),
               ),
             ),
           ),
           const SizedBox(height: 6),
           SizedBox(
-            width: 60,
+            width: 64,
             child: Text(
               charName,
               textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white.withOpacity(0.7) : Colors.black87,
+              style: FolioTypography.body(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: t.inkPrimary,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

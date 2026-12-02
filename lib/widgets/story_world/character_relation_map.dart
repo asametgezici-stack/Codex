@@ -1,11 +1,11 @@
 import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/story_world_service.dart';
+import '../../theme/app_theme.dart';
 
 // ═══════════════════════════════════════════════
 // ─── Data Model ────────────────────────────────
@@ -58,36 +58,77 @@ class _OrthogonalLayout {
     final Map<String, List<String>> childrenOf = {};
 
     for (var m in members) {
-      if (m.parentId != null && m.parentId!.isNotEmpty) {
+      if (m.parentId != null &&
+          m.parentId!.isNotEmpty &&
+          m.parentId != m.id &&
+          byId.containsKey(m.parentId)) {
         childrenOf.putIfAbsent(m.parentId!, () => []).add(m.id);
       }
     }
 
-    // Find roots (members with no parent or parent not in this tree)
-    final roots = members.where((m) =>
-        m.parentId == null || m.parentId!.isEmpty || !byId.containsKey(m.parentId)).toList();
-
-    if (roots.isEmpty) return;
-
-    // Sort children by order
+    // Sort children by order before building spanning forest
     for (final key in childrenOf.keys) {
-      childrenOf[key]!.sort((a, b) => (byId[a]?.order ?? 0).compareTo(byId[b]?.order ?? 0));
+      childrenOf[key]!
+          .sort((a, b) => (byId[a]?.order ?? 0).compareTo(byId[b]?.order ?? 0));
     }
 
-    // Calculate levels (BFS)
-    for (var r in roots) {
-      _assignLevel(r.id, 0, childrenOf);
+    // Find roots (members with no valid external parent)
+    final roots = members
+        .where((m) =>
+            m.parentId == null ||
+            m.parentId!.isEmpty ||
+            m.parentId == m.id ||
+            !byId.containsKey(m.parentId))
+        .map((r) => r.id)
+        .toList();
+
+    // Build an acyclic spanning forest so cyclic graphs never overflow the stack.
+    final Set<String> claimed = {};
+    final Map<String, List<String>> treeChildren = {};
+    final List<String> effectiveRoots = [];
+
+    void collectComponent(String rootId) {
+      if (!claimed.add(rootId)) return;
+      effectiveRoots.add(rootId);
+      final queue = <String>[rootId];
+      while (queue.isNotEmpty) {
+        final current = queue.removeAt(0);
+        final rawChildren = childrenOf[current] ?? const <String>[];
+        for (final child in rawChildren) {
+          if (claimed.add(child)) {
+            treeChildren.putIfAbsent(current, () => []).add(child);
+            queue.add(child);
+          }
+        }
+      }
+    }
+
+    for (final r in roots) {
+      collectComponent(r);
+    }
+    // Include disconnected pure-cycle components if any remain
+    for (final m in members) {
+      if (!claimed.contains(m.id)) {
+        collectComponent(m.id);
+      }
+    }
+
+    if (effectiveRoots.isEmpty) return;
+
+    // Calculate levels
+    for (final r in effectiveRoots) {
+      _assignLevel(r, 0, treeChildren, <String>{});
     }
 
     // Calculate subtree widths
     final Map<String, double> subtreeWidths = {};
-    _calcSubtreeWidth(roots.map((r) => r.id).toList(), childrenOf, subtreeWidths);
+    _calcSubtreeWidth(effectiveRoots, treeChildren, subtreeWidths, <String>{});
 
     // Position nodes
     double startX = 40.0;
-    for (var r in roots) {
-      _positionNode(r.id, startX, 40.0, childrenOf, subtreeWidths);
-      startX += subtreeWidths[r.id]! + horizontalGap;
+    for (final r in effectiveRoots) {
+      _positionNode(r, startX, 40.0, treeChildren, subtreeWidths, <String>{});
+      startX += (subtreeWidths[r] ?? nodeWidth) + horizontalGap;
     }
 
     // Calculate canvas bounds
@@ -100,49 +141,63 @@ class _OrthogonalLayout {
     totalHeight = maxY + 80;
   }
 
-  void _assignLevel(String id, int level, Map<String, List<String>> childrenOf) {
+  void _assignLevel(String id, int level, Map<String, List<String>> childrenOf,
+      Set<String> visited) {
+    if (!visited.add(id)) return;
     levels[id] = level;
-    final children = childrenOf[id] ?? [];
+    final children = childrenOf[id] ?? const <String>[];
     for (var c in children) {
-      _assignLevel(c, level + 1, childrenOf);
+      _assignLevel(c, level + 1, childrenOf, visited);
     }
   }
 
   double _calcSubtreeWidth(
-      List<String> nodeIds, Map<String, List<String>> childrenOf, Map<String, double> widths) {
+      List<String> nodeIds,
+      Map<String, List<String>> childrenOf,
+      Map<String, double> widths,
+      Set<String> visited) {
     double total = 0;
+    int count = 0;
     for (var id in nodeIds) {
-      final children = childrenOf[id] ?? [];
+      if (!visited.add(id)) continue;
+      count++;
+      final children = childrenOf[id] ?? const <String>[];
       if (children.isEmpty) {
         widths[id] = nodeWidth;
       } else {
-        final childrenWidth = _calcSubtreeWidth(children, childrenOf, widths);
+        final childrenWidth =
+            _calcSubtreeWidth(children, childrenOf, widths, visited);
         widths[id] = max(nodeWidth, childrenWidth);
       }
       total += widths[id]!;
     }
-    // Add spacing between siblings
-    if (nodeIds.length > 1) {
-      total += (nodeIds.length - 1) * horizontalGap;
+    if (count > 1) {
+      total += (count - 1) * horizontalGap;
     }
     return total;
   }
 
-  void _positionNode(String id, double x, double y,
-      Map<String, List<String>> childrenOf, Map<String, double> subtreeWidths) {
+  void _positionNode(
+      String id,
+      double x,
+      double y,
+      Map<String, List<String>> childrenOf,
+      Map<String, double> subtreeWidths,
+      Set<String> visited) {
+    if (!visited.add(id)) return;
     final selfWidth = subtreeWidths[id] ?? nodeWidth;
     // Center the node within its subtree space
     final nodeX = x + (selfWidth - nodeWidth) / 2;
     positions[id] = Offset(nodeX, y);
 
-    final children = childrenOf[id] ?? [];
+    final children = childrenOf[id] ?? const <String>[];
     if (children.isEmpty) return;
 
     final childY = y + nodeHeight + verticalGap;
     double childX = x;
     for (var c in children) {
       final cWidth = subtreeWidths[c] ?? nodeWidth;
-      _positionNode(c, childX, childY, childrenOf, subtreeWidths);
+      _positionNode(c, childX, childY, childrenOf, subtreeWidths, visited);
       childX += cWidth + horizontalGap;
     }
   }
@@ -1070,16 +1125,12 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
         child: ClipRRect(
           borderRadius:
               const BorderRadius.vertical(top: Radius.circular(28)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              color: isDark
-                  ? const Color(0xF50A0A18)
-                  : Colors.white.withValues(alpha: 0.96),
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+          child: Container(
+            color: CodexTokens.of(ctx).surfaceCard,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
                     child: Container(
@@ -1173,7 +1224,6 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
                   const SizedBox(height: 12),
                 ],
               ),
-            ),
           ),
         ),
       ),
@@ -1237,15 +1287,11 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
           child: ClipRRect(
             borderRadius:
                 const BorderRadius.vertical(top: Radius.circular(28)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: Container(
-                color: isDark
-                    ? const Color(0xF50A0A18)
-                    : Colors.white.withValues(alpha: 0.96),
-                padding: const EdgeInsets.all(24),
-                child: SingleChildScrollView(
-                  child: Column(
+            child: Container(
+              color: CodexTokens.of(ctx).surfaceCard,
+              padding: const EdgeInsets.all(24),
+              child: SingleChildScrollView(
+                child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1426,7 +1472,6 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
                     ],
                   ),
                 ),
-              ),
             ),
           ),
         ),
@@ -1469,14 +1514,10 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
       builder: (ctx) => ClipRRect(
         borderRadius:
             const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            color: isDark
-                ? const Color(0xF50A0A18)
-                : Colors.white.withValues(alpha: 0.96),
-            padding: const EdgeInsets.all(20),
-            child: Column(
+        child: Container(
+          color: CodexTokens.of(ctx).surfaceCard,
+          padding: const EdgeInsets.all(20),
+          child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
@@ -1553,7 +1594,6 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
                 const SizedBox(height: 8),
               ],
             ),
-          ),
         ),
       ),
     );

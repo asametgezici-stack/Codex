@@ -1,10 +1,12 @@
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
@@ -51,23 +53,45 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       return faq;
     }).toList();
 
+    final t = context.folio;
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: Text(
-          isTr ? 'Yardım & Destek' : 'Help & Support',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+        leadingWidth: 58,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+          child: FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 40,
+            onPressed: () => Navigator.pop(context),
+          ),
         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_rounded,
-              color: isDark ? Colors.white : Colors.black87),
-          onPressed: () => Navigator.pop(context),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(
+                  context,
+                  isTr ? 'Yardım & Destek' : 'Help & Support',
+                ),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkPrimary,
+                borderColor: t.borderSubtle,
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -76,16 +100,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             const SizedBox(height: 24),
 
             // FAQ Header
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 12),
-              child: Text(
-                isTr ? 'Sık Sorulan Sorular' : 'Frequently Asked Questions',
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black87,
-                ),
-              ),
+            FolioSectionHeader(
+              title: isTr ? 'Sık Sorulan Sorular' : 'Frequently Asked Questions',
+              padding: const EdgeInsets.only(bottom: 12),
             ),
 
             // FAQ Items
@@ -95,7 +112,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   isDark: isDark,
                 )),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
             // App info footer
             Center(
@@ -103,18 +120,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 children: [
                   Image.asset('assets/images/logo.png', height: 48),
                   const SizedBox(height: 8),
-                  Text(l10n.appName, style: GoogleFonts.merriweather(
+                  Text(
+                    l10n.appName,
+                    style: FolioTypography.display(
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white54 : Colors.grey,
+                      fontWeight: FontWeight.w800,
+                      color: t.inkSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${l10n.versiyon}: $_appVersion',
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      color: isDark ? Colors.white38 : Colors.grey.shade500,
+                    style: FolioTypography.mono(
+                      fontSize: 11.5,
+                      color: t.inkMuted,
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -128,20 +147,16 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   Widget _buildContactCard(BuildContext context, bool isDark, bool isTr) {
+    final t = context.folio;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? [const Color(0xFF1A1A2E), const Color(0xFF16213E)]
-              : [Colors.blue.shade50, Colors.indigo.shade50],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.blue.shade100,
+          color: t.contrastInk.withValues(alpha: 0.1),
+          width: FolioMetrics.hairline,
         ),
       ),
       child: Column(
@@ -150,13 +165,21 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  color: t.petrolTeal.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.petrolTeal.withValues(alpha: 0.4),
+                    width: FolioMetrics.hairline,
+                  ),
                 ),
-                child:
-                    const Icon(Icons.headset_mic_rounded, color: Colors.blue, size: 24),
+                child: Icon(
+                  Icons.headset_mic_rounded,
+                  color: t.petrolTeal,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -165,19 +188,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   children: [
                     Text(
                       isTr ? 'Bize Ulaşın' : 'Contact Us',
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : Colors.black87,
+                      style: FolioTypography.display(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: t.contrastInk,
                       ),
                     ),
                     Text(
                       isTr
                           ? 'Her türlü soru ve öneriniz için'
                           : 'For any questions or suggestions',
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.grey.shade600,
+                      style: FolioTypography.body(
+                        fontSize: 12.5,
+                        color: t.contrastInk.withValues(alpha: 0.72),
                       ),
                     ),
                   ],
@@ -187,31 +210,21 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           ),
           const SizedBox(height: 16),
           // Email button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => _sendEmail(),
-              icon: const Icon(Icons.email_outlined, size: 18),
-              label: Text(
-                isTr ? 'E-posta Gönder' : 'Send Email',
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
+          FolioTactileButton(
+            label: isTr ? 'E-posta Gönder' : 'Send Email',
+            leadingIcon: Icons.email_outlined,
+            expanded: true,
+            height: 48,
+            variant: FolioButtonVariant.primaryCoral,
+            onPressed: () => _sendEmail(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Center(
             child: Text(
               'hello@codexstories.com',
-              style: GoogleFonts.outfit(
-                fontSize: 12,
-                color: isDark ? Colors.white38 : Colors.grey,
+              style: FolioTypography.mono(
+                fontSize: 11.5,
+                color: t.contrastInk.withValues(alpha: 0.65),
               ),
             ),
           ),
@@ -585,35 +598,24 @@ class _FaqTileState extends State<_FaqTile> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 220),
         decoration: BoxDecoration(
-          color: widget.isDark
-              ? Colors.white.withValues(alpha: _expanded ? 0.08 : 0.04)
-              : _expanded
-                  ? Colors.white
-                  : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(14),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
           border: Border.all(
             color: _expanded
-                ? Colors.orange.withValues(alpha: 0.4)
-                : (widget.isDark ? Colors.white10 : Colors.grey.shade200),
+                ? t.signalCoral.withValues(alpha: 0.45)
+                : t.borderSubtle,
+            width: _expanded ? 1.2 : FolioMetrics.hairline,
           ),
-          boxShadow: _expanded && !widget.isDark
-              ? [
-                  BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
         ),
         child: InkWell(
           onTap: () => setState(() => _expanded = !_expanded),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -624,23 +626,19 @@ class _FaqTileState extends State<_FaqTile> {
                     Expanded(
                       child: Text(
                         widget.question,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: widget.isDark ? Colors.white : Colors.black87,
+                        style: FolioTypography.display(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14.5,
+                          color: t.inkPrimary,
                         ),
                       ),
                     ),
                     AnimatedRotation(
                       turns: _expanded ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 250),
+                      duration: const Duration(milliseconds: 220),
                       child: Icon(
                         Icons.expand_more_rounded,
-                        color: _expanded
-                            ? Colors.orange
-                            : (widget.isDark
-                                ? Colors.white38
-                                : Colors.grey.shade500),
+                        color: _expanded ? t.signalCoral : t.inkMuted,
                       ),
                     ),
                   ],
@@ -651,19 +649,17 @@ class _FaqTileState extends State<_FaqTile> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       widget.answer,
-                      style: GoogleFonts.outfit(
-                        fontSize: 13,
+                      style: FolioTypography.body(
+                        fontSize: 13.5,
                         height: 1.6,
-                        color: widget.isDark
-                            ? Colors.white60
-                            : Colors.grey.shade700,
+                        color: t.inkSecondary,
                       ),
                     ),
                   ),
                   crossFadeState: _expanded
                       ? CrossFadeState.showSecond
                       : CrossFadeState.showFirst,
-                  duration: const Duration(milliseconds: 250),
+                  duration: const Duration(milliseconds: 220),
                 ),
               ],
             ),

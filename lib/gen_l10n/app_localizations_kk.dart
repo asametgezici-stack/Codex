@@ -6926,7 +6926,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get sekmeBulunamadi => 'Қойынды табылмады';
 
   @override
-  String get appleGirisHatasiE => 'Apple жүйесіне кіру қатесі: e';
+  String get appleGirisHatasiE => 'Apple жүйесіне кіру қатесі';
 
   @override
   String get profiliGoruntule => 'Профильді қарау';
@@ -6968,7 +6968,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get ornCodex32Buyuk => 'Мысалы: Codex 3.2 Негізгі жаңарту!';
 
   @override
-  String get yeniBolumOlusturVe => 'Жаңа бөлімді жасаңыз және орнатыңыз';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Нобайларды автоматты түрде жасайды';
@@ -7077,11 +7077,11 @@ class AppLocalizationsKk extends AppLocalizations {
   String get dileOzelBildirim => 'ТІЛДІ АРНАЙЫ ЕСКЕРТПЕ';
 
   @override
-  String get fotografYuklenemediE => 'Фотосурет жүктелмеді: e';
+  String get fotografYuklenemediE => 'Фотосурет жүктелмеді';
 
   @override
   String get yeniBolumOlusturulduVe =>
-      'Жаңа бөлім жасалды және байланыстырылды: placeholderTitle';
+      'Жаңа бөлім жасалды және байланыстырылды';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7163,16 +7163,16 @@ class AppLocalizationsKk extends AppLocalizations {
   String get onizleTest => 'Алдын ала қарау (сынақ)';
 
   @override
-  String get ceviriHatasiE => 'Аударма қатесі: e';
+  String get ceviriHatasiE => 'Аударма қатесі';
 
   @override
-  String get hataE => 'Қате: e';
+  String get hataE => 'Қате';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Аудио файлды таңдау қатесі: e';
+  String get sesDosyasiSecilirkenHata => 'Аудио файлды таңдау қатесі';
 
   @override
-  String get konumAlinamadiE => 'Орынды алу мүмкін болмады: e';
+  String get konumAlinamadiE => 'Орынды алу мүмкін болмады';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Жөндеу реті деректерін сақтайды.';
@@ -7246,7 +7246,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get yorumBegenisi => 'Пікір лайктар';
 
   @override
-  String get oynatmaHatasiE => 'Ойнату қатесі: e';
+  String get oynatmaHatasiE => 'Ойнату қатесі';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7329,7 +7329,7 @@ class AppLocalizationsKk extends AppLocalizations {
   String get mesajiniz => 'Сіздің хабарламаңыз...';
 
   @override
-  String get hataOlustuE => 'Қате орын алды: e';
+  String get hataOlustuE => 'Қате орын алды';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Хабарландырулар жіберілуде...';

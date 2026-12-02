@@ -1,11 +1,17 @@
-import 'dart:ui';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/chat_service.dart';
+import '../../services/firestore_helper.dart';
+import '../../services/user_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../../widgets/common/codex_cached_image.dart';
+import '../../widgets/mobile/folio_bento.dart';
+import '../../widgets/mobile/folio_buttons.dart';
+import '../../widgets/skeleton/skeleton_loaders.dart';
 import 'chat_detail_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class NewMessageSearchScreen extends StatefulWidget {
   final String? imageToSend;
@@ -20,9 +26,57 @@ class _NewMessageSearchScreenState extends State<NewMessageSearchScreen> {
   final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
   final ChatService _chatService = ChatService();
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+  List<Map<String, dynamic>> _users = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInitialUsers();
+  }
+
+  Future<void> _loadInitialUsers() async {
+    try {
+      final snap = await FirestoreHelper.getSmartData(
+        FirebaseFirestore.instance.collection('users').limit(25),
+        refreshInterval: const Duration(minutes: 10),
+      );
+      if (!mounted) return;
+      setState(() {
+        _users = snap.docs
+            .where((d) => d.id != currentUserId)
+            .map((d) => {'uid': d.id, ...(d.data() as Map<String, dynamic>)})
+            .toList();
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _searchQuery = value);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () async {
+      final q = value.trim();
+      if (q.isEmpty) {
+        await _loadInitialUsers();
+        return;
+      }
+      if (mounted) setState(() => _isLoading = true);
+      final results = await UserService.instance.searchUsers(q);
+      if (!mounted) return;
+      setState(() {
+        _users = results.where((u) => u['uid'] != currentUserId).toList();
+        _isLoading = false;
+      });
+    });
+  }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -30,241 +84,212 @@ class _NewMessageSearchScreenState extends State<NewMessageSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
         elevation: 0,
-        flexibleSpace: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDarkMode ? Colors.black.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.2),
-                border: Border(
-                  bottom: BorderSide(
-                    color: isDarkMode ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                    width: 1,
-                  ),
-                ),
-              ),
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: 66,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
             ),
           ),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-        leading: IconButton(
-          icon: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.1),
-            ),
-            child: const Icon(Icons.arrow_back_ios_new, size: 16),
-          ),
-          onPressed: () => Navigator.pop(context),
         ),
         title: Container(
-          height: 40,
+          height: 44,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            color: t.surfaceCard,
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            border: Border.all(
+              color: t.borderSubtle,
+              width: FolioMetrics.hairline,
+            ),
           ),
           child: TextField(
             controller: _searchController,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+            onChanged: _onQueryChanged,
+            style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
             decoration: InputDecoration(
               hintText: l10n.searchUser,
-              hintStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 14),
-              prefixIcon: const Icon(Icons.search, color: Colors.white54, size: 18),
+              hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 14),
+              prefixIcon: Icon(Icons.search_rounded, color: t.inkMuted, size: 18),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white54, size: 18),
+                      icon: Icon(Icons.close_rounded, color: t.inkMuted, size: 18),
                       onPressed: () {
                         _searchController.clear();
-                        setState(() => _searchQuery = "");
+                        _onQueryChanged("");
                       },
                     )
                   : null,
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(vertical: 11),
             ),
           ),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF0A0A1E), // Deep Cinematic Dark Blue
-              Color(0xFF0F0F2D), // Rich Space Indigo
-              Color(0xFF15153A),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('users').snapshots(),
-            builder: (context, snapshot) {
-              if (!snapshot.hasData) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFFDD2476),
-                  ),
-                );
-              }
+      body: SafeArea(
+        child: Builder(
+          builder: (context) {
+            if (_isLoading && _users.isEmpty) {
+              return const SingleChildScrollView(child: NotificationListSkeleton(count: 6));
+            }
 
-              final allUsers = snapshot.data!.docs;
-              final filteredUsers = allUsers.where((doc) {
-                if (doc.id == currentUserId) return false;
-                final data = doc.data() as Map<String, dynamic>;
-                final name = (data['name'] ?? "").toString().toLowerCase();
-                final username = (data['username'] ?? "").toString().toLowerCase();
-                final query = _searchQuery.toLowerCase();
-                if (query.isEmpty) return true;
-                return name.contains(query) || username.contains(query);
-              }).toList();
+            final filteredUsers = _users.where((data) {
+              final uid = (data['uid'] ?? '').toString();
+              if (uid == currentUserId) return false;
+              final name = (data['name'] ?? "").toString().toLowerCase();
+              final username = (data['username'] ?? "").toString().toLowerCase();
+              final query = _searchQuery.trim().toLowerCase();
+              if (query.isEmpty) return true;
+              return name.contains(query) || username.contains(query);
+            }).toList();
 
-              if (filteredUsers.isEmpty) {
-                  final l10n = AppLocalizations.of(context)!;
-                return Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 32),
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0xFF7C4DFF).withValues(alpha: 0.1),
-                              ),
-                              child: const Icon(
-                                Icons.person_search_rounded,
-                                size: 40,
-                                color: Color(0xFFDD2476),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              l10n.userNotFound,
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.outfit(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }
-
-              return ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 20),
-                physics: const BouncingScrollPhysics(),
-                itemCount: filteredUsers.length,
-                itemBuilder: (context, index) {
-                  final userData =
-                      filteredUsers[index].data() as Map<String, dynamic>;
-                  final otherUserId = filteredUsers[index].id;
-
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.02),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      leading: Container(
-                        padding: const EdgeInsets.all(1.5),
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
+            if (filteredUsers.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: t.signalCoral.withValues(alpha: 0.25)),
+                          ),
+                          child: Icon(
+                            Icons.person_search_rounded,
+                            size: 30,
+                            color: t.signalCoral,
                           ),
                         ),
-                        child: CircleAvatar(
-                          radius: 22,
-                          backgroundColor: Colors.black26,
-                          backgroundImage: userData["profilePic"] != null
-                              ? NetworkImage(userData["profilePic"])
-                              : null,
-                          child: userData["profilePic"] == null
-                              ? const Icon(Icons.person, color: Colors.white)
-                              : null,
-                        ),
-                      ),
-                      title: Text(
-                        userData["name"] ?? l10n.unknown,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontSize: 16,
-                        ),
-                      ),
-                      subtitle: Text(
-                        userData["username"] != null ? "@${userData["username"]}" : "",
-                        style: GoogleFonts.outfit(
-                          color: Colors.white60,
-                          fontSize: 13,
-                        ),
-                      ),
-                      trailing: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.08),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                        ),
-                        child: Icon(
-                          widget.imageToSend != null ? Icons.send : Icons.chat_bubble_outline_rounded,
-                          color: const Color(0xFF00E5FF),
-                          size: 20,
-                        ),
-                      ),
-                      onTap: () {
-                        final String chatId =
-                            _chatService.getChatId(currentUserId, otherUserId);
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ChatDetailScreen(
-                              chatId: chatId,
-                              otherUserName: userData["name"] ?? l10n.userColumn,
-                              otherUserImg: userData["profilePic"],
-                              otherUserId: otherUserId,
-                              initialImage: widget.imageToSend,
-                            ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.userNotFound,
+                          textAlign: TextAlign.center,
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                ),
               );
-            },
-          ),
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+              physics: const BouncingScrollPhysics(),
+              itemCount: filteredUsers.length,
+              itemBuilder: (context, index) {
+                final userData = filteredUsers[index];
+                final otherUserId = (userData['uid'] ?? '').toString();
+                final displayName = (userData["name"] ?? l10n.unknown).toString();
+                final rawUsername = (userData["username"] ?? "").toString();
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    borderRadius: FolioMetrics.midRadius,
+                    onTap: () {
+                      final String chatId =
+                          _chatService.getChatId(currentUserId, otherUserId);
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatDetailScreen(
+                            chatId: chatId,
+                            otherUserName: userData["name"] ?? l10n.userColumn,
+                            otherUserImg: userData["profilePic"],
+                            otherUserId: otherUserId,
+                            initialImage: widget.imageToSend,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: t.signalCoral, width: 1.5),
+                          ),
+                          child: CodexAvatar(
+                            imageUrl: userData["profilePic"]?.toString(),
+                            name: displayName,
+                            radius: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                displayName,
+                                style: FolioTypography.body(
+                                  color: t.inkPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (rawUsername.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  rawUsername.startsWith('@') ? rawUsername : "@$rawUsername",
+                                  style: FolioTypography.mono(
+                                    color: t.inkSecondary,
+                                    fontSize: 11.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: t.contrastBlock,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(
+                            widget.imageToSend != null
+                                ? Icons.send_rounded
+                                : Icons.chat_bubble_outline_rounded,
+                            color: t.contrastInk,
+                            size: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ),
     );

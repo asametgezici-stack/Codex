@@ -7023,7 +7023,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get ornCodex32Buyuk => 'எ.கா: கோடெக்ஸ் 3.2 மேஜர் அப்டேட்!';
 
   @override
-  String get yeniBolumOlusturVe => 'புதிய பகிர்வை உருவாக்கி ஏற்றவும்';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'தானாகவே வரைவுகளை உருவாக்குகிறது';

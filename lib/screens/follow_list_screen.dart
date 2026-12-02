@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../services/user_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import 'public_profile_screen.dart';
 
 class FollowListScreen extends StatefulWidget {
@@ -88,51 +93,74 @@ class _FollowListScreenState extends State<FollowListScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final title = widget.isFollowers ? l10n.followers : l10n.following;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0C13) : const Color(0xFFF8F8FA),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(
-          title,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            fontSize: 20,
-            letterSpacing: -0.3,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
           ),
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              controller: _searchController,
-              style: GoogleFonts.outfit(fontSize: 14),
-              decoration: InputDecoration(
-                hintText: l10n.searchBook,
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
-                prefixIcon: const Icon(Icons.search_rounded, size: 20, color: Colors.orange),
-                filled: true,
-                fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-                  ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, title),
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-                  ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
               ),
-              onChanged: (val) =>
-                  setState(() => _searchQuery = val.toLowerCase()),
+            ),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(62),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: TextField(
+                controller: _searchController,
+                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: l10n.searchBook,
+                  hintStyle: FolioTypography.body(color: t.inkMuted, fontSize: 13.5),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 19,
+                    color: t.signalCoral,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 11,
+                    horizontal: 14,
+                  ),
+                ),
+                onChanged: (val) =>
+                    setState(() => _searchQuery = val.toLowerCase()),
+              ),
             ),
           ),
         ),
@@ -142,16 +170,23 @@ class _FollowListScreenState extends State<FollowListScreen> {
             .collection('users')
             .doc(widget.userId)
             .collection(widget.isFollowers ? 'followers' : 'following')
+            .limit(100)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Colors.orange));
+            return const SingleChildScrollView(child: SearchResultSkeleton(count: 6));
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return Center(
-              child: Text(
-                l10n.noResults,
-                style: GoogleFonts.outfit(fontSize: 15, color: Colors.grey),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: FolioBentoCard(
+                  padding: const EdgeInsets.all(26),
+                  child: Text(
+                    l10n.noResults,
+                    style: FolioTypography.body(color: t.inkSecondary, fontSize: 15),
+                  ),
+                ),
               ),
             );
           }
@@ -159,81 +194,141 @@ class _FollowListScreenState extends State<FollowListScreen> {
           final List<String> userIds =
               snapshot.data!.docs.map((doc) => doc.id).toList();
 
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            itemCount: userIds.length,
-            itemBuilder: (context, index) {
-              return FutureBuilder<DocumentSnapshot>(
-                future: FirebaseFirestore.instance
-                    .collection('users')
-                    .doc(userIds[index])
-                    .get(),
-                builder: (context, userSnap) {
-                  if (!userSnap.hasData) return const SizedBox.shrink();
+          return FutureBuilder<List<Map<String, dynamic>>>(
+            future: UserService.instance.getUsersByIds(userIds),
+            builder: (context, usersSnap) {
+              if (!usersSnap.hasData) {
+                return const SingleChildScrollView(child: SearchResultSkeleton(count: 6));
+              }
 
-                  final userData =
-                      userSnap.data!.data() as Map<String, dynamic>?;
-                  if (userData == null) return const SizedBox.shrink();
+              final filtered = usersSnap.data!.where((userData) {
+                if (_searchQuery.isEmpty) return true;
+                final name = (userData['name'] ?? '').toString().toLowerCase();
+                final username =
+                    (userData['username'] ?? '').toString().toLowerCase();
+                return name.contains(_searchQuery) ||
+                    username.contains(_searchQuery);
+              }).toList();
 
+              if (filtered.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.all(26),
+                      child: Text(
+                        l10n.noResults,
+                        style: FolioTypography.body(color: t.inkSecondary, fontSize: 15),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+                physics: const BouncingScrollPhysics(),
+                itemCount: filtered.length,
+                itemBuilder: (context, index) {
+                  final userData = filtered[index];
+                  final targetUid = userData['uid']?.toString() ?? '';
                   final String name = userData['name'] ?? "";
                   final String username = userData['username'] ?? "";
                   final String profilePic = userData['profilePic'] ?? "";
 
-                  if (_searchQuery.isNotEmpty &&
-                      !name.toLowerCase().contains(_searchQuery) &&
-                      !username.toLowerCase().contains(_searchQuery)) {
-                    return const SizedBox.shrink();
-                  }
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF161522).withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.07)
-                            : Colors.black.withValues(alpha: 0.05),
-                      ),
-                    ),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                      leading: CircleAvatar(
-                        backgroundColor: isDark ? Colors.white12 : Colors.grey.shade200,
-                        backgroundImage: profilePic.isNotEmpty ? NetworkImage(profilePic) : null,
-                        child: profilePic.isEmpty
-                            ? const Icon(Icons.person_rounded, color: Colors.grey)
-                            : null,
-                      ),
-                      title: Text(
-                        name,
-                        style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15),
-                      ),
-                      subtitle: Text(
-                        username.isNotEmpty ? "@$username" : "",
-                        style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
-                      ),
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                      borderRadius: FolioMetrics.midRadius,
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                PublicProfileScreen(userId: userIds[index]),
+                                PublicProfileScreen(userId: targetUid),
                           ),
                         );
                       },
-                      trailing: (widget.userId == _currentUserId && !widget.isFollowers)
-                          ? TextButton(
-                              onPressed: () => _unfollowUser(userIds[index]),
-                              style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-                              child: Text(
-                                l10n.unfollow,
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(1.5),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: t.signalCoral.withValues(alpha: 0.6),
+                              ),
+                            ),
+                            child: CodexAvatar(
+                              imageUrl: profilePic,
+                              name: name,
+                              radius: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  style: FolioTypography.body(
+                                    color: t.inkPrimary,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (username.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    username.startsWith('@') ? username : "@$username",
+                                    style: FolioTypography.mono(
+                                      color: t.inkSecondary,
+                                      fontSize: 11.5,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (widget.userId == _currentUserId && !widget.isFollowers)
+                            GestureDetector(
+                              onTap: () => _unfollowUser(targetUid),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: t.statusDanger.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: t.statusDanger.withValues(alpha: 0.35),
+                                  ),
+                                ),
+                                child: Text(
+                                  l10n.unfollow,
+                                  style: FolioTypography.mono(
+                                    color: t.statusDanger,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             )
-                          : const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
+                          else
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 14,
+                              color: t.inkMuted,
+                            ),
+                        ],
+                      ),
                     ),
                   );
                 },

@@ -50,23 +50,27 @@ class UserService {
     }
   }
 
-  /// Get multiple users by a list of UIDs
+  /// Get multiple users by a list of UIDs (chunked by Firestore's 30-item whereIn limit)
   Future<List<Map<String, dynamic>>> getUsersByIds(List<String> uids) async {
-    if (uids.isEmpty) return [];
-    
-    try {
-      // Firebase whereIn limits to 10-30 items depending on SDK version
-      // For co-authors, the list is usually small.
-      final snapshot = await _firestore
-          .collection('users')
-          .where(FieldPath.documentId, whereIn: uids.take(30).toList())
-          .get();
+    final uniqueIds = uids.where((id) => id.isNotEmpty).toSet().toList();
+    if (uniqueIds.isEmpty) return [];
 
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        data['uid'] = doc.id;
-        return data;
-      }).toList();
+    try {
+      final List<Map<String, dynamic>> users = [];
+      for (int i = 0; i < uniqueIds.length; i += 30) {
+        final chunk = uniqueIds.sublist(i, (i + 30).clamp(0, uniqueIds.length));
+        final snapshot = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        for (final doc in snapshot.docs) {
+          final data = doc.data();
+          data['uid'] = doc.id;
+          users.add(data);
+        }
+      }
+      return users;
     } catch (e) {
       debugPrint('Error fetching multiple users: $e');
       return [];

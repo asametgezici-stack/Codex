@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../theme/app_theme.dart';
 import '../../story_detail/web_reading_screen.dart';
 import '../../../../utils/web_url_helper.dart';
 
@@ -203,13 +204,13 @@ class _ContinueReadingCardItemState extends State<_ContinueReadingCardItem> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: _isHovered
-                ? (widget.isDark ? const Color(0xFF1E1E2C) : Colors.white)
-                : (widget.isDark ? const Color(0xFF161622) : Colors.grey.withValues(alpha: 0.05)),
+                ? CodexTokens.of(context).surfaceElevated
+                : CodexTokens.of(context).surfaceCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _isHovered
-                  ? Colors.orange.withValues(alpha: 0.5)
-                  : (widget.isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05)),
+                  ? CodexTokens.of(context).accentPrimary.withValues(alpha: 0.5)
+                  : CodexTokens.of(context).borderSubtle,
             ),
           ),
           child: Row(
@@ -217,20 +218,27 @@ class _ContinueReadingCardItemState extends State<_ContinueReadingCardItem> {
               // Cover
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  (widget.coverUrl.isNotEmpty && widget.coverUrl.startsWith('http'))
-                      ? widget.coverUrl
-                      : 'https://picsum.photos/120/180',
-                  width: 68,
-                  height: 98,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 68,
-                    height: 98,
-                    color: Colors.grey[800],
-                    child: const Icon(Icons.book, color: Colors.white38),
-                  ),
-                ),
+                child: (widget.coverUrl.isNotEmpty &&
+                        widget.coverUrl.startsWith('http') &&
+                        !widget.coverUrl.contains('picsum.photos'))
+                    ? Image.network(
+                        widget.coverUrl,
+                        width: 68,
+                        height: 98,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 68,
+                          height: 98,
+                          color: Colors.grey[800],
+                          child: const Icon(Icons.book, color: Colors.white38),
+                        ),
+                      )
+                    : Container(
+                        width: 68,
+                        height: 98,
+                        color: Colors.grey[800],
+                        child: const Icon(Icons.book, color: Colors.white38),
+                      ),
               ),
               const SizedBox(width: 14),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/reaction_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 /// Floating emoji reaction bar widget
 class EmojiReactionBar extends StatefulWidget {
@@ -98,53 +99,58 @@ class _EmojiReactionBarState extends State<EmojiReactionBar>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    final t = context.folio;
+
     return ScaleTransition(
       scale: _scaleAnimation,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark ? Colors.grey[900] : Colors.white,
-          borderRadius: BorderRadius.circular(30),
+          color: t.contrastBlock,
+          borderRadius: BorderRadius.circular(FolioMetrics.capsuleRadius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: Colors.black.withValues(alpha: 0.22),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ...ReactionService.availableEmojis.map((emoji) => _buildEmojiButton(emoji)),
+            ...ReactionService.availableEmojis
+                .map((emoji) => _buildEmojiButton(emoji, t)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildEmojiButton(String emoji) {
+  Widget _buildEmojiButton(String emoji, FolioTokens t) {
     final isSelected = _selectedEmoji == emoji;
-    
+
     return GestureDetector(
       onTap: () => _selectEmoji(emoji),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? Colors.orange.withOpacity(0.2)
+          color: isSelected
+              ? t.signalCoral.withValues(alpha: 0.25)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
         ),
         child: AnimatedScale(
-          scale: isSelected ? 1.3 : 1.0,
+          scale: isSelected ? 1.25 : 1.0,
           duration: const Duration(milliseconds: 200),
           child: Text(
             emoji,
-            style: const TextStyle(fontSize: 24),
+            style: const TextStyle(fontSize: 22),
           ),
         ),
       ),
@@ -168,13 +174,13 @@ class ReactionCountsDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (reactions.isEmpty) return const SizedBox.shrink();
-    
-    // Sort by count and take top 3
+    final t = context.folio;
+
     final sortedEmojis = reactions.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final topEmojis = sortedEmojis.take(3).toList();
     final totalCount = reactions.values.fold(0, (sum, count) => sum + count);
-    
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -183,27 +189,28 @@ class ReactionCountsDisplay extends StatelessWidget {
           vertical: compact ? 2 : 4,
         ),
         decoration: BoxDecoration(
-          color: Colors.grey.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
+          color: t.surfaceElevated,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+          border:
+              Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             ...topEmojis.map((entry) => Padding(
-              padding: const EdgeInsets.only(right: 2),
-              child: Text(
-                entry.key,
-                style: TextStyle(fontSize: compact ? 12 : 14),
-              ),
-            )),
+                  padding: const EdgeInsets.only(right: 2),
+                  child: Text(
+                    entry.key,
+                    style: TextStyle(fontSize: compact ? 12 : 14),
+                  ),
+                )),
             if (totalCount > 0) ...[
               const SizedBox(width: 4),
               Text(
                 '$totalCount',
-                style: TextStyle(
-                  fontSize: compact ? 10 : 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
+                style: FolioTypography.mono(
+                  fontSize: compact ? 10 : 11,
+                  color: t.inkSecondary,
                 ),
               ),
             ],

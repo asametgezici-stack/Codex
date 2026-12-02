@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
@@ -12,6 +10,9 @@ import 'package:just_audio/just_audio.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import '../services/podcast_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/podcast/script_editor_panel.dart';
 import '../widgets/podcast/audio_editor_panel.dart';
 import '../widgets/podcast/vu_meter.dart'; // Bu widget'ın var olduğunu varsayıyorum
@@ -49,7 +50,10 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
 
   StudioState _studioState = StudioState.idle;
   int _recordingSeconds = 0;
+  int _playbackSeconds = 0;
   Timer? _timer;
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<PlayerState>? _playerStateSub;
   String? _recordedFilePath;
   String? _originalFilePath;
   String? _processedFilePath;
@@ -74,9 +78,10 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
   Timer? _autoScrollTimer;
 
   // Visualizer
-  final List<double> _waveformData = List.filled(50, 0.05);
+  final ValueNotifier<List<double>> _waveformNotifier =
+      ValueNotifier<List<double>>(List.filled(50, 0.05));
+  final ValueNotifier<double> _amplitudeNotifier = ValueNotifier<double>(0.0);
   Timer? _waveformTimer;
-  double _currentAmplitude = 0.0;
   double _scrollSpeed = 1.0;
 
   // Markers
@@ -94,23 +99,24 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
       vsync: this,
     )..repeat(reverse: true);
 
-    // Listen to audio player position
-    _audioPlayer.positionStream.listen((position) {
+    // Listen to audio player position without overwriting total recording duration
+    _positionSub = _audioPlayer.positionStream.listen((position) {
+      if (!mounted) return;
       if (_studioState == StudioState.reviewing) {
         setState(() {
-          _recordingSeconds = position.inSeconds;
+          _playbackSeconds = position.inSeconds;
         });
       }
     });
 
     // Listen to playback state to handle completion
-    _audioPlayer.playerStateStream.listen((state) {
+    _playerStateSub = _audioPlayer.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         _audioPlayer.stop();
         _audioPlayer.seek(Duration.zero);
-        if (_studioState == StudioState.reviewing) {
+        if (mounted && _studioState == StudioState.reviewing) {
           setState(() {
-            _recordingSeconds = 0;
+            _playbackSeconds = 0;
           });
         }
       }
@@ -122,11 +128,15 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
     _timer?.cancel();
     _autoScrollTimer?.cancel();
     _waveformTimer?.cancel();
+    _positionSub?.cancel();
+    _playerStateSub?.cancel();
     _audioRecorder.dispose();
     _audioPlayer.dispose();
     _scriptController.dispose();
     _titleController.dispose();
     _pulseController.dispose();
+    _waveformNotifier.dispose();
+    _amplitudeNotifier.dispose();
     super.dispose();
   }
 
@@ -136,11 +146,10 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
     final l10n = AppLocalizations.of(context)!;
     final status = await Permission.microphone.request();
     if (status != PermissionStatus.granted) {
-        final l10n = AppLocalizations.of(context)!;
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content:
-                Text(l10n.micPermissionRequired ?? "Mikrofon izni gerekli")));
+                Text(l10n.micPermissionRequired)));
       return;
     }
 
@@ -162,6 +171,7 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
       _studioState = StudioState.recording;
       _autoScroll = true;
       _recordingSeconds = 0;
+      _playbackSeconds = 0;
       _markers.clear();
       _originalFilePath = null;
       _processedFilePath = null;
@@ -224,13 +234,14 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
           amplitude = ((amp.current + 60) / 60).clamp(0.05, 1.0);
         } catch (_) {}
 
-        setState(() {
-          _currentAmplitude = amplitude;
-          for (int i = 0; i < _waveformData.length - 1; i++) {
-            _waveformData[i] = _waveformData[i + 1];
-          }
-          _waveformData[_waveformData.length - 1] = amplitude;
-        });
+        // Update only ValueNotifiers instead of calling setState every 50ms
+        _amplitudeNotifier.value = amplitude;
+        final current = List<double>.from(_waveformNotifier.value);
+        for (int i = 0; i < current.length - 1; i++) {
+          current[i] = current[i + 1];
+        }
+        current[current.length - 1] = amplitude;
+        _waveformNotifier.value = current;
       }
     });
   }
@@ -249,10 +260,9 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
   }
 
   void _addMarker() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     HapticFeedback.heavyImpact();
     setState(() {
-        final l10n = AppLocalizations.of(context)!;
       _markers.add(_RecordingMarker(
         time: Duration(seconds: _recordingSeconds),
         label: l10n.markerIndex(_markers.length + 1),
@@ -294,7 +304,7 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
     } catch (e) {
       debugPrint("Preview Error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.oynatmaHatasiE)),
+        SnackBar(content: Text('${l10n.oynatmaHatasiE}: $e')),
       );
     }
   }
@@ -304,10 +314,12 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
     setState(() {
       _studioState = StudioState.idle;
       _recordingSeconds = 0;
+      _playbackSeconds = 0;
       _recordedFilePath = null;
       _processedFilePath = null;
       _markers.clear();
-      _waveformData.fillRange(0, _waveformData.length, 0.05);
+      _waveformNotifier.value = List.filled(50, 0.05);
+      _amplitudeNotifier.value = 0.0;
       _originalFilePath = null;
       _currentPitch = 1.0;
       _currentSpeed = 1.0;
@@ -315,7 +327,8 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
   }
 
   Future<void> _pickAudioFile() async {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.audio,
@@ -329,23 +342,26 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
         final player = AudioPlayer();
         final duration = await player.setFilePath(path);
         await player.dispose();
+        if (!mounted) return;
 
         setState(() {
           _recordedFilePath = path;
           _originalFilePath = path; // Set original
           _recordingSeconds = duration?.inSeconds ?? 0;
+          _playbackSeconds = 0;
           _studioState = StudioState.reviewing;
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text(l10n.sesDosyasiBasariylaYuklendi)),
         );
       }
     } catch (e) {
       debugPrint("Error picking audio file: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return;
+      messenger.showSnackBar(
         SnackBar(
-            content: Text(l10n.sesDosyasiSecilirkenHata),
+            content: Text('${l10n.sesDosyasiSecilirkenHata}: $e'),
             backgroundColor: Colors.red),
       );
     }
@@ -380,64 +396,67 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
       );
 
       if (mounted) {
-          final l10n = AppLocalizations.of(context)!;
+        final t = context.folio;
         showDialog(
             context: context,
             barrierDismissible: false,
             builder: (c) => AlertDialog(
-                  backgroundColor: const Color(0xFF1E1E1E),
+                  backgroundColor: t.surfaceCard,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.outerRadius),
+                    side: BorderSide(
+                      color: t.borderSubtle,
+                      width: FolioMetrics.hairline,
+                    ),
+                  ),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 80,
-                        height: 80,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [Colors.greenAccent, Colors.green],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: t.statusSuccess.withValues(alpha: 0.14),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: t.statusSuccess.withValues(alpha: 0.35),
+                            width: FolioMetrics.hairline,
                           ),
                         ),
-                        child: const Icon(Icons.check,
-                            color: Colors.white, size: 48),
+                        child: Icon(Icons.check_rounded,
+                            color: t.statusSuccess, size: 42),
                       ),
-                      const SizedBox(height: 20),
-                      Text(l10n.uploadSuccess ?? "Başarılı",
-                          style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 18),
+                      Text(
+                        l10n.uploadSuccess,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 18,
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      Text(l10n.narrationBasariylaYuklendi, style: GoogleFonts.poppins(
-                            color: Colors.white54, fontSize: 14),
+                      Text(
+                        l10n.narrationBasariylaYuklendi,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 13.5,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ),
                   actions: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(c);
-                          Navigator.pop(context);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.greenAccent,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: Text(l10n.ok ?? "Tamam",
-                            style:
-                                const TextStyle(fontWeight: FontWeight.bold)),
-                      ),
-                    )
+                    FolioTactileButton(
+                      label: l10n.ok,
+                      variant: FolioButtonVariant.primaryCoral,
+                      expanded: true,
+                      onPressed: () {
+                        Navigator.pop(c);
+                        Navigator.pop(context);
+                      },
+                    ),
                   ],
                 ));
       }
@@ -463,44 +482,53 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
   // --- Navigation & Exit Logic ---
 
   Future<bool> _onWillPop() async {
-      final l10n = AppLocalizations.of(context)!;
-    // If editing, go back to reviewing logic is handled better by keeping the state
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     if (_studioState == StudioState.editing) {
       setState(() => _studioState = StudioState.reviewing);
       return false;
     }
 
-    // Check if we have any active session data
     final bool hasRecording = _recordedFilePath != null;
     final bool isRecording = _studioState == StudioState.recording;
     final bool isPaused = _studioState == StudioState.paused;
 
-    // If nothing to lose, allow exit
     if (!hasRecording && !isRecording && !isPaused) {
       return true;
     }
 
-    // Show confirmation dialog
     final shouldPop = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(l10n.studyodanCik, style: GoogleFonts.poppins(
-              color: Colors.white, fontWeight: FontWeight.bold),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
-        content: Text(l10n.cikarsanizKaydinizSilinecekEmin, style: GoogleFonts.poppins(color: Colors.white70),
+        title: Text(
+          l10n.studyodanCik,
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
+        content: Text(
+          l10n.cikarsanizKaydinizSilinecekEmin,
+          style: FolioTypography.body(color: t.inkSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel, style: GoogleFonts.poppins(color: Colors.white54),
+            child: Text(
+              l10n.cancel,
+              style: FolioTypography.body(color: t.inkMuted),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.cikVeSil, style: GoogleFonts.poppins(
-                  color: Colors.redAccent, fontWeight: FontWeight.bold),
+            child: Text(
+              l10n.cikVeSil,
+              style: FolioTypography.body(
+                color: t.statusDanger,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -514,24 +542,22 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     final bool isRecording = _studioState == StudioState.recording;
-    final Color accentColor =
-        isRecording ? Colors.redAccent : Colors.orangeAccent;
+    final Color accentColor = isRecording ? t.statusDanger : t.signalCoral;
 
-    // Show audio editor in editing state
     Widget content;
     if (_studioState == StudioState.editing && _recordedFilePath != null) {
       content = Scaffold(
-        backgroundColor: const Color(0xFF0D0D12),
+        backgroundColor: t.bgCanvas,
         body: SafeArea(
           child: Column(
             children: [
               _buildHeader(context),
               Expanded(
                 child: AudioEditorPanel(
-                  audioPath: _originalFilePath ?? _recordedFilePath!, // Always edit original if possible
+                  audioPath: _originalFilePath ?? _recordedFilePath!,
                   audioDuration: Duration(seconds: _recordingSeconds),
-                  // Initial Values
                   initialPitch: _currentPitch,
                   initialSpeed: _currentSpeed,
                   initialVolume: _currentVolume,
@@ -542,8 +568,8 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
                   initialVoiceClarity: _currentVoiceClarity,
                   initialReverb: _currentReverb,
                   initialReverbLevel: _currentReverbLevel,
-                  
-                  onSettingsChanged: (pitch, speed, volume, bass, mid, treble, nr, vc, rev, revLvl) {
+                  onSettingsChanged: (pitch, speed, volume, bass, mid, treble,
+                      nr, vc, rev, revLvl) {
                     setState(() {
                       _currentPitch = pitch;
                       _currentSpeed = speed;
@@ -556,15 +582,13 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
                       _currentReverb = rev;
                       _currentReverbLevel = revLvl;
                     });
-                    
-                    // Live Preview for supported props
                     _audioPlayer.setPitch(pitch);
                     _audioPlayer.setSpeed(speed);
                     _audioPlayer.setVolume(volume);
                   },
                   onProcessed: (newPath) {
                     setState(() {
-                      _recordedFilePath = newPath; // Update current playback file
+                      _recordedFilePath = newPath;
                       _processedFilePath = newPath;
                       _studioState = StudioState.reviewing;
                     });
@@ -579,37 +603,27 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
       );
     } else {
       content = Scaffold(
-        backgroundColor: const Color(0xFF0D0D12),
+        backgroundColor: t.bgCanvas,
         body: Stack(
           children: [
-            // Background mesh/gradient effects
-            _buildBackgroundEffects(accentColor),
-
             SafeArea(
               child: Column(
                 children: [
-                  // Minimal Header
                   _buildHeader(context),
-
-                  // Main Content (Script / Preview)
                   Expanded(
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 400),
+                      duration: const Duration(milliseconds: 300),
                       child: _buildMainContentArea(),
                     ),
                   ),
-
-                  // Bottom Spacing for Floating Deck
-                  const SizedBox(height: 120),
+                  const SizedBox(height: 150),
                 ],
               ),
             ),
-
-            // Floating Studio Deck
             Positioned(
-              bottom: 24,
-              left: 20,
-              right: 20,
+              bottom: 18,
+              left: 16,
+              right: 16,
               child: _buildFloatingStudioDeck(accentColor),
             ),
           ],
@@ -642,83 +656,75 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
     );
   }
 
-  Widget _buildBackgroundEffects(Color accent) {
-    return Stack(
-      children: [
-        Positioned(
-          top: -100,
-          right: -100,
-          child: Container(
-            width: 300,
-            height: 300,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent.withValues(alpha: 0.05),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: -50,
-          left: -50,
-          child: Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent.withValues(alpha: 0.08),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        border: Border(
+          bottom: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+      ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new,
-                color: Colors.white70, size: 20),
+          FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 40,
             onPressed: () => Navigator.maybePop(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
-            child: TextField(
-              controller: _titleController,
-              style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600),
-              decoration: InputDecoration(hintText: l10n.bolumBasligi,
-                hintStyle: TextStyle(color: Colors.white24),
-                border: InputBorder.none,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'AUDIO STUDIO // REC',
+                  style: FolioTypography.mono(
+                    fontSize: 9.5,
+                    color: _studioState == StudioState.recording
+                        ? t.statusDanger
+                        : t.signalCoral,
+                  ),
+                ),
+                TextField(
+                  controller: _titleController,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 17,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.bolumBasligi,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    hintStyle: TextStyle(color: t.inkMuted),
+                    border: InputBorder.none,
+                  ),
+                ),
+              ],
             ),
           ),
-          if (_studioState == StudioState.reviewing)
-            TextButton.icon(
+          if (_studioState == StudioState.reviewing) ...[
+            const SizedBox(width: 10),
+            FolioTactileButton(
+              label: l10n.publish,
+              leadingIcon: Icons.cloud_upload_outlined,
+              variant: FolioButtonVariant.primaryCoral,
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               onPressed: _saveRecording,
-              icon: const Icon(Icons.cloud_upload_outlined,
-                  color: Colors.greenAccent),
-              label: Text(l10n.publish, style: GoogleFonts.poppins(
-                      color: Colors.greenAccent, fontWeight: FontWeight.w600)),
-              style: TextButton.styleFrom(
-                  backgroundColor: Colors.greenAccent.withValues(alpha: 0.1),
-                  padding: const EdgeInsets.symmetric(horizontal: 16)),
             ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildMainContentArea() {
-    // (Editing state handled in build method)
-
+    final t = context.folio;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Stack(
         children: [
           ScriptEditorPanel(
@@ -737,16 +743,8 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
                 child: Container(
                   height: 2,
                   width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 40),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.orangeAccent.withValues(alpha: 0),
-                        Colors.orangeAccent.withValues(alpha: 0.5),
-                        Colors.orangeAccent.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
+                  margin: const EdgeInsets.symmetric(horizontal: 32),
+                  color: t.signalCoral.withValues(alpha: 0.45),
                 ),
               ),
             ),
@@ -756,168 +754,197 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
   }
 
   Widget _buildFloatingStudioDeck(Color accent) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildStudioDeckStatus(accent),
-              const SizedBox(height: 20),
-              _buildStudioDeckControls(),
-            ],
-          ),
-        ),
+    final t = context.folio;
+    return FolioBentoCard(
+      backgroundColor: t.contrastBlock,
+      borderColor: t.contrastBlock,
+      borderRadius: FolioMetrics.outerRadius,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildStudioDeckStatus(accent),
+          const SizedBox(height: 18),
+          _buildStudioDeckControls(),
+        ],
       ),
     );
   }
 
   Widget _buildStudioDeckStatus(Color accent) {
+    final t = context.folio;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Time Indicator
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(12),
+            color: accent.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.4),
+              width: FolioMetrics.hairline,
+            ),
           ),
           child: StreamBuilder<Duration>(
             stream: _audioPlayer.positionStream,
             builder: (context, snapshot) {
               final position = snapshot.data ?? Duration.zero;
               final displaySeconds = _studioState == StudioState.reviewing
-                  ? position.inSeconds
+                  ? (_audioPlayer.playing || _playbackSeconds > 0
+                      ? position.inSeconds
+                      : _recordingSeconds)
                   : _recordingSeconds;
+              final timeText = _studioState == StudioState.reviewing &&
+                      _recordingSeconds > 0 &&
+                      (_audioPlayer.playing || _playbackSeconds > 0)
+                  ? '${_formatTime(displaySeconds)} / ${_formatTime(_recordingSeconds)}'
+                  : _formatTime(displaySeconds);
               return Row(
                 children: [
                   Icon(
-                      _studioState == StudioState.recording
-                          ? Icons.radio_button_checked
-                          : Icons.timer_outlined,
-                      size: 16,
-                      color: accent),
+                    _studioState == StudioState.recording
+                        ? Icons.radio_button_checked
+                        : Icons.timer_outlined,
+                    size: 16,
+                    color: accent,
+                  ),
                   const SizedBox(width: 8),
                   Text(
-                    _formatTime(displaySeconds),
-                    style: GoogleFonts.robotoMono(
-                        color: accent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16),
+                    timeText,
+                    style: FolioTypography.mono(
+                      color: t.contrastInk,
+                      fontSize: 15,
+                    ),
                   ),
                 ],
               );
             },
           ),
         ),
-
-        // VU Meter / Visualizer Placeholder
         if (_studioState == StudioState.recording)
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              // RecordingWaveform widget'ının tanımlı olduğu varsayılıyor (vu_meter.dart içinde)
-              child: RecordingWaveform(
-                amplitudes: _waveformData,
-                isRecording: true,
-                activeColor: accent,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ValueListenableBuilder<List<double>>(
+                valueListenable: _waveformNotifier,
+                builder: (context, amplitudes, _) => RecordingWaveform(
+                  amplitudes: amplitudes,
+                  isRecording: true,
+                  activeColor: accent,
+                ),
               ),
             ),
           )
         else
           const Spacer(),
-
-        // Settings / Options
-        Row(
-          children: [
-            _buildDeckActionBtn(Icons.speed, () => _showSpeedControl()),
-            const SizedBox(width: 8),
-            _buildDeckActionBtn(Icons.menu_open, () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.ayarlarYakindaEklenecek)));
-            }),
-          ],
-        ),
+        _buildDeckActionBtn(Icons.speed, () => _showSpeedControl()),
       ],
     );
   }
 
   Widget _buildDeckActionBtn(IconData icon, VoidCallback onTap) {
+    final t = context.folio;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(8),
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          shape: BoxShape.circle,
+          color: t.contrastInk.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 4),
+          border: Border.all(
+            color: t.contrastInk.withValues(alpha: 0.2),
+            width: FolioMetrics.hairline,
+          ),
         ),
-        child: Icon(icon, color: Colors.white70, size: 20),
+        child: Icon(icon, color: t.contrastInk, size: 19),
       ),
     );
   }
 
   void _showSpeedControl() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E24),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Container(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.okumaHizi, style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final t = context.folio;
+        return StatefulBuilder(
+          builder: (context, setModalState) => Container(
+            padding: const EdgeInsets.fromLTRB(22, 14, 22, 26),
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius),
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Icon(Icons.slow_motion_video, color: Colors.white54),
-                  Expanded(
-                    child: Slider(
-                      value: _scrollSpeed,
-                      min: 0.1,
-                      max: 5.0,
-                      divisions: 50,
-                      activeColor: Colors.orangeAccent,
-                      onChanged: (val) {
-                        setState(() => _scrollSpeed = val);
-                        setModalState(() {});
-                      },
-                    ),
+              border: Border.all(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: t.inkMuted.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  const Icon(Icons.speed, color: Colors.white54),
-                ],
-              ),
-              Text(
-                "${_scrollSpeed.toStringAsFixed(1)}x Hız",
-                style: GoogleFonts.robotoMono(
-                    color: Colors.orangeAccent, fontSize: 14),
-              ),
-              const SizedBox(height: 20),
-            ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.okumaHizi,
+                  style: FolioTypography.display(
+                    color: t.inkPrimary,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Icon(Icons.slow_motion_video, color: t.inkMuted),
+                    Expanded(
+                      child: SliderTheme(
+                        data: SliderThemeData(
+                          activeTrackColor: t.signalCoral,
+                          inactiveTrackColor: t.borderSubtle,
+                          thumbColor: t.signalCoral,
+                        ),
+                        child: Slider(
+                          value: _scrollSpeed,
+                          min: 0.1,
+                          max: 5.0,
+                          divisions: 50,
+                          onChanged: (val) {
+                            setState(() => _scrollSpeed = val);
+                            setModalState(() {});
+                          },
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.speed, color: t.inkMuted),
+                  ],
+                ),
+                FolioMonoBadge(
+                  label: "${_scrollSpeed.toStringAsFixed(1)}x",
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                  textColor: t.signalCoral,
+                  borderColor: t.signalCoral.withValues(alpha: 0.3),
+                  fontSize: 12,
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
   Widget _buildCircleBtn(IconData icon, Color bg, Color fg, VoidCallback onTap,
-      {double size = 60}) {
+      {double size = 56}) {
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
@@ -928,46 +955,59 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
         height: size,
         decoration: BoxDecoration(
           color: bg,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-                color: bg.withValues(alpha: 0.3), blurRadius: 8, spreadRadius: 1),
-          ],
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          border: Border.all(
+            color: fg.withValues(alpha: 0.25),
+            width: FolioMetrics.hairline,
+          ),
         ),
-        child: Icon(icon, color: fg, size: size * 0.5),
+        child: Icon(icon, color: fg, size: size * 0.48),
       ),
     );
   }
 
   Widget _buildStudioDeckControls() {
+    final t = context.folio;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         if (_studioState == StudioState.idle) ...[
           _buildCircleBtn(
-              Icons.audio_file_outlined,
-              Colors.orangeAccent.withValues(alpha: 0.1),
-              Colors.orangeAccent,
-              _pickAudioFile,
-              size: 55),
+            Icons.audio_file_outlined,
+            t.contrastInk.withValues(alpha: 0.1),
+            t.signalCoral,
+            _pickAudioFile,
+            size: 52,
+          ),
           _buildMainStudioBtn(),
-          const SizedBox(width: 55), // Mirror for balance
+          const SizedBox(width: 52),
         ] else if (_studioState == StudioState.recording ||
             _studioState == StudioState.paused) ...[
-          // Yarım kalan blok tamamlandı:
-          _buildCircleBtn(Icons.stop, Colors.redAccent.withValues(alpha: 0.1),
-              Colors.redAccent, _stopRecording,
-              size: 55),
+          _buildCircleBtn(
+            Icons.stop_rounded,
+            t.statusDanger.withValues(alpha: 0.18),
+            t.statusDanger,
+            _stopRecording,
+            size: 52,
+          ),
           _buildMainStudioBtn(),
-          _buildCircleBtn(Icons.bookmark_add_outlined,
-              Colors.white.withValues(alpha: 0.1), Colors.white, _addMarker,
-              size: 55),
+          _buildCircleBtn(
+            Icons.bookmark_add_outlined,
+            t.contrastInk.withValues(alpha: 0.12),
+            t.contrastInk,
+            _addMarker,
+            size: 52,
+          ),
         ] else if (_studioState == StudioState.reviewing) ...[
-          _buildCircleBtn(Icons.replay, Colors.white.withValues(alpha: 0.05),
-              Colors.white70, _resetStudio,
-              size: 50),
+          _buildCircleBtn(
+            Icons.replay_rounded,
+            t.contrastInk.withValues(alpha: 0.1),
+            t.contrastInk,
+            _resetStudio,
+            size: 48,
+          ),
           _buildActionBtn(
-              'Düzenle', Icons.tune, Colors.orangeAccent, _openAudioEditor),
+              'Düzenle', Icons.tune, t.signalCoral, _openAudioEditor),
           StreamBuilder<PlayerState>(
             stream: _audioPlayer.playerStateStream,
             builder: (context, snapshot) {
@@ -975,30 +1015,37 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
               final playing = playerState?.playing ?? false;
               return _buildActionBtn(
                   playing ? 'Duraklat' : 'Önizle',
-                  playing ? Icons.pause : Icons.play_arrow,
-                  Colors.blueAccent,
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  t.petrolTeal,
                   _playPreview);
             },
           ),
           _buildCircleBtn(
-              Icons.check, Colors.greenAccent, Colors.black, _saveRecording,
-              size: 50),
+            Icons.check_rounded,
+            t.statusSuccess,
+            Colors.white,
+            _saveRecording,
+            size: 48,
+          ),
         ],
       ],
     );
   }
 
   Widget _buildMainStudioBtn() {
+    final t = context.folio;
     final bool isRecording = _studioState == StudioState.recording;
+    final btnColor = isRecording ? t.statusDanger : t.signalCoral;
     return GestureDetector(
       onTap: () {
         HapticFeedback.heavyImpact();
         if (_studioState == StudioState.idle ||
             _studioState == StudioState.paused) {
-          if (_studioState == StudioState.paused)
+          if (_studioState == StudioState.paused) {
             _resumeRecording();
-          else
+          } else {
             _startRecording();
+          }
         } else {
           _pauseRecording();
         }
@@ -1009,11 +1056,14 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
         children: [
           if (isRecording)
             RepaintBoundary(
-              child: CustomPaint(
-                size: const Size(200, 200),
-                painter: _VoiceWaveformPainter(
-                  amplitude: _currentAmplitude,
-                  color: Colors.redAccent,
+              child: ValueListenableBuilder<double>(
+                valueListenable: _amplitudeNotifier,
+                builder: (context, amp, _) => CustomPaint(
+                  size: const Size(180, 180),
+                  painter: _VoiceWaveformPainter(
+                    amplitude: amp,
+                    color: t.statusDanger,
+                  ),
                 ),
               ),
             ),
@@ -1021,30 +1071,28 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
             animation: _pulseController,
             builder: (context, child) {
               return Container(
-                width: 80,
-                height: 80,
+                width: 74,
+                height: 74,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isRecording
-                        ? [Colors.redAccent, Colors.red]
-                        : [Colors.orangeAccent, Colors.orange],
+                  color: btnColor,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: (isRecording ? Colors.red : Colors.orangeAccent)
-                          .withValues(alpha: 0.4 * _pulseController.value),
-                      blurRadius: 15 + (10 * _pulseController.value),
-                      spreadRadius: 2 + (4 * _pulseController.value),
+                      color: btnColor
+                          .withValues(alpha: 0.32 * _pulseController.value),
+                      blurRadius: 12 + (8 * _pulseController.value),
+                      spreadRadius: 1 + (3 * _pulseController.value),
                     ),
                   ],
                 ),
                 child: Icon(
-                  isRecording ? Icons.pause : Icons.mic,
+                  isRecording ? Icons.pause_rounded : Icons.mic_rounded,
                   color: Colors.white,
-                  size: 35,
+                  size: 32,
                 ),
               );
             },
@@ -1056,31 +1104,37 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
 
   Widget _buildActionBtn(
       String label, IconData icon, Color color, VoidCallback onTap) {
+    final t = context.folio;
     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withValues(alpha: 0.2)),
+              color: color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              border: Border.all(
+                color: color.withValues(alpha: 0.35),
+                width: FolioMetrics.hairline,
+              ),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(height: 4),
-          Text(label,
-              style: GoogleFonts.poppins(
-                  color: color.withValues(alpha: 0.8),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            label.toUpperCase(),
+            style: FolioTypography.mono(
+              color: t.contrastInk.withValues(alpha: 0.85),
+              fontSize: 9.5,
+            ),
+          ),
         ],
       ),
     );
   }
-} // Class kapandı
+}
 
 // Marker sınıfı
 class _RecordingMarker {

@@ -1,36 +1,183 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Story Covers: Public Read, Auth Write
-    match /story_covers/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Story Audio: Public Read (for players), Auth Write (for creators)
-    match /story_audio/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-    
-    // Narrations: Public Read, Auth Write
-    match /narrations/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    function isAdminToken() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin'
+      );
     }
 
-    // Match Profiles: Public Read, Owner Write, Validations
+    function isOwnerFile(fileName) {
+      return isSignedIn() && fileName.matches('^' + request.auth.uid + '_.*');
+    }
+
+    function isValidImage(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size < maxBytes &&
+        request.resource.contentType != null &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    function isValidAudio(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size < maxBytes &&
+        request.resource.contentType != null &&
+        request.resource.contentType.matches('audio/.*');
+    }
+
+    function isValidChatMedia(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size < maxBytes &&
+        request.resource.contentType != null &&
+        request.resource.contentType.matches('(image|audio|video)/.*');
+    }
+
+    // Match Profiles: Public Read, Strict Owner Write (max 5MB image), Owner Delete
     match /match_profiles/{userId}/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null 
-                   && request.auth.uid == userId
-                   && request.resource.contentType.matches('image/.*')
-                   && request.resource.size < 2 * 1024 * 1024; // 5MB
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidImage(5 * 1024 * 1024);
+      allow delete: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // General Fallback: Auth Only
+    // User Boards: Public Read, Strict Owner Write & Delete
+    match /user_boards/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidImage(10 * 1024 * 1024);
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User Profiles, Banners, Images & Covers: Owner-prefixed files (<uid>_*)
+    match /user_profiles/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerFile(fileName) && isValidImage(10 * 1024 * 1024);
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    match /user_banners/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerFile(fileName) && isValidImage(10 * 1024 * 1024);
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    match /user_images/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerFile(fileName) && isValidImage(10 * 1024 * 1024);
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    match /user_covers/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerFile(fileName) && isValidImage(10 * 1024 * 1024);
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    // Story Covers & World Maps & Teasers & Discussions & Channel Images:
+    // Create-only for signed-in users (prevents hijacking/overwriting existing URLs)
+    match /story_covers/{fileName} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update: if isOwnerFile(fileName) && isValidImage(10 * 1024 * 1024);
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    match /story_covers/{storyId}/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /story_worlds/{storyId}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow delete: if isAdminToken();
+    }
+
+    match /story_teasers_media/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /discussions/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /discussion_images/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /channel_images/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    // Audio Narrations & Voice Notes: Owner-prefixed audio uploads & deletes
+    match /narrations/{storyId}/{chapterId}/{fileName} {
+      allow read: if true;
+      allow create: if isOwnerFile(fileName) && isValidAudio(50 * 1024 * 1024);
+      allow update: if false;
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    match /voice_notes/{storyId}/{chapterId}/{fileName} {
+      allow read: if true;
+      allow create: if isOwnerFile(fileName) && isValidAudio(25 * 1024 * 1024);
+      allow update: if false;
+      allow delete: if isOwnerFile(fileName) || isAdminToken();
+    }
+
+    // Story Chapter Audio & Author Voice Notes
+    match /story_audio/{allPaths=**} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidAudio(100 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /stories/{storyId}/chapters/{chapterId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidAudio(50 * 1024 * 1024);
+      allow delete: if isAdminToken();
+    }
+
+    // Private Chat & Channel Media (Authenticated Reads Only)
+    match /chat_images/{chatId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    match /channels/{channelId}/media/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidChatMedia(25 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
+    }
+
+    // Global App Assets (Logo, Branding): Public Read, Admin Only Write
+    match /app_assets/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdminToken();
+    }
+
+    // Explicit Deny Fallback
     match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }

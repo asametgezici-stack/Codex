@@ -6930,7 +6930,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get sekmeBulunamadi => 'Kichupo hakijapatikana';
 
   @override
-  String get appleGirisHatasiE => 'Hitilafu ya Kuingia kwa Apple: e';
+  String get appleGirisHatasiE => 'Hitilafu ya Kuingia kwa Apple';
 
   @override
   String get profiliGoruntule => 'Tazama Wasifu';
@@ -6971,7 +6971,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get ornCodex32Buyuk => 'Mf: Kodeksi 3.2 Sasisho Kuu!';
 
   @override
-  String get yeniBolumOlusturVe => 'Unda na Uweke Sehemu Mpya';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Huunda rasimu kiotomatiki';
@@ -7081,7 +7081,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get dileOzelBildirim => 'ILANI MAALUM';
 
   @override
-  String get fotografYuklenemediE => 'Imeshindwa kupakia picha: e';
+  String get fotografYuklenemediE => 'Imeshindwa kupakia picha';
 
   @override
   String get yeniBolumOlusturulduVe =>
@@ -7166,17 +7166,17 @@ class AppLocalizationsSw extends AppLocalizations {
   String get onizleTest => 'Hakiki (Jaribio)';
 
   @override
-  String get ceviriHatasiE => 'Hitilafu ya tafsiri: e';
+  String get ceviriHatasiE => 'Hitilafu ya tafsiri';
 
   @override
-  String get hataE => 'Hitilafu: e';
+  String get hataE => 'Hitilafu';
 
   @override
   String get sesDosyasiSecilirkenHata =>
-      'Hitilafu katika kuchagua faili ya sauti: e';
+      'Hitilafu katika kuchagua faili ya sauti';
 
   @override
-  String get konumAlinamadiE => 'Imeshindwa kupata eneo: e';
+  String get konumAlinamadiE => 'Imeshindwa kupata eneo';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7251,7 +7251,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get yorumBegenisi => 'Maoni Yanayopendeza';
 
   @override
-  String get oynatmaHatasiE => 'Hitilafu ya uchezaji: e';
+  String get oynatmaHatasiE => 'Hitilafu ya uchezaji';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7335,7 +7335,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get mesajiniz => 'Ujumbe wako...';
 
   @override
-  String get hataOlustuE => 'Hitilafu ilitokea: e';
+  String get hataOlustuE => 'Hitilafu ilitokea';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Arifa zinatumwa...';

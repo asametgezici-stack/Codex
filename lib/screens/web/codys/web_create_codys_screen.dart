@@ -9,7 +9,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/story_teaser.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
+import '../../../widgets/common/codex_cached_image.dart';
 
 class WebCreateCodysScreen extends ConsumerStatefulWidget {
   final String storyId;
@@ -265,7 +267,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
         setState(() => _isUploading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.hataOlustuE),
+            content: Text(l10n.error(e.toString())),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -296,9 +298,10 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
     final size = MediaQuery.of(context).size;
     final bool isWideScreen = size.width >= 1000;
     final colors = _parsedGradientColors();
+    final tokens = CodexTokens.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF09090F),
+      backgroundColor: tokens.bgCanvas,
       body: Stack(
         children: [
           // 1. Ambient Glow Canvas
@@ -310,8 +313,8 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                   center: isWideScreen ? const Alignment(0.4, -0.2) : Alignment.center,
                   radius: 1.4,
                   colors: [
-                    colors.first.withValues(alpha: 0.18),
-                    const Color(0xFF09090F),
+                    colors.first.withValues(alpha: 0.14),
+                    tokens.bgCanvas,
                   ],
                 ),
               ),
@@ -349,7 +352,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                           Container(
                             width: 1,
                             margin: const EdgeInsets.symmetric(vertical: 24),
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: tokens.borderSubtle,
                           ),
 
                           // Right Panel: Real-Time Live Preview Stage
@@ -381,14 +384,15 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
   }
 
   Widget _buildTopBar() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 28),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D0D15).withValues(alpha: 0.9),
+        color: tokens.surfaceCard.withValues(alpha: 0.94),
         border: Border(
-          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          bottom: BorderSide(color: tokens.borderSubtle),
         ),
       ),
       child: Row(
@@ -423,7 +427,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
           Text(
             l10n.yeniCodysTeaserOlustur,
             style: GoogleFonts.outfit(
-              color: Colors.white,
+              color: tokens.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -433,8 +437,8 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
           // Cancel / Close
           TextButton.icon(
             onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close_rounded, color: Colors.white60, size: 18),
-            label: Text(l10n.vazgec, style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13),
+            icon: Icon(Icons.close_rounded, color: tokens.textSecondary, size: 18),
+            label: Text(l10n.vazgec, style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 13),
             ),
           ),
           const SizedBox(width: 14),
@@ -544,6 +548,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
     required String title,
     required String subtitle,
   }) {
+    final tokens = CodexTokens.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -564,7 +569,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
               Text(
                 title,
                 style: GoogleFonts.outfit(
-                  color: Colors.white,
+                  color: tokens.textPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
@@ -573,7 +578,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
               Text(
                 subtitle,
                 style: GoogleFonts.outfit(
-                  color: Colors.white54,
+                  color: tokens.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -585,12 +590,13 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
   }
 
   Widget _buildStorySelector() {
+    final tokens = CodexTokens.of(context);
     if (_isLoadingStories) {
       return Container(
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: const Color(0xFF14141E),
+          color: tokens.surfaceCard,
           borderRadius: BorderRadius.circular(14),
         ),
         child: const SizedBox(
@@ -623,12 +629,12 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                   decoration: BoxDecoration(
                     color: _selectedStoryId == null
                         ? Colors.orange.withValues(alpha: 0.2)
-                        : const Color(0xFF14141E),
+                        : tokens.surfaceCard,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _selectedStoryId == null
                           ? Colors.orangeAccent
-                          : Colors.white.withValues(alpha: 0.08),
+                          : tokens.borderSubtle,
                     ),
                   ),
                   child: Row(
@@ -636,13 +642,13 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                       Icon(
                         Icons.auto_awesome_rounded,
                         size: 14,
-                        color: _selectedStoryId == null ? Colors.orangeAccent : Colors.white60,
+                        color: _selectedStoryId == null ? Colors.orangeAccent : tokens.textSecondary,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         l10n.bagimsizCodys,
                         style: GoogleFonts.outfit(
-                          color: _selectedStoryId == null ? Colors.white : Colors.white70,
+                          color: _selectedStoryId == null ? tokens.textPrimary : tokens.textSecondary,
                           fontSize: 13,
                           fontWeight: _selectedStoryId == null ? FontWeight.bold : FontWeight.normal,
                         ),
@@ -672,10 +678,10 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? Colors.orange.withValues(alpha: 0.2)
-                          : const Color(0xFF14141E),
+                          : tokens.surfaceCard,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.08),
+                        color: isSelected ? Colors.orangeAccent : tokens.borderSubtle,
                       ),
                     ),
                     child: Row(
@@ -683,7 +689,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                         Icon(
                           Icons.book_rounded,
                           size: 14,
-                          color: isSelected ? Colors.orangeAccent : Colors.white60,
+                          color: isSelected ? Colors.orangeAccent : tokens.textSecondary,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -715,12 +721,13 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
   }
 
   Widget _buildTeaserTextField() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -733,7 +740,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
             minLines: 3,
             maxLength: 180,
             style: GoogleFonts.playfairDisplay(
-              color: Colors.white,
+              color: tokens.textPrimary,
               fontSize: 16,
               height: 1.5,
               fontWeight: FontWeight.w600,
@@ -741,23 +748,23 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
             decoration: InputDecoration(
               hintText: '"O gece sokak lambaları hiç sönmedi. Ama karanlık her zamankinden daha keskindi..."',
               hintStyle: GoogleFonts.playfairDisplay(
-                color: Colors.white24,
+                color: tokens.textMuted,
                 fontSize: 15,
                 fontStyle: FontStyle.italic,
               ),
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
-              counterStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+              counterStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
             ),
           ),
-          const Divider(color: Colors.white10),
+          Divider(color: tokens.borderSubtle),
           Row(
             children: [
               // Quote Wrap Helper
               TextButton.icon(
                 onPressed: _wrapWithQuotes,
                 style: TextButton.styleFrom(
-                  foregroundColor: Colors.white70,
+                  foregroundColor: tokens.textSecondary,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 ),
                 icon: const Icon(Icons.format_quote_rounded, size: 15, color: Colors.orangeAccent),
@@ -769,7 +776,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
               TextButton.icon(
                 onPressed: _applySampleQuote,
                 style: TextButton.styleFrom(
-                  foregroundColor: Colors.white70,
+                  foregroundColor: tokens.textSecondary,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 ),
                 icon: const Icon(Icons.shuffle_rounded, size: 15, color: Colors.cyanAccent),
@@ -783,12 +790,13 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
   }
 
   Widget _buildDescriptionTextField() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: TextField(
@@ -796,25 +804,26 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
         onChanged: (_) => setState(() {}),
         maxLines: 2,
         maxLength: 80,
-        style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+        style: GoogleFonts.outfit(color: tokens.textPrimary, fontSize: 13),
         decoration: InputDecoration(
           hintText: l10n.ornBolum4tenDiyalog,
-          hintStyle: GoogleFonts.outfit(color: Colors.white24, fontSize: 13),
+          hintStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
           border: InputBorder.none,
-          counterStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+          counterStyle: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
         ),
       ),
     );
   }
 
   Widget _buildAppearanceCustomizer(List<Color> colors) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141E),
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: tokens.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,7 +836,7 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.fotograf, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                  Text(l10n.fotograf, style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   GestureDetector(
@@ -1186,15 +1195,10 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
+                            CodexAvatar(
+                              imageUrl: user?.photoURL,
+                              name: user?.displayName ?? l10n.codexYazari,
                               radius: 16,
-                              backgroundColor: Colors.orange,
-                              backgroundImage: (user?.photoURL != null && user!.photoURL!.isNotEmpty)
-                                  ? NetworkImage(user.photoURL!)
-                                  : null,
-                              child: (user?.photoURL == null || user!.photoURL!.isEmpty)
-                                  ? const Icon(Icons.person, color: Colors.white, size: 16)
-                                  : null,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -1262,16 +1266,19 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
   }
 
   void _openColorPalette(int slotIndex) {
-      final l10n = AppLocalizations.of(context)!;
-    showDialog(
+    final l10n = AppLocalizations.of(context)!;
+    final tokens = CodexTokens.of(context);
+    showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF14141E),
+        backgroundColor: tokens.surfaceCard,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          side: BorderSide(color: tokens.borderSubtle),
         ),
-        title: Text(l10n.degradeRengiSecin, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+        title: Text(
+          l10n.degradeRengiSecin,
+          style: GoogleFonts.outfit(color: tokens.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
         ),
         content: SizedBox(
           width: 340,

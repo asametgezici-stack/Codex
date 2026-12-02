@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:appflowy_editor/appflowy_editor.dart';
@@ -11,6 +10,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/voice_note_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/hive_cache_service.dart';
 import '../services/chapter_version_service.dart';
 import '../services/chapter_summary_service.dart';
@@ -402,9 +406,11 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       _lastSavedContent = remoteContent;
 
       final doc = Document.fromJson(jsonDecode(remoteContent));
+      _editorSubscription?.cancel();
+      _editorState?.dispose();
       _editorState = EditorState(document: doc);
 
-      _editorState!.transactionStream.listen((event) {
+      _editorSubscription = _editorState!.transactionStream.listen((event) {
         _updateWordCount();
         if (!_isApplyingRemoteChange &&
             widget.isEditing &&
@@ -548,193 +554,254 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
-          padding: EdgeInsets.fromLTRB(
-              32, 32, 32, MediaQuery.of(context).padding.bottom + 32),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius),
+              ),
+              border: Border.all(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(
+                22, 14, 22, MediaQuery.of(context).padding.bottom + 24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
                     child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                            color: Colors.grey.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(2)))),
-                const SizedBox(height: 24),
-                Text(l10n.publishingOptions,
-                    style: GoogleFonts.outfit(
-                        fontSize: 22, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 24),
-                if (widget.isEditing) ...[
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: t.inkMuted.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FolioMonoBadge(
+                    label: folioUpper(context, l10n.publishingOptions),
+                    backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                    textColor: t.signalCoral,
+                    borderColor: t.signalCoral.withValues(alpha: 0.3),
+                    fontSize: 12.5,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  if (widget.isEditing) ...[
+                    _buildOptionTile(
+                      icon: Icons.check_circle_rounded,
+                      color: t.statusSuccess,
+                      title: l10n.update,
+                      subtitle: l10n.updateChapterAndPollDesc,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        if (mounted) {
+                          _saveAndExit(
+                              widget.chapterData['status'] ?? l10n.published);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _buildOptionTile(
-                    icon: Icons.check_circle_rounded,
-                    color: Colors.green,
-                    title: l10n.update,
-                    subtitle: l10n.updateChapterAndPollDesc,
+                    icon: Icons.rocket_launch_rounded,
+                    color: t.signalCoral,
+                    title: l10n.publishNow,
+                    subtitle: l10n.publishNowDesc,
                     onTap: () {
                       Navigator.pop(ctx);
-                      if (mounted) _saveAndExit(widget.chapterData['status'] ?? l10n.published);
+                      if (mounted) _saveAndExit(l10n.published);
                     },
                   ),
-                  const SizedBox(height: 16),
-                ],
-                _buildOptionTile(
-                  icon: Icons.rocket_launch_rounded,
-                  color: Colors.orange,
-                  title: l10n.publishNow,
-                  subtitle: l10n.publishNowDesc,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    if (mounted) _saveAndExit(l10n.published);
-                  },
-                ),
-                const SizedBox(height: 16),
-                _buildOptionTile(
-                  icon: Icons.calendar_today_rounded,
-                  color: Colors.blue,
-                  title: l10n.schedulePublish,
-                  subtitle: l10n.schedulePublishDesc,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showScrollableDatePicker();
-                  },
-                ),
-                if (_isUserSubscribedAuthor) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  _buildOptionTile(
+                    icon: Icons.calendar_today_rounded,
+                    color: t.petrolTeal,
+                    title: l10n.schedulePublish,
+                    subtitle: l10n.schedulePublishDesc,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _showScrollableDatePicker();
+                    },
+                  ),
+                  if (_isUserSubscribedAuthor) ...[
+                    const SizedBox(height: 14),
+                    StatefulBuilder(builder: (context, setModalState) {
+                      return FolioBentoCard(
+                        borderRadius: FolioMetrics.midRadius,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 4),
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            l10n.localeName == 'tr'
+                                ? 'Sadece Aboneler İçin'
+                                : 'Premium Only',
+                            style: FolioTypography.body(
+                              fontWeight: FontWeight.w700,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            l10n.localeName == 'tr'
+                                ? 'Bu bölümü sadece abonelerinize özel yapın.'
+                                : 'Make this chapter exclusive to your subscribers.',
+                            style: FolioTypography.body(
+                              fontSize: 12,
+                              color: t.inkMuted,
+                            ),
+                          ),
+                          value: _isPremiumOnly,
+                          activeThumbColor: Colors.white,
+                          activeTrackColor: t.signalCoral,
+                          onChanged: (val) {
+                            setState(() => _isPremiumOnly = val);
+                            setModalState(() => _isPremiumOnly = val);
+                          },
+                        ),
+                      );
+                    }),
+                  ],
+                  const SizedBox(height: 14),
                   StatefulBuilder(builder: (context, setModalState) {
-                    return SwitchListTile(
-                      title: Text(
-                          l10n.localeName == 'tr'
-                              ? 'Sadece Aboneler İçin'
-                              : 'Premium Only',
-                          style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-                      subtitle: Text(
-                          l10n.localeName == 'tr'
-                              ? 'Bu bölümü sadece abonelerinize özel yapın.'
-                              : 'Make this chapter exclusive to your subscribers.',
-                          style:
-                              GoogleFonts.outfit(fontSize: 12, color: Colors.grey)),
-                      value: _isPremiumOnly,
-                      activeThumbColor: Colors.amber,
-                      onChanged: (val) {
-                        setState(() => _isPremiumOnly = val);
-                        setModalState(() => _isPremiumOnly = val);
-                      },
-                    );
-                  }),
-                ],
-                const SizedBox(height: 16),
-                StatefulBuilder(builder: (context, setModalState) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SwitchListTile(
-                        title: Text(l10n.kararAnketiEkle,
-                            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-                        subtitle: Text(l10n.bolumSonunaOkuyucularinOy,
-                            style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey)),
-                        value: _hasPoll,
-                        activeThumbColor: Colors.orange,
-                        onChanged: (val) {
-                          setState(() => _hasPoll = val);
-                          setModalState(() => _hasPoll = val);
-                        },
-                      ),
-                      if (_hasPoll) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 12),
-                              TextField(
-                                controller: _pollQuestionController,
-                                style: GoogleFonts.outfit(),
-                                decoration: InputDecoration(
-                                  labelText: l10n.kararSorusu,
-                                  labelStyle: GoogleFonts.outfit(),
-                                  hintText: l10n.kararSorusuOrnek,
-                                  hintStyle: GoogleFonts.outfit(color: Colors.grey),
-                                  focusedBorder: const UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.orange),
-                                  ),
+                    return FolioBentoCard(
+                      borderRadius: FolioMetrics.midRadius,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              l10n.kararAnketiEkle,
+                              style: FolioTypography.body(
+                                fontWeight: FontWeight.w700,
+                                color: t.inkPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              l10n.bolumSonunaOkuyucularinOy,
+                              style: FolioTypography.body(
+                                fontSize: 12,
+                                color: t.inkMuted,
+                              ),
+                            ),
+                            value: _hasPoll,
+                            activeThumbColor: Colors.white,
+                            activeTrackColor: t.signalCoral,
+                            onChanged: (val) {
+                              setState(() => _hasPoll = val);
+                              setModalState(() => _hasPoll = val);
+                            },
+                          ),
+                          if (_hasPoll) ...[
+                            Divider(color: t.borderSubtle, height: 1),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _pollQuestionController,
+                              style: FolioTypography.body(color: t.inkPrimary),
+                              decoration: InputDecoration(
+                                labelText: l10n.kararSorusu,
+                                labelStyle:
+                                    FolioTypography.mono(color: t.signalCoral),
+                                hintText: l10n.kararSorusuOrnek,
+                                hintStyle:
+                                    FolioTypography.body(color: t.inkMuted),
+                                focusedBorder: UnderlineInputBorder(
+                                  borderSide:
+                                      BorderSide(color: t.signalCoral),
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              Text(
-                                l10n.options,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              l10n.options.toUpperCase(),
+                              style: FolioTypography.mono(
+                                fontSize: 11,
+                                color: t.inkMuted,
                               ),
-                              ...List.generate(_pollOptionControllers.length, (idx) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: _pollOptionControllers[idx],
-                                          style: GoogleFonts.outfit(),
-                                          decoration: InputDecoration(
-                                            labelText: '${idx + 1}. ${l10n.options}',
-                                            labelStyle: GoogleFonts.outfit(),
-                                            focusedBorder: const UnderlineInputBorder(
-                                              borderSide: BorderSide(color: Colors.orange),
-                                            ),
+                            ),
+                            const SizedBox(height: 6),
+                            ...List.generate(_pollOptionControllers.length,
+                                (idx) {
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _pollOptionControllers[idx],
+                                        style: FolioTypography.body(
+                                            color: t.inkPrimary),
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              '${idx + 1}. ${l10n.options}',
+                                          labelStyle: FolioTypography.body(
+                                              color: t.inkSecondary),
+                                          focusedBorder: UnderlineInputBorder(
+                                            borderSide: BorderSide(
+                                                color: t.signalCoral),
                                           ),
                                         ),
                                       ),
-                                      if (_pollOptionControllers.length > 2)
-                                        IconButton(
-                                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                                          onPressed: () {
-                                            _pollOptionControllers[idx].dispose();
-                                            _pollOptionControllers.removeAt(idx);
-                                            setModalState(() {});
-                                          },
-                                        ),
-                                    ],
-                                  ),
-                                );
-                              }),
-                              if (_pollOptionControllers.length < 4)
-                                TextButton.icon(
-                                  icon: const Icon(Icons.add, color: Colors.orange),
-                                  label: Text(
-                                    l10n.addOption,
-                                    style: GoogleFonts.outfit(color: Colors.orange, fontWeight: FontWeight.bold),
-                                  ),
-                                  onPressed: () {
-                                    _pollOptionControllers.add(TextEditingController());
-                                    setModalState(() {});
-                                  },
+                                    ),
+                                    if (_pollOptionControllers.length > 2)
+                                      IconButton(
+                                        icon: Icon(Icons.remove_circle_outline,
+                                            color: t.statusDanger),
+                                        onPressed: () {
+                                          _pollOptionControllers[idx].dispose();
+                                          _pollOptionControllers.removeAt(idx);
+                                          setModalState(() {});
+                                        },
+                                      ),
+                                  ],
                                 ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  );
-                }),
-              ],
+                              );
+                            }),
+                            if (_pollOptionControllers.length < 4)
+                              TextButton.icon(
+                                icon: Icon(Icons.add_rounded,
+                                    color: t.signalCoral),
+                                label: Text(
+                                  l10n.addOption,
+                                  style: FolioTypography.body(
+                                    color: t.signalCoral,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  _pollOptionControllers
+                                      .add(TextEditingController());
+                                  setModalState(() {});
+                                },
+                              ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -745,186 +812,207 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
-          padding: EdgeInsets.fromLTRB(
-              28, 24, 28, MediaQuery.of(context).padding.bottom + 24),
-          child: StatefulBuilder(builder: (context, setModalState) {
-            return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF7C4DFF).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.how_to_vote_rounded,
-                            color: Color(0xFF7C4DFF), size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          l10n.endOfChapterPollTitle,
-                          style: GoogleFonts.outfit(
-                              fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      l10n.addEndOfChapterPoll,
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      l10n.endOfChapterPollDesc,
-                      style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-                    ),
-                    value: _hasPoll,
-                    activeThumbColor: const Color(0xFF7C4DFF),
-                    onChanged: (val) {
-                      setState(() => _hasPoll = val);
-                      setModalState(() => _hasPoll = val);
-                    },
-                  ),
-                  if (_hasPoll) ...[
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _pollQuestionController,
-                      style: GoogleFonts.outfit(),
-                      decoration: InputDecoration(
-                        labelText: l10n.kararSorusu,
-                        labelStyle: GoogleFonts.outfit(color: const Color(0xFF7C4DFF)),
-                        hintText: l10n.kararSorusuOrnek,
-                        hintStyle: GoogleFonts.outfit(color: Colors.grey),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFF7C4DFF)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.options,
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...List.generate(_pollOptionControllers.length, (idx) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF7C4DFF).withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  idx == 0 ? 'A' : idx == 1 ? 'B' : idx == 2 ? 'C' : 'D',
-                                  style: GoogleFonts.outfit(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                    color: const Color(0xFF7C4DFF),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextField(
-                                controller: _pollOptionControllers[idx],
-                                style: GoogleFonts.outfit(),
-                                decoration: InputDecoration(
-                                  hintText: '${idx + 1}. ${l10n.options}',
-                                  hintStyle: GoogleFonts.outfit(color: Colors.grey),
-                                  focusedBorder: const UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Color(0xFF7C4DFF)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (_pollOptionControllers.length > 2)
-                              IconButton(
-                                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                                onPressed: () {
-                                  _pollOptionControllers[idx].dispose();
-                                  _pollOptionControllers.removeAt(idx);
-                                  setModalState(() {});
-                                },
-                              ),
-                          ],
-                        ),
-                      );
-                    }),
-                    if (_pollOptionControllers.length < 4)
-                      TextButton.icon(
-                        icon: const Icon(Icons.add, color: Color(0xFF7C4DFF)),
-                        label: Text(
-                          l10n.addOption,
-                          style: GoogleFonts.outfit(
-                              color: const Color(0xFF7C4DFF), fontWeight: FontWeight.bold),
-                        ),
-                        onPressed: () {
-                          _pollOptionControllers.add(TextEditingController());
-                          setModalState(() {});
-                        },
-                      ),
-                  ],
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C4DFF),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                      ),
-                      child: Text(
-                        l10n.ok,
-                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
+          child: Container(
+            decoration: BoxDecoration(
+              color: t.surfaceCard,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(FolioMetrics.outerRadius),
               ),
-            );
-          }),
-        ),
-      ),
+              border: Border.all(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(
+                22, 14, 22, MediaQuery.of(context).padding.bottom + 24),
+            child: StatefulBuilder(builder: (context, setModalState) {
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: t.inkMuted.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: t.petrolTeal.withValues(alpha: 0.14),
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                          ),
+                          child: Icon(Icons.how_to_vote_rounded,
+                              color: t.petrolTeal, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.endOfChapterPollTitle,
+                            style: FolioTypography.display(
+                              fontSize: 19,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        l10n.addEndOfChapterPoll,
+                        style: FolioTypography.body(
+                          fontWeight: FontWeight.w700,
+                          color: t.inkPrimary,
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.endOfChapterPollDesc,
+                        style: FolioTypography.body(
+                          fontSize: 12,
+                          color: t.inkMuted,
+                        ),
+                      ),
+                      value: _hasPoll,
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: t.petrolTeal,
+                      onChanged: (val) {
+                        setState(() => _hasPoll = val);
+                        setModalState(() => _hasPoll = val);
+                      },
+                    ),
+                    if (_hasPoll) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _pollQuestionController,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                        decoration: InputDecoration(
+                          labelText: l10n.kararSorusu,
+                          labelStyle: FolioTypography.mono(color: t.petrolTeal),
+                          hintText: l10n.kararSorusuOrnek,
+                          hintStyle: FolioTypography.body(color: t.inkMuted),
+                          focusedBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: t.petrolTeal),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.options.toUpperCase(),
+                        style: FolioTypography.mono(
+                          fontSize: 11,
+                          color: t.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...List.generate(_pollOptionControllers.length, (idx) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: t.contrastBlock,
+                                  borderRadius: BorderRadius.circular(
+                                      FolioMetrics.innerRadius),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    idx == 0
+                                        ? 'A'
+                                        : idx == 1
+                                            ? 'B'
+                                            : idx == 2
+                                                ? 'C'
+                                                : 'D',
+                                    style: FolioTypography.mono(
+                                      fontSize: 11.5,
+                                      color: t.contrastInk,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: _pollOptionControllers[idx],
+                                  style:
+                                      FolioTypography.body(color: t.inkPrimary),
+                                  decoration: InputDecoration(
+                                    hintText: '${idx + 1}. ${l10n.options}',
+                                    hintStyle: FolioTypography.body(
+                                        color: t.inkMuted),
+                                    focusedBorder: UnderlineInputBorder(
+                                      borderSide:
+                                          BorderSide(color: t.petrolTeal),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (_pollOptionControllers.length > 2)
+                                IconButton(
+                                  icon: Icon(Icons.remove_circle_outline,
+                                      color: t.statusDanger),
+                                  onPressed: () {
+                                    _pollOptionControllers[idx].dispose();
+                                    _pollOptionControllers.removeAt(idx);
+                                    setModalState(() {});
+                                  },
+                                ),
+                            ],
+                          ),
+                        );
+                      }),
+                      if (_pollOptionControllers.length < 4)
+                        TextButton.icon(
+                          icon: Icon(Icons.add_rounded, color: t.petrolTeal),
+                          label: Text(
+                            l10n.addOption,
+                            style: FolioTypography.body(
+                              color: t.petrolTeal,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: () {
+                            _pollOptionControllers
+                                .add(TextEditingController());
+                            setModalState(() {});
+                          },
+                        ),
+                    ],
+                    const SizedBox(height: 18),
+                    FolioTactileButton(
+                      label: l10n.ok,
+                      variant: FolioButtonVariant.primaryCoral,
+                      expanded: true,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 
@@ -934,87 +1022,116 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       required String title,
       required String subtitle,
       required VoidCallback onTap}) {
-    return InkWell(
+    final t = context.folio;
+    return FolioBentoCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          children: [
-            Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 24)),
-            const SizedBox(width: 20),
-            Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(title,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold, fontSize: 17)),
-                  const SizedBox(height: 4),
-                  Text(subtitle,
-                      style:
-                          GoogleFonts.outfit(fontSize: 13, color: Colors.grey)),
-                ])),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                size: 16, color: Colors.grey),
-          ],
-        ),
+      borderRadius: FolioMetrics.midRadius,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+              border: Border.all(
+                color: color.withValues(alpha: 0.25),
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: FolioTypography.display(
+                    fontSize: 16,
+                    color: t.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: FolioTypography.body(
+                    fontSize: 12.5,
+                    color: t.inkSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.arrow_forward_ios_rounded, size: 15, color: t.inkMuted),
+        ],
       ),
     );
   }
 
   void _showScrollableDatePicker() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     DateTime selectedDate = DateTime.now();
     showCupertinoModalPopup(
       context: context,
       builder: (_) => Container(
         height: 350,
         decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(32))),
+          color: t.surfaceCard,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius),
+          ),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton(
-                      child: Text(l10n.cancel,
-                          style: const TextStyle(color: Colors.grey)),
-                      onPressed: () => Navigator.pop(context)),
-                  Text(l10n.selectDate,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: Text(l10n.cancel,
+                        style: FolioTypography.body(color: t.inkMuted)),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  Text(
+                    l10n.selectDate,
+                    style: FolioTypography.display(
+                      fontSize: 16,
+                      color: t.inkPrimary,
+                    ),
+                  ),
                   TextButton(
-                      child: Text(l10n.ok,
-                          style: const TextStyle(
-                              color: Colors.orangeAccent,
-                              fontWeight: FontWeight.bold)),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        if (mounted) _saveAndExit(l10n.published, selectedDate);
-                      }),
+                    child: Text(
+                      l10n.ok,
+                      style: FolioTypography.body(
+                        color: t.signalCoral,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      if (mounted) _saveAndExit(l10n.published, selectedDate);
+                    },
+                  ),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1, color: t.borderSubtle),
             Expanded(
-                child: CupertinoDatePicker(
-                    mode: CupertinoDatePickerMode.dateAndTime,
-                    initialDateTime: DateTime.now(),
-                    onDateTimeChanged: (val) => selectedDate = val)),
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.dateAndTime,
+                initialDateTime: DateTime.now(),
+                onDateTimeChanged: (val) => selectedDate = val,
+              ),
+            ),
           ],
         ),
       ),
@@ -1023,303 +1140,334 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-      final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
     if (_editorState == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: const SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: CommentListSkeleton(count: 5),
+          ),
+        ),
+      );
     }
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF0F0F0F) : const Color(0xFFF8F9FD),
+      backgroundColor: t.bgCanvas,
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            // 1. Modern Header
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-                border: Border(
-                    bottom: BorderSide(
-                        color: isDark
-                            ? Colors.white10
-                            : Colors.black.withValues(alpha: 0.05))),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                          size: 20)),
-                  const SizedBox(width: 8),
-                  Expanded(
+            Column(
+              children: [
+                // 1. Editorial Studio Header (hidden in Zen Mode)
+                if (!_isZenMode)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: t.surfaceCard,
+                      border: Border(
+                        bottom: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        FolioIconButton(
+                          icon: Icons.arrow_back_rounded,
+                          size: 40,
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TextField(
+                                controller: _titleController,
+                                style: GoogleFonts.merriweather(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                  color: t.inkPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: l10n.chapterTitleLabel,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  border: InputBorder.none,
+                                  hintStyle: TextStyle(color: t.inkMuted),
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  FolioMonoBadge(
+                                    label:
+                                        '$_wordCount ${l10n.localeName == "tr" ? "KELİME" : "WORDS"}',
+                                    backgroundColor:
+                                        t.signalCoral.withValues(alpha: 0.12),
+                                    textColor: t.signalCoral,
+                                    borderColor:
+                                        t.signalCoral.withValues(alpha: 0.3),
+                                    fontSize: 9.5,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Icon(
+                                    Icons.cloud_done_rounded,
+                                    size: 13,
+                                    color: t.statusSuccess,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.localeName == "tr"
+                                        ? "Kaydedildi"
+                                        : "Saved",
+                                    style: FolioTypography.mono(
+                                      fontSize: 10.5,
+                                      color: t.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (_isSaving)
+                          SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: t.signalCoral,
+                            ),
+                          )
+                        else ...[
+                          _headerActionBtn(Icons.how_to_vote_rounded, "",
+                              _showPollSettingsModal, _hasPoll),
+                          const SizedBox(width: 6),
+                          _headerActionBtn(Icons.save_outlined, "",
+                              () => _saveAndExit(l10n.draft), false),
+                          const SizedBox(width: 6),
+                          _headerActionBtn(
+                            Icons.rocket_launch_rounded,
+                            widget.isEditing
+                                ? l10n.update
+                                : l10n.publishNow.replaceAll('Hemen ', ''),
+                            _showPublishOptions,
+                            true,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                // Real-time Collaboration Feedback Bar
+                if (widget.isEditing &&
+                    widget.chapterId != null &&
+                    _lastEditedUserCache != null &&
+                    _lastEditedByUserId != currentUserId)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: t.petrolTeal.withValues(alpha: 0.12),
+                      border: Border(
+                        bottom: BorderSide(
+                          color: t.petrolTeal.withValues(alpha: 0.3),
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        CodexAvatar(
+                          imageUrl: (_lastEditedUserCache!['profilePic'] ?? '')
+                              .toString(),
+                          name:
+                              (_lastEditedUserCache!['name'] ?? '').toString(),
+                          radius: 10,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.currentlyEditing(
+                              _lastEditedUserCache!['name'] ??
+                                  l10n.unnamedCoAuthor,
+                            ),
+                            style: FolioTypography.mono(
+                              fontSize: 11.5,
+                              color: t.petrolTeal,
+                            ),
+                          ),
+                        ),
+                        if (_isApplyingRemoteChange)
+                          SizedBox(
+                            width: 12,
+                            height: 12,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: t.petrolTeal,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                // 2. Editor Body
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _focusEditorAtEnd,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth:
+                              (kIsWeb || MediaQuery.of(context).size.width >= 900)
+                                  ? 960
+                                  : double.infinity,
+                        ),
+                        child: Container(
+                          margin: (kIsWeb ||
+                                  MediaQuery.of(context).size.width >= 900)
+                              ? const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 16)
+                              : EdgeInsets.zero,
+                          decoration: (kIsWeb ||
+                                  MediaQuery.of(context).size.width >= 900)
+                              ? BoxDecoration(
+                                  color: t.surfaceCard,
+                                  borderRadius: BorderRadius.circular(
+                                      FolioMetrics.outerRadius),
+                                  border: Border.all(
+                                    color: t.borderSubtle,
+                                    width: FolioMetrics.hairline,
+                                  ),
+                                )
+                              : null,
+                          child: AppFlowyEditor(
+                            editorState: _editorState!,
+                            focusNode: _editorFocusNode,
+                            footer: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: _focusEditorAtEnd,
+                              child: SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.65,
+                                width: double.infinity,
+                              ),
+                            ),
+                            editorStyle: EditorStyle.mobile(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 28),
+                              cursorColor: t.signalCoral,
+                              selectionColor:
+                                  t.signalCoral.withValues(alpha: 0.2),
+                              textStyleConfiguration: TextStyleConfiguration(
+                                text: GoogleFonts.merriweather(
+                                  fontSize: 18,
+                                  height: 1.8,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 3. Toolbar & Info (hidden in Zen Mode)
+                if (!_isZenMode)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: t.surfaceCard,
+                      border: Border(
+                        top: BorderSide(
+                          color: t.borderSubtle,
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextField(
-                          controller: _titleController,
-                          style: GoogleFonts.merriweather(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: isDark ? Colors.white : Colors.black87),
-                          decoration: InputDecoration(
-                              hintText: l10n.chapterTitleLabel,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                              border: InputBorder.none,
-                              hintStyle: TextStyle(
-                                  color: Colors.grey.withValues(alpha: 0.4))),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '$_wordCount ${l10n.localeName == "tr" ? "kelime" : "words"}',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.orange,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(Icons.cloud_done_rounded,
-                                size: 13,
-                                color: Colors.greenAccent.shade400
-                                    .withValues(alpha: 0.8)),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.localeName == "tr" ? "Kaydedildi" : "Saved",
-                              style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                color: isDark ? Colors.white38 : Colors.black38,
-                              ),
-                            ),
+                        MobileToolbar(
+                          editorState: _editorState!,
+                          toolbarItems: [
+                            textDecorationMobileToolbarItem,
+                            listMobileToolbarItem,
+                            linkMobileToolbarItem,
+                            quoteMobileToolbarItem,
+                            codeMobileToolbarItem,
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                  if (_isSaving)
-                    const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                  else ...[
-                    _headerActionBtn(Icons.how_to_vote_rounded, "",
-                        _showPollSettingsModal, isDark, _hasPoll),
-                    const SizedBox(width: 8),
-                    _headerActionBtn(Icons.save_outlined, "",
-                        () => _saveAndExit(l10n.draft), isDark, false),
-                    const SizedBox(width: 8),
-                    _headerActionBtn(
-                        Icons.rocket_launch_rounded,
-                        widget.isEditing
-                            ? l10n.update
-                            : l10n.publishNow.replaceAll('Hemen ', ''),
-                        _showPublishOptions,
-                        isDark,
-                        true),
-                  ],
-                ],
-              ),
-            ),
-
-            // Real-time Collaboration Feedback Bar
-            if (widget.isEditing &&
-                widget.chapterId != null &&
-                _lastEditedUserCache != null &&
-                _lastEditedByUserId != currentUserId)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                color: Colors.blue.withValues(alpha: 0.1),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 10,
-                      backgroundImage: _lastEditedUserCache!['profilePic'] !=
-                              null
-                          ? NetworkImage(_lastEditedUserCache!['profilePic'])
-                          : null,
-                      child: _lastEditedUserCache!['profilePic'] == null
-                          ? const Icon(Icons.person, size: 12)
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.currentlyEditing(_lastEditedUserCache!['name'] ??
-                            l10n.unnamedCoAuthor),
-                        style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            color: Colors.blue,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    if (_isApplyingRemoteChange)
-                      const SizedBox(
-                        width: 12,
-                        height: 12,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.blue),
-                      ),
-                  ],
-                ),
-              ),
-
-            // 2. Editor Body
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _focusEditorAtEnd,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: (kIsWeb || MediaQuery.of(context).size.width >= 900) ? 960 : double.infinity,
-                    ),
-                    child: Container(
-                      margin: (kIsWeb || MediaQuery.of(context).size.width >= 900)
-                          ? const EdgeInsets.symmetric(horizontal: 24, vertical: 16)
-                          : EdgeInsets.zero,
-                      decoration: (kIsWeb || MediaQuery.of(context).size.width >= 900)
-                          ? BoxDecoration(
-                              color: isDark ? const Color(0xFF14141E) : Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                  blurRadius: 16,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            )
-                          : null,
-                      child: AppFlowyEditor(
-                        editorState: _editorState!,
-                        focusNode: _editorFocusNode,
-                        footer: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _focusEditorAtEnd,
-                          child: SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.65,
-                            width: double.infinity,
-                          ),
-                        ),
-                        editorStyle: EditorStyle.mobile(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 32),
-                          cursorColor: Colors.orangeAccent,
-                          selectionColor: Colors.orangeAccent.withValues(alpha: 0.2),
-                          textStyleConfiguration: TextStyleConfiguration(
-                            text: GoogleFonts.merriweather(
-                                fontSize: 18,
-                                height: 1.8,
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.9)
-                                    : Colors.black87),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // 3. Toolbar & Info (Frosted Glass Floating Dock)
-            ClipRRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF13141F).withValues(alpha: 0.85)
-                        : Colors.white.withValues(alpha: 0.88),
-                    border: Border(
-                        top: BorderSide(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.12)
-                                : Colors.black.withValues(alpha: 0.06),
-                            width: 1.0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                        blurRadius: 16,
-                        offset: const Offset(0, -4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MobileToolbar(
-                    editorState: _editorState!,
-                    toolbarItems: [
-                      textDecorationMobileToolbarItem,
-                      listMobileToolbarItem,
-                      linkMobileToolbarItem,
-                      quoteMobileToolbarItem,
-                      codeMobileToolbarItem,
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            _voiceNoteIcon(),
-                            const SizedBox(width: 12),
-                            _pollIcon(),
-                            if (widget.isEditing && widget.chapterId != null) ...[
-                              const SizedBox(width: 12),
-                              _extraActionIcon(
-                                  Icons.history_rounded, _openVersionHistory),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  _voiceNoteIcon(),
+                                  const SizedBox(width: 10),
+                                  _pollIcon(),
+                                  if (widget.isEditing &&
+                                      widget.chapterId != null) ...[
+                                    const SizedBox(width: 10),
+                                    _extraActionIcon(Icons.history_rounded,
+                                        _openVersionHistory),
+                                  ],
+                                  const SizedBox(width: 10),
+                                  _extraActionIcon(
+                                    Icons.auto_awesome_rounded,
+                                    _showChapterSummaryModal,
+                                    color: t.petrolTeal,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  _extraActionIcon(
+                                    Icons.fullscreen_rounded,
+                                    () => setState(() => _isZenMode = !_isZenMode),
+                                  ),
+                                ],
+                              ),
+                              FolioMonoBadge(
+                                label: l10n.wordCount(_wordCount).toUpperCase(),
+                                backgroundColor:
+                                    t.signalCoral.withValues(alpha: 0.12),
+                                textColor: t.signalCoral,
+                                borderColor:
+                                    t.signalCoral.withValues(alpha: 0.3),
+                              ),
                             ],
-                            const SizedBox(width: 12),
-                            _extraActionIcon(
-                              Icons.auto_awesome_rounded,
-                              _showChapterSummaryModal,
-                              color: Colors.purpleAccent,
-                            ),
-                            const SizedBox(width: 12),
-                            _extraActionIcon(Icons.fullscreen_rounded,
-                                () => setState(() => _isZenMode = !_isZenMode)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                              color: Colors.orangeAccent.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Text(l10n.wordCount(_wordCount),
-                              style: GoogleFonts.robotoMono(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orangeAccent)),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
-          ),
-        ),
+            if (_isZenMode)
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: FolioTactileButton(
+                  label: l10n.localeName == 'tr' ? 'Odak Modundan Çık' : 'Exit Zen',
+                  leadingIcon: Icons.fullscreen_exit_rounded,
+                  variant: FolioButtonVariant.contrastSolid,
+                  height: 42,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  onPressed: () => setState(() => _isZenMode = false),
+                ),
+              ),
           ],
         ),
       ),
@@ -1378,101 +1526,129 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   void _showChapterSummaryModal() {
     if (_editorState == null) return;
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final content = jsonEncode(_editorState!.document.toJson());
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E1E24) : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: FutureBuilder<ChapterSummaryResult>(
-          future: ChapterSummaryService.instance.summarizeChapter(
-            storyId: widget.storyId ?? 'temp',
-            chapterId: widget.chapterId ?? 'temp',
-            content: content,
+      builder: (ctx) {
+        final t = ctx.folio;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+          decoration: BoxDecoration(
+            color: t.surfaceCard,
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(FolioMetrics.outerRadius),
+            ),
+            border: Border.all(
+              color: t.borderSubtle,
+              width: FolioMetrics.hairline,
+            ),
           ),
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 16),
-                  const CircularProgressIndicator(color: Colors.purpleAccent),
-                  const SizedBox(height: 20),
-                  Text(
-                    l10n.summarizingChapter,
-                    style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.localAiAnalyzing,
-                    style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              );
-            }
-
-            final res = snap.data;
-            final isAi = res?.isAiGenerated == true;
-            final summary = res?.summary.isNotEmpty == true ? res!.summary : l10n.summaryFailed;
-
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: FutureBuilder<ChapterSummaryResult>(
+            future: ChapterSummaryService.instance.summarizeChapter(
+              storyId: widget.storyId ?? 'temp',
+              chapterId: widget.chapterId ?? 'temp',
+              content: content,
+            ),
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      isAi ? Icons.auto_awesome : Icons.menu_book_rounded,
-                      color: isAi ? Colors.purpleAccent : Colors.orange,
-                    ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 16),
+                    CircularProgressIndicator(color: t.petrolTeal),
+                    const SizedBox(height: 18),
                     Text(
-                      isAi ? l10n.chapterSummaryAiTitle : l10n.chapterSummaryTitle,
-                      style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      l10n.summarizingChapter,
+                      style: FolioTypography.display(
+                        fontSize: 16,
+                        color: t.inkPrimary,
                       ),
                     ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.pop(ctx),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.localAiAnalyzing,
+                      style: FolioTypography.body(
+                        fontSize: 12.5,
+                        color: t.inkMuted,
+                      ),
                     ),
+                    const SizedBox(height: 24),
                   ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isAi
-                          ? Colors.purpleAccent.withValues(alpha: 0.3)
-                          : Colors.grey.withValues(alpha: 0.2),
+                );
+              }
+
+              final res = snap.data;
+              final isAi = res?.isAiGenerated == true;
+              final summary = res?.summary.isNotEmpty == true
+                  ? res!.summary
+                  : l10n.summaryFailed;
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: t.inkMuted.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                  child: SelectableText(
-                    summary,
-                    style: GoogleFonts.merriweather(
-                      fontSize: 14,
-                      height: 1.6,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Icon(
+                        isAi ? Icons.auto_awesome_rounded : Icons.menu_book_rounded,
+                        color: isAi ? t.petrolTeal : t.signalCoral,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isAi
+                              ? l10n.chapterSummaryAiTitle
+                              : l10n.chapterSummaryTitle,
+                          style: FolioTypography.display(
+                            fontSize: 18,
+                            color: t.inkPrimary,
+                          ),
+                        ),
+                      ),
+                      FolioIconButton(
+                        icon: Icons.close_rounded,
+                        size: 36,
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  FolioBentoCard(
+                    backgroundColor: t.surfaceElevated,
+                    borderColor: isAi
+                        ? t.petrolTeal.withValues(alpha: 0.35)
+                        : t.borderSubtle,
+                    borderRadius: FolioMetrics.midRadius,
+                    padding: const EdgeInsets.all(14),
+                    child: SelectableText(
+                      summary,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 14,
+                        height: 1.6,
+                        color: t.inkPrimary,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
+                  const SizedBox(height: 16),
+                  FolioTactileButton(
+                    label: l10n.copySummary,
+                    leadingIcon: Icons.copy_rounded,
+                    variant: FolioButtonVariant.petrolSecondary,
+                    expanded: true,
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: summary));
                       Navigator.pop(ctx);
@@ -1480,25 +1656,18 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                         SnackBar(content: Text(l10n.summaryCopied)),
                       );
                     },
-                    icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: Text(l10n.copySummary),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purpleAccent,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
-            );
-          },
-        ),
-      ),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
   Widget _voiceNoteIcon() {
+    final t = context.folio;
     return _extraActionIcon(
       _isRecording
           ? Icons.stop_circle_rounded
@@ -1507,33 +1676,36 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               : Icons.mic_none_rounded),
       () => _handleVoiceNotePress(),
       color: _isRecording
-          ? Colors.red
+          ? t.statusDanger
           : (_authorVoiceNotePath != null || _existingVoiceNoteUrl != null
-              ? Colors.orange
+              ? t.signalCoral
               : null),
     );
   }
 
   void _handleVoiceNotePress() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
     if (_authorVoiceNotePath != null || _existingVoiceNoteUrl != null) {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          ),
           title: Text(l10n.voiceNote),
           content: Text(l10n.voiceNoteManagementDesc),
           actions: [
             TextButton(
-                onPressed: () {
-                  _deleteVoiceNote();
-                  Navigator.pop(ctx);
-                },
-                child: Text(l10n.delete,
-                    style: const TextStyle(color: Colors.red))),
+              onPressed: () {
+                _deleteVoiceNote();
+                Navigator.pop(ctx);
+              },
+              child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+            ),
             TextButton(
-                onPressed: () => Navigator.pop(ctx), child: Text(l10n.close)),
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.close),
+            ),
           ],
         ),
       );
@@ -1543,35 +1715,39 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   }
 
   Widget _pollIcon() {
+    final t = context.folio;
     return InkWell(
       onTap: _showPollSettingsModal,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: _hasPoll
-              ? const Color(0xFF7C4DFF).withValues(alpha: 0.18)
-              : Colors.grey.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(8),
-          border: _hasPoll
-              ? Border.all(color: const Color(0xFF7C4DFF).withValues(alpha: 0.4))
-              : null,
+              ? t.petrolTeal.withValues(alpha: 0.14)
+              : t.surfaceElevated,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
+          border: Border.all(
+            color: _hasPoll
+                ? t.petrolTeal.withValues(alpha: 0.4)
+                : t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.how_to_vote_rounded,
-              size: 20,
-              color: _hasPoll ? const Color(0xFF7C4DFF) : Colors.grey,
+              size: 19,
+              color: _hasPoll ? t.petrolTeal : t.inkMuted,
             ),
             if (_hasPoll) ...[
               const SizedBox(width: 4),
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF7C4DFF),
+                decoration: BoxDecoration(
+                  color: t.signalCoral,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -1583,41 +1759,54 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   }
 
   Widget _extraActionIcon(IconData icon, VoidCallback onTap, {Color? color}) {
+    final t = context.folio;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-            color: (color ?? Colors.grey).withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(8)),
-        child: Icon(icon, size: 20, color: color ?? Colors.grey),
+          color: color != null
+              ? color.withValues(alpha: 0.12)
+              : t.surfaceElevated,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
+          border: Border.all(
+            color: color != null
+                ? color.withValues(alpha: 0.3)
+                : t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Icon(icon, size: 19, color: color ?? t.inkSecondary),
       ),
     );
   }
 
-  Widget _headerActionBtn(IconData icon, String label, VoidCallback onTap,
-      bool isDark, bool isPrimary) {
-    return ElevatedButton.icon(
+  Widget _headerActionBtn(
+      IconData icon, String label, VoidCallback onTap, bool isPrimary) {
+    final t = context.folio;
+    if (label.isEmpty) {
+      return FolioIconButton(
+        icon: icon,
+        size: 40,
+        iconColor: isPrimary ? t.signalCoral : t.inkPrimary,
+        backgroundColor:
+            isPrimary ? t.signalCoral.withValues(alpha: 0.12) : t.surfaceElevated,
+        borderColor: isPrimary
+            ? t.signalCoral.withValues(alpha: 0.35)
+            : t.borderSubtle,
+        onPressed: onTap,
+      );
+    }
+    return FolioTactileButton(
+      label: label,
+      leadingIcon: icon,
+      variant: isPrimary
+          ? FolioButtonVariant.primaryCoral
+          : FolioButtonVariant.tonalSurface,
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       onPressed: onTap,
-      icon: Icon(icon, size: 16),
-      label: label.isEmpty ? const SizedBox.shrink() : Text(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary
-            ? Colors.orange
-            : (isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.03)),
-        foregroundColor: isPrimary
-            ? Colors.white
-            : (isDark ? Colors.white70 : Colors.black87),
-        elevation: 0,
-        minimumSize: label.isEmpty ? const Size(44, 44) : const Size(44, 44),
-        padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 0 : 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle:
-            GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
-      ),
     );
   }
 

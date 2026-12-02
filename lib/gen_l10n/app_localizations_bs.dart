@@ -6922,7 +6922,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get sekmeBulunamadi => 'Kartica nije pronađena';
 
   @override
-  String get appleGirisHatasiE => 'Greška pri prijavi na Apple: e';
+  String get appleGirisHatasiE => 'Greška pri prijavi na Apple';
 
   @override
   String get profiliGoruntule => 'Pogledaj profil';
@@ -6963,7 +6963,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get ornCodex32Buyuk => 'Primjer: Veliko ažuriranje Codexa 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Kreirajte i montirajte novu particiju';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Automatski kreira nacrte';
@@ -7072,11 +7072,10 @@ class AppLocalizationsBs extends AppLocalizations {
   String get dileOzelBildirim => 'OBAVIJEST ZA JEZIK';
 
   @override
-  String get fotografYuklenemediE => 'Nije uspjelo učitavanje fotografije: e';
+  String get fotografYuklenemediE => 'Nije uspjelo učitavanje fotografije';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Kreiran i povezan novi odjeljak: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Kreiran i povezan novi odjeljak';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7157,16 +7156,16 @@ class AppLocalizationsBs extends AppLocalizations {
   String get onizleTest => 'Pregled (test)';
 
   @override
-  String get ceviriHatasiE => 'Greška u prijevodu: e';
+  String get ceviriHatasiE => 'Greška u prijevodu';
 
   @override
-  String get hataE => 'Greška: e';
+  String get hataE => 'Greška';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Greška pri odabiru audio datoteke: e';
+  String get sesDosyasiSecilirkenHata => 'Greška pri odabiru audio datoteke';
 
   @override
-  String get konumAlinamadiE => 'Nije uspjelo doći do lokacije: e';
+  String get konumAlinamadiE => 'Nije uspjelo doći do lokacije';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Popravci čuvaju podatke sekvence.';
@@ -7240,7 +7239,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get yorumBegenisi => 'Comment Likes';
 
   @override
-  String get oynatmaHatasiE => 'Greška pri reprodukciji: e';
+  String get oynatmaHatasiE => 'Greška pri reprodukciji';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7322,7 +7321,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get mesajiniz => 'Vaša poruka...';
 
   @override
-  String get hataOlustuE => 'Došlo je do greške: e';
+  String get hataOlustuE => 'Došlo je do greške';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Obavještenja se šalju...';

@@ -9,10 +9,15 @@ import 'main_screen.dart';
 import 'complete_profile_screen.dart';
 import 'auth_screen.dart';
 import 'verify_email_screen.dart';
+import '../services/auth_service.dart';
 import '../services/version_service.dart';
 import '../services/user_repair_service.dart';
 import '../services/notification_service.dart';
 import '../services/popup_announcement_service.dart';
+import '../main.dart' show navigatorKey;
+import '../theme/app_theme.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
 
 class ProfileCheckWrapper extends StatefulWidget {
   final String? userId;
@@ -34,6 +39,7 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
   bool _isProfileLoaded = false;
   Map<String, dynamic>? _profileData;
   String? _loadedUid;
+  String? _loadingUid;
 
   @override
   void initState() {
@@ -42,16 +48,31 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await VersionService.checkUpdate(context);
       if (mounted) {
-        PopupAnnouncementService.checkAndShowPopup(context);
+        await PopupAnnouncementService.checkAndShowPopup(context);
+      }
+      if (!kIsWeb && mounted) {
+        PopupAnnouncementService.startRealtimePopupListener(
+          () => navigatorKey.currentContext ?? (mounted ? context : null),
+        );
       }
     });
+  }
+
+  @override
+  void dispose() {
+    if (!kIsWeb) {
+      PopupAnnouncementService.stopRealtimePopupListener();
+    }
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant ProfileCheckWrapper oldWidget) {
     super.didUpdateWidget(oldWidget);
     final currentUid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
-    if (oldWidget.userId != widget.userId || _loadedUid != currentUid) {
+    final alreadyLoadedOrLoading =
+        _loadedUid == currentUid || (_loadingUid != null && _loadingUid == currentUid);
+    if (oldWidget.userId != widget.userId || !alreadyLoadedOrLoading) {
       setState(() {
         _isProfileLoaded = false;
         _profileData = null;
@@ -62,8 +83,10 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
   }
 
   Future<void> _loadProfileAndInit() async {
+    await AuthService.instance.waitForPendingProfileSync();
     final uid = widget.userId ?? FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
+      _loadingUid = null;
       if (mounted) {
         setState(() {
           _loadedUid = null;
@@ -74,29 +97,36 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
       return;
     }
 
+    if (_loadingUid == uid) return;
+    _loadingUid = uid;
+
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .get()
-          .timeout(const Duration(seconds: 8));
+      DocumentSnapshot<Map<String, dynamic>>? doc;
+      DocumentSnapshot<Map<String, dynamic>>? privateDoc;
 
-      final data = Map<String, dynamic>.from(doc.data() ?? {});
-
-      // Private dokümanını güvenli şekilde al (hata durumunda ana profili engellemesin)
-      try {
-        final privateDoc = await FirebaseFirestore.instance
+      await Future.wait([
+        FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .get()
+            .timeout(const Duration(seconds: 8))
+            .then((d) => doc = d),
+        FirebaseFirestore.instance
             .collection('users')
             .doc(uid)
             .collection('private')
             .doc('account')
             .get()
-            .timeout(const Duration(seconds: 4));
-        if (privateDoc.exists && privateDoc.data() != null) {
-          data.addAll(privateDoc.data()!);
-        }
-      } catch (e) {
-        debugPrint("Private account doc read non-fatal: $e");
+            .timeout(const Duration(seconds: 4))
+            .then<void>((d) => privateDoc = d)
+            .catchError((Object e) {
+              debugPrint("Private account doc read non-fatal: $e");
+            }),
+      ]);
+
+      final data = Map<String, dynamic>.from(doc?.data() ?? {});
+      if (privateDoc != null && privateDoc!.exists && privateDoc!.data() != null) {
+        data.addAll(privateDoc!.data()!);
       }
 
       if (mounted) {
@@ -125,6 +155,10 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
           _loadedUid = uid;
           _isProfileLoaded = true;
         });
+      }
+    } finally {
+      if (_loadingUid == uid) {
+        _loadingUid = null;
       }
     }
   }
@@ -280,18 +314,56 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
 
     // Profil yüklenirken veya henüz bu kullanıcıya ait veri gelmemişse yükleniyor göster
     if (!_isProfileLoaded || _loadedUid != currentUid || _profileData == null) {
+      if (!kIsWeb) {
+        final t = context.folio;
+        return Scaffold(
+          backgroundColor: t.bgCanvas,
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: FolioBentoCard(
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 26),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FolioMonoBadge(
+                      label: 'CODEX',
+                      backgroundColor: t.contrastBlock,
+                      textColor: t.contrastInk,
+                    ),
+                    const SizedBox(height: 18),
+                    CircularProgressIndicator(
+                      color: t.signalCoral,
+                      strokeWidth: 2.4,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.uploading,
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.body(
+                        color: t.inkSecondary,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      final codex = CodexTokens.of(context);
       return Scaffold(
-        backgroundColor: widget.isDarkMode ? Colors.black : Colors.white,
+        backgroundColor: codex.bgCanvas,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const CircularProgressIndicator(),
+              CircularProgressIndicator(color: codex.accentPrimary),
               const SizedBox(height: 16),
               Text(
                 l10n.uploading,
-                style: TextStyle(
-                    color: widget.isDarkMode ? Colors.white : Colors.black),
+                style: TextStyle(color: codex.textPrimary),
               ),
             ],
           ),

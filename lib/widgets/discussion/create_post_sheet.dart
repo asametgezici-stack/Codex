@@ -3,13 +3,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/discussion_service.dart';
-import '../../services/app_config_service.dart';
 import '../../utils/image_operation_helper.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../common/codex_cached_image.dart';
+import '../skeleton/skeleton_loaders.dart';
 import 'package:any_link_preview/any_link_preview.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' as io;
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class CreatePostSheet extends StatefulWidget {
   final Map<String, dynamic>? initialStory;
@@ -75,25 +78,34 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.95,
+      height: MediaQuery.of(context).size.height * 0.94,
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: t.borderSubtle),
+          left: BorderSide(color: t.borderSubtle),
+          right: BorderSide(color: t.borderSubtle),
+        ),
       ),
       child: SafeArea(
         child: Column(
           children: [
-            _buildHeader(l10n),
-            const Divider(height: 1),
-            _buildEditor(l10n),
-            const Divider(height: 1),
+            _buildHeader(t, l10n),
+            Divider(height: 1, color: t.borderSubtle),
+            _buildEditor(t, l10n),
+            Divider(height: 1, color: t.borderSubtle),
             Padding(
               padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
-              child: _buildToolbar(l10n),
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: _buildToolbar(t, l10n),
             ),
           ],
         ),
@@ -101,97 +113,107 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildHeader(FolioTokens t, AppLocalizations l10n) {
+    final canSubmit = _postController.text.trim().isNotEmpty ||
+        _selectedImage != null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
         children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.close_rounded, size: 28),
-            color: Colors.grey,
-          ),
-          Text(
-            l10n.sharePost,
-            style: GoogleFonts.inter(
-              fontWeight: FontWeight.w700,
-              fontSize: 18,
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: t.borderSubtle,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8.0),
-            child: ElevatedButton(
-              onPressed: _isPosting
-                  ? null
-                  : () async {
-                      if (_postController.text.trim().isNotEmpty ||
-                          _selectedImage != null) {
-                        setState(() => _isPosting = true);
-                        try {
-                          final currentLang = Localizations.localeOf(context).languageCode.toLowerCase();
-                          String? imageUrl;
-                          if (_selectedImage != null) {
-                            imageUrl = await _imageHelper.uploadImage(
-                              imageFile: _selectedImage,
-                              folderName: 'discussions',
-                            );
-                          }
-
-                          await _service.createPost(
-                            _postController.text.trim(),
-                            storyData: _selectedStory,
-                            imageUrl: imageUrl,
-                            linkUrl: _detectedUrl,
-                            languageCode: currentLang,
-                          );
-                          if (mounted) Navigator.pop(context);
-                        } catch (e) {
-                          debugPrint("Post creation error: $e");
-                          if (mounted) setState(() => _isPosting = false);
-                        }
-                      }
-                    },
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _postController.text.isEmpty && _selectedImage == null
-                        ? Colors.grey.withOpacity(0.5)
-                        : AppConfig.primaryColor,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              FolioIconButton(
+                icon: Icons.close_rounded,
+                size: 38,
+                onPressed: () => Navigator.pop(context),
               ),
-              child: _isPosting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
-                  : Text(l10n.sharePost,
-                      style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FolioMonoBadge(
+                    label: folioUpper(context, l10n.sharePost),
+                    backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                    textColor: t.petrolTeal,
+                    fontSize: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                  ),
+                ),
+              ),
+              FolioTactileButton(
+                label: l10n.sharePost,
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                borderRadius: FolioMetrics.capsuleRadius,
+                variant: canSubmit
+                    ? FolioButtonVariant.primaryCoral
+                    : FolioButtonVariant.tonalSurface,
+                phase: _isPosting
+                    ? FolioButtonPhase.loading
+                    : FolioButtonPhase.idle,
+                onPressed: _isPosting
+                    ? null
+                    : () async {
+                        if (_postController.text.trim().isNotEmpty ||
+                            _selectedImage != null) {
+                          setState(() => _isPosting = true);
+                          try {
+                            final currentLang = Localizations.localeOf(context)
+                                .languageCode
+                                .toLowerCase();
+                            String? imageUrl;
+                            if (_selectedImage != null) {
+                              imageUrl = await _imageHelper.uploadImage(
+                                imageFile: _selectedImage,
+                                folderName: 'discussions',
+                              );
+                            }
+
+                            await _service.createPost(
+                              _postController.text.trim(),
+                              storyData: _selectedStory,
+                              imageUrl: imageUrl,
+                              linkUrl: _detectedUrl,
+                              languageCode: currentLang,
+                            );
+                            if (mounted) Navigator.pop(context);
+                          } catch (e) {
+                            debugPrint("Post creation error: $e");
+                            if (mounted) setState(() => _isPosting = false);
+                          }
+                        }
+                      },
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEditor(AppLocalizations l10n) {
+  Widget _buildEditor(FolioTokens t, AppLocalizations l10n) {
     return Expanded(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
+            CodexAvatar(
+              imageUrl: _userPhotoUrl,
+              name: FirebaseAuth.instance.currentUser?.displayName ?? 'Okur',
               radius: 22,
-              backgroundImage:
-                  _userPhotoUrl != null ? NetworkImage(_userPhotoUrl) : null,
-              backgroundColor: Colors.grey[200],
-              child: _userPhotoUrl == null ? const Icon(Icons.person) : null,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -203,19 +225,28 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                     maxLines: null,
                     autofocus: true,
                     maxLength: _maxChars,
-                    style: GoogleFonts.inter(fontSize: 18),
+                    style: FolioTypography.body(
+                      fontSize: 17,
+                      color: t.inkPrimary,
+                      height: 1.45,
+                    ),
                     decoration: InputDecoration(
-                        hintText: l10n.discussionPlaceholder,
-                        hintStyle: GoogleFonts.inter(color: Colors.grey),
-                        border: InputBorder.none,
-                        counterText: ""),
+                      hintText: l10n.discussionPlaceholder,
+                      hintStyle: FolioTypography.body(
+                        fontSize: 17,
+                        color: t.inkMuted,
+                      ),
+                      border: InputBorder.none,
+                      counterText: "",
+                    ),
                     onChanged: (val) {
                       _charCount.value = val.length;
+                      setState(() {});
                     },
                   ),
-                  if (_detectedUrl != null) _buildLinkPreviewCard(),
-                  if (_selectedStory != null) _buildSelectedStoryPreview(),
-                  if (_selectedImage != null) _buildImagePreview(),
+                  if (_detectedUrl != null) _buildLinkPreviewCard(t),
+                  if (_selectedStory != null) _buildSelectedStoryPreview(t),
+                  if (_selectedImage != null) _buildImagePreview(t),
                 ],
               ),
             ),
@@ -225,8 +256,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
     );
   }
 
-  Widget _buildLinkPreviewCard() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildLinkPreviewCard(FolioTokens t) {
     final url = _detectedUrl!;
 
     return Container(
@@ -234,161 +264,174 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
       child: Stack(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             child: AnyLinkPreview(
               link: url.startsWith('http') ? url : 'https://$url',
               displayDirection: UIDirection.uiDirectionVertical,
               bodyMaxLines: 3,
-              borderRadius: 12,
+              borderRadius: FolioMetrics.midRadius,
               removeElevation: true,
               boxShadow: const [],
-              backgroundColor: isDark
-                  ? Colors.white.withOpacity(0.05)
-                  : Colors.grey.withOpacity(0.05),
-              titleStyle: GoogleFonts.poppins(
-                  color: isDark ? Colors.white : Colors.black87,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600),
+              backgroundColor: t.surfaceElevated,
+              titleStyle: FolioTypography.body(
+                color: t.inkPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
               bodyStyle:
-                  GoogleFonts.poppins(color: Colors.grey[500], fontSize: 11),
+                  FolioTypography.body(color: t.inkSecondary, fontSize: 11.5),
               placeholderWidget: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withOpacity(0.05)
-                      : Colors.grey.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  color: t.surfaceElevated,
+                  borderRadius:
+                      BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(color: t.borderSubtle),
                 ),
-                child: const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: t.signalCoral,
+                  ),
+                ),
               ),
-              errorWidget: GestureDetector(
+              errorWidget: FolioBentoCard(
                 onTap: () => launchUrl(
                     Uri.parse(url.startsWith('http') ? url : 'https://$url')),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withOpacity(0.05)
-                        : Colors.grey.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: isDark
-                            ? Colors.white12
-                            : Colors.grey.withOpacity(0.2)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.link_rounded,
-                          color: isDark ? Colors.white54 : Colors.grey,
-                          size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(Uri.tryParse(url)?.host ?? url,
-                                style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                    color: isDark
-                                        ? Colors.white
-                                        : Colors.black87),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
-                            Text(url,
-                                style: GoogleFonts.poppins(
-                                    fontSize: 10, color: Colors.grey[500]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
+                padding: const EdgeInsets.all(12),
+                borderRadius: FolioMetrics.midRadius,
+                backgroundColor: t.surfaceElevated,
+                child: Row(
+                  children: [
+                    Icon(Icons.link_rounded, color: t.petrolTeal, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            Uri.tryParse(url)?.host ?? url,
+                            style: FolioTypography.body(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                              color: t.inkPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            url,
+                            style: FolioTypography.mono(
+                              fontSize: 10.5,
+                              color: t.inkSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
-                      Icon(Icons.open_in_new,
-                          size: 16, color: Colors.grey[400]),
-                    ],
-                  ),
+                    ),
+                    Icon(Icons.open_in_new_rounded,
+                        size: 16, color: t.inkMuted),
+                  ],
                 ),
               ),
             ),
           ),
           Positioned(
-            top: 4,
-            right: 4,
-            child: GestureDetector(
-              onTap: () => setState(() => _detectedUrl = null),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Colors.black54,
-                  shape: BoxShape.circle,
+            top: 6,
+            right: 6,
+            child: FolioIconButton(
+              icon: Icons.close_rounded,
+              size: 28,
+              backgroundColor: t.contrastBlock,
+              borderColor: t.contrastBlock,
+              iconColor: t.contrastInk,
+              onPressed: () => setState(() => _detectedUrl = null),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelectedStoryPreview(FolioTokens t) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(10),
+        borderRadius: FolioMetrics.midRadius,
+        backgroundColor: t.surfaceElevated,
+        borderColor: t.signalCoral.withValues(alpha: 0.45),
+        enableHaptics: false,
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              child: Image.network(
+                _selectedStory?['coverUrl'] ?? "",
+                width: 42,
+                height: 60,
+                fit: BoxFit.cover,
+                errorBuilder: (c, e, s) => Container(
+                  width: 42,
+                  height: 60,
+                  color: t.surfaceCard,
+                  child: Icon(Icons.menu_book_rounded, color: t.inkMuted),
                 ),
-                child:
-                    const Icon(Icons.close, color: Colors.white, size: 16),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _selectedStory?['title'] ?? "",
+                    style: FolioTypography.body(
+                      fontWeight: FontWeight.w700,
+                      color: t.inkPrimary,
+                      fontSize: 13.5,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _selectedStory?['author'] ?? "",
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            FolioIconButton(
+              icon: Icons.close_rounded,
+              size: 30,
+              onPressed: () => setState(() => _selectedStory = null),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildSelectedStoryPreview() {
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppConfig.primaryColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppConfig.primaryColor.withOpacity(0.3)),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Image.network(
-              _selectedStory?['coverUrl'] ?? "",
-              width: 40,
-              height: 60,
-              fit: BoxFit.cover,
-              errorBuilder: (c, e, s) =>
-                  Container(width: 40, height: 60, color: Colors.grey),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_selectedStory?['title'] ?? "",
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(_selectedStory?['author'] ?? "",
-                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              ],
-            ),
-          ),
-          IconButton(
-              icon: const Icon(Icons.close, size: 18),
-              onPressed: () => setState(() => _selectedStory = null))
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImagePreview() {
+  Widget _buildImagePreview(FolioTokens t) {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       height: 200,
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
             child: kIsWeb
                 ? Image.network(_selectedImage.path, fit: BoxFit.cover)
                 : Image.file(_selectedImage as io.File, fit: BoxFit.cover),
@@ -396,16 +439,13 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
           Positioned(
             top: 8,
             right: 8,
-            child: GestureDetector(
-              onTap: () => setState(() => _selectedImage = null),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Colors.black54,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.close, color: Colors.white, size: 18),
-              ),
+            child: FolioIconButton(
+              icon: Icons.close_rounded,
+              size: 32,
+              backgroundColor: t.contrastBlock,
+              borderColor: t.contrastBlock,
+              iconColor: t.contrastInk,
+              onPressed: () => setState(() => _selectedImage = null),
             ),
           ),
         ],
@@ -413,21 +453,26 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
     );
   }
 
-  Widget _buildToolbar(AppLocalizations l10n) {
+  Widget _buildToolbar(FolioTokens t, AppLocalizations l10n) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
-          IconButton(
-            icon: Icon(Icons.image_outlined, color: AppConfig.primaryColor),
+          FolioIconButton(
+            icon: Icons.image_outlined,
+            size: 40,
+            iconColor: t.petrolTeal,
             tooltip: l10n.addImage,
             onPressed: () async {
               final img = await _imageHelper.pickImage();
               if (img != null) setState(() => _selectedImage = img);
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.book_outlined, color: Colors.orange),
+          const SizedBox(width: 8),
+          FolioIconButton(
+            icon: Icons.book_outlined,
+            size: 40,
+            iconColor: t.signalCoral,
             tooltip: l10n.selectStory,
             onPressed: () async {
               final result = await _showStoryPicker(context, l10n);
@@ -439,35 +484,44 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
             valueListenable: _charCount,
             builder: (context, charCount, child) {
               final double progress = charCount / _maxChars;
+              final Color ringColor =
+                  progress > 0.9 ? t.statusDanger : t.signalCoral;
               return Row(
                 children: [
                   Text(
                     "$charCount / $_maxChars",
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: charCount >= _maxChars ? Colors.red : Colors.grey,
-                      fontWeight: charCount >= _maxChars
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                    style: FolioTypography.mono(
+                      fontSize: 11,
+                      color: charCount >= _maxChars
+                          ? t.statusDanger
+                          : t.inkSecondary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 2,
-                        backgroundColor: Colors.grey[200],
-                        color: progress > 0.9
-                            ? Colors.red
-                            : AppConfig.primaryColor,
-                      ),
-                      if (progress > 0.8)
-                        Text("${_maxChars - charCount}",
-                            style: const TextStyle(
-                                fontSize: 10, fontWeight: FontWeight.bold)),
-                    ],
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          strokeWidth: 2.2,
+                          backgroundColor: t.borderSubtle,
+                          color: ringColor,
+                        ),
+                        if (progress > 0.8)
+                          Text(
+                            "${_maxChars - charCount}",
+                            style: FolioTypography.mono(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               );
@@ -485,108 +539,202 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
     final res = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final t = ctx.folio;
         return DraggableScrollableSheet(
           initialChildSize: 0.8,
           minChildSize: 0.5,
           maxChildSize: 0.95,
           expand: false,
           builder: (context, scrollController) {
-            return StatefulBuilder(builder: (context, setPickerState) {
-              return Column(
-                children: [
-                  Center(
+            return Container(
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(FolioMetrics.outerRadius),
+                ),
+                border: Border(
+                  top: BorderSide(color: t.borderSubtle),
+                  left: BorderSide(color: t.borderSubtle),
+                  right: BorderSide(color: t.borderSubtle),
+                ),
+              ),
+              child: StatefulBuilder(builder: (context, setPickerState) {
+                return Column(
+                  children: [
+                    Center(
                       child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 10),
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                              color: Colors.grey[400],
-                              borderRadius: BorderRadius.circular(10)))),
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: TextField(
-                      controller: searchController,
-                      decoration: InputDecoration(
-                        hintText: l10n.searchInStories,
-                        prefixIcon: const Icon(Icons.search),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
+                        margin: const EdgeInsets.symmetric(vertical: 12),
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: t.borderSubtle,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                      onChanged: (val) {
-                        setPickerState(() {});
-                      },
                     ),
-                  ),
-                  Expanded(
-                    child: StreamBuilder<QuerySnapshot>(
-                      stream: FirebaseFirestore.instance
-                          .collection('stories')
-                          .where('isPublished', isEqualTo: true)
-                          .limit(30)
-                          .snapshots(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-                        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                          return Center(child: Text(l10n.noStoriesFound));
-                        }
-                        final docs = snapshot.data!.docs.where((doc) {
-                          final data = doc.data() as Map<String, dynamic>;
-                          final title = (data['title'] ?? '').toString().toLowerCase();
-                          return title.contains(searchController.text.toLowerCase());
-                        }).toList();
-
-                        if (docs.isEmpty) {
-                          return Center(child: Text(l10n.noStoriesFound));
-                        }
-
-                        return ListView.builder(
-                          controller: scrollController,
-                          itemCount: docs.length,
-                          itemBuilder: (context, index) {
-                            final doc = docs[index];
-                            final story = doc.data() as Map<String, dynamic>;
-                            story['id'] = doc.id;
-                            return ListTile(
-                              leading: story['coverUrl'] != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Image.network(
-                                        story['coverUrl'],
-                                        width: 40,
-                                        height: 55,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Container(
-                                            width: 40,
-                                            height: 55,
-                                            color: Colors.grey[800]),
-                                      ),
-                                    )
-                                  : Container(
-                                      width: 40,
-                                      height: 55,
-                                      color: Colors.grey[800],
-                                      child: const Icon(Icons.book, size: 20)),
-                              title: Text(story['title'] ?? l10n.untitled,
-                                  maxLines: 1, overflow: TextOverflow.ellipsis),
-                              subtitle: Text(story['author'] ?? l10n.anonymous),
-                              onTap: () => Navigator.pop(ctx, story),
-                            );
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: t.surfaceElevated,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(color: t.borderSubtle),
+                        ),
+                        child: TextField(
+                          controller: searchController,
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 14,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: l10n.searchInStories,
+                            hintStyle: FolioTypography.body(color: t.inkMuted),
+                            prefixIcon: Icon(Icons.search_rounded,
+                                color: t.inkSecondary),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 12),
+                          ),
+                          onChanged: (val) {
+                            setPickerState(() {});
                           },
-                        );
-                      },
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              );
-            });
+                    Expanded(
+                      child: StreamBuilder<QuerySnapshot>(
+                        stream: FirebaseFirestore.instance
+                            .collection('stories')
+                            .where('isPublished', isEqualTo: true)
+                            .limit(30)
+                            .snapshots(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const SearchResultSkeleton(count: 4);
+                          }
+                          if (!snapshot.hasData ||
+                              snapshot.data!.docs.isEmpty) {
+                            return Center(
+                              child: Text(
+                                l10n.noStoriesFound,
+                                style:
+                                    FolioTypography.body(color: t.inkSecondary),
+                              ),
+                            );
+                          }
+                          final docs = snapshot.data!.docs.where((doc) {
+                            final data = doc.data() as Map<String, dynamic>;
+                            final title =
+                                (data['title'] ?? '').toString().toLowerCase();
+                            return title.contains(
+                                searchController.text.toLowerCase());
+                          }).toList();
+
+                          if (docs.isEmpty) {
+                            return Center(
+                              child: Text(
+                                l10n.noStoriesFound,
+                                style:
+                                    FolioTypography.body(color: t.inkSecondary),
+                              ),
+                            );
+                          }
+
+                          return ListView.separated(
+                            controller: scrollController,
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                            itemCount: docs.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              final doc = docs[index];
+                              final story = doc.data() as Map<String, dynamic>;
+                              story['id'] = doc.id;
+                              return FolioBentoCard(
+                                onTap: () => Navigator.pop(ctx, story),
+                                padding: const EdgeInsets.all(10),
+                                borderRadius: FolioMetrics.midRadius,
+                                backgroundColor: t.surfaceElevated,
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                          FolioMetrics.innerRadius),
+                                      child: story['coverUrl'] != null
+                                          ? Image.network(
+                                              story['coverUrl'],
+                                              width: 40,
+                                              height: 55,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  Container(
+                                                width: 40,
+                                                height: 55,
+                                                color: t.surfaceCard,
+                                                child: Icon(
+                                                    Icons.menu_book_rounded,
+                                                    color: t.inkMuted,
+                                                    size: 18),
+                                              ),
+                                            )
+                                          : Container(
+                                              width: 40,
+                                              height: 55,
+                                              color: t.surfaceCard,
+                                              child: Icon(
+                                                Icons.menu_book_rounded,
+                                                size: 18,
+                                                color: t.inkMuted,
+                                              ),
+                                            ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            story['title'] ?? l10n.untitled,
+                                            style: FolioTypography.body(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 14,
+                                              color: t.inkPrimary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            story['author'] ?? l10n.anonymous,
+                                            style: FolioTypography.body(
+                                              fontSize: 12,
+                                              color: t.inkSecondary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(Icons.chevron_right_rounded,
+                                        color: t.inkMuted),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            );
           },
         );
       },

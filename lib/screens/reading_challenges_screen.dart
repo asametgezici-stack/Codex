@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../services/challenge_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 class ReadingChallengesScreen extends StatefulWidget {
   const ReadingChallengesScreen({super.key});
@@ -15,9 +18,9 @@ class _ReadingChallengesScreenState extends State<ReadingChallengesScreen> {
   bool _isLoading = true;
 
   @override
-  void didChangeDependencies() { 
-    super.didChangeDependencies(); 
-    if (_isLoading) _load(); 
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isLoading) _load();
   }
 
   Future<void> _load() async {
@@ -28,158 +31,317 @@ class _ReadingChallengesScreenState extends State<ReadingChallengesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(l10n.challengesTitle, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent, elevation: 0,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.challengesTitle),
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
         actions: [
-          IconButton(icon: const Icon(Icons.add_circle_outline), onPressed: () => _showAddDialog(isDark, l10n)),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FolioIconButton(
+              icon: Icons.add_rounded,
+              onPressed: () => _showAddDialog(l10n),
+            ),
+          ),
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(onRefresh: _load, child: _active.isEmpty ? _buildEmptyState(isDark, l10n) : _buildChallengeList(isDark)),
+          ? const SingleChildScrollView(child: SearchResultSkeleton(count: 4))
+          : RefreshIndicator(
+              color: t.signalCoral,
+              onRefresh: _load,
+              child: _active.isEmpty
+                  ? _buildEmptyState(l10n)
+                  : _buildChallengeList(),
+            ),
     );
   }
 
-  Widget _buildEmptyState(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
-    return Center(child: Padding(
-      padding: const EdgeInsets.all(40),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('🎯', style: TextStyle(fontSize: 64)),
-        const SizedBox(height: 20),
-        Text(l10n.challengesEmpty, style: GoogleFonts.outfit(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87)),
-        const SizedBox(height: 8),
-        Text(l10n.challengesEmptyDesc, textAlign: TextAlign.center, style: GoogleFonts.outfit(fontSize: 14, color: isDark ? Colors.white54 : Colors.grey)),
-        const SizedBox(height: 24),
-        ElevatedButton.icon(
-          onPressed: () => _showAddDialog(isDark, l10n),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.challengesAddGoal),
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-        ),
-      ]),
-    ));
-  }
-
-  Widget _buildChallengeList(bool isDark) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _active.length,
-      itemBuilder: (ctx, i) => _buildChallengeCard(_active[i], isDark),
-    );
-  }
-
-  Widget _buildChallengeCard(ReadingChallenge challenge, bool isDark) {
-    final progressPercent = (challenge.progress * 100).round();
-    final isComplete = challenge.isCompleted;
-    
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isComplete ? Colors.green.withValues(alpha: 0.5) : (isDark ? Colors.white10 : Colors.grey.shade200)),
-        boxShadow: isComplete ? [BoxShadow(color: Colors.green.withValues(alpha: 0.1), blurRadius: 12)] : null,
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(challenge.icon, style: const TextStyle(fontSize: 32)),
-          const SizedBox(width: 14),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(challenge.title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16, color: isDark ? Colors.white : Colors.black87)),
-            Text('${challenge.current} / ${challenge.target} ${challenge.description}', style: GoogleFonts.outfit(fontSize: 13, color: isDark ? Colors.white54 : Colors.grey)),
-          ])),
-          if (isComplete) const Icon(Icons.check_circle, color: Colors.green, size: 28),
-        ]),
-        const SizedBox(height: 16),
-        // Progress bar
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: challenge.progress,
-            minHeight: 10,
-            backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
-            valueColor: AlwaysStoppedAnimation(isComplete ? Colors.green : Colors.orangeAccent),
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    final t = context.folio;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: FolioBentoCard(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🎯', style: TextStyle(fontSize: 52)),
+              const SizedBox(height: 16),
+              Text(
+                l10n.challengesEmpty,
+                textAlign: TextAlign.center,
+                style: FolioTypography.display(color: t.inkPrimary, fontSize: 20),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.challengesEmptyDesc,
+                textAlign: TextAlign.center,
+                style: FolioTypography.body(
+                  color: t.inkSecondary,
+                  fontSize: 14,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 22),
+              FolioTactileButton(
+                label: l10n.challengesAddGoal,
+                leadingIcon: Icons.add_rounded,
+                onPressed: () => _showAddDialog(l10n),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Align(alignment: Alignment.centerRight, child: Text('$progressPercent%', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: isComplete ? Colors.green : Colors.orangeAccent))),
-      ]),
+      ),
     );
   }
 
-  void _showAddDialog(bool isDark, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildChallengeList() {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 36),
+      itemCount: _active.length,
+      itemBuilder: (ctx, i) => _buildChallengeCard(_active[i]),
+    );
+  }
+
+  Widget _buildChallengeCard(ReadingChallenge challenge) {
+    final t = context.folio;
+    final progressPercent = (challenge.progress * 100).round();
+    final isComplete = challenge.isCompleted;
+    final accent = isComplete ? t.statusSuccess : t.signalCoral;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.all(18),
+        borderColor: isComplete ? t.statusSuccess.withValues(alpha: 0.6) : t.borderSubtle,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.surfaceElevated,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: t.borderSubtle),
+                  ),
+                  child: Text(challenge.icon, style: const TextStyle(fontSize: 26)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        challenge.title,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 16.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${challenge.current} / ${challenge.target} ${challenge.description}',
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isComplete)
+                  Icon(Icons.check_circle_rounded, color: t.statusSuccess, size: 26)
+                else
+                  FolioMonoBadge(
+                    label: '$progressPercent%',
+                    backgroundColor: accent.withValues(alpha: 0.12),
+                    textColor: accent,
+                    borderColor: accent.withValues(alpha: 0.3),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: challenge.progress,
+                minHeight: 8,
+                backgroundColor: t.surfaceElevated,
+                valueColor: AlwaysStoppedAnimation(accent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddDialog(AppLocalizations l10n) {
+    final t = context.folio;
     final templates = _service.getTemplates(l10n);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+      ),
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(2)))),
-          const SizedBox(height: 20),
-          Text(l10n.challengesPickGoal, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 20, color: isDark ? Colors.white : Colors.black87)),
-          const SizedBox(height: 16),
-          ...templates.map((t) => _buildTemplateCard(t, isDark)),
-          SizedBox(height: MediaQuery.of(context).padding.bottom),
-        ]),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              l10n.challengesPickGoal,
+              style: FolioTypography.display(color: t.inkPrimary, fontSize: 20),
+            ),
+            const SizedBox(height: 14),
+            ...templates.map((tpl) => _buildTemplateCard(tpl)),
+            SizedBox(height: MediaQuery.of(context).padding.bottom),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTemplateCard(ChallengeTemplate template, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Text(template.icon, style: const TextStyle(fontSize: 28)),
-        title: Text(template.title, style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
-        subtitle: Text(template.description, style: GoogleFonts.outfit(fontSize: 12, color: isDark ? Colors.white54 : Colors.grey)),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: () => _showTargetPicker(template, isDark),
+  Widget _buildTemplateCard(ChallengeTemplate template) {
+    final t = context.folio;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: FolioBentoCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        borderRadius: FolioMetrics.midRadius,
+        backgroundColor: t.surfaceElevated,
+        onTap: () => _showTargetPicker(template),
+        child: Row(
+          children: [
+            Text(template.icon, style: const TextStyle(fontSize: 26)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    template.title,
+                    style: FolioTypography.body(
+                      color: t.inkPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    template.description,
+                    style: FolioTypography.body(color: t.inkSecondary, fontSize: 12.5),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded, size: 15, color: t.inkMuted),
+          ],
+        ),
       ),
     );
   }
 
-  void _showTargetPicker(ChallengeTemplate template, bool isDark) {
+  void _showTargetPicker(ChallengeTemplate template) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     Navigator.pop(context); // Close template sheet
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('${template.icon} ${l10n.challengesSetTarget}', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          '${template.icon} ${l10n.challengesSetTarget}',
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
+        ),
         content: Wrap(
-          spacing: 12, runSpacing: 12,
+          spacing: 10,
+          runSpacing: 10,
           children: template.suggestedTargets.map((target) => GestureDetector(
             onTap: () async {
               Navigator.pop(ctx);
               await _service.joinChallenge(challengeType: template.type, target: target);
               _load();
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.challengesGoalSet(target)), backgroundColor: Colors.green));
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.challengesGoalSet(target)),
+                    backgroundColor: t.statusSuccess,
+                  ),
+                );
+              }
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.orangeAccent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                color: t.signalCoral.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(color: t.signalCoral.withValues(alpha: 0.4)),
               ),
-              child: Text('$target', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.orangeAccent)),
+              child: Text(
+                '$target',
+                style: FolioTypography.display(
+                  color: t.signalCoral,
+                  fontSize: 18,
+                ),
+              ),
             ),
           )).toList(),
         ),

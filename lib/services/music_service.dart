@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ class MusicService {
   MusicService._internal();
 
   AudioPlayer? _playerInstance;
+  StreamSubscription<PlayerState>? _playerStateSub;
   bool _isAvailable = true; // Track if plugin is available
   bool _isInitialized = false;
 
@@ -74,7 +76,8 @@ class MusicService {
     try {
       await player.setVolume(0.8);
 
-      player.playerStateStream.listen((state) {
+      await _playerStateSub?.cancel();
+      _playerStateSub = player.playerStateStream.listen((state) {
         if (state.processingState == ProcessingState.completed) {
           debugPrint("Müzik bitti ve durdu.");
           player.stop();
@@ -98,7 +101,11 @@ class MusicService {
 
   void dispose() {
     try {
+      _playerStateSub?.cancel();
+      _playerStateSub = null;
       _playerInstance?.dispose();
+      _playerInstance = null;
+      _isInitialized = false;
     } catch (e) {
       debugPrint("Player dispose hatası: $e");
     }

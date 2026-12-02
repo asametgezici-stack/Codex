@@ -6936,7 +6936,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sekmeBulunamadi => 'Вкладка не знайдена';
 
   @override
-  String get appleGirisHatasiE => 'Помилка входу в Apple: e';
+  String get appleGirisHatasiE => 'Помилка входу в Apple';
 
   @override
   String get profiliGoruntule => 'Переглянути профіль';
@@ -6977,7 +6977,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ornCodex32Buyuk => 'Наприклад: Основне оновлення Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Створення та монтування нового розділу';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Автоматично створює чернетки';
@@ -7085,11 +7085,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dileOzelBildirim => 'ПРИМІТКА ДЛЯ СПЕЦІАЛЬНОЇ МОВИ';
 
   @override
-  String get fotografYuklenemediE => 'Не вдалося завантажити фото: e';
+  String get fotografYuklenemediE => 'Не вдалося завантажити фото';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Створено та пов’язано новий розділ: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Створено та пов’язано новий розділ';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7170,16 +7169,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onizleTest => 'Попередній перегляд (тест)';
 
   @override
-  String get ceviriHatasiE => 'Помилка перекладу: e';
+  String get ceviriHatasiE => 'Помилка перекладу';
 
   @override
-  String get hataE => 'Помилка: e';
+  String get hataE => 'Помилка';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Помилка вибору аудіофайлу: e';
+  String get sesDosyasiSecilirkenHata => 'Помилка вибору аудіофайлу';
 
   @override
-  String get konumAlinamadiE => 'Не вдалося отримати місцезнаходження: e';
+  String get konumAlinamadiE => 'Не вдалося отримати місцезнаходження';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7255,7 +7254,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get yorumBegenisi => 'Подобається для коментарів';
 
   @override
-  String get oynatmaHatasiE => 'Помилка відтворення: e';
+  String get oynatmaHatasiE => 'Помилка відтворення';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7340,7 +7339,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mesajiniz => 'Ваше повідомлення...';
 
   @override
-  String get hataOlustuE => 'Сталася помилка: e';
+  String get hataOlustuE => 'Сталася помилка';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Повідомлення надсилаються...';

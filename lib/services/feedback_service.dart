@@ -1,4 +1,3 @@
-import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'notification_service.dart';
@@ -28,7 +27,7 @@ class FeedbackService {
   }
 
   /// Stream current user's feedback messages
-  Stream<QuerySnapshot> streamUserFeedback() {
+  Stream<QuerySnapshot> streamUserFeedback({int limit = 30}) {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return const Stream.empty();
     
@@ -36,6 +35,7 @@ class FeedbackService {
         .collection('user_feedback')
         .where('userId', isEqualTo: userId)
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots();
   }
 
@@ -49,31 +49,37 @@ class FeedbackService {
         .where('userId', isEqualTo: userId)
         .where('reply', isNull: false)
         .where('userRead', isEqualTo: false)
+        .limit(20)
         .snapshots()
         .map((snap) => snap.docs.length);
   }
 
-  /// Mark user's feedback replies as read
+  /// Mark user's feedback replies as read atomically via WriteBatch
   Future<void> markUserRepliesAsRead() async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
-    
+
     final docs = await _db
         .collection('user_feedback')
         .where('userId', isEqualTo: userId)
         .where('userRead', isEqualTo: false)
+        .limit(50)
         .get();
-    
+
+    if (docs.docs.isEmpty) return;
+    final batch = _db.batch();
     for (final doc in docs.docs) {
-      await doc.reference.update({'userRead': true});
+      batch.update(doc.reference, {'userRead': true});
     }
+    await batch.commit();
   }
 
   /// Stream all feedback for admin
-  Stream<QuerySnapshot> streamAllFeedback() {
+  Stream<QuerySnapshot> streamAllFeedback({int limit = 50}) {
     return _db
         .collection('user_feedback')
         .orderBy('createdAt', descending: true)
+        .limit(limit)
         .snapshots();
   }
 

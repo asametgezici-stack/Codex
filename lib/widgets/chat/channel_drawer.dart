@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/theme/channel_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:codex_app/theme/mobile_folio_theme.dart';
+import 'package:codex_app/widgets/mobile/folio_bento.dart';
+import 'package:codex_app/widgets/skeleton/skeleton_loaders.dart';
 import 'package:codex_app/services/channel_service.dart';
 import 'package:codex_app/widgets/chat/create_room_dialog.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -31,8 +33,6 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
   Future<void> _handleRoomTap(
       Map<String, dynamic> roomData, String roomId) async {
     final type = roomData['type'] ?? 'text';
-    final int maxCapacity = roomData['maxCapacity'] ?? 0;
-    final int currentCount = roomData['membersCount'] ?? 0;
 
     // Capacity Check (if not already member - simpler check here, backend does robust check)
     // We can't easily check 'isMember' without async call, so let backend throw if full.
@@ -93,87 +93,113 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
   void _showPasswordDialog(
       String roomId, String roomName, String correctPassword) {
     final passCtrl = TextEditingController();
-    showDialog(
-        context: context,
-        builder: (dialogCtx) => AlertDialog(
-              backgroundColor: ChannelTheme.matteSurface,
-              title: Text(
-                  AppLocalizations.of(context)!.enterRoomPassword(roomName),
-                  style: GoogleFonts.outfit(
-                      color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-              content: TextField(
-                controller: passCtrl,
-                style: GoogleFonts.outfit(color: Colors.white),
-                decoration: ChannelTheme.inputDecoration(
-                  label: AppLocalizations.of(context)!.password,
-                  icon: Icons.lock_outline_rounded,
-                ),
-              ),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx),
-                    child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.outfit(color: Colors.white54))),
-                TextButton(
-                    onPressed: () async {
-                      if (passCtrl.text.trim() == correctPassword) {
-                        Navigator.pop(dialogCtx); // Close Dialog
-                        try {
-                          if (widget.currentRoomId != null &&
-                              widget.currentRoomId != roomId) {
-                            await _channelService.leaveRoom(
-                                widget.channelId, widget.currentRoomId!);
-                          }
-                          await _channelService.joinRoom(
-                              widget.channelId, roomId);
-                          if (mounted) {
-                            widget.onRoomSelected(roomId, roomName, 'locked');
-                            Navigator.pop(context); // Close Drawer
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                content: Text(e.toString()),
-                                backgroundColor: Colors.red));
-                          }
-                        }
-                      } else {
-                        ScaffoldMessenger.of(dialogCtx).showSnackBar(SnackBar(
-                            content: Text(AppLocalizations.of(context)!
-                                .incorrectPassword),
-                            backgroundColor: Colors.red));
-                      }
-                    },
-                    child: Text(AppLocalizations.of(context)!.join, style: GoogleFonts.outfit(color: ChannelTheme.accentColor, fontWeight: FontWeight.bold))),
-              ],
-            ));
-  }
-
-  void _showRenameRoomDialog(String roomId, String currentName) {
-      final l10n = AppLocalizations.of(context)!;
-    final nameCtrl = TextEditingController(text: currentName);
+    final t = context.folio;
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: ChannelTheme.matteSurface,
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Text(
-            AppLocalizations.of(context)!.localeName == 'tr'
-                ? "Odayı Yeniden Adlandır"
-                : "Rename Room",
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          AppLocalizations.of(context)!.enterRoomPassword(roomName),
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
+        ),
         content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          style: GoogleFonts.outfit(color: Colors.white),
+          controller: passCtrl,
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
           decoration: ChannelTheme.inputDecoration(
-            label: l10n.roomName,
-            icon: Icons.edit_rounded,
+            label: AppLocalizations.of(context)!.password,
+            icon: Icons.lock_outline_rounded,
+            context: dialogCtx,
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.outfit(color: Colors.white54))),
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(
+              AppLocalizations.of(context)!.cancel,
+              style: FolioTypography.body(color: t.inkSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              if (passCtrl.text.trim() == correctPassword) {
+                Navigator.pop(dialogCtx);
+                try {
+                  if (widget.currentRoomId != null &&
+                      widget.currentRoomId != roomId) {
+                    await _channelService.leaveRoom(
+                        widget.channelId, widget.currentRoomId!);
+                  }
+                  await _channelService.joinRoom(widget.channelId, roomId);
+                  if (mounted) {
+                    widget.onRoomSelected(roomId, roomName, 'locked');
+                    Navigator.pop(context);
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(e.toString()),
+                        backgroundColor: t.statusDanger,
+                      ),
+                    );
+                  }
+                }
+              } else {
+                ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context)!.incorrectPassword),
+                    backgroundColor: t.statusDanger,
+                  ),
+                );
+              }
+            },
+            child: Text(
+              AppLocalizations.of(context)!.join,
+              style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => passCtrl.dispose());
+    });
+  }
+
+  void _showRenameRoomDialog(String roomId, String currentName) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final nameCtrl = TextEditingController(text: currentName);
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        title: Text(
+          l10n.localeName == 'tr' ? "Odayı Yeniden Adlandır" : "Rename Room",
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
+        ),
+        content: TextField(
+          controller: nameCtrl,
+          autofocus: true,
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+          decoration: ChannelTheme.inputDecoration(
+            label: l10n.roomName,
+            icon: Icons.edit_rounded,
+            context: dialogCtx,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.cancel, style: FolioTypography.body(color: t.inkSecondary)),
+          ),
           TextButton(
             onPressed: () async {
               final newName = nameCtrl.text.trim();
@@ -187,45 +213,55 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                 if (mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(e.toString()),
-                      backgroundColor: Colors.red));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e.toString()), backgroundColor: t.statusDanger),
+                  );
                 }
               }
             },
-            child: Text(AppLocalizations.of(context)!.save, style: GoogleFonts.outfit(color: ChannelTheme.accentColor, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.save,
+              style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => nameCtrl.dispose());
+    });
   }
 
   void _showRenameCategoryDialog(String categoryId, String currentName) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final nameCtrl = TextEditingController(text: currentName);
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: ChannelTheme.matteSurface,
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Text(
-            AppLocalizations.of(context)!.localeName == 'tr'
-                ? "Kategoriyi Yeniden Adlandır"
-                : "Rename Category",
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          l10n.localeName == 'tr' ? "Kategoriyi Yeniden Adlandır" : "Rename Category",
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
+        ),
         content: TextField(
           controller: nameCtrl,
           autofocus: true,
-          style: GoogleFonts.outfit(color: Colors.white),
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
           decoration: ChannelTheme.inputDecoration(
             label: l10n.categoryName,
             icon: Icons.category_rounded,
+            context: dialogCtx,
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.outfit(color: Colors.white54))),
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.cancel, style: FolioTypography.body(color: t.inkSecondary)),
+          ),
           TextButton(
             onPressed: () async {
               final newName = nameCtrl.text.trim();
@@ -239,45 +275,55 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                 if (mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(e.toString()),
-                      backgroundColor: Colors.red));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e.toString()), backgroundColor: t.statusDanger),
+                  );
                 }
               }
             },
-            child: Text(AppLocalizations.of(context)!.save, style: GoogleFonts.outfit(color: ChannelTheme.accentColor, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.save,
+              style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => nameCtrl.dispose());
+    });
   }
 
   void _showCreateCategoryDialog() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final nameCtrl = TextEditingController();
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: ChannelTheme.matteSurface,
+        backgroundColor: t.surfaceCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
         title: Text(
-            AppLocalizations.of(context)!.localeName == 'tr'
-                ? "Kategori Oluştur"
-                : "Create Category",
-            style: GoogleFonts.outfit(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          l10n.localeName == 'tr' ? "Kategori Oluştur" : "Create Category",
+          style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
+        ),
         content: TextField(
           controller: nameCtrl,
           autofocus: true,
-          style: GoogleFonts.outfit(color: Colors.white),
+          style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
           decoration: ChannelTheme.inputDecoration(
             label: l10n.categoryName,
             icon: Icons.add_box_rounded,
+            context: dialogCtx,
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: Text(AppLocalizations.of(context)!.cancel, style: GoogleFonts.outfit(color: Colors.white54))),
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.cancel, style: FolioTypography.body(color: t.inkSecondary)),
+          ),
           TextButton(
             onPressed: () async {
               final name = nameCtrl.text.trim();
@@ -287,88 +333,107 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                 if (mounted) Navigator.pop(dialogCtx);
               } catch (e) {
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(e.toString()),
-                      backgroundColor: Colors.red));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e.toString()), backgroundColor: t.statusDanger),
+                  );
                 }
               }
             },
-            child: Text(AppLocalizations.of(context)!.create, style: GoogleFonts.outfit(color: ChannelTheme.accentColor, fontWeight: FontWeight.bold)),
+            child: Text(
+              l10n.create,
+              style: FolioTypography.body(color: t.signalCoral, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => nameCtrl.dispose());
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
     return Drawer(
-      backgroundColor: ChannelTheme.darkBackground,
+      backgroundColor: t.bgCanvas,
       child: SafeArea(
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Colors.white10, width: 1)),
-                color: ChannelTheme.darkBackground,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                border: Border(
+                  bottom: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    "CHANNELS",
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                      letterSpacing: 1.0,
+                  FolioMonoBadge(
+                    label: folioUpper(context, l10n.roomManagement),
+                    fontSize: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
                     ),
                   ),
                   if (widget.isOwner)
                     PopupMenuButton<String>(
-                      icon: const Icon(Icons.add_circle_outline_rounded,
-                          color: Colors.white70, size: 22),
-                      color: ChannelTheme.matteSurface,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      icon: Icon(
+                        Icons.add_circle_outline_rounded,
+                        color: t.signalCoral,
+                        size: 22,
+                      ),
+                      color: t.surfaceCard,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                        side: BorderSide(color: t.borderSubtle),
+                      ),
                       onSelected: (val) {
                         if (val == 'add_room') {
                           showDialog(
-                              context: context,
-                              builder: (_) => CreateRoomDialog(
-                                  channelId: widget.channelId));
+                            context: context,
+                            builder: (_) =>
+                                CreateRoomDialog(channelId: widget.channelId),
+                          );
                         } else if (val == 'add_category') {
                           _showCreateCategoryDialog();
                         }
                       },
                       itemBuilder: (_) => [
                         PopupMenuItem(
-                            value: 'add_room',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.tag_rounded, color: Colors.white70, size: 18),
-                                const SizedBox(width: 12),
-                                Text(l10n!.createTextChannel,
-                                    style: GoogleFonts.outfit(color: Colors.white)),
-                              ],
-                            )),
+                          value: 'add_room',
+                          child: Row(
+                            children: [
+                              Icon(Icons.tag_rounded, color: t.inkSecondary, size: 18),
+                              const SizedBox(width: 12),
+                              Text(
+                                l10n.createTextChannel,
+                                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                              ),
+                            ],
+                          ),
+                        ),
                         PopupMenuItem(
-                            value: 'add_category',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.folder_outlined, color: Colors.white70, size: 18),
-                                const SizedBox(width: 12),
-                                Text(
-                                    AppLocalizations.of(context)!.localeName == 'tr'
-                                        ? "Kategori Oluştur"
-                                        : "Create Category",
-                                    style: GoogleFonts.outfit(color: Colors.white)),
-                              ],
-                            )),
+                          value: 'add_category',
+                          child: Row(
+                            children: [
+                              Icon(Icons.folder_outlined, color: t.inkSecondary, size: 18),
+                              const SizedBox(width: 12),
+                              Text(
+                                l10n.localeName == 'tr'
+                                    ? "Kategori Oluştur"
+                                    : "Create Category",
+                                style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
-                    )
+                    ),
                 ],
               ),
             ),
@@ -384,7 +449,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
 
                       // 1. General Default Room
                       listItems.add(_buildRoomTile(
-                          name: l10n!.generalChannel,
+                          name: l10n.generalChannel,
                           type: 'text',
                           isSelected: widget.currentRoomId == null,
                           membersCount: 0,
@@ -399,7 +464,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                           }));
 
                       if (!roomSnapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const NotificationListSkeleton(count: 5);
                       }
 
                       final rooms = roomSnapshot.data!.docs;
@@ -445,7 +510,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                       if (uncategorizedRooms.isNotEmpty &&
                           categories.isNotEmpty) {
                         listItems.add(_buildCategoryHeader(
-                            AppLocalizations.of(context)!.localeName == 'tr'
+                            l10n.localeName == 'tr'
                                 ? "Kategorisiz"
                                 : "Uncategorized",
                             null));
@@ -469,7 +534,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
 
                       return ListView(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 10),
+                            horizontal: 10, vertical: 12),
                         children: listItems,
                       );
                     },
@@ -484,8 +549,9 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
   }
 
   Widget _buildCategoryHeader(String name, String? categoryId) {
+    final t = context.folio;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 24, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -496,11 +562,11 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                   : null,
               child: Text(
                 name.toUpperCase(),
-                style: GoogleFonts.outfit(
-                  color: Colors.white38,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                  letterSpacing: 1.2,
+                style: FolioTypography.mono(
+                  color: t.inkMuted,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10.5,
+                  letterSpacing: 1.0,
                 ),
               ),
             ),
@@ -509,8 +575,8 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
             GestureDetector(
               onTap: () =>
                   _channelService.deleteCategory(widget.channelId, categoryId),
-              child: const Icon(Icons.close_rounded, color: Colors.white24, size: 14),
-            )
+              child: Icon(Icons.close_rounded, color: t.inkMuted, size: 15),
+            ),
         ],
       ),
     );
@@ -525,15 +591,16 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
     required int membersCount,
     required int maxCapacity,
   }) {
+    final t = context.folio;
     IconData icon;
     if (type == 'locked') {
-      icon = Icons.lock;
+      icon = Icons.lock_rounded;
     } else if (type == 'broadcast') {
-      icon = Icons.campaign;
+      icon = Icons.campaign_rounded;
     } else if (type == 'voice') {
       icon = Icons.mic_rounded;
     } else {
-      icon = Icons.tag;
+      icon = Icons.tag_rounded;
     }
 
     final bool isFull = maxCapacity > 0 && membersCount >= maxCapacity;
@@ -543,11 +610,11 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: isSelected ? ChannelTheme.matteSurface : Colors.transparent,
+        color: isSelected ? t.surfaceCard : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isSelected ? ChannelTheme.accentColor.withOpacity(0.5) : Colors.transparent,
-          width: 1,
+          color: isSelected ? t.signalCoral.withValues(alpha: 0.65) : Colors.transparent,
+          width: FolioMetrics.hairline,
         ),
       ),
       child: InkWell(
@@ -555,12 +622,14 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
         onTap: isFull && !isSelected ? null : onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           child: Row(
             children: [
-              Icon(icon,
-                  size: 20,
-                  color: isSelected ? ChannelTheme.accentColor : Colors.white38),
+              Icon(
+                icon,
+                size: 19,
+                color: isSelected ? t.signalCoral : t.inkMuted,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -568,9 +637,11 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                   children: [
                     Text(
                       name,
-                      style: GoogleFonts.outfit(
-                        color: isSelected ? Colors.white : (isFull ? Colors.redAccent : Colors.white70),
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      style: FolioTypography.body(
+                        color: isSelected
+                            ? t.inkPrimary
+                            : (isFull ? t.statusDanger : t.inkSecondary),
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         fontSize: 14,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -580,13 +651,23 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                         isFull
                             ? "FULL ($serverCountText)"
                             : "$serverCountText members",
-                        style: GoogleFonts.outfit(fontSize: 10, color: Colors.white24),
-                      )
+                        style: FolioTypography.mono(
+                          color: isFull ? t.statusDanger : t.inkMuted,
+                          fontSize: 10,
+                        ),
+                      ),
                   ],
                 ),
               ),
               if (isSelected)
-                const Icon(Icons.circle, size: 8, color: ChannelTheme.accentColor),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: t.signalCoral,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
             ],
           ),
         ),

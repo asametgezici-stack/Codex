@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../theme/mobile_folio_theme.dart';
 
 class FeedbackMessageTile extends StatelessWidget {
   final DocumentSnapshot feedback;
@@ -11,6 +12,7 @@ class FeedbackMessageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final data = feedback.data() as Map<String, dynamic>;
     final message = data['message'] as String? ?? '';
     final reply = data['reply'] as String?;
@@ -19,18 +21,16 @@ class FeedbackMessageTile extends StatelessWidget {
     final hasReply = reply != null && reply.isNotEmpty;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(
+          color: t.borderSubtle,
+          width: FolioMetrics.hairline,
+        ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -38,31 +38,36 @@ class FeedbackMessageTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.1),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              color: t.signalCoral.withValues(alpha: 0.08),
+              border: Border(
+                bottom: BorderSide(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.send, size: 16, color: Colors.orange.shade700),
+                    Icon(Icons.send_rounded, size: 15, color: t.signalCoral),
                     const SizedBox(width: 8),
                     Text(
                       l10n.yourMessage,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        color: Colors.orange.shade700,
+                      style: FolioTypography.mono(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        color: t.signalCoral,
                       ),
                     ),
                     const Spacer(),
                     if (createdAt != null)
                       Text(
                         _formatDate(createdAt.toDate()),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade600,
+                        style: FolioTypography.mono(
+                          fontSize: 10.5,
+                          color: t.inkMuted,
                         ),
                       ),
                   ],
@@ -70,7 +75,10 @@ class FeedbackMessageTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   message,
-                  style: const TextStyle(fontSize: 14),
+                  style: FolioTypography.body(
+                    fontSize: 14,
+                    color: t.inkPrimary,
+                  ),
                 ),
               ],
             ),
@@ -79,56 +87,63 @@ class FeedbackMessageTile extends StatelessWidget {
           // Admin reply section
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: hasReply 
-                  ? Colors.green.withOpacity(0.05)
-                  : Colors.grey.withOpacity(0.05),
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
-            ),
+            color: hasReply
+                ? t.statusSuccess.withValues(alpha: 0.06)
+                : t.surfaceElevated,
             child: hasReply
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.support_agent, size: 16, color: Colors.green.shade700),
+                          Icon(
+                            Icons.support_agent_rounded,
+                            size: 15,
+                            color: t.statusSuccess,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             l10n.adminReply,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              color: Colors.green.shade700,
+                            style: FolioTypography.mono(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              color: t.statusSuccess,
                             ),
                           ),
                           const Spacer(),
                           if (repliedAt != null)
                             Text(
                               _formatDate(repliedAt.toDate()),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey.shade600,
+                              style: FolioTypography.mono(
+                                fontSize: 10.5,
+                                color: t.inkMuted,
                               ),
                             ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        reply!,
-                        style: const TextStyle(fontSize: 14),
+                        reply,
+                        style: FolioTypography.body(
+                          fontSize: 14,
+                          color: t.inkPrimary,
+                        ),
                       ),
                     ],
                   )
                 : Row(
                     children: [
-                      Icon(Icons.hourglass_empty, size: 16, color: Colors.grey.shade500),
+                      Icon(
+                        Icons.hourglass_empty_rounded,
+                        size: 15,
+                        color: t.inkMuted,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         l10n.waitingForReply,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade500,
-                          fontStyle: FontStyle.italic,
+                        style: FolioTypography.body(
+                          fontSize: 12.5,
+                          color: t.inkMuted,
                         ),
                       ),
                     ],

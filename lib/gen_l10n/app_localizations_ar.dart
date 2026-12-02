@@ -6821,7 +6821,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sekmeBulunamadi => 'لم يتم العثور على علامة التبويب';
 
   @override
-  String get appleGirisHatasiE => 'خطأ في تسجيل الدخول إلى Apple: e';
+  String get appleGirisHatasiE => 'خطأ في تسجيل الدخول إلى Apple';
 
   @override
   String get profiliGoruntule => 'عرض الملف الشخصي';
@@ -6863,7 +6863,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'على سبيل المثال: التحديث الرئيسي لـ Codex 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'إنشاء وتركيب قسم جديد';
+  String get yeniBolumOlusturVe => 'إنشاء وربط فصل جديد';
 
   @override
   String get otomatikTaslakOlusturur => 'يقوم بإنشاء المسودات تلقائيًا';
@@ -6972,11 +6972,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dileOzelBildirim => 'إشعار خاص باللغة';
 
   @override
-  String get fotografYuklenemediE => 'فشل تحميل الصورة: e';
+  String get fotografYuklenemediE => 'فشل تحميل الصورة';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'تم إنشاء قسم جديد وربطه: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'تم إنشاء قسم جديد وربطه';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7056,16 +7055,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onizleTest => 'معاينة (اختبار)';
 
   @override
-  String get ceviriHatasiE => 'خطأ في الترجمة: ه';
+  String get ceviriHatasiE => 'خطأ في الترجمة';
 
   @override
-  String get hataE => 'خطأ: ه';
+  String get hataE => 'خطأ';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'خطأ في تحديد ملف صوتي: e';
+  String get sesDosyasiSecilirkenHata => 'خطأ في تحديد ملف صوتي';
 
   @override
-  String get konumAlinamadiE => 'فشل في الحصول على الموقع: ه';
+  String get konumAlinamadiE => 'فشل في الحصول على الموقع';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'إصلاحات حفظ بيانات التسلسل.';
@@ -7139,7 +7138,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yorumBegenisi => 'الإعجابات بالتعليقات';
 
   @override
-  String get oynatmaHatasiE => 'خطأ في التشغيل: ه';
+  String get oynatmaHatasiE => 'خطأ في التشغيل';
 
   @override
   String get gorselAfisUrlIstege => 'عنوان URL للصورة/الشعار (اختياري - مشترك)';
@@ -7220,7 +7219,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mesajiniz => 'رسالتك...';
 
   @override
-  String get hataOlustuE => 'حدث خطأ: ه';
+  String get hataOlustuE => 'حدث خطأ';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 جارٍ إرسال الإشعارات...';

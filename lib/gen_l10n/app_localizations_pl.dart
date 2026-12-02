@@ -6953,7 +6953,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sekmeBulunamadi => 'Nie znaleziono karty';
 
   @override
-  String get appleGirisHatasiE => 'Błąd logowania Apple: np';
+  String get appleGirisHatasiE => 'Błąd logowania Apple';
 
   @override
   String get profiliGoruntule => 'Zobacz profil';
@@ -6995,7 +6995,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ornCodex32Buyuk => 'Przykład: Główna aktualizacja Kodeksu 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Utwórz i zamontuj nową partycję';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Automatycznie tworzy wersje robocze';
@@ -7105,11 +7105,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dileOzelBildirim => 'INFORMACJA DOTYCZĄCA JĘZYKA';
 
   @override
-  String get fotografYuklenemediE => 'Nie udało się załadować zdjęcia: e';
+  String get fotografYuklenemediE => 'Nie udało się załadować zdjęcia';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Utworzono i połączono nową sekcję: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Utworzono i połączono nową sekcję';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7190,17 +7189,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onizleTest => 'Podgląd (testowy)';
 
   @override
-  String get ceviriHatasiE => 'Błąd w tłumaczeniu: e';
+  String get ceviriHatasiE => 'Błąd w tłumaczeniu';
 
   @override
-  String get hataE => 'Błąd: np';
+  String get hataE => 'Błąd';
 
   @override
-  String get sesDosyasiSecilirkenHata =>
-      'Błąd podczas wybierania pliku audio: np';
+  String get sesDosyasiSecilirkenHata => 'Błąd podczas wybierania pliku audio';
 
   @override
-  String get konumAlinamadiE => 'Nie udało się uzyskać lokalizacji: e';
+  String get konumAlinamadiE => 'Nie udało się uzyskać lokalizacji';
 
   @override
   String get kayitSirasiVerileriniOnarir => 'Naprawy zapisują dane sekwencji.';
@@ -7275,7 +7273,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get yorumBegenisi => 'Komentarze lubią';
 
   @override
-  String get oynatmaHatasiE => 'Błąd odtwarzania: np';
+  String get oynatmaHatasiE => 'Błąd odtwarzania';
 
   @override
   String get gorselAfisUrlIstege =>
@@ -7358,7 +7356,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mesajiniz => 'Twoja wiadomość...';
 
   @override
-  String get hataOlustuE => 'Wystąpił błąd: np';
+  String get hataOlustuE => 'Wystąpił błąd';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Trwa wysyłanie powiadomień...';

@@ -1,228 +1,424 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/common/codex_cached_image.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'public_profile_screen.dart';
 
 class MySubscriptionsScreen extends StatefulWidget {
   final String currentUserId;
+  final int initialTabIndex;
 
-  const MySubscriptionsScreen({super.key, required this.currentUserId});
+  const MySubscriptionsScreen({
+    super.key,
+    required this.currentUserId,
+    this.initialTabIndex = 0,
+  });
 
   @override
   State<MySubscriptionsScreen> createState() => _MySubscriptionsScreenState();
 }
 
-class _MySubscriptionsScreenState extends State<MySubscriptionsScreen> {
+class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTabIndex.clamp(0, 1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   String _formatDate(Timestamp? timestamp) {
     if (timestamp == null) return '';
     final date = timestamp.toDate();
     return "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
   }
 
-  String _calculateDuration(Timestamp? subscribedAt, AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+  String _calculateDuration(
+    Timestamp? subscribedAt,
+    AppLocalizations l10n, {
+    bool isSubscriberTab = false,
+  }) {
     if (subscribedAt == null) return '';
     final start = subscribedAt.toDate();
     final now = DateTime.now();
     final difference = now.difference(start);
-    
+    final bool isTr = l10n.localeName == 'tr';
+
     final int months = (difference.inDays / 30).floor();
     if (months == 0) {
-      if (difference.inDays == 0) return l10n.bugunKatildin;
-      return '${difference.inDays} ${l10n.bolumOkundu.contains("gün") ? "gündür abonesin" : "days subscribed"}';
+      if (difference.inDays == 0) {
+        return isSubscriberTab ? l10n.bugunKatildi : l10n.bugunKatildin;
+      }
+      if (isTr) {
+        return '${difference.inDays} ${isSubscriberTab ? "gündür abone" : "gündür abonesin"}';
+      }
+      return '${difference.inDays} days subscribed';
     } else {
-      return '$months ${l10n.bolumOkundu.contains("gün") ? "aydır abonesin" : "months subscribed"}';
+      if (isTr) {
+        return '$months ${isSubscriberTab ? "aydır abone" : "aydır abonesin"}';
+      }
+      return '$months months subscribed';
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    final t = context.folio;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.96),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(l10n.mySubscriptionsTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        toolbarHeight: 62,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: FolioIconButton(
+              icon: Icons.arrow_back_rounded,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.mySubscriptionsTitle),
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(54),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                indicator: BoxDecoration(
+                  color: t.contrastBlock,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                labelColor: t.contrastInk,
+                unselectedLabelColor: t.inkSecondary,
+                labelStyle: FolioTypography.mono(
+                  color: t.contrastInk,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+                unselectedLabelStyle: FolioTypography.mono(
+                  color: t.inkSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+                tabs: [
+                  Tab(text: l10n.mySubscriptionsTitle),
+                  Tab(text: l10n.mySubscribers),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(widget.currentUserId)
-            .collection('activeSubscriptions')
-            .orderBy('subscribedAt', descending: true)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-              final l10n = AppLocalizations.of(context)!;
-            return Center(child: Text(l10n.error(snapshot.error.toString()), style: const TextStyle(color: Colors.red)));
-          }
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _buildSubscriptionList(
+            context: context,
+            l10n: l10n,
+            collectionName: 'activeSubscriptions',
+            isSubscriberTab: false,
+          ),
+          _buildSubscriptionList(
+            context: context,
+            l10n: l10n,
+            collectionName: 'subscribers',
+            isSubscriberTab: true,
+          ),
+        ],
+      ),
+    );
+  }
 
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+  Widget _buildSubscriptionList({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required String collectionName,
+    required bool isSubscriberTab,
+  }) {
+    final t = context.folio;
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(widget.currentUserId)
+          .collection(collectionName)
+          .orderBy('subscribedAt', descending: true)
+          .limit(100)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: FolioBentoCard(
+                child: Text(
+                  l10n.error(snapshot.error.toString()),
+                  style: FolioTypography.body(color: t.statusDanger, fontSize: 14),
+                ),
+              ),
+            ),
+          );
+        }
 
-          final dCount = snapshot.data?.docs.length ?? 0;
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SingleChildScrollView(child: SearchResultSkeleton(count: 5));
+        }
 
-          if (dCount == 0) {
-              final l10n = AppLocalizations.of(context)!;
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32.0),
+        final docs = snapshot.data?.docs ?? [];
+        final dCount = docs.length;
+
+        if (dCount == 0) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: FolioBentoCard(
+                padding: const EdgeInsets.all(28),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.person_add_disabled, size: 80, color: Colors.grey.withValues(alpha: 0.5)),
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: t.signalCoral.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: t.signalCoral.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Icon(
+                        isSubscriberTab
+                            ? Icons.people_outline_rounded
+                            : Icons.person_add_disabled_rounded,
+                        size: 30,
+                        color: t.signalCoral,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Text(
-                      l10n.henuzHicbirYazaraAboneDegilsiniz,
-                      style: GoogleFonts.poppins(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
+                      isSubscriberTab
+                          ? l10n.henuzAbonenizBulunmuyor
+                          : l10n.henuzHicbirYazaraAboneDegilsiniz,
+                      style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.sevdiginizYazarlariDesteklemekIcin,
-                      style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey.withValues(alpha: 0.8)),
+                      isSubscriberTab
+                          ? (l10n.localeName == 'tr'
+                              ? 'Hikayelerinizi paylaşmaya ve daha fazla okuyucuya ulaşmaya devam edin!'
+                              : 'Keep sharing your stories and reach more readers!')
+                          : l10n.sevdiginizYazarlariDesteklemekIcin,
+                      style: FolioTypography.body(
+                        color: t.inkSecondary,
+                        fontSize: 13.5,
+                        height: 1.45,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
-            );
-          }
+            ),
+          );
+        }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.amber.withValues(alpha: 0.2), Colors.orange.withValues(alpha: 0.1)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.stars_rounded, color: Colors.amber, size: 28),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.toplamAbonelik,
-                              style: GoogleFonts.poppins(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey[700]),
-                            ),
-                            Text(
-                              '$dCount',
-                              style: GoogleFonts.merriweather(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.amber),
-                            ),
-                          ],
-                        ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: FolioBentoCard(
+                backgroundColor: t.contrastBlock,
+                borderColor: t.contrastBlock,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: t.signalCoral,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ],
-                  ),
+                      child: const Icon(Icons.stars_rounded, color: Colors.white, size: 24),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            (isSubscriberTab
+                                    ? l10n.toplamAbone
+                                    : l10n.toplamAbonelik)
+                                .toUpperCase(),
+                            style: FolioTypography.mono(
+                              color: t.contrastInk.withValues(alpha: 0.72),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '$dCount',
+                            style: FolioTypography.display(
+                              color: t.contrastInk,
+                              fontSize: 28,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  itemCount: snapshot.data!.docs.length,
-                  itemBuilder: (context, index) {
-                    final doc = snapshot.data!.docs[index];
-                    final data = doc.data() as Map<String, dynamic>;
-                    
-                    // The document might use writerId, or it might just use the doc.id 
-                    // Let's check how it's stored in WalletService
-                    // Actually, we'll extract it from the fields based on what WalletService writes.
-                    final String writerId = data['writerId'] ?? doc.id;
-                    final String writerName = data['writerName'] ?? l10n.anonymous;
-                    final String? writerPic = data['writerPic'];
-                    final Timestamp? subscribedAt = data['subscribedAt'] as Timestamp?;
-                    
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      elevation: isDark ? 2 : 1,
-                      shadowColor: Colors.black.withValues(alpha: 0.1),
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (c) => PublicProfileScreen(userId: writerId)));
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 26,
-                                backgroundImage: writerPic != null && writerPic.isNotEmpty
-                                    ? CachedNetworkImageProvider(writerPic)
-                                    : null,
-                                child: writerPic == null || writerPic.isEmpty
-                                    ? const Icon(Icons.person, color: Colors.white)
-                                    : null,
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 28),
+                itemCount: docs.length,
+                itemBuilder: (context, index) {
+                  final doc = docs[index];
+                  final data = doc.data() as Map<String, dynamic>;
+
+                  final String targetId = isSubscriberTab
+                      ? (data['readerId'] ?? doc.id)
+                      : (data['writerId'] ?? doc.id);
+                  final String targetName = (isSubscriberTab
+                          ? data['readerName']
+                          : data['writerName']) ??
+                      l10n.anonymous;
+                  final String? targetPic = (isSubscriberTab
+                      ? data['readerPic']
+                      : data['writerPic']) as String?;
+                  final Timestamp? subscribedAt =
+                      data['subscribedAt'] as Timestamp?;
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.all(14),
+                      borderRadius: FolioMetrics.midRadius,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => PublicProfileScreen(userId: targetId),
+                          ),
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          CodexAvatar(
+                            imageUrl: targetPic,
+                            name: targetName,
+                            radius: 24,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  targetName,
+                                  style: FolioTypography.body(
+                                    color: t.inkPrimary,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
                                   children: [
-                                    Text(
-                                      writerName,
-                                      style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.bold),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    Icon(
+                                      Icons.calendar_today_rounded,
+                                      size: 11.5,
+                                      color: t.inkMuted,
                                     ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Icon(Icons.calendar_today_rounded, size: 12, color: Colors.grey[600]),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          _formatDate(subscribedAt),
-                                          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey[600]),
-                                        ),
-                                      ],
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      _formatDate(subscribedAt),
+                                      style: FolioTypography.mono(
+                                        color: t.inkMuted,
+                                        fontSize: 11.5,
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.amber.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
-                                ),
-                                child: Text(
-                                  _calculateDuration(subscribedAt, l10n),
-                                  style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.amber),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          FolioMonoBadge(
+                            label: _calculateDuration(
+                              subscribedAt,
+                              l10n,
+                              isSubscriberTab: isSubscriberTab,
+                            ),
+                            backgroundColor: t.signalCoral.withValues(alpha: 0.12),
+                            textColor: t.signalCoral,
+                            borderColor: t.signalCoral.withValues(alpha: 0.25),
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

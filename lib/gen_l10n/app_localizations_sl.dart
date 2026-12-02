@@ -6922,7 +6922,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get sekmeBulunamadi => 'Zavihka ni mogoče najti';
 
   @override
-  String get appleGirisHatasiE => 'Napaka pri prijavi v Apple: e';
+  String get appleGirisHatasiE => 'Napaka pri prijavi v Apple';
 
   @override
   String get profiliGoruntule => 'Ogled profila';
@@ -6964,7 +6964,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get ornCodex32Buyuk => 'Primer: večja posodobitev Codexa 3.2!';
 
   @override
-  String get yeniBolumOlusturVe => 'Ustvarite in namestite novo particijo';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'Samodejno ustvari osnutke';
@@ -7072,11 +7072,10 @@ class AppLocalizationsSl extends AppLocalizations {
   String get dileOzelBildirim => 'POSEBNO OBVESTILO ZA JEZIK';
 
   @override
-  String get fotografYuklenemediE => 'Nalaganje fotografije ni uspelo: e';
+  String get fotografYuklenemediE => 'Nalaganje fotografije ni uspelo';
 
   @override
-  String get yeniBolumOlusturulduVe =>
-      'Ustvarjen in povezan nov razdelek: placeholderTitle';
+  String get yeniBolumOlusturulduVe => 'Ustvarjen in povezan nov razdelek';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>
@@ -7156,16 +7155,16 @@ class AppLocalizationsSl extends AppLocalizations {
   String get onizleTest => 'Predogled (test)';
 
   @override
-  String get ceviriHatasiE => 'Napaka pri prevodu: e';
+  String get ceviriHatasiE => 'Napaka pri prevodu';
 
   @override
-  String get hataE => 'Napaka: e';
+  String get hataE => 'Napaka';
 
   @override
-  String get sesDosyasiSecilirkenHata => 'Napaka pri izbiri zvočne datoteke: e';
+  String get sesDosyasiSecilirkenHata => 'Napaka pri izbiri zvočne datoteke';
 
   @override
-  String get konumAlinamadiE => 'Lokacije ni bilo mogoče pridobiti: e';
+  String get konumAlinamadiE => 'Lokacije ni bilo mogoče pridobiti';
 
   @override
   String get kayitSirasiVerileriniOnarir =>
@@ -7240,7 +7239,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get yorumBegenisi => 'Všečki komentarjev';
 
   @override
-  String get oynatmaHatasiE => 'Napaka pri predvajanju: e';
+  String get oynatmaHatasiE => 'Napaka pri predvajanju';
 
   @override
   String get gorselAfisUrlIstege => 'URL slike/pasice (izbirno – običajno)';
@@ -7322,7 +7321,7 @@ class AppLocalizationsSl extends AppLocalizations {
   String get mesajiniz => 'Vaše sporočilo...';
 
   @override
-  String get hataOlustuE => 'Prišlo je do napake: e';
+  String get hataOlustuE => 'Prišlo je do napake';
 
   @override
   String get bildirimlerGonderiliyor => '🚀 Obvestila se pošiljajo...';

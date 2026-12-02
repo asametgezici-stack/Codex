@@ -5,6 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/user_service.dart';
 import '../../services/notification_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class CollaboratorsSection extends StatefulWidget {
   final String storyId;
@@ -176,6 +179,157 @@ class _CollaboratorsSectionState extends State<CollaboratorsSection> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isOwner = widget.currentUserId == widget.authorId;
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FolioSectionHeader(
+              title: l10n.coAuthors,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.hikayeniziBirlikteYazabileceginizVeya,
+              style: FolioTypography.body(fontSize: 13, color: t.inkSecondary),
+            ),
+            if (isOwner) ...[
+              const SizedBox(height: 14),
+              FolioTactileButton(
+                label: l10n.addCoAuthor,
+                leadingIcon: Icons.person_add_rounded,
+                variant: FolioButtonVariant.primaryCoral,
+                expanded: true,
+                onPressed: _showUserSearch,
+              ),
+            ],
+            const SizedBox(height: 18),
+            if (_isLoading)
+              Center(child: CircularProgressIndicator(color: t.signalCoral))
+            else if (_collaborators.isEmpty)
+              FolioBentoCard(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Column(
+                  children: [
+                    Icon(Icons.people_outline_rounded, size: 46, color: t.inkMuted),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.noCoAuthorsYet,
+                      style: FolioTypography.display(
+                          fontSize: 16, color: t.inkPrimary),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Henüz bir ortak yazar eklenmedi. 'Ortak Yazar Ekle' butonunu kullanarak dilediğiniz yazarı davet edebilirsiniz.",
+                      textAlign: TextAlign.center,
+                      style: FolioTypography.body(
+                          fontSize: 12.5, color: t.inkSecondary),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _collaborators.length,
+                itemBuilder: (context, index) {
+                  final user = _collaborators[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.all(12),
+                      borderRadius: FolioMetrics.midRadius,
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 22,
+                            backgroundColor: t.surfaceElevated,
+                            backgroundImage: (user['profilePic'] != null &&
+                                    user['profilePic']
+                                        .toString()
+                                        .startsWith('http') &&
+                                    !user['profilePic']
+                                        .toString()
+                                        .contains('picsum.photos'))
+                                ? NetworkImage(user['profilePic'])
+                                : null,
+                            child: (user['profilePic'] == null ||
+                                    !user['profilePic']
+                                        .toString()
+                                        .startsWith('http') ||
+                                    user['profilePic']
+                                        .toString()
+                                        .contains('picsum.photos'))
+                                ? Icon(Icons.person_rounded,
+                                    size: 18, color: t.inkMuted)
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        user['name'] ?? l10n.unknown,
+                                        style: FolioTypography.display(
+                                          fontSize: 14.5,
+                                          color: t.inkPrimary,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    FolioMonoBadge(
+                                      label: l10n.esyazar.toUpperCase(),
+                                      backgroundColor:
+                                          t.petrolTeal.withValues(alpha: 0.14),
+                                      textColor: t.petrolTeal,
+                                      borderColor:
+                                          t.petrolTeal.withValues(alpha: 0.35),
+                                      fontSize: 9,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  (user['username']?.toString().startsWith('@') ??
+                                          false)
+                                      ? "${user['username']}"
+                                      : "@${user['username'] ?? 'kullanici'}",
+                                  style: FolioTypography.mono(
+                                      fontSize: 11, color: t.inkMuted),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (isOwner)
+                            FolioIconButton(
+                              icon: Icons.remove_circle_outline_rounded,
+                              size: 36,
+                              iconColor: t.statusDanger,
+                              tooltip: l10n.ortakliktanCikar,
+                              onPressed: () =>
+                                  _removeCollaborator(user['uid']),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.all(20.0),
@@ -380,7 +534,17 @@ class _CollaboratorsSectionState extends State<CollaboratorsSection> {
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundImage: NetworkImage(user['profilePic'] ?? 'https://picsum.photos/150'),
+            backgroundColor: Colors.grey.shade800,
+            backgroundImage: (user['profilePic'] != null &&
+                    user['profilePic'].toString().startsWith('http') &&
+                    !user['profilePic'].toString().contains('picsum.photos'))
+                ? NetworkImage(user['profilePic'])
+                : null,
+            child: (user['profilePic'] == null ||
+                    !user['profilePic'].toString().startsWith('http') ||
+                    user['profilePic'].toString().contains('picsum.photos'))
+                ? const Icon(Icons.person_rounded, size: 18, color: Colors.white70)
+                : null,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -484,6 +648,156 @@ class _UserSearchSheetState extends State<_UserSearchSheet> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Container(
+        height: 520,
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius),
+          ),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: t.inkMuted.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.ortakYazarAraEkle,
+                      style: FolioTypography.display(
+                        fontSize: 18,
+                        color: t.inkPrimary,
+                      ),
+                    ),
+                  ),
+                  FolioIconButton(
+                    icon: Icons.close_rounded,
+                    size: 36,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearch,
+                autofocus: true,
+                style: FolioTypography.body(color: t.inkPrimary),
+                decoration: InputDecoration(
+                  hintText: l10n.searchUserHint,
+                  hintStyle: FolioTypography.body(color: t.inkMuted),
+                  prefixIcon: Icon(Icons.search_rounded, color: t.signalCoral),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(
+                        color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(
+                        color: t.borderSubtle, width: FolioMetrics.hairline),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.signalCoral, width: 1.4),
+                  ),
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                ),
+              ),
+            ),
+            Expanded(
+              child: _isSearching
+                  ? Center(child: CircularProgressIndicator(color: t.signalCoral))
+                  : _results.isEmpty
+                      ? Center(
+                          child: Text(
+                            _searchController.text.isEmpty
+                                ? "Yazar adı veya kullanıcı adı girin"
+                                : "Kullanıcı bulunamadı",
+                            style: FolioTypography.body(
+                                color: t.inkMuted, fontSize: 13),
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: _results.length,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          itemBuilder: (context, index) {
+                            final user = _results[index];
+                            return ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: t.surfaceElevated,
+                                backgroundImage: (user['profilePic'] != null &&
+                                        user['profilePic']
+                                            .toString()
+                                            .startsWith('http') &&
+                                        !user['profilePic']
+                                            .toString()
+                                            .contains('picsum.photos'))
+                                    ? NetworkImage(user['profilePic'])
+                                    : null,
+                                child: (user['profilePic'] == null ||
+                                        !user['profilePic']
+                                            .toString()
+                                            .startsWith('http') ||
+                                        user['profilePic']
+                                            .toString()
+                                            .contains('picsum.photos'))
+                                    ? Icon(Icons.person_rounded,
+                                        size: 18, color: t.inkMuted)
+                                    : null,
+                              ),
+                              title: Text(
+                                user['name'] ?? '',
+                                style: FolioTypography.display(
+                                    fontSize: 14, color: t.inkPrimary),
+                              ),
+                              subtitle: Text(
+                                (user['username']?.toString().startsWith('@') ??
+                                        false)
+                                    ? "${user['username']}"
+                                    : "@${user['username'] ?? ''}",
+                                style: FolioTypography.mono(
+                                    fontSize: 11, color: t.inkMuted),
+                              ),
+                              trailing: FolioTactileButton(
+                                label: l10n.addCoAuthor,
+                                variant: FolioButtonVariant.primaryCoral,
+                                height: 34,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12),
+                                onPressed: () => widget.onUserSelected(user),
+                              ),
+                            );
+                          },
+                        ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       height: 520,
       decoration: BoxDecoration(
@@ -550,7 +864,17 @@ class _UserSearchSheetState extends State<_UserSearchSheet> {
                           final user = _results[index];
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundImage: NetworkImage(user['profilePic'] ?? 'https://picsum.photos/150'),
+                              backgroundColor: Colors.grey.shade800,
+                              backgroundImage: (user['profilePic'] != null &&
+                                      user['profilePic'].toString().startsWith('http') &&
+                                      !user['profilePic'].toString().contains('picsum.photos'))
+                                  ? NetworkImage(user['profilePic'])
+                                  : null,
+                              child: (user['profilePic'] == null ||
+                                      !user['profilePic'].toString().startsWith('http') ||
+                                      user['profilePic'].toString().contains('picsum.photos'))
+                                  ? const Icon(Icons.person_rounded, size: 18, color: Colors.white70)
+                                  : null,
                             ),
                             title: Text(
                               user['name'] ?? '',

@@ -4,8 +4,41 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/app_config_service.dart';
+import '../../theme/app_theme.dart';
+import '../common/codex_cached_image.dart';
 
 enum WebAdFormat { banner, card, sidebar, inline }
+
+class _WebAdConfigCache {
+  static Map<String, dynamic>? _cachedData;
+  static DateTime? _cachedAt;
+  static Future<Map<String, dynamic>>? _inFlight;
+
+  static Future<Map<String, dynamic>> fetch() {
+    final now = DateTime.now();
+    if (_cachedData != null &&
+        _cachedAt != null &&
+        now.difference(_cachedAt!).inMinutes < 10) {
+      return Future.value(_cachedData!);
+    }
+    if (_inFlight != null) return _inFlight!;
+
+    _inFlight = FirebaseFirestore.instance
+        .collection('app_config')
+        .doc('general')
+        .get()
+        .then((doc) {
+      final data = doc.exists ? (doc.data() ?? <String, dynamic>{}) : <String, dynamic>{};
+      _cachedData = data;
+      _cachedAt = DateTime.now();
+      return data;
+    }).catchError((_) => _cachedData ?? <String, dynamic>{}).whenComplete(() {
+      _inFlight = null;
+    });
+
+    return _inFlight!;
+  }
+}
 
 class WebNativeAdWidget extends StatelessWidget {
   final WebAdFormat format;
@@ -42,14 +75,14 @@ class WebNativeAdWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = CodexTokens.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('app_config').doc('general').snapshots(),
+    return FutureBuilder<Map<String, dynamic>>(
+      initialData: _WebAdConfigCache._cachedData,
+      future: _WebAdConfigCache.fetch(),
       builder: (context, snapshot) {
-        final data = snapshot.hasData && snapshot.data!.exists
-            ? (snapshot.data!.data() as Map<String, dynamic>?) ?? {}
-            : <String, dynamic>{};
+        final data = snapshot.data ?? <String, dynamic>{};
 
         final bool adsEnabled = data['adsEnabled'] ?? AppConfig.adsEnabled;
         if (!adsEnabled) {
@@ -58,22 +91,22 @@ class WebNativeAdWidget extends StatelessWidget {
 
         final String title = (data['adBannerTitle'] as String?)?.trim().isNotEmpty == true
             ? data['adBannerTitle']
-            : (l10n.sponsorluIcerik);
+            : l10n.sponsorluIcerik;
         final String desc = (data['adBannerDescription'] as String?)?.trim().isNotEmpty == true
             ? data['adBannerDescription']
-            : (l10n.sponsorluIcerikAciklama);
+            : l10n.sponsorluIcerikAciklama;
         final String? imgUrl = (data['adBannerImageUrl'] as String?)?.trim();
         final String? targetUrl = (data['adBannerTargetUrl'] as String?)?.trim();
 
         switch (format) {
           case WebAdFormat.card:
-            return _buildCardAd(context, isDark, l10n, title, desc, imgUrl, targetUrl);
+            return _buildCardAd(context, t, isDark, l10n, title, desc, imgUrl, targetUrl);
           case WebAdFormat.sidebar:
-            return _buildSidebarAd(context, isDark, l10n, title, desc, imgUrl, targetUrl);
+            return _buildSidebarAd(context, t, l10n, title, desc, imgUrl, targetUrl);
           case WebAdFormat.inline:
-            return _buildInlineAd(context, isDark, l10n, title, desc, imgUrl, targetUrl);
+            return _buildInlineAd(context, t, l10n, title, desc, imgUrl, targetUrl);
           case WebAdFormat.banner:
-            return _buildBannerAd(context, isDark, l10n, title, desc, imgUrl, targetUrl);
+            return _buildBannerAd(context, t, isDark, l10n, title, desc, imgUrl, targetUrl);
         }
       },
     );
@@ -82,6 +115,7 @@ class WebNativeAdWidget extends StatelessWidget {
   // ─── 1. FEED BANNER AD ───
   Widget _buildBannerAd(
     BuildContext context,
+    CodexTokens t,
     bool isDark,
     AppLocalizations l10n,
     String title,
@@ -94,20 +128,14 @@ class WebNativeAdWidget extends StatelessWidget {
       margin: margin ?? const EdgeInsets.symmetric(vertical: 24, horizontal: 0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: isDark
-              ? [const Color(0xFF1E1E2E), const Color(0xFF161522)]
-              : [const Color(0xFFFFF9F0), const Color(0xFFF7F5F0)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: t.surfaceCard,
         border: Border.all(
-          color: isDark ? Colors.orange.withValues(alpha: 0.25) : Colors.orange.withValues(alpha: 0.35),
+          color: t.accentPrimary.withValues(alpha: isDark ? 0.25 : 0.35),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.08),
+            color: t.accentPrimary.withValues(alpha: 0.08),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -123,15 +151,13 @@ class WebNativeAdWidget extends StatelessWidget {
             child: Row(
               children: [
                 if (imgUrl != null && imgUrl.isNotEmpty)
-                  ClipRRect(
+                  CodexCachedImage(
+                    imageUrl: imgUrl,
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.network(
-                      imgUrl,
-                      width: 72,
-                      height: 72,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _defaultAdIcon(),
-                    ),
+                    errorWidget: _defaultAdIcon(),
                   )
                 else
                   _defaultAdIcon(),
@@ -146,16 +172,16 @@ class WebNativeAdWidget extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.orange.withValues(alpha: 0.15),
+                              color: t.accentPrimary.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: Colors.orange.withValues(alpha: 0.4), width: 0.8),
+                              border: Border.all(color: t.accentPrimary.withValues(alpha: 0.4), width: 0.8),
                             ),
                             child: Text(
                               l10n.sponsorlu,
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.orange,
+                                color: t.accentPrimary,
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -169,7 +195,7 @@ class WebNativeAdWidget extends StatelessWidget {
                               style: GoogleFonts.outfit(
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : Colors.black87,
+                                color: t.textPrimary,
                               ),
                             ),
                           ),
@@ -182,7 +208,7 @@ class WebNativeAdWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark ? Colors.grey[400] : Colors.grey[700],
+                          color: t.textSecondary,
                           height: 1.35,
                         ),
                       ),
@@ -199,7 +225,7 @@ class WebNativeAdWidget extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
+                      backgroundColor: t.accentPrimary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -218,6 +244,7 @@ class WebNativeAdWidget extends StatelessWidget {
   // ─── 2. FEED CARD AD (Discussions / Story Feeds) ───
   Widget _buildCardAd(
     BuildContext context,
+    CodexTokens t,
     bool isDark,
     AppLocalizations l10n,
     String title,
@@ -229,13 +256,11 @@ class WebNativeAdWidget extends StatelessWidget {
       margin: margin ?? const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: isDark ? const Color(0xFF1E1C2B) : Colors.white,
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.08),
-        ),
+        color: t.surfaceCard,
+        border: Border.all(color: t.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: isDark ? 0.14 : 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -256,7 +281,7 @@ class WebNativeAdWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.15),
+                        color: t.accentPrimary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -264,13 +289,13 @@ class WebNativeAdWidget extends StatelessWidget {
                         style: GoogleFonts.outfit(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.orange,
+                          color: t.accentPrimary,
                           letterSpacing: 0.6,
                         ),
                       ),
                     ),
                     const Spacer(),
-                    Icon(Icons.info_outline_rounded, size: 14, color: isDark ? Colors.grey[500] : Colors.grey[400]),
+                    Icon(Icons.info_outline_rounded, size: 14, color: t.textMuted),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -278,15 +303,13 @@ class WebNativeAdWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (imgUrl != null && imgUrl.isNotEmpty)
-                      ClipRRect(
+                      CodexCachedImage(
+                        imageUrl: imgUrl,
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
                         borderRadius: BorderRadius.circular(10),
-                        child: Image.network(
-                          imgUrl,
-                          width: 52,
-                          height: 52,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _defaultAdIcon(size: 40),
-                        ),
+                        errorWidget: _defaultAdIcon(size: 40),
                       )
                     else
                       _defaultAdIcon(size: 40),
@@ -302,7 +325,7 @@ class WebNativeAdWidget extends StatelessWidget {
                             style: GoogleFonts.outfit(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.white : Colors.black87,
+                              color: t.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -312,7 +335,7 @@ class WebNativeAdWidget extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              color: isDark ? Colors.grey[400] : Colors.grey[600],
+                              color: t.textSecondary,
                               height: 1.3,
                             ),
                           ),
@@ -332,7 +355,7 @@ class WebNativeAdWidget extends StatelessWidget {
   // ─── 3. SIDEBAR COMPACT AD ───
   Widget _buildSidebarAd(
     BuildContext context,
-    bool isDark,
+    CodexTokens t,
     AppLocalizations l10n,
     String title,
     String desc,
@@ -343,11 +366,9 @@ class WebNativeAdWidget extends StatelessWidget {
       margin: margin ?? const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1B1A28) : const Color(0xFFF9F9FB),
+        color: t.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-        ),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,7 +378,7 @@ class WebNativeAdWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.15),
+                  color: t.accentPrimary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -365,25 +386,23 @@ class WebNativeAdWidget extends StatelessWidget {
                   style: GoogleFonts.outfit(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: Colors.orange,
+                    color: t.accentPrimary,
                   ),
                 ),
               ),
               const Spacer(),
-              const Icon(Icons.stars_rounded, size: 14, color: Colors.orange),
+              Icon(Icons.stars_rounded, size: 14, color: t.accentPrimary),
             ],
           ),
           const SizedBox(height: 10),
           if (imgUrl != null && imgUrl.isNotEmpty)
-            ClipRRect(
+            CodexCachedImage(
+              imageUrl: imgUrl,
+              width: double.infinity,
+              height: 100,
+              fit: BoxFit.cover,
               borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                imgUrl,
-                width: double.infinity,
-                height: 100,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
+              errorWidget: const SizedBox.shrink(),
             ),
           const SizedBox(height: 8),
           Text(
@@ -393,7 +412,7 @@ class WebNativeAdWidget extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: isDark ? Colors.white : Colors.black87,
+              color: t.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -403,7 +422,7 @@ class WebNativeAdWidget extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
-              color: isDark ? Colors.grey[400] : Colors.grey[600],
+              color: t.textSecondary,
             ),
           ),
           if (targetUrl != null && targetUrl.isNotEmpty) ...[
@@ -413,8 +432,8 @@ class WebNativeAdWidget extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => _launchUrl(targetUrl),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.orange,
-                  side: const BorderSide(color: Colors.orange, width: 1),
+                  foregroundColor: t.accentPrimary,
+                  side: BorderSide(color: t.accentPrimary, width: 1),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
@@ -433,7 +452,7 @@ class WebNativeAdWidget extends StatelessWidget {
   // ─── 4. INLINE STRIP AD ───
   Widget _buildInlineAd(
     BuildContext context,
-    bool isDark,
+    CodexTokens t,
     AppLocalizations l10n,
     String title,
     String desc,
@@ -444,18 +463,16 @@ class WebNativeAdWidget extends StatelessWidget {
       margin: margin ?? const EdgeInsets.symmetric(vertical: 16),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
+        color: t.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-        ),
+        border: Border.all(color: t.borderSubtle),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.15),
+              color: t.accentPrimary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -463,7 +480,7 @@ class WebNativeAdWidget extends StatelessWidget {
               style: GoogleFonts.outfit(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
-                color: Colors.orange,
+                color: t.accentPrimary,
               ),
             ),
           ),
@@ -475,7 +492,7 @@ class WebNativeAdWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
-                color: isDark ? Colors.grey[300] : Colors.grey[700],
+                color: t.textSecondary,
               ),
             ),
           ),
@@ -484,7 +501,7 @@ class WebNativeAdWidget extends StatelessWidget {
             TextButton(
               onPressed: () => _launchUrl(targetUrl),
               style: TextButton.styleFrom(
-                foregroundColor: Colors.orange,
+                foregroundColor: t.accentPrimary,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               ),
               child: Text(

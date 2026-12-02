@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../utils/firestore_constants.dart';
 
 class PosterCard extends StatelessWidget {
@@ -50,7 +49,7 @@ class PosterCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     final outsideTitleColor = isDark ? Colors.white : Colors.black87;
-    final outsideAuthorColor = isDark ? Colors.white.withOpacity(0.5) : Colors.black54;
+    final outsideAuthorColor = isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54;
 
     final bool isValidUrl = imageUrl.isNotEmpty && imageUrl.startsWith('http');
     final String safeImageUrl = isValidUrl ? imageUrl : FirestoreConstants.placeholderImage;
@@ -64,10 +63,10 @@ class PosterCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                  color: Colors.white.withOpacity(0.1), width: 1),
+                  color: Colors.white.withValues(alpha: 0.1), width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -89,7 +88,7 @@ class PosterCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withOpacity(0.6),
+                          Colors.black.withValues(alpha: 0.6),
                         ],
                         stops: const [0.6, 1.0],
                       ),
@@ -118,11 +117,11 @@ class PosterCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.6),
+                          color: Colors.black.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.greenAccent.withOpacity(0.8), width: 1.2),
+                          border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.8), width: 1.2),
                           boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 4),
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4),
                           ],
                         ),
                         child: const Icon(Icons.task_alt, size: 12, color: Colors.greenAccent),
@@ -141,14 +140,14 @@ class PosterCard extends StatelessWidget {
                             margin: const EdgeInsets.only(right: 4),
                             padding: const EdgeInsets.all(4), // Increased from 3
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(alpha: 0.6),
                               shape: BoxShape.circle,
                               border: Border.all(
                                   color: (isCodexLibrary ? Colors.cyanAccent : Colors.amber)
-                                      .withOpacity(0.8),
+                                      .withValues(alpha: 0.8),
                                   width: 1.2),
                               boxShadow: [
-                                BoxShadow(color: Colors.black.withOpacity(0.4), blurRadius: 4)
+                                BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4)
                               ],
                             ),
                             child: Image.asset('assets/images/logo1.png',
@@ -160,14 +159,14 @@ class PosterCard extends StatelessWidget {
                             margin: const EdgeInsets.only(right: 4),
                             padding: const EdgeInsets.all(4), // Increased from 3
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(alpha: 0.6),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: Colors.white.withOpacity(0.8),
+                                  color: Colors.white.withValues(alpha: 0.8),
                                   width: 1.2),
                               boxShadow: [
                                 BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
+                                    color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 4)
                               ]),
                             child: const Icon(Icons.headphones,
@@ -179,14 +178,14 @@ class PosterCard extends StatelessWidget {
                             margin: const EdgeInsets.only(right: 4),
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(alpha: 0.6),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: Colors.purpleAccent.withOpacity(0.8),
+                                  color: Colors.purpleAccent.withValues(alpha: 0.8),
                                   width: 1.2),
                               boxShadow: [
                                 BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
+                                    color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 4)
                               ]),
                             child: const Icon(Icons.account_tree_rounded,
@@ -199,14 +198,14 @@ class PosterCard extends StatelessWidget {
                             width: 24, // Explicit size constraints
                             height: 24,
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(alpha: 0.6),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                  color: Colors.purpleAccent.withOpacity(0.8),
+                                  color: Colors.purpleAccent.withValues(alpha: 0.8),
                                   width: 1.2),
                               boxShadow: [
                                 BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
+                                    color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 4)
                               ],
                             ),
@@ -259,7 +258,7 @@ class PosterCard extends StatelessWidget {
                     ...coAuthorNames!.map((name) => Text(
                           name,
                           style: TextStyle(
-                            color: outsideAuthorColor.withOpacity(0.8),
+                            color: outsideAuthorColor.withValues(alpha: 0.8),
                             fontSize: 10,
                             fontWeight: FontWeight.w400,
                           ),
@@ -302,7 +301,7 @@ class PosterCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.7),
+        color: Colors.black.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(

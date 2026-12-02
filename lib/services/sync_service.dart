@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:ui' show IsolateNameServer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,6 +25,7 @@ class SyncService {
   static bool _isSyncing = false;
   static DateTime? _lastFullSync;
   static DateTime? _lastIncrementalSync;
+  static StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   // Sync intervals
   static const Duration _incrementalSyncInterval = Duration(minutes: 30);
@@ -30,6 +33,7 @@ class SyncService {
   
   // Background task identifiers
   static const String _backgroundSyncTaskName = 'codex_background_sync';
+  static const String foregroundIsolatePortName = 'codex_foreground_ui_alive';
 
   /// Initialize background sync with WorkManager
   static Future<void> initializeBackgroundSync() async {
@@ -40,16 +44,19 @@ class SyncService {
         _callbackDispatcher,
       );
 
-      // Register periodic task (every 30 minutes)
+      // Register periodic task every 6 hours to conserve battery and Firestore quota.
+      // Keep existing schedule and defer initial execution so cold startup never contends on Hive/main thread.
       await Workmanager().registerPeriodicTask(
         _backgroundSyncTaskName,
         _backgroundSyncTaskName,
-        frequency: const Duration(minutes: 30),
+        frequency: const Duration(hours: 6),
+        initialDelay: const Duration(hours: 6),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
         constraints: Constraints(
           networkType: NetworkType.connected,
         ),
         backoffPolicy: BackoffPolicy.exponential,
-        backoffPolicyDelay: const Duration(minutes: 5),
+        backoffPolicyDelay: const Duration(minutes: 15),
       );
 
       debugPrint('📡 Background sync initialized');
@@ -532,12 +539,14 @@ class SyncService {
 
   /// Start listening to network changes
   static void startNetworkListener() {
-    Connectivity().onConnectivityChanged.listen((results) {
-      final hasNetwork = results.isNotEmpty && results.first != ConnectivityResult.none;
-      
+    _connectivitySub?.cancel();
+    _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
+      final hasNetwork =
+          results.isNotEmpty && results.first != ConnectivityResult.none;
+
       if (hasNetwork) {
         debugPrint('🌐 Network available - triggering sync');
-        
+
         // Wait a bit for connection to stabilize
         Future.delayed(const Duration(seconds: 3), () {
           incrementalSync();
@@ -546,6 +555,12 @@ class SyncService {
         debugPrint('📵 Network lost');
       }
     });
+  }
+
+  /// Stop listening to network changes
+  static Future<void> stopNetworkListener() async {
+    await _connectivitySub?.cancel();
+    _connectivitySub = null;
   }
 
   // ==================== STATS ====================
@@ -586,6 +601,12 @@ class SyncService {
 void _callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
+      // Never initialize Hive or open database boxes in a concurrent isolate while the foreground app is active.
+      if (IsolateNameServer.lookupPortByName(SyncService.foregroundIsolatePortName) != null) {
+        debugPrint('⏭️ Skipping background sync task ($task) while foreground app is running');
+        return Future.value(true);
+      }
+
       debugPrint('🔄 Background sync task started: $task');
       
       // Initialize Firebase & Hive in this isolate (required for background tasks)
@@ -593,7 +614,7 @@ void _callbackDispatcher() {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      await AppDatabase.initialize();
+      await AppDatabase.initialize(openAllSynchronously: true);
 
       // Perform incremental sync
       await SyncService.incrementalSync();

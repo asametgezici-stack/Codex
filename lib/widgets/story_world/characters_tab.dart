@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -170,23 +169,23 @@ class _CharactersTabState extends State<CharactersTab> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? color.withOpacity(0.15)
+                    ? color.withValues(alpha: 0.15)
                     : isDark
-                        ? Colors.white.withOpacity(0.03)
-                        : Colors.black.withOpacity(0.02),
+                        ? Colors.white.withValues(alpha: 0.03)
+                        : Colors.black.withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isSelected
-                      ? color.withOpacity(0.6)
+                      ? color.withValues(alpha: 0.6)
                       : isDark
-                          ? Colors.white.withOpacity(0.05)
-                          : Colors.black.withOpacity(0.05),
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.05),
                   width: isSelected ? 1.5 : 1.0,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: color.withOpacity(0.2),
+                          color: color.withValues(alpha: 0.2),
                           blurRadius: 8,
                           spreadRadius: 0,
                           offset: const Offset(0, 2),
@@ -258,7 +257,7 @@ class _CharactersTabState extends State<CharactersTab> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.amber.withOpacity(0.3),
+              color: Colors.amber.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -335,7 +334,7 @@ class _CharactersTabState extends State<CharactersTab> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.withOpacity(0.3),
+                      color: Colors.grey.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -432,7 +431,14 @@ class _CharactersTabState extends State<CharactersTab> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameCtrl.dispose();
+        roleCtrl.dispose();
+        descCtrl.dispose();
+        firstAppCtrl.dispose();
+      });
+    });
   }
 
   Widget _buildTextField(
@@ -451,8 +457,8 @@ class _CharactersTabState extends State<CharactersTab> {
         ),
         filled: true,
         fillColor: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.black.withOpacity(0.03),
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.03),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -554,12 +560,12 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: color.withOpacity(0.35),
+              color: color.withValues(alpha: 0.35),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(widget.isDark ? 0.12 : 0.06),
+                color: color.withValues(alpha: widget.isDark ? 0.12 : 0.06),
                 blurRadius: _isPressed ? 8 : 16,
                 spreadRadius: _isPressed ? 0 : 2,
                 offset: const Offset(0, 4),
@@ -592,9 +598,9 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.black.withOpacity(0.0),
-                          Colors.black.withOpacity(0.4),
-                          Colors.black.withOpacity(0.95),
+                          Colors.black.withValues(alpha: 0.0),
+                          Colors.black.withValues(alpha: 0.4),
+                          Colors.black.withValues(alpha: 0.95),
                         ],
                         stops: const [0.0, 0.45, 1.0],
                       ),
@@ -613,10 +619,10 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.2),
+                          color: color.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: color.withOpacity(0.5),
+                            color: color.withValues(alpha: 0.5),
                             width: 1,
                           ),
                         ),
@@ -631,7 +637,7 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                                 color: color,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: color.withOpacity(0.6),
+                                    color: color.withValues(alpha: 0.6),
                                     blurRadius: 4,
                                     spreadRadius: 1,
                                   ),
@@ -687,7 +693,7 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                     right: 6,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
                       child: PopupMenuButton<String>(
@@ -733,7 +739,7 @@ class _PremiumPosterCharacterCardState extends State<_PremiumPosterCharacterCard
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
-                        color: Colors.black.withOpacity(0.55),
+                        color: Colors.black.withValues(alpha: 0.55),
                       ),
                       child: const Center(
                         child: Icon(Icons.visibility_off_rounded,

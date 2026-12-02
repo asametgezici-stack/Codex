@@ -7018,7 +7018,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get ornCodex32Buyuk => 'ഉദാ: കോഡെക്സ് 3.2 പ്രധാന അപ്ഡേറ്റ്!';
 
   @override
-  String get yeniBolumOlusturVe => 'പുതിയ പാർട്ടീഷൻ ഉണ്ടാക്കി മൌണ്ട് ചെയ്യുക';
+  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
 
   @override
   String get otomatikTaslakOlusturur => 'സ്വയമേവ ഡ്രാഫ്റ്റുകൾ സൃഷ്ടിക്കുന്നു';
@@ -7134,7 +7134,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get yeniBolumOlusturulduVe =>
-      'പുതിയ വിഭാഗം സൃഷ്‌ടിക്കുകയും ലിങ്ക് ചെയ്യുകയും ചെയ്‌തു: placeholderTitle';
+      'പുതിയ വിഭാഗം സൃഷ്‌ടിക്കുകയും ലിങ്ക് ചെയ്യുകയും ചെയ്‌തു';
 
   @override
   String get kanalaHenuzMesajGonderilmemis =>

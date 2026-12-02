@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../theme/app_theme.dart';
 
-/// Generic shimmer wrapper that adapts to dark/light mode
+/// Generic shimmer wrapper that adapts to Midnight Paper (Dark) & Warm Editorial (Light)
 class SkeletonShim extends StatelessWidget {
   final Widget child;
 
@@ -9,11 +10,12 @@ class SkeletonShim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = CodexTokens.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Shimmer.fromColors(
-      baseColor: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300,
-      highlightColor: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade100,
+      baseColor: t.surfaceElevated,
+      highlightColor: isDark ? const Color(0xFF2B3144) : Colors.white,
       enabled: true,
       child: child,
     );
@@ -25,16 +27,17 @@ class _SkeletonBox extends StatelessWidget {
   final double? width;
   final double height;
   final double radius;
-  
+
   const _SkeletonBox({this.width, required this.height, this.radius = 8});
-  
+
   @override
   Widget build(BuildContext context) {
+    final t = CodexTokens.of(context);
     return Container(
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: t.surfaceCard,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -72,20 +75,22 @@ class FeedItemSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = CodexTokens.of(context);
     return SkeletonShim(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: t.surfaceCard,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: t.borderSubtle),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const CircleAvatar(radius: 22, backgroundColor: Colors.white),
+                CircleAvatar(radius: 22, backgroundColor: t.surfaceElevated),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

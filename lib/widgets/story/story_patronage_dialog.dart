@@ -1,7 +1,9 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../services/patronage_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 
 class StoryPatronageDialog extends StatefulWidget {
   final String storyId;
@@ -78,17 +80,20 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF181828) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        border: Border.all(
-          color: Colors.amber.withValues(alpha: 0.3),
-          width: 1.5,
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border(
+          top: BorderSide(color: t.borderSubtle),
+          left: BorderSide(color: t.borderSubtle),
+          right: BorderSide(color: t.borderSubtle),
         ),
       ),
       child: Column(
@@ -97,10 +102,10 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
         children: [
           Center(
             child: Container(
-              width: 44,
+              width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
+                color: t.borderSubtle,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -109,215 +114,199 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
 
           // Header
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFD700), Color(0xFFFFA000)],
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.amber.withValues(alpha: 0.4),
-                      blurRadius: 10,
-                    ),
-                  ],
+                  color: t.contrastBlock,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
                 ),
-                child: const Icon(Icons.workspace_premium_rounded, color: Colors.black, size: 24),
+                child: Icon(
+                  Icons.workspace_premium_rounded,
+                  color: t.signalCoral,
+                  size: 22,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.yazarinMelekYatirimcisiOl, style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
+                    FolioMonoBadge(
+                      label: folioUpper(context, l10n.supportAuthor),
+                      backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                      textColor: t.signalCoral,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.yazarinMelekYatirimcisiOl,
+                      style: FolioTypography.display(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkPrimary,
                       ),
                     ),
-                    Text(l10n.hikayeyiErkenAsamadaDestekle, style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.hikayeyiErkenAsamadaDestekle,
+                      style: FolioTypography.body(
+                        fontSize: 12.5,
+                        color: t.inkSecondary,
+                      ),
                     ),
                   ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // 3 Tier Cards
-          Row(
-            children: [
-              Expanded(
-                child: _buildTierOption(
-                  tier: PatronTier.silver,
-                  title: l10n.gumus,
-                  coins: 100,
-                  color: const Color(0xFFC0C0C0),
-                  isDark: isDark,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildTierOption(
-                  tier: PatronTier.gold,
-                  title: l10n.tierGold,
-                  coins: 250,
-                  color: const Color(0xFFFFD700),
-                  isDark: isDark,
-                  isPopular: true,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildTierOption(
-                  tier: PatronTier.diamond,
-                  title: "Elmas",
-                  coins: 500,
-                  color: const Color(0xFF00E5FF),
-                  isDark: isDark,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
 
-          // Perks list
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.amber.shade50,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.amber.withValues(alpha: 0.2),
+          // 3 Tier Cards
+          Row(
+            children: [
+              Expanded(
+                child: _buildTierOption(
+                  t: t,
+                  tier: PatronTier.silver,
+                  title: l10n.gumus,
+                  coins: 100,
+                  accentColor: t.inkSecondary,
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildTierOption(
+                  t: t,
+                  tier: PatronTier.gold,
+                  title: l10n.tierGold,
+                  coins: 250,
+                  accentColor: t.signalCoral,
+                  popularLabel: l10n.populer,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildTierOption(
+                  t: t,
+                  tier: PatronTier.diamond,
+                  title: "Elmas",
+                  coins: 500,
+                  accentColor: t.petrolTeal,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Perks list
+          FolioBentoCard(
+            padding: const EdgeInsets.all(14),
+            borderRadius: FolioMetrics.midRadius,
+            backgroundColor: t.surfaceElevated,
+            borderColor: t.borderSubtle,
+            enableHaptics: false,
             child: Column(
               children: [
-                _buildPerkRow(l10n.perkPatronWall, isDark),
-                const SizedBox(height: 6),
-                _buildPerkRow(l10n.perkSecretEpilogue, isDark),
-                const SizedBox(height: 6),
-                _buildPerkRow(l10n.perkPatronBadge, isDark),
+                _buildPerkRow(t, l10n.perkPatronWall),
+                const SizedBox(height: 8),
+                _buildPerkRow(t, l10n.perkSecretEpilogue),
+                const SizedBox(height: 8),
+                _buildPerkRow(t, l10n.perkPatronBadge),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
 
           // Action Button
-          SizedBox(
-            width: double.infinity,
+          FolioTactileButton(
+            label: l10n.becomePatronWithCoins(_getTierCoins(_selectedTier)),
+            leadingIcon: Icons.stars_rounded,
+            variant: FolioButtonVariant.primaryCoral,
+            phase: _isLoading ? FolioButtonPhase.loading : FolioButtonPhase.idle,
+            expanded: true,
             height: 52,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _handlePledge,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFFB300),
-                foregroundColor: Colors.black,
-                elevation: 4,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              child: _isLoading
-                  ? const CircularProgressIndicator(color: Colors.black)
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.stars_rounded, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.becomePatronWithCoins(_getTierCoins(_selectedTier)),
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
+            onPressed: _isLoading ? null : _handlePledge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
   Widget _buildTierOption({
+    required FolioTokens t,
     required PatronTier tier,
     required String title,
     required int coins,
-    required Color color,
-    required bool isDark,
-    bool isPopular = false,
+    required Color accentColor,
+    String? popularLabel,
   }) {
     final isSelected = _selectedTier == tier;
+    final cardBg = isSelected ? t.contrastBlock : t.surfaceElevated;
+    final titleColor = isSelected ? t.contrastInk : t.inkPrimary;
+    final coinColor = isSelected ? t.signalCoral : accentColor;
 
-    return GestureDetector(
+    return FolioBentoCard(
       onTap: () => setState(() => _selectedTier = tier),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.18)
-              : (isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected ? color : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Column(
-          children: [
-            if (isPopular)
-              Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(l10n.populer, style: GoogleFonts.outfit(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            Icon(Icons.military_tech_rounded, color: color, size: 28),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: isDark ? Colors.white : Colors.black87,
-              ),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      borderRadius: FolioMetrics.midRadius,
+      backgroundColor: cardBg,
+      borderColor: isSelected ? t.signalCoral : t.borderSubtle,
+      child: Column(
+        children: [
+          if (popularLabel != null) ...[
+            FolioMonoBadge(
+              label: popularLabel.toUpperCase(),
+              backgroundColor: t.signalCoral,
+              textColor: Colors.white,
+              fontSize: 8.5,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             ),
-            const SizedBox(height: 2),
-            Text(
-              "$coins Coin",
-              style: GoogleFonts.outfit(
-                fontSize: 12,
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            const SizedBox(height: 6),
           ],
-        ),
+          Icon(
+            Icons.military_tech_rounded,
+            color: coinColor,
+            size: 26,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            style: FolioTypography.display(
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
+              color: titleColor,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            "$coins COIN",
+            style: FolioTypography.mono(
+              fontSize: 11,
+              color: coinColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildPerkRow(String text, bool isDark) {
+  Widget _buildPerkRow(FolioTokens t, String text) {
     return Row(
       children: [
-        const Icon(Icons.check_circle_rounded, size: 15, color: Colors.green),
+        Icon(Icons.check_circle_rounded, size: 16, color: t.statusSuccess),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: GoogleFonts.outfit(
-              fontSize: 12,
-              color: isDark ? Colors.white70 : Colors.black87,
+            style: FolioTypography.body(
+              fontSize: 12.5,
+              color: t.inkPrimary,
             ),
           ),
         ),

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/services/auth_service.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
 
 class VerifyEmailScreen extends StatefulWidget {
   final User user;
@@ -259,30 +261,33 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       
       if (freshUser != null && freshUser.emailVerified) {
         if (mounted) {
+          final t = context.folio;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(_t('msgSuccess')),
-              backgroundColor: Colors.green,
+              backgroundColor: t.statusSuccess,
             ),
           );
           widget.onVerified();
         }
       } else {
         if (mounted) {
+          final t = context.folio;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(_t('msgNotVerified')),
-              backgroundColor: Colors.orange,
+              backgroundColor: t.signalCoral,
             ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("${_t('msgError')}${e.toString()}"),
-            backgroundColor: Colors.red,
+            backgroundColor: t.statusDanger,
           ),
         );
       }
@@ -300,20 +305,22 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     try {
       await widget.user.sendEmailVerification();
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(_t('msgResent')),
-            backgroundColor: Colors.green,
+            backgroundColor: t.statusSuccess,
           ),
         );
       }
       _startCooldown(60); // 60 seconds cooldown for next resend
     } catch (e) {
       if (mounted) {
+        final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("${_t('msgError')}${e.toString()}"),
-            backgroundColor: Colors.red,
+            backgroundColor: t.statusDanger,
           ),
         );
       }
@@ -337,181 +344,155 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? [const Color(0xFF14142B), const Color(0xFF080811)]
-                : [Colors.grey.shade50, Colors.grey.shade200],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(),
-                // Glassy Icon Container
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.black.withValues(alpha: 0.03),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.05),
+      backgroundColor: t.bgCanvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Flexible(
+                    child: FolioMonoBadge(
+                      label: folioUpper(context, _t('title')),
+                      backgroundColor: t.contrastBlock,
+                      textColor: t.contrastInk,
                     ),
                   ),
-                  child: Icon(
-                    Icons.mark_email_unread_rounded,
-                    size: 72,
-                    color: isDark ? const Color(0xFF3F8CFF) : const Color(0xFF2196F3),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  _t('title'),
-                  style: GoogleFonts.outfit(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Text(
-                    _t('desc', param1: widget.user.email ?? ""),
-                    style: GoogleFonts.outfit(
-                      fontSize: 15,
-                      color: isDark ? Colors.white60 : Colors.black54,
-                      height: 1.5,
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: _logout,
+                    icon: Icon(
+                      Icons.logout_rounded,
+                      size: 16,
+                      color: t.statusDanger,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Spam Callout Box
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.orange.withValues(alpha: 0.08)
-                        : Colors.orange.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.orange.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.info_outline_rounded,
-                        color: Colors.orangeAccent,
-                        size: 24,
+                    label: Text(
+                      _t('btnLogout'),
+                      style: FolioTypography.body(
+                        fontSize: 12.5,
+                        color: t.statusDanger,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          _t('spamTip'),
-                          style: GoogleFonts.outfit(
-                            fontSize: 13.5,
-                            color: isDark ? Colors.white70 : Colors.black87,
-                            height: 1.4,
-                          ),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              FolioBentoCard(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: t.petrolTeal.withValues(alpha: 0.12),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(
+                          color: t.petrolTeal.withValues(alpha: 0.35),
+                          width: FolioMetrics.hairline,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                // Verified check button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _isChecking ? null : _checkEmailVerified,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark ? const Color(0xFF3F8CFF) : const Color(0xFF2196F3),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      child: Icon(
+                        Icons.mark_email_unread_rounded,
+                        size: 32,
+                        color: t.petrolTeal,
                       ),
-                      elevation: 4,
-                      shadowColor: (isDark ? const Color(0xFF3F8CFF) : const Color(0xFF2196F3)).withValues(alpha: 0.3),
                     ),
-                    child: _isChecking
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                            _t('btnCheck'),
-                            style: GoogleFonts.outfit(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                    const SizedBox(height: 22),
+                    Text(
+                      _t('title'),
+                      style: FolioTypography.display(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkPrimary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _t('desc', param1: widget.user.email ?? ""),
+                      style: FolioTypography.body(
+                        fontSize: 14.5,
+                        color: t.inkSecondary,
+                        height: 1.5,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    // Spam Callout Box
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: t.signalCoral.withValues(alpha: 0.08),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.midRadius),
+                        border: Border.all(
+                          color: t.signalCoral.withValues(alpha: 0.25),
+                          width: FolioMetrics.hairline,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: t.signalCoral,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _t('spamTip'),
+                              style: FolioTypography.body(
+                                fontSize: 13,
+                                color: t.inkSecondary,
+                                height: 1.4,
+                              ),
                             ),
                           ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Resend button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: OutlinedButton(
-                    onPressed: (_isResending || _resendCooldown > 0) ? null : _resendVerificationEmail,
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.15)
-                            : Colors.black.withValues(alpha: 0.15),
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        ],
                       ),
                     ),
-                    child: _isResending
-                        ? const CircularProgressIndicator()
-                        : Text(
-                            _resendCooldown > 0
-                                ? _t('btnResendSec', param2: _resendCooldown.toString())
-                                : _t('btnResend'),
-                            style: GoogleFonts.outfit(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.white.withValues(alpha: 0.87) : Colors.black87,
-                            ),
-                          ),
-                  ),
-                ),
-                const Spacer(),
-                // Sign out link
-                TextButton.icon(
-                  onPressed: _logout,
-                  icon: const Icon(Icons.logout_rounded, size: 18, color: Colors.redAccent),
-                  label: Text(
-                    _t('btnLogout'),
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 24),
+                    // Verified check button
+                    FolioTactileButton(
+                      label: _t('btnCheck'),
+                      expanded: true,
+                      height: 52,
+                      phase: _isChecking
+                          ? FolioButtonPhase.loading
+                          : FolioButtonPhase.idle,
+                      onPressed: _isChecking ? null : _checkEmailVerified,
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    // Resend button
+                    FolioTactileButton(
+                      label: _resendCooldown > 0
+                          ? _t('btnResendSec', param2: _resendCooldown.toString())
+                          : _t('btnResend'),
+                      expanded: true,
+                      height: 50,
+                      variant: FolioButtonVariant.outlineHairline,
+                      phase: _isResending
+                          ? FolioButtonPhase.loading
+                          : FolioButtonPhase.idle,
+                      onPressed: (_isResending || _resendCooldown > 0)
+                          ? null
+                          : _resendVerificationEmail,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+              const Spacer(),
+              const SizedBox(height: 12),
+            ],
           ),
         ),
       ),

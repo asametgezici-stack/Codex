@@ -1,14 +1,16 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/leaderboard_service.dart';
+import '../theme/mobile_folio_theme.dart';
 import '../widgets/leaderboard/metric_selector.dart';
 import '../widgets/leaderboard/leaderboard_podium.dart';
 import '../widgets/leaderboard/leaderboard_tile.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../database/models/cached_user.dart';
 import 'web/leaderboard/web_leaderboard_screen.dart';
 
@@ -40,7 +42,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     if (kIsWeb) {
       return const WebLeaderboardScreen();
     }
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
     final metrics = {
       "stats.words": l10n.metricWord,
@@ -55,114 +57,125 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = kIsWeb || screenWidth >= 900;
 
-    final leaderboardBody = Stack(
-      children: [
-        // Cinematic Background
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [const Color(0xFF0F0F23), const Color(0xFF1a1a2e), const Color(0xFF0F0F23)]
-                    : [Colors.orange.shade50, Colors.white, Colors.orange.shade50],
+    final leaderboardBody = FutureBuilder<List<CachedUser>>(
+      future: _leaderboardFuture,
+      builder: (context, snapshot) {
+        return CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              floating: true,
+              pinned: true,
+              backgroundColor: t.bgCanvas,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              toolbarHeight: 62,
+              leadingWidth: 64,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Center(
+                  child: FolioIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: FutureBuilder<List<CachedUser>>(
-            future: _leaderboardFuture,
-            builder: (context, snapshot) {
-              return CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverAppBar(
-                    floating: true,
-                    pinned: true,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    stretch: true,
-                    expandedHeight: 120,
-                    flexibleSpace: FlexibleSpaceBar(
-                      centerTitle: true,
-                      title: Text(
-                        l10n.leaderboard,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
+              title: Row(
+                children: [
+                  Flexible(
+                    child: FolioMonoBadge(
+                      label: folioUpper(context, l10n.leaderboard),
+                      fontSize: 12.5,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
                       ),
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 10, bottom: 20),
-                      child: MetricSelector(
-                          metrics: metrics,
-                          selectedMetricKey: _selectedMetricKey,
-                          onMetricSelected: (key) {
-                            setState(() {
-                              _selectedMetricKey = key;
-                            });
-                            _loadLeaderboard();
-                          }),
+                ],
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10, bottom: 18),
+                child: MetricSelector(
+                  metrics: metrics,
+                  selectedMetricKey: _selectedMetricKey,
+                  onMetricSelected: (key) {
+                    setState(() {
+                      _selectedMetricKey = key;
+                    });
+                    _loadLeaderboard();
+                  },
+                ),
+              ),
+            ),
+            if (snapshot.connectionState == ConnectionState.waiting)
+              const SliverToBoxAdapter(
+                child: SearchResultSkeleton(count: 6),
+              )
+            else if (!snapshot.hasData || snapshot.data!.isEmpty)
+              SliverFillRemaining(
+                child: Center(
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      l10n.noData,
+                      style: FolioTypography.body(color: t.inkSecondary, fontSize: 15),
                     ),
                   ),
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    const SliverFillRemaining(
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (!snapshot.hasData || snapshot.data!.isEmpty)
-                    SliverFillRemaining(
-                      child: Center(
-                          child: Text(l10n.noData,
-                              style: GoogleFonts.outfit(color: Colors.grey))),
-                    )
-                  else
-                    SliverList(
-                      delegate: SliverChildListDelegate([
-                        const SizedBox(height: 10),
-                        LeaderboardPodium(
-                            topThree: snapshot.data!.take(3).toList(),
-                            selectedMetricKey: _selectedMetricKey,
-                            metrics: metrics),
-                        const SizedBox(height: 30),
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.white70,
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(35)),
-                            border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
-                          ),
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 20),
-                              ...snapshot.data!.sublist(snapshot.data!.length > 3 ? 3 : snapshot.data!.length).asMap().entries.map((entry) {
-                                return LeaderboardTile(
-                                  user: entry.value,
-                                  rank: entry.key + 4,
-                                  selectedMetricKey: _selectedMetricKey,
-                                  metrics: metrics,
-                                );
-                              }),
-                              const SizedBox(height: 100),
-                            ],
-                          ),
-                        ),
-                      ]),
+                ),
+              )
+            else
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  const SizedBox(height: 6),
+                  LeaderboardPodium(
+                    topThree: snapshot.data!.take(3).toList(),
+                    selectedMetricKey: _selectedMetricKey,
+                    metrics: metrics,
+                  ),
+                  const SizedBox(height: 22),
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: t.surfaceCard,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(FolioMetrics.outerRadius),
+                      ),
+                      border: Border.all(
+                        color: t.borderSubtle,
+                        width: FolioMetrics.hairline,
+                      ),
                     ),
-                ],
-              );
-            },
-          ),
-        ),
-      ],
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        ...snapshot.data!
+                            .sublist(snapshot.data!.length > 3 ? 3 : snapshot.data!.length)
+                            .asMap()
+                            .entries
+                            .map((entry) {
+                          return LeaderboardTile(
+                            user: entry.value,
+                            rank: entry.key + 4,
+                            selectedMetricKey: _selectedMetricKey,
+                            metrics: metrics,
+                          );
+                        }),
+                        const SizedBox(height: 96),
+                      ],
+                    ),
+                  ),
+                ]),
+              ),
+          ],
+        );
+      },
     );
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: t.bgCanvas,
       body: isDesktop
           ? Center(
               child: ConstrainedBox(

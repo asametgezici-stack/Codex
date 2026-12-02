@@ -1,12 +1,14 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../providers/theme_mode_provider.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'web/profile/web_settings_screen.dart';
 
@@ -16,11 +18,11 @@ import 'auth_screen.dart';
 import 'blocked_users_screen.dart';
 import 'legal_disclosure_screen.dart';
 import '../services/settings_service.dart';
+import '../services/user_session_stream.dart';
 import '../widgets/settings/settings_header.dart';
 import '../widgets/settings/application_dialogs.dart';
 import '../widgets/settings/manage_subscription_dialog.dart';
 import '../widgets/profile/change_password_dialog.dart';
-import 'subscribers_screen.dart';
 import 'my_subscriptions_screen.dart';
 import 'codex_wrapped_screen.dart';
 import 'reading_challenges_screen.dart';
@@ -40,50 +42,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _service = SettingsService();
 
   void _showTextDialog(BuildContext context, String title, String content) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     showDialog(
       context: context,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-            ),
-          ),
-          backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-          title: Text(
-            title,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18),
-          ),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Text(
-                content,
-                style: GoogleFonts.outfit(
-                  fontSize: 14,
-                  height: 1.6,
-                  color: isDark ? Colors.white70 : Colors.black87,
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(
-                AppLocalizations.of(context)!.close.toUpperCase(),
-                style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w700,
-                  color: Colors.orange,
-                ),
-              ),
-            ),
-          ],
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
+        backgroundColor: t.surfaceCard,
+        title: Text(
+          title,
+          style: FolioTypography.display(
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
+            color: t.inkPrimary,
+          ),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Text(
+              content,
+              style: FolioTypography.body(
+                fontSize: 14,
+                height: 1.6,
+                color: t.inkSecondary,
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          FolioTactileButton(
+            label: AppLocalizations.of(context)!.close.toUpperCase(),
+            height: 38,
+            variant: FolioButtonVariant.tonalSurface,
+            onPressed: () => Navigator.pop(ctx),
+          ),
+        ],
       ),
     );
   }
@@ -103,90 +100,100 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _startDeleteProcess(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final isTr = l10n.localeName == 'tr';
     showDialog(
       context: context,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-            ),
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        backgroundColor: t.surfaceCard,
+        title: Text(
+          l10n.deleteAccount,
+          style: FolioTypography.display(
+            color: t.statusDanger,
+            fontWeight: FontWeight.w800,
+            fontSize: 18,
           ),
-          backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-          title: Text(
-            l10n.deleteAccount,
-            style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.w700, fontSize: 18),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.deleteAccountWarning,
-                style: GoogleFonts.outfit(
-                  fontSize: 14,
-                  height: 1.5,
-                  color: isDark ? Colors.white70 : Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                isTr
-                    ? 'Not: Aktif App Store veya Google Play aboneliğiniz varsa hesap silme işlemi aboneliği otomatik iptal etmez; mağaza abonelik ayarlarından ayrıca iptal edilmelidir.'
-                    : 'Note: If you have an active App Store or Google Play subscription, deleting your account does not automatically cancel it. Please cancel it separately in your store subscription settings.',
-                style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  height: 1.4,
-                  color: Colors.orangeAccent,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(
-                l10n.cancel.toUpperCase(),
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.deleteAccountWarning,
+              style: FolioTypography.body(
+                fontSize: 14,
+                height: 1.5,
+                color: t.inkSecondary,
               ),
             ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                final currentUser = FirebaseAuth.instance.currentUser;
-                final providers =
-                    currentUser?.providerData.map((p) => p.providerId).toSet() ?? {};
-                final hasPasswordProvider = providers.contains('password') &&
-                    !providers.contains('apple.com') &&
-                    !providers.contains('google.com');
-                if (hasPasswordProvider) {
-                  _showPasswordConfirmation(context);
-                } else {
-                  _showSocialDeleteConfirmation(context, providers);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text(
-                l10n.continueBtn,
-                style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700),
+            const SizedBox(height: 12),
+            Text(
+              isTr
+                  ? 'Not: Aktif App Store veya Google Play aboneliğiniz varsa hesap silme işlemi aboneliği otomatik iptal etmez; mağaza abonelik ayarlarından ayrıca iptal edilmelidir.'
+                  : 'Note: If you have an active App Store or Google Play subscription, deleting your account does not automatically cancel it. Please cancel it separately in your store subscription settings.',
+              style: FolioTypography.body(
+                fontSize: 12,
+                height: 1.45,
+                color: t.signalCoral,
               ),
             ),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              l10n.cancel.toUpperCase(),
+              style: FolioTypography.body(
+                fontWeight: FontWeight.w600,
+                color: t.inkMuted,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              final currentUser = FirebaseAuth.instance.currentUser;
+              final providers =
+                  currentUser?.providerData.map((p) => p.providerId).toSet() ?? {};
+              final hasPasswordProvider = providers.contains('password') &&
+                  !providers.contains('apple.com') &&
+                  !providers.contains('google.com');
+              if (hasPasswordProvider) {
+                _showPasswordConfirmation(context);
+              } else {
+                _showSocialDeleteConfirmation(context, providers);
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: t.statusDanger,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              ),
+            ),
+            child: Text(
+              l10n.continueBtn,
+              style: FolioTypography.display(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   void _showSocialDeleteConfirmation(BuildContext context, Set<String> providers) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final isTr = l10n.localeName == 'tr';
     final isApple = providers.contains('apple.com');
     bool isLoading = false;
@@ -196,95 +203,107 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setState) => BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-              side: BorderSide(
-                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+        builder: (context, setState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          backgroundColor: t.surfaceCard,
+          title: Text(
+            l10n.securityCheck,
+            style: FolioTypography.display(
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+              color: t.inkPrimary,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isTr
+                    ? (isApple
+                        ? 'Hesabınızı kalıcı olarak silmek için Apple kimliğinizi doğrulayın.'
+                        : 'Hesabınızı kalıcı olarak silmek için Google hesabınızı doğrulayın.')
+                    : (isApple
+                        ? 'Verify with Sign in with Apple to permanently delete your account.'
+                        : 'Verify with your Google account to permanently delete your account.'),
+                style: FolioTypography.body(
+                  fontSize: 14,
+                  color: t.inkSecondary,
+                ),
               ),
-            ),
-            backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-            title: Text(
-              l10n.securityCheck,
-              style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              if (errorMessage != null) ...[
+                const SizedBox(height: 12),
                 Text(
-                  isTr
-                      ? (isApple
-                          ? 'Hesabınızı kalıcı olarak silmek için Apple kimliğinizi doğrulayın.'
-                          : 'Hesabınızı kalıcı olarak silmek için Google hesabınızı doğrulayın.')
-                      : (isApple
-                          ? 'Verify with Sign in with Apple to permanently delete your account.'
-                          : 'Verify with your Google account to permanently delete your account.'),
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
+                  errorMessage!,
+                  style: FolioTypography.body(fontSize: 13, color: t.statusDanger),
                 ),
-                if (errorMessage != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    errorMessage!,
-                    style: GoogleFonts.outfit(fontSize: 13, color: Colors.redAccent),
-                  ),
-                ],
-                if (isLoading)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16),
-                    child: Center(child: CircularProgressIndicator(color: Colors.redAccent)),
-                  ),
               ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: isLoading ? null : () => Navigator.pop(ctx),
-                child: Text(
-                  l10n.cancel.toUpperCase(),
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey),
+              if (isLoading)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Center(
+                    child: CircularProgressIndicator(color: t.statusDanger),
+                  ),
                 ),
-              ),
-              ElevatedButton(
-                onPressed: isLoading
-                    ? null
-                    : () async {
-                        setState(() {
-                          isLoading = true;
-                          errorMessage = null;
-                        });
-                        final nav = Navigator.of(context);
-                        try {
-                          await _service.deleteAccount();
-                          if (ctx.mounted) {
-                            Navigator.pop(ctx);
-                          }
-                          if (!mounted) return;
-                          nav.popUntil((route) => route.isFirst);
-                        } catch (e) {
-                          setState(() {
-                            isLoading = false;
-                            errorMessage = isTr
-                                ? 'Doğrulama veya silme başarısız: $e'
-                                : 'Verification or deletion failed: $e';
-                          });
-                        }
-                      },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text(
-                  l10n.delete.toUpperCase(),
-                  style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700),
-                ),
-              ),
             ],
           ),
+          actions: [
+            TextButton(
+              onPressed: isLoading ? null : () => Navigator.pop(ctx),
+              child: Text(
+                l10n.cancel.toUpperCase(),
+                style: FolioTypography.body(
+                  fontWeight: FontWeight.w600,
+                  color: t.inkMuted,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: isLoading
+                  ? null
+                  : () async {
+                      setState(() {
+                        isLoading = true;
+                        errorMessage = null;
+                      });
+                      final nav = Navigator.of(context);
+                      try {
+                        await _service.deleteAccount();
+                        if (ctx.mounted) {
+                          Navigator.pop(ctx);
+                        }
+                        if (!mounted) return;
+                        nav.popUntil((route) => route.isFirst);
+                      } catch (e) {
+                        setState(() {
+                          isLoading = false;
+                          errorMessage = isTr
+                              ? 'Doğrulama veya silme başarısız: $e'
+                              : 'Verification or deletion failed: $e';
+                        });
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: t.statusDanger,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+              ),
+              child: Text(
+                l10n.delete.toUpperCase(),
+                style: FolioTypography.display(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -293,7 +312,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showPasswordConfirmation(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final passwordController = TextEditingController();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     bool isLoading = false;
     String? errorMessage;
 
@@ -301,94 +320,115 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setState) => BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-              side: BorderSide(
-                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-              ),
+        builder: (context, setState) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          ),
+          backgroundColor: t.surfaceCard,
+          title: Text(
+            l10n.securityCheck,
+            style: FolioTypography.display(
+              fontWeight: FontWeight.w800,
+              fontSize: 18,
+              color: t.inkPrimary,
             ),
-            backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-            title: Text(
-              l10n.securityCheck,
-              style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.enterPasswordConfirm,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  style: GoogleFonts.outfit(fontSize: 14),
-                  decoration: InputDecoration(
-                    labelText: l10n.password,
-                    labelStyle: GoogleFonts.outfit(fontSize: 13),
-                    errorText: errorMessage,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-                if (isLoading)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16),
-                    child: CircularProgressIndicator(color: Colors.redAccent),
-                  ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: isLoading ? null : () => Navigator.pop(ctx),
-                child: Text(
-                  l10n.cancel.toUpperCase(),
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.enterPasswordConfirm,
+                style: FolioTypography.body(
+                  fontSize: 14,
+                  color: t.inkSecondary,
                 ),
               ),
-              ElevatedButton(
-                onPressed: isLoading
-                    ? null
-                    : () async {
-                        setState(() {
-                          isLoading = true;
-                          errorMessage = null;
-                        });
-                        final nav = Navigator.of(context);
-                        try {
-                          await _service.deleteAccount(passwordController.text);
-                          if (ctx.mounted) {
-                            Navigator.pop(ctx);
-                          }
-                          if (!mounted) return;
-                          nav.popUntil((route) => route.isFirst);
-                        } on FirebaseAuthException catch (_) {
-                          setState(() {
-                            isLoading = false;
-                            errorMessage = l10n.passwordWrong;
-                          });
-                        }
-                      },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text(
-                  l10n.delete.toUpperCase(),
-                  style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                style: FolioTypography.body(fontSize: 14, color: t.inkPrimary),
+                decoration: InputDecoration(
+                  labelText: l10n.password,
+                  labelStyle: FolioTypography.body(fontSize: 13, color: t.inkMuted),
+                  errorText: errorMessage,
+                  filled: true,
+                  fillColor: t.surfaceElevated,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    borderSide: BorderSide(color: t.borderSubtle),
+                  ),
                 ),
               ),
+              if (isLoading)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Center(
+                    child: CircularProgressIndicator(color: t.statusDanger),
+                  ),
+                ),
             ],
           ),
+          actions: [
+            TextButton(
+              onPressed: isLoading ? null : () => Navigator.pop(ctx),
+              child: Text(
+                l10n.cancel.toUpperCase(),
+                style: FolioTypography.body(
+                  fontWeight: FontWeight.w600,
+                  color: t.inkMuted,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: isLoading
+                  ? null
+                  : () async {
+                      setState(() {
+                        isLoading = true;
+                        errorMessage = null;
+                      });
+                      final nav = Navigator.of(context);
+                      try {
+                        await _service.deleteAccount(passwordController.text);
+                        if (ctx.mounted) {
+                          Navigator.pop(ctx);
+                        }
+                        if (!mounted) return;
+                        nav.popUntil((route) => route.isFirst);
+                      } on FirebaseAuthException catch (_) {
+                        setState(() {
+                          isLoading = false;
+                          errorMessage = l10n.passwordWrong;
+                        });
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: t.statusDanger,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                ),
+              ),
+              child: Text(
+                l10n.delete.toUpperCase(),
+                style: FolioTypography.display(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        passwordController.dispose();
+      });
+    });
   }
 
   @override
@@ -399,32 +439,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
 
     final user = FirebaseAuth.instance.currentUser;
+    final t = context.folio;
     if (user == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: Center(
+          child: CircularProgressIndicator(color: t.signalCoral),
+        ),
+      );
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0C13) : const Color(0xFFF7F7FA),
+      backgroundColor: t.bgCanvas,
       appBar: AppBar(
-        title: Text(
-          l10n.settings,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
-            letterSpacing: -0.4,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        leadingWidth: Navigator.canPop(context) ? 58 : 0,
+        leading: Navigator.canPop(context)
+            ? Padding(
+                padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
+                child: FolioIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  size: 40,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              )
+            : null,
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.settings),
+                backgroundColor: t.surfaceElevated,
+                textColor: t.inkPrimary,
+                borderColor: t.borderSubtle,
+                fontSize: 12.5,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ),
+          ],
+        ),
         centerTitle: false,
       ),
       body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
+        stream: UserSessionStream.instance.streamFor(user.uid),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SingleChildScrollView(child: SearchResultSkeleton(count: 6));
           }
           final userData = snapshot.data!.data() as Map<String, dynamic>?;
           final bool isAdmin = userData?['role'] == 'admin';
@@ -470,7 +537,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     isDark: isDark,
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => SubscribersScreen(writerId: user.uid)),
+                      MaterialPageRoute(
+                        builder: (context) => MySubscriptionsScreen(
+                          currentUserId: user.uid,
+                          initialTabIndex: 1,
+                        ),
+                      ),
                     ),
                   ),
                 _buildSettingTile(
@@ -641,252 +713,196 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildAdminPanel(AppLocalizations l10n) => Container(
-        margin: const EdgeInsets.only(bottom: 20),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF1F1D2B), Color(0xFF14131C)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: Colors.orange.withValues(alpha: 0.35),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.orange.withValues(alpha: 0.12),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+  Widget _buildAdminPanel(AppLocalizations l10n) {
+    final t = context.folio;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      decoration: BoxDecoration(
+        color: t.contrastBlock,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(
+          color: t.signalCoral.withValues(alpha: 0.45),
+          width: 1.2,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const AdminScreen()),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(Icons.admin_panel_settings_rounded, color: Colors.orange, size: 24),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.adminPanel,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.adminPanelSubtitle,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white60,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const AdminScreen()),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: t.signalCoral.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                    border: Border.all(
+                      color: t.signalCoral.withValues(alpha: 0.35),
+                      width: FolioMetrics.hairline,
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.white38),
-                ],
-              ),
+                  child: Icon(
+                    Icons.admin_panel_settings_rounded,
+                    color: t.signalCoral,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.adminPanel,
+                        style: FolioTypography.display(
+                          color: t.contrastInk,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.adminPanelSubtitle,
+                        style: FolioTypography.body(
+                          color: t.contrastInk.withValues(alpha: 0.72),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 15,
+                  color: t.contrastInk.withValues(alpha: 0.5),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _buildSectionTitle(String title, bool isDark) => Padding(
-        padding: const EdgeInsets.only(left: 6, bottom: 8, top: 6),
-        child: Row(
-          children: [
-            Container(
-              width: 3.5,
-              height: 12,
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              title.toUpperCase(),
-              style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white60 : Colors.grey.shade600,
-                fontSize: 11,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ],
+        padding: const EdgeInsets.only(left: 2, bottom: 8, top: 6),
+        child: FolioSectionHeader(
+          title: title,
+          padding: EdgeInsets.zero,
         ),
       );
 
-  Widget _buildSettingCard(List<Widget> children, bool isDark) => Container(
-        margin: const EdgeInsets.only(bottom: 20),
-        decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF161522).withValues(alpha: 0.85)
-              : Colors.white.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.05),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+  Widget _buildSettingCard(List<Widget> children, bool isDark) {
+    final t = context.folio;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      decoration: BoxDecoration(
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(
+          color: t.borderSubtle,
+          width: FolioMetrics.hairline,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Column(children: children),
-        ),
-      );
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+  }
 
   Widget _buildThemeModeTile(AppLocalizations l10n, bool isDark) {
     final mode = ref.watch(themeModeProvider);
-    final (label, icon, color) = switch (mode) {
-      ThemeMode.light => (l10n.themeLight, Icons.light_mode_rounded, Colors.amber),
-      ThemeMode.dark => (l10n.themeDark, Icons.dark_mode_rounded, Colors.indigoAccent),
-      ThemeMode.system => (l10n.themeSystem, Icons.brightness_auto_rounded, Colors.teal),
-    };
-    return _buildSettingTile(
-      icon: icon,
-      iconColor: color,
-      title: l10n.themeTitle,
-      subtitle: label,
-      isDark: isDark,
-      onTap: () => _showThemeModeDialog(l10n),
-    );
-  }
+    final t = context.folio;
+    final options = [
+      (ThemeMode.system, l10n.themeSystem, Icons.brightness_auto_rounded),
+      (ThemeMode.light, l10n.themeLight, Icons.light_mode_rounded),
+      (ThemeMode.dark, l10n.themeDark, Icons.dark_mode_rounded),
+    ];
 
-  void _showThemeModeDialog(AppLocalizations l10n) {
-    final current = ref.read(themeModeProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    showDialog(
-      context: context,
-      builder: (ctx) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-            ),
-          ),
-          backgroundColor: isDark ? const Color(0xFF161522) : Colors.white,
-          title: Text(
-            l10n.chooseTheme,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 18),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              _themeOption(
-                ctx,
-                ThemeMode.system,
-                current,
-                l10n.themeSystem,
-                l10n.followDeviceSetting,
-                Icons.brightness_auto_rounded,
-                Colors.teal,
-              ),
-              _themeOption(
-                ctx,
-                ThemeMode.light,
-                current,
-                l10n.themeLight,
-                l10n.brightTheme,
-                Icons.light_mode_rounded,
-                Colors.amber,
-              ),
-              _themeOption(
-                ctx,
-                ThemeMode.dark,
-                current,
-                l10n.themeDark,
-                l10n.darkThemeDesc,
-                Icons.dark_mode_rounded,
-                Colors.indigoAccent,
+              Icon(Icons.palette_outlined, size: 19, color: t.signalCoral),
+              const SizedBox(width: 10),
+              Text(
+                l10n.themeTitle,
+                style: FolioTypography.display(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: t.inkPrimary,
+                ),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(
-                l10n.cancel.toUpperCase(),
-                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: Colors.grey),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+              border: Border.all(
+                color: t.borderSubtle,
+                width: FolioMetrics.hairline,
               ),
             ),
-          ],
-        ),
+            child: Row(
+              children: options.map((opt) {
+                final (optMode, optLabel, optIcon) = opt;
+                final selected = mode == optMode;
+                return Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => ref.read(themeModeProvider.notifier).setMode(optMode),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: selected ? t.contrastBlock : Colors.transparent,
+                        borderRadius: BorderRadius.circular(
+                          FolioMetrics.midRadius - 4,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            optIcon,
+                            size: 15,
+                            color: selected ? t.contrastInk : t.inkSecondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              optLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FolioTypography.mono(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: selected ? t.contrastInk : t.inkSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _themeOption(
-    BuildContext ctx,
-    ThemeMode mode,
-    ThemeMode current,
-    String label,
-    String subtitle,
-    IconData icon,
-    Color color,
-  ) {
-    final isSelected = mode == current;
-    final isDark = Theme.of(ctx).brightness == Brightness.dark;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(vertical: 2),
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: color, size: 22),
-      ),
-      title: Text(
-        label,
-        style: GoogleFonts.outfit(
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected ? Colors.orange : (isDark ? Colors.white : Colors.black87),
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-      ),
-      trailing: isSelected
-          ? const Icon(Icons.check_circle_rounded, color: Colors.orange, size: 20)
-          : null,
-      onTap: () {
-        ref.read(themeModeProvider.notifier).setMode(mode);
-        Navigator.pop(ctx);
-      },
     );
   }
 
@@ -899,65 +915,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     VoidCallback? onTap,
     bool isDestructive = false,
     required bool isDark,
-  }) =>
-      Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: iconColor.withValues(alpha: 0.2),
-                      width: 0.8,
-                    ),
+  }) {
+    final t = context.folio;
+    final effectiveColor = isDestructive ? t.statusDanger : iconColor;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: effectiveColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 2),
+                  border: Border.all(
+                    color: effectiveColor.withValues(alpha: 0.24),
+                    width: FolioMetrics.hairline,
                   ),
-                  child: Icon(icon, color: iconColor, size: 20),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                child: Icon(icon, color: effectiveColor, size: 19),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: FolioTypography.display(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        color: isDestructive ? t.statusDanger : t.inkPrimary,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
                       Text(
-                        title,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14.5,
-                          color: isDestructive
-                              ? Colors.redAccent
-                              : (isDark ? Colors.white : const Color(0xFF1D1C2B)),
+                        subtitle,
+                        style: FolioTypography.body(
+                          fontSize: 12,
+                          color: t.inkMuted,
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            color: isDark ? Colors.white54 : Colors.grey.shade600,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
-                trailing ??
-                    Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 13,
-                      color: isDark ? Colors.white24 : Colors.grey.shade400,
-                    ),
-              ],
-            ),
+              ),
+              trailing ??
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 13,
+                    color: t.inkMuted,
+                  ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }

@@ -1,16 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/chat_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../widgets/chat/chat_list_tabs.dart';
+import '../../widgets/mobile/folio_bento.dart';
+import '../../widgets/mobile/folio_buttons.dart';
 import 'new_message_search_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'package:codex_app/screens/chat/tabs/channels_tab.dart'; // Import ChannelsTab
-import 'package:codex_app/screens/chat/channels/create_channel_screen.dart'; // Import CreateChannel
+import 'package:codex_app/screens/chat/tabs/channels_tab.dart';
+import 'package:codex_app/screens/chat/channels/create_channel_screen.dart';
 import '../web/web_chat_screen.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -24,21 +25,20 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _messagesBadgeCount = 0;
-  int _matchesBadgeCount = 0;
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(_handleTabSelection); // Listen to changes
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_handleTabSelection);
     if (currentUserId.isNotEmpty) {
       ChatService().resetUnreadMessagesCount(currentUserId);
     }
   }
 
   void _handleTabSelection() {
-    if (mounted) setState(() {}); // Rebuild to update FAB
+    if (mounted) setState(() {});
   }
 
   @override
@@ -48,19 +48,11 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
     super.dispose();
   }
 
-  void _updateBadgeCount(int index, int count) {
-    if (index == 0) {
-      if (_messagesBadgeCount != count) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(() => _messagesBadgeCount = count);
-        });
-      }
-    } else if (index == 2) {
-      if (_matchesBadgeCount != count) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(() => _matchesBadgeCount = count);
-        });
-      }
+  void _updateBadgeCount(int count) {
+    if (_messagesBadgeCount != count) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _messagesBadgeCount = count);
+      });
     }
   }
 
@@ -73,189 +65,150 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
       return WebChatScreen(isDarkMode: isDarkMode);
     }
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: isDarkMode
-              ? const Color(0xFF0D0D1A).withValues(alpha: 0.8)
-              : Colors.grey.shade50.withValues(alpha: 0.8),
-          elevation: 0,
-          flexibleSpace: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                color: isDarkMode
-                    ? const Color(0xFF0D0D1A).withValues(alpha: 0.5)
-                    : Colors.grey.shade50.withValues(alpha: 0.5),
+    final t = context.folio;
+
+    return Scaffold(
+      backgroundColor: t.bgCanvas,
+      appBar: AppBar(
+        backgroundColor: t.bgCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 62,
+        title: Row(
+          children: [
+            Flexible(
+              child: FolioMonoBadge(
+                label: folioUpper(context, l10n.messages),
+                backgroundColor: t.contrastBlock,
+                textColor: t.contrastInk,
+                borderColor: t.contrastBlock,
+                fontSize: 13,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5.5,
+                ),
               ),
-            ),
-          ),
-          title: Text(
-            l10n.messages,
-            style: GoogleFonts.outfit(
-              color: isDarkMode ? Colors.white : Colors.black87,
-              fontWeight: FontWeight.w800,
-              fontSize: 22,
-              letterSpacing: -0.5,
-            ),
-          ),
-          actions: [
-            IconButton(
-              icon: Icon(
-                Icons.search,
-                color: isDarkMode ? Colors.white70 : Colors.black87,
-              ),
-              onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (c) => const NewMessageSearchScreen())),
             ),
           ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(25),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: Container(
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDarkMode
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(
-                        color: isDarkMode
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.04),
-                      ),
-                    ),
-                    child: TabBar(
-                      controller: _tabController,
-                      indicator: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                        ),
-                        borderRadius: BorderRadius.circular(25),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF7C4DFF).withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      labelColor: Colors.white,
-                      unselectedLabelColor:
-                          isDarkMode ? Colors.white54 : Colors.black54,
-                      labelStyle: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w700, fontSize: 13),
-                      unselectedLabelStyle: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w500, fontSize: 13),
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      dividerColor: Colors.transparent,
-                      tabs: [
-                        Tab(
-                            child: Badge(
-                                label: Text('$_messagesBadgeCount'),
-                                isLabelVisible: _messagesBadgeCount > 0,
-                                child: Text(l10n.messages))),
-                        Tab(child: Text(l10n.channels)),
-                        Tab(
-                            child: Badge(
-                                label: Text('$_matchesBadgeCount'),
-                                isLabelVisible: _matchesBadgeCount > 0,
-                                child: Text(l10n.explore))),
-                      ],
-                    ),
-                  ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FolioIconButton(
+              icon: Icons.search_rounded,
+              tooltip: l10n.search,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => const NewMessageSearchScreen(),
                 ),
               ),
             ),
           ),
-        ),
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: isDarkMode
-                  ? [const Color(0xFF0D0D1A), const Color(0xFF0A0A14)]
-                  : [Colors.grey.shade50, const Color(0xFFEDEEF0)],
-            ),
-          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
           child: Padding(
-            padding: const EdgeInsets.only(top: 0),
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                MessagesTab(
-                    onUnreadCountChanged: (c) => _updateBadgeCount(0, c)),
-                ChannelsTab(onUnreadCountChanged: (_) {}), // Channels Tab
-                MatchesTab(
-                    onUnreadCountChanged: (c) => _updateBadgeCount(2, c)),
-              ],
-            ),
-          ),
-        ),
-        floatingActionButton: _tabController.index == 0
-            ? Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFDD2476).withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Container(
+              height: 42,
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: t.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
                 ),
-                child: FloatingActionButton(
-                  onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (c) => const NewMessageSearchScreen())),
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  highlightElevation: 0,
-                  child: const Icon(Icons.message, color: Colors.white),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                indicator: BoxDecoration(
+                  color: t.contrastBlock,
+                  borderRadius: BorderRadius.circular(11),
                 ),
-              )
-            : _tabController.index == 1
-                ? Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF7C4DFF), Color(0xFFDD2476)],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFDD2476).withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
+                labelColor: t.contrastInk,
+                unselectedLabelColor: t.inkSecondary,
+                labelStyle: FolioTypography.mono(
+                  color: t.contrastInk,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+                unselectedLabelStyle: FolioTypography.mono(
+                  color: t.inkSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                tabs: [
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(l10n.messages),
+                        if (_messagesBadgeCount > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: t.signalCoral,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '$_messagesBadgeCount',
+                              style: FolioTypography.mono(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
-                    child: FloatingActionButton(
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (c) => const CreateChannelScreen())),
-                      backgroundColor: Colors.transparent,
-                      elevation: 0,
-                      highlightElevation: 0,
-                      child: const Icon(Icons.add, color: Colors.white),
-                    ),
-                  )
-                : null, // No FAB for Matches tab
+                  ),
+                  Tab(child: Text(l10n.channels)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          MessagesTab(onUnreadCountChanged: _updateBadgeCount),
+          ChannelsTab(onUnreadCountChanged: (_) {}),
+        ],
+      ),
+      floatingActionButton: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => _tabController.index == 0
+                ? const NewMessageSearchScreen()
+                : const CreateChannelScreen(),
+          ),
+        ),
+        child: Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            color: t.signalCoral,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: t.contrastBlock,
+              width: 1.5,
+            ),
+          ),
+          child: Icon(
+            _tabController.index == 0 ? Icons.edit_square : Icons.add_rounded,
+            color: Colors.white,
+            size: 24,
+          ),
+        ),
       ),
     );
   }

@@ -1,10 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/leaderboard_service.dart';
 import '../../screens/public_profile_screen.dart';
 import '../../database/models/cached_user.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../common/codex_cached_image.dart';
+import '../mobile/folio_bento.dart';
 import '../user_badge_widget.dart';
 
 class LeaderboardPodium extends StatelessWidget {
@@ -23,68 +24,81 @@ class LeaderboardPodium extends StatelessWidget {
   Widget build(BuildContext context) {
     if (topThree.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (topThree.length >= 2) _buildPodiumItem(context, topThree[1], 2, Colors.grey, l10n),
-        _buildPodiumItem(context, topThree[0], 1, const Color(0xFFFFD700), l10n),
-        if (topThree.length >= 3) _buildPodiumItem(context, topThree[2], 3, const Color(0xFFCD7F32), l10n),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (topThree.length >= 2)
+            Expanded(child: _buildPodiumItem(context, topThree[1], 2, t.petrolTeal, l10n)),
+          const SizedBox(width: 6),
+          Expanded(child: _buildPodiumItem(context, topThree[0], 1, t.signalCoral, l10n)),
+          const SizedBox(width: 6),
+          if (topThree.length >= 3)
+            Expanded(child: _buildPodiumItem(context, topThree[2], 3, t.inkSecondary, l10n)),
+        ],
+      ),
     );
   }
 
   Widget _buildPodiumItem(
-      BuildContext context, CachedUser user, int rank, Color color, AppLocalizations l10n) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+      BuildContext context, CachedUser user, int rank, Color accent, AppLocalizations l10n) {
+    final t = context.folio;
     final score = LeaderboardService.getScore(user, selectedMetricKey);
     final String scoreFormatted = score > 10000 ? "${(score / 1000).toStringAsFixed(1)}K" : "$score";
-    final double avatarRadius = rank == 1 ? 40 : 32;
+    final double avatarRadius = rank == 1 ? 36 : 28;
+    final bool isFirst = rank == 1;
 
     return GestureDetector(
       onTap: () => Navigator.push(
-          context, MaterialPageRoute(builder: (context) => PublicProfileScreen(userId: user.uid))),
+        context,
+        MaterialPageRoute(builder: (context) => PublicProfileScreen(userId: user.uid)),
+      ),
       child: Column(
         children: [
           Stack(
             alignment: Alignment.topCenter,
+            clipBehavior: Clip.none,
             children: [
-              if (rank == 1)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8.0),
-                  child: Icon(Icons.emoji_events, color: Colors.amber, size: 28),
+              if (isFirst)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Icon(Icons.emoji_events_rounded, color: t.signalCoral, size: 24),
                 ),
               Padding(
-                padding: EdgeInsets.only(top: rank == 1 ? 25 : 0),
+                padding: EdgeInsets.only(top: isFirst ? 24 : 0),
                 child: Container(
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: color.withOpacity(0.8), width: 2),
-                    boxShadow: [
-                      BoxShadow(color: color.withOpacity(0.3), blurRadius: 15, spreadRadius: 2)
-                    ],
+                    border: Border.all(color: accent, width: isFirst ? 2.5 : 1.5),
                   ),
-                  child: CircleAvatar(
+                  child: CodexAvatar(
+                    imageUrl: user.photoURL,
+                    name: user.displayName ?? user.username,
                     radius: avatarRadius,
-                    backgroundImage: NetworkImage(user.photoURL ?? "https://picsum.photos/150"),
                   ),
                 ),
               ),
               Positioned(
-                bottom: 0,
+                bottom: -6,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                    color: isFirst ? t.contrastBlock : accent,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: t.bgCanvas, width: 1.5),
                   ),
                   child: Text(
-                    "#$rank",
-                    style: GoogleFonts.outfit(
-                        color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                    "0$rank",
+                    style: FolioTypography.mono(
+                      color: isFirst ? t.contrastInk : Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -93,49 +107,43 @@ class LeaderboardPodium extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             user.displayName ?? user.username,
-            style: GoogleFonts.outfit(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-              color: isDark ? Colors.white : Colors.black87,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FolioTypography.body(
+              color: t.inkPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: isFirst ? 14 : 12.5,
             ),
             textAlign: TextAlign.center,
           ),
           UserBadgeWidget(userData: user.toMap(), iconSize: 14),
           const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
-                ),
-                child: Text(
-                  "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}",
-                  style: GoogleFonts.outfit(
-                    color: isDark ? Colors.orange.shade300 : Colors.orange.shade800,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+          FolioMonoBadge(
+            label: "$scoreFormatted ${metrics[selectedMetricKey] ?? ""}".trim(),
+            backgroundColor: t.surfaceCard,
+            textColor: accent,
+            borderColor: t.borderSubtle,
+            fontSize: 9.5,
           ),
           const SizedBox(height: 10),
-          // Gradient Pedestal instead of solid block
           Container(
-            width: rank == 1 ? 90 : 70,
-            height: rank == 1 ? 60 : 40,
+            width: double.infinity,
+            height: isFirst ? 64 : (rank == 2 ? 46 : 36),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [color.withOpacity(0.8), color.withOpacity(0.2)],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+              color: isFirst ? t.contrastBlock : t.surfaceCard,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+              border: Border.all(
+                color: isFirst ? t.contrastBlock : t.borderSubtle,
+                width: FolioMetrics.hairline,
               ),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              "#$rank",
+              style: FolioTypography.display(
+                color: isFirst ? t.contrastInk : t.inkSecondary,
+                fontSize: isFirst ? 20 : 16,
+              ),
             ),
           ),
         ],

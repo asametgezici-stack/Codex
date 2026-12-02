@@ -1,8 +1,11 @@
 import 'dart:math';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/xp_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_buttons.dart';
 
 /// Animated reader level badge with gradient ring that wraps around
 /// the user's profile photo. The ring colour changes per level.
@@ -26,6 +29,71 @@ class ReaderLevelBadge extends StatelessWidget {
     final progress = ReaderLevel.progressToNext(xp);
     final color = Color(level.color);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: size + 8,
+            height: size + 8,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: size + 8,
+                  height: size + 8,
+                  child: CustomPaint(
+                    painter: _LevelRingPainter(
+                      progress: progress,
+                      color: color,
+                      backgroundColor: t.borderSubtle,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: size - 4,
+                  height: size - 4,
+                  child: child,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: t.contrastBlock,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: t.bgCanvas, width: 1.5),
+                    ),
+                    child: Text(
+                      'Lv.${level.level}',
+                      style: FolioTypography.mono(
+                        color: t.contrastInk,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (showLabel) ...[
+            const SizedBox(height: 4),
+            Text(
+              level.name,
+              style: FolioTypography.mono(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -129,6 +197,58 @@ class XpProgressBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isTr = Localizations.localeOf(context).languageCode == 'tr';
 
+    if (!kIsWeb) {
+      final t = context.folio;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$xp XP',
+                style: FolioTypography.mono(
+                  color: color,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (next != null)
+                Text(
+                  isTr
+                      ? 'Sonraki: ${next.nameTr} (${next.requiredXp} XP)'
+                      : 'Next: ${next.name} (${next.requiredXp} XP)',
+                  style: FolioTypography.mono(
+                    color: t.inkMuted,
+                    fontSize: 10.5,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Container(
+            width: width,
+            height: 7,
+            decoration: BoxDecoration(
+              color: t.surfaceElevated,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: t.borderSubtle, width: 0.6),
+            ),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: progress,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(3.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -203,6 +323,76 @@ class LevelUpDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Color(newLevel.color);
     final l10n = AppLocalizations.of(context)!;
+
+    if (!kIsWeb) {
+      final t = context.folio;
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+        ),
+        backgroundColor: t.surfaceCard,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: color, width: 2.5),
+              ),
+              child: Center(
+                child: Text(
+                  '${newLevel.level}',
+                  style: FolioTypography.display(
+                    color: color,
+                    fontSize: 40,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.seviyeAtladin,
+              style: FolioTypography.display(
+                color: t.inkPrimary,
+                fontSize: 21,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isTr ? newLevel.nameTr : newLevel.name,
+              style: FolioTypography.body(
+                color: color,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.yeniProfilCercevenAktif,
+              textAlign: TextAlign.center,
+              style: FolioTypography.body(
+                color: t.inkSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          Center(
+            child: FolioTactileButton(
+              label: l10n.harikaExclamation,
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      );
+    }
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),

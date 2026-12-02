@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'dart:html' as html;
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:web/web.dart' as web;
 
+/// Web URL, browser history, and dynamic SEO metadata controller backed by `package:web`.
 class WebUrlHelper {
   static String _initialFullPath = '';
 
@@ -23,20 +24,20 @@ class WebUrlHelper {
     try {
       final current = getCurrentFullPath();
       if (current == path) return;
-      html.window.history.pushState(null, '', path);
+      web.window.history.pushState(null, '', path);
     } catch (_) {}
   }
 
   static void replaceUrl(String path) {
     try {
-      html.window.history.replaceState(null, '', path);
+      web.window.history.replaceState(null, '', path);
     } catch (_) {}
   }
 
   static String getCurrentPath() {
     try {
-      final path = html.window.location.pathname ?? '';
-      final hash = html.window.location.hash;
+      final path = web.window.location.pathname;
+      final hash = web.window.location.hash;
       if (hash.isNotEmpty) {
         return hash.replaceFirst('#', '');
       }
@@ -48,9 +49,10 @@ class WebUrlHelper {
 
   static String getCurrentFullPath() {
     try {
-      final pathname = html.window.location.pathname ?? '/';
-      final search = html.window.location.search ?? '';
-      final hash = html.window.location.hash;
+      final rawPath = web.window.location.pathname;
+      final pathname = rawPath.isEmpty ? '/' : rawPath;
+      final search = web.window.location.search;
+      final hash = web.window.location.hash;
       if (hash.isNotEmpty) {
         return hash.replaceFirst('#', '');
       }
@@ -62,7 +64,7 @@ class WebUrlHelper {
 
   static Map<String, String> getQueryParams() {
     try {
-      final uri = Uri.parse(html.window.location.href);
+      final uri = Uri.parse(web.window.location.href);
       return uri.queryParameters;
     } catch (_) {
       return {};
@@ -71,7 +73,9 @@ class WebUrlHelper {
 
   static void onPopState(void Function(String path) callback) {
     try {
-      html.window.onPopState.listen((event) {
+      web.EventStreamProviders.popStateEvent
+          .forTarget(web.window)
+          .listen((_) {
         callback(getCurrentFullPath());
       });
     } catch (_) {}
@@ -79,7 +83,7 @@ class WebUrlHelper {
 
   static void goBack() {
     try {
-      html.window.history.back();
+      web.window.history.back();
     } catch (_) {}
   }
 
@@ -88,7 +92,7 @@ class WebUrlHelper {
       final formattedTitle = title.isEmpty
           ? "Codex - Global Story & Novel Platform"
           : (title.contains("Codex") ? title : "$title - Codex");
-      html.document.title = formattedTitle;
+      web.document.title = formattedTitle;
       _setMetaProperty('og:title', formattedTitle);
       _setMetaName('twitter:title', formattedTitle);
     } catch (_) {}
@@ -97,17 +101,17 @@ class WebUrlHelper {
   static void updateLocale(String langCode) {
     try {
       final lower = langCode.toLowerCase().trim();
-      html.document.documentElement?.setAttribute('lang', lower);
+      web.document.documentElement?.setAttribute('lang', lower);
       _setMetaProperty('og:locale', '${lower}_${lower.toUpperCase()}');
     } catch (_) {}
   }
 
   static void setCanonical(String url) {
     try {
-      var el = html.document.querySelector('link[rel="canonical"]');
+      var el = web.document.querySelector('link[rel="canonical"]');
       if (el == null) {
-        el = html.LinkElement()..setAttribute('rel', 'canonical');
-        html.document.head?.append(el);
+        el = web.document.createElement('link')..setAttribute('rel', 'canonical');
+        web.document.head?.append(el);
       }
       el.setAttribute('href', url);
     } catch (_) {}
@@ -115,14 +119,15 @@ class WebUrlHelper {
 
   static void setStructuredData(Map<String, dynamic> jsonLd) {
     try {
-      var el = html.document.getElementById('dynamic-jsonld');
+      var el = web.document.getElementById('dynamic-jsonld');
       if (el == null) {
-        el = html.ScriptElement()
+        final script = web.document.createElement('script') as web.HTMLScriptElement
           ..id = 'dynamic-jsonld'
           ..type = 'application/ld+json';
-        html.document.head?.append(el);
+        web.document.head?.append(script);
+        el = script;
       }
-      el.text = jsonEncode(jsonLd);
+      el.textContent = jsonEncode(jsonLd);
     } catch (_) {}
   }
 
@@ -288,10 +293,10 @@ class WebUrlHelper {
 
   static void _setMetaProperty(String property, String content) {
     try {
-      var el = html.document.querySelector('meta[property="$property"]');
+      var el = web.document.querySelector('meta[property="$property"]');
       if (el == null) {
-        el = html.MetaElement()..setAttribute('property', property);
-        html.document.head?.append(el);
+        el = web.document.createElement('meta')..setAttribute('property', property);
+        web.document.head?.append(el);
       }
       el.setAttribute('content', content);
     } catch (_) {}
@@ -299,10 +304,10 @@ class WebUrlHelper {
 
   static void _setMetaName(String name, String content) {
     try {
-      var el = html.document.querySelector('meta[name="$name"]');
+      var el = web.document.querySelector('meta[name="$name"]');
       if (el == null) {
-        el = html.MetaElement()..setAttribute('name', name);
-        html.document.head?.append(el);
+        el = web.document.createElement('meta')..setAttribute('name', name);
+        web.document.head?.append(el);
       }
       el.setAttribute('content', content);
     } catch (_) {}

@@ -1,135 +1,237 @@
-import 'dart:ui';
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../data/literary_daily_quotes.dart';
+import '../../screens/main_screen.dart';
 import '../../screens/search_screen.dart';
 import '../../screens/story_detail_screen.dart';
-import '../../screens/main_screen.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
-/// Editorial magazine-style Daily Quote card connected to real-time Firestore
+class _ResolvedQuoteDisplay {
+  final String quoteText;
+  final String authorName;
+  final String storyTitle;
+  final String? storyId;
+  final String? coverUrl;
+  final bool isManualOverride;
+
+  const _ResolvedQuoteDisplay({
+    required this.quoteText,
+    required this.authorName,
+    required this.storyTitle,
+    required this.storyId,
+    required this.coverUrl,
+    required this.isManualOverride,
+  });
+}
+
+/// Editorial Kinetic Folio Daily Quote card connected to real-time Firestore
+/// (`app_config/daily_quote` and `daily_quotes`), supporting admin overrides and
+/// automatic daily rotation across 7 literary quotes in all 60 app languages.
 class CommunityQuoteCard extends StatelessWidget {
   const CommunityQuoteCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final String currentLang = Localizations.localeOf(context).languageCode.toLowerCase();
+    final String currentLang =
+        Localizations.localeOf(context).languageCode.toLowerCase();
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('app_config').doc('daily_quote').snapshots(),
-      builder: (context, snapshot) {
-        // Defensive error handling: If Firestore rule error or network error, fallback gracefully
-        if (snapshot.hasError) {
-          return _buildCardContent(
-            context: context,
-            isDark: isDark,
-            l10n: l10n,
-            quoteText: l10n.quoteSampleText,
-            authorName: l10n.quoteAuthor,
-            storyTitle: l10n.quoteStory,
-            storyId: null,
-            coverUrl: null,
-          );
-        }
+      stream: FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('daily_quote')
+          .snapshots(),
+      builder: (context, configSnap) {
+        return StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('daily_quotes')
+              .where('language', isEqualTo: currentLang)
+              .snapshots(),
+          builder: (context, poolSnap) {
+            final resolved = _resolveQuote(
+              l10n: l10n,
+              currentLang: currentLang,
+              configData: configSnap.data?.data() as Map<String, dynamic>?,
+              poolDocs: poolSnap.data?.docs ?? const [],
+              hasConfigError: configSnap.hasError,
+            );
 
-        final data = snapshot.data?.data() as Map<String, dynamic>?;
+            if (resolved == null) {
+              return const SizedBox.shrink();
+            }
 
-        // Multi-language resolution: Check device language, then 'en', then 'tr', then root
-        final languages = data?['languages'] as Map<String, dynamic>?;
-        Map<String, dynamic>? targetLangData;
-
-        if (languages != null) {
-          if (languages[currentLang] is Map<String, dynamic> &&
-              (languages[currentLang]['quote'] != null && (languages[currentLang]['quote'] as String).trim().isNotEmpty)) {
-            targetLangData = languages[currentLang] as Map<String, dynamic>;
-          } else if (currentLang != 'en' &&
-              languages['en'] is Map<String, dynamic> &&
-              (languages['en']['quote'] != null && (languages['en']['quote'] as String).trim().isNotEmpty)) {
-            targetLangData = languages['en'] as Map<String, dynamic>;
-          } else if (currentLang != 'tr' &&
-              languages['tr'] is Map<String, dynamic> &&
-              (languages['tr']['quote'] != null && (languages['tr']['quote'] as String).trim().isNotEmpty)) {
-            targetLangData = languages['tr'] as Map<String, dynamic>;
-          }
-        }
-
-        final bool isLangActive = targetLangData != null
-            ? (targetLangData['isActive'] ?? true)
-            : (data?['isActive'] ?? true);
-
-        // If explicitly set inactive by admin, hide the card
-        if (!isLangActive) {
-          return const SizedBox.shrink();
-        }
-
-        final String? rawQuote = targetLangData != null
-            ? targetLangData['quote'] as String?
-            : data?['quote'] as String?;
-
-        final String quoteText = (rawQuote != null && rawQuote.trim().isNotEmpty)
-            ? rawQuote.trim()
-            : l10n.quoteSampleText;
-
-        final rawAuthor = targetLangData != null
-            ? targetLangData['author'] as String?
-            : data?['author'] as String?;
-
-        final String authorName = (rawAuthor != null && rawAuthor.trim().isNotEmpty)
-            ? rawAuthor.trim()
-            : l10n.quoteAuthor;
-
-        final rawStory = targetLangData != null
-            ? targetLangData['storyTitle'] as String?
-            : data?['storyTitle'] as String?;
-
-        final String storyTitle = (rawStory != null && rawStory.trim().isNotEmpty)
-            ? rawStory.trim()
-            : l10n.quoteStory;
-
-        final String? storyId = targetLangData != null
-            ? targetLangData['storyId'] as String?
-            : data?['storyId'] as String?;
-
-        final String? coverUrl = targetLangData != null
-            ? targetLangData['coverUrl'] as String?
-            : data?['coverUrl'] as String?;
-
-        return _buildCardContent(
-          context: context,
-          isDark: isDark,
-          l10n: l10n,
-          quoteText: quoteText,
-          authorName: authorName,
-          storyTitle: storyTitle,
-          storyId: storyId,
-          coverUrl: coverUrl,
+            return _buildCardContent(
+              context: context,
+              l10n: l10n,
+              resolved: resolved,
+            );
+          },
         );
       },
     );
   }
 
+  _ResolvedQuoteDisplay? _resolveQuote({
+    required AppLocalizations l10n,
+    required String currentLang,
+    required Map<String, dynamic>? configData,
+    required List<QueryDocumentSnapshot> poolDocs,
+    required bool hasConfigError,
+  }) {
+    if (!hasConfigError && configData != null) {
+      final languages = configData['languages'] as Map<String, dynamic>?;
+      final langConfig =
+          (languages != null && languages[currentLang] is Map<String, dynamic>)
+              ? languages[currentLang] as Map<String, dynamic>
+              : null;
+
+      final bool isLangActive = langConfig != null
+          ? (langConfig['isActive'] ?? true) == true
+          : ((configData['isActive'] ?? true) == true);
+      if (!isLangActive) {
+        return null;
+      }
+
+      // Check active Admin override for today or permanent pin
+      final String todayKey = LiteraryDailyQuotes.todayDateKey();
+      final Map<String, dynamic>? effectiveOverrideSource = langConfig ??
+          ((currentLang == 'tr' &&
+                  (configData['isPermanentPin'] == true ||
+                      configData['overrideDate'] == todayKey))
+              ? configData
+              : null);
+
+      if (effectiveOverrideSource != null) {
+        final bool isPermPin = effectiveOverrideSource['isPermanentPin'] == true;
+        final bool isTodayPin =
+            effectiveOverrideSource['overrideDate'] == todayKey;
+        final String? overrideQuote =
+            effectiveOverrideSource['quote'] as String?;
+
+        if ((isPermPin || isTodayPin) &&
+            overrideQuote != null &&
+            overrideQuote.trim().isNotEmpty) {
+          final rawAuthor = effectiveOverrideSource['author'] as String?;
+          final rawStory = effectiveOverrideSource['storyTitle'] as String?;
+          return _ResolvedQuoteDisplay(
+            quoteText: overrideQuote.trim(),
+            authorName: (rawAuthor != null && rawAuthor.trim().isNotEmpty)
+                ? rawAuthor.trim()
+                : l10n.quoteAuthor,
+            storyTitle: (rawStory != null && rawStory.trim().isNotEmpty)
+                ? rawStory.trim()
+                : l10n.quoteStory,
+            storyId: effectiveOverrideSource['storyId'] as String?,
+            coverUrl: effectiveOverrideSource['coverUrl'] as String?,
+            isManualOverride: true,
+          );
+        }
+      }
+    }
+
+    // Automatic daily rotation mode: merge Firestore pool + 7 built-in novel quotes
+    final sortedDocs = List<QueryDocumentSnapshot>.from(poolDocs);
+    sortedDocs.sort((a, b) {
+      final da = a.data() as Map<String, dynamic>;
+      final db = b.data() as Map<String, dynamic>;
+      final oa = (da['sortOrder'] as num?)?.toInt();
+      final ob = (db['sortOrder'] as num?)?.toInt();
+      if (oa != null && ob != null && oa != ob) return oa.compareTo(ob);
+      final ta = (da['createdAt'] as Timestamp?)?.millisecondsSinceEpoch;
+      final tb = (db['createdAt'] as Timestamp?)?.millisecondsSinceEpoch;
+      if (ta != null && tb != null && ta != tb) return ta.compareTo(tb);
+      return a.id.compareTo(b.id);
+    });
+
+    final List<_ResolvedQuoteDisplay> candidates = [];
+    final Set<String> seenNormalizedQuotes = {};
+
+    for (final doc in sortedDocs) {
+      final d = doc.data() as Map<String, dynamic>;
+      final q = (d['quote'] as String?)?.trim() ?? '';
+      if (q.isEmpty) continue;
+      seenNormalizedQuotes.add(q.toLowerCase());
+      candidates.add(
+        _ResolvedQuoteDisplay(
+          quoteText: q,
+          authorName: ((d['author'] as String?)?.trim().isNotEmpty == true)
+              ? (d['author'] as String).trim()
+              : l10n.quoteAuthor,
+          storyTitle: ((d['storyTitle'] as String?)?.trim().isNotEmpty == true)
+              ? (d['storyTitle'] as String).trim()
+              : l10n.quoteStory,
+          storyId: d['storyId'] as String?,
+          coverUrl: d['coverUrl'] as String?,
+          isManualOverride: false,
+        ),
+      );
+    }
+
+    final languagesMap = configData?['languages'] as Map<String, dynamic>?;
+    final langCfg = (languagesMap != null &&
+            languagesMap[currentLang] is Map<String, dynamic>)
+        ? languagesMap[currentLang] as Map<String, dynamic>
+        : null;
+    final bool useOnlyFirestore =
+        langCfg?['useOnlyCustomPool'] == true && candidates.isNotEmpty;
+
+    if (!useOnlyFirestore) {
+      for (final builtIn
+          in LiteraryDailyQuotes.quotesForLanguage(currentLang)) {
+        final norm = builtIn.quote.trim().toLowerCase();
+        if (!seenNormalizedQuotes.contains(norm)) {
+          seenNormalizedQuotes.add(norm);
+          candidates.add(
+            _ResolvedQuoteDisplay(
+              quoteText: builtIn.quote,
+              authorName: builtIn.author,
+              storyTitle: builtIn.storyTitle,
+              storyId: null,
+              coverUrl: null,
+              isManualOverride: false,
+            ),
+          );
+        }
+      }
+    }
+
+    if (candidates.isEmpty) {
+      final fallback = LiteraryDailyQuotes.quoteForDay(currentLang);
+      return _ResolvedQuoteDisplay(
+        quoteText: fallback.quote,
+        authorName: fallback.author,
+        storyTitle: fallback.storyTitle,
+        storyId: null,
+        coverUrl: null,
+        isManualOverride: false,
+      );
+    }
+
+    final int idx = LiteraryDailyQuotes.currentDaySeed() % candidates.length;
+    return candidates[idx];
+  }
+
   Widget _buildCardContent({
     required BuildContext context,
-    required bool isDark,
     required AppLocalizations l10n,
-    required String quoteText,
-    required String authorName,
-    required String storyTitle,
-    required String? storyId,
-    required String? coverUrl,
+    required _ResolvedQuoteDisplay resolved,
   }) {
+    final t = context.folio;
+
     void handleCardTap() {
-      if (storyId != null && storyId.isNotEmpty) {
+      HapticFeedback.selectionClick();
+      if (resolved.storyId != null && resolved.storyId!.isNotEmpty) {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (c) => StoryDetailScreen(
-              storyTitle: storyTitle,
-              imageUrl: coverUrl ?? '',
-              storyId: storyId,
+              storyTitle: resolved.storyTitle,
+              imageUrl: resolved.coverUrl ?? '',
+              storyId: resolved.storyId!,
             ),
           ),
         );
@@ -138,189 +240,119 @@ class CommunityQuoteCard extends StatelessWidget {
         if (!switched) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (c) => const SearchScreen(),
-            ),
+            MaterialPageRoute(builder: (c) => const SearchScreen()),
           );
         }
       }
     }
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  const Color(0xFF1F1A24),
-                  const Color(0xFF141219),
-                ]
-              : [
-                  const Color(0xFFFAF5FF),
-                  const Color(0xFFF3E8FF),
-                ],
-        ),
-        border: Border.all(
-          color: const Color(0xFFFF9800).withValues(alpha: isDark ? 0.25 : 0.35),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: handleCardTap,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top Header Pill
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.format_quote_rounded,
-                              color: Color(0xFFFF9800),
-                              size: 20,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              l10n.dailyQuoteTitle,
-                              style: GoogleFonts.outfit(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFFFF9800),
-                                letterSpacing: 1.1,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            l10n.editorsChoice,
-                            style: GoogleFonts.outfit(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white60 : Colors.black54,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Main Quote Body
-                    Text(
-                      quoteText,
-                      style: GoogleFonts.cormorantGaramond(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        fontStyle: FontStyle.italic,
-                        color: isDark ? Colors.white.withValues(alpha: 0.95) : Colors.black87,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Author, Story and Action Footer
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                authorName,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black87,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                storyTitle,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
-                                  color: isDark ? Colors.white54 : Colors.black45,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        GestureDetector(
-                          onTap: handleCardTap,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFFF9800), Color(0xFFFF6D00)],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFF9800).withValues(alpha: 0.35),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l10n.explore,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 13,
-                                  color: Colors.white,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: FolioBentoCard(
+        onTap: handleCardTap,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                FolioMonoBadge(
+                  label: l10n.dailyQuoteTitle.toUpperCase(),
+                  icon: Icons.format_quote_rounded,
+                  backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                  textColor: t.signalCoral,
+                  borderColor: t.signalCoral.withValues(alpha: 0.35),
+                  fontSize: 9.5,
+                ),
+                const Spacer(),
+                FolioMonoBadge(
+                  label: l10n.editorsChoice.toUpperCase(),
+                  fontSize: 9,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.only(left: 12),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: t.signalCoral, width: 2.5),
+                ),
+              ),
+              child: Text(
+                resolved.quoteText,
+                style: GoogleFonts.merriweather(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                  fontStyle: FontStyle.italic,
+                  color: t.inkPrimary,
+                  height: 1.5,
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        resolved.authorName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 13.5,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      Text(
+                        resolved.storyTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.body(
+                          color: t.inkSecondary,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.contrastBlock,
+                    borderRadius:
+                        BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.explore,
+                        style: FolioTypography.mono(
+                          color: t.contrastInk,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: t.signalCoral,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

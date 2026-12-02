@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13,6 +11,10 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../services/podcast_service.dart';
 import '../providers/story_provider.dart';
 import '../providers/audio_player_provider.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/common/codex_cached_image.dart';
 import '../widgets/reading/comments_bottom_sheet.dart';
 import '../widgets/podcast/karaoke_script_view.dart';
 import '../widgets/podcast/equalizer_panel.dart';
@@ -78,15 +80,11 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   
   // Animation Controllers
   late AnimationController _rotationController;
-  late AnimationController _pulseController;
   late AnimationController _colorController;
-  
+
   // Streams
   StreamSubscription<Duration>? _positionSubscription;
   StreamSubscription<Duration?>? _durationSubscription;
-
-  // Waveform colors that change with audio
-  List<Color> _gradientColors = [const Color(0xFF1A1A2E), const Color(0xFF252540)];
 
   // PageView for content (Art <-> Script)
   final PageController _pageController = PageController();
@@ -95,22 +93,17 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   @override
   void initState() {
     super.initState();
-    
+
     _rotationController = AnimationController(
       duration: const Duration(seconds: 30),
       vsync: this,
     );
-    
-    _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 2000),
-      vsync: this,
-    )..repeat(reverse: true);
-    
+
     _colorController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
     );
-    
+
     _initPlayer();
     _checkLikeStatus();
     _checkDownloadStatus();
@@ -125,7 +118,6 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
     _durationSubscription?.cancel();
     _bookmarkSubscription?.cancel();
     _rotationController.dispose();
-    _pulseController.dispose();
     _colorController.dispose();
     // Don't stop playback - mini player will take over
     _pageController.dispose();
@@ -179,22 +171,6 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
         _rotationController.repeat();
       }
     }
-  }
-
-  void _updateGradientColors() {
-    // Create dynamic gradient based on playback progress
-    final progress = _duration.inMilliseconds > 0 
-        ? _position.inMilliseconds / _duration.inMilliseconds 
-        : 0.0;
-    
-    // Shift hue based on progress
-    final baseHue = 250 + (progress * 60); // Purple to blue range
-    setState(() {
-      _gradientColors = [
-        HSLColor.fromAHSL(1.0, baseHue % 360, 0.3, 0.12).toColor(),
-        HSLColor.fromAHSL(1.0, (baseHue + 30) % 360, 0.4, 0.18).toColor(),
-      ];
-    });
   }
 
   Future<void> _checkLikeStatus() async {
@@ -317,29 +293,61 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
     });
   }
 
+  Future<void> _submitComment(TextEditingController commentCtrl) async {
+    final text = commentCtrl.text.trim();
+    if (text.isEmpty) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    try {
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+      final userData = userDoc.data() ?? {};
+      final commentData = {
+        'text': text,
+        'userId': user.uid,
+        'userName': userData['name'] ?? user.displayName ?? l10n.userColumn,
+        'userPic': userData['profilePic'] ?? '',
+        'createdAt': FieldValue.serverTimestamp(),
+      };
+
+      final storyRef = FirebaseFirestore.instance.collection('stories').doc(widget.storyId);
+      final chapterRef = storyRef.collection('chapters').doc(widget.chapterId);
+      final commentId = chapterRef.collection('comments').doc().id;
+
+      await chapterRef.collection('comments').doc(commentId).set(commentData);
+      await storyRef.collection('comments').doc(commentId).set({
+        ...commentData,
+        'chapterId': widget.chapterId,
+        'chapterTitle': widget.chapterTitle,
+      });
+      await chapterRef.update({'comments': FieldValue.increment(1)});
+      await storyRef.update({'stats.comments': FieldValue.increment(1)});
+
+      commentCtrl.clear();
+    } catch (e) {
+      debugPrint('Narration comment submit error: $e');
+    }
+  }
+
   void _showComments() {
+    final commentCtrl = TextEditingController();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.75,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        builder: (_, controller) => Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: CommentsBottomSheet(
-            storyId: widget.storyId,
-            chapterId: widget.chapterId,
-            controller: TextEditingController(),
-            onSubmit: () {}, 
-          ),
-        ),
+      builder: (_) => CommentsBottomSheet(
+        storyId: widget.storyId,
+        chapterId: widget.chapterId,
+        controller: commentCtrl,
+        onSubmit: () => _submitComment(commentCtrl),
       ),
-    );
+    ).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => commentCtrl.dispose());
+    });
   }
 
   Future<void> _addBookmark() async {
@@ -497,9 +505,11 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
       timestamp: _position,
     );
     
-    Share.share(
-      '${widget.storyTitle} - ${widget.chapterTitle}\n${_formatDuration(_position)} dakikasından dinle:\n$link',
-      subject: widget.storyTitle,
+    SharePlus.instance.share(
+      ShareParams(
+        text: '${widget.storyTitle} - ${widget.chapterTitle}\n${_formatDuration(_position)} dakikasından dinle:\n$link',
+        subject: widget.storyTitle,
+      ),
     );
   }
 
@@ -595,7 +605,6 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
            }
            if (_position != next.position) {
              setState(() => _position = next.position);
-             _updateGradientColors();
            }
            if (_duration != next.duration) {
              setState(() => _duration = next.duration);
@@ -632,7 +641,8 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
         child: AnimatedContainer(
           duration: _dragOffset == 0 ? const Duration(milliseconds: 300) : Duration.zero,
           curve: Curves.easeOutCubic,
-          transform: Matrix4.translationValues(0, _dragOffset, 0)..scale(scale),
+          transform: Matrix4.translationValues(0, _dragOffset, 0)
+            ..scaleByDouble(scale, scale, 1.0, 1.0),
           transformAlignment: Alignment.topCenter,
           child: RepaintBoundary(
             child: Opacity(
@@ -641,38 +651,36 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
                 borderRadius: BorderRadius.circular(borderRadius),
                 child: Stack(
                   children: [
-                    // Dynamic gradient background
+                    // Obsidian Studio Background
                     Positioned.fill(
-                      child: Container(
+                      child: Container(color: FolioTokens.dark.bgCanvas),
+                    ),
+
+                    if (widget.coverUrl.isNotEmpty && !isDragging)
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: 0.12,
+                          child: CodexCachedImage(
+                            imageUrl: widget.coverUrl,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    Positioned.fill(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                             colors: [
-                              _gradientColors[0],
-                              _gradientColors[1],
-                              const Color(0xFF0F0F13),
+                              FolioTokens.dark.bgCanvas.withValues(alpha: 0.65),
+                              FolioTokens.dark.bgCanvas.withValues(alpha: 0.94),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    
-                    // Blurred cover background - OPTIMIZED: Disable during drag
-                    if (widget.coverUrl.isNotEmpty && !isDragging)
-                      Positioned.fill(
-                        child: Opacity(
-                          opacity: 0.1,
-                          child: ImageFiltered(
-                            imageFilter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
-                            child: CachedNetworkImage(
-                              imageUrl: widget.coverUrl,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                      ),
-                    
+
                     SafeArea(
                       child: Column(
                         children: [
@@ -680,11 +688,13 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
                           Expanded(
                             child: PageView(
                               controller: _pageController,
-                              onPageChanged: (i) => setState(() => _currentPage = i),
+                              onPageChanged: (i) =>
+                                  setState(() => _currentPage = i),
                               children: [
                                 _buildAlbumArtPage(size),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
                                   child: KaraokeScriptView(
                                     content: widget.chapterContent,
                                     currentPosition: _position,
@@ -698,26 +708,33 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
                           ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: [0, 1].map((i) => Container(
-                              width: _currentPage == i ? 24 : 8,
-                              height: 8,
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              decoration: BoxDecoration(
-                                color: _currentPage == i ? Colors.orangeAccent : Colors.white24,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            )).toList(),
+                            children: [0, 1].map((i) {
+                              final active = _currentPage == i;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                width: active ? 26 : 8,
+                                height: 6,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? FolioTokens.dark.signalCoral
+                                      : FolioTokens.dark.borderSubtle,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              );
+                            }).toList(),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
                           if (_currentPage == 0) _buildTitleSection(),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           _buildControlsContainer(l10n),
                           _buildInteractionBar(l10n, storyState),
                           const SizedBox(height: 8),
                         ],
                       ),
                     ),
-                    
+
                     if (_showEqualizer)
                       Positioned.fill(
                         child: GestureDetector(
@@ -736,7 +753,8 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
                                       _treble = treble;
                                     });
                                   },
-                                  onClose: () => setState(() => _showEqualizer = false),
+                                  onClose: () =>
+                                      setState(() => _showEqualizer = false),
                                 ),
                               ),
                             ),
@@ -754,44 +772,54 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   Widget _buildTopBar(AppLocalizations l10n) {
+    final t = FolioTokens.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white70, size: 32),
+          FolioIconButton(
+            icon: Icons.keyboard_arrow_down_rounded,
             onPressed: () => Navigator.pop(context),
+            size: 40,
+            backgroundColor: t.surfaceCard,
+            iconColor: t.inkPrimary,
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white10,
-              borderRadius: BorderRadius.circular(12),
+          FolioMonoBadge(
+            label: folioUpper(
+              context,
+              _currentPage == 0
+                  ? AppLocalizations.of(context)!.audioUpper
+                  : AppLocalizations.of(context)!.script,
             ),
-            child: Text(
-              _currentPage == 0 ? "NOW PLAYING" : "SCRIPT VIEW",
-              style: GoogleFonts.montserrat(color: Colors.white38, fontSize: 10, letterSpacing: 2),
-            ),
+            backgroundColor: t.surfaceCard,
+            textColor: t.inkPrimary,
+            borderColor: t.borderSubtle,
           ),
           Row(
             children: [
-              IconButton(
-                icon: Icon(
-                  _currentPage == 0 ? Icons.text_snippet_outlined : Icons.album_outlined, 
-                  color: Colors.white70,
-                ),
+              FolioIconButton(
+                icon: _currentPage == 0
+                    ? Icons.text_snippet_outlined
+                    : Icons.album_outlined,
                 onPressed: () {
                   _pageController.animateToPage(
-                    _currentPage == 0 ? 1 : 0, 
-                    duration: const Duration(milliseconds: 400), 
-                    curve: Curves.easeInOut,
+                    _currentPage == 0 ? 1 : 0,
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
                   );
                 },
+                size: 40,
+                backgroundColor: t.surfaceCard,
+                iconColor: t.inkPrimary,
               ),
-              IconButton(
-                icon: const Icon(Icons.more_vert, color: Colors.white70),
+              const SizedBox(width: 6),
+              FolioIconButton(
+                icon: Icons.more_vert_rounded,
                 onPressed: () => _showMoreOptions(l10n),
+                size: 40,
+                backgroundColor: t.surfaceCard,
+                iconColor: t.inkPrimary,
               ),
             ],
           ),
@@ -801,42 +829,63 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   void _showMoreOptions(AppLocalizations l10n) {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = FolioTokens.dark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E24),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      backgroundColor: t.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(FolioMetrics.outerRadius)),
+        side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       builder: (c) => Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: t.borderSubtle,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             ListTile(
-              leading: const Icon(Icons.equalizer, color: Colors.orangeAccent),
-              title: Text(l10n.equalizer, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.equalizer, color: t.signalCoral),
+              title: Text(l10n.equalizer,
+                  style: FolioTypography.body(color: t.inkPrimary)),
               onTap: () {
                 Navigator.pop(c);
                 setState(() => _showEqualizer = true);
               },
             ),
             ListTile(
-              leading: Icon(Icons.bookmark_add, color: _bookmarks.isNotEmpty ? Colors.amber : Colors.white54),
-              title: Text(l10n.addBookmark, style: const TextStyle(color: Colors.white)),
+              leading: Icon(Icons.bookmark_add,
+                  color: _bookmarks.isNotEmpty
+                      ? t.statusWarning
+                      : t.inkSecondary),
+              title: Text(l10n.addBookmark,
+                  style: FolioTypography.body(color: t.inkPrimary)),
               onTap: () {
                 Navigator.pop(c);
                 _addBookmark();
               },
             ),
             ListTile(
-              leading: Icon(Icons.bookmarks, color: _bookmarks.isNotEmpty ? Colors.orangeAccent : Colors.white54),
-              title: Text(l10n.bookmarks, style: const TextStyle(color: Colors.white)),
-              trailing: _bookmarks.isNotEmpty 
-                  ? Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
-                      child: Text('${_bookmarks.length}', style: const TextStyle(color: Colors.white, fontSize: 10)),
+              leading: Icon(Icons.bookmarks,
+                  color: _bookmarks.isNotEmpty
+                      ? t.signalCoral
+                      : t.inkSecondary),
+              title: Text(l10n.bookmarks,
+                  style: FolioTypography.body(color: t.inkPrimary)),
+              trailing: _bookmarks.isNotEmpty
+                  ? FolioMonoBadge(
+                      label: '${_bookmarks.length}',
+                      backgroundColor: t.signalCoral,
+                      textColor: Colors.white,
                     )
                   : null,
               onTap: () {
@@ -847,13 +896,11 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
             ListTile(
               leading: Icon(
                 _isDownloaded ? Icons.download_done : Icons.download_outlined,
-                color: _isDownloaded ? Colors.green : Colors.white54,
+                color: _isDownloaded ? t.statusSuccess : t.inkSecondary,
               ),
               title: Text(
-                _isDownloaded 
-                    ? (l10n.downloaded) 
-                    : (l10n.downloadForOffline),
-                style: const TextStyle(color: Colors.white),
+                _isDownloaded ? l10n.downloaded : l10n.downloadForOffline,
+                style: FolioTypography.body(color: t.inkPrimary),
               ),
               onTap: () {
                 Navigator.pop(c);
@@ -861,9 +908,11 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.share, color: Colors.white54),
-              title: Text(l10n.shareAtTime, style: const TextStyle(color: Colors.white)),
-              subtitle: Text(_formatDuration(_position), style: const TextStyle(color: Colors.white38, fontSize: 12)),
+              leading: Icon(Icons.share, color: t.inkSecondary),
+              title: Text(l10n.shareAtTime,
+                  style: FolioTypography.body(color: t.inkPrimary)),
+              subtitle: Text(_formatDuration(_position),
+                  style: FolioTypography.mono(color: t.inkMuted)),
               onTap: () {
                 Navigator.pop(c);
                 _shareAtTime();
@@ -876,62 +925,68 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   Widget _buildAlbumArtPage(Size size) {
+    final t = FolioTokens.dark;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Vinyl with glow effect
           AnimatedBuilder(
-            animation: Listenable.merge([_rotationController, _pulseController]),
+            animation: _rotationController,
             child: Container(
-              width: size.width * 0.75,
-              height: size.width * 0.75,
+              width: size.width * 0.72,
+              height: size.width * 0.72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                border: Border.all(color: t.borderSubtle, width: 1.5),
                 boxShadow: [
-                  BoxShadow(color: Colors.black45, blurRadius: 30, offset: const Offset(0, 15)),
                   BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.3 + _pulseController.value * 0.2), 
-                    blurRadius: 50 + _pulseController.value * 20, 
-                    spreadRadius: -10,
+                    color: Colors.black.withValues(alpha: 0.55),
+                    blurRadius: 28,
+                    offset: const Offset(0, 14),
                   ),
                 ],
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Vinyl disc
                   Container(
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
-                        colors: [const Color(0xFF2A2A2A), const Color(0xFF000000)], 
-                        stops: const [0.95, 1.0],
+                        colors: [Color(0xFF1F2229), Color(0xFF0A0B0D)],
+                        stops: [0.92, 1.0],
                       ),
                     ),
                   ),
-                  // Vinyl grooves
-                  ...List.generate(5, (i) => Container(
-                    width: size.width * (0.7 - i * 0.1),
-                    height: size.width * (0.7 - i * 0.1),
+                  ...List.generate(
+                    5,
+                    (i) => Container(
+                      width: size.width * (0.68 - i * 0.1),
+                      height: size.width * (0.68 - i * 0.1),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.05),
+                            width: 1),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: size.width * 0.42,
+                    height: size.width * 0.42,
+                    padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.03), width: 1),
+                      border: Border.all(color: t.signalCoral, width: 2),
                     ),
-                  )),
-                  // Cover art
-                  Hero(
-                    tag: 'mini_player_cover',
-                    child: ClipOval(
-                      child: CachedNetworkImage(
-                        imageUrl: widget.coverUrl,
-                        width: size.width * 0.4,
-                        height: size.width * 0.4,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(color: Colors.grey[800]),
-                        errorWidget: (_, __, ___) => Container(
-                          color: Colors.grey[800],
-                          child: const Icon(Icons.music_note, color: Colors.white38, size: 48),
+                    child: Hero(
+                      tag: 'mini_player_cover',
+                      child: ClipOval(
+                        child: CodexCachedImage(
+                          imageUrl: widget.coverUrl,
+                          width: size.width * 0.4,
+                          height: size.width * 0.4,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),
@@ -940,7 +995,7 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
               ),
             ),
             builder: (context, child) => Transform.rotate(
-              angle: _rotationController.value * 2 * math.pi, 
+              angle: _rotationController.value * 2 * math.pi,
               child: child,
             ),
           ),
@@ -950,41 +1005,45 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   Widget _buildTitleSection() {
+    final t = FolioTokens.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         children: [
           Text(
-            widget.chapterTitle, 
-            style: GoogleFonts.poppins(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+            widget.chapterTitle,
+            style: FolioTypography.display(fontSize: 22, color: t.inkPrimary),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),
-          Text(widget.authorName, style: TextStyle(color: Colors.white.withValues(alpha: 0.6))),
+          Text(
+            widget.authorName,
+            style: FolioTypography.mono(
+              color: t.inkSecondary,
+              letterSpacing: 0.5,
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildControlsContainer(AppLocalizations l10n) {
+    final t = FolioTokens.dark;
     return Container(
       margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 20, spreadRadius: 5)],
+        color: t.surfaceCard,
+        borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+        border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
       ),
       child: Column(
         children: [
-          // Gradient Progress Bar
           _buildProgressBar(),
-          const SizedBox(height: 20),
-          
-          // Play Controls
+          const SizedBox(height: 18),
           _buildControls(),
         ],
       ),
@@ -992,46 +1051,48 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   Widget _buildProgressBar() {
-      final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context)!;
+    final t = FolioTokens.dark;
     return Column(
       children: [
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: Colors.orangeAccent,
-            inactiveTrackColor: Colors.white12,
-            thumbColor: Colors.white,
+            activeTrackColor: t.signalCoral,
+            inactiveTrackColor: t.surfaceElevated,
+            thumbColor: t.inkPrimary,
             trackHeight: 4,
-            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
           ),
           child: Slider(
-            value: _position.inMilliseconds.toDouble().clamp(0, _duration.inMilliseconds.toDouble()),
+            value: _position.inMilliseconds
+                .toDouble()
+                .clamp(0, _duration.inMilliseconds.toDouble()),
             min: 0,
-            max: _duration.inMilliseconds.toDouble(),
+            max: _duration.inMilliseconds.toDouble() > 0
+                ? _duration.inMilliseconds.toDouble()
+                : 1.0,
             onChanged: _seekTo,
           ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(_formatDuration(_position), style: GoogleFonts.robotoMono(color: Colors.white54, fontSize: 11)),
+            Text(
+              _formatDuration(_position),
+              style: FolioTypography.mono(color: t.inkSecondary),
+            ),
             if (_sleepTimerMinutes != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.timer, color: Colors.orange, size: 12),
-                    const SizedBox(width: 4),
-                    Text(l10n.sleepTimerDk(_sleepTimerMinutes ?? 0), style: const TextStyle(color: Colors.orange, fontSize: 10)),
-                  ],
-                ),
+              FolioMonoBadge(
+                label: l10n.sleepTimerDk(_sleepTimerMinutes ?? 0),
+                icon: Icons.timer_rounded,
+                backgroundColor: t.signalCoral.withValues(alpha: 0.16),
+                textColor: t.signalCoral,
               ),
-            Text(_formatDuration(_duration), style: GoogleFonts.robotoMono(color: Colors.white54, fontSize: 11)),
+            Text(
+              _formatDuration(_duration),
+              style: FolioTypography.mono(color: t.inkSecondary),
+            ),
           ],
         ),
       ],
@@ -1039,105 +1100,133 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   Widget _buildControls() {
+    final t = FolioTokens.dark;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        // Speed
         GestureDetector(
-          onTap: _changeSpeed,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            _changeSpeed();
+          },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: t.surfaceElevated,
+              borderRadius: BorderRadius.circular(FolioMetrics.innerRadius),
+              border: Border.all(
+                  color: t.borderSubtle, width: FolioMetrics.hairline),
             ),
             child: Text(
-              "${_playbackSpeed}x", 
-              style: GoogleFonts.robotoMono(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
-            ),
-          ),
-        ),
-        
-        // Skip back
-        IconButton(
-          onPressed: () => _skip(-10), 
-          icon: const Icon(Icons.replay_10, color: Colors.white, size: 32),
-        ),
-        
-        // Play/Pause
-        GestureDetector(
-          onTap: _togglePlay,
-          child: Container(
-            width: 72, 
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle, 
-              gradient: const LinearGradient(
-                colors: [Colors.orangeAccent, Colors.orangeAccent],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+              "${_playbackSpeed}x",
+              style: FolioTypography.mono(
+                fontSize: 12,
+                color: t.inkPrimary,
+                fontWeight: FontWeight.w700,
               ),
-              boxShadow: [BoxShadow(color: Colors.orange.withValues(alpha: 0.5), blurRadius: 20)],
             ),
-            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow_rounded, size: 42, color: Colors.white),
           ),
         ),
-        
-        // Skip forward
         IconButton(
-          onPressed: () => _skip(30), 
-          icon: const Icon(Icons.forward_30, color: Colors.white, size: 32),
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            _skip(-10);
+          },
+          icon: Icon(Icons.replay_10, color: t.inkPrimary, size: 30),
         ),
-        
-        // Sleep timer
+        GestureDetector(
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            _togglePlay();
+          },
+          child: Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: t.signalCoral,
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25),
+                width: FolioMetrics.hairline,
+              ),
+            ),
+            child: Icon(
+              _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 40,
+              color: Colors.white,
+            ),
+          ),
+        ),
         IconButton(
-          onPressed: _showSleepTimer, 
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            _skip(30);
+          },
+          icon: Icon(Icons.forward_30, color: t.inkPrimary, size: 30),
+        ),
+        IconButton(
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            _showSleepTimer();
+          },
           icon: Icon(
-            Icons.timer_outlined, 
-            color: _sleepTimerMinutes != null ? Colors.orange : Colors.white,
+            Icons.timer_outlined,
+            color: _sleepTimerMinutes != null ? t.signalCoral : t.inkPrimary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildInteractionBar(AppLocalizations l10n, StoryDetailsState storyState) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildInteractionBar(
+      AppLocalizations l10n, StoryDetailsState storyState) {
+    final l10n = AppLocalizations.of(context)!;
+    final t = FolioTokens.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _buildIconBtn(
-            _isLiked ? Icons.favorite : Icons.favorite_border, 
-            l10n.likeVerb, 
-            _toggleLike, 
-            _isLiked ? Colors.redAccent : Colors.white,
+            _isLiked ? Icons.favorite : Icons.favorite_border,
+            l10n.likeVerb,
+            _toggleLike,
+            _isLiked ? t.signalCoral : t.inkPrimary,
           ),
-          _buildIconBtn(Icons.chat_bubble_outline, l10n.comments, _showComments, Colors.white),
+          _buildIconBtn(Icons.chat_bubble_outline, l10n.comments,
+              _showComments, t.inkPrimary),
           _buildIconBtn(
-            storyState.isInLibrary ? Icons.bookmark : Icons.bookmark_border, 
-            l10n.save, 
-            _toggleLibrary, 
-            storyState.isInLibrary ? Colors.greenAccent : Colors.white,
+            storyState.isInLibrary ? Icons.bookmark : Icons.bookmark_border,
+            l10n.save,
+            _toggleLibrary,
+            storyState.isInLibrary ? t.statusSuccess : t.inkPrimary,
           ),
-          _buildIconBtn(Icons.share_outlined, l10n.share, _shareAtTime, Colors.white),
+          _buildIconBtn(
+              Icons.share_outlined, l10n.share, _shareAtTime, t.inkPrimary),
         ],
       ),
     );
   }
 
-  Widget _buildIconBtn(IconData icon, String label, VoidCallback onTap, Color color) {
+  Widget _buildIconBtn(
+      IconData icon, String label, VoidCallback onTap, Color color) {
+    final t = FolioTokens.dark;
     return InkWell(
-      onTap: () { HapticFeedback.lightImpact(); onTap(); },
-      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 26), 
-            const SizedBox(height: 4), 
-            Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: FolioTypography.mono(fontSize: 10, color: t.inkMuted),
+            ),
           ],
         ),
       ),

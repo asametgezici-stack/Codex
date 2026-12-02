@@ -5,6 +5,7 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../services/notification_service.dart';
+import '../../theme/mobile_folio_theme.dart';
 import '../../screens/public_profile_screen.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../screens/reading_screen.dart';
@@ -25,6 +26,7 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final bool isRead = data['isRead'] ?? false;
     final String type = data['type'] ?? 'info';
 
@@ -43,24 +45,31 @@ class NotificationTile extends StatelessWidget {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.red.shade400,
-          borderRadius: BorderRadius.circular(12),
+          color: t.statusDanger,
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
         ),
-        child: const Icon(Icons.delete_outline, color: Colors.white, size: 28),
+        child: const Icon(Icons.delete_outline, color: Colors.white, size: 24),
       ),
       onDismissed: (_) => NotificationService.deleteNotification(docId),
       child: InkWell(
         onTap: () => _handleTap(context, type),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
         child: Container(
           decoration: BoxDecoration(
             color: isRead
-                ? Colors.transparent
-                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
+                ? t.surfaceCard
+                : t.signalCoral.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+            border: Border.all(
+              color: isRead
+                  ? t.borderSubtle
+                  : t.signalCoral.withValues(alpha: 0.25),
+              width: FolioMetrics.hairline,
+            ),
           ),
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
           padding: const EdgeInsets.all(12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -74,14 +83,15 @@ class NotificationTile extends StatelessWidget {
                       right: 0,
                       top: 0,
                       child: Container(
-                        width: 12,
-                        height: 12,
+                        width: 11,
+                        height: 11,
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
+                          color: t.signalCoral,
                           shape: BoxShape.circle,
                           border: Border.all(
-                              color: Theme.of(context).scaffoldBackgroundColor,
-                              width: 2),
+                            color: t.surfaceCard,
+                            width: 2,
+                          ),
                         ),
                       ),
                     ),
@@ -97,46 +107,67 @@ class NotificationTile extends StatelessWidget {
                   children: [
                     RichText(
                       text: TextSpan(
-                          style: TextStyle(
-                            color:
-                                Theme.of(context).textTheme.bodyMedium?.color,
-                            fontSize: 14,
-                            fontFamily: 'Outfit',
+                          style: FolioTypography.body(
+                            color: t.inkPrimary,
+                            fontSize: 13.5,
                           ),
                           children: isSystem
                               ? [
                                   TextSpan(
-                                      text: "$senderName • ",
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.orange)),
+                                    text: "$senderName • ",
+                                    style: FolioTypography.display(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: t.signalCoral,
+                                    ),
+                                  ),
                                   TextSpan(
-                                      text: _getNotificationDescription(
-                                          type, data, l10n),
-                                      style: const TextStyle(
-                                          height: 1.3,
-                                          fontWeight: FontWeight.w600)),
+                                    text: _getNotificationDescription(
+                                        type, data, l10n),
+                                    style: FolioTypography.body(
+                                      fontSize: 13.5,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w600,
+                                      color: t.inkPrimary,
+                                    ),
+                                  ),
                                 ]
                               : [
                                   TextSpan(
-                                      text: "$senderName ",
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold)),
+                                    text: "$senderName ",
+                                    style: FolioTypography.display(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: t.inkPrimary,
+                                    ),
+                                  ),
                                   TextSpan(
-                                      text: _getNotificationDescription(
-                                          type, data, l10n),
-                                      style: const TextStyle(height: 1.3)),
+                                    text: _getNotificationDescription(
+                                        type, data, l10n),
+                                    style: FolioTypography.body(
+                                      fontSize: 13.5,
+                                      height: 1.35,
+                                      color: t.inkSecondary,
+                                    ),
+                                  ),
                                 ]),
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.access_time_rounded,
-                            size: 12, color: Colors.grey.shade500),
+                        Icon(
+                          Icons.access_time_rounded,
+                          size: 12,
+                          color: t.inkMuted,
+                        ),
                         const SizedBox(width: 4),
-                        Text(timeStr,
-                            style: TextStyle(
-                                color: Colors.grey.shade500, fontSize: 11)),
+                        Text(
+                          timeStr,
+                          style: FolioTypography.mono(
+                            color: t.inkMuted,
+                            fontSize: 10.5,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -155,63 +186,64 @@ class NotificationTile extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, String? imageUrl, String type) {
+    final t = context.folio;
     // If system, show app logo or icon
     if (type == 'system' || type == 'admin') {
       return Container(
-        width: 48,
-        height: 48,
+        width: 46,
+        height: 46,
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.orange.shade100,
-          border:
-              Border.all(color: Colors.orange.withValues(alpha: 0.2), width: 1),
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          color: t.signalCoral.withValues(alpha: 0.12),
+          border: Border.all(
+            color: t.signalCoral.withValues(alpha: 0.28),
+            width: FolioMetrics.hairline,
+          ),
         ),
-        child: Icon(Icons.campaign, color: Colors.orange.shade700, size: 24),
+        child: Icon(Icons.campaign_rounded, color: t.signalCoral, size: 22),
       );
     }
 
     return GestureDetector(
       onTap: () {
-        // Navigate to profile on avatar tap
         if (data['senderName'] != null) {
-          // Assuming if senderName exists, it's a user
           _navigateToProfile(context, _getRelatedUserId());
         }
       },
       child: Container(
-        width: 50,
-        height: 50,
+        width: 46,
+        height: 46,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+          border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         child: CircleAvatar(
-          backgroundColor: Colors.grey.shade200,
+          backgroundColor: t.surfaceElevated,
           child: imageUrl != null && imageUrl.isNotEmpty
               ? ClipOval(
                   child: CachedNetworkImage(
                     imageUrl: imageUrl,
-                    width: 50,
-                    height: 50,
+                    width: 46,
+                    height: 46,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Center(
                       child: SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.grey.shade400,
+                          color: t.inkMuted,
                         ),
                       ),
                     ),
                     errorWidget: (context, url, error) => Icon(
                       _getTypeIcon(type),
-                      color: Colors.grey.shade500,
-                      size: 20,
+                      color: t.inkMuted,
+                      size: 19,
                     ),
                   ),
                 )
-              : Icon(_getTypeIcon(type), color: Colors.grey.shade500, size: 20),
+              : Icon(_getTypeIcon(type), color: t.inkMuted, size: 19),
         ),
       ),
     );
@@ -326,10 +358,15 @@ class NotificationTile extends StatelessWidget {
 
     if (icon != null) {
       return Container(
-        padding: const EdgeInsets.all(8),
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(
           color: col!.withValues(alpha: 0.1),
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
+          border: Border.all(
+            color: col.withValues(alpha: 0.25),
+            width: FolioMetrics.hairline,
+          ),
         ),
         child: Icon(icon, size: 16, color: col),
       );
@@ -454,7 +491,7 @@ class NotificationTile extends StatelessWidget {
         MaterialPageRoute(
             builder: (c) => StoryDetailScreen(
                 storyTitle: "",
-                imageUrl: "https://picsum.photos/150",
+                imageUrl: data['storyImg'] ?? "",
                 storyId: storyId)));
   }
 
@@ -472,8 +509,7 @@ class NotificationTile extends StatelessWidget {
                   chapterContent: l10n.loading,
                   storyId: data['relatedId'],
                   chapterId: data['chapterId'],
-                  imageUrl:
-                      "https://picsum.photos/150", // Placeholder if not passed
+                  imageUrl: data['storyImg'] ?? "",
                   authorId: "", // ReadingScreen might fetch if empty?
                   // ReadingScreen uses authorId for access check.
                   // If we don't pass correct authorId, might deny access?

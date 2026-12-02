@@ -1,6 +1,7 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../theme/app_theme.dart';
 
 class WebCollectionsBanner extends StatelessWidget {
   final void Function(int index, {String? category, String? query})? onNavigateTab;
@@ -10,14 +11,13 @@ class WebCollectionsBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final headerColor = isDark ? Colors.white : Colors.black87;
+    final headerColor = CodexTokens.of(context).textPrimary;
 
     final collections = [
       {
         'title': l10n.collectionNightReadsTitle,
         'subtitle': l10n.collectionNightReadsSubtitle,
-        'category': 'Gizem',
+        'category': 'Gizem & Polisiye',
         'icon': Icons.nights_stay_rounded,
         'colors': [const Color(0xFF2C1654), const Color(0xFF140D26)],
         'accent': const Color(0xFF9D4EDD),
@@ -98,7 +98,6 @@ class WebCollectionsBanner extends StatelessWidget {
   }
 
   Widget _buildCollectionCard(BuildContext context, Map<String, dynamic> col) {
-    final l10n = AppLocalizations.of(context)!;
     return _CollectionHoverCard(
       title: col['title'] as String,
       subtitle: col['subtitle'] as String,

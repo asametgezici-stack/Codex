@@ -1,8 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,9 +9,16 @@ import 'discover_feed_item.dart';
 import 'create_teaser_screen.dart';
 import 'web/codys/web_codys_screen.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import '../widgets/Banner_Ad_Widget.dart';
+import '../widgets/banner_ad_widget.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/ad_helper.dart';
+import '../services/app_config_service.dart';
+import '../services/reading_habit_service.dart';
+import '../services/recommendation_engine.dart';
 import '../providers/premium_provider.dart';
+import '../theme/mobile_folio_theme.dart';
 import '../../main.dart' show adSdkReady;
 
 class DiscoverFeedScreen extends ConsumerStatefulWidget {
@@ -27,6 +32,7 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   final PageController _pageController = PageController();
   List<StoryTeaser> _teasers = [];
   bool _isLoading = true;
+  bool _hasError = false;
   bool _hasMore = true;
   DocumentSnapshot? _lastDoc;
   final Map<int, BannerAd> _preloadedAds = {};
@@ -37,30 +43,40 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   void initState() {
     super.initState();
     _fetchTeasers();
-    _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
-      _cancelAdSdkListener = null;
-      if (mounted) _preloadAdForIndex(2);
-    });
+    if (!kIsWeb &&
+        AppConfig.adsEnabled &&
+        !ref.read(premiumProvider).isActive) {
+      _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+        _cancelAdSdkListener = null;
+        if (mounted) _preloadAdForIndex(2);
+      });
+    }
   }
 
   void _preloadAdForIndex(int index) {
     if (kIsWeb ||
+        !AppConfig.adsEnabled ||
+        ref.read(premiumProvider).isActive ||
         !adSdkReady.value ||
         _preloadedAds.containsKey(index) ||
         _loadingAdIndices.contains(index)) {
       return;
     }
+    final unitId = AdHelper.munakasaFeedBannerId;
+    if (unitId.isEmpty) return;
     _loadingAdIndices.add(index);
 
     late final BannerAd bannerAd;
     bannerAd = BannerAd(
-      adUnitId: AdHelper.munakasaFeedBannerId,
+      adUnitId: unitId,
       request: const AdRequest(),
       size: AdSize.mediumRectangle,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           _loadingAdIndices.remove(index);
-          if (!mounted) {
+          if (!mounted ||
+              !AppConfig.adsEnabled ||
+              ref.read(premiumProvider).isActive) {
             ad.dispose();
             return;
           }
@@ -72,7 +88,13 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
           _loadingAdIndices.remove(index);
           ad.dispose();
           _preloadedAds.remove(index);
-          debugPrint('Preloaded BannerAd failed to load: $err');
+          AdHelper.recordAdFailure(
+            placement: 'DiscoverPreloadBannerAd',
+            adUnitId: unitId,
+            code: err.code,
+            message: err.message,
+            domain: err.domain,
+          );
         },
       ),
     );
@@ -105,10 +127,11 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   Future<void> _fetchTeasers({bool isInitial = true}) async {
     if (!isInitial && !_hasMore) return;
 
+    final int fetchLimit = isInitial ? 35 : 15;
     Query q = FirebaseFirestore.instance
         .collection('story_teasers')
         .orderBy('createdAt', descending: true)
-        .limit(10);
+        .limit(fetchLimit);
 
     if (_lastDoc != null && !isInitial) {
       q = q.startAfterDocument(_lastDoc!);
@@ -119,27 +142,63 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       if (snapshot.docs.isNotEmpty) {
         _lastDoc = snapshot.docs.last;
       }
-      if (snapshot.docs.length < 10) {
+      if (snapshot.docs.length < fetchLimit) {
         _hasMore = false;
       }
 
-      final newTeasers =
+      final parsed =
           snapshot.docs.map((doc) => StoryTeaser.fromFirestore(doc)).toList();
 
-      // If no teasers exist (because it's a new feature), add some dummy ones
-      if (isInitial && newTeasers.isEmpty) {
-        _teasers = _getDummyTeasers();
-        _hasMore = false;
-      } else {
-        if (isInitial) {
-          _teasers = newTeasers;
+      // Re-rank teasers using the reader's learned habit profile,
+      // velocity, recency decay, and seen-item suppression.
+      try {
+        final habit = await ReadingHabitService.instance.getProfile();
+        parsed.sort((a, b) {
+          final scoreA = RecommendationEngine.calculateTeaserScore(
+            id: a.id,
+            authorId: a.authorId,
+            text: a.teaserText,
+            title: a.storyTitle,
+            description: a.description,
+            hasAudio: (a.backgroundAudioUrl ?? '').trim().isNotEmpty,
+            likesCount: a.likesCount,
+            viewsCount: a.viewsCount,
+            createdAt: a.createdAt,
+            habit: habit,
+          );
+          final scoreB = RecommendationEngine.calculateTeaserScore(
+            id: b.id,
+            authorId: b.authorId,
+            text: b.teaserText,
+            title: b.storyTitle,
+            description: b.description,
+            hasAudio: (b.backgroundAudioUrl ?? '').trim().isNotEmpty,
+            likesCount: b.likesCount,
+            viewsCount: b.viewsCount,
+            createdAt: b.createdAt,
+            habit: habit,
+          );
+          return scoreB.compareTo(scoreA);
+        });
+      } catch (e) {
+        debugPrint('Teaser smart ranking fallback: $e');
+      }
+
+      if (isInitial) {
+        _teasers = parsed;
+        if (parsed.isEmpty) {
+          _hasMore = false;
         } else {
-          _teasers.addAll(newTeasers);
+          ReadingHabitService.instance.recordTeaserSeen(_teasers.first.id);
         }
+      } else {
+        final existingIds = _teasers.map((e) => e.id).toSet();
+        _teasers.addAll(parsed.where((t) => !existingIds.contains(t.id)));
       }
 
       if (mounted) {
         setState(() {
+          _hasError = false;
           _isLoading = false;
         });
       }
@@ -147,56 +206,13 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       debugPrint("Error fetching teasers: $e");
       if (isInitial && mounted) {
         setState(() {
-          _teasers = _getDummyTeasers();
+          _teasers = [];
+          _hasError = true;
           _isLoading = false;
           _hasMore = false;
         });
       }
     }
-  }
-
-  List<StoryTeaser> _getDummyTeasers() {
-    return [
-      StoryTeaser(
-        id: '1',
-        storyId: 'dummy1',
-        authorId: 'auth1',
-        authorName: 'Elara Yılmaz',
-        storyTitle: 'Gölge Şehir',
-        teaserText:
-            '"O gece sokak lambaları hiç sönmedi. Ama karanlık her zamankinden daha keskindi. Beni bekleyen şeyin ne olduğunu bilmiyordum..."',
-        gradientColors: ['#1A2980', '#26D0CE'],
-        likesCount: 1420,
-        viewsCount: 5000,
-        createdAt: DateTime.now(),
-      ),
-      StoryTeaser(
-        id: '2',
-        storyId: 'dummy2',
-        authorId: 'auth2',
-        authorName: 'Aytuğ Can',
-        storyTitle: 'Son Yıldız Gemisi',
-        teaserText:
-            'Kalkışa son on saniye. Dünya aşağıda küçük bir mavi nokta olana kadar arkama bakmadım. Biz hayatta kalan son insanlardık.',
-        gradientColors: ['#FF416C', '#FF4B2B'],
-        likesCount: 890,
-        viewsCount: 2100,
-        createdAt: DateTime.now(),
-      ),
-      StoryTeaser(
-        id: '3',
-        storyId: 'dummy3',
-        authorId: 'auth3',
-        authorName: 'Mavi Gece',
-        storyTitle: 'Aşkın Binbir Tonu',
-        teaserText:
-            'Gözlerimi ondan alamıyordum. Yağmur altında sadece ikimiz vardık ve sanki zaman durmuştu.',
-        gradientColors: ['#a18cd1', '#fbc2eb'],
-        likesCount: 3200,
-        viewsCount: 12000,
-        createdAt: DateTime.now(),
-      ),
-    ];
   }
 
   @override
@@ -206,173 +222,245 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
     }
 
     final l10n = AppLocalizations.of(context)!;
+    const tDark = FolioTokens.dark;
+
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+      return Scaffold(
+        backgroundColor: tDark.bgCanvas,
+        body: const DiscoverFeedSkeleton(),
       );
     }
 
     if (_teasers.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: tDark.bgCanvas,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.white),
+          title: Text(
+            l10n.discover,
+            style: FolioTypography.display(
+              color: tDark.inkPrimary,
+              fontSize: 20,
+            ),
+          ),
+        ),
         body: Center(
-          child: Text(
-            l10n.noDiscoverContent,
-            style: GoogleFonts.outfit(color: Colors.white),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: FolioBentoCard(
+              backgroundColor: tDark.surfaceCard,
+              borderColor: tDark.borderSubtle,
+              padding: const EdgeInsets.all(26),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _hasError
+                        ? Icons.wifi_off_rounded
+                        : Icons.auto_stories_outlined,
+                    color: tDark.signalCoral,
+                    size: 44,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    _hasError
+                        ? l10n.errorLoadingContent
+                        : l10n.noDiscoverContent,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(
+                      color: tDark.inkSecondary,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FolioTactileButton(
+                    label: l10n.yenile,
+                    leadingIcon: Icons.refresh_rounded,
+                    onPressed: () {
+                      setState(() {
+                        _isLoading = true;
+                        _hasError = false;
+                        _hasMore = true;
+                        _lastDoc = null;
+                      });
+                      _fetchTeasers(isInitial: true);
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: tDark.bgCanvas,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        flexibleSpace: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.2),
-            ),
+        leading: Padding(
+          padding: const EdgeInsets.all(6),
+          child: FolioIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 38,
+            borderRadius: 10,
+            backgroundColor: tDark.surfaceCard.withValues(alpha: 0.85),
+            iconColor: tDark.inkPrimary,
+            borderColor: tDark.borderSubtle,
+            onPressed: () => Navigator.pop(context),
           ),
         ),
-        title: Text(
-          l10n.discover,
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontSize: 24,
-            shadows: [
-              Shadow(
-                color: Colors.black.withValues(alpha: 0.5),
-                blurRadius: 10,
-              )
-            ],
-          ),
-        ),
-        actions: [
-          if (FirebaseAuth.instance.currentUser != null)
-            IconButton(
-              icon: const Icon(Icons.add_box_outlined,
-                  color: Colors.white, size: 28),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CreateTeaserScreen(
-                      storyId: "pending",
-                      storyData: {},
-                    ),
-                  ),
-                );
-              },
-            ),
-        ],
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: Builder(builder: (context) {
-        final premiumState = ref.watch(premiumProvider);
-        final bool isPremium = premiumState.isActive;
-
-        final int organicCount = _teasers.length;
-        final int adCount = isPremium ? 0 : organicCount ~/ 2;
-        final int totalItemCount = organicCount + adCount;
-
-        return PageView.builder(
-          controller: _pageController,
-          scrollDirection: Axis.vertical,
-          allowImplicitScrolling: true,
-          itemCount: totalItemCount,
-          onPageChanged: (index) {
-            if (index >= totalItemCount - 3) {
-              _fetchTeasers(isInitial: false);
-            }
-            if (!isPremium) {
-              _cleanupAds(index);
-              final nextAdIndex = index +
-                  (3 - (index % 3)) -
-                  1; // Calculate exactly the next approaching ad index
-              if (nextAdIndex == index) {
-                // We're on an ad, maybe preload the next one?
-                _preloadAdForIndex(index + 3);
-              } else if (nextAdIndex - index <= 2) {
-                _preloadAdForIndex(nextAdIndex);
-              }
-            }
-          },
-          itemBuilder: (context, index) {
-            if (!isPremium && (index + 1) % 3 == 0) {
-              return _buildAdPage(index);
-            } else {
-              final organicIndex = isPremium ? index : index - (index ~/ 3);
-              return DiscoverFeedItem(
-                teaser: _teasers[organicIndex],
-                isFirstItem: organicIndex == 0,
-              );
-            }
-          },
-        );
-      }),
-    );
-  }
-
-  Widget _buildAdPage(int index) {
-    return Container(
-      color: Colors.black,
-      child: Stack(
-        children: [
-          // Background Gradient to match the aesthetic
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF1c1c1c), Colors.black],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-
-          // The Ad Widget placed centrally
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.sponsoredAd,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white54,
-                    fontSize: 12,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  constraints:
-                      const BoxConstraints(minHeight: 300, minWidth: 300),
-                  child: BannerAdWidget(
-                    adUnitId: AdHelper.munakasaFeedBannerId,
-                    size: AdSize.mediumRectangle,
-                    preloadedAd: _preloadedAds[index],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Text(
-                  AppLocalizations.of(context)!.swipeUpForNextCody,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white54,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Icon(Icons.keyboard_arrow_up, color: Colors.white54),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                tDark.bgCanvas.withValues(alpha: 0.82),
+                Colors.transparent,
               ],
             ),
           ),
+        ),
+        title: Row(
+          children: [
+            Text(
+              l10n.discover,
+              style: FolioTypography.display(
+                color: tDark.inkPrimary,
+                fontSize: 21,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const SizedBox(width: 8),
+            FolioMonoBadge(
+              label: "CODY'S",
+              backgroundColor: tDark.signalCoral,
+              textColor: Colors.white,
+              borderColor: Colors.transparent,
+              fontSize: 9,
+            ),
+          ],
+        ),
+        actions: [
+          if (FirebaseAuth.instance.currentUser != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: FolioIconButton(
+                icon: Icons.add_rounded,
+                size: 38,
+                borderRadius: 10,
+                backgroundColor: tDark.signalCoral,
+                iconColor: Colors.white,
+                borderColor: tDark.signalCoral,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CreateTeaserScreen(
+                        storyId: 'pending',
+                        storyData: {},
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
         ],
+      ),
+      body: Builder(
+        builder: (context) {
+          final premiumState = ref.watch(premiumProvider);
+          final bool isPremium = premiumState.isActive;
+
+          final int organicCount = _teasers.length;
+          final int adCount = isPremium ? 0 : organicCount ~/ 2;
+          final int totalItemCount = organicCount + adCount;
+
+          return PageView.builder(
+            controller: _pageController,
+            scrollDirection: Axis.vertical,
+            itemCount: totalItemCount,
+            onPageChanged: (index) {
+              if (index >= totalItemCount - 3) {
+                _fetchTeasers(isInitial: false);
+              }
+              if (isPremium || (index + 1) % 3 != 0) {
+                final organicIndex = isPremium ? index : index - (index ~/ 3);
+                if (organicIndex >= 0 && organicIndex < _teasers.length) {
+                  ReadingHabitService.instance
+                      .recordTeaserSeen(_teasers[organicIndex].id);
+                }
+              }
+              if (!isPremium) {
+                _cleanupAds(index);
+                final nextAdIndex = index + (3 - (index % 3)) - 1;
+                if (nextAdIndex == index) {
+                  _preloadAdForIndex(index + 3);
+                } else if (nextAdIndex - index <= 2) {
+                  _preloadAdForIndex(nextAdIndex);
+                }
+              }
+            },
+            itemBuilder: (context, index) {
+              if (!isPremium && (index + 1) % 3 == 0) {
+                return _buildAdPage(index, l10n);
+              } else {
+                final organicIndex = isPremium ? index : index - (index ~/ 3);
+                return DiscoverFeedItem(
+                  teaser: _teasers[organicIndex],
+                  isFirstItem: organicIndex == 0,
+                );
+              }
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildAdPage(int index, AppLocalizations l10n) {
+    const tDark = FolioTokens.dark;
+    return Container(
+      color: tDark.bgCanvas,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: tDark.surfaceCard,
+                borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                border: Border.all(
+                  color: tDark.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: BannerAdWidget(
+                adUnitId: AdHelper.munakasaFeedBannerId,
+                size: AdSize.mediumRectangle,
+                preloadedAd: _preloadedAds[index],
+                margin: EdgeInsets.zero,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.swipeUpForNextCody,
+              style: FolioTypography.mono(
+                color: tDark.inkSecondary,
+                fontSize: 11.5,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Icon(Icons.keyboard_arrow_up_rounded, color: tDark.signalCoral),
+          ],
+        ),
       ),
     );
   }

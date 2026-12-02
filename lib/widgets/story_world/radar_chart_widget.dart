@@ -57,8 +57,8 @@ class _RadarChartPainter extends CustomPainter {
       final ringRadius = radius * (ring / 5);
       final ringPaint = Paint()
         ..color = isDark
-            ? Colors.white.withOpacity(0.06)
-            : Colors.black.withOpacity(0.06)
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.black.withValues(alpha: 0.06)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8;
       final ringPath = Path();
@@ -79,8 +79,8 @@ class _RadarChartPainter extends CustomPainter {
     // Draw axis lines
     final axisPaint = Paint()
       ..color = isDark
-          ? Colors.white.withOpacity(0.1)
-          : Colors.black.withOpacity(0.08)
+          ? Colors.white.withValues(alpha: 0.1)
+          : Colors.black.withValues(alpha: 0.08)
       ..strokeWidth = 0.5;
     for (int i = 0; i < count; i++) {
       final angle = -pi / 2 + i * angleStep;
@@ -109,7 +109,7 @@ class _RadarChartPainter extends CustomPainter {
 
     // Fill
     final fillPaint = Paint()
-      ..color = color.withOpacity(0.2)
+      ..color = color.withValues(alpha: 0.2)
       ..style = PaintingStyle.fill;
     canvas.drawPath(dataPath, fillPaint);
 

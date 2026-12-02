@@ -8,7 +8,8 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:any_link_preview/any_link_preview.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../screens/story_detail_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../mobile/folio_bento.dart';
 
 class GradientChatBubble extends StatefulWidget {
   final String messageId;
@@ -57,7 +58,6 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
     final Map<String, dynamic>? replyTo = widget.data['replyTo'];
     final List<dynamic> reactions = widget.data['reactions'] ?? [];
     final int likeCount = reactions.length;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     String content = widget.data['content']?.toString() ?? "";
     String type = widget.data['type'] ?? 'text';
@@ -107,168 +107,132 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
         child: ValueListenableBuilder<double>(
           valueListenable: widget.revealOffset,
           builder: (context, revealValue, child) {
-            final l10n = AppLocalizations.of(context)!;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Reply Icon Background (appears on right swipe)
-                if (_replyDragOffset > 0)
-                  Positioned(
-                    left: 10,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: Opacity(
-                        opacity: (_replyDragOffset / _replyThreshold)
-                            .clamp(0.0, 1.0),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(
-                            color: Colors.white10,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.reply,
-                            color: _replyTriggered
-                                ? Colors.orange
-                                : Colors.white70,
-                            size: 24,
-                          ),
+    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (_replyDragOffset > 0)
+          Positioned(
+            left: 10,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Opacity(
+                opacity: (_replyDragOffset / _replyThreshold).clamp(0.0, 1.0),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: _replyTriggered
+                        ? t.signalCoral.withValues(alpha: 0.16)
+                        : t.surfaceElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _replyTriggered ? t.signalCoral : t.borderSubtle,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.reply_rounded,
+                    color: _replyTriggered ? t.signalCoral : t.inkMuted,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        Positioned(
+          right: 10 - (90 - revealValue),
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Opacity(
+              opacity: (revealValue / 90).clamp(0.0, 1.0),
+              child: Text(
+                fullTimeStr,
+                style: FolioTypography.mono(color: t.inkMuted, fontSize: 10.5),
+              ),
+            ),
+          ),
+        ),
+
+        AnimatedContainer(
+          duration: Duration(milliseconds: _replyDragOffset == 0 ? 280 : 0),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(_replyDragOffset - revealValue, 0, 0),
+          child: Align(
+            alignment: widget.isMe ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.76,
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: widget.isSelected
+                          ? t.signalCoral.withValues(alpha: 0.16)
+                          : (widget.isMe ? t.contrastBlock : t.surfaceCard),
+                      borderRadius: BorderRadius.circular(18).copyWith(
+                        bottomRight: widget.isMe ? const Radius.circular(4) : const Radius.circular(18),
+                        bottomLeft: widget.isMe ? const Radius.circular(18) : const Radius.circular(4),
+                      ),
+                      border: Border.all(
+                        color: widget.isSelected
+                            ? t.signalCoral
+                            : (widget.isMe ? t.contrastBlock : t.borderSubtle),
+                        width: widget.isSelected ? 1.5 : FolioMetrics.hairline,
+                      ),
+                    ),
+                    child: _buildBubbleContent(
+                      context,
+                      content,
+                      type,
+                      isDeleted,
+                      isEdited,
+                      isRead,
+                      replyTo,
+                      l10n,
+                    ),
+                  ),
+                  if (likeCount > 0)
+                    Positioned(
+                      bottom: -8,
+                      right: widget.isMe ? null : -8,
+                      left: widget.isMe ? -8 : null,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: t.surfaceCard,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.favorite_rounded, size: 13, color: t.signalCoral),
+                            if (likeCount > 1)
+                              Text(
+                                " $likeCount",
+                                style: FolioTypography.mono(
+                                  color: t.inkPrimary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-
-                // Hidden Timestamp on the far right (revealed on left swipe)
-                Positioned(
-                  right: 10 - (90 - revealValue),
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: Opacity(
-                      opacity: (revealValue / 90).clamp(0.0, 1.0),
-                      child: Text(
-                        fullTimeStr,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 11),
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Main Bubble with dual animation capability
-                AnimatedContainer(
-                  duration:
-                      Duration(milliseconds: _replyDragOffset == 0 ? 300 : 0),
-                  curve: Curves.easeOutBack,
-                  transform: Matrix4.translationValues(
-                      _replyDragOffset - revealValue, 0, 0),
-                  child: Align(
-                    alignment: widget.isMe
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(
-                          vertical: 4, horizontal: 8),
-                      constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.75),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // Bubble Background
-                          if (widget.isMe)
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF7C4DFF),
-                                    Color(0xFFDD2476)
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius:
-                                    BorderRadius.circular(20).copyWith(
-                                  bottomRight: const Radius.circular(5),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFDD2476)
-                                        .withOpacity(0.25),
-                                    blurRadius: 8,
-                                    offset: const Offset(1, 3),
-                                  ),
-                                ],
-                              ),
-                              child: _buildBubbleContent(context, content, type,
-                                  isDeleted, isEdited, isRead, replyTo, l10n),
-                            )
-                          else
-                            Container(
-                              decoration: BoxDecoration(
-                                color: isDarkMode
-                                    ? Colors.white.withOpacity(0.08)
-                                    : Colors.black.withOpacity(0.04),
-                                borderRadius:
-                                    BorderRadius.circular(20).copyWith(
-                                  bottomLeft: const Radius.circular(5),
-                                ),
-                                border: Border.all(
-                                    color: isDarkMode
-                                        ? Colors.white.withOpacity(0.12)
-                                        : Colors.black.withOpacity(0.06)),
-                              ),
-                              child: _buildBubbleContent(context, content, type,
-                                  isDeleted, isEdited, isRead, replyTo, l10n),
-                            ),
-                          // Reactions
-                          if (likeCount > 0)
-                            Positioned(
-                              bottom: -8,
-                              right: widget.isMe ? null : -8,
-                              left: widget.isMe ? -8 : null,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                    color: isDarkMode
-                                        ? Colors.grey[900]!.withOpacity(0.9)
-                                        : Colors.white.withOpacity(0.9),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                        color: isDarkMode
-                                            ? Colors.white.withOpacity(0.12)
-                                            : Colors.black.withOpacity(0.08)),
-                                    boxShadow: [
-                                      BoxShadow(
-                                          blurRadius: 6,
-                                          spreadRadius: 1,
-                                          color: Colors.black.withOpacity(0.15))
-                                    ]),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.favorite,
-                                        size: 14, color: Colors.red),
-                                    if (likeCount > 1)
-                                      Text(" $likeCount",
-                                          style: GoogleFonts.outfit(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: isDarkMode
-                                                  ? Colors.white70
-                                                  : Colors.black87))
-                                  ],
-                                ),
-                              ),
-                            )
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
           },
         ),
       ),
@@ -285,74 +249,83 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
     Map<String, dynamic>? replyTo,
     AppLocalizations l10n,
   ) {
-    final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
+    final bool useContrastInk = widget.isMe && !widget.isSelected;
+    final Color primaryText = useContrastInk ? t.contrastInk : t.inkPrimary;
+    final Color mutedText = useContrastInk
+        ? t.contrastInk.withValues(alpha: 0.72)
+        : t.inkSecondary;
+
     return Padding(
       padding: (type == 'image' || type == 'teaser' || type == 'story')
           ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          : const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (replyTo != null)
             Container(
-              margin: const EdgeInsets.only(bottom: 5),
+              margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border(
-                      left: BorderSide(
-                          color: widget.isMe ? Colors.white.withOpacity(0.8) : const Color(0xFFDD2476), width: 3))),
+                color: useContrastInk
+                    ? t.contrastInk.withValues(alpha: 0.08)
+                    : t.surfaceElevated,
+                borderRadius: BorderRadius.circular(8),
+                border: Border(
+                  left: BorderSide(color: t.signalCoral, width: 3),
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      replyTo['senderId'] == widget.currentUserId
-                          ? l10n.you
-                          : widget.otherUserName,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
-                          color: widget.isMe
-                              ? Colors.white
-                              : Theme.of(context).textTheme.bodySmall?.color)),
+                    replyTo['senderId'] == widget.currentUserId
+                        ? l10n.you
+                        : widget.otherUserName,
+                    style: FolioTypography.body(
+                      color: primaryText,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   Text(
-                      replyTo['type'] == 'image'
-                          ? l10n.photoMessage
-                          : replyTo['content'],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          fontSize: 10,
-                          color: widget.isMe
-                              ? Colors.white70
-                              : Theme.of(context).textTheme.bodySmall?.color)),
+                    replyTo['type'] == 'image'
+                        ? l10n.photoMessage
+                        : (replyTo['content'] ?? ''),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FolioTypography.body(color: mutedText, fontSize: 10.5),
+                  ),
                 ],
               ),
             ),
           if (isDeleted)
-            Text("🚫 ${l10n.messageDeleted}",
-                style: GoogleFonts.outfit(
-                    fontStyle: FontStyle.italic,
-                    color: widget.isMe
-                        ? Colors.white70
-                        : Theme.of(context).textTheme.bodySmall?.color))
+            Text(
+              l10n.messageDeleted,
+              style: FolioTypography.body(
+                color: mutedText,
+                fontSize: 13.5,
+              ).copyWith(fontStyle: FontStyle.italic),
+            )
           else if (type == 'image')
             ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: widget.imageThumbnailBuilder(content))
+              borderRadius: BorderRadius.circular(14),
+              child: widget.imageThumbnailBuilder(content),
+            )
           else if (type == 'teaser')
             _buildTeaserCard(widget.data, context)
           else if (type == 'story')
             _buildStoryCard(widget.data, context)
           else
-            Text(content,
-                style: GoogleFonts.outfit(
-                    color: widget.isMe
-                        ? Colors.white
-                        : Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: 15,
-                    height: 1.4)),
+            Text(
+              content,
+              style: FolioTypography.body(
+                color: primaryText,
+                fontSize: 14.5,
+                height: 1.45,
+              ),
+            ),
           _buildLinkPreview(context, content),
           const SizedBox(height: 5),
           Row(
@@ -360,15 +333,17 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (isEdited && !isDeleted)
-                Text(l10n.messageEdited,
-                    style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        color: widget.isMe
-                            ? Colors.white70
-                            : Theme.of(context).textTheme.bodySmall?.color)),
+                Text(
+                  l10n.messageEdited,
+                  style: FolioTypography.mono(color: mutedText, fontSize: 10),
+                ),
               if (widget.isMe && !isDeleted) ...[
                 const SizedBox(width: 5),
-                Icon(Icons.done_all, size: 14, color: isRead ? const Color(0xFF00E5FF) : Colors.white60),
+                Icon(
+                  Icons.done_all_rounded,
+                  size: 14,
+                  color: isRead ? t.signalCoral : mutedText,
+                ),
               ],
             ],
           ),
@@ -381,9 +356,11 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
     final l10n = AppLocalizations.of(context)!;
     final String teaserId = data['teaserId'] ?? '';
     if (teaserId.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
-      return Text(data['content'] ?? l10n.chatBubblePost,
-          style: GoogleFonts.outfit(fontStyle: FontStyle.italic));
+      return Text(
+        data['content'] ?? l10n.chatBubblePost,
+        style: FolioTypography.body(color: context.folio.inkSecondary)
+            .copyWith(fontStyle: FontStyle.italic),
+      );
     }
 
     return GestureDetector(
@@ -416,22 +393,28 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
             .get(),
         builder: (context, snapshot) {
           if (!snapshot.hasData)
-            return const SizedBox(
-                height: 100,
-                width: 200,
-                child: Center(
-                    child: CircularProgressIndicator(color: Colors.orange)));
+            SizedBox(
+              height: 100,
+              width: 200,
+              child: Center(
+                child: CircularProgressIndicator(color: context.folio.signalCoral),
+              ),
+            );
 
           final teaserData = snapshot.data!.data() as Map<String, dynamic>?;
           if (teaserData == null)
-            return Text(data['content'] ?? l10n.chatBubblePostNotFound,
-                style: GoogleFonts.outfit(fontStyle: FontStyle.italic));
+            return Text(
+              data['content'] ?? l10n.chatBubblePostNotFound,
+              style: FolioTypography.body(color: context.folio.inkSecondary)
+                  .copyWith(fontStyle: FontStyle.italic),
+            );
 
           final String text = teaserData['teaserText'] ?? '';
           final String imageUrl = teaserData['backgroundImageUrl'] ?? '';
           final String author = teaserData['authorName'] ?? l10n.chatBubbleAnonymous;
+          final t = context.folio;
 
-          List<Color> colors = [Colors.black87, Colors.grey.shade900];
+          List<Color> colors = [t.contrastBlock, t.surfaceElevated];
           if (teaserData['gradientColors'] != null) {
             colors = (teaserData['gradientColors'] as List).map((c) {
               final buffer = StringBuffer();
@@ -444,15 +427,10 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
 
           return Container(
             width: 240,
-            height: 320,
+            height: 310,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2))
-              ],
+              border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
@@ -466,9 +444,10 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
                       errorBuilder: (c, e, s) => Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                              colors: colors,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight),
+                            colors: colors,
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
                         ),
                       ),
                     )
@@ -476,18 +455,19 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                            colors: colors,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight),
+                          colors: colors,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                       ),
                     ),
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Colors.black.withOpacity(0.0),
-                          Colors.black.withOpacity(0.4),
-                          Colors.black.withOpacity(0.8)
+                          Colors.black.withValues(alpha: 0.0),
+                          Colors.black.withValues(alpha: 0.4),
+                          Colors.black.withValues(alpha: 0.8),
                         ],
                         stops: const [0.0, 0.6, 1.0],
                         begin: Alignment.topCenter,
@@ -503,12 +483,11 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
                         textAlign: TextAlign.center,
                         maxLines: 5,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
+                        style: FolioTypography.body(
                           color: Colors.white,
                           fontSize: 16,
-                          fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w600,
-                        ),
+                        ).copyWith(fontStyle: FontStyle.italic),
                       ),
                     ),
                   ),
@@ -522,29 +501,24 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
                         Expanded(
                           child: Text(
                             "@$author",
-                            style: GoogleFonts.outfit(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold),
+                            style: FolioTypography.mono(
+                              color: Colors.white70,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(12)),
-                          child: Text(l10n.codyTitle,
-                              style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold)),
-                        )
+                        FolioMonoBadge(
+                          label: l10n.codyTitle,
+                          backgroundColor: Colors.black54,
+                          textColor: Colors.white,
+                          borderColor: Colors.white24,
+                        ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -556,11 +530,14 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
 
   Widget _buildStoryCard(Map<String, dynamic> data, BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final t = context.folio;
     final String storyId = data['storyId'] ?? '';
     if (storyId.isEmpty) {
-        final l10n = AppLocalizations.of(context)!;
-      return Text(data['content'] ?? l10n.chatBubbleStory,
-          style: GoogleFonts.outfit(fontStyle: FontStyle.italic));
+      return Text(
+        data['content'] ?? l10n.chatBubbleStory,
+        style: FolioTypography.body(color: t.inkSecondary)
+            .copyWith(fontStyle: FontStyle.italic),
+      );
     }
 
     return GestureDetector(
@@ -579,50 +556,45 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
       child: Container(
         width: 240,
         decoration: BoxDecoration(
+          color: t.surfaceCard,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2))
-          ],
+          border: Border.all(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Cover image
               SizedBox(
-                height: 160,
+                height: 156,
                 width: double.infinity,
-                child: data['storyCover'] != null && (data['storyCover'] as String).isNotEmpty
+                child: data['storyCover'] != null &&
+                        (data['storyCover'] as String).isNotEmpty
                     ? Image.network(
                         data['storyCover'],
                         fit: BoxFit.cover,
                         errorBuilder: (c, e, s) => Container(
-                          color: Colors.grey[800],
-                          child: const Center(
-                            child: Icon(Icons.auto_stories, color: Colors.white54, size: 48),
+                          color: t.surfaceElevated,
+                          child: Center(
+                            child: Icon(Icons.auto_stories_rounded,
+                                color: t.inkMuted, size: 42),
                           ),
                         ),
                       )
                     : Container(
-                        color: Colors.grey[800],
-                        child: const Center(
-                          child: Icon(Icons.auto_stories, color: Colors.white54, size: 48),
+                        color: t.surfaceElevated,
+                        child: Center(
+                          child: Icon(Icons.auto_stories_rounded,
+                              color: t.inkMuted, size: 42),
                         ),
                       ),
               ),
-              // Info section
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF1A1A2E),
-                      const Color(0xFF16213E).withOpacity(0.95),
-                    ],
+                  color: t.surfaceCard,
+                  border: Border(
+                    top: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
                   ),
                 ),
                 child: Column(
@@ -630,43 +602,47 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
                   children: [
                     Text(
                       data['storyTitle'] ?? l10n.chatBubbleStory,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                      style: FolioTypography.display(
+                        color: t.inkPrimary,
+                        fontSize: 14.5,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
                             data['storyAuthor'] ?? '',
-                            style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12),
+                            style: FolioTypography.mono(
+                              color: t.inkSecondary,
+                              fontSize: 11,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
-                            ),
-                            borderRadius: BorderRadius.circular(10),
+                            color: t.signalCoral,
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.menu_book_rounded, color: Colors.white, size: 12),
+                              const Icon(Icons.menu_book_rounded, color: Colors.white, size: 11),
                               const SizedBox(width: 4),
-                              Text(l10n.chatBubbleRead,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold)),
+                              Text(
+                                l10n.chatBubbleRead,
+                                style: FolioTypography.mono(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -693,19 +669,15 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
     final match = urlRegex.firstMatch(text);
     if (match != null) {
       final String url = match.group(0)!;
-      final bool isMe = widget.isMe;
-      final Color bgColor = isMe
-          ? Colors.black.withOpacity(0.1)
-          : (Theme.of(context).brightness == Brightness.dark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05));
-
-      final Color textColor = isMe
-          ? Colors.white
-          : (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black);
-      final Color subtitleColor = isMe
-          ? Colors.white70
-          : (Theme.of(context).textTheme.bodySmall?.color ?? Colors.grey);
+      final bool useContrastInk = widget.isMe && !widget.isSelected;
+      final t = context.folio;
+      final Color bgColor = useContrastInk
+          ? t.contrastInk.withValues(alpha: 0.08)
+          : t.surfaceElevated;
+      final Color textColor = useContrastInk ? t.contrastInk : t.inkPrimary;
+      final Color subtitleColor = useContrastInk
+          ? t.contrastInk.withValues(alpha: 0.72)
+          : t.inkSecondary;
 
       return Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -713,55 +685,74 @@ class _GradientChatBubbleState extends State<GradientChatBubble> {
           link: url,
           displayDirection: UIDirection.uiDirectionVertical,
           bodyMaxLines: 3,
-          borderRadius: 12,
+          borderRadius: 10,
           removeElevation: true,
           boxShadow: const [],
           backgroundColor: bgColor,
-          titleStyle: GoogleFonts.outfit(
-              color: textColor, fontSize: 13, fontWeight: FontWeight.bold),
-          bodyStyle: GoogleFonts.outfit(color: subtitleColor, fontSize: 11),
+          titleStyle: FolioTypography.body(
+            color: textColor,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+          bodyStyle: FolioTypography.body(color: subtitleColor, fontSize: 11),
           placeholderWidget: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child:
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            child: Center(
+              child: CircularProgressIndicator(strokeWidth: 2, color: t.signalCoral),
+            ),
           ),
           errorWidget: GestureDetector(
-          onTap: () async {
-            final uri = Uri.parse(url.startsWith('http') ? url : 'https://$url');
-            if (await canLaunchUrl(uri)) launchUrl(uri);
-          },
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: isMe ? Colors.white24 : Colors.grey.withOpacity(0.2)),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.link_rounded, color: subtitleColor, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(Uri.tryParse(url)?.host ?? url,
-                          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12, color: textColor),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(url, style: GoogleFonts.outfit(fontSize: 10, color: subtitleColor),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
+            onTap: () async {
+              final uri = Uri.parse(url.startsWith('http') ? url : 'https://$url');
+              if (await canLaunchUrl(uri)) launchUrl(uri);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: useContrastInk
+                      ? t.contrastInk.withValues(alpha: 0.2)
+                      : t.borderSubtle,
                 ),
-                Icon(Icons.open_in_new, size: 14, color: subtitleColor),
-              ],
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.link_rounded, color: subtitleColor, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          Uri.tryParse(url)?.host ?? url,
+                          style: FolioTypography.body(
+                            color: textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          url,
+                          style: FolioTypography.mono(color: subtitleColor, fontSize: 10),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.open_in_new_rounded, size: 14, color: subtitleColor),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       );
     }

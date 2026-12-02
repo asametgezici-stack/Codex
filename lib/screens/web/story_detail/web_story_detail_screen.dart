@@ -6,15 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import '../../../../theme/app_theme.dart';
 import '../../../../utils/category_helper.dart';
 import '../../../../utils/web_url_helper.dart';
-import '../../../../providers/locale_provider.dart';
-import '../../../../providers/theme_mode_provider.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
+import '../../../../widgets/skeleton/skeleton_loaders.dart';
 
-import '../leaderboard/web_leaderboard_screen.dart';
-import '../notification/web_notification_screen.dart';
 import '../profile/web_public_profile_screen.dart';
-import '../web_main_screen.dart';
+import '../widgets/web_app_shell.dart';
 import 'web_reading_screen.dart';
 import '../../../../widgets/auth/login_dialog.dart';
 
@@ -41,7 +40,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   bool _isInLibrary = false;
   bool _isLiked = false;
   Map<String, dynamic> _unlockedChapters = {};
-  final TextEditingController _searchController = TextEditingController();
+  String? _lastSeoSignature;
 
   static const _accent = Colors.orange;
   static const _maxW = 1440.0;
@@ -50,289 +49,6 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   void initState() {
     super.initState();
     _checkInteractions();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _onNavigateTab(int index, {String? query}) {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop(query != null ? {'tab': index, 'query': query} : index);
-    } else {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (c) => WebMainScreen(
-            isDarkMode: isDark,
-            toggleTheme: _toggleTheme,
-            initialTabIndex: index,
-          ),
-        ),
-      );
-    }
-  }
-
-  void _toggleTheme() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    ref.read(themeModeProvider.notifier).setMode(
-      isDark ? ThemeMode.light : ThemeMode.dark,
-    );
-  }
-
-  PreferredSizeWidget _buildTopAppBar(BuildContext context, bool isDark, AppLocalizations l10n) {
-    final iconColor = isDark ? Colors.white : Colors.black87;
-    final activeLocale = ref.watch(localeProvider) ?? Localizations.localeOf(context);
-    final currentLangCode = activeLocale.languageCode.toLowerCase();
-
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(88.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.1))),
-        ),
-        child: Row(
-          children: [
-            InkWell(
-              onTap: () => _onNavigateTab(0),
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/logo.png', height: 72, fit: BoxFit.contain),
-            ),
-            const SizedBox(width: 16),
-            IconButton(
-              icon: Icon(Icons.arrow_back_rounded, color: iconColor),
-              tooltip: l10n.localeName == 'tr' ? 'Geri' : 'Back',
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  _onNavigateTab(0);
-                }
-              },
-            ),
-            const SizedBox(width: 8),
-            // Search Bar
-            Expanded(
-              child: Container(
-                height: 44,
-                margin: const EdgeInsets.only(right: 24),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (val) {
-                    if (val.trim().isNotEmpty) {
-                      _onNavigateTab(1, query: val.trim());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            StreamBuilder<DocumentSnapshot>(
-              stream: _uid.isEmpty
-                  ? null
-                  : FirebaseFirestore.instance.collection('users').doc(_uid).snapshots(),
-              builder: (context, userSnap) {
-                final curUserData = userSnap.data?.data() as Map<String, dynamic>?;
-                final int coins = curUserData?['codexCoins'] ?? 0;
-
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_uid.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 15),
-                        child: ElevatedButton.icon(
-                          onPressed: () => LoginDialog.show(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
-                            foregroundColor: Colors.white,
-                            elevation: 1,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          ),
-                          icon: const Icon(Icons.login_rounded, size: 16),
-                          label: Text(l10n.login, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        ),
-                      )
-                    else
-                      Container(
-                        margin: const EdgeInsets.only(right: 15),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.diamond, size: 16, color: Colors.orange),
-                            const SizedBox(width: 6),
-                            Text("$coins", style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
-                    IconButton(
-                      icon: Icon(Icons.emoji_events_outlined, color: iconColor),
-                      tooltip: l10n.leaderboard,
-                      onPressed: () {
-                        WebUrlHelper.setUrl('/leaderboard');
-                        WebUrlHelper.setTitle('${l10n.leaderboard} - Codex');
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const WebLeaderboardScreen())).then((_) {
-                          WebUrlHelper.replaceUrl('/story?id=${widget.storyId}');
-                          WebUrlHelper.setTitle('${widget.storyTitle} - Codex');
-                        });
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.notifications_outlined, color: iconColor),
-                      tooltip: l10n.notifications,
-                      onPressed: () {
-                        WebUrlHelper.setUrl('/notifications');
-                        WebUrlHelper.setTitle('${l10n.notifications} - Codex');
-                        Navigator.push(context, MaterialPageRoute(builder: (c) => const WebNotificationScreen())).then((_) {
-                          WebUrlHelper.replaceUrl('/story?id=${widget.storyId}');
-                          WebUrlHelper.setTitle('${widget.storyTitle} - Codex');
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                    PopupMenuButton<String>(
-                      tooltip: l10n.dilLanguage,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.language, color: iconColor, size: 18),
-                            const SizedBox(width: 6),
-                            Text(
-                              currentLangCode.toUpperCase(),
-                              style: TextStyle(color: iconColor, fontWeight: FontWeight.bold, fontSize: 12),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.arrow_drop_down, color: iconColor, size: 18),
-                          ],
-                        ),
-                      ),
-                      onSelected: (String code) {
-                        ref.read(localeProvider.notifier).setLocale(code);
-                      },
-                      itemBuilder: (context) => kSupportedLanguageCodes.map((code) {
-                        final name = kLanguageNames[code] ?? code.toUpperCase();
-                        final isSelected = code == currentLangCode;
-                        return PopupMenuItem<String>(
-                          value: code,
-                          child: Row(
-                            children: [
-                              Text(
-                                name,
-                                style: TextStyle(
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? Colors.orange : null,
-                                ),
-                              ),
-                              if (isSelected) ...[
-                                const Spacer(),
-                                const Icon(Icons.check, size: 18, color: Colors.orange),
-                              ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGuestBanner(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.orange.shade800,
-            Colors.deepOrange.shade600,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.lock_outline_rounded, color: Colors.white, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.webGuestBannerText,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: () => LoginDialog.show(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.deepOrange.shade700,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                child: Text(
-                  l10n.login,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   // ─── Firestore Interactions ───────────────────────────────
@@ -464,154 +180,208 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens = CodexTokens.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final bg = isDark ? const Color(0xFF0A0A0F) : const Color(0xFFF5F6FA);
+
+    final returnTitle = widget.storyTitle.isNotEmpty
+        ? '${widget.storyTitle} - Codex'
+        : '${l10n.unnamedStory} - Codex';
 
     if (widget.storyId.isEmpty) {
-      return Scaffold(
-        backgroundColor: bg,
-        appBar: _buildTopAppBar(context, isDark, l10n),
-        body: Center(
+      return WebAppShell(
+        constrainContent: true,
+        child: Center(
           child: Text(
             l10n.hikayeBulunamadi,
-            style: GoogleFonts.outfit(color: isDark ? Colors.white70 : Colors.black87, fontSize: 16),
+            style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 16),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: bg,
-      appBar: _buildTopAppBar(context, isDark, l10n),
-      body: Column(
-        children: [
-          if (_uid.isEmpty) _buildGuestBanner(context, l10n),
-          Expanded(
-            child: Row(
-              children: [
-                // 1. SOL MENÜ (NavigationRail)
-                NavigationRail(
-                  selectedIndex: null,
-                  onDestinationSelected: _onNavigateTab,
-                  labelType: NavigationRailLabelType.all,
-                  minWidth: 100,
-                  destinations: [
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home),
-                      label: Text(l10n.homeTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.explore_outlined),
-                      selectedIcon: const Icon(Icons.explore),
-                      label: Text(l10n.explore),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.forum_outlined),
-                      selectedIcon: const Icon(Icons.forum),
-                      label: Text(l10n.discussionTitle),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.mark_chat_unread_outlined),
-                      selectedIcon: const Icon(Icons.mark_chat_unread),
-                      label: Text(l10n.messagesTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.edit_note_outlined),
-                      selectedIcon: const Icon(Icons.edit_note),
-                      label: Text(l10n.writeTab),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.book_outlined),
-                      selectedIcon: const Icon(Icons.book),
-                      label: Text(l10n.library),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.person_outline),
-                      selectedIcon: const Icon(Icons.person),
-                      label: Text(l10n.profile),
-                    ),
-                  ],
+    return WebAppShell(
+      returnPath: '/story?id=${widget.storyId}',
+      returnTitle: returnTitle,
+      constrainContent: false,
+      child: StreamBuilder<DocumentSnapshot>(
+        stream: FirebaseFirestore.instance.collection('stories').doc(widget.storyId).snapshots(),
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return Center(
+              child: Text(
+                l10n.hikayeBulunamadi,
+                style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 16),
+              ),
+            );
+          }
+          if (!snap.hasData) {
+            return const SingleChildScrollView(child: StoryDetailSkeleton());
+          }
+          if (!snap.data!.exists) {
+            return Center(
+              child: Text(
+                l10n.hikayeBulunamadi,
+                style: GoogleFonts.outfit(color: tokens.textSecondary, fontSize: 16),
+              ),
+            );
+          }
+          final data = snap.data!.data() as Map<String, dynamic>;
+          final stats = data['stats'] as Map<String, dynamic>? ?? {};
+          final rawCover = (data['coverUrl'] ?? data['img'] ?? widget.imageUrl) as String?;
+          final coverUrl = (rawCover != null &&
+                  rawCover.isNotEmpty &&
+                  rawCover.startsWith('http') &&
+                  !rawCover.contains('picsum.photos'))
+              ? rawCover
+              : '';
+          final title = (data['title'] ?? widget.storyTitle).toString();
+          final authorName = (data['authorName'] ?? l10n.anonim).toString();
+          final authorId = (data['authorId'] ?? '').toString();
+          final summary = (data['summary'] ?? data['blurb'] ?? '').toString();
+          final category = (data['category'] ?? '').toString();
+          final tags = (data['tags'] as List? ?? []);
+          final totalWords = (stats['totalWords'] as num?)?.toInt() ?? 0;
+          final views = (stats['views'] as num?)?.toInt() ?? 0;
+          final likes = (stats['likes'] as num?)?.toInt() ?? 0;
+          final totalComments = ((stats['totalComments'] ?? stats['comments']) as num?)?.toInt() ?? 0;
+          final chapterCount = ((stats['chapters'] ?? data['chapterCount']) as num?)?.toInt() ?? 0;
+          final isCompleted = data['isCompleted'] == true;
+          final createdAt = data['createdAt'];
+          final characters = (data['mainCharacters'] as List? ?? []);
+          final language = (data['language'] ?? 'tr').toString();
+          final isMature = data['isMature'] == true;
+
+          final seoSignature = '${widget.storyId}|$title|$views|${summary.hashCode}';
+          if (_lastSeoSignature != seoSignature) {
+            _lastSeoSignature = seoSignature;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              WebUrlHelper.setStorySeo(
+                title: title,
+                description: summary.isNotEmpty ? summary : "$title - $authorName",
+                author: authorName,
+                genre: category,
+                coverUrl: coverUrl,
+                storyId: widget.storyId,
+                langCode: language,
+                rating: (stats['rating'] is num) ? stats['rating'] as num : 5.0,
+                readCount: views,
+              );
+            });
+          }
+
+          return CustomScrollView(
+            slivers: [
+              // ═══ HERO ═══
+              SliverToBoxAdapter(
+                child: _buildHero(
+                  coverUrl,
+                  title,
+                  authorName,
+                  authorId,
+                  category,
+                  isCompleted,
+                  isDark,
+                  l10n,
+                  data,
                 ),
-                const VerticalDivider(thickness: 1, width: 1),
-                // 2. MAIN STORY DETAIL CONTENT
-                Expanded(
-                  child: StreamBuilder<DocumentSnapshot>(
-                    stream: FirebaseFirestore.instance.collection('stories').doc(widget.storyId).snapshots(),
-                    builder: (context, snap) {
-                      if (!snap.hasData || !snap.data!.exists) return const Center(child: CircularProgressIndicator());
-                      final data = snap.data!.data() as Map<String, dynamic>;
-                      final stats = data['stats'] as Map<String, dynamic>? ?? {};
-                      final rawCover = (data['coverUrl'] ?? data['img'] ?? widget.imageUrl) as String?;
-                      final coverUrl = (rawCover != null && rawCover.isNotEmpty && rawCover.startsWith('http'))
-                          ? rawCover
-                          : 'https://picsum.photos/400/600';
-                      final title = data['title'] ?? widget.storyTitle;
-                      final authorName = data['authorName'] ?? "Bilinmeyen Yazar";
-                      final authorId = data['authorId'] ?? "";
-                      final summary = data['summary'] ?? data['blurb'] ?? "";
-                      final category = data['category'] ?? "";
-                      final tags = (data['tags'] as List? ?? []);
-                      final totalWords = (stats['totalWords'] ?? 0) as int;
-                      final views = (stats['views'] ?? 0) as int;
-                      final likes = (stats['likes'] ?? 0) as int;
-                      final totalComments = (stats['totalComments'] ?? stats['comments'] ?? 0) as int;
-                      final chapterCount = (stats['chapters'] ?? data['chapterCount'] ?? 0) as int;
-                      final isCompleted = data['isCompleted'] == true;
-                      final createdAt = data['createdAt'];
-                      final characters = (data['mainCharacters'] as List? ?? []);
-                      final language = data['language'] ?? 'tr';
-                      final isMature = data['isMature'] == true;
+              ),
 
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        WebUrlHelper.setStorySeo(
-                          title: title,
-                          description: summary.isNotEmpty ? summary : "$title - $authorName tarafından yazılan eser Codex'te.",
-                          author: authorName,
-                          genre: category,
-                          coverUrl: coverUrl,
-                          storyId: widget.storyId,
-                          langCode: language,
-                          rating: (stats['rating'] is num) ? stats['rating'] as num : 5.0,
-                          readCount: views,
-                        );
-                      });
-
-                      return CustomScrollView(
-                        slivers: [
-                          // ═══ HERO ═══
-                          SliverToBoxAdapter(child: _buildHero(coverUrl, title, authorName, authorId, category, isCompleted, isDark, l10n, data)),
-
-                          // ═══ BODY ═══
-                          SliverToBoxAdapter(
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: _maxW),
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(48, 48, 48, 80),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // LEFT (main)
-                                      Expanded(flex: 7, child: _buildLeft(data, stats, summary, authorId, authorName, totalWords, isDark, l10n)),
-                                      const SizedBox(width: 48),
-                                      // RIGHT (sidebar)
-                                      SizedBox(width: 360, child: _buildRight(data, stats, views, likes, totalComments, totalWords, chapterCount, tags, characters, authorName, authorId, language, isMature, createdAt, isDark, l10n)),
-                                    ],
-                                  ),
+              // ═══ BODY ═══
+              SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _maxW),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 980;
+                        final hPad = isWide ? 48.0 : 20.0;
+                        return Padding(
+                          padding: EdgeInsets.fromLTRB(hPad, 36, hPad, 80),
+                          child: isWide
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      flex: 7,
+                                      child: _buildLeft(
+                                        data,
+                                        stats,
+                                        summary,
+                                        authorId,
+                                        authorName,
+                                        totalWords,
+                                        isDark,
+                                        l10n,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 48),
+                                    SizedBox(
+                                      width: 360,
+                                      child: _buildRight(
+                                        data,
+                                        stats,
+                                        views,
+                                        likes,
+                                        totalComments,
+                                        totalWords,
+                                        chapterCount,
+                                        tags,
+                                        characters,
+                                        authorName,
+                                        authorId,
+                                        language,
+                                        isMature,
+                                        createdAt,
+                                        isDark,
+                                        l10n,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    _buildLeft(
+                                      data,
+                                      stats,
+                                      summary,
+                                      authorId,
+                                      authorName,
+                                      totalWords,
+                                      isDark,
+                                      l10n,
+                                    ),
+                                    const SizedBox(height: 36),
+                                    _buildRight(
+                                      data,
+                                      stats,
+                                      views,
+                                      likes,
+                                      totalComments,
+                                      totalWords,
+                                      chapterCount,
+                                      tags,
+                                      characters,
+                                      authorName,
+                                      authorId,
+                                      language,
+                                      isMature,
+                                      createdAt,
+                                      isDark,
+                                      l10n,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -620,7 +390,9 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   // HERO
   // ═══════════════════════════════════════════════════════════
   Widget _buildHero(String coverUrl, String title, String authorName, String authorId, String category, bool isCompleted, bool isDark, AppLocalizations l10n, Map<String, dynamic> data) {
-    final bg = isDark ? const Color(0xFF0A0A0F) : const Color(0xFFF5F6FA);
+    final tokens = CodexTokens.of(context);
+    final bg = tokens.bgCanvas;
+    final hPad = MediaQuery.sizeOf(context).width < 760 ? 20.0 : 64.0;
     return SizedBox(
       height: 480,
       child: Stack(
@@ -628,8 +400,22 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
         children: [
           // BG Image
           Positioned.fill(
-            child: Image.network(coverUrl, fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [_accent.shade900, Colors.black])))),
+            child: coverUrl.isNotEmpty
+                ? CodexCachedImage(
+                    imageUrl: coverUrl,
+                    fit: BoxFit.cover,
+                    memCacheWidth: 1200,
+                    errorWidget: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [_accent.shade900, Colors.black]),
+                      ),
+                    ),
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [_accent.shade900, Colors.black]),
+                    ),
+                  ),
           ),
           // Gradient overlay
           Positioned.fill(
@@ -643,7 +429,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
           // Top bar
           Positioned(top: 0, left: 0, right: 0, child: SafeArea(
             child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: _maxW), child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 16),
               child: Row(children: [
                 const Spacer(),
                 _glassBtn(Icons.share_rounded, l10n.share, () {
@@ -660,7 +446,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
           // Content
           Positioned(bottom: 0, left: 0, right: 0, child: Center(
             child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: _maxW), child: Padding(
-              padding: const EdgeInsets.fromLTRB(64, 0, 64, 0),
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 0),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 // Cover poster
                 Hero(
@@ -676,12 +462,17 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
-                            coverUrl,
+                          CodexCachedImage(
+                            imageUrl: coverUrl,
+                            width: 200,
+                            height: 300,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: Colors.grey[900],
-                              child: const Center(child: Icon(Icons.broken_image_rounded, color: Colors.white24, size: 40)),
+                            memCacheWidth: 400,
+                            errorWidget: Container(
+                              color: tokens.surfaceElevated,
+                              child: Center(
+                                child: Icon(Icons.menu_book_rounded, color: tokens.textMuted, size: 40),
+                              ),
                             ),
                           ),
                         if (isCompleted)
@@ -856,7 +647,10 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
     future: id.isNotEmpty ? FirebaseFirestore.instance.collection('users').doc(id).get() : null,
     builder: (ctx, snap) {
       String? photo;
-      if (snap.hasData && snap.data!.exists) { final u = snap.data!.data() as Map<String, dynamic>; photo = u['profileImageUrl'] ?? u['photoURL']; }
+      if (snap.hasData && snap.data!.exists) {
+        final u = snap.data!.data() as Map<String, dynamic>;
+        photo = (u['profilePic'] ?? u['profileImageUrl'] ?? u['photoURL'])?.toString();
+      }
       return InkWell(
         onTap: id.isNotEmpty ? () {
           WebUrlHelper.setUrl('/user?id=$id');
@@ -867,8 +661,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
           });
         } : null,
         child: Row(children: [
-          CircleAvatar(radius: 16, backgroundColor: _accent, backgroundImage: (photo != null && photo.isNotEmpty && photo.startsWith('http')) ? NetworkImage(photo) : null,
-            child: (photo == null || photo.isEmpty || !photo.startsWith('http')) ? const Icon(Icons.person, size: 16, color: Colors.white) : null),
+          CodexAvatar(imageUrl: photo, name: name, radius: 16, showBorder: true),
           const SizedBox(width: 12),
           Text(name, style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.9))),
         ]),
@@ -943,17 +736,18 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   );
 
   Widget _quickStats(Map<String, dynamic> stats, int totalWords, bool isDark, AppLocalizations l10n) {
+    final tokens = CodexTokens.of(context);
     final items = [
-      _QS(Icons.remove_red_eye_outlined, l10n.goruntulenmeStat, _fmt((stats['views'] ?? 0) as int), Colors.cyan),
-      _QS(Icons.favorite_outline_rounded, l10n.begeniStat, _fmt((stats['likes'] ?? 0) as int), Colors.red),
-      _QS(Icons.chat_bubble_outline_rounded, l10n.yorumStat, _fmt((stats['totalComments'] ?? stats['comments'] ?? 0) as int), Colors.teal),
+      _QS(Icons.remove_red_eye_outlined, l10n.goruntulenmeStat, _fmt((stats['views'] as num?)?.toInt() ?? 0), Colors.cyan),
+      _QS(Icons.favorite_outline_rounded, l10n.begeniStat, _fmt((stats['likes'] as num?)?.toInt() ?? 0), Colors.red),
+      _QS(Icons.chat_bubble_outline_rounded, l10n.yorumStat, _fmt(((stats['totalComments'] ?? stats['comments']) as num?)?.toInt() ?? 0), Colors.teal),
       _QS(Icons.text_fields_rounded, l10n.kelimeStat, _fmt(totalWords), Colors.orange),
       _QS(Icons.timer_outlined, l10n.okumaStat, _readTime(totalWords, l10n), Colors.blue),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.white,
+        color: tokens.surfaceCard,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04)),
       ),
@@ -1029,9 +823,9 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
       int followers = 0;
       if (snap.hasData && snap.data!.exists) {
         final u = snap.data!.data() as Map<String, dynamic>;
-        photo = u['profileImageUrl'] ?? u['photoURL'];
-        bio = u['bio'];
-        followers = (u['followersCount'] ?? (u['followers'] as List?)?.length ?? 0) as int;
+        photo = (u['profilePic'] ?? u['profileImageUrl'] ?? u['photoURL'])?.toString();
+        bio = u['bio']?.toString();
+        followers = ((u['followersCount'] ?? (u['followers'] as List?)?.length) as num?)?.toInt() ?? 0;
       }
       return _card(l10n.authorLabel, Column(children: [
         InkWell(
@@ -1044,8 +838,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
             });
           } : null,
           child: Row(children: [
-            CircleAvatar(radius: 24, backgroundColor: _accent, backgroundImage: (photo != null && photo.isNotEmpty && photo.startsWith('http')) ? NetworkImage(photo) : null,
-              child: (photo == null || photo.isEmpty || !photo.startsWith('http')) ? const Icon(Icons.person, size: 24, color: Colors.white) : null),
+            CodexAvatar(imageUrl: photo, name: authorName, radius: 24, showBorder: true),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(authorName, style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -1089,15 +882,15 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
       return _card(l10n.yorumlarUpper, Column(children: [
         ...docs.map((d) {
           final c = d.data() as Map<String, dynamic>;
-          final pic = c['userPic'];
+          final pic = c['userPic'] ?? c['senderImg'];
+          final cName = (c['userName'] ?? l10n.anonim).toString();
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              CircleAvatar(radius: 14, backgroundColor: _accent, backgroundImage: (pic != null && pic.toString().isNotEmpty && pic.toString().startsWith('http')) ? NetworkImage(pic) : null,
-                child: (pic == null || pic.toString().isEmpty || !pic.toString().startsWith('http')) ? const Icon(Icons.person, size: 14, color: Colors.white) : null),
+              CodexAvatar(imageUrl: pic?.toString(), name: cName, radius: 14),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c['userName'] ?? l10n.anonim, style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12)),
+                Text(cName, style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12)),
                 const SizedBox(height: 3),
                 Text(c['text'] ?? "", style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey, height: 1.4), maxLines: 2, overflow: TextOverflow.ellipsis),
               ])),
@@ -1121,18 +914,19 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
   }) => StreamBuilder<QuerySnapshot>(
     stream: FirebaseFirestore.instance.collection('stories').doc(widget.storyId).collection('chapters').orderBy('publishedDate').snapshots(),
     builder: (context, snap) {
-      if (!snap.hasData) return const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator()));
+      if (!snap.hasData) return const ChapterListSkeleton(count: 5);
+      final tokens = CodexTokens.of(context);
       final docs = snap.data!.docs;
       if (docs.isEmpty) return Container(
-        padding: const EdgeInsets.all(48), decoration: BoxDecoration(color: isDark ? Colors.white.withValues(alpha: 0.02) : Colors.grey.shade50, borderRadius: BorderRadius.circular(16)),
-        child: Center(child: Text(l10n.henuzBolumEklenmemis, style: GoogleFonts.outfit(color: Colors.grey, fontSize: 15))),
+        padding: const EdgeInsets.all(48), decoration: BoxDecoration(color: tokens.surfaceCard, borderRadius: BorderRadius.circular(16)),
+        child: Center(child: Text(l10n.henuzBolumEklenmemis, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 15))),
       );
 
       final isAuthor = authorId.isNotEmpty && authorId == _uid;
 
       return Column(children: docs.asMap().entries.map((e) {
         final i = e.key; final doc = e.value; final d = doc.data() as Map<String, dynamic>;
-        final wc = (d['wordCount'] ?? 0) as int; final pub = d['publishedDate'];
+        final wc = (d['wordCount'] as num?)?.toInt() ?? 0; final pub = d['publishedDate'];
         final unlockKey = "${widget.storyId}_${doc.id}";
         final bool isUnlocked = _unlockedChapters.containsKey(unlockKey);
         final bool isLocked = isOriginal && i >= freeChapters && !isAuthor && !isUnlocked;

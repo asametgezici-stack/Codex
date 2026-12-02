@@ -1,13 +1,16 @@
 import 'dart:io';
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
 import '../database/app_database.dart';
+import '../theme/mobile_folio_theme.dart';
+import '../widgets/mobile/folio_bento.dart';
+import '../widgets/mobile/folio_buttons.dart';
+import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'public_profile_screen.dart';
 import 'swipeable_story_details_screen.dart';
@@ -24,6 +27,7 @@ import 'story_detail_screen.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/home_provider.dart';
+import '../services/reading_habit_service.dart';
 import '../services/recommendation_engine.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -45,16 +49,18 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   String _searchQuery = "";
   late TextEditingController _searchController;
+  final FocusNode _searchFocusNode = FocusNode();
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   String? _selectedCategory;
-  String?
-      _activeSmartFilterTitle; // New: Holds the display title for smart filters
+  String? _activeSmartFilterTitle;
+  String _selectedFormat = 'all'; // 'all' | 'text' | 'audio' | 'interactive'
   Timer? _searchTimer;
 
   final List<String> _allCategories = CategoryHelper.allCategories;
 
   final Map<String, int> _categoryCounts = {};
   Map<String, dynamic> _userGenreAffinity = {};
+  UserHabitProfile? _habitProfile;
   bool _isAdult = false;
   String _contentLanguage = 'tr';
 
@@ -76,6 +82,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery ?? _searchQuery);
     _checkUserAge();
+    _loadHabitProfile();
     if (widget.initialCategory != null) {
       _selectedCategory = widget.initialCategory;
       _loadCategoryStories();
@@ -88,8 +95,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _loadCategoryCounts();
   }
 
+  Future<void> _loadHabitProfile() async {
+    final profile = await ReadingHabitService.instance.getProfile();
+    if (mounted) {
+      setState(() => _habitProfile = profile);
+    }
+  }
+
   @override
   void dispose() {
+    _searchTimer?.cancel();
+    _searchFocusNode.dispose();
     _searchController.dispose();
     _mainScrollController.dispose();
     super.dispose();
@@ -100,26 +116,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     for (var cat in _allCategories) {
       final cachedCount = AppDatabase.getCategoryCount(cat);
       if (cachedCount != null && mounted) {
-        setState(() => _categoryCounts[cat] = cachedCount);
+        _categoryCounts[cat] = cachedCount;
       }
     }
+    if (mounted && _categoryCounts.isNotEmpty) {
+      setState(() {});
+    }
 
-    // 2. Refresh from Firestore in background
-    for (var cat in _allCategories) {
-      try {
-        final countQuery = await FirebaseFirestore.instance
-            .collection('stories')
-            .where('isPublished', isEqualTo: true)
-            .where('categories', arrayContains: cat)
-            .count()
-            .get(source: AggregateSource.server);
-        final count = countQuery.count ?? 0;
-        if (mounted) {
-          setState(() => _categoryCounts[cat] = count);
+    // 2. Single document read from app_config/category_counts (replaces 58 .count() queries)
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('category_counts')
+          .get()
+          .timeout(const Duration(seconds: 4));
+      final data = doc.data();
+      if (data == null || !mounted) return;
+      final countsMap = (data['counts'] is Map)
+          ? Map<String, dynamic>.from(data['counts'] as Map)
+          : data;
+      final Map<String, int> updated = {};
+      for (var cat in _allCategories) {
+        final val = countsMap[cat];
+        if (val is num) {
+          updated[cat] = val.toInt();
+          AppDatabase.saveCategoryCount(cat, val.toInt());
         }
-        // Cache for next time
-        AppDatabase.saveCategoryCount(cat, count);
-      } catch (e) {}
+      }
+      if (updated.isNotEmpty && mounted) {
+        setState(() => _categoryCounts.addAll(updated));
+      }
+    } catch (_) {
+      // Keep cached counts safely on offline/missing doc
     }
   }
 
@@ -319,6 +347,46 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final collectionRef = FirebaseFirestore.instance.collection('stories');
     List<DocumentSnapshot> fetchedDocs = [];
 
+    if (_searchQuery.startsWith('format:')) {
+      final fmt = _searchQuery.substring('format:'.length);
+      try {
+        QuerySnapshot snapshot;
+        if (fmt == 'interactive') {
+          snapshot = await collectionRef
+              .where('storyFormat', isEqualTo: 'interactive')
+              .limit(40)
+              .get();
+        } else {
+          snapshot = await collectionRef
+              .where('isPublished', isEqualTo: true)
+              .orderBy('stats.views', descending: true)
+              .limit(60)
+              .get();
+        }
+        final matched = snapshot.docs.where((d) {
+          final data = d.data() as Map<String, dynamic>;
+          if (data['isPublished'] != true) return false;
+          if ((data['isMature'] ?? false) && !_isAdult) return false;
+          return _storyMatchesFormat(data, fmt);
+        }).toList();
+        if (mounted) {
+          setState(() {
+            _storyResults = matched;
+            _loadingMoreStories = false;
+            _hasMoreStories = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _loadingMoreStories = false;
+            _hasMoreStories = false;
+          });
+        }
+      }
+      return;
+    }
+
     // Check for Special Collection Keys
     if (_searchQuery.startsWith('collection:')) {
       fetchedDocs = await _fetchSpecialCollection(_searchQuery);
@@ -339,18 +407,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       // Implementation below in 'else' block covers basic tag search.
       // We can enhance it here to look for related categories.
       String tag = _searchQuery.toLowerCase();
-      List<String> relatedCategories = [];
-
-      if (tag == '#hüzün' || tag == 'hüzünlü')
-        relatedCategories = ['Dram', 'Şiir'];
-      if (tag == '#aksiyon' || tag == 'heyecanlı')
-        relatedCategories = ['Aksiyon', 'Macera', 'Gerilim'];
-      if (tag == '#korku' || tag == 'korkutucu')
-        relatedCategories = ['Korku', 'Gerilim'];
-      if (tag == '#aşk' || tag == 'romantik') relatedCategories = ['Romantik'];
-      if (tag == '#huzur' || tag == 'rahatlatıcı')
-        relatedCategories = ['Spiritüel', 'Mizah'];
-      if (tag == '#komedi' || tag == 'komik') relatedCategories = ['Mizah'];
+      final List<String> relatedCategories = switch (tag) {
+        '#hüzün' || 'hüzünlü' || '#sad' => ['Dram', 'Şiir'],
+        '#aksiyon' || 'heyecanlı' || '#action' => ['Aksiyon & Macera', 'Gerilim'],
+        '#korku' || 'korkutucu' || '#horror' => ['Korku', 'Gerilim'],
+        '#aşk' || 'romantik' || '#romance' => ['Romantik'],
+        '#huzur' || 'rahatlatıcı' || '#calm' => ['Spiritüel', 'Mizah'],
+        '#gizem' || '#mystery' => ['Gizem & Polisiye'],
+        '#komedi' || 'komik' || '#comedy' => ['Mizah'],
+        _ => const [],
+      };
 
       if (relatedCategories.isNotEmpty) {
         // Fetch by CATEGORY instead of just tag
@@ -382,23 +448,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     try {
       if (isCategoryMode && _selectedCategory != null) {
-        // Load ALL stories in category (no language filter)
+        // Fetch top 30 by engagement rather than arbitrary unsorted 10, then habit-rank
         Query query = collectionRef
             .where('isPublished', isEqualTo: true)
             .where('categories', arrayContains: _selectedCategory)
-            .limit(_pageSize);
+            .orderBy('stats.views', descending: true)
+            .limit(25);
         if (_lastStoryDocument != null) {
           query = query.startAfterDocument(_lastStoryDocument!);
         }
         final snapshot = await query.get();
         fetchedDocs = snapshot.docs;
         if (snapshot.docs.isNotEmpty) _lastStoryDocument = snapshot.docs.last;
-        if (snapshot.docs.length < _pageSize) _hasMoreStories = false;
+        if (snapshot.docs.length < 25) _hasMoreStories = false;
       } else {
         final cleanQuery = _searchQuery.trim().toLowerCase();
         if (cleanQuery.isEmpty) {
           if (mounted) setState(() => _loadingMoreStories = false);
           return;
+        }
+        if (isInitial && cleanQuery.length >= 2) {
+          AppDatabase.addSearchToHistory(cleanQuery);
         }
         // Search ALL stories (no language filter)
         Query titleQuery = collectionRef
@@ -433,19 +503,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       }
       final filteredNewDocs = fetchedDocs.where((doc) {
         final data = doc.data() as Map<String, dynamic>;
-        return !(data['isMature'] ?? false) || _isAdult;
+        final matureOk = !(data['isMature'] ?? false) || _isAdult;
+        return matureOk && _storyMatchesFormat(data, _selectedFormat);
       }).toList();
 
-      // Skorla ve kullanıcı afinitesine + kaliteye göre akıllıca sırala
+      // Skorla ve kullanıcı okuma alışkanlıklarına + kaliteye göre sırala
+      final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
       if (filteredNewDocs.length > 1) {
         filteredNewDocs.sort((a, b) {
+          final da = Map<String, dynamic>.from(a.data() as Map<String, dynamic>)
+            ..['_id'] = a.id;
+          final db = Map<String, dynamic>.from(b.data() as Map<String, dynamic>)
+            ..['_id'] = b.id;
           final scoreA = RecommendationEngine.calculateStoryScore(
-            a.data() as Map<String, dynamic>,
+            da,
             userGenreAffinity: _userGenreAffinity,
+            habitProfile: habit,
+            userRecentTags: habit.topTags(),
           );
           final scoreB = RecommendationEngine.calculateStoryScore(
-            b.data() as Map<String, dynamic>,
+            db,
             userGenreAffinity: _userGenreAffinity,
+            habitProfile: habit,
+            userRecentTags: habit.topTags(),
           );
           return scoreB.compareTo(scoreA);
         });
@@ -462,6 +542,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
+  bool _storyMatchesFormat(Map<String, dynamic> data, String fmt) {
+    if (fmt == 'all') return true;
+    final bool hasAudio =
+        (data['podcast'] is Map && data['podcast']['isEnabled'] == true) ||
+            data['storyFormat'] == 'audio';
+    final bool isInteractive = data['storyFormat'] == 'interactive';
+    final bool isDuet =
+        data['coAuthorIds'] is List && (data['coAuthorIds'] as List).isNotEmpty;
+    return switch (fmt) {
+      'audio' => hasAudio,
+      'interactive' => isInteractive,
+      'duet' => isDuet,
+      'text' => !isInteractive && !hasAudio,
+      _ => true,
+    };
+  }
+
   void _openSwipeableStories(int initialIndex) {
     Navigator.push(
         context,
@@ -475,315 +572,240 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
-    String searchHint = _selectedCategory != null
+    final String searchHint = _selectedCategory != null
         ? l10n.categorySearchHint(
             CategoryHelper.getTranslatedCategory(context, _selectedCategory!))
         : l10n.searchHint;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0D0D1A) : Colors.grey.shade50,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? [const Color(0xFF0D0D1A), const Color(0xFF0A0A14)]
-                : [Colors.grey.shade50, const Color(0xFFEDEEF0)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Cinematic Header
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (_selectedCategory != null ||
-                        _searchQuery.isNotEmpty ||
-                        Navigator.canPop(context)) ...[
-                      GestureDetector(
-                        onTap: () {
-                          if (_selectedCategory != null || _searchQuery.isNotEmpty) {
-                            setState(() {
-                              _searchQuery = "";
-                              _searchController.clear();
-                              _selectedCategory = null;
-                              _activeSmartFilterTitle = null;
-                              _resetLists();
-                            });
-                          } else if (Navigator.canPop(context)) {
-                            Navigator.pop(context);
-                          }
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 12),
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.05),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: isDark ? Colors.white : const Color(0xFF2D3436),
-                          ),
-                        ),
-                      ),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
+      backgroundColor: t.bgCanvas,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Neo-Swiss Discovery Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (_selectedCategory != null ||
+                      _searchQuery.isNotEmpty ||
+                      Navigator.canPop(context)) ...[
+                    FolioIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      size: 38,
+                      borderRadius: 10,
+                      onPressed: () {
+                        if (_selectedCategory != null || _searchQuery.isNotEmpty) {
+                          setState(() {
+                            _searchQuery = '';
+                            _searchController.clear();
+                            _selectedCategory = null;
+                            _activeSmartFilterTitle = null;
+                            _resetLists();
+                          });
+                        } else if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
                                 _selectedCategory != null
                                     ? CategoryHelper.getTranslatedCategory(
                                         context, _selectedCategory!)
                                     : (_searchQuery.isNotEmpty
                                         ? l10n.sonuc
                                         : l10n.explore),
-                                style: GoogleFonts.outfit(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                  color: isDark ? Colors.white : const Color(0xFF2D3436),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FolioTypography.display(
+                                  color: t.inkPrimary,
+                                  fontSize: 25,
+                                  letterSpacing: -0.7,
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (_searchQuery.isEmpty && _selectedCategory == null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.orange.withValues(alpha: 0.3),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Text(
-                                    '✦',
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 12,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (_searchQuery.isEmpty && _selectedCategory == null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.exploreSubtitle,
-                              style: GoogleFonts.outfit(
-                                fontSize: 12.5,
-                                color: isDark ? Colors.white54 : Colors.black54,
-                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
+                        ),
+                        if (_searchQuery.isEmpty && _selectedCategory == null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.exploreSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FolioTypography.body(
+                              color: t.inkSecondary,
+                              fontSize: 12.5,
+                            ),
+                          ),
                         ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // 2. Kinetic Command Search Bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: t.surfaceCard,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  border: Border.all(
+                    color: t.borderSubtle,
+                    width: FolioMetrics.hairline,
+                  ),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.search,
+                  enableInteractiveSelection: true,
+                  onSubmitted: (_) => _loadInitialSearchData(),
+                  onChanged: _onSearchQueryChanged,
+                  style: FolioTypography.body(
+                    color: t.inkPrimary,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: searchHint,
+                    hintStyle: FolioTypography.body(
+                      color: t.inkMuted,
+                      fontSize: 13.5,
+                    ),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: t.signalCoral,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.innerRadius + 2),
+                        ),
+                        child: const Icon(
+                          Icons.search_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
+                    fillColor: Colors.transparent,
+                    filled: true,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    suffixIcon: (_searchQuery.isNotEmpty ||
+                            _selectedCategory != null)
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            color: t.inkSecondary,
+                            onPressed: () {
+                              setState(() {
+                                _searchQuery = '';
+                                _searchController.clear();
+                                _selectedCategory = null;
+                                _activeSmartFilterTitle = null;
+                                _selectedFormat = 'all';
+                                _resetLists();
+                              });
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+            ),
+
+            // 2.5 Quick Genre Command Strip
+            if (_searchQuery.isEmpty && _selectedCategory == null)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Row(
+                  children: [
+                    _buildTrendChip('Fantastik', Icons.auto_awesome_rounded, t),
+                    _buildTrendChip('Bilim Kurgu', Icons.rocket_launch_rounded, t),
+                    _buildTrendChip('Gizem & Polisiye', Icons.search_rounded, t),
+                    _buildTrendChip('Romantik', Icons.favorite_outline_rounded, t),
+                    _buildTrendChip(
+                      'Aksiyon & Macera',
+                      Icons.local_fire_department_rounded,
+                      t,
+                    ),
+                    _buildTrendChip('Gerilim', Icons.psychology_rounded, t),
+                    _buildTrendChip('Dünya Klasikleri', Icons.menu_book_rounded, t),
                   ],
                 ),
               ),
 
-              // 2. Glassmorphic Search Bar
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF141423).withValues(alpha: 0.85)
-                            : Colors.white.withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.12)
-                              : Colors.black.withValues(alpha: 0.05),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-                            blurRadius: 15,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: _onSearchQueryChanged,
-                        style: GoogleFonts.outfit(
-                          color: isDark ? Colors.white : Colors.black87,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: searchHint,
-                          hintStyle: GoogleFonts.outfit(
-                            color: isDark ? Colors.white38 : Colors.grey[400],
-                            fontSize: 13.5,
-                          ),
-                          prefixIcon: Container(
-                            padding: const EdgeInsets.all(9),
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFFFF8C00),
-                                    Color(0xFFE65100)
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.orange.withValues(alpha: 0.3),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(Icons.search_rounded,
-                                  color: Colors.white, size: 16),
-                            ),
-                          ),
-                          fillColor: Colors.transparent,
-                          filled: true,
-                          border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 14),
-                          suffixIcon: (_searchQuery.isNotEmpty ||
-                                  _selectedCategory != null)
-                              ? IconButton(
-                                  icon: const Icon(Icons.close_rounded),
-                                  color: isDark ? Colors.white54 : Colors.grey,
-                                  onPressed: () {
-                                    setState(() {
-                                      _searchQuery = "";
-                                      _searchController.clear();
-                                      _selectedCategory = null;
-                                      _activeSmartFilterTitle = null;
-                                      _resetLists();
-                                    });
-                                  },
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // 2.5 Quick Trending Chips (Visible when not actively searching)
-              if (_searchQuery.isEmpty && _selectedCategory == null)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: Row(
-                    children: [
-                      _buildTrendChip('Fantastik', Icons.auto_awesome_rounded,
-                          const Color(0xFFA78BFA), isDark),
-                      _buildTrendChip('Bilim Kurgu', Icons.rocket_launch_rounded,
-                          const Color(0xFF00D2D3), isDark),
-                      _buildTrendChip('Gizem & Polisiye', Icons.search_rounded,
-                          const Color(0xFF38BDF8), isDark),
-                      _buildTrendChip('Romantik', Icons.favorite_rounded,
-                          const Color(0xFFFB7185), isDark),
-                      _buildTrendChip('Aksiyon & Macera',
-                          Icons.local_fire_department_rounded,
-                          const Color(0xFFFF6B4A), isDark),
-                      _buildTrendChip('Gerilim', Icons.psychology_rounded,
-                          const Color(0xFF10B981), isDark),
-                      _buildTrendChip('Dünya Klasikleri', Icons.menu_book_rounded,
-                          const Color(0xFFEAB308), isDark),
-                    ],
-                  ),
-                ),
-
-              // 3. Main Content Area
-              Expanded(
-                child: Builder(builder: (context) {
-                  // A. Search Results
+            // 3. Main Content Area
+            Expanded(
+              child: Builder(
+                builder: (context) {
                   if (_searchQuery.isNotEmpty || _selectedCategory != null) {
                     return _buildSearchResults(l10n);
                   }
-                  // B. Discovery Feed
-                  return _buildDiscoveryFeed(l10n, isDark);
-                }),
+                  return _buildDiscoveryFeed(l10n);
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTrendChip(
-      String category, IconData icon, Color color, bool isDark) {
+  Widget _buildTrendChip(String category, IconData icon, FolioTokens t) {
     final display = CategoryHelper.getTranslatedCategory(context, category);
     return GestureDetector(
-      onTap: () => _onCategorySelected(category),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        _onCategorySelected(category);
+      },
       child: Container(
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF141423).withValues(alpha: 0.9)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.innerRadius + 2),
           border: Border.all(
-            color: color.withValues(alpha: isDark ? 0.3 : 0.2),
-            width: 1,
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: isDark ? 0.1 : 0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 5),
+            Icon(icon, size: 13, color: t.signalCoral),
+            const SizedBox(width: 6),
             Text(
               display,
-              style: GoogleFonts.outfit(
+              style: FolioTypography.display(
+                color: t.inkPrimary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.9)
-                    : const Color(0xFF1E293B),
+                letterSpacing: -0.15,
               ),
             ),
           ],
@@ -792,76 +814,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildDiscoveryFeed(AppLocalizations l10n, bool isDark) {
+  Widget _buildDiscoveryFeed(AppLocalizations l10n) {
+    final t = context.folio;
     return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: const BouncingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 6),
-
-              // 1. Genres Section Header
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            const Color(0xFFA78BFA).withValues(alpha: 0.22),
-                            const Color(0xFF7C3AED).withValues(alpha: 0.1),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color:
-                              const Color(0xFFA78BFA).withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: const Icon(Icons.grid_view_rounded,
-                          color: Color(0xFFA78BFA), size: 16),
-                    ),
-                    const SizedBox(width: 9),
-                    Text(
-                      l10n.popularGenres,
-                      style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${_allCategories.length} ${l10n.genresCountSuffix}',
-                        style: GoogleFonts.outfit(
-                          color: isDark ? Colors.white60 : Colors.black54,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
               const SizedBox(height: 8),
 
-              // 1. Horizontal Categories (Top of Feed)
+              FolioSectionHeader(
+                title: l10n.popularGenres,
+                accentColor: t.signalCoral,
+                actionLabel: '${_allCategories.length}',
+                onActionTap: () => _onCategorySelected(_allCategories.first),
+              ),
+              const SizedBox(height: 12),
+
               ExploreCategoriesGrid(
                 onCategorySelected: _onCategorySelected,
                 contentLanguage: _contentLanguage,
@@ -869,134 +841,50 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
               const SizedBox(height: 22),
 
-              // 2. 🔥 Trending Stories — Cinematic Cards
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.orange.withValues(alpha: 0.22),
-                            Colors.deepOrange.withValues(alpha: 0.1),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: Colors.orange.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: const Icon(Icons.local_fire_department_rounded,
-                          color: Colors.orange, size: 16),
-                    ),
-                    const SizedBox(width: 9),
-                    Text(
-                      l10n.trendingStories,
-                      style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.orange.withValues(alpha: 0.25),
-                            blurRadius: 6,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        l10n.topTenBadge,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              FolioSectionHeader(
+                title: l10n.trendingStories,
+                accentColor: t.signalCoral,
+                actionLabel: folioUpper(context, l10n.topTenBadge),
+                onActionTap: () =>
+                    _onSmartFilterSelected('collection:weekly_best', l10n.trendingStories),
               ),
               const SizedBox(height: 12),
               TrendingPreviewSection(
                 onStoryTap: (id, title, cover) => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (c) => StoryDetailScreen(
-                            storyId: id, storyTitle: title, imageUrl: cover))),
+                  context,
+                  MaterialPageRoute(
+                    builder: (c) => StoryDetailScreen(
+                      storyId: id,
+                      storyTitle: title,
+                      imageUrl: cover,
+                    ),
+                  ),
+                ),
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 24),
 
-              // 3. 📚 Featured Collections — Glassmorphic Slider
               FeaturedCollectionsSlider(
                 onCollectionSelected: _onSmartFilterSelected,
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 24),
 
-              // 4. 🎭 Mood Selector — Gradient Cards
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.pink.withValues(alpha: 0.22),
-                            Colors.orange.withValues(alpha: 0.1),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: Colors.pink.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: const Icon(Icons.mood_rounded,
-                          color: Colors.pink, size: 16),
-                    ),
-                    const SizedBox(width: 9),
-                    Text(
-                      l10n.whatsYourMood,
-                      style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
+              FolioSectionHeader(
+                title: l10n.whatsYourMood,
+                accentColor: t.petrolTeal,
               ),
               const SizedBox(height: 12),
               MoodSelector(
                 onMoodSelected: _onSmartFilterSelected,
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 24),
 
-              // 5. ⭐ New Releases
               const NewReleasesSection(),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 24),
 
-              // 6. 👥 Popular Authors
               const PopularAuthorsSection(),
 
               const SizedBox(height: 20),
@@ -1004,124 +892,186 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
         SliverPadding(
-            padding: EdgeInsets.only(
-                bottom: 110 + MediaQuery.of(context).padding.bottom)),
+          padding: EdgeInsets.only(
+            bottom: 112 + MediaQuery.paddingOf(context).bottom,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildSearchResults(AppLocalizations l10n) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // Show Horizontal Category List + Results
+    final t = context.folio;
+    final isTr = l10n.localeName == 'tr';
+    final displayedStories =
+        _selectedFormat == 'all' || _searchQuery.startsWith('format:')
+            ? _storyResults
+            : _storyResults.where((d) {
+                final data = d.data() as Map<String, dynamic>;
+                return _storyMatchesFormat(data, _selectedFormat);
+              }).toList();
+
     return Column(
       children: [
         SearchCategoryList(
-            allCategories: _allCategories,
-            selectedCategory: _selectedCategory,
-            onCategorySelected: _onCategorySelected),
+          allCategories: _allCategories,
+          selectedCategory: _selectedCategory,
+          onCategorySelected: _onCategorySelected,
+        ),
+        if (!_searchQuery.startsWith('format:'))
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              children: [
+                for (final entry in [
+                  ('all', l10n.all),
+                  ('text', isTr ? 'Metin' : 'Text'),
+                  ('audio', l10n.audioStory),
+                  ('interactive', l10n.formatInteractive),
+                ])
+                  GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedFormat = entry.$1);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _selectedFormat == entry.$1
+                            ? t.signalCoral
+                            : t.surfaceCard,
+                        borderRadius: BorderRadius.circular(
+                          FolioMetrics.innerRadius + 2,
+                        ),
+                        border: Border.all(
+                          color: _selectedFormat == entry.$1
+                              ? t.signalCoral
+                              : t.borderSubtle,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          entry.$2,
+                          style: FolioTypography.mono(
+                            color: _selectedFormat == entry.$1
+                                ? Colors.white
+                                : t.inkSecondary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         Expanded(
           child: CustomScrollView(
             controller: _mainScrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const BouncingScrollPhysics(),
             slivers: [
-              // User Results
               if (_userResults.isNotEmpty)
                 _buildSliverHeader(l10n.author.toUpperCase()),
               if (_userResults.isNotEmpty)
                 SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                        (context, index) => UserSearchItem(
-                            data: _userResults[index].data()
-                                as Map<String, dynamic>,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => UserSearchItem(
+                      data: _userResults[index].data() as Map<String, dynamic>,
+                      userId: _userResults[index].id,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (c) => PublicProfileScreen(
                             userId: _userResults[index].id,
-                            onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (c) => PublicProfileScreen(
-                                        userId: _userResults[index].id)))),
-                        childCount: _userResults.length)),
+                          ),
+                        ),
+                      ),
+                    ),
+                    childCount: _userResults.length,
+                  ),
+                ),
 
-              // App Results Header
-              if (_storyResults.isNotEmpty)
-                _buildSliverHeader(_activeSmartFilterTitle ??
-                    (_selectedCategory != null
-                        ? "${CategoryHelper.getTranslatedCategory(context, _selectedCategory!)} (${_categoryCounts[_selectedCategory] ?? 0})"
-                        : l10n.works)),
+              if (displayedStories.isNotEmpty)
+                _buildSliverHeader(
+                  _activeSmartFilterTitle ??
+                      (_selectedCategory != null
+                          ? '${CategoryHelper.getTranslatedCategory(context, _selectedCategory!)} (${_categoryCounts[_selectedCategory] ?? displayedStories.length})'
+                          : l10n.works),
+                ),
 
-              // Stories Grid
-              if (_storyResults.isNotEmpty)
+              if (displayedStories.isNotEmpty)
                 SliverPadding(
-                    padding: const EdgeInsets.all(16),
-                    sliver: SliverGrid(
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 0.65,
-                                crossAxisSpacing: 15,
-                                mainAxisSpacing: 15),
-                        delegate: SliverChildBuilderDelegate(
-                            (context, index) => StorySearchCard(
-                                data: _storyResults[index].data()
-                                    as Map<String, dynamic>,
-                                storyId: _storyResults[index].id,
-                                onTap: () => _openSwipeableStories(index)),
-                            childCount: _storyResults.length))),
+                  padding: const EdgeInsets.all(16),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.65,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 14,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final doc = displayedStories[index];
+                        return StorySearchCard(
+                          data: doc.data() as Map<String, dynamic>,
+                          storyId: doc.id,
+                          onTap: () {
+                            final fullIdx = _storyResults.indexOf(doc);
+                            _openSwipeableStories(fullIdx >= 0 ? fullIdx : index);
+                          },
+                        );
+                      },
+                      childCount: displayedStories.length,
+                    ),
+                  ),
+                ),
 
-              // Loading / Empty States
               if (_userResults.isEmpty &&
-                  _storyResults.isEmpty &&
+                  displayedStories.isEmpty &&
                   !_loadingMoreStories)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                        child: Container(
-                          padding: const EdgeInsets.all(32),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.05)
-                                : Colors.white.withValues(alpha: 0.7),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isDark
-                                  ? Colors.white.withValues(alpha: 0.08)
-                                  : Colors.black.withValues(alpha: 0.04),
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.withValues(alpha: 0.08),
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.orange.withValues(alpha: 0.1),
-                                      blurRadius: 16,
-                                      spreadRadius: 4,
-                                    ),
-                                  ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      child: FolioBentoCard(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: t.signalCoral.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(
+                                  FolioMetrics.midRadius,
                                 ),
-                                child: Icon(Icons.search_off_rounded,
-                                    size: 32,
-                                    color: Colors.orange.withValues(alpha: 0.4)),
                               ),
-                              const SizedBox(height: 16),
-                              Text(l10n.noRecordFound,
-                                  style: GoogleFonts.outfit(
-                                    color: isDark
-                                        ? Colors.white38
-                                        : Colors.grey,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15,
-                                  )),
-                            ],
-                          ),
+                              child: Icon(
+                                Icons.search_off_rounded,
+                                size: 30,
+                                color: t.signalCoral,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              l10n.noRecordFound,
+                              textAlign: TextAlign.center,
+                              style: FolioTypography.display(
+                                color: t.inkSecondary,
+                                fontSize: 15.5,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -1130,13 +1080,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
               if (_loadingMoreStories || _loadingMoreUsers)
                 const SliverToBoxAdapter(
-                    child: Padding(
-                        padding: EdgeInsets.all(30),
-                        child: Center(
-                            child: CircularProgressIndicator(
-                                color: Colors.orange)))),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: SearchResultSkeleton(count: 4),
+                  ),
+                ),
 
-              SliverToBoxAdapter(child: SizedBox(height: 50 + MediaQuery.of(context).padding.bottom)),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 60 + MediaQuery.paddingOf(context).bottom,
+                ),
+              ),
             ],
           ),
         ),
@@ -1163,7 +1117,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             .get();
 
         var docs = snapshot.docs.where((d) {
-          final data = d.data() as Map<String, dynamic>;
+          final data = d.data();
           final publishedDate = (data['publishedDate'] as Timestamp?)?.toDate();
           if (publishedDate == null) return false;
           return publishedDate.isAfter(weekAgo);
@@ -1241,7 +1195,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             .get();
 
         var docs = snapshot.docs.where((d) {
-          final data = d.data() as Map<String, dynamic>;
+          final data = d.data();
           final views = data['stats']?['views'] ?? 0;
           final likes = data['stats']?['likes'] ?? 0;
           if (views == 0) return false;
@@ -1250,8 +1204,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         }).toList();
 
         docs.sort((a, b) {
-          final da = a.data() as Map<String, dynamic>;
-          final db = b.data() as Map<String, dynamic>;
+          final da = a.data();
+          final db = b.data();
           final va = da['stats']?['views'] ?? 1;
           final vb = db['stats']?['views'] ?? 1;
           final la = da['stats']?['likes'] ?? 0;
@@ -1263,17 +1217,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       }
 
       if (key == 'collection:short_stories') {
-        // Check word count implies we have that field. Assuming 'stats.wordCount' or similar exists?
-        // If not, maybe just 'Short Story' category if it existed, but user asked for algorithm.
-        // Let's assume we filter by completed + weighted score for now, maybe small limit.
-        // Actually, let's use a specific category or tag for now if word count is missing.
-        // Fallback: Fetch completed stories
         final snapshot = await collectionRef
             .where('isPublished', isEqualTo: true)
             .where('isCompleted', isEqualTo: true)
-            .limit(30)
+            .orderBy('stats.likes', descending: true)
+            .limit(40)
             .get();
-        return snapshot.docs;
+        final docs = snapshot.docs.where((d) {
+          final stats = (d.data()['stats'] as Map<String, dynamic>?) ?? {};
+          final words = (stats['totalWords'] as num?)?.toInt() ?? 0;
+          final chapters = (stats['chapters'] as num?)?.toInt() ?? 0;
+          return (words > 0 && words <= 15000) ||
+              (words == 0 && chapters <= 12);
+        }).toList();
+        final list = docs.isNotEmpty ? docs : snapshot.docs.toList();
+        list.sort((a, b) => _calculateScore(b).compareTo(_calculateScore(a)));
+        return list.take(20).toList();
       }
     } catch (e) {
       debugPrint("Error fetching collection $key: $e");
@@ -1282,44 +1241,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   double _calculateScore(DocumentSnapshot doc) {
-    // Duplicate logic from HomeProvider to avoid provider dependency issues inside State
-    final data = doc.data() as Map<String, dynamic>;
-    final stats = data['stats'] as Map<String, dynamic>? ?? {};
-    final int views = stats['views'] ?? 0;
-    final int likes = stats['likes'] ?? 0;
-    final int comments = stats['comments'] ?? 0;
-    return (views * 1.0) + (likes * 10.0) + (comments * 20.0);
+    final raw = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>)
+      ..['_id'] = doc.id;
+    return RecommendationEngine.calculateStoryScore(
+      raw,
+      userGenreAffinity: _userGenreAffinity,
+      habitProfile: _habitProfile,
+      userRecentTags: _habitProfile?.topTags(),
+    );
   }
 
   Widget _buildSliverHeader(String title) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SliverToBoxAdapter(
-        child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 25, 20, 15),
-            child: Row(children: [
-              Container(
-                  width: 4,
-                  height: 20,
-                  decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFF8C00), Color(0xFFE65100)],
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.3),
-                          blurRadius: 4,
-                        ),
-                      ])),
-              const SizedBox(width: 10),
-              Text(title,
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      letterSpacing: 0.5,
-                      color: isDark ? Colors.white : Colors.black87))
-            ])));
+      child: Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 8),
+        child: FolioSectionHeader(
+          title: title,
+          accentColor: context.folio.signalCoral,
+        ),
+      ),
+    );
   }
 }

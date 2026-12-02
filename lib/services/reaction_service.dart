@@ -8,7 +8,7 @@ class ReactionService {
   /// Available emoji reactions
   static const List<String> availableEmojis = ['😍', '🔥', '😢', '😱', '❤️', '😂', '👏', '🤯'];
   
-  /// Add or update a reaction for a specific paragraph
+  /// Add or update a reaction for a specific paragraph atomically.
   Future<void> addReaction({
     required String storyId,
     required String chapterId,
@@ -17,24 +17,39 @@ class ReactionService {
   }) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
-    
-    final reactionRef = _firestore
+
+    final chapterRef = _firestore
         .collection('stories')
         .doc(storyId)
         .collection('chapters')
-        .doc(chapterId)
-        .collection('reactions')
-        .doc('${userId}_$paragraphIndex');
-    
-    await reactionRef.set({
-      'userId': userId,
-      'emoji': emoji,
-      'paragraphIndex': paragraphIndex,
-      'timestamp': FieldValue.serverTimestamp(),
+        .doc(chapterId);
+    final reactionRef =
+        chapterRef.collection('reactions').doc('${userId}_$paragraphIndex');
+
+    await _firestore.runTransaction((tx) async {
+      final existingSnap = await tx.get(reactionRef);
+      final previousEmoji = existingSnap.data()?['emoji'] as String?;
+
+      if (previousEmoji == emoji) return;
+
+      tx.set(reactionRef, {
+        'userId': userId,
+        'emoji': emoji,
+        'paragraphIndex': paragraphIndex,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      final chapterUpdates = <String, dynamic>{
+        'reactionStats.$emoji': FieldValue.increment(1),
+      };
+      if (previousEmoji != null && previousEmoji.isNotEmpty) {
+        chapterUpdates['reactionStats.$previousEmoji'] =
+            FieldValue.increment(-1);
+      } else {
+        chapterUpdates['totalReactions'] = FieldValue.increment(1);
+      }
+      tx.update(chapterRef, chapterUpdates);
     });
-    
-    // Update reaction count in chapter stats
-    await _updateReactionStats(storyId, chapterId, emoji, 1);
   }
   
   /// Remove a reaction
@@ -90,6 +105,7 @@ class ReactionService {
     required String storyId,
     required String chapterId,
     required int paragraphIndex,
+    int limit = 100,
   }) {
     return _firestore
         .collection('stories')
@@ -98,6 +114,7 @@ class ReactionService {
         .doc(chapterId)
         .collection('reactions')
         .where('paragraphIndex', isEqualTo: paragraphIndex)
+        .limit(limit)
         .snapshots()
         .map((snapshot) {
           final counts = <String, int>{};
@@ -111,10 +128,11 @@ class ReactionService {
         });
   }
   
-  /// Stream all reactions for a chapter (grouped by paragraph)
+  /// Stream reactions for a chapter (grouped by paragraph, bounded to avoid unbounded doc reads)
   Stream<Map<int, Map<String, int>>> streamChapterReactions({
     required String storyId,
     required String chapterId,
+    int limit = 120,
   }) {
     return _firestore
         .collection('stories')
@@ -122,6 +140,7 @@ class ReactionService {
         .collection('chapters')
         .doc(chapterId)
         .collection('reactions')
+        .limit(limit)
         .snapshots()
         .map((snapshot) {
           final paragraphReactions = <int, Map<String, int>>{};
@@ -154,7 +173,8 @@ class ReactionService {
     final reactionStats = doc.data()?['reactionStats'] as Map<String, dynamic>?;
     if (reactionStats == null) return {};
     
-    return reactionStats.map((key, value) => MapEntry(key, value as int));
+    return reactionStats
+        .map((key, value) => MapEntry(key, (value as num?)?.toInt() ?? 0));
   }
   
   /// Update reaction statistics

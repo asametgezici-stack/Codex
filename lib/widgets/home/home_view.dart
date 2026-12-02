@@ -1,44 +1,42 @@
-import 'dart:ui';
+import 'dart:math' show Random;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:codex_app/gen_l10n/app_localizations.dart';
 
-import '../banner_ad_widget.dart';
-import '../../services/ad_helper.dart';
-import '../../providers/home_provider.dart';
-import '../../screens/story_detail_screen.dart';
-import '../../screens/public_profile_screen.dart';
-import '../author_avatar.dart';
-import '../../screens/reading_screen.dart';
-import '../continue_reading_card.dart';
 import '../../providers/audio_player_provider.dart';
-import '../../screens/narration_player_screen.dart';
-import '../../services/podcast_service.dart';
-import 'cinematic_home_slider.dart';
-import 'home_section.dart';
-import 'glass_category_rail.dart';
-import '../../utils/firestore_constants.dart';
+import '../../providers/home_provider.dart';
 import '../../screens/discover_feed_screen.dart';
+import '../../screens/narration_player_screen.dart';
+import '../../screens/public_profile_screen.dart';
+import '../../screens/reading_screen.dart';
 import '../../screens/search_screen.dart';
-import 'featured_playlists_section.dart';
-
-// Rich home section widgets
-import 'spotlight_story_card.dart';
-import 'staggered_duo_section.dart';
-import 'numbered_ranking_section.dart';
-import 'compact_story_list.dart';
-import 'section_divider.dart';
+import '../../screens/story_detail_screen.dart';
+import '../../services/ad_helper.dart';
+import '../../services/podcast_service.dart';
+import '../../theme/mobile_folio_theme.dart';
+import '../../utils/firestore_constants.dart';
+import '../author_avatar.dart';
+import '../banner_ad_widget.dart';
+import '../common/codex_cached_image.dart';
+import '../continue_reading_card.dart';
+import '../mobile/folio_bento.dart';
+import '../mobile/folio_buttons.dart';
 import 'animated_cody_button.dart';
-import 'community_activity_ticker.dart';
-import 'home_genre_chips_bar.dart';
-import 'reading_streak_card.dart';
-import 'interactive_duet_spotlight.dart';
+import 'cinematic_home_slider.dart';
 import 'community_quote_card.dart';
+import 'compact_story_list.dart';
+import 'editorial_synopsis_shelf.dart';
+import 'folio_dispatch_grid.dart';
+import 'home_genre_chips_bar.dart';
+import 'home_section.dart';
+import 'interactive_duet_spotlight.dart';
+import 'numbered_ranking_section.dart';
+import 'reading_streak_card.dart';
+import 'section_divider.dart';
+import 'staggered_duo_section.dart';
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
@@ -56,10 +54,10 @@ class HomeView extends ConsumerStatefulWidget {
 class _HomeViewState extends ConsumerState<HomeView> {
   String _selectedCategory = 'all';
   final ScrollController _scrollController = ScrollController();
-  bool _showScrollToTop = false;
+  final ValueNotifier<bool> _showScrollToTop = ValueNotifier<bool>(false);
   final GlobalKey _trendingSectionKey = GlobalKey();
 
-  String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? "";
+  String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
@@ -75,14 +73,15 @@ class _HomeViewState extends ConsumerState<HomeView> {
     }
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _showScrollToTop.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (_scrollController.hasClients) {
       final shouldShow = _scrollController.offset > 600;
-      if (shouldShow != _showScrollToTop) {
-        setState(() => _showScrollToTop = shouldShow);
+      if (shouldShow != _showScrollToTop.value) {
+        _showScrollToTop.value = shouldShow;
       }
     }
   }
@@ -92,7 +91,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
         0,
-        duration: const Duration(milliseconds: 600),
+        duration: const Duration(milliseconds: 580),
         curve: Curves.easeInOutCubic,
       );
     }
@@ -104,593 +103,366 @@ class _HomeViewState extends ConsumerState<HomeView> {
     if (keyContext != null) {
       Scrollable.ensureVisible(
         keyContext,
-        duration: const Duration(milliseconds: 700),
+        duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
-        alignment: 0.0, // Scroll to top of the section
+        alignment: 0.0,
       );
     } else if (_scrollController.hasClients) {
-      // Fallback: section may not have been built yet
       _scrollController.animateTo(
         _scrollController.position.maxScrollExtent * 0.35,
-        duration: const Duration(milliseconds: 700),
+        duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
       );
     }
   }
 
   double _calculateDynamicWidth(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final double screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth >= 1000) return screenWidth * 0.18;
     if (screenWidth >= 600) return screenWidth * 0.25;
-    return (screenWidth * 0.33).clamp(135.0, 220.0);
+    return (screenWidth * 0.34).clamp(136.0, 220.0);
+  }
+
+  Future<List<Map<String, dynamic>>> _firstNonEmpty(
+    Future<List<Map<String, dynamic>>> primary,
+    Future<List<Map<String, dynamic>>> fallback,
+  ) async {
+    final result = await primary;
+    return result.isNotEmpty ? result : await fallback;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color headerColor = isDark ? Colors.white : Colors.black87;
+    final t = context.folio;
+    final Color headerColor = t.inkPrimary;
     final dynamicWidth = _calculateDynamicWidth(context);
 
-    // Watch providers
-    final storiesOfTheDayFuture = ref.watch(storiesOfTheDayProvider.future);
-    final completedStoriesFuture = ref.watch(completedStoriesProvider.future);
     final smartRecsFuture = ref.watch(smartRecommendationsProvider.future);
-    final narratedStoriesFuture = ref.watch(narratedStoriesProvider.future);
-    final randomStoriesFuture = ref.watch(randomStoriesProvider.future);
-    final originalStoriesFuture = ref.watch(originalStoriesProvider.future);
     final popularStoriesFuture = ref.watch(popularStoriesProvider.future);
-    final youngAdultStoriesFuture = ref.watch(youngAdultStoriesProvider.future);
-    final newAdultStoriesFuture = ref.watch(newAdultStoriesProvider.future);
-    final adultStoriesFuture = ref.watch(adultStoriesProvider.future);
     final freshAuthorsFuture = ref.watch(freshAuthorsStoriesProvider.future);
     final hiddenGemsFuture = ref.watch(waitingToBeDiscoveredProvider.future);
+    final storiesOfTheDayFuture = _firstNonEmpty(
+      ref.watch(storiesOfTheDayProvider.future),
+      ref.watch(editorsChoiceProvider.future),
+    );
+    final completedStoriesFuture = _firstNonEmpty(
+      ref.watch(completedStoriesProvider.future),
+      ref.watch(originalStoriesProvider.future),
+    );
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance.collection('app_config').doc('home_sections').snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('home_sections')
+          .snapshots(),
       builder: (context, sectionsSnap) {
         final sectionsMap = sectionsSnap.data?.data() as Map<String, dynamic>?;
-        bool isSecVisible(String key) => sectionsMap == null ? true : ((sectionsMap[key] as bool?) ?? true);
+        bool isSecVisible(String key) =>
+            sectionsMap == null ? true : ((sectionsMap[key] as bool?) ?? true);
 
         return Stack(
           children: [
             RefreshIndicator(
+              color: t.signalCoral,
+              backgroundColor: t.surfaceCard,
               onRefresh: () async {
                 ref.invalidate(popularStoriesProvider);
-                ref.invalidate(originalStoriesProvider);
                 ref.invalidate(writersOfTheDayProvider);
-                ref.invalidate(storiesOfTheDayProvider);
-                ref.invalidate(completedStoriesProvider);
-                ref.invalidate(randomStoriesProvider);
                 ref.invalidate(smartRecommendationsProvider);
-                ref.invalidate(youngAdultStoriesProvider);
-                ref.invalidate(newAdultStoriesProvider);
-                ref.invalidate(adultStoriesProvider);
+                ref.invalidate(waitingToBeDiscoveredProvider);
+                ref.invalidate(freshAuthorsStoriesProvider);
+                ref.invalidate(storiesOfTheDayProvider);
+                ref.invalidate(editorsChoiceProvider);
+                ref.invalidate(completedStoriesProvider);
+                ref.invalidate(originalStoriesProvider);
               },
               child: CustomScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-              // ─── Top status bar spacing ───
-              SliverToBoxAdapter(
-                child: SizedBox(height: MediaQuery.of(context).padding.top + 16),
-              ),
-
-              // ─── 1. HERO SLIDER (Cinematic 2026 Apple Glassmorphic Slider) ───
-              if (isSecVisible('hero_slider')) ...[
-                const SliverToBoxAdapter(child: CinematicHomeSlider()),
-                const SliverToBoxAdapter(child: SizedBox(height: 10)),
-              ],
-
-              // ─── 2. LIVE COMMUNITY TICKER ───
-              if (isSecVisible('community_ticker')) ...[
-                const SliverToBoxAdapter(
-                  child: CommunityActivityTicker(
-                    margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 2.0),
+                  // Top Kinetic Bar clearance
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: MediaQuery.of(context).padding.top + 72,
+                    ),
                   ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              ],
 
-              // ─── 3. INTERACTIVE GENRE & MOOD FILTER CHIPS ───
-              if (isSecVisible('genre_chips')) ...[
-                SliverToBoxAdapter(
-                  child: HomeGenreChipsBar(
-                    selectedCategory: _selectedCategory,
-                    onCategorySelected: (cat) {
-                      setState(() => _selectedCategory = cat);
-                      if (cat == 'trending') {
-                        _scrollToTrending();
-                      } else if (cat != 'all') {
-                        Navigator.push(
+                  // ─── Module 1: Neo-Swiss Command Filter Bar ───
+                  if (isSecVisible('genre_chips')) ...[
+                    SliverToBoxAdapter(
+                      child: HomeGenreChipsBar(
+                        selectedCategory: _selectedCategory,
+                        onCategorySelected: (cat) {
+                          setState(() => _selectedCategory = cat);
+                          if (cat == 'trending') {
+                            _scrollToTrending();
+                          } else if (cat.startsWith('format:')) {
+                            final isTr = l10n.localeName == 'tr';
+                            final title = switch (cat) {
+                              'format:audio' => l10n.audioStory,
+                              'format:interactive' => l10n.formatInteractive,
+                              _ => isTr ? 'Roman & Metin' : 'Fiction & Text',
+                            };
+                            if (!context.mounted) return;
+      Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (c) => SearchScreen(
+                                  initialQuery: cat,
+                                  initialFilterTitle: title,
+                                ),
+                              ),
+                            );
+                          } else if (cat != 'all') {
+                            if (!context.mounted) return;
+      Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (c) => SearchScreen(
+                                  initialCategory: cat,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  // ─── Module 2: Continue Reading + Writers of the Day ───
+                  if (isSecVisible('continue_reading')) ...[
+                    SliverToBoxAdapter(
+                      child: _buildContinueReadingSection(
+                        context,
+                        ref,
+                        headerColor,
+                        l10n,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                  ],
+                  if (isSecVisible('writers_of_the_day')) ...[
+                    SliverToBoxAdapter(
+                      child: _buildWritersSection(
+                        context,
+                        ref,
+                        headerColor,
+                        l10n,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  // ─── Module 3: Split-Stage Editorial Hero Carousel ───
+                  if (isSecVisible('hero_slider')) ...[
+                    const SliverToBoxAdapter(child: CinematicHomeSlider()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  // ─── Cody's High-Contrast Entrance + Interactive/Duet Lab + Quote ───
+                  if (isSecVisible('cody_button')) ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: AnimatedCodyButton(
+                          title: l10n.codyTitle,
+                          subtitle: l10n.codySubtitle,
+                          onTap: () {
+                            if (!context.mounted) return;
+      Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const DiscoverFeedScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  if (isSecVisible('interactive_duet')) ...[
+                    const SliverToBoxAdapter(
+                      child: InteractiveDuetSpotlight(),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                  ],
+                  if (isSecVisible('daily_quote')) ...[
+                    const SliverToBoxAdapter(child: CommunityQuoteCard()),
+                    const SliverToBoxAdapter(
+                      child: SectionDivider(
+                        style: SectionDividerStyle.gradientLine,
+                        verticalPadding: 14,
+                      ),
+                    ),
+                  ],
+
+                  // ─── Module 5: Top 10 Ranked Trend List ───
+                  if (isSecVisible('numbered_ranking')) ...[
+                    SliverToBoxAdapter(
+                      key: _trendingSectionKey,
+                      child: NumberedRankingSection(
+                        title: l10n.popularTrend,
+                        future: popularStoriesFuture,
+                        headerColor: headerColor,
+                        onLongPress: _showStorySummaryPopup,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(
+                      child: SectionDivider(
+                        style: SectionDividerStyle.dottedLine,
+                        verticalPadding: 14,
+                      ),
+                    ),
+                  ],
+
+                  // ─── Natural Breathing Pause: Zero-Layout-Shift Bento Ad Slot 1 ───
+                  if (isSecVisible('banner_ad_1')) ...[
+                    SliverToBoxAdapter(
+                      child: BannerAdWidget(
+                        key: const ValueKey('home_banner_ad_1'),
+                        adUnitId: AdHelper.readingScreenBannerId,
+                        isAdaptive: true,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                  ],
+
+                  // ─── Module 6: Codex Picks + Editorial Dossier + Bento + Streak + Ad 2 + Dual-Deck + Fresh ───
+                  if (isSecVisible('codex_picks')) ...[
+                    SliverToBoxAdapter(
+                      child: HomeSection(
+                        title: l10n.codexPicks,
+                        future: smartRecsFuture,
+                        headerColor: headerColor,
+                        dynamicWidth: dynamicWidth,
+                        onLongPress: _showStorySummaryPopup,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  if (isSecVisible('stories_of_the_day')) ...[
+                    SliverToBoxAdapter(
+                      child: EditorialSynopsisShelf(
+                        title: l10n.storiesOfTheDay
+                            .replaceAll('📅', '')
+                            .trim(),
+                        future: storiesOfTheDayFuture,
+                        accentColor: t.petrolTeal,
+                        onLongPress: _showStorySummaryPopup,
+                        onSeeAll: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (c) => SearchScreen(initialCategory: cat),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              ],
-
-              // ─── 4. DAILY READING STREAK & GOAL CARD ───
-              if (isSecVisible('reading_streak')) ...[
-                const SliverToBoxAdapter(child: ReadingStreakCard()),
-                const SliverToBoxAdapter(child: SizedBox(height: 8)),
-              ],
-
-              // ─── 5. WRITERS OF THE DAY (Instagram Story Style with Glowing Rings & Names) ───
-              if (isSecVisible('writers_of_the_day')) ...[
-                SliverToBoxAdapter(
-                  child: _buildWritersSection(context, ref, headerColor, l10n),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              ],
-
-              // ─── 6. CONTINUE READING (Obsidian Glass Shelf) ───
-              if (isSecVisible('continue_reading')) ...[
-                SliverToBoxAdapter(
-                  child: _buildContinueReadingSection(context, ref, headerColor, l10n),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              ],
-
-              // ─── 7. SPOTLIGHT STORY (Editor's Headline) ───
-              if (isSecVisible('spotlight_story')) ...[
-                SliverToBoxAdapter(
-                  child: _buildSpotlightSection(context, storiesOfTheDayFuture),
-                ),
-                const SliverToBoxAdapter(
-                  child: SectionDivider(
-                    style: SectionDividerStyle.gradientLine,
-                    verticalPadding: 16,
-                  ),
-                ),
-              ],
-
-              // ─── 8. CODY AI / DISCOVER FEED ACTION ───
-              if (isSecVisible('cody_button')) ...[
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: AnimatedCodyButton(
-                      title: l10n.codyTitle,
-                      subtitle: l10n.codySubtitle,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const DiscoverFeedScreen()),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              ],
-
-              // ─── 9. INTERACTIVE & DUET STORIES BENTO SHOWCASE ───
-              if (isSecVisible('interactive_duet')) ...[
-                const SliverToBoxAdapter(child: InteractiveDuetSpotlight()),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-              ],
-
-              // ─── 10. DAILY COMMUNITY QUOTE CARD (Editorial Magazine Style) ───
-              if (isSecVisible('daily_quote')) ...[
-                const SliverToBoxAdapter(child: CommunityQuoteCard()),
-                const SliverToBoxAdapter(child: SizedBox(height: 16)),
-              ],
-
-              // ─── 11. FEATURED PLAYLISTS & CURATED COLLECTIONS ───
-              if (isSecVisible('featured_playlists')) ...[
-                const SliverToBoxAdapter(child: FeaturedPlaylistsSection()),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 12. POPULAR / TREND (Numbered Ranking Top 10) ───
-              if (isSecVisible('numbered_ranking')) ...[
-                SliverToBoxAdapter(
-                  key: _trendingSectionKey,
-                  child: NumberedRankingSection(
-                    title: l10n.popularTrend,
-                    future: popularStoriesFuture,
-                    headerColor: headerColor,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(
-                  child: SectionDivider(
-                    style: SectionDividerStyle.dottedLine,
-                    verticalPadding: 16,
-                  ),
-                ),
-              ],
-
-              // ─── 13. STAGGERED DUO (Hidden Gems) ───
-              if (isSecVisible('staggered_duo')) ...[
-                SliverToBoxAdapter(
-                  child: StaggeredDuoSection(
-                    title: l10n.waitingToBeDiscovered,
-                    future: hiddenGemsFuture,
-                    headerColor: headerColor,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-              ],
-
-              // ─── Ad 1 ───
-              if (isSecVisible('banner_ad_1')) ...[
-                SliverToBoxAdapter(
-                  child: BannerAdWidget(
-                    adUnitId: AdHelper.readingScreenBannerId,
-                    isAdaptive: true,
-                  ),
-                ),
-              ],
-
-              // ─── 14. STORIES OF THE DAY (Poster Rail) ───
-              if (isSecVisible('stories_of_the_day')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.storiesOfTheDay,
-                    future: storiesOfTheDayFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 15. MID-FEED CATEGORY BROWSER ───
-              if (isSecVisible('category_browser')) ...[
-                SliverToBoxAdapter(
-                  child: _buildCategoryBrowser(context, headerColor, l10n),
-                ),
-                const SliverToBoxAdapter(
-                  child: SectionDivider(
-                    style: SectionDividerStyle.gradientFade,
-                    verticalPadding: 12,
-                  ),
-                ),
-              ],
-
-              // ─── 16. COMPLETED STORIES ───
-              if (isSecVisible('completed_stories')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.completedStories,
-                    future: completedStoriesFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 17. CODEX PICKS (Personalized Smart Recs) ───
-              if (isSecVisible('codex_picks')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.codexPicks,
-                    future: smartRecsFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 18. FROM YOUR VOICE / NARRATED AUDIO STORIES ───
-              if (isSecVisible('narrated_stories')) ...[
-                SliverToBoxAdapter(
-                  child: CompactStoryList(
-                    title: l10n.fromYourVoice,
-                    titleIcon: Icons.headset_rounded,
-                    titleIconColor: const Color(0xFFFF9800),
-                    future: narratedStoriesFuture,
-                    headerColor: headerColor,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 19. FRESH AUTHORS (New Talent) ───
-              if (isSecVisible('fresh_authors')) ...[
-                SliverToBoxAdapter(
-                  child: CompactStoryList(
-                    title: l10n.freshAuthors,
-                    titleIcon: Icons.person_add_rounded,
-                    titleIconColor: Colors.tealAccent,
-                    future: freshAuthorsFuture,
-                    headerColor: headerColor,
-                  ),
-                ),
-                const SliverToBoxAdapter(
-                  child: SectionDivider(
-                    style: SectionDividerStyle.dottedLine,
-                    verticalPadding: 16,
-                  ),
-                ),
-              ],
-
-              // ─── 20. RANDOM STORIES ───
-              if (isSecVisible('random_stories')) ...[
-                SliverToBoxAdapter(
-                  child: _buildRandomStoriesSection(
-                    context,
-                    randomStoriesFuture,
-                    headerColor,
-                    l10n,
-                  ),
-                ),
-              ],
-
-              // ─── 21. CODEX ORIGINALS ───
-              if (isSecVisible('codex_originals')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.codexOriginals,
-                    future: originalStoriesFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── Ad 2 ───
-              if (isSecVisible('banner_ad_2')) ...[
-                SliverToBoxAdapter(
-                  child: BannerAdWidget(
-                    adUnitId: AdHelper.readingScreenBannerId,
-                    isAdaptive: true,
-                  ),
-                ),
-              ],
-
-              // ─── 22. GENRE SPOTLIGHTS: YOUNG ADULT & NEW ADULT ───
-              if (isSecVisible('young_adult')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.youngAdult,
-                    future: youngAdultStoriesFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              if (isSecVisible('new_adult')) ...[
-                SliverToBoxAdapter(
-                  child: HomeSection(
-                    title: l10n.newAdult,
-                    future: newAdultStoriesFuture,
-                    headerColor: headerColor,
-                    dynamicWidth: dynamicWidth,
-                    onLongPress: _showStorySummaryPopup,
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              ],
-
-              // ─── 23. ADULT SECTION (Age-Gated) ───
-              if (isSecVisible('adult_stories')) ...[
-                SliverToBoxAdapter(
-                  child: FutureBuilder<List<Map<String, dynamic>>?>(
-                    future: adultStoriesFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.done &&
-                          snapshot.data == null) {
-                        return const SizedBox.shrink();
-                      }
-                      if (snapshot.hasData && snapshot.data != null) {
-                        return Column(
-                          children: [
-                            HomeSection(
-                              title: l10n.adult,
-                              future: Future.value(snapshot.data!),
-                              headerColor: headerColor,
-                              dynamicWidth: dynamicWidth,
-                              onLongPress: _showStorySummaryPopup,
-                              excludeAdultContent: false,
+                            builder: (_) => SearchScreen(
+                              initialQuery: 'collection:editors_choice',
+                              initialFilterTitle: l10n.storiesOfTheDay
+                                  .replaceAll('📅', '')
+                                  .trim(),
                             ),
-                          ],
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                ),
-              ],
-
-              // ─── Bottom padding for Floating Bottom Nav ───
-              const SliverToBoxAdapter(child: SizedBox(height: 110)),
-            ],
-          ),
-        ),
-
-        // Floating Scroll to Top button (Cleanly positioned below Match FAB, above bottom bar)
-        Positioned(
-          bottom: 90 + MediaQuery.of(context).padding.bottom,
-          right: 23,
-          child: AnimatedScale(
-            scale: _showScrollToTop ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutBack,
-            child: AnimatedOpacity(
-              opacity: _showScrollToTop ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: _scrollToTop,
-                      borderRadius: BorderRadius.circular(22),
-                      child: Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isDark
-                              ? const Color(0xFF1E1C28).withValues(alpha: 0.85)
-                              : Colors.white.withValues(alpha: 0.9),
-                          border: Border.all(
-                            color: const Color(0xFFFF9800).withValues(alpha: 0.5),
-                            width: 1.2,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF9800).withValues(alpha: 0.25),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.keyboard_arrow_up_rounded,
-                          color: Color(0xFFFF9800),
-                          size: 24,
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-      },
-    );
-  }
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
 
-  /// Spotlight section — shows first story from "Stories of the Day"
-  Widget _buildSpotlightSection(
-    BuildContext context,
-    Future<List<Map<String, dynamic>>> storiesOfTheDayFuture,
-  ) {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: storiesOfTheDayFuture,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        final firstStory = snapshot.data!.first;
-        final storyId = firstStory['_id'] as String? ?? '';
-        if (storyId.isEmpty) return const SizedBox.shrink();
+                  if (isSecVisible('staggered_duo')) ...[
+                    SliverToBoxAdapter(
+                      child: StaggeredDuoSection(
+                        title: l10n.waitingToBeDiscovered,
+                        future: hiddenGemsFuture,
+                        headerColor: headerColor,
+                        onLongPress: _showStorySummaryPopup,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
 
-        return SpotlightStoryCard(
-          storyData: firstStory,
-          storyId: storyId,
-        );
-      },
-    );
-  }
+                  if (isSecVisible('reading_streak')) ...[
+                    const SliverToBoxAdapter(child: ReadingStreakCard()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
 
-  /// Writers of the day with glowing story rings and names
-  Widget _buildWritersSection(
-    BuildContext context,
-    WidgetRef ref,
-    Color headerColor,
-    AppLocalizations l10n,
-  ) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final writersAsync = ref.watch(writersOfTheDayProvider);
-
-    return writersAsync.when(
-      data: (snapshot) {
-        if (snapshot.docs.isEmpty) return const SizedBox.shrink();
-
-        List<DocumentSnapshot> allWriters = snapshot.docs.where((doc) {
-          final d = doc.data() as Map<String, dynamic>? ?? {};
-          if (d['isDeleted'] == true || d['deleted'] == true) return false;
-          final name = (d['name'] as String?)?.trim() ?? '';
-          if (name.isEmpty ||
-              name.startsWith('User_') ||
-              name.startsWith('user_') ||
-              name.toLowerCase() == 'user' ||
-              name == 'Okur') return false;
-          return true;
-        }).toList()..shuffle();
-
-        if (allWriters.isEmpty) return const SizedBox.shrink();
-        final writers = allWriters.take(12).toList();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 3,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(2),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF9800), Color(0xFFFF5722)],
-                          ),
+                  if (isSecVisible('banner_ad_2')) ...[
+                    SliverToBoxAdapter(
+                      child: BannerAdWidget(
+                        key: const ValueKey('home_banner_ad_2'),
+                        adUnitId: AdHelper.bannerAdUnitId,
+                        isAdaptive: true,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.writersOfTheDay,
-                        style: GoogleFonts.outfit(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          color: headerColor,
-                        ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  if (isSecVisible('completed_stories')) ...[
+                    SliverToBoxAdapter(
+                      child: FolioDispatchGrid(
+                        title: l10n.completedStoriesSection
+                            .replaceAll('✅', '')
+                            .trim(),
+                        future: completedStoriesFuture,
+                        accentColor: t.statusSuccess,
+                        onLongPress: _showStorySummaryPopup,
                       ),
-                    ],
-                  ),
-                  const Icon(Icons.bolt_rounded, color: Color(0xFFFF9800), size: 20),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  if (isSecVisible('fresh_authors')) ...[
+                    SliverToBoxAdapter(
+                      child: CompactStoryList(
+                        title: l10n.freshAuthors,
+                        titleIcon: Icons.person_add_rounded,
+                        titleIconColor: t.signalCoral,
+                        future: freshAuthorsFuture,
+                        headerColor: headerColor,
+                      ),
+                    ),
+                  ],
+
+                  const SliverToBoxAdapter(child: SizedBox(height: 112)),
                 ],
               ),
             ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 120,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: writers.length,
-                itemBuilder: (context, index) {
-                  final userData = writers[index].data() as Map<String, dynamic>;
-                  final name = userData['name'] ?? userData['username'] ?? '';
-                  final isVerified =
-                      userData['isVerified'] == true || userData['verified'] == true;
 
-                  return GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (c) => PublicProfileScreen(userId: writers[index].id),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 14.0),
-                      child: AuthorAvatar(
-                        name: name,
-                        imageUrl: userData['profilePic'] ?? "https://picsum.photos/150",
-                        radius: 30.0,
-                        showName: true,
-                        isOnline: userData['isOnline'] == true,
+            // Tactile Scroll-to-Top Action Button
+            Positioned(
+              bottom: 88 + MediaQuery.of(context).padding.bottom,
+              right: 18,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _showScrollToTop,
+                builder: (context, isVisible, _) {
+                  return IgnorePointer(
+                    ignoring: !isVisible,
+                    child: AnimatedScale(
+                      scale: isVisible ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutBack,
+                      child: AnimatedOpacity(
+                        opacity: isVisible ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 180),
+                        child: FolioIconButton(
+                          icon: Icons.arrow_upward_rounded,
+                          backgroundColor: t.contrastBlock,
+                          iconColor: t.contrastInk,
+                          borderColor: t.signalCoral,
+                          size: 46,
+                          borderRadius: 14,
+                          onPressed: _scrollToTop,
+                        ),
                       ),
                     ),
                   );
@@ -700,20 +472,101 @@ class _HomeViewState extends ConsumerState<HomeView> {
           ],
         );
       },
-      loading: () => const SizedBox(
-        height: 90,
-        child: Center(
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF9800)),
-          ),
-        ),
-      ),
+    );
+  }
+
+  Widget _buildWritersSection(
+    BuildContext context,
+    WidgetRef ref,
+    Color headerColor,
+    AppLocalizations l10n,
+  ) {
+    final t = context.folio;
+    final writersAsync = ref.watch(writersOfTheDayProvider);
+
+    return writersAsync.when(
+      data: (snapshot) {
+        if (snapshot.docs.isEmpty) return const SizedBox.shrink();
+
+        final now = DateTime.now();
+        final daySeed = now.year * 10000 + now.month * 100 + now.day;
+        final List<DocumentSnapshot> allWriters = snapshot.docs.where((doc) {
+          final d = doc.data() as Map<String, dynamic>? ?? {};
+          if (d['isDeleted'] == true || d['deleted'] == true) return false;
+          final name = (d['name'] as String?)?.trim() ?? '';
+          if (name.isEmpty ||
+              name.startsWith('User_') ||
+              name.startsWith('user_') ||
+              name.toLowerCase() == 'user' ||
+              name == 'Okur') {
+            return false;
+          }
+          return true;
+        }).toList()
+          ..shuffle(Random(daySeed));
+
+        if (allWriters.isEmpty) return const SizedBox.shrink();
+        final writers = allWriters.take(12).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FolioSectionHeader(
+              title: l10n.writersOfTheDay,
+              accentColor: t.signalCoral,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 112,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                physics: const BouncingScrollPhysics(),
+                itemCount: writers.length,
+                itemBuilder: (context, index) {
+                  final userData =
+                      writers[index].data() as Map<String, dynamic>;
+                  final name =
+                      (userData['name'] ?? userData['username'] ?? '').toString();
+
+                  return Container(
+                    width: 96,
+                    margin: const EdgeInsets.only(right: 10),
+                    child: FolioBentoCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
+                      borderRadius: FolioMetrics.midRadius,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (c) =>
+                              PublicProfileScreen(userId: writers[index].id),
+                        ),
+                      ),
+                      child: Center(
+                        child: AuthorAvatar(
+                          name: name,
+                          imageUrl: (userData['profilePic'] ?? '').toString(),
+                          radius: 26.0,
+                          showName: true,
+                          isOnline: userData['isOnline'] == true,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const SizedBox(height: 112),
       error: (e, s) => const SizedBox.shrink(),
     );
   }
 
-  /// Continue reading shelf
   Widget _buildContinueReadingSection(
     BuildContext context,
     WidgetRef ref,
@@ -721,7 +574,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     AppLocalizations l10n,
   ) {
     if (currentUserId.isEmpty) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -735,24 +588,25 @@ class _HomeViewState extends ConsumerState<HomeView> {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Container(
+            child: FolioBentoCard(
+              onTap: _scrollToTrending,
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-                ),
-              ),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF9800).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
+                      color: t.signalCoral.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(
+                        FolioMetrics.innerRadius + 2,
+                      ),
                     ),
-                    child: const Icon(Icons.auto_stories_rounded, color: Color(0xFFFF9800), size: 20),
+                    child: Icon(
+                      Icons.auto_stories_rounded,
+                      color: t.signalCoral,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -761,24 +615,30 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       children: [
                         Text(
                           l10n.startReading,
-                          style: GoogleFonts.outfit(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black87,
+                          style: FolioTypography.display(
+                            color: t.inkPrimary,
+                            fontSize: 14,
+                            letterSpacing: -0.25,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           l10n.waitingToBeDiscovered,
-                          style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: isDark ? Colors.white60 : Colors.black54,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.body(
+                            color: t.inkSecondary,
+                            fontSize: 11.5,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 12, color: isDark ? Colors.white38 : Colors.black38),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: t.signalCoral,
+                  ),
                 ],
               ),
             ),
@@ -788,7 +648,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
         final libraryDocs = snapshot.data!.docs;
         final List<String> storyIds = libraryDocs
             .map((doc) =>
-                (doc.data() as Map<String, dynamic>)['storyId'] as String? ?? doc.id)
+                (doc.data() as Map<String, dynamic>)['storyId'] as String? ??
+                doc.id)
             .toList();
 
         return FutureBuilder<QuerySnapshot>(
@@ -798,7 +659,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               .get(const GetOptions(source: Source.serverAndCache)),
           builder: (context, storiesSnap) {
             if (!storiesSnap.hasData) {
-              return const SizedBox(height: 115);
+              return const SizedBox(height: 122);
             }
 
             final storyMap = {
@@ -809,54 +670,36 @@ class _HomeViewState extends ConsumerState<HomeView> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 3,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(2),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF9800), Color(0xFFFF5722)],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.continueReading,
-                        style: GoogleFonts.outfit(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          color: headerColor,
-                        ),
-                      ),
-                    ],
-                  ),
+                FolioSectionHeader(
+                  title: l10n.continueReading,
+                  accentColor: t.signalCoral,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 SizedBox(
-                  height: 136,
+                  height: 132,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
+                    physics: const BouncingScrollPhysics(),
                     itemCount: libraryDocs.length,
                     itemBuilder: (context, index) {
-                      final libData = libraryDocs[index].data() as Map<String, dynamic>;
+                      final libData =
+                          libraryDocs[index].data() as Map<String, dynamic>;
                       final storyId = libData['storyId'] ?? libraryDocs[index].id;
                       final storyData = storyMap[storyId];
                       if (storyData == null) return const SizedBox.shrink();
 
-                      final stats = storyData['stats'] as Map<String, dynamic>? ?? {};
+                      final stats =
+                          storyData['stats'] as Map<String, dynamic>? ?? {};
                       final int totalChapters =
                           stats['chapters'] ?? storyData['chapterCount'] ?? 1;
                       final int lastIndex = libData['lastChapterIndex'] ?? 0;
-                      final double progress =
-                          (totalChapters > 0) ? (lastIndex + 1) / totalChapters : 0.1;
-                      bool isAudio = libData['isAudioLast'] ?? false;
-                      bool isInteractive = storyData['storyFormat'] == 'interactive';
+                      final double progress = (totalChapters > 0)
+                          ? (lastIndex + 1) / totalChapters
+                          : 0.1;
+                      final bool isAudio = libData['isAudioLast'] ?? false;
+                      final bool isInteractive =
+                          storyData['storyFormat'] == 'interactive';
 
                       return GestureDetector(
                         onTap: () => _handleContinueReading(
@@ -868,8 +711,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           libData,
                         ),
                         child: ContinueReadingCard(
-                          title: storyData['title'] ?? libData['title'] ?? "",
-                          chapterName: libData['lastChapterTitle'] ?? l10n.whereYouLeftOff,
+                          title: storyData['title'] ?? libData['title'] ?? '',
+                          chapterName:
+                              libData['lastChapterTitle'] ?? l10n.whereYouLeftOff,
                           coverUrl: storyData['coverUrl'] ??
                               libData['coverUrl'] ??
                               FirestoreConstants.placeholderImage,
@@ -889,41 +733,18 @@ class _HomeViewState extends ConsumerState<HomeView> {
     );
   }
 
-  Widget _buildRandomStoriesSection(
-    BuildContext context,
-    Future<List<Map<String, dynamic>>> future,
-    Color headerColor,
-    AppLocalizations l10n,
-  ) {
-    double dynamicWidth = _calculateDynamicWidth(context);
-    return HomeSection(
-      title: l10n.cantStopReading,
-      future: future,
-      headerColor: headerColor,
-      dynamicWidth: dynamicWidth,
-      onLongPress: _showStorySummaryPopup,
-    );
-  }
-
-  Widget _buildCategoryBrowser(
-    BuildContext context,
-    Color headerColor,
-    AppLocalizations l10n,
-  ) {
-    return GlassCategoryRail(headerColor: headerColor, l10n: l10n);
-  }
-
   void _showStorySummaryPopup(
     BuildContext context,
     String storyId,
     Map<String, dynamic> data,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final title = data['title'] ?? l10n.untitled;
-    final author = data['realAuthorName'] ?? data['authorName'] ?? '';
+    final t = context.folio;
+    final title = (data['title'] ?? l10n.untitled).toString();
+    final author = (data['realAuthorName'] ?? data['authorName'] ?? '').toString();
     final coverUrl = data['coverUrl'] as String? ?? '';
-    final summary = data['summary'] as String? ?? data['synopsis'] as String? ?? l10n.noSummary;
+    final summary =
+        data['summary'] as String? ?? data['synopsis'] as String? ?? l10n.noSummary;
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
     final viewCount = stats['views'] ?? 0;
     final likeCount = stats['likes'] ?? 0;
@@ -934,212 +755,151 @@ class _HomeViewState extends ConsumerState<HomeView> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 12,
-              bottom: MediaQuery.of(ctx).padding.bottom + 18,
-            ),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF14121E).withValues(alpha: 0.95)
-                  : Colors.white.withValues(alpha: 0.96),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-              border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
-                width: 1.2,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: EdgeInsets.only(
+          left: 18,
+          right: 18,
+          top: 12,
+          bottom: MediaQuery.of(ctx).padding.bottom + 16,
+        ),
+        decoration: BoxDecoration(
+          color: t.surfaceCard,
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+          border: Border.all(
+            color: t.borderSubtle,
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 34,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: t.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            const SizedBox(height: 14),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  child: CodexCachedImage(
+                    imageUrl: coverUrl,
+                    width: 88,
+                    height: 126,
+                    memCacheWidth: 220,
+                    memCacheHeight: 320,
+                    fit: BoxFit.cover,
                   ),
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Cover image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        width: 90,
-                        height: 130,
-                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
-                        child: coverUrl.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: coverUrl,
-                                fit: BoxFit.cover,
-                                memCacheHeight: 400,
-                                placeholder: (_, __) => Container(color: Colors.grey.shade900),
-                                errorWidget: (_, __, ___) => const Center(
-                                  child: Icon(Icons.auto_stories, color: Colors.white38),
-                                ),
-                              )
-                            : const Center(
-                                child: Icon(Icons.auto_stories, color: Colors.white38),
-                              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: FolioTypography.display(
+                          color: t.inkPrimary,
+                          fontSize: 18,
+                          letterSpacing: -0.4,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      if (author.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          author.toUpperCase(),
+                          style: FolioTypography.mono(
+                            color: t.signalCoral,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
+                          FolioMonoBadge(
+                            icon: Icons.visibility_outlined,
+                            label: '$viewCount',
                           ),
-                          if (author.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              author,
-                              style: GoogleFonts.outfit(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFF9800),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 10),
-                          // Stats Badges
-                          Row(
-                            children: [
-                              _buildQuickBadge(
-                                icon: Icons.visibility_outlined,
-                                label: '$viewCount',
-                                isDark: isDark,
-                              ),
-                              const SizedBox(width: 8),
-                              _buildQuickBadge(
-                                icon: Icons.favorite_border_rounded,
-                                label: '$likeCount',
-                                isDark: isDark,
-                              ),
-                              if (chapterCount > 0) ...[
-                                const SizedBox(width: 8),
-                                _buildQuickBadge(
-                                  icon: Icons.menu_book_rounded,
-                                  label: '$chapterCount ${l10n.chapter}',
-                                  isDark: isDark,
-                                ),
-                              ],
-                            ],
+                          FolioMonoBadge(
+                            icon: Icons.star_rounded,
+                            label: '$likeCount',
+                            textColor: t.signalCoral,
                           ),
+                          if (chapterCount > 0)
+                            FolioMonoBadge(
+                              icon: Icons.menu_book_rounded,
+                              label: '$chapterCount ${l10n.chapter}',
+                              textColor: t.petrolTeal,
+                            ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                // Summary text box
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 120),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(14),
+                    ],
                   ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      summary,
-                      style: GoogleFonts.outfit(
-                        fontSize: 12.5,
-                        height: 1.4,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Action Buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => StoryDetailScreen(
-                                storyTitle: title,
-                                imageUrl: coverUrl.isNotEmpty ? coverUrl : "https://picsum.photos/150",
-                                storyId: storyId,
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.auto_stories_rounded, size: 18),
-                        label: Text(
-                          l10n.startReading,
-                          style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 14),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF9800),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          elevation: 0,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickBadge({
-    required IconData icon,
-    required String label,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: isDark ? Colors.white60 : Colors.black54),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.black87,
+            const SizedBox(height: 14),
+            Container(
+              constraints: const BoxConstraints(maxHeight: 120),
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: t.surfaceElevated,
+                borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                border: Border.all(
+                  color: t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: SingleChildScrollView(
+                child: Text(
+                  summary,
+                  style: FolioTypography.body(
+                    color: t.inkSecondary,
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            FolioTactileButton(
+              label: l10n.startReading,
+              leadingIcon: Icons.auto_stories_rounded,
+              trailingArrow: true,
+              expanded: true,
+              onPressed: () {
+                Navigator.pop(ctx);
+                if (!context.mounted) return;
+      Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => StoryDetailScreen(
+                      storyTitle: title,
+                      imageUrl: coverUrl,
+                      storyId: storyId,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1153,20 +913,23 @@ class _HomeViewState extends ConsumerState<HomeView> {
     Map<String, dynamic> libData,
   ) async {
     if (chapterId == null) return;
+    final t = context.folio;
 
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (c) => const Center(
+      builder: (c) => Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF9800)),
+          valueColor: AlwaysStoppedAnimation<Color>(t.signalCoral),
         ),
       ),
     );
 
     try {
-      final storyDoc =
-          await FirebaseFirestore.instance.collection('stories').doc(storyId).get();
+      final storyDoc = await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(storyId)
+          .get();
       final chaptersSnap = await FirebaseFirestore.instance
           .collection('stories')
           .doc(storyId)
@@ -1175,7 +938,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           .get();
 
       if (!context.mounted) return;
-      Navigator.pop(context); // Close loading
+      Navigator.pop(context);
 
       if (!storyDoc.exists || chaptersSnap.docs.isEmpty) return;
 
@@ -1183,7 +946,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       final index = chaptersSnap.docs.indexWhere((d) => d.id == chapterId);
       final chapterDoc =
           index != -1 ? chaptersSnap.docs[index] : chaptersSnap.docs.first;
-      final cData = chapterDoc.data() as Map<String, dynamic>;
+      final cData = chapterDoc.data();
 
       if (isAudio) {
         final narrationSnap = await chapterDoc.reference
@@ -1212,7 +975,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
 
           if (!context.mounted) return;
 
-          Navigator.push(
+          if (!context.mounted) return;
+      Navigator.push(
             context,
             PageRouteBuilder(
               opaque: false,
@@ -1229,8 +993,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 authorName: storyData['authorName'] ?? '',
               ),
               transitionsBuilder: (c, a1, a2, child) => SlideTransition(
-                position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
-                    .animate(a1),
+                position: Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).animate(a1),
                 child: child,
               ),
             ),
@@ -1239,18 +1005,20 @@ class _HomeViewState extends ConsumerState<HomeView> {
         }
       }
 
+      if (!context.mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ReadingScreen(
-            storyTitle: storyData['title'] ?? "",
-            chapterTitle: cData['title'] ?? AppLocalizations.of(context)!.chapter,
-            chapterContent: cData['content'] ?? "",
+            storyTitle: storyData['title'] ?? '',
+            chapterTitle:
+                cData['title'] ?? AppLocalizations.of(context)!.chapter,
+            chapterContent: cData['content'] ?? '',
             storyId: storyId,
             chapterId: chapterDoc.id,
-            imageUrl: storyData['coverUrl'] ?? "",
-            authorId: storyData['authorId'] ?? "",
-            authorName: storyData['authorName'] ?? "",
+            imageUrl: storyData['coverUrl'] ?? '',
+            authorId: storyData['authorId'] ?? '',
+            authorName: storyData['authorName'] ?? '',
             chapterIndex: index != -1 ? index : 0,
             authorNoteAudioUrl: cData['authorNoteAudioUrl'],
           ),
@@ -1258,7 +1026,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       );
     } catch (e) {
       if (context.mounted) Navigator.pop(context);
-      debugPrint("Error continue reading: $e");
+      debugPrint('Error continue reading: $e');
     }
   }
 }
