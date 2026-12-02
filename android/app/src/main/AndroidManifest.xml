@@ -59,6 +59,30 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="codexapp" android:host="channel" />
             </intent-filter>
+
+            <!-- Universal / Web Deep Links for Stories, Users & Discussions -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/story" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/user" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/discussion" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/discussions" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/read" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/explore" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/story" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/user" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/discussion" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/discussions" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/read" />
+                <data android:scheme="https" android:host="codex-dd290.web.app" android:pathPrefix="/explore" />
+            </intent-filter>
         </activity>
         
         <meta-data

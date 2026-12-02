@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../theme/app_theme.dart';
 
 /// Shared network image widget that caps decoded bitmap memory using
@@ -33,10 +34,15 @@ class CodexCachedImage extends StatelessWidget {
 
   Widget _defaultPlaceholder(BuildContext context) {
     final t = CodexTokens.of(context);
-    return Container(
-      width: width,
-      height: height,
-      color: t.surfaceElevated,
+    return Shimmer.fromColors(
+      baseColor: t.surfaceElevated,
+      highlightColor: t.surfaceCard,
+      period: const Duration(milliseconds: 1200),
+      child: Container(
+        width: width,
+        height: height,
+        color: t.surfaceElevated,
+      ),
     );
   }
 
@@ -85,8 +91,21 @@ class CodexCachedImage extends StatelessWidget {
         fit: fit,
         cacheWidth: memCacheWidth,
         cacheHeight: memCacheHeight,
-        loadingBuilder: (ctx, img, progress) =>
-            progress == null ? img : (placeholder ?? _defaultPlaceholder(ctx)),
+        frameBuilder: (ctx, childWidget, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded) return childWidget;
+          return Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (frame == null) placeholder ?? _defaultPlaceholder(ctx),
+              AnimatedOpacity(
+                opacity: frame == null ? 0.0 : 1.0,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                child: childWidget,
+              ),
+            ],
+          );
+        },
         errorBuilder: (ctx, _, __) => errorWidget ?? _defaultError(ctx),
       );
     } else {
@@ -97,6 +116,8 @@ class CodexCachedImage extends StatelessWidget {
         fit: fit,
         memCacheWidth: memCacheWidth,
         memCacheHeight: memCacheHeight,
+        fadeInDuration: const Duration(milliseconds: 220),
+        fadeOutDuration: const Duration(milliseconds: 120),
         placeholder: (ctx, _) => placeholder ?? _defaultPlaceholder(ctx),
         errorWidget: (ctx, _, __) => errorWidget ?? _defaultError(ctx),
       );

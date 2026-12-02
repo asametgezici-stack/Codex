@@ -200,15 +200,13 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 600),
                         child: coverUrl.isNotEmpty
-                            ? Image.network(
-                                coverUrl,
+                            ? CodexCachedImage(
                                 key: ValueKey<String>(coverUrl),
+                                imageUrl: coverUrl,
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 height: double.infinity,
-                                alignment: Alignment.topCenter,
-                                errorBuilder: (_, __, ___) =>
-                                    Container(color: CodexTokens.of(context).surfaceElevated),
+                                memCacheWidth: 1200,
                               )
                             : Container(
                                 key: const ValueKey<String>('empty_hero_cover'),
@@ -594,10 +592,10 @@ class _WebHeroBillboardState extends ConsumerState<WebHeroBillboard> {
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          Image.network(
-                                            coverUrl,
+                                          CodexCachedImage(
+                                            imageUrl: coverUrl,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Container(color: const Color(0xFF1E1E2C)),
+                                            memCacheWidth: 500,
                                           ),
                                           // Top-Left Badges Stack on Poster
                                           Positioned(

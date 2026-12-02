@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_cropper/image_cropper.dart';
+import '../services/image_compression_service.dart';
 import '../data/global_data.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
@@ -424,16 +424,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid ?? 'user';
       final fileName = "${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref =
-          FirebaseStorage.instance.ref().child(folderName).child(fileName);
-
-      if (kIsWeb) {
-        final bytes = await (imageFile as XFile).readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        await ref.putFile(imageFile as File);
-      }
-      return await ref.getDownloadURL();
+      final preset = folderName == 'user_avatars'
+          ? ImageUploadPreset.avatar
+          : (folderName == 'user_banners'
+              ? ImageUploadPreset.banner
+              : ImageUploadPreset.cover);
+      return await ImageCompressionService.uploadImage(
+        file: imageFile,
+        storagePath: '$folderName/$fileName',
+        preset: preset,
+      );
     } catch (e) {
       return null;
     }

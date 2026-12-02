@@ -1,9 +1,6 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,6 +10,7 @@ import '../../../utils/badge_helper.dart';
 import '../../../utils/category_helper.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../services/xp_service.dart';
+import '../../../services/image_compression_service.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../widgets/common/codex_cached_image.dart';
@@ -918,16 +916,11 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
       setState(() => _isUploadingBanner = true);
 
       final String path = "user_banners/${currentUserId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref = FirebaseStorage.instance.ref().child(path);
-
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        await ref.putFile(File(file.path));
-      }
-
-      final String url = await ref.getDownloadURL();
+      final String url = await ImageCompressionService.uploadImage(
+        file: file,
+        storagePath: path,
+        preset: ImageUploadPreset.banner,
+      );
       await FirebaseFirestore.instance.collection('users').doc(currentUserId).update({'bannerUrl': url});
 
       if (mounted) {
@@ -951,16 +944,11 @@ class _WebProfileScreenState extends State<WebProfileScreen> {
       setState(() => _isUploadingAvatar = true);
 
       final String path = "user_profiles/${currentUserId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref = FirebaseStorage.instance.ref().child(path);
-
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        await ref.putFile(File(file.path));
-      }
-
-      final String url = await ref.getDownloadURL();
+      final String url = await ImageCompressionService.uploadImage(
+        file: file,
+        storagePath: path,
+        preset: ImageUploadPreset.avatar,
+      );
       await FirebaseFirestore.instance.collection('users').doc(currentUserId).update({'profilePic': url});
       await FirebaseAuth.instance.currentUser?.updatePhotoURL(url);
 

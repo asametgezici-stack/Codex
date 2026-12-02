@@ -52,7 +52,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
   @override
   void initState() {
     super.initState();
-    WebUrlHelper.setUrl('/user?id=${widget.userId}');
+    WebUrlHelper.setUrl('/user/${widget.userId}');
     _checkFollowStatus();
     _checkBlockStatus();
     _checkSubscriptionStatus();
@@ -310,7 +310,7 @@ class _WebPublicProfileScreenState extends ConsumerState<WebPublicProfileScreen>
 
   void _copyLink() {
     final l10n = AppLocalizations.of(context)!;
-    final url = "https://codexstories.com/user?id=${widget.userId}";
+    final url = "https://codexstories.com/user/${widget.userId}";
     Clipboard.setData(ClipboardData(text: url));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
   }

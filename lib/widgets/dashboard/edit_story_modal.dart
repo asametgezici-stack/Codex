@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
+import '../../services/image_compression_service.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
@@ -259,16 +259,11 @@ class _EditStoryModalState extends State<EditStoryModal> {
       try {
         final storagePath =
             "story_covers/${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-        final ref = FirebaseStorage.instance.ref().child(storagePath);
-
-        if (kIsWeb) {
-          final bytes = await newCoverImageFile!.readAsBytes();
-          await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-        } else {
-          final fileObj = File(newCoverImageFile!.path);
-          await ref.putFile(fileObj);
-        }
-        finalCoverUrl = await ref.getDownloadURL();
+        finalCoverUrl = await ImageCompressionService.uploadImage(
+          file: newCoverImageFile!,
+          storagePath: storagePath,
+          preset: ImageUploadPreset.cover,
+        );
       } catch (e) {
         debugPrint("Cover upload error: $e");
       } finally {

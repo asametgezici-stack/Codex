@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'image_compression_service.dart';
 import '../database/app_database.dart';
 import '../database/models/cached_story.dart';
 import 'firestore_helper.dart';
@@ -149,27 +150,15 @@ class StoryService {
     final uid = _auth.currentUser?.uid ?? 'user';
     final fileName =
         "story_covers/${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-    final ref = _storage.ref().child(fileName);
-    
-    if (file is Uint8List) {
-      await ref.putData(file, SettableMetadata(contentType: 'image/jpeg'));
-    } else if (file is XFile) {
-      final bytes = await file.readAsBytes();
-      await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-    } else if (kIsWeb) {
-      if (file is XFile) {
-        final bytes = await file.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        throw Exception("Web platformunda geçerli bir görsel dosyası seçilmedi.");
-      }
-    } else if (file is File) {
-      await ref.putFile(file);
-    } else {
-      throw Exception("Desteklenmeyen dosya türü");
+    if (file == null) {
+      throw Exception("Geçerli bir görsel dosyası seçilmedi.");
     }
-    
-    return await ref.getDownloadURL();
+    return await ImageCompressionService.uploadImage(
+      file: file,
+      storagePath: fileName,
+      preset: ImageUploadPreset.cover,
+      storage: _storage,
+    );
   }
 
   Future<void> createStory({

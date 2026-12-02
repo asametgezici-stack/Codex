@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../mobile/folio_bento.dart';
@@ -176,11 +177,32 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
             iconColor: t.inkPrimary,
           ),
         ),
+        Padding(
+          padding: EdgeInsets.only(
+            right: widget.onShareToChannel != null ? 4 : 10,
+          ),
+          child: FolioIconButton(
+            icon: Icons.share_rounded,
+            tooltip: l10n.share,
+            onPressed: () {
+              final url = 'https://codexstories.com/story/${widget.storyId}';
+              SharePlus.instance.share(
+                ShareParams(
+                  text: '${widget.storyTitle} - ${widget.authorName}\n$url',
+                  subject: widget.storyTitle,
+                ),
+              );
+            },
+            size: 38,
+            backgroundColor: t.surfaceCard,
+            iconColor: t.inkPrimary,
+          ),
+        ),
         if (widget.onShareToChannel != null)
           Padding(
             padding: const EdgeInsets.only(right: 10),
             child: FolioIconButton(
-              icon: Icons.share_rounded,
+              icon: Icons.campaign_rounded,
               tooltip: l10n.shareToChannel,
               onPressed: widget.onShareToChannel,
               size: 38,

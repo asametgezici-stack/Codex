@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/story_teaser.dart';
+import '../../../services/image_compression_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/web_url_helper.dart';
 import '../../../widgets/common/codex_cached_image.dart';
@@ -209,12 +209,11 @@ class _WebCreateCodysScreenState extends ConsumerState<WebCreateCodysScreen> {
 
       if (_selectedImageBytes != null) {
         final storagePath = 'story_teasers_media/${_selectedStoryId ?? 'independent'}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        final storageRef = FirebaseStorage.instance.ref().child(storagePath);
-        await storageRef.putData(
-          _selectedImageBytes!,
-          SettableMetadata(contentType: 'image/jpeg'),
+        backgroundImageUrl = await ImageCompressionService.uploadImage(
+          file: _selectedImageBytes!,
+          storagePath: storagePath,
+          preset: ImageUploadPreset.cover,
         );
-        backgroundImageUrl = await storageRef.getDownloadURL();
       }
 
       final teaser = StoryTeaser(

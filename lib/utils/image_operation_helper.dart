@@ -3,7 +3,8 @@ import 'package:universal_io/io.dart' as io;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/image_compression_service.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 class ImageOperationHelper {
@@ -66,23 +67,17 @@ class ImageOperationHelper {
   Future<String?> uploadImage({
     required dynamic imageFile,
     required String folderName,
+    ImageUploadPreset preset = ImageUploadPreset.post,
   }) async {
     try {
-      final fileName = "${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref = FirebaseStorage.instance.ref().child(folderName).child(fileName);
-      
-      if (kIsWeb) {
-        // use putData or putBlob for web
-        if (imageFile is XFile) {
-          await ref.putData(await imageFile.readAsBytes(), SettableMetadata(contentType: 'image/jpeg'));
-        } else if (imageFile is CroppedFile) {
-          await ref.putData(await imageFile.readAsBytes(), SettableMetadata(contentType: 'image/jpeg'));
-        }
-      } else {
-        await ref.putFile(imageFile as io.File);
-      }
-      
-      return await ref.getDownloadURL();
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final prefix = (uid != null && uid.isNotEmpty) ? '${uid}_' : '';
+      final fileName = "$prefix${DateTime.now().millisecondsSinceEpoch}.jpg";
+      return await ImageCompressionService.uploadImage(
+        file: imageFile,
+        storagePath: '$folderName/$fileName',
+        preset: preset,
+      );
     } catch (e) {
       debugPrint("Upload Error: $e");
       return null;

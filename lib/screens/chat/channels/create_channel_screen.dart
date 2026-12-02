@@ -2,9 +2,9 @@ import 'dart:io' as io;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/services/channel_service.dart';
+import 'package:codex_app/services/image_compression_service.dart';
 import 'package:codex_app/theme/channel_theme.dart';
 import 'package:codex_app/theme/mobile_folio_theme.dart';
 import 'package:codex_app/widgets/common/codex_cached_image.dart';
@@ -88,18 +88,13 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
       String imageUrl;
 
       if (_imageFile != null) {
-        // Upload Image if selected
-        final ref = FirebaseStorage.instance
-            .ref()
-            .child('channel_images')
-            .child('${DateTime.now().millisecondsSinceEpoch}.jpg');
-        if (kIsWeb) {
-          final bytes = await (_imageFile as XFile).readAsBytes();
-          await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-        } else {
-          await ref.putFile(_imageFile! as io.File);
-        }
-        imageUrl = await ref.getDownloadURL();
+        // Upload compressed channel image if selected
+        imageUrl = await ImageCompressionService.uploadImage(
+          file: _imageFile,
+          storagePath:
+              'channel_images/${userId}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          preset: ImageUploadPreset.avatar,
+        );
       } else {
         // Select random image
         imageUrl = (_randomImages..shuffle()).first;

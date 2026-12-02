@@ -3,10 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
-import 'dart:io';
 
 import '../../../services/firestore_helper.dart';
 import '../../../services/hive_cache_service.dart';
@@ -14,6 +12,7 @@ import '../../../services/notification_service.dart';
 import '../../../services/community_poll_service.dart';
 import '../../../services/chapter_version_service.dart';
 import '../../../services/story_service.dart';
+import '../../../services/image_compression_service.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/category_helper.dart';
 import '../../../utils/web_url_helper.dart';
@@ -1929,16 +1928,11 @@ class _WebStoryDashboardScreenState extends State<WebStoryDashboardScreen> {
       setState(() => _isUploadingCover = true);
 
       String path = "story_covers/${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref = FirebaseStorage.instance.ref().child(path);
-
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        await ref.putFile(File(file.path));
-      }
-
-      String url = await ref.getDownloadURL();
+      String url = await ImageCompressionService.uploadImage(
+        file: file,
+        storagePath: path,
+        preset: ImageUploadPreset.cover,
+      );
 
       await FirebaseFirestore.instance.collection('stories').doc(widget.storyId).update({
         'coverUrl': url,

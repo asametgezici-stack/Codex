@@ -224,6 +224,45 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
     }
   }
 
+  Future<void> _openPublicUserRoute(
+    String fullPath,
+    String idOrUsername,
+    AppLocalizations? l10n,
+  ) async {
+    String resolvedId = idOrUsername;
+    try {
+      final directDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(idOrUsername)
+          .get();
+      if (!directDoc.exists) {
+        final clean = idOrUsername.replaceFirst(RegExp(r'^@+'), '');
+        final candidates = <String>{
+          idOrUsername,
+          clean,
+          '@$clean',
+          clean.toLowerCase(),
+          '@${clean.toLowerCase()}',
+        }.toList();
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .where('username', whereIn: candidates.take(10).toList())
+            .limit(1)
+            .get();
+        if (snap.docs.isNotEmpty) {
+          resolvedId = snap.docs.first.id;
+        }
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+    _pushSubpage(
+      '/user/$resolvedId',
+      WebPublicProfileScreen(userId: resolvedId),
+      title: "${l10n?.profilCodex ?? 'Profile'} - Codex",
+    );
+  }
+
   void _pushSubpage(String path, Widget screen, {String? title}) {
     if (title != null && title.isNotEmpty) {
       WebUrlHelper.setTitle(title);
@@ -389,15 +428,12 @@ class _WebMainScreenState extends ConsumerState<WebMainScreen> {
     } else if (path.startsWith('/profile') && uri.pathSegments.length <= 1 && !queryParams.containsKey('id')) {
       targetIndex = 6;
     } else if (path.startsWith('/user') || path.startsWith('/profile')) {
-      final userId = queryParams['id'] ?? 
-          (uri.pathSegments.length > 1 ? uri.pathSegments[1] : null);
-      if (userId != null && userId.isNotEmpty) {
+      final rawUserParam = Uri.decodeComponent(
+        (queryParams['id'] ?? (uri.pathSegments.length > 1 ? uri.pathSegments[1] : '')).trim(),
+      );
+      if (rawUserParam.isNotEmpty) {
         isSubpage = true;
-        _pushSubpage(
-          fullPath,
-          WebPublicProfileScreen(userId: userId),
-          title: "${l10n?.profilCodex ?? 'Profile'} - Codex",
-        );
+        _openPublicUserRoute(fullPath, rawUserParam, l10n);
       }
     } else if (path.startsWith('/read')) {
       final storyId = queryParams['storyId'] ?? (uri.pathSegments.length > 1 ? uri.pathSegments[1] : null);

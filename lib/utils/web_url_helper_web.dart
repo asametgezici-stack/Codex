@@ -193,7 +193,7 @@ class WebUrlHelper {
     num? rating,
     int? readCount,
   }) {
-    final path = storyId != null ? '/story?id=$storyId' : '/explore';
+    final path = storyId != null ? '/story/$storyId' : '/explore';
     final structuredData = {
       "@context": "https://schema.org",
       "@type": "Book",
@@ -234,7 +234,7 @@ class WebUrlHelper {
     String? postId,
     String? langCode,
   }) {
-    final path = postId != null ? '/discussion?id=$postId' : '/discussions';
+    final path = postId != null ? '/discussion/$postId' : '/discussions';
     final structuredData = {
       "@context": "https://schema.org",
       "@type": "DiscussionForumPosting",
@@ -266,7 +266,7 @@ class WebUrlHelper {
     String? userId,
     String? langCode,
   }) {
-    final path = userId != null ? '/user?id=$userId' : '/profile';
+    final path = userId != null ? '/user/$userId' : '/profile';
     final structuredData = {
       "@context": "https://schema.org",
       "@type": "ProfilePage",

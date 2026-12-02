@@ -8,7 +8,6 @@ import '../widgets/skeleton/skeleton_loaders.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import 'story_editor_screen.dart';
@@ -20,6 +19,7 @@ import '../services/firestore_helper.dart';
 import '../services/hive_cache_service.dart';
 import '../services/notification_service.dart';
 import 'package:codex_app/services/story_service.dart';
+import '../services/image_compression_service.dart';
 import '../utils/category_helper.dart';
 
 import '../widgets/dashboard/analytics_card.dart';
@@ -190,20 +190,17 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       // Use standard naming
       String path =
           "story_covers/${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final ref = FirebaseStorage.instance.ref().child(path);
-
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      } else {
-        // Ensure file exists before uploading
+      if (!kIsWeb) {
         final fileObj = File(file.path);
         if (!fileObj.existsSync()) {
           throw Exception("File not found at path: ${file.path}");
         }
-        await ref.putFile(fileObj);
       }
-      String url = await ref.getDownloadURL();
+      String url = await ImageCompressionService.uploadImage(
+        file: file,
+        storagePath: path,
+        preset: ImageUploadPreset.cover,
+      );
 
       await FirebaseFirestore.instance
           .collection('stories')
@@ -1711,7 +1708,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               t.inkPrimary,
               () {
                 final shareText =
-                    "$storyTitle - Codex'te oku!\nhttps://codex.com/story/${widget.storyId}";
+                    "$storyTitle - Codex'te oku!\nhttps://codexstories.com/story/${widget.storyId}";
                 SharePlus.instance.share(
                   ShareParams(text: shareText, subject: storyTitle),
                 );

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/discussion_service.dart';
+import '../../services/image_compression_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/author_resolver.dart';
 import '../author_avatar.dart';
@@ -185,12 +185,12 @@ class _WebCreateDiscussionDialogState extends State<WebCreateDiscussionDialog> {
     String? imageUrl;
     if (_selectedImageBytes != null) {
       try {
-        final ref = FirebaseStorage.instance
-            .ref()
-            .child('discussion_images')
-            .child('${DateTime.now().millisecondsSinceEpoch}_${user.uid}.jpg');
-        final uploadTask = await ref.putData(_selectedImageBytes!, SettableMetadata(contentType: 'image/jpeg'));
-        imageUrl = await uploadTask.ref.getDownloadURL();
+        imageUrl = await ImageCompressionService.uploadImage(
+          file: _selectedImageBytes!,
+          storagePath:
+              'discussion_images/${DateTime.now().millisecondsSinceEpoch}_${user.uid}.jpg',
+          preset: ImageUploadPreset.post,
+        );
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.birHataOlustu}: $e')));

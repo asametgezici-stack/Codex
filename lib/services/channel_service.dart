@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'dart:io';
+import 'image_compression_service.dart';
 
 class ChannelService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -108,12 +109,27 @@ class ChannelService {
         .child('media')
         .child(fileName);
     
+    final bool isImage = contentType == null || contentType.startsWith('image/');
+    if (isImage) {
+      final source = kIsWeb ? XFile(filePath) : File(filePath);
+      return await ImageCompressionService.uploadImage(
+        file: source,
+        storagePath: 'channels/$channelId/media/$fileName',
+        preset: ImageUploadPreset.post,
+        storage: _storage,
+      );
+    }
+
+    final metadata = SettableMetadata(
+      contentType: contentType,
+      cacheControl: 'public, max-age=31536000',
+    );
     if (kIsWeb) {
       final xfile = XFile(filePath);
       final bytes = await xfile.readAsBytes();
-      await ref.putData(bytes, SettableMetadata(contentType: contentType ?? 'image/jpeg'));
+      await ref.putData(bytes, metadata);
     } else {
-      final uploadTask = ref.putFile(File(filePath));
+      final uploadTask = ref.putFile(File(filePath), metadata);
       await uploadTask;
     }
     return await ref.getDownloadURL();

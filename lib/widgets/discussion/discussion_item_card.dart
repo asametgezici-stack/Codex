@@ -320,7 +320,8 @@ class DiscussionItemCard extends StatelessWidget {
                                 showCount: false,
                                 onTap: () => SharePlus.instance.share(
                                   ShareParams(
-                                    text: l10n.shareText(data['content'] ?? ""),
+                                    text:
+                                        '${l10n.shareText(data['content'] ?? "")}\nhttps://codexstories.com/discussion/$docId',
                                   ),
                                 ),
                                 isDark: isDark,

@@ -57,7 +57,10 @@ class _ProfileHeaderState extends State<ProfileHeader> {
     final username = userData['username'] ?? '';
     final name = userData['name'] ?? 'Codex';
     final cleanUsername = username.toString().replaceAll('@', '').trim();
-    final shareUrl = "https://codex.app/user/$cleanUsername";
+    final shareId = widget.currentUserId.isNotEmpty
+        ? widget.currentUserId
+        : cleanUsername;
+    final shareUrl = "https://codexstories.com/user/$shareId";
     SharePlus.instance.share(
       ShareParams(text: l10n.shareProfileMessage(name, cleanUsername, shareUrl)),
     );

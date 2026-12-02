@@ -127,7 +127,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
           storyId: widget.storyId, chapterId: doc.id, imageUrl: widget.imageUrl,
           chapterIndex: idx, authorId: data['authorId'] ?? "", authorName: data['authorName'] ?? "",
         ))).then((_) {
-          WebUrlHelper.replaceUrl('/story?id=${widget.storyId}');
+          WebUrlHelper.replaceUrl('/story/${widget.storyId}');
           WebUrlHelper.setTitle('${widget.storyTitle} - Codex');
         });
       }
@@ -433,7 +433,7 @@ class _WebStoryDetailScreenState extends ConsumerState<WebStoryDetailScreen> {
               child: Row(children: [
                 const Spacer(),
                 _glassBtn(Icons.share_rounded, l10n.share, () {
-                  final url = "${Uri.base.origin}/story?id=${widget.storyId}";
+                  final url = "https://codexstories.com/story/${widget.storyId}";
                   Clipboard.setData(ClipboardData(text: url));
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
                 }),

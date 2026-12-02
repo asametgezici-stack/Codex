@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../models/story_teaser.dart';
+import '../services/image_compression_service.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
@@ -181,17 +181,12 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
       String? backgroundImageUrl;
 
       if (_selectedImage != null) {
-        final ref = FirebaseStorage.instance
-            .ref()
-            .child('story_teasers_media/${_selectedStoryId ?? 'independent'}_${DateTime.now().millisecondsSinceEpoch}.jpg');
-        
-        if (kIsWeb) {
-          final bytes = await (_selectedImage as XFile).readAsBytes();
-          await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-        } else {
-          await ref.putFile(_selectedImage! as io.File);
-        }
-        backgroundImageUrl = await ref.getDownloadURL();
+        backgroundImageUrl = await ImageCompressionService.uploadImage(
+          file: _selectedImage,
+          storagePath:
+              'story_teasers_media/${_selectedStoryId ?? 'independent'}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          preset: ImageUploadPreset.cover,
+        );
       }
 
       final teaser = StoryTeaser(

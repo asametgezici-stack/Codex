@@ -3020,3 +3020,747 @@ exports.setupCoinPackages = onCall(async (request) => {
 
   return {success: true, addedPackages: results};
 });
+
+// ============================================================================
+// DYNAMIC SEO SSR & SITEMAP FOR GOOGLE / SOCIAL CRAWLERS
+// ============================================================================
+
+const SEO_SITE_BASE_URL = "https://codexstories.com";
+const SEO_DEFAULT_IMAGE = `${SEO_SITE_BASE_URL}/icons/Icon-512.png`;
+const SEO_ALLOWED_HOSTS = new Set([
+  "codexstories.com",
+  "www.codexstories.com",
+  "codex-dd290.web.app",
+  "codex-dd290.firebaseapp.com",
+]);
+
+let cachedSpaShell = {
+  html: null,
+  fetchedAt: 0,
+  host: "",
+};
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function safeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+}
+
+function truncateText(text, maxLen = 160) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, maxLen - 3).trim()}...`;
+}
+
+function toIsoDate(ts) {
+  if (!ts) return new Date().toISOString().split("T")[0];
+  try {
+    if (typeof ts.toDate === "function") {
+      return ts.toDate().toISOString().split("T")[0];
+    }
+    const d = new Date(ts);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toISOString().split("T")[0];
+    }
+  } catch (_) {}
+  return new Date().toISOString().split("T")[0];
+}
+
+function isSafeHttpUrl(url) {
+  const clean = String(url ?? "").trim();
+  return (
+    (clean.startsWith("https://") || clean.startsWith("http://")) &&
+    !clean.includes("picsum.photos")
+  );
+}
+
+async function getSpaIndexShell(req) {
+  const rawHost = String(
+    req.headers["x-forwarded-host"] || req.headers.host || ""
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const safeHost = SEO_ALLOWED_HOSTS.has(rawHost)
+    ? rawHost
+    : "codex-dd290.web.app";
+
+  const now = Date.now();
+  if (
+    cachedSpaShell.html &&
+    cachedSpaShell.host === safeHost &&
+    now - cachedSpaShell.fetchedAt < 5 * 60 * 1000
+  ) {
+    return cachedSpaShell.html;
+  }
+
+  try {
+    const resp = await fetch(`https://${safeHost}/index.html`, {
+      headers: {"User-Agent": "CodexSeoRenderer/1.0"},
+    });
+    if (resp.ok) {
+      const html = await resp.text();
+      if (html && html.includes("<head>") && html.includes("flutter_bootstrap.js")) {
+        cachedSpaShell = {html, fetchedAt: now, host: safeHost};
+        return html;
+      }
+    }
+  } catch (e) {
+    console.warn("getSpaIndexShell fallback:", e.message);
+  }
+
+  return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Codex - Hikaye ve Roman Platformu</title>
+  <meta name="description" content="Codex ile hikayeler, romanlar, yazarlar ve tartışmalar keşfedin.">
+  <link rel="canonical" href="${SEO_SITE_BASE_URL}/">
+  <meta property="og:title" content="Codex">
+  <meta property="og:description" content="Codex ile hikayeler keşfedin.">
+  <meta property="og:image" content="${SEO_DEFAULT_IMAGE}">
+  <meta property="og:url" content="${SEO_SITE_BASE_URL}/">
+  <meta name="twitter:title" content="Codex">
+  <meta name="twitter:description" content="Codex ile hikayeler keşfedin.">
+  <meta name="twitter:image" content="${SEO_DEFAULT_IMAGE}">
+  <meta name="twitter:url" content="${SEO_SITE_BASE_URL}/">
+  <script id="dynamic-jsonld" type="application/ld+json">{}</script>
+</head>
+<body>
+  <!-- SEO_PRERENDER -->
+  <script src="/flutter_bootstrap.js" async></script>
+</body>
+</html>`;
+}
+
+function replaceOrInsertMeta(html, attrName, attrValue, contentValue) {
+  const escapedContent = escapeHtml(contentValue);
+  const regex = new RegExp(
+    `<meta[^>]*${attrName}=["']${attrValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'][^>]*>`,
+    "i"
+  );
+  const tag = `<meta ${attrName}="${attrValue}" content="${escapedContent}">`;
+  if (regex.test(html)) {
+    return html.replace(regex, tag);
+  }
+  return html.replace("</head>", `  ${tag}\n</head>`);
+}
+
+function injectSeoIntoHtml(shellHtml, seo) {
+  let out = shellHtml;
+  const fullTitle = seo.title.includes("Codex")
+    ? seo.title
+    : `${seo.title} - Codex`;
+  const canonicalUrl = seo.canonicalUrl || SEO_SITE_BASE_URL;
+  const description = truncateText(
+    seo.description || "Codex hikaye, roman, yazar ve edebiyat topluluğu.",
+    160
+  );
+  const imageUrl = isSafeHttpUrl(seo.imageUrl) ? seo.imageUrl : SEO_DEFAULT_IMAGE;
+
+  if (seo.lang) {
+    out = out.replace(
+      /<html([^>]*)lang=["'][^"']*["']([^>]*)>/i,
+      `<html$1lang="${escapeHtml(seo.lang)}"$2>`
+    );
+  }
+
+  out = out.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    `<title>${escapeHtml(fullTitle)}</title>`
+  );
+  out = out.replace(
+    /<link[^>]*rel=["']canonical["'][^>]*>/i,
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`
+  );
+
+  if (seo.noindex) {
+    out = replaceOrInsertMeta(out, "name", "robots", "noindex, nofollow");
+  } else {
+    out = replaceOrInsertMeta(
+      out,
+      "name",
+      "robots",
+      "index, follow, max-image-preview:large, max-snippet:-1"
+    );
+  }
+
+  out = replaceOrInsertMeta(out, "name", "title", fullTitle);
+  out = replaceOrInsertMeta(out, "name", "description", description);
+  if (seo.keywords && seo.keywords.length > 0) {
+    out = replaceOrInsertMeta(out, "name", "keywords", seo.keywords.join(", "));
+  }
+  out = replaceOrInsertMeta(out, "property", "og:type", seo.ogType || "website");
+  out = replaceOrInsertMeta(out, "property", "og:title", fullTitle);
+  out = replaceOrInsertMeta(out, "property", "og:description", description);
+  out = replaceOrInsertMeta(out, "property", "og:url", canonicalUrl);
+  out = replaceOrInsertMeta(out, "property", "og:image", imageUrl);
+  out = replaceOrInsertMeta(out, "property", "og:image:secure_url", imageUrl);
+
+  out = replaceOrInsertMeta(out, "name", "twitter:title", fullTitle);
+  out = replaceOrInsertMeta(out, "name", "twitter:description", description);
+  out = replaceOrInsertMeta(out, "name", "twitter:url", canonicalUrl);
+  out = replaceOrInsertMeta(out, "name", "twitter:image", imageUrl);
+
+  if (seo.jsonLd) {
+    const ldRegex =
+      /<script id=["']dynamic-jsonld["'] type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i;
+    const ldTag = `<script id="dynamic-jsonld" type="application/ld+json">${safeJsonLd(seo.jsonLd)}</script>`;
+    if (ldRegex.test(out)) {
+      out = out.replace(ldRegex, ldTag);
+    } else {
+      out = out.replace("</head>", `  ${ldTag}\n</head>`);
+    }
+  }
+
+  if (seo.bodyHtml) {
+    const prerenderBlock = `<div id="seo-prerender" style="max-width:760px;margin:96px auto 40px;padding:20px;font-family:system-ui,-apple-system,sans-serif;color:#1b1a17;line-height:1.6;">${seo.bodyHtml}</div>`;
+    if (out.includes("<!-- SEO_PRERENDER -->")) {
+      out = out.replace("<!-- SEO_PRERENDER -->", prerenderBlock);
+    } else {
+      out = out.replace(/<body([^>]*)>/i, `<body$1>\n  ${prerenderBlock}`);
+    }
+  }
+
+  return out;
+}
+
+async function resolvePublicUserDoc(idOrUsername) {
+  const raw = decodeURIComponent(String(idOrUsername ?? "")).trim();
+  if (!raw) return null;
+
+  const direct = await db.collection("users").doc(raw).get();
+  if (direct.exists) return direct;
+
+  const clean = raw.replace(/^@+/, "");
+  const candidates = Array.from(new Set([raw, clean, `@${clean}`, clean.toLowerCase(), `@${clean.toLowerCase()}`]));
+  const q = await db
+    .collection("users")
+    .where("username", "in", candidates.slice(0, 10))
+    .limit(1)
+    .get();
+  if (!q.empty) return q.docs[0];
+  return null;
+}
+
+exports.sitemapXml = onRequest(async (req, res) => {
+  try {
+    const nowIso = new Date().toISOString().split("T")[0];
+    const staticPages = [
+      {loc: `${SEO_SITE_BASE_URL}/`, changefreq: "daily", priority: "1.0"},
+      {loc: `${SEO_SITE_BASE_URL}/explore`, changefreq: "daily", priority: "0.9"},
+      {loc: `${SEO_SITE_BASE_URL}/discussions`, changefreq: "hourly", priority: "0.9"},
+      {loc: `${SEO_SITE_BASE_URL}/leaderboard`, changefreq: "daily", priority: "0.7"},
+      {loc: `${SEO_SITE_BASE_URL}/codys`, changefreq: "daily", priority: "0.8"},
+      {loc: `${SEO_SITE_BASE_URL}/about`, changefreq: "monthly", priority: "0.5"},
+      {loc: `${SEO_SITE_BASE_URL}/rules`, changefreq: "monthly", priority: "0.4"},
+      {loc: `${SEO_SITE_BASE_URL}/privacy`, changefreq: "monthly", priority: "0.4"},
+      {loc: `${SEO_SITE_BASE_URL}/terms`, changefreq: "monthly", priority: "0.4"},
+      {loc: `${SEO_SITE_BASE_URL}/contact`, changefreq: "monthly", priority: "0.4"},
+    ];
+
+    const [storiesSnap, usersSnap, discussionsSnap] = await Promise.all([
+      db
+        .collection("stories")
+        .where("isPublished", "==", true)
+        .limit(3000)
+        .get(),
+      db.collection("users").limit(3000).get(),
+      db
+        .collection("discussions")
+        .orderBy("timestamp", "desc")
+        .limit(2000)
+        .get(),
+    ]);
+
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+      '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ];
+
+    for (const p of staticPages) {
+      lines.push("  <url>");
+      lines.push(`    <loc>${escapeXml(p.loc)}</loc>`);
+      lines.push(`    <lastmod>${nowIso}</lastmod>`);
+      lines.push(`    <changefreq>${p.changefreq}</changefreq>`);
+      lines.push(`    <priority>${p.priority}</priority>`);
+      lines.push("  </url>");
+    }
+
+    for (const doc of storiesSnap.docs) {
+      const d = doc.data() || {};
+      const title = String(d.title || "").trim();
+      if (!title) continue;
+      const cover = String(d.coverUrl || d.img || "").trim();
+      const lastmod = toIsoDate(d.updatedAt || d.publishedDate || d.createdAt);
+      lines.push("  <url>");
+      lines.push(`    <loc>${SEO_SITE_BASE_URL}/story/${encodeURIComponent(doc.id)}</loc>`);
+      lines.push(`    <lastmod>${lastmod}</lastmod>`);
+      lines.push("    <changefreq>weekly</changefreq>");
+      lines.push("    <priority>0.9</priority>");
+      if (isSafeHttpUrl(cover)) {
+        lines.push("    <image:image>");
+        lines.push(`      <image:loc>${escapeXml(cover)}</image:loc>`);
+        lines.push(`      <image:title>${escapeXml(title)}</image:title>`);
+        lines.push("    </image:image>");
+      }
+      lines.push("  </url>");
+    }
+
+    for (const doc of usersSnap.docs) {
+      const d = doc.data() || {};
+      if (d.isDeleted === true || d.isBanned === true) continue;
+      const displayName = String(d.name || d.username || "").trim();
+      if (!displayName) continue;
+      const avatar = String(d.profilePic || "").trim();
+      const lastmod = toIsoDate(d.updatedAt || d.createdAt);
+      lines.push("  <url>");
+      lines.push(`    <loc>${SEO_SITE_BASE_URL}/user/${encodeURIComponent(doc.id)}</loc>`);
+      lines.push(`    <lastmod>${lastmod}</lastmod>`);
+      lines.push("    <changefreq>weekly</changefreq>");
+      lines.push("    <priority>0.7</priority>");
+      if (isSafeHttpUrl(avatar)) {
+        lines.push("    <image:image>");
+        lines.push(`      <image:loc>${escapeXml(avatar)}</image:loc>`);
+        lines.push(`      <image:title>${escapeXml(displayName)}</image:title>`);
+        lines.push("    </image:image>");
+      }
+      lines.push("  </url>");
+    }
+
+    for (const doc of discussionsSnap.docs) {
+      const d = doc.data() || {};
+      if (d.isDeleted === true) continue;
+      const content = String(d.content || d.title || "").trim();
+      if (!content) continue;
+      const lastmod = toIsoDate(d.timestamp || d.createdAt);
+      lines.push("  <url>");
+      lines.push(`    <loc>${SEO_SITE_BASE_URL}/discussion/${encodeURIComponent(doc.id)}</loc>`);
+      lines.push(`    <lastmod>${lastmod}</lastmod>`);
+      lines.push("    <changefreq>daily</changefreq>");
+      lines.push("    <priority>0.7</priority>");
+      lines.push("  </url>");
+    }
+
+    lines.push("</urlset>");
+
+    res.set("Content-Type", "application/xml; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=1800, s-maxage=3600");
+    return res.status(200).send(lines.join("\n"));
+  } catch (err) {
+    console.error("sitemapXml error:", err);
+    return res.status(500).send("Sitemap generation failed");
+  }
+});
+
+exports.seoRenderer = onRequest(async (req, res) => {
+  try {
+    const cleanPath = String(req.path || "/").replace(/\/+$/, "") || "/";
+    const lowerPath = cleanPath.toLowerCase();
+    const segments = cleanPath.split("/").filter(Boolean);
+    const shellHtml = await getSpaIndexShell(req);
+
+    // 1. Story Detail (/story/<id> or /story?id=<id>)
+    if (lowerPath === "/story" || lowerPath.startsWith("/story/")) {
+      const storyId = String(req.query.id || segments[1] || "").trim();
+      if (storyId) {
+        const storyDoc = await db.collection("stories").doc(storyId).get();
+        if (!storyDoc.exists) {
+          const notFoundHtml = injectSeoIntoHtml(shellHtml, {
+            title: "Hikaye Bulunamadı - Codex",
+            description: "Aradığınız hikaye bulunamadı veya kaldırılmış olabilir.",
+            canonicalUrl: `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(storyId)}`,
+            noindex: true,
+            bodyHtml: "<h1>Hikaye Bulunamadı</h1><p><a href=\"/explore\">Codex Keşfet</a></p>",
+          });
+          res.set("Content-Type", "text/html; charset=utf-8");
+          return res.status(404).send(notFoundHtml);
+        }
+
+        const d = storyDoc.data() || {};
+        const isPublished = d.isPublished === true;
+        const title = String(d.title || "Hikaye");
+        const authorName = String(d.authorName || d.author || "Codex Yazarı");
+        const authorId = String(d.authorId || "");
+        const summary = String(d.summary || d.blurb || "");
+        const coverUrl = String(d.coverUrl || d.img || "");
+        const category = String(d.category || "");
+        const lang = String(d.language || "tr");
+        const tags = Array.isArray(d.tags) ? d.tags.map(String) : [];
+        const stats = d.stats || {};
+        const views = Number(stats.views || 0);
+        const canonicalUrl = `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(storyId)}`;
+
+        const chaptersSnap = await db
+          .collection("stories")
+          .doc(storyId)
+          .collection("chapters")
+          .orderBy("index")
+          .limit(30)
+          .get()
+          .catch(() => ({docs: []}));
+
+        const chapterLinks = chaptersSnap.docs
+          .filter((c) => (c.data() || {}).isPublished !== false)
+          .map((c) => {
+            const cd = c.data() || {};
+            const chTitle = String(cd.title || `Bölüm ${Number(cd.index || 0) + 1}`);
+            return `<li><a href="/read/${encodeURIComponent(storyId)}/${encodeURIComponent(c.id)}">${escapeHtml(chTitle)}</a></li>`;
+          })
+          .join("");
+
+        const authorHtml = authorId
+          ? `<a href="/user/${encodeURIComponent(authorId)}">${escapeHtml(authorName)}</a>`
+          : escapeHtml(authorName);
+
+        const bodyHtml = `
+          <article>
+            <h1>${escapeHtml(title)}</h1>
+            <p>Yazar: ${authorHtml}${category ? ` · Tür: ${escapeHtml(category)}` : ""}</p>
+            ${isSafeHttpUrl(coverUrl) ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:240px;border-radius:12px;">` : ""}
+            <p>${escapeHtml(summary)}</p>
+            ${chapterLinks ? `<h2>Bölümler</h2><ol>${chapterLinks}</ol>` : ""}
+            <p><a href="/explore">Daha fazla hikaye keşfet</a></p>
+          </article>
+        `;
+
+        const html = injectSeoIntoHtml(shellHtml, {
+          title: `${title} - ${authorName}`,
+          description: summary || `${title} - ${authorName} tarafından Codex'te yayınlandı.`,
+          keywords: [title, authorName, category, ...tags, "hikaye", "roman", "Codex"].filter(Boolean),
+          canonicalUrl,
+          imageUrl: coverUrl,
+          ogType: "book",
+          lang,
+          noindex: !isPublished,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Book",
+            "name": title,
+            "description": truncateText(summary || `${title} - ${authorName}`, 300),
+            "author": {
+              "@type": "Person",
+              "name": authorName,
+              ...(authorId ? {"url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}`} : {}),
+            },
+            "genre": category || "Literature",
+            "inLanguage": lang,
+            "image": isSafeHttpUrl(coverUrl) ? coverUrl : SEO_DEFAULT_IMAGE,
+            "url": canonicalUrl,
+            ...(views > 0
+              ? {
+                  "interactionStatistic": {
+                    "@type": "InteractionCounter",
+                    "interactionType": "https://schema.org/ReadAction",
+                    "userInteractionCount": views,
+                  },
+                }
+              : {}),
+          },
+          bodyHtml,
+        });
+
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+        return res.status(200).send(html);
+      }
+    }
+
+    // 2. Chapter Reader Route (/read/<storyId>/<chapterId> or /read?storyId=...&chapterId=...)
+    if (lowerPath === "/read" || lowerPath.startsWith("/read/")) {
+      const storyId = String(req.query.storyId || segments[1] || "").trim();
+      const chapterId = String(req.query.chapterId || segments[2] || "").trim();
+      if (storyId) {
+        const storyDoc = await db.collection("stories").doc(storyId).get();
+        const sd = storyDoc.exists ? storyDoc.data() || {} : {};
+        let chapterTitle = "";
+        if (chapterId) {
+          const chDoc = await db
+            .collection("stories")
+            .doc(storyId)
+            .collection("chapters")
+            .doc(chapterId)
+            .get();
+          if (chDoc.exists) {
+            chapterTitle = String((chDoc.data() || {}).title || "");
+          }
+        }
+        const storyTitle = String(sd.title || "Hikaye");
+        const authorName = String(sd.authorName || "Codex Yazarı");
+        const coverUrl = String(sd.coverUrl || sd.img || "");
+        const canonicalUrl = chapterId
+          ? `${SEO_SITE_BASE_URL}/read/${encodeURIComponent(storyId)}/${encodeURIComponent(chapterId)}`
+          : `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(storyId)}`;
+
+        const fullTitle = chapterTitle ? `${chapterTitle} - ${storyTitle}` : storyTitle;
+        const html = injectSeoIntoHtml(shellHtml, {
+          title: fullTitle,
+          description: sd.summary || `${storyTitle} - ${authorName}`,
+          canonicalUrl,
+          imageUrl: coverUrl,
+          ogType: "article",
+          lang: String(sd.language || "tr"),
+          noindex: sd.isPublished !== true,
+          bodyHtml: `<article><h1>${escapeHtml(fullTitle)}</h1><p>Yazar: ${escapeHtml(authorName)}</p><p><a href="/story/${encodeURIComponent(storyId)}">Hikayeye dön</a></p></article>`,
+        });
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+        return res.status(storyDoc.exists ? 200 : 404).send(html);
+      }
+    }
+
+    // 3. Public User / Author Profile (/user/<idOrUsername>, /user?id=..., /profile/<idOrUsername>)
+    if (
+      lowerPath === "/user" ||
+      lowerPath.startsWith("/user/") ||
+      lowerPath.startsWith("/profile/")
+    ) {
+      const param = String(req.query.id || segments[1] || "").trim();
+      if (param) {
+        const userDoc = await resolvePublicUserDoc(param);
+        if (!userDoc) {
+          const notFoundHtml = injectSeoIntoHtml(shellHtml, {
+            title: "Kullanıcı Bulunamadı - Codex",
+            description: "Aradığınız yazar veya okur profili bulunamadı.",
+            canonicalUrl: `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(param)}`,
+            noindex: true,
+            bodyHtml: "<h1>Profil Bulunamadı</h1><p><a href=\"/explore\">Codex Keşfet</a></p>",
+          });
+          res.set("Content-Type", "text/html; charset=utf-8");
+          return res.status(404).send(notFoundHtml);
+        }
+
+        const u = userDoc.data() || {};
+        if (u.isDeleted === true || u.isBanned === true) {
+          const disabledHtml = injectSeoIntoHtml(shellHtml, {
+            title: "Profil Kullanılamıyor - Codex",
+            description: "Bu profil şu anda görüntülenemiyor.",
+            canonicalUrl: `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(userDoc.id)}`,
+            noindex: true,
+            bodyHtml: "<h1>Profil Kullanılamıyor</h1>",
+          });
+          res.set("Content-Type", "text/html; charset=utf-8");
+          return res.status(404).send(disabledHtml);
+        }
+
+        const uid = userDoc.id;
+        const name = String(u.name || u.username || "Codex Yazarı");
+        const username = String(u.username || "").replace(/^@+/, "");
+        const bio = String(u.bio || u.about || "");
+        const avatar = String(u.profilePic || "");
+        const canonicalUrl = `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(uid)}`;
+
+        const storiesSnap = await db
+          .collection("stories")
+          .where("authorId", "==", uid)
+          .where("isPublished", "==", true)
+          .limit(20)
+          .get()
+          .catch(() => ({docs: []}));
+
+        const storyListHtml = storiesSnap.docs
+          .map((s) => {
+            const sd = s.data() || {};
+            return `<li><a href="/story/${encodeURIComponent(s.id)}">${escapeHtml(sd.title || "Hikaye")}</a></li>`;
+          })
+          .join("");
+
+        const html = injectSeoIntoHtml(shellHtml, {
+          title: username ? `${name} (@${username})` : `${name} - Profil`,
+          description: bio || `${name} adlı yazarın Codex profili, eserleri ve okuma listeleri.`,
+          keywords: [name, username, "yazar", "Codex", "hikaye yazarı"].filter(Boolean),
+          canonicalUrl,
+          imageUrl: avatar,
+          ogType: "profile",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "mainEntity": {
+              "@type": "Person",
+              "name": name,
+              ...(username ? {"alternateName": `@${username}`} : {}),
+              "description": truncateText(bio, 240),
+              "image": isSafeHttpUrl(avatar) ? avatar : SEO_DEFAULT_IMAGE,
+              "url": canonicalUrl,
+            },
+          },
+          bodyHtml: `
+            <main>
+              <h1>${escapeHtml(name)}${username ? ` (@${escapeHtml(username)})` : ""}</h1>
+              ${isSafeHttpUrl(avatar) ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(name)}" style="width:96px;height:96px;border-radius:48px;">` : ""}
+              ${bio ? `<p>${escapeHtml(bio)}</p>` : ""}
+              ${storyListHtml ? `<h2>Yayınlanan Eserler</h2><ul>${storyListHtml}</ul>` : ""}
+            </main>
+          `,
+        });
+
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+        return res.status(200).send(html);
+      }
+    }
+
+    // 4. Discussion Post (/discussion/<id>, /discussions/<id>, ?id=<id>)
+    if (
+      lowerPath === "/discussion" ||
+      lowerPath.startsWith("/discussion/") ||
+      lowerPath === "/discussions" ||
+      lowerPath.startsWith("/discussions/")
+    ) {
+      const postId = String(req.query.id || segments[1] || "").trim();
+      if (postId) {
+        const postDoc = await db.collection("discussions").doc(postId).get();
+        if (!postDoc.exists) {
+          const notFoundHtml = injectSeoIntoHtml(shellHtml, {
+            title: "Tartışma Bulunamadı - Codex",
+            description: "Aradığınız tartışma gönderisi bulunamadı.",
+            canonicalUrl: `${SEO_SITE_BASE_URL}/discussion/${encodeURIComponent(postId)}`,
+            noindex: true,
+            bodyHtml: "<h1>Tartışma Bulunamadı</h1><p><a href=\"/discussions\">Tartışmalar</a></p>",
+          });
+          res.set("Content-Type", "text/html; charset=utf-8");
+          return res.status(404).send(notFoundHtml);
+        }
+
+        const p = postDoc.data() || {};
+        const postTitle = String(p.title || "").trim();
+        const content = String(p.content || "").trim();
+        const authorName = String(p.authorName || "Codex Üyesi");
+        const authorId = String(p.authorId || "");
+        const imageUrl = String(p.imageUrl || p.storyCover || "");
+        const storyId = String(p.storyId || "");
+        const storyTitle = String(p.storyTitle || "");
+        const canonicalUrl = `${SEO_SITE_BASE_URL}/discussion/${encodeURIComponent(postId)}`;
+        const headline = postTitle || truncateText(content, 70) || `${authorName} - Tartışma`;
+
+        const commentsSnap = await db
+          .collection("discussions")
+          .doc(postId)
+          .collection("comments")
+          .orderBy("timestamp", "desc")
+          .limit(15)
+          .get()
+          .catch(() => ({docs: []}));
+
+        const commentsHtml = commentsSnap.docs
+          .map((c) => {
+            const cd = c.data() || {};
+            return `<li><strong>${escapeHtml(cd.authorName || "Okur")}:</strong> ${escapeHtml(cd.content || "")}</li>`;
+          })
+          .join("");
+
+        const html = injectSeoIntoHtml(shellHtml, {
+          title: `${headline} - Codex Tartışma`,
+          description: content || `${authorName} tarafından başlatılan Codex topluluk tartışması.`,
+          keywords: ["Codex", "tartışma", "kitap kulübü", "edebiyat", authorName, storyTitle].filter(Boolean),
+          canonicalUrl,
+          imageUrl,
+          ogType: "article",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "DiscussionForumPosting",
+            "headline": headline,
+            "articleBody": truncateText(content, 1000),
+            "author": {
+              "@type": "Person",
+              "name": authorName,
+              ...(authorId ? {"url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}`} : {}),
+            },
+            "datePublished": toIsoDate(p.timestamp || p.createdAt),
+            "url": canonicalUrl,
+          },
+          bodyHtml: `
+            <article>
+              <h1>${escapeHtml(headline)}</h1>
+              <p>Yazar: ${authorId ? `<a href="/user/${encodeURIComponent(authorId)}">${escapeHtml(authorName)}</a>` : escapeHtml(authorName)}</p>
+              <p>${escapeHtml(content)}</p>
+              ${storyId ? `<p>İlgili Hikaye: <a href="/story/${encodeURIComponent(storyId)}">${escapeHtml(storyTitle || "Hikayeyi İncele")}</a></p>` : ""}
+              ${isSafeHttpUrl(imageUrl) ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(headline)}" style="max-width:480px;border-radius:12px;">` : ""}
+              ${commentsHtml ? `<h2>Yorumlar</h2><ul>${commentsHtml}</ul>` : ""}
+            </article>
+          `,
+        });
+
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+        return res.status(200).send(html);
+      }
+
+      // Discussions Hub (/discussions without id)
+      const listSnap = await db
+        .collection("discussions")
+        .orderBy("timestamp", "desc")
+        .limit(40)
+        .get();
+      const itemsHtml = listSnap.docs
+        .map((doc) => {
+          const d = doc.data() || {};
+          const t = String(d.title || "").trim() || truncateText(d.content || "Tartışma", 80);
+          return `<li><a href="/discussion/${encodeURIComponent(doc.id)}">${escapeHtml(t)}</a></li>`;
+        })
+        .join("");
+
+      const hubHtml = injectSeoIntoHtml(shellHtml, {
+        title: "Tartışmalar ve Kitap Kulübü - Codex",
+        description: "Okurlar ve yazarların hikaye analizleri, kitap kulübü sohbetleri ve topluluk tartışmaları.",
+        canonicalUrl: `${SEO_SITE_BASE_URL}/discussions`,
+        bodyHtml: `<main><h1>Codex Topluluk Tartışmaları</h1><ul>${itemsHtml}</ul></main>`,
+      });
+      res.set("Content-Type", "text/html; charset=utf-8");
+      res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+      return res.status(200).send(hubHtml);
+    }
+
+    // 5. Explore Hub (/explore)
+    if (lowerPath === "/explore") {
+      const storiesSnap = await db
+        .collection("stories")
+        .where("isPublished", "==", true)
+        .limit(50)
+        .get();
+      const itemsHtml = storiesSnap.docs
+        .map((doc) => {
+          const d = doc.data() || {};
+          const authorLink = d.authorId
+            ? ` - <a href="/user/${encodeURIComponent(d.authorId)}">${escapeHtml(d.authorName || "Yazar")}</a>`
+            : "";
+          return `<li><a href="/story/${encodeURIComponent(doc.id)}">${escapeHtml(d.title || "Hikaye")}</a>${authorLink}</li>`;
+        })
+        .join("");
+      const exploreHtml = injectSeoIntoHtml(shellHtml, {
+        title: "Keşfet - Hikayeler ve Yazarlar",
+        description: "Codex Keşfet ile yayınlanmış hikayeleri, romanları ve yazarları keşfedin.",
+        canonicalUrl: `${SEO_SITE_BASE_URL}/explore`,
+        bodyHtml: `<main><h1>Codex Keşfet</h1><ul>${itemsHtml}</ul></main>`,
+      });
+      res.set("Content-Type", "text/html; charset=utf-8");
+      res.set("Cache-Control", "public, max-age=300, s-maxage=900");
+      return res.status(200).send(exploreHtml);
+    }
+
+    res.set("Content-Type", "text/html; charset=utf-8");
+    return res.status(200).send(shellHtml);
+  } catch (err) {
+    console.error("seoRenderer error:", err);
+    const fallback = await getSpaIndexShell(req);
+    res.set("Content-Type", "text/html; charset=utf-8");
+    return res.status(200).send(fallback);
+  }
+});

@@ -573,7 +573,7 @@ class PodcastService {
     required String narrationId,
     Duration? timestamp,
   }) {
-    final baseUrl = 'https://codex.app/listen';
+    final baseUrl = 'https://codexstories.com/listen';
     var link = '$baseUrl/$storyId/$chapterId/$narrationId';
     if (timestamp != null) {
       final seconds = timestamp.inSeconds;

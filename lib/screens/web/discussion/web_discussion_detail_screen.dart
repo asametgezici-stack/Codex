@@ -74,19 +74,18 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
 
   void _navigateToProfile(String userId) {
     if (userId.isEmpty) return;
-    WebUrlHelper.setUrl('/user?id=$userId');
+    WebUrlHelper.setUrl('/user/$userId');
     Navigator.push(
       context,
       MaterialPageRoute(builder: (c) => WebPublicProfileScreen(userId: userId)),
     ).then((_) {
-      WebUrlHelper.replaceUrl('/discussions?id=${widget.postId}');
+      WebUrlHelper.replaceUrl('/discussion/${widget.postId}');
     });
   }
 
   void _copyPostLink() {
     final l10n = AppLocalizations.of(context)!;
-    final url = WebUrlHelper.getCurrentFullPath();
-    final fullUrl = url.startsWith('http') ? url : "https://codex.com/discussions?id=${widget.postId}";
+    final fullUrl = "https://codexstories.com/discussion/${widget.postId}";
     Clipboard.setData(ClipboardData(text: fullUrl));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -609,7 +608,12 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
                 icon: Icons.share_outlined,
                 label: l10n.share,
                 isDark: isDark,
-                onTap: () => SharePlus.instance.share(ShareParams(text: l10n.shareText(content))),
+                onTap: () => SharePlus.instance.share(
+                  ShareParams(
+                    text:
+                        '${l10n.shareText(content)}\nhttps://codexstories.com/discussion/${widget.postId}',
+                  ),
+                ),
               ),
             ],
           ),
@@ -1165,7 +1169,7 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
       onTap: () {
         final sid = data['storyId'] ?? "";
         if (sid.isNotEmpty) {
-          WebUrlHelper.setUrl('/story?id=$sid');
+          WebUrlHelper.setUrl('/story/$sid');
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -1246,7 +1250,7 @@ class _WebDiscussionDetailScreenState extends ConsumerState<WebDiscussionDetailS
       onTap: () {
         final originalId = data['originalPostId'];
         if (originalId != null && originalId.isNotEmpty) {
-          WebUrlHelper.setUrl('/discussions?id=$originalId');
+          WebUrlHelper.setUrl('/discussion/$originalId');
           Navigator.push(
             context,
             MaterialPageRoute(

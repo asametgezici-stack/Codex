@@ -2,6 +2,7 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
 import '../../../../widgets/skeleton/skeleton_loaders.dart';
 import '../../story_detail/web_story_detail_screen.dart';
 import '../../../../utils/web_url_helper.dart';
@@ -276,27 +277,13 @@ class _RankingItemState extends State<_RankingItem> {
               // Thumbnail Cover with Badges
               Stack(
                 children: [
-                  ClipRRect(
+                  CodexCachedImage(
+                    imageUrl: coverUrl,
+                    width: 54,
+                    height: 76,
+                    fit: BoxFit.cover,
+                    memCacheWidth: 180,
                     borderRadius: BorderRadius.circular(10),
-                    child: coverUrl.isNotEmpty
-                        ? Image.network(
-                            coverUrl,
-                            width: 54,
-                            height: 76,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              width: 54,
-                              height: 76,
-                              color: Colors.grey[800],
-                              child: const Icon(Icons.book, size: 22, color: Colors.white38),
-                            ),
-                          )
-                        : Container(
-                            width: 54,
-                            height: 76,
-                            color: Colors.grey[800],
-                            child: const Icon(Icons.book, size: 22, color: Colors.white38),
-                          ),
                   ),
                   if (isOriginal || isDuet || isInteractive || isAudio)
                     Positioned(

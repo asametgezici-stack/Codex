@@ -98,11 +98,11 @@ User-agent: Pinterestbot
 User-agent: TelegramBot
 User-agent: WhatsApp
 Allow: /
+Allow: /sitemap.xml
+Allow: /app-ads.txt
 
 # ------------------------------------------------------------------------------
-# Crawl Rate & Sitemap Location
+# Sitemap & Canonical Host
 # ------------------------------------------------------------------------------
-Crawl-delay: 1
-
 Sitemap: https://codexstories.com/sitemap.xml
 Host: https://codexstories.com

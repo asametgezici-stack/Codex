@@ -298,20 +298,27 @@
     }
   </style>
   <script id="splash-screen-script">
-    function removeSplashFromWeb() {
+    function removeSplashFromWeb(removePrerender) {
       var s = document.getElementById("splash");
       if (s) s.remove();
       var b = document.getElementById("splash-branding");
       if (b) b.remove();
+      if (removePrerender) {
+        var seo = document.getElementById("seo-prerender");
+        if (seo) seo.remove();
+      }
       document.body.style.background = "transparent";
     }
-    window.addEventListener('flutter-first-frame', removeSplashFromWeb);
+    window.addEventListener('flutter-first-frame', function() {
+      removeSplashFromWeb(true);
+    });
     window.addEventListener('load', function() {
-      setTimeout(removeSplashFromWeb, 1200);
+      setTimeout(function() { removeSplashFromWeb(false); }, 1200);
     });
   </script>
 </head>
 <body>
+  <!-- SEO_PRERENDER -->
   <picture id="splash">
     <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
     <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">

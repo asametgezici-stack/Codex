@@ -79,7 +79,7 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
   }
 
   void _sharePostUrl(String postId, String title) {
-    final url = "${Uri.base.origin}/discussions?id=$postId";
+    final url = "https://codexstories.com/discussion/$postId";
     Clipboard.setData(ClipboardData(text: url));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -681,7 +681,7 @@ class _WebDiscussionScreenState extends State<WebDiscussionScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () {
-            WebUrlHelper.setUrl('/discussions?id=$postId');
+            WebUrlHelper.setUrl('/discussion/$postId');
             WebUrlHelper.setTitle('${title.isNotEmpty ? title : rawAuthorName} - Codex');
             Navigator.push(
               context,

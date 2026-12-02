@@ -66,6 +66,54 @@
     ],
     "rewrites": [
       {
+        "source": "/sitemap.xml",
+        "function": "sitemapXml"
+      },
+      {
+        "source": "/story",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/story/**",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/user",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/user/**",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/profile/*",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/discussion",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/discussion/**",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/discussions",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/discussions/**",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/read/**",
+        "function": "seoRenderer"
+      },
+      {
+        "source": "/explore",
+        "function": "seoRenderer"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

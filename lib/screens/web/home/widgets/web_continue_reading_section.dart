@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../widgets/common/codex_cached_image.dart';
 import '../../story_detail/web_reading_screen.dart';
 import '../../../../utils/web_url_helper.dart';
 
@@ -216,29 +217,13 @@ class _ContinueReadingCardItemState extends State<_ContinueReadingCardItem> {
           child: Row(
             children: [
               // Cover
-              ClipRRect(
+              CodexCachedImage(
+                imageUrl: widget.coverUrl,
+                width: 68,
+                height: 98,
+                fit: BoxFit.cover,
+                memCacheWidth: 220,
                 borderRadius: BorderRadius.circular(10),
-                child: (widget.coverUrl.isNotEmpty &&
-                        widget.coverUrl.startsWith('http') &&
-                        !widget.coverUrl.contains('picsum.photos'))
-                    ? Image.network(
-                        widget.coverUrl,
-                        width: 68,
-                        height: 98,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          width: 68,
-                          height: 98,
-                          color: Colors.grey[800],
-                          child: const Icon(Icons.book, color: Colors.white38),
-                        ),
-                      )
-                    : Container(
-                        width: 68,
-                        height: 98,
-                        color: Colors.grey[800],
-                        child: const Icon(Icons.book, color: Colors.white38),
-                      ),
               ),
               const SizedBox(width: 14),
 

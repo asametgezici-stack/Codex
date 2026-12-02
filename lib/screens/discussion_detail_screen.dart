@@ -548,8 +548,8 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
                                   Icons.share_outlined,
                                   onTap: () => SharePlus.instance.share(
                                     ShareParams(
-                                      text: l10n.shareText(
-                                          postData?['content'] ?? ""),
+                                      text:
+                                          '${l10n.shareText(postData?['content'] ?? "")}\nhttps://codexstories.com/discussion/${widget.postId}',
                                     ),
                                   ),
                                 ),

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +13,7 @@ import '../../services/channel_service.dart';
 import '../../services/firestore_helper.dart';
 import '../../services/message_cache_service.dart';
 import '../../services/user_service.dart';
+import '../../services/image_compression_service.dart';
 import '../../models/chat_message.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/author_avatar.dart';
@@ -267,13 +267,15 @@ class _WebChatScreenState extends State<WebChatScreen> {
 
       setState(() => _isUploadingImage = true);
 
-      final bytes = await image.readAsBytes();
+      final chatFolder = (_selectedChatId != null && _selectedChatId!.isNotEmpty)
+          ? _selectedChatId!
+          : 'general';
       final fileName = 'chat_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final ref = FirebaseStorage.instance.ref().child('chat_images').child(fileName);
-
-      final uploadTask = ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      final snapshot = await uploadTask;
-      final downloadUrl = await snapshot.ref.getDownloadURL();
+      final downloadUrl = await ImageCompressionService.uploadImage(
+        file: image,
+        storagePath: 'chat_images/$chatFolder/$fileName',
+        preset: ImageUploadPreset.post,
+      );
 
       if (_activeTab == 0 && _selectedChatId != null && _selectedOtherUserId != null) {
         await _chatService.sendMessage(

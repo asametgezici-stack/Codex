@@ -1,11 +1,10 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:image_picker/image_picker.dart'; // For XFile
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'app_config_service.dart';
+import 'image_compression_service.dart';
 import 'package:flutter/material.dart'; // Color sınıfı için
 
 class AdminService {
@@ -545,15 +544,12 @@ class AdminService {
   Future<void> uploadLogo(dynamic file) async {
     String fileName =
         "app_assets/logo_${DateTime.now().millisecondsSinceEpoch}.jpg";
-    final ref = _storage.ref().child(fileName);
-    
-    if (kIsWeb) {
-      final bytes = await (file as XFile).readAsBytes();
-      await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-    } else {
-      await ref.putFile(file as File);
-    }
-    String downloadUrl = await ref.getDownloadURL();
+    String downloadUrl = await ImageCompressionService.uploadImage(
+      file: file,
+      storagePath: fileName,
+      preset: ImageUploadPreset.avatar,
+      storage: _storage,
+    );
     await _firestore
         .collection('app_config')
         .doc('general')

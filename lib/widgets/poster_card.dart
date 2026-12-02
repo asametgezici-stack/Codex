@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'common/codex_cached_image.dart';
 import '../utils/firestore_constants.dart';
 
 class PosterCard extends StatelessWidget {
@@ -275,25 +274,10 @@ class PosterCard extends StatelessWidget {
   }
 
   Widget _buildImage(String url) {
-    if (kIsWeb) {
-      return Image.network(
-        url,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
-          color: Colors.grey[900],
-          child: const Center(child: Icon(Icons.broken_image, color: Colors.white24)),
-        ),
-      );
-    }
-    return CachedNetworkImage(
+    return CodexCachedImage(
       imageUrl: url,
       fit: BoxFit.cover,
-      memCacheWidth: 300, // Optimize: prevents large images from exhausting MediaCodec
-      placeholder: (context, url) => Container(color: Colors.grey[900]),
-      errorWidget: (context, url, error) => Container(
-        color: Colors.grey[900],
-        child: const Center(child: Icon(Icons.broken_image, color: Colors.white24)),
-      ),
+      memCacheWidth: 360,
     );
   }
 

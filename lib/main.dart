@@ -21,6 +21,7 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'firebase_options.dart';
 import 'screens/story_detail_screen.dart';
+import 'screens/discussion_detail_screen.dart';
 import 'screens/chat/chat_detail_screen.dart';
 import 'screens/chat/channels/channel_chat_screen.dart';
 import 'screens/notification_screen.dart';
@@ -314,17 +315,109 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 
   void _handleDeepLink(Uri uri) {
+    final path = uri.path.toLowerCase().trim();
+    final segments = uri.pathSegments;
+    final qp = uri.queryParameters;
+
     if (uri.scheme == 'codexapp' && uri.host == 'channel') {
-      if (uri.pathSegments.isNotEmpty) {
-        final channelId = uri.pathSegments.last;
-        _navigateToChannel(channelId);
+      if (segments.isNotEmpty) {
+        _navigateToChannel(segments.last);
       }
-    } else if (uri.scheme == 'codexapp' && uri.host == 'read') {
-      final segments = uri.pathSegments;
+      return;
+    }
+    if (uri.scheme == 'codexapp' && uri.host == 'read') {
       if (segments.length >= 2) {
         _navigateToReading(segments[0], segments[1]);
       }
+      return;
     }
+
+    if (path.startsWith('/story')) {
+      final storyId = qp['id'] ?? (segments.length > 1 ? segments[1] : null);
+      if (storyId != null && storyId.isNotEmpty) {
+        _navigateToStory(storyId);
+      }
+    } else if (path.startsWith('/read')) {
+      final storyId = qp['storyId'] ?? (segments.length > 1 ? segments[1] : null);
+      final chapterId =
+          qp['chapterId'] ?? (segments.length > 2 ? segments[2] : null);
+      if (storyId != null &&
+          storyId.isNotEmpty &&
+          chapterId != null &&
+          chapterId.isNotEmpty) {
+        _navigateToReading(storyId, chapterId);
+      }
+    } else if (path.startsWith('/user') ||
+        (path.startsWith('/profile') &&
+            (segments.length > 1 || qp.containsKey('id')))) {
+      final userParam = qp['id'] ?? (segments.length > 1 ? segments[1] : null);
+      if (userParam != null && userParam.isNotEmpty) {
+        _navigateToPublicUser(userParam);
+      }
+    } else if (path.startsWith('/discussion') || path.startsWith('/post')) {
+      final postId = qp['id'] ?? (segments.length > 1 ? segments[1] : null);
+      if (postId != null && postId.isNotEmpty) {
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => DiscussionDetailScreen(postId: postId)),
+        );
+      }
+    }
+  }
+
+  Future<void> _navigateToStory(String storyId) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(storyId)
+          .get();
+      final data = doc.data() ?? {};
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => StoryDetailScreen(
+            storyId: storyId,
+            storyTitle: (data['title'] ?? '').toString(),
+            imageUrl: (data['coverUrl'] ?? data['img'] ?? '').toString(),
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint("Story deep link error: $e");
+    }
+  }
+
+  Future<void> _navigateToPublicUser(String idOrUsername) async {
+    String resolvedId = idOrUsername;
+    try {
+      final direct = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(idOrUsername)
+          .get();
+      if (!direct.exists) {
+        final clean = idOrUsername.replaceFirst(RegExp(r'^@+'), '');
+        final candidates = <String>{
+          idOrUsername,
+          clean,
+          '@$clean',
+          clean.toLowerCase(),
+          '@${clean.toLowerCase()}',
+        }.toList();
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .where('username', whereIn: candidates.take(10).toList())
+            .limit(1)
+            .get();
+        if (snap.docs.isNotEmpty) {
+          resolvedId = snap.docs.first.id;
+        }
+      }
+    } catch (e) {
+      debugPrint("User deep link resolve error: $e");
+    }
+    navigatorKey.currentState?.push(
+      MaterialPageRoute(
+        builder: (_) => PublicProfileScreen(userId: resolvedId),
+      ),
+    );
   }
 
   Future<void> _navigateToChannel(String channelId) async {

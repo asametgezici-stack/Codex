@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:codex_app/services/channel_service.dart';
+import '../../services/image_compression_service.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../mobile/folio_buttons.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -71,16 +71,12 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
 
       // Upload new image if picked
       if (_newImageFile != null) {
-        final ref = FirebaseStorage.instance.ref().child('channel_images').child(
-            '${widget.channelId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
-        
-        if (kIsWeb) {
-          final bytes = await (_newImageFile as XFile).readAsBytes();
-          await ref.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-        } else {
-          await ref.putFile(_newImageFile! as File);
-        }
-        imageUrl = await ref.getDownloadURL();
+        imageUrl = await ImageCompressionService.uploadImage(
+          file: _newImageFile,
+          storagePath:
+              'channel_images/${widget.channelId}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          preset: ImageUploadPreset.avatar,
+        );
       }
 
       await _channelService.updateChannelDetails(
