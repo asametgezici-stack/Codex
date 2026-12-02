@@ -1,7 +1,24 @@
 name: iOS App Store Connect Upload
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'developer_site/**'
+      - 'functions/**'
+      - '*.md'
   workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Özel CFBundleVersion (boş bırakılırsa otomatik artırılır)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   ios-release:
@@ -297,10 +314,21 @@ jobs:
           PY
 
       - name: Build and Export IPA
+        env:
+          INPUT_BUILD_NUMBER: ${{ github.event.inputs.build_number }}
         run: |
           set -o pipefail
           BUILD_LOG="$RUNNER_TEMP/flutter_build_ipa.log"
-          if ! flutter build ipa --release --export-options-plist=ios/ExportOptions.plist 2>&1 | tee "$BUILD_LOG"; then
+          PUBSPEC_BUILD=$(grep -E '^version:' pubspec.yaml | head -n 1 | sed -E 's/.*\+([0-9]+).*/\1/' || true)
+          if [ -n "$INPUT_BUILD_NUMBER" ]; then
+            BUILD_NUMBER="$INPUT_BUILD_NUMBER"
+          elif [ -n "$PUBSPEC_BUILD" ]; then
+            BUILD_NUMBER=$(( PUBSPEC_BUILD + GITHUB_RUN_NUMBER ))
+          else
+            BUILD_NUMBER="$(( 100 + GITHUB_RUN_NUMBER ))"
+          fi
+          echo "Building iOS IPA with build_number=$BUILD_NUMBER"
+          if ! flutter build ipa --release --build-number="$BUILD_NUMBER" --export-options-plist=ios/ExportOptions.plist 2>&1 | tee "$BUILD_LOG"; then
             echo "================ BUILD FAILURE SUMMARY ================"
             grep -n -E "(^| )([Ee]rror:|fatal error:|ARCHIVE FAILED|EXPORT FAILED|PhaseScriptExecution failed|kernel_snapshot_program failed|CodeSign failed|Provisioning profile)" "$BUILD_LOG" | tail -n 80 || true
             echo "======================================================="
