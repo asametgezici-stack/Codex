@@ -1324,6 +1324,9 @@ exports.subscribeToWriter = onCall(async (request) => {
     transaction.set(txRef, {
       userId: readerId,
       readerId: readerId,
+      readerName: String(
+          readerData.name || readerData.username || readerData.displayName || "Bir Okur",
+      ).trim(),
       authorId: writerId,
       amount: coinPrice,
       netAmount: netCoins,
@@ -1412,12 +1415,23 @@ exports.becomePatron = onCall(async (request) => {
     }
     transaction.update(storyRef, storyUpdates);
 
+    const resolvedStoryTitle = typeof storyTitle === "string" && storyTitle.trim() ?
+      storyTitle.trim() :
+      String(storyData.title || storyData.name || "Hikaye");
+    const readerDisplayName = String(
+        userData.name || userData.username || "Bir Okur",
+    ).trim();
+
     const txRef = db.collection("transactions").doc();
     transaction.set(txRef, {
       userId: uid,
       readerId: uid,
+      readerName: readerDisplayName,
+      readerUsername: String(userData.username || "").trim(),
       authorId: authorId || "",
       storyId: storyId,
+      storyTitle: resolvedStoryTitle,
+      tier: tier,
       amount: coinAmount,
       netAmount: netCoins,
       type: "patronage",
@@ -1627,7 +1641,7 @@ exports.purchaseStory = onCall(async (request) => {
  * Returns protected chapter content after server paywall verification.
  */
 exports.getChapterContent = onCall(async (request) => {
-  const uid = request.auth?.uid || null;
+  const uid = verifyUser(request);
   const {storyId, chapterId} = request.data || {};
   if (typeof storyId !== "string" || !storyId ||
       typeof chapterId !== "string" || !chapterId) {
@@ -1936,7 +1950,169 @@ const STORY_NOTIFICATION_TYPES = new Set([
   "gift_chapter",
   "co_author_invite",
   "like_comment",
+  "patron",
+  "tip",
+  "purchase",
+  "full_purchase",
 ]);
+
+/**
+ * Safely deletes a Firebase Storage file by download URL if it belongs to this project's bucket.
+ * @param {string} rawUrl Download URL stored in Firestore.
+ */
+async function deleteStorageUrlIfOwned(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return;
+  try {
+    const bucket = admin.storage().bucket();
+    const bucketName = bucket.name;
+    const match = rawUrl.match(/\/b\/([^/]+)\/o\/([^?]+)/);
+    if (!match) return;
+    if (match[1] !== bucketName) return;
+    const objectPath = decodeURIComponent(match[2]);
+    if (objectPath) {
+      await bucket.file(objectPath).delete({ignoreNotFound: true});
+    }
+  } catch (err) {
+    console.warn("Storage cleanup skipped:", err?.message || err);
+  }
+}
+
+/**
+ * Paginated Firestore query runner (safe batches for cascade delete/sync).
+ * @param {FirebaseFirestore.Query} baseQuery Base Firestore query.
+ * @param {Function} handler Async handler called with each batch of docs.
+ */
+async function paginateQueryBatch(baseQuery, handler, pageSize = 200) {
+  let lastDoc = null;
+  while (true) {
+    let q = baseQuery.limit(pageSize);
+    if (lastDoc) q = q.startAfter(lastDoc);
+    const snap = await q.get();
+    if (snap.empty) break;
+    await handler(snap.docs);
+    if (snap.docs.length < pageSize) break;
+    lastDoc = snap.docs[snap.docs.length - 1];
+  }
+}
+
+/**
+ * Creates a deterministic in-app notification via `.create()` (ignoring ALREADY_EXISTS).
+ * @param {object} params Notification fields.
+ */
+async function createIdempotentNotification({
+  targetUserId,
+  docId,
+  senderId,
+  senderName = "Bir Okur",
+  senderImg = "",
+  type = "info",
+  title,
+  body,
+  relatedId = "",
+  storyId = "",
+  storyTitle = "",
+  chapterId = "",
+  chapterTitle = "",
+  postId = "",
+  extra = {},
+}) {
+  if (!targetUserId || !docId || targetUserId === senderId) return false;
+  try {
+    await db
+        .collection("users")
+        .doc(targetUserId)
+        .collection("notifications")
+        .doc(docId)
+        .create({
+          senderId: String(senderId || "system"),
+          senderName: String(senderName || "Bir Okur"),
+          senderImg: String(senderImg || ""),
+          type: String(type || "info"),
+          title: String(title || "Yeni Bildirim"),
+          body: String(body || ""),
+          relatedId: String(relatedId || storyId || postId || ""),
+          ...(storyId ? {storyId: String(storyId)} : {}),
+          ...(storyTitle ? {storyTitle: String(storyTitle)} : {}),
+          ...(chapterId ? {chapterId: String(chapterId)} : {}),
+          ...(chapterTitle ? {chapterTitle: String(chapterTitle)} : {}),
+          ...(postId ? {postId: String(postId)} : {}),
+          ...extra,
+          isRead: false,
+          needsUnreadIncrement: true,
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        });
+    return true;
+  } catch (err) {
+    if (err.code === 6 || String(err.message || "").includes("ALREADY_EXISTS")) {
+      return false;
+    }
+    console.error(`Notification create error (${targetUserId}/${docId}):`, err);
+    return false;
+  }
+}
+
+/**
+ * Extracts `@username` handles and notifies mentioned users deterministically.
+ */
+async function notifyMentionedUsers({
+  content,
+  mentionContext,
+  senderId,
+  senderName,
+  senderImg,
+  relatedId,
+  storyId = "",
+  chapterId = "",
+  docIdPrefix,
+}) {
+  if (!content || typeof content !== "string") return;
+  const handles = new Set();
+  const re = /@([a-zA-Z0-9_.-]{2,32})/g;
+  let m;
+  while ((m = re.exec(content)) !== null) {
+    handles.add(m[1].toLowerCase());
+    if (handles.size >= 10) break;
+  }
+  if (handles.size === 0) return;
+
+  const snippet = content.length > 60 ? `${content.slice(0, 60)}...` : content;
+  for (const h of handles) {
+    try {
+      let snap = await db
+          .collection("users")
+          .where("username", "==", `@${h}`)
+          .limit(1)
+          .get();
+      if (snap.empty) {
+        snap = await db
+            .collection("users")
+            .where("username", "==", h)
+            .limit(1)
+            .get();
+      }
+      if (snap.empty) continue;
+      const targetDoc = snap.docs[0];
+      if (targetDoc.id === senderId) continue;
+
+      await createIdempotentNotification({
+        targetUserId: targetDoc.id,
+        docId: `${docIdPrefix}_mention_${targetDoc.id}`,
+        senderId,
+        senderName,
+        senderImg,
+        type: "mention",
+        title: "Bahsedildin",
+        body: `${senderName} senden bahsetti: ${snippet}`,
+        relatedId,
+        storyId,
+        chapterId,
+        extra: {mentionContext},
+      });
+    } catch (err) {
+      console.warn(`Mention lookup error (@${h}):`, err?.message || err);
+    }
+  }
+}
 
 const PERMANENT_FCM_ERROR_CODES = new Set([
   "messaging/registration-token-not-registered",
@@ -2364,12 +2540,959 @@ exports.onStoryCommentCreated = onDocumentCreated(
           needsUnreadIncrement: true,
           timestamp: admin.firestore.FieldValue.serverTimestamp(),
         });
+
+        await notifyMentionedUsers({
+          content: text,
+          mentionContext: "story_comment",
+          senderId: commenterId,
+          senderName: commenterName,
+          senderImg: String(comment.userPic || ""),
+          relatedId: storyId,
+          storyId,
+          chapterId: String(comment.chapterId || ""),
+          docIdPrefix: `sc_${commentId}`,
+        });
       } catch (err) {
         if (err.code !== 6 &&
             !String(err.message || "").includes("ALREADY_EXISTS")) {
           console.error("Story comment safety-net notification error:", err);
         }
       }
+      return null;
+    },
+);
+
+/**
+ * Guarantees author + mention notifications for chapter comments (Web & Mobile).
+ */
+exports.onChapterCommentCreated = onDocumentCreated(
+    "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
+    async (event) => {
+      const comment = event.data?.data();
+      if (!comment) return null;
+      const {storyId, chapterId, commentId} = event.params;
+      const commenterId = String(comment.userId || "");
+      if (!commenterId) return null;
+
+      try {
+        const storyDoc = await db.collection("stories").doc(storyId).get();
+        if (!storyDoc.exists) return null;
+        const story = storyDoc.data() || {};
+        const authorId = String(story.authorId || "");
+        const commenterName = String(comment.userName || "Bir Okur");
+        const commenterPic = String(comment.userPic || "");
+        const text = String(comment.text || "").trim();
+        const isInline = comment.paragraphIndex !== undefined &&
+          comment.paragraphIndex !== null;
+
+        if (authorId && authorId !== commenterId) {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `chapter_comment_${commentId}`,
+            senderId: commenterId,
+            senderName: commenterName,
+            senderImg: commenterPic,
+            type: isInline ? "inline_comment" : "comment",
+            title: isInline ? "Paragrafa Yeni Yorum" : "Bölüme Yeni Yorum",
+            body: `${commenterName}: ${text}`,
+            relatedId: storyId,
+            storyId,
+            storyTitle: String(story.title || ""),
+            chapterId,
+          });
+        }
+
+        await notifyMentionedUsers({
+          content: text,
+          mentionContext: "story_comment",
+          senderId: commenterId,
+          senderName: commenterName,
+          senderImg: commenterPic,
+          relatedId: storyId,
+          storyId,
+          chapterId,
+          docIdPrefix: `cc_${commentId}`,
+        });
+      } catch (err) {
+        console.error("onChapterCommentCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Guarantees notifications for inline paragraph comments (`inline_comments`).
+ */
+exports.onInlineCommentCreated = onDocumentCreated(
+    "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
+    async (event) => {
+      const comment = event.data?.data();
+      if (!comment) return null;
+      const {storyId, chapterId, inlineCommentId} = event.params;
+      const commenterId = String(comment.userId || "");
+      if (!commenterId) return null;
+
+      try {
+        const storyDoc = await db.collection("stories").doc(storyId).get();
+        if (!storyDoc.exists) return null;
+        const story = storyDoc.data() || {};
+        const authorId = String(story.authorId || "");
+        const commenterName = String(comment.userName || "Bir Okur");
+        const commenterPic = String(comment.userPic || "");
+        const text = String(comment.text || "").trim();
+
+        if (authorId && authorId !== commenterId) {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `inline_comment_${inlineCommentId}`,
+            senderId: commenterId,
+            senderName: commenterName,
+            senderImg: commenterPic,
+            type: "inline_comment",
+            title: "Satır İçi Yorum",
+            body: `${commenterName}: ${text}`,
+            relatedId: storyId,
+            storyId,
+            storyTitle: String(story.title || ""),
+            chapterId,
+          });
+        }
+
+        await notifyMentionedUsers({
+          content: text,
+          mentionContext: "story_comment",
+          senderId: commenterId,
+          senderName: commenterName,
+          senderImg: commenterPic,
+          relatedId: storyId,
+          storyId,
+          chapterId,
+          docIdPrefix: `ic_${inlineCommentId}`,
+        });
+      } catch (err) {
+        console.error("onInlineCommentCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies story author when a story receives a like (Web & Mobile).
+ */
+exports.onStoryLikeCreated = onDocumentCreated(
+    "stories/{storyId}/likes/{userId}",
+    async (event) => {
+      const {storyId, userId} = event.params;
+      try {
+        const [storyDoc, likerDoc] = await Promise.all([
+          db.collection("stories").doc(storyId).get(),
+          db.collection("users").doc(userId).get(),
+        ]);
+        if (!storyDoc.exists) return null;
+        const story = storyDoc.data() || {};
+        const authorId = String(story.authorId || "");
+        if (!authorId || authorId === userId) return null;
+        const liker = likerDoc.data() || {};
+        const likerName = String(liker.name || liker.username || "Bir Okur");
+        const likerImg = String(liker.profilePic || "");
+        const storyTitle = String(story.title || "Hikaye");
+
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `story_like_${storyId}_${userId}`,
+          senderId: userId,
+          senderName: likerName,
+          senderImg: likerImg,
+          type: "story_like",
+          title: "Hikayen Beğenildi",
+          body: `${likerName}, "${storyTitle}" hikayeni beğendi.`,
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+        });
+      } catch (err) {
+        console.error("onStoryLikeCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies story author when a chapter receives a like (Web & Mobile).
+ */
+exports.onChapterLikeCreated = onDocumentCreated(
+    "stories/{storyId}/chapters/{chapterId}/chapter_likes/{userId}",
+    async (event) => {
+      const {storyId, chapterId, userId} = event.params;
+      try {
+        const [storyDoc, chapterDoc, likerDoc] = await Promise.all([
+          db.collection("stories").doc(storyId).get(),
+          db.collection("stories").doc(storyId).collection("chapters").doc(chapterId).get(),
+          db.collection("users").doc(userId).get(),
+        ]);
+        if (!storyDoc.exists) return null;
+        const story = storyDoc.data() || {};
+        const authorId = String(story.authorId || "");
+        if (!authorId || authorId === userId) return null;
+        const liker = likerDoc.data() || {};
+        const likerName = String(liker.name || liker.username || "Bir Okur");
+        const likerImg = String(liker.profilePic || "");
+        const storyTitle = String(story.title || "Hikaye");
+        const chapTitle = String(chapterDoc.data()?.title || "Bölüm");
+
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `chap_like_${chapterId}_${userId}`,
+          senderId: userId,
+          senderName: likerName,
+          senderImg: likerImg,
+          type: "story_like",
+          title: "Bölümün Beğenildi",
+          body: `${likerName}, "${storyTitle}" (${chapTitle}) bölümünü beğendi.`,
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+          chapterId,
+          chapterTitle: chapTitle,
+        });
+      } catch (err) {
+        console.error("onChapterLikeCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies story author when a reader adds the story to their library.
+ */
+exports.onLibraryStoryAdded = onDocumentCreated(
+    "users/{userId}/library/{storyId}",
+    async (event) => {
+      const {userId, storyId} = event.params;
+      try {
+        const [storyDoc, readerDoc] = await Promise.all([
+          db.collection("stories").doc(storyId).get(),
+          db.collection("users").doc(userId).get(),
+        ]);
+        if (!storyDoc.exists) return null;
+        const story = storyDoc.data() || {};
+        const authorId = String(story.authorId || "");
+        if (!authorId || authorId === userId) return null;
+        const reader = readerDoc.data() || {};
+        const readerName = String(reader.name || reader.username || "Bir Okur");
+        const readerImg = String(reader.profilePic || "");
+        const storyTitle = String(story.title || "Hikaye");
+
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `lib_add_${storyId}_${userId}`,
+          senderId: userId,
+          senderName: readerName,
+          senderImg: readerImg,
+          type: "library_add",
+          title: "Kütüphaneye Eklendi",
+          body: `${readerName}, "${storyTitle}" hikayeni kütüphanesine ekledi.`,
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+        });
+      } catch (err) {
+        console.error("onLibraryStoryAdded notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Safety-net follower notification trigger for both Web and Mobile follows.
+ */
+exports.onFollowerCreated = onDocumentCreated(
+    "users/{userId}/followers/{followerId}",
+    async (event) => {
+      const {userId, followerId} = event.params;
+      if (!userId || !followerId || userId === followerId) return null;
+      try {
+        const followerDoc = await db.collection("users").doc(followerId).get();
+        const fData = followerDoc.data() || {};
+        const followerName = String(fData.name || fData.username || "Bir Okur");
+        const followerImg = String(fData.profilePic || "");
+
+        await createIdempotentNotification({
+          targetUserId: userId,
+          docId: `follow_${userId}_${followerId}`,
+          senderId: followerId,
+          senderName: followerName,
+          senderImg: followerImg,
+          type: "follow",
+          title: `${followerName} seni takip etmeye başladı`,
+          body: `${followerName} seni takip etmeye başladı.`,
+          relatedId: followerId,
+        });
+      } catch (err) {
+        console.error("onFollowerCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies discussion author on comment & handles @mentions.
+ */
+exports.onDiscussionCommentCreated = onDocumentCreated(
+    "discussions/{postId}/comments/{commentId}",
+    async (event) => {
+      const comment = event.data?.data();
+      if (!comment) return null;
+      const {postId, commentId} = event.params;
+      const authorId = String(comment.authorId || comment.userId || "");
+      if (!authorId) return null;
+
+      try {
+        const postDoc = await db.collection("discussions").doc(postId).get();
+        if (!postDoc.exists) return null;
+        const post = postDoc.data() || {};
+        const postOwnerId = String(post.authorId || "");
+        const senderName = String(comment.authorName || comment.userName || "Bir Okur");
+        const senderImg = String(comment.authorImage || comment.userPic || "");
+        const content = String(comment.content || comment.text || "").trim();
+
+        if (postOwnerId && postOwnerId !== authorId) {
+          await createIdempotentNotification({
+            targetUserId: postOwnerId,
+            docId: `disc_comment_${commentId}`,
+            senderId: authorId,
+            senderName,
+            senderImg,
+            type: "social_reply",
+            title: "Tartışmana Yeni Yorum",
+            body: `${senderName}: ${content}`,
+            relatedId: postId,
+            postId,
+          });
+        }
+
+        await notifyMentionedUsers({
+          content,
+          mentionContext: "discussion_comment",
+          senderId: authorId,
+          senderName,
+          senderImg,
+          relatedId: postId,
+          docIdPrefix: `dc_${commentId}`,
+        });
+      } catch (err) {
+        console.error("onDiscussionCommentCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies parent comment author when someone replies in a discussion thread.
+ */
+exports.onDiscussionReplyCreated = onDocumentCreated(
+    "discussions/{postId}/comments/{commentId}/replies/{replyId}",
+    async (event) => {
+      const reply = event.data?.data();
+      if (!reply) return null;
+      const {postId, commentId, replyId} = event.params;
+      const replierId = String(reply.authorId || reply.userId || "");
+      if (!replierId) return null;
+
+      try {
+        const commentDoc = await db
+            .collection("discussions")
+            .doc(postId)
+            .collection("comments")
+            .doc(commentId)
+            .get();
+        if (!commentDoc.exists) return null;
+        const comment = commentDoc.data() || {};
+        const targetId = String(comment.authorId || comment.userId || "");
+        const senderName = String(reply.authorName || reply.userName || "Bir Okur");
+        const senderImg = String(reply.authorImage || reply.userPic || "");
+        const content = String(reply.content || reply.text || "").trim();
+
+        if (targetId && targetId !== replierId) {
+          await createIdempotentNotification({
+            targetUserId: targetId,
+            docId: `disc_reply_${replyId}`,
+            senderId: replierId,
+            senderName,
+            senderImg,
+            type: "social_reply",
+            title: "Yorumuna Yanıt Geldi",
+            body: `${senderName}: ${content}`,
+            relatedId: postId,
+            postId,
+          });
+        }
+
+        await notifyMentionedUsers({
+          content,
+          mentionContext: "discussion_reply",
+          senderId: replierId,
+          senderName,
+          senderImg,
+          relatedId: postId,
+          docIdPrefix: `dr_${replyId}`,
+        });
+      } catch (err) {
+        console.error("onDiscussionReplyCreated notification error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies discussion author when newly liked (`discussions/{postId}.likes` grows).
+ */
+exports.onDiscussionUpdatedNotifications = onDocumentUpdated(
+    "discussions/{postId}",
+    async (event) => {
+      const before = event.data?.before?.data() || {};
+      const after = event.data?.after?.data() || {};
+      const {postId} = event.params;
+      const beforeLikes = new Set(Array.isArray(before.likes) ? before.likes : []);
+      const afterLikes = Array.isArray(after.likes) ? after.likes : [];
+      const newLikers = afterLikes.filter((uid) => typeof uid === "string" && !beforeLikes.has(uid));
+      if (newLikers.length === 0) return null;
+
+      const authorId = String(after.authorId || "");
+      if (!authorId) return null;
+
+      for (const likerId of newLikers.slice(0, 5)) {
+        if (likerId === authorId) continue;
+        const likerDoc = await db.collection("users").doc(likerId).get().catch(() => null);
+        const liker = likerDoc?.data() || {};
+        const likerName = String(liker.name || liker.username || "Bir Okur");
+        const likerImg = String(liker.profilePic || "");
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `disc_like_${postId}_${likerId}`,
+          senderId: likerId,
+          senderName: likerName,
+          senderImg: likerImg,
+          type: "social_interaction",
+          title: "Tartışman Beğenildi",
+          body: `${likerName} tartışmanı beğendi.`,
+          relatedId: postId,
+          postId,
+        });
+      }
+      return null;
+    },
+);
+
+/**
+ * Notifies teaser (Cody's) author on like & comment.
+ */
+exports.onTeaserLikeCreated = onDocumentCreated(
+    "story_teasers/{teaserId}/likes/{userId}",
+    async (event) => {
+      const {teaserId, userId} = event.params;
+      try {
+        const [teaserDoc, likerDoc] = await Promise.all([
+          db.collection("story_teasers").doc(teaserId).get(),
+          db.collection("users").doc(userId).get(),
+        ]);
+        if (!teaserDoc.exists) return null;
+        const teaser = teaserDoc.data() || {};
+        const authorId = String(teaser.authorId || "");
+        if (!authorId || authorId === userId) return null;
+        const liker = likerDoc.data() || {};
+        const likerName = String(liker.name || liker.username || "Bir Okur");
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `teaser_like_${teaserId}_${userId}`,
+          senderId: userId,
+          senderName: likerName,
+          senderImg: String(liker.profilePic || ""),
+          type: "like",
+          title: "Cody's Alıntın Beğenildi",
+          body: `${likerName}, "${teaser.storyTitle || "hikaye"}" alıntını beğendi.`,
+          relatedId: String(teaser.storyId || ""),
+          storyId: String(teaser.storyId || ""),
+        });
+      } catch (err) {
+        console.error("onTeaserLikeCreated error:", err);
+      }
+      return null;
+    },
+);
+
+exports.onTeaserCommentCreated = onDocumentCreated(
+    "story_teasers/{teaserId}/comments/{commentId}",
+    async (event) => {
+      const comment = event.data?.data();
+      if (!comment) return null;
+      const {teaserId, commentId} = event.params;
+      const userId = String(comment.userId || "");
+      if (!userId) return null;
+      try {
+        const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
+        if (!teaserDoc.exists) return null;
+        const teaser = teaserDoc.data() || {};
+        const authorId = String(teaser.authorId || "");
+        if (!authorId || authorId === userId) return null;
+        const userName = String(comment.userName || "Bir Okur");
+        const text = String(comment.text || "").trim();
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `teaser_comment_${commentId}`,
+          senderId: userId,
+          senderName: userName,
+          senderImg: String(comment.userPic || ""),
+          type: "comment",
+          title: "Cody's Alıntına Yorum",
+          body: `${userName}: ${text}`,
+          relatedId: String(teaser.storyId || ""),
+          storyId: String(teaser.storyId || ""),
+        });
+      } catch (err) {
+        console.error("onTeaserCommentCreated error:", err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Guarantees author notifications for tips, patronage, writer subscriptions, and unlocks.
+ */
+exports.onTransactionCreatedNotifications = onDocumentCreated(
+    "transactions/{txId}",
+    async (event) => {
+      const tx = event.data?.data();
+      if (!tx) return null;
+      const txId = event.params.txId;
+      const readerId = String(tx.readerId || tx.userId || "");
+      const authorId = String(tx.authorId || "");
+      const type = String(tx.type || "");
+      const amount = Number(tx.amount || 0);
+      if (!readerId || !authorId || readerId === authorId) return null;
+
+      try {
+        const senderDoc = await db.collection("users").doc(readerId).get();
+        const sender = senderDoc.data() || {};
+        const senderName = String(tx.readerName || sender.name || sender.username || "Bir Okur");
+        const senderImg = String(sender.profilePic || "");
+        const storyId = String(tx.storyId || "");
+        const storyTitle = String(tx.storyTitle || "Hikaye");
+
+        if (type === "tip") {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `tx_tip_${txId}`,
+            senderId: readerId,
+            senderName,
+            senderImg,
+            type: "gift",
+            title: "Yeni Bahşiş Aldın!",
+            body: `${senderName} sana ${amount} Codex Coin bahşiş gönderdi (${storyTitle}).`,
+            relatedId: storyId || readerId,
+            storyId,
+            storyTitle,
+          });
+        } else if (type === "patronage") {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `tx_patron_${txId}`,
+            senderId: readerId,
+            senderName,
+            senderImg,
+            type: "gift",
+            title: "Yeni Hikaye Destekçisi!",
+            body: `${senderName}, "${storyTitle}" hikayene ${amount} Coin ile destek oldu!`,
+            relatedId: storyId,
+            storyId,
+            storyTitle,
+          });
+        } else if (type === "writer_subscription") {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `tx_sub_${txId}`,
+            senderId: readerId,
+            senderName,
+            senderImg,
+            type: "follow",
+            title: "Yeni Yazar Abonen Var!",
+            body: `${senderName} sana aylık abone oldu.`,
+            relatedId: readerId,
+          });
+        } else if (type === "purchase" || type === "full_purchase") {
+          await createIdempotentNotification({
+            targetUserId: authorId,
+            docId: `tx_purchase_${txId}`,
+            senderId: readerId,
+            senderName,
+            senderImg,
+            type: "gift",
+            title: "Yeni Bölüm / Hikaye Satışı",
+            body: `${senderName}, "${storyTitle}" içeriğini açtı (${amount} Coin).`,
+            relatedId: storyId || readerId,
+            storyId,
+            storyTitle,
+          });
+        }
+      } catch (err) {
+        console.error(`onTransactionCreatedNotifications error (${txId}):`, err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Guarantees recipient & author notifications when a chapter is gifted.
+ */
+exports.onGiftTransactionCreatedNotifications = onDocumentCreated(
+    "gift_transactions/{txId}",
+    async (event) => {
+      const g = event.data?.data();
+      if (!g) return null;
+      const txId = event.params.txId;
+      const senderId = String(g.senderId || "");
+      const receiverId = String(g.receiverId || "");
+      const storyId = String(g.storyId || "");
+      const chapterId = String(g.chapterId || "");
+      const storyTitle = String(g.storyTitle || "Hikaye");
+      const chapterTitle = String(g.chapterTitle || "Bölüm");
+      const senderName = String(g.senderName || "Bir Okur");
+      if (!senderId || !receiverId) return null;
+
+      try {
+        const senderDoc = await db.collection("users").doc(senderId).get();
+        const senderImg = String(senderDoc.data()?.profilePic || "");
+
+        await createIdempotentNotification({
+          targetUserId: receiverId,
+          docId: `gift_chap_${txId}`,
+          senderId,
+          senderName,
+          senderImg,
+          type: "gift_chapter",
+          title: "Sana Bölüm Hediye Edildi!",
+          body: `${senderName} sana "${storyTitle} - ${chapterTitle}" bölümünü hediye etti.`,
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+          chapterId,
+          chapterTitle,
+        });
+      } catch (err) {
+        console.error(`onGiftTransactionCreatedNotifications error (${txId}):`, err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Fans out an idempotent in-app notification (and triggers FCM push via
+ * sendPushNotification) to every follower of `authorId`.
+ * Uses `.create()` with deterministic document IDs so client-side writes and
+ * server-side safety-net triggers never produce duplicate notifications.
+ * @param {object} params Notification fan-out parameters.
+ * @return {Promise<number>} Number of newly created notifications.
+ */
+async function fanOutFollowerNotifications({
+  authorId,
+  docIdPrefix,
+  type,
+  title,
+  body,
+  senderName,
+  senderImg = "",
+  storyId,
+  storyTitle,
+  chapterId = "",
+  chapterTitle = "",
+}) {
+  if (!authorId || !docIdPrefix || !storyId) return 0;
+
+  let createdCount = 0;
+  let lastDoc = null;
+
+  while (true) {
+    let q = db
+        .collection("users")
+        .doc(authorId)
+        .collection("followers")
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .limit(300);
+    if (lastDoc) {
+      q = q.startAfter(lastDoc);
+    }
+
+    const followersSnap = await q.get();
+    if (followersSnap.empty) break;
+
+    const results = await Promise.allSettled(
+        followersSnap.docs.map(async (followerDoc) => {
+          const followerId = followerDoc.id;
+          if (!followerId || followerId === authorId) return false;
+
+          const notifRef = db
+              .collection("users")
+              .doc(followerId)
+              .collection("notifications")
+              .doc(`${docIdPrefix}_${followerId}`);
+
+          try {
+            await notifRef.create({
+              senderId: authorId,
+              title,
+              body,
+              type,
+              senderName,
+              senderImg: String(senderImg || ""),
+              relatedId: storyId,
+              storyId,
+              storyTitle,
+              ...(chapterId ? {chapterId} : {}),
+              ...(chapterTitle ? {chapterTitle} : {}),
+              timestamp: admin.firestore.FieldValue.serverTimestamp(),
+              isRead: false,
+              needsUnreadIncrement: true,
+            });
+            return true;
+          } catch (err) {
+            if (err.code === 6 ||
+                String(err.message || "").includes("ALREADY_EXISTS")) {
+              return false;
+            }
+            console.error(
+                `Follower notification create failed (${followerId}):`,
+                err,
+            );
+            return false;
+          }
+        }),
+    );
+
+    for (const res of results) {
+      if (res.status === "fulfilled" && res.value === true) {
+        createdCount++;
+      }
+    }
+
+    lastDoc = followersSnap.docs[followersSnap.docs.length - 1];
+    if (followersSnap.docs.length < 300) break;
+  }
+
+  return createdCount;
+}
+
+/**
+ * Keeps discovery feeds synced in real time when stories are published,
+ * unpublished, or edited across Web & Mobile, and guarantees follower
+ * notifications when a story transitions to published.
+ */
+exports.onStoryPublishChanged = onDocumentWritten(
+    "stories/{storyId}",
+    async (event) => {
+      const before = event.data?.before?.data() || null;
+      const after = event.data?.after?.data() || null;
+      const storyId = event.params.storyId;
+
+      const wasPublished = before?.isPublished === true;
+      const isNowPublished = after?.isPublished === true;
+
+      if (!after) {
+        if (wasPublished) {
+          await buildDiscoveryAggregations().catch((err) =>
+            console.error("Feed rebuild after story delete failed:", err),
+          );
+        }
+        return null;
+      }
+
+      const becamePublished = !wasPublished && isNowPublished;
+      const becameUnpublished = wasPublished && !isNowPublished;
+      const metadataChangedWhilePublished =
+        isNowPublished &&
+        before &&
+        (before.title !== after.title ||
+          before.coverUrl !== after.coverUrl ||
+          before.language !== after.language ||
+          before.isCompleted !== after.isCompleted ||
+          before.isOriginal !== after.isOriginal ||
+          before.isAudioStory !== after.isAudioStory);
+
+      if (becamePublished) {
+        const patch = {};
+        if (!after.publishedDate) {
+          patch.publishedDate = admin.firestore.FieldValue.serverTimestamp();
+        }
+        if (!after.updatedAt) {
+          patch.updatedAt = admin.firestore.FieldValue.serverTimestamp();
+        }
+        if (!after.language || typeof after.language !== "string") {
+          patch.language = "tr";
+        } else if (after.language !== after.language.toLowerCase()) {
+          patch.language = after.language.toLowerCase();
+        }
+        const trimmedTitle = String(after.title || "").trim();
+        if (trimmedTitle && !after.title_lowercase) {
+          patch.title_lowercase = trimmedTitle.toLowerCase();
+        }
+
+        const cleanSlug = (v) =>
+          String(v || "")
+              .trim()
+              .replace(/^@+/, "")
+              .toLowerCase()
+              .replace(/\s+/g, "")
+              .replace(/[^a-z0-9._-]/g, "");
+
+        const authorId = String(after.authorId || "");
+        let authorName = String(after.authorName || "Bir Yazar");
+        let authorImg = String(after.authorImage || "");
+        if (authorId) {
+          const authorDoc = await db.collection("users").doc(authorId).get()
+              .catch(() => null);
+          const authorData = authorDoc?.data();
+          if (authorData) {
+            authorName = String(authorData.name || authorName);
+            authorImg = String(authorData.profilePic || authorImg);
+            if (!after.authorImage && authorImg) {
+              patch.authorImage = authorImg;
+            }
+            const resolvedSlug = cleanSlug(authorData.username);
+            if (resolvedSlug && after.authorUsername !== resolvedSlug) {
+              patch.authorUsername = resolvedSlug;
+            }
+          }
+        }
+
+        if (Object.keys(patch).length > 0) {
+          await event.data.after.ref.update(patch).catch((err) =>
+            console.warn(`Story metadata backfill skipped (${storyId}):`, err),
+          );
+        }
+
+        if (authorId) {
+          const storyTitle = trimmedTitle || "İsimsiz";
+          await fanOutFollowerNotifications({
+            authorId,
+            docIdPrefix: `new_story_${storyId}`,
+            type: "new_story",
+            title: `Yeni Hikaye: ${storyTitle}`,
+            body: `${authorName} yeni bir hikaye yayınladı: ${storyTitle}`,
+            senderName: authorName,
+            senderImg: authorImg,
+            storyId,
+            storyTitle,
+          });
+        }
+      }
+
+      const beforeCo = new Set(
+          Array.isArray(before?.coAuthorIds) ? before.coAuthorIds : [],
+      );
+      const afterCo = Array.isArray(after.coAuthorIds) ? after.coAuthorIds : [];
+      const addedCoAuthors = afterCo.filter(
+          (uid) => typeof uid === "string" && uid && !beforeCo.has(uid),
+      );
+      if (addedCoAuthors.length > 0) {
+        const inviterId = String(after.authorId || "system");
+        const storyTitle = String(after.title || "Hikaye");
+        const authorName = String(after.authorName || "Bir Yazar");
+        const authorImg = String(after.authorImage || "");
+        for (const coUid of addedCoAuthors) {
+          await createIdempotentNotification({
+            targetUserId: coUid,
+            docId: `coauthor_${storyId}_${coUid}`,
+            senderId: inviterId,
+            senderName: authorName,
+            senderImg: authorImg,
+            type: "co_author_invite",
+            title: "Ortak Yazar Olarak Eklendin",
+            body: `${authorName} seni "${storyTitle}" hikayesine ortak yazar olarak ekledi.`,
+            relatedId: storyId,
+            storyId,
+            storyTitle,
+          });
+        }
+      }
+
+      if (becamePublished || becameUnpublished || metadataChangedWhilePublished) {
+        await buildDiscoveryAggregations().catch((err) =>
+          console.error(`Feed rebuild after story change failed (${storyId}):`, err),
+        );
+      }
+
+      return null;
+    },
+);
+
+/**
+ * Triggers follower notifications & refreshes discovery feeds whenever a chapter
+ * transitions to published on a published story (from Web or Mobile).
+ */
+exports.onChapterPublishChanged = onDocumentWritten(
+    "stories/{storyId}/chapters/{chapterId}",
+    async (event) => {
+      const before = event.data?.before?.data() || null;
+      const after = event.data?.after?.data() || null;
+      const {storyId, chapterId} = event.params;
+
+      if (!after) return null;
+
+      const wasPublished = before?.isPublished === true;
+      const isNowPublished = after?.isPublished === true;
+      if (wasPublished || !isNowPublished) return null;
+
+      try {
+        const storyRef = db.collection("stories").doc(storyId);
+        const storyDoc = await storyRef.get();
+        if (!storyDoc.exists) return null;
+
+        const story = storyDoc.data() || {};
+        await storyRef.update({
+          lastChapterAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        }).catch(() => {});
+
+        if (story.isPublished !== true) {
+          return null;
+        }
+
+        const authorId = String(story.authorId || "");
+        if (!authorId) return null;
+
+        let authorName = String(story.authorName || "Bir Yazar");
+        let authorImg = String(story.authorImage || "");
+        const authorDoc = await db.collection("users").doc(authorId).get()
+            .catch(() => null);
+        const authorData = authorDoc?.data();
+        if (authorData) {
+          authorName = String(authorData.name || authorName);
+          authorImg = String(authorData.profilePic || authorImg);
+        }
+
+        const storyTitle = String(story.title || "Hikaye");
+        const chapterTitle = String(after.title || "Yeni Bölüm");
+
+        await fanOutFollowerNotifications({
+          authorId,
+          docIdPrefix: `new_chapter_${chapterId}`,
+          type: "new_chapter",
+          title: `${storyTitle} - Yeni Bölüm!`,
+          body: `${chapterTitle} yayında! Hemen okumaya başla.`,
+          senderName: authorName,
+          senderImg: authorImg,
+          storyId,
+          storyTitle,
+          chapterId,
+          chapterTitle,
+        });
+
+        await buildDiscoveryAggregations().catch((err) =>
+          console.error(`Feed rebuild after chapter publish failed (${storyId}):`, err),
+        );
+      } catch (err) {
+        console.error(`onChapterPublishChanged error (${storyId}/${chapterId}):`, err);
+      }
+
       return null;
     },
 );
@@ -2552,7 +3675,466 @@ async function cleanupUserContent(userId) {
         await batch.commit();
       },
   );
+
+  await paginateAndRun(
+      db.collection("story_teasers").where("authorId", "==", userId).select(),
+      async (docs) => {
+        for (const tDoc of docs) {
+          await db.recursiveDelete(tDoc.ref);
+        }
+      },
+  );
 }
+
+/**
+ * Recursively cleans up every trace of a deleted story across Firestore, notifications,
+ * featured lists, quotes, teasers, author stats, storage cover, and discovery feeds.
+ */
+exports.onStoryDeleted = onDocumentDeleted(
+    "stories/{storyId}",
+    async (event) => {
+      const story = event.data?.data() || {};
+      const storyId = event.params.storyId;
+      const authorId = String(story.authorId || "");
+
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) {
+          await db.recursiveDelete(subcol);
+        }
+
+        await paginateQueryBatch(
+            db.collection("story_teasers").where("storyId", "==", storyId).select(),
+            async (docs) => {
+              for (const d of docs) await db.recursiveDelete(d.ref);
+            },
+        );
+
+        await paginateQueryBatch(
+            db.collection("daily_quotes").where("storyId", "==", storyId).select(),
+            async (docs) => {
+              const batch = db.batch();
+              for (const d of docs) batch.delete(d.ref);
+              await batch.commit();
+            },
+        );
+
+        await paginateQueryBatch(
+            db.collection("reading_lists").where("storyIds", "array-contains", storyId).select(),
+            async (docs) => {
+              const batch = db.batch();
+              for (const d of docs) {
+                batch.update(d.ref, {
+                  storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
+                });
+              }
+              await batch.commit();
+            },
+        );
+
+        await paginateQueryBatch(
+            db.collection("featured_playlists").where("storyIds", "array-contains", storyId).select(),
+            async (docs) => {
+              const batch = db.batch();
+              for (const d of docs) {
+                batch.update(d.ref, {
+                  storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
+                });
+              }
+              await batch.commit();
+            },
+        );
+
+        const featuredDoc = await db.collection("app_config").doc("featured").get();
+        if (featuredDoc.exists) {
+          const fData = featuredDoc.data() || {};
+          const fUpdates = {};
+          for (const [k, v] of Object.entries(fData)) {
+            if (Array.isArray(v) && v.includes(storyId)) {
+              fUpdates[k] = admin.firestore.FieldValue.arrayRemove(storyId);
+            }
+          }
+          if (Object.keys(fUpdates).length > 0) {
+            await featuredDoc.ref.update(fUpdates).catch(() => {});
+          }
+        }
+
+        await paginateQueryBatch(
+            db.collectionGroup("notifications").where("storyId", "==", storyId).select(),
+            async (docs) => {
+              const batch = db.batch();
+              for (const d of docs) batch.delete(d.ref);
+              await batch.commit();
+            },
+        ).catch((err) => console.warn("Story notif cleanup skipped:", err?.message || err));
+
+        if (authorId) {
+          const publishedSnap = await db
+              .collection("stories")
+              .where("authorId", "==", authorId)
+              .where("isPublished", "==", true)
+              .select()
+              .get();
+          await db.collection("users").doc(authorId).update({
+            "stats.works": publishedSnap.size,
+          }).catch(() => {});
+        }
+
+        await Promise.all([
+          deleteStorageUrlIfOwned(story.coverUrl),
+          deleteStorageUrlIfOwned(story.worldMapUrl),
+        ]);
+
+        await buildDiscoveryAggregations().catch(() => {});
+      } catch (err) {
+        console.error(`onStoryDeleted cleanup failed (${storyId}):`, err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Recursively deletes chapter subcollections and keeps story stats & feeds clean.
+ */
+exports.onChapterDeleted = onDocumentDeleted(
+    "stories/{storyId}/chapters/{chapterId}",
+    async (event) => {
+      const {storyId, chapterId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) {
+          await db.recursiveDelete(subcol);
+        }
+
+        const storyRef = db.collection("stories").doc(storyId);
+        const storyDoc = await storyRef.get();
+        if (!storyDoc.exists) return null;
+
+        const remainingSnap = await storyRef
+            .collection("chapters")
+            .select("wordCount")
+            .get();
+        let totalWords = 0;
+        for (const cDoc of remainingSnap.docs) {
+          totalWords += Number(cDoc.data()?.wordCount || 0);
+        }
+        await storyRef.update({
+          "stats.chapters": remainingSnap.size,
+          "stats.totalWords": totalWords,
+          "updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+        }).catch(() => {});
+
+        await paginateQueryBatch(
+            db.collectionGroup("notifications").where("storyId", "==", storyId).select("chapterId"),
+            async (docs) => {
+              const toDelete = docs.filter((d) => d.data()?.chapterId === chapterId);
+              if (toDelete.length === 0) return;
+              const batch = db.batch();
+              for (const d of toDelete) batch.delete(d.ref);
+              await batch.commit();
+            },
+        ).catch(() => {});
+      } catch (err) {
+        console.error(`onChapterDeleted failed (${storyId}/${chapterId}):`, err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Cleans up deleted story/chapter/inline/discussion/teaser comments and their notifications.
+ */
+exports.onStoryCommentDeleted = onDocumentDeleted(
+    "stories/{storyId}/comments/{commentId}",
+    async (event) => {
+      const {storyId, commentId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) await db.recursiveDelete(subcol);
+
+        const storyRef = db.collection("stories").doc(storyId);
+        const storyDoc = await storyRef.get();
+        if (storyDoc.exists) {
+          const s = storyDoc.data() || {};
+          const authorId = String(s.authorId || "");
+          if (authorId) {
+            await db.collection("users").doc(authorId)
+                .collection("notifications").doc(`story_comment_${commentId}`)
+                .delete().catch(() => {});
+          }
+          const cur = Number(s.stats?.comments || 0);
+          if (cur > 0) {
+            await storyRef.update({"stats.comments": admin.firestore.FieldValue.increment(-1)}).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.error(`onStoryCommentDeleted error (${storyId}/${commentId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onChapterCommentDeleted = onDocumentDeleted(
+    "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
+    async (event) => {
+      const {storyId, chapterId, commentId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) await db.recursiveDelete(subcol);
+
+        const storyRef = db.collection("stories").doc(storyId);
+        const storyDoc = await storyRef.get();
+        if (storyDoc.exists) {
+          const s = storyDoc.data() || {};
+          const authorId = String(s.authorId || "");
+          if (authorId) {
+            await db.collection("users").doc(authorId)
+                .collection("notifications").doc(`chapter_comment_${commentId}`)
+                .delete().catch(() => {});
+          }
+          const chapRef = storyRef.collection("chapters").doc(chapterId);
+          const chapDoc = await chapRef.get();
+          if (chapDoc.exists && Number(chapDoc.data()?.comments || 0) > 0) {
+            await chapRef.update({comments: admin.firestore.FieldValue.increment(-1)}).catch(() => {});
+          }
+          if (Number(s.stats?.comments || 0) > 0) {
+            await storyRef.update({"stats.comments": admin.firestore.FieldValue.increment(-1)}).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.error(`onChapterCommentDeleted error (${storyId}/${chapterId}/${commentId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onInlineCommentDeleted = onDocumentDeleted(
+    "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
+    async (event) => {
+      const {storyId, inlineCommentId} = event.params;
+      try {
+        const storyDoc = await db.collection("stories").doc(storyId).get();
+        const authorId = String(storyDoc.data()?.authorId || "");
+        if (authorId) {
+          await db.collection("users").doc(authorId)
+              .collection("notifications").doc(`inline_comment_${inlineCommentId}`)
+              .delete().catch(() => {});
+        }
+      } catch (err) {
+        console.error(`onInlineCommentDeleted error (${inlineCommentId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onDiscussionDeleted = onDocumentDeleted(
+    "discussions/{postId}",
+    async (event) => {
+      const post = event.data?.data() || {};
+      const {postId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) await db.recursiveDelete(subcol);
+        await deleteStorageUrlIfOwned(post.imageUrl);
+      } catch (err) {
+        console.error(`onDiscussionDeleted error (${postId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onDiscussionCommentDeleted = onDocumentDeleted(
+    "discussions/{postId}/comments/{commentId}",
+    async (event) => {
+      const {postId, commentId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) await db.recursiveDelete(subcol);
+        const postRef = db.collection("discussions").doc(postId);
+        const postDoc = await postRef.get();
+        if (postDoc.exists) {
+          const post = postDoc.data() || {};
+          const postOwnerId = String(post.authorId || "");
+          if (postOwnerId) {
+            await db.collection("users").doc(postOwnerId)
+                .collection("notifications").doc(`disc_comment_${commentId}`)
+                .delete().catch(() => {});
+          }
+          if (Number(post.commentCount || 0) > 0) {
+            await postRef.update({commentCount: admin.firestore.FieldValue.increment(-1)}).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.error(`onDiscussionCommentDeleted error (${postId}/${commentId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onTeaserDeleted = onDocumentDeleted(
+    "story_teasers/{teaserId}",
+    async (event) => {
+      const teaser = event.data?.data() || {};
+      const {teaserId} = event.params;
+      try {
+        const subcols = await event.data.ref.listCollections();
+        for (const subcol of subcols) await db.recursiveDelete(subcol);
+        await deleteStorageUrlIfOwned(teaser.backgroundImageUrl);
+      } catch (err) {
+        console.error(`onTeaserDeleted error (${teaserId}):`, err);
+      }
+      return null;
+    },
+);
+
+exports.onTeaserCommentDeleted = onDocumentDeleted(
+    "story_teasers/{teaserId}/comments/{commentId}",
+    async (event) => {
+      const {teaserId, commentId} = event.params;
+      try {
+        const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
+        const authorId = String(teaserDoc.data()?.authorId || "");
+        if (authorId) {
+          await db.collection("users").doc(authorId)
+              .collection("notifications").doc(`teaser_comment_${commentId}`)
+              .delete().catch(() => {});
+        }
+      } catch (err) {
+        console.error(`onTeaserCommentDeleted error (${commentId}):`, err);
+      }
+      return null;
+    },
+);
+
+/**
+ * Propagates user avatar (`profilePic`) and display name (`name`) changes
+ * across all stories, discussions, teasers, reading lists, chats, comments,
+ * notifications, and discovery feeds.
+ */
+exports.onUserProfileUpdated = onDocumentUpdated(
+    "users/{userId}",
+    async (event) => {
+      const before = event.data?.before?.data();
+      const after = event.data?.after?.data();
+      if (!before || !after) return null;
+
+      const userId = event.params.userId;
+      const oldPic = String(before.profilePic || "");
+      const newPic = String(after.profilePic || "");
+      const oldName = String(before.name || "");
+      const newName = String(after.name || "");
+      const cleanU = (v) =>
+        String(v || "")
+            .trim()
+            .replace(/^@+/, "")
+            .toLowerCase()
+            .replace(/\s+/g, "")
+            .replace(/[^a-z0-9._-]/g, "");
+      const oldSlug = cleanU(before.username);
+      const newSlug = cleanU(after.username);
+
+      const picChanged = oldPic !== newPic;
+      const nameChanged = Boolean(newName) && oldName !== newName;
+      const usernameChanged = Boolean(newSlug) && oldSlug !== newSlug;
+      if (!picChanged && !nameChanged && !usernameChanged) return null;
+
+      let touchedStories = false;
+      try {
+        const commitUpdates = async (baseQuery, buildPatch) => {
+          await paginateQueryBatch(baseQuery, async (docs) => {
+            const batch = db.batch();
+            for (const d of docs) {
+              batch.update(d.ref, buildPatch(d));
+            }
+            await batch.commit();
+          }, 200);
+        };
+
+        await commitUpdates(
+            db.collection("stories").where("authorId", "==", userId).select(),
+            () => {
+              touchedStories = true;
+              return {
+                ...(picChanged ? {authorImage: newPic} : {}),
+                ...(nameChanged ? {authorName: newName} : {}),
+                ...(usernameChanged ? {authorUsername: newSlug} : {}),
+              };
+            },
+        );
+
+        await commitUpdates(
+            db.collection("discussions").where("authorId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {authorImage: newPic, authorPic: newPic} : {}),
+              ...(nameChanged ? {authorName: newName} : {}),
+            }),
+        );
+
+        await commitUpdates(
+            db.collection("story_teasers").where("authorId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {authorPic: newPic, authorImage: newPic} : {}),
+              ...(nameChanged ? {authorName: newName} : {}),
+            }),
+        );
+
+        await commitUpdates(
+            db.collection("reading_lists").where("creatorId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {creatorImage: newPic} : {}),
+              ...(nameChanged ? {creatorName: newName} : {}),
+            }),
+        );
+
+        await commitUpdates(
+            db.collection("book_clubs").where("creatorId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {creatorImage: newPic} : {}),
+              ...(nameChanged ? {creatorName: newName} : {}),
+            }),
+        );
+
+        await commitUpdates(
+            db.collection("chats").where("participants", "array-contains", userId).select(),
+            () => ({
+              ...(picChanged ? {[`participantMeta.${userId}.profilePic`]: newPic} : {}),
+              ...(nameChanged ? {[`participantMeta.${userId}.name`]: newName} : {}),
+            }),
+        ).catch(() => {});
+
+        await commitUpdates(
+            db.collectionGroup("comments").where("userId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {userPic: newPic} : {}),
+              ...(nameChanged ? {userName: newName} : {}),
+            }),
+        ).catch((err) => console.warn("Comment userId sync skipped:", err?.message || err));
+
+        await commitUpdates(
+            db.collectionGroup("comments").where("authorId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {authorImage: newPic} : {}),
+              ...(nameChanged ? {authorName: newName} : {}),
+            }),
+        ).catch((err) => console.warn("Comment authorId sync skipped:", err?.message || err));
+
+        await commitUpdates(
+            db.collectionGroup("notifications").where("senderId", "==", userId).select(),
+            () => ({
+              ...(picChanged ? {senderImg: newPic} : {}),
+              ...(nameChanged ? {senderName: newName} : {}),
+            }),
+        ).catch((err) => console.warn("Notification sender sync skipped:", err?.message || err));
+
+        if (touchedStories) {
+          await buildDiscoveryAggregations().catch(() => {});
+        }
+      } catch (err) {
+        console.error(`onUserProfileUpdated error (${userId}):`, err);
+      }
+      return null;
+    },
+);
 
 exports.onUserDelete = onDocumentDeleted("users/{userId}", async (event) => {
   return cleanupUserContent(event.params.userId);
@@ -2647,6 +4229,10 @@ function serializeFeedStory(doc) {
     title: data.title || "",
     authorId: data.authorId || "",
     authorName: data.authorName || "",
+    authorUsername: String(data.authorUsername || "")
+        .trim()
+        .replace(/^@+/, "")
+        .toLowerCase(),
     coverUrl: data.coverUrl || data.img || "",
     categories: Array.isArray(data.categories) ? data.categories : [],
     tags: Array.isArray(data.tags) ? data.tags : [],
@@ -2717,6 +4303,7 @@ async function buildDiscoveryAggregations() {
           "title",
           "authorId",
           "authorName",
+          "authorUsername",
           "coverUrl",
           "img",
           "categories",
@@ -2739,12 +4326,56 @@ async function buildDiscoveryAggregations() {
       .limit(1500)
       .get();
 
+  // Backfill authorUsername onto any published story docs missing it so unauthenticated
+  // /story/<id> SSR requests can permanently redirect to /story/<username>/<id>.
+  const missingUsernameDocs = publishedSnap.docs.filter((d) => {
+    const u = String(d.data().authorUsername || "").trim();
+    return !u && typeof d.data().authorId === "string" && d.data().authorId.trim();
+  });
+  const backfilledUsernames = new Map();
+  if (missingUsernameDocs.length > 0) {
+    const uniqueAuthorIds = Array.from(
+        new Set(missingUsernameDocs.map((d) => String(d.data().authorId).trim())),
+    );
+    const authorRefs = uniqueAuthorIds.map((uid) => db.collection("users").doc(uid));
+    const authorSnaps = authorRefs.length > 0 ? await db.getAll(...authorRefs) : [];
+    const authorSlugMap = new Map();
+    for (const snap of authorSnaps) {
+      if (!snap.exists) continue;
+      const raw = String(snap.data()?.username || "")
+          .trim()
+          .replace(/^@+/, "")
+          .replace(/[^a-zA-Z0-9._-]/g, "");
+      if (raw) authorSlugMap.set(snap.id, raw);
+    }
+
+    let backfillBatch = db.batch();
+    let backfillOps = 0;
+    for (const storyDoc of missingUsernameDocs) {
+      const aid = String(storyDoc.data().authorId || "").trim();
+      const slug = authorSlugMap.get(aid);
+      if (!slug) continue;
+      backfilledUsernames.set(storyDoc.id, slug);
+      backfillBatch.update(storyDoc.ref, {authorUsername: slug});
+      backfillOps++;
+      if (backfillOps >= 400) {
+        await backfillBatch.commit();
+        backfillBatch = db.batch();
+        backfillOps = 0;
+      }
+    }
+    if (backfillOps > 0) await backfillBatch.commit();
+  }
+
   const categoryCounts = {};
   const byLang = {};
   const allStories = [];
 
   for (const doc of publishedSnap.docs) {
     const item = serializeFeedStory(doc);
+    if (!item.authorUsername && backfilledUsernames.has(doc.id)) {
+      item.authorUsername = backfilledUsernames.get(doc.id);
+    }
     item._score = computeDiscoveryScore(item);
     allStories.push(item);
 
@@ -2930,6 +4561,147 @@ exports.generateAgoraToken = onCall(async (request) => {
     console.error(err);
     throw new HttpsError("internal", "Token generation failed");
   }
+});
+
+/**
+ * Validates Turkish IBAN format and ISO 13616 MOD-97 checksum.
+ * @param {string} raw Raw IBAN string.
+ * @return {boolean} True when valid TR IBAN.
+ */
+function isValidTurkishIban(raw) {
+  const clean = String(raw || "").replace(/\s+/g, "").toUpperCase();
+  if (!/^TR\d{24}$/.test(clean)) return false;
+  const rearranged = clean.slice(4) + clean.slice(0, 4);
+  let remainder = 0;
+  for (let i = 0; i < rearranged.length; i++) {
+    const code = rearranged.charCodeAt(i);
+    const chunk = code >= 65 && code <= 90 ? String(code - 55) : rearranged[i];
+    for (let j = 0; j < chunk.length; j++) {
+      remainder = (remainder * 10 + Number(chunk[j])) % 97;
+    }
+  }
+  return remainder === 1;
+}
+
+/**
+ * Verified writer payout request handler (identity, IBAN checksum, balance & pending check).
+ */
+exports.requestWithdrawal = onCall(async (request) => {
+  const uid = verifyUser(request);
+  const token = request.auth?.token || {};
+  const provider = token.firebase?.sign_in_provider;
+  if (provider === "password" && token.email_verified !== true) {
+    throw new HttpsError(
+        "failed-precondition",
+        "Para çekme talebi için önce e-posta adresinizi doğrulamanız gerekir.",
+    );
+  }
+
+  const data = request.data || {};
+  const fullName = String(data.fullName || "").trim();
+  const paymentInfo = String(data.paymentInfo || data.iban || "").trim();
+  const rawCurrency = String(data.currency || "TL").trim().toUpperCase();
+  const isTL = rawCurrency === "TL" || rawCurrency === "TRY" || rawCurrency === "₺";
+  const amount = Number(data.amount || 0);
+
+  if (fullName.length < 4 || fullName.split(/\s+/).filter(Boolean).length < 2) {
+    throw new HttpsError(
+        "invalid-argument",
+        "Hesap sahibinin geçerli Ad ve Soyad bilgisini girin.",
+    );
+  }
+
+  const normalizedPayment = isTL
+    ? paymentInfo.replace(/\s+/g, "").toUpperCase()
+    : paymentInfo;
+
+  if (isTL) {
+    if (!isValidTurkishIban(normalizedPayment)) {
+      throw new HttpsError(
+          "invalid-argument",
+          "Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli bir IBAN girin.",
+      );
+    }
+  } else if (normalizedPayment.length < 6) {
+    throw new HttpsError(
+        "invalid-argument",
+        "Geçerli bir SWIFT/PayPal/hesap bilgisi girin.",
+    );
+  }
+
+  const minLimit = isTL ? 200.0 : 25.0;
+  if (!Number.isFinite(amount) || amount < minLimit) {
+    throw new HttpsError(
+        "invalid-argument",
+        `Minimum çekim tutarı ${minLimit} ${isTL ? "TL" : "USD"}'dir.`,
+    );
+  }
+
+  const usdRate = 34.0;
+  const userRef = db.collection("users").doc(uid);
+  const pendingSnap = await db.collection("withdrawal_requests")
+      .where("userId", "==", uid)
+      .where("status", "==", "pending")
+      .get();
+
+  let pendingAmountTL = 0;
+  for (const docSnap of pendingSnap.docs) {
+    const pData = docSnap.data() || {};
+    const pAmt = Number(pData.amount || 0);
+    const pCur = String(pData.currency || "TL").toUpperCase();
+    const pIsTL = pCur === "TL" || pCur === "TRY" || pCur === "₺";
+    pendingAmountTL += pIsTL ? pAmt : pAmt * usdRate;
+  }
+
+  return db.runTransaction(async (tx) => {
+    const userDoc = await tx.get(userRef);
+    if (!userDoc.exists) {
+      throw new HttpsError("not-found", "Kullanıcı hesabı bulunamadı.");
+    }
+    const uData = userDoc.data() || {};
+    const stats = uData.stats || {};
+    const earnedCoins = Number(stats.earnedCoins || 0);
+    const subNetTL = Number(stats.subscriptionRevenue || 0);
+
+    // Match Mobile WalletScreen calculation: 1 Coin = 3 TL gross, %20 gift/sale deduction
+    const coinNetTL = earnedCoins * 3.0 * (1 - 0.20);
+    const totalNetTL = coinNetTL + subNetTL;
+    const availableTL = Math.max(0, totalNetTL - pendingAmountTL);
+    const requestedTL = isTL ? amount : amount * usdRate;
+
+    if (requestedTL > availableTL + 0.01) {
+      return {
+        success: false,
+        error: "INSUFFICIENT_BALANCE",
+        available: isTL ? availableTL : availableTL / usdRate,
+      };
+    }
+
+    const reqRef = db.collection("withdrawal_requests").doc();
+    tx.set(reqRef, {
+      userId: uid,
+      fullName,
+      paymentInfo: normalizedPayment,
+      iban: normalizedPayment,
+      amount: Math.round(amount * 100) / 100,
+      currency: isTL ? "TL" : "USD",
+      verifiedIban: isTL ? true : false,
+      emailVerified: token.email_verified === true,
+      totalNetTLAtRequest: Math.round(totalNetTL * 100) / 100,
+      pendingTLAtRequest: Math.round(pendingAmountTL * 100) / 100,
+      status: "pending",
+      requestedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return {
+      success: true,
+      requestId: reqRef.id,
+      availableRemaining: Math.max(
+          0,
+          (availableTL - requestedTL) / (isTL ? 1 : usdRate),
+      ),
+    };
+  });
 });
 
 // ==========================================
@@ -3309,9 +5081,17 @@ exports.sitemapXml = onRequest(async (req, res) => {
       const title = String(d.title || "").trim();
       if (!title) continue;
       const cover = String(d.coverUrl || d.img || "").trim();
+      const rawU = String(d.authorUsername || "")
+          .trim()
+          .replace(/^@+/, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9._-]/g, "");
+      const storyLoc = rawU
+          ? `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(rawU)}/${encodeURIComponent(doc.id)}`
+          : `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(doc.id)}`;
       const lastmod = toIsoDate(d.updatedAt || d.publishedDate || d.createdAt);
       lines.push("  <url>");
-      lines.push(`    <loc>${SEO_SITE_BASE_URL}/story/${encodeURIComponent(doc.id)}</loc>`);
+      lines.push(`    <loc>${storyLoc}</loc>`);
       lines.push(`    <lastmod>${lastmod}</lastmod>`);
       lines.push("    <changefreq>weekly</changefreq>");
       lines.push("    <priority>0.9</priority>");
@@ -3377,9 +5157,11 @@ exports.seoRenderer = onRequest(async (req, res) => {
     const segments = cleanPath.split("/").filter(Boolean);
     const shellHtml = await getSpaIndexShell(req);
 
-    // 1. Story Detail (/story/<id> or /story?id=<id>)
+    // 1. Story Detail (/story/<id> or /story/<username>/<id> or /story?id=<id>)
     if (lowerPath === "/story" || lowerPath.startsWith("/story/")) {
-      const storyId = String(req.query.id || segments[1] || "").trim();
+      const storyId = String(
+          req.query.id || (segments.length >= 3 ? segments[2] : segments[1]) || "",
+      ).trim();
       if (storyId) {
         const storyDoc = await db.collection("stories").doc(storyId).get();
         if (!storyDoc.exists) {

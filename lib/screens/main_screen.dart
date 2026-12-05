@@ -15,14 +15,12 @@ import '../widgets/main/main_drawer.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/mobile/split_kinetic_nav_bar.dart';
 import '../widgets/podcast/mini_player_widget.dart';
-import '../widgets/responsive_layout.dart';
 import 'chat/chat_list_screen.dart';
 import 'coin_store_screen.dart';
 import 'discussion_screen.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'search_screen.dart';
-import 'web/web_main_screen.dart';
 import 'write_screen.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
@@ -136,230 +134,214 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           setState(() => _secilenIndex = 0);
         }
       },
-      child: ResponsiveLayout(
-        webBody: WebMainScreen(
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: t.bgCanvas,
+        resizeToAvoidBottomInset: false,
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        endDrawer: MainDrawer(
+          currentUserId: currentUserId,
+          isDarkMode: isDark,
           toggleTheme: widget.toggleTheme,
-          isDarkMode: widget.isDarkMode,
         ),
-        mobileBody: Scaffold(
-          key: _scaffoldKey,
-          backgroundColor: t.bgCanvas,
-          resizeToAvoidBottomInset: false,
-          extendBody: true,
-          extendBodyBehindAppBar: true,
-          endDrawer: MainDrawer(
-            currentUserId: currentUserId,
-            isDarkMode: isDark,
-            toggleTheme: widget.toggleTheme,
-          ),
-          body: NotificationListener<ScrollNotification>(
-            onNotification: _handleScrollNotification,
-            child: Stack(
-              children: [
-                // Layer 1: Lazy-mounted IndexedStack isolated from user-doc stream & IME insets
-                Positioned.fill(
-                  child: IndexedStack(
-                    index: _secilenIndex,
-                    children: [
-                      _buildTabLayer(0, const HomeView()),
-                      _buildTabLayer(
-                        1,
-                        _activatedTabs.contains(1)
-                            ? const DiscussionScreen()
-                            : const SizedBox.shrink(),
-                      ),
-                      _buildTabLayer(
-                        2,
-                        _activatedTabs.contains(2)
-                            ? _buildPageWithPadding(
-                                context, const WriteScreen())
-                            : const SizedBox.shrink(),
-                      ),
-                      _buildTabLayer(
-                        3,
-                        _activatedTabs.contains(3)
-                            ? _buildPageWithPadding(
-                                context, const SearchScreen())
-                            : const SizedBox.shrink(),
-                      ),
-                      _buildTabLayer(
-                        4,
-                        _activatedTabs.contains(4)
-                            ? ProfileScreen(
-                                toggleTheme: widget.toggleTheme,
-                                isDarkMode: isDark,
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _handleScrollNotification,
+          child: Stack(
+            children: [
+              // Layer 1: Lazy-mounted IndexedStack isolated from user-doc stream & IME insets
+              Positioned.fill(
+                child: IndexedStack(
+                  index: _secilenIndex,
+                  children: [
+                    _buildTabLayer(0, const HomeView()),
+                    _buildTabLayer(
+                      1,
+                      _activatedTabs.contains(1)
+                          ? const DiscussionScreen()
+                          : const SizedBox.shrink(),
+                    ),
+                    _buildTabLayer(
+                      2,
+                      _activatedTabs.contains(2)
+                          ? _buildPageWithPadding(context, const WriteScreen())
+                          : const SizedBox.shrink(),
+                    ),
+                    _buildTabLayer(
+                      3,
+                      _activatedTabs.contains(3)
+                          ? _buildPageWithPadding(context, const SearchScreen())
+                          : const SizedBox.shrink(),
+                    ),
+                    _buildTabLayer(
+                      4,
+                      _activatedTabs.contains(4)
+                          ? ProfileScreen(
+                              toggleTheme: widget.toggleTheme,
+                              isDarkMode: isDark,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
+              ),
 
-                // Chrome Overlays (Top Header, Mini Player, Nav Bar) subscribed separately
-                Positioned.fill(
-                  child: StreamBuilder<DocumentSnapshot>(
-                    stream: _getUserDocStream(),
-                    builder: (context, snapshot) {
-                      final data = (snapshot.hasData &&
-                              snapshot.data != null &&
-                              snapshot.data!.exists &&
-                              snapshot.data!.data() != null)
-                          ? snapshot.data!.data() as Map<String, dynamic>
-                          : null;
+              // Chrome Overlays (Top Header, Mini Player, Nav Bar) subscribed separately
+              Positioned.fill(
+                child: StreamBuilder<DocumentSnapshot>(
+                  stream: _getUserDocStream(),
+                  builder: (context, snapshot) {
+                    final data = (snapshot.hasData &&
+                            snapshot.data != null &&
+                            snapshot.data!.exists &&
+                            snapshot.data!.data() != null)
+                        ? snapshot.data!.data() as Map<String, dynamic>
+                        : null;
 
-                      final int coins =
-                          (data?['codexCoins'] as num?)?.toInt() ?? 0;
-                      final int unreadMsgs =
-                          _parseBadgeCount(data?['unreadMessagesCount']);
-                      final int unreadNotifs =
-                          _parseBadgeCount(data?['unreadCount']);
-                      final String? avatarUrl =
-                          data?['profilePic'] as String?;
-                      final String rawName =
-                          (data?['name'] ?? data?['username'] ?? '')
-                              .toString();
-                      final String? initials = rawName.trim().isNotEmpty
-                          ? rawName
-                              .trim()
-                              .split(RegExp(r'\s+'))
-                              .take(2)
-                              .map((w) => w.isNotEmpty ? w[0] : '')
-                              .join()
-                          : null;
+                    final int coins =
+                        (data?['codexCoins'] as num?)?.toInt() ?? 0;
+                    final int unreadMsgs =
+                        _parseBadgeCount(data?['unreadMessagesCount']);
+                    final int unreadNotifs =
+                        _parseBadgeCount(data?['unreadCount']);
+                    final String? avatarUrl = data?['profilePic'] as String?;
+                    final String rawName =
+                        (data?['name'] ?? data?['username'] ?? '').toString();
+                    final String? initials = rawName.trim().isNotEmpty
+                        ? rawName
+                            .trim()
+                            .split(RegExp(r'\s+'))
+                            .take(2)
+                            .map((w) => w.isNotEmpty ? w[0] : '')
+                            .join()
+                        : null;
 
-                      return Stack(
-                        children: [
-                          // Layer 2: Kinetic Top Header (hidden on Discussion [1] and Profile [4])
-                          if (_secilenIndex != 4 && _secilenIndex != 1)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: RepaintBoundary(
-                                child: _buildKineticTopBar(
-                                  context: context,
-                                  isDark: isDark,
-                                  hasUser:
-                                      currentUserId.isNotEmpty && data != null,
-                                  coins: coins,
-                                  unreadMsgs: unreadMsgs,
-                                  unreadNotifs: unreadNotifs,
-                                ),
+                    return Stack(
+                      children: [
+                        // Layer 2: Kinetic Top Header (hidden on Discussion [1] and Profile [4])
+                        if (_secilenIndex != 4 && _secilenIndex != 1)
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: RepaintBoundary(
+                              child: _buildKineticTopBar(
+                                context: context,
+                                isDark: isDark,
+                                hasUser:
+                                    currentUserId.isNotEmpty && data != null,
+                                coins: coins,
+                                unreadMsgs: unreadMsgs,
+                                unreadNotifs: unreadNotifs,
                               ),
                             ),
-
-                          // Layer 3: Floating Mini Player (hidden cleanly at leaf when IME is open)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Builder(
-                              builder: (insetContext) {
-                                if (MediaQuery.viewInsetsOf(insetContext)
-                                        .bottom >
-                                    40) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: 84 +
-                                        MediaQuery.paddingOf(insetContext)
-                                            .bottom,
-                                  ),
-                                  child: const MiniPlayerWidget(),
-                                );
-                              },
-                            ),
                           ),
 
-                          // Layer 4: Split Kinetic Capsule Nav Bar (hidden at leaf when IME is open)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Builder(
-                              builder: (insetContext) {
-                                if (MediaQuery.viewInsetsOf(insetContext)
-                                        .bottom >
-                                    40) {
-                                  return const SizedBox.shrink();
-                                }
-                                return ValueListenableBuilder<bool>(
-                                  valueListenable: _navBarVisible,
-                                  builder: (context, isVisible, navChild) {
-                                    return GestureDetector(
-                                      behavior: HitTestBehavior.translucent,
-                                      onTap: () {
-                                        if (!isVisible) {
-                                          _navBarVisible.value = true;
-                                        }
-                                      },
-                                      child: AnimatedSlide(
+                        // Layer 3: Floating Mini Player (hidden cleanly at leaf when IME is open)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Builder(
+                            builder: (insetContext) {
+                              if (MediaQuery.viewInsetsOf(insetContext).bottom >
+                                  40) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: 84 +
+                                      MediaQuery.paddingOf(insetContext).bottom,
+                                ),
+                                child: const MiniPlayerWidget(),
+                              );
+                            },
+                          ),
+                        ),
+
+                        // Layer 4: Split Kinetic Capsule Nav Bar (hidden at leaf when IME is open)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Builder(
+                            builder: (insetContext) {
+                              if (MediaQuery.viewInsetsOf(insetContext).bottom >
+                                  40) {
+                                return const SizedBox.shrink();
+                              }
+                              return ValueListenableBuilder<bool>(
+                                valueListenable: _navBarVisible,
+                                builder: (context, isVisible, navChild) {
+                                  return GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTap: () {
+                                      if (!isVisible) {
+                                        _navBarVisible.value = true;
+                                      }
+                                    },
+                                    child: AnimatedSlide(
+                                      duration:
+                                          const Duration(milliseconds: 250),
+                                      curve: Curves.easeOutCubic,
+                                      offset: isVisible
+                                          ? Offset.zero
+                                          : const Offset(0, 1.25),
+                                      child: AnimatedOpacity(
                                         duration:
-                                            const Duration(milliseconds: 250),
-                                        curve: Curves.easeOutCubic,
-                                        offset: isVisible
-                                            ? Offset.zero
-                                            : const Offset(0, 1.25),
-                                        child: AnimatedOpacity(
-                                          duration:
-                                              const Duration(milliseconds: 200),
-                                          curve: Curves.easeInOut,
-                                          opacity: isVisible ? 1.0 : 0.0,
-                                          child: navChild,
-                                        ),
+                                            const Duration(milliseconds: 200),
+                                        curve: Curves.easeInOut,
+                                        opacity: isVisible ? 1.0 : 0.0,
+                                        child: navChild,
                                       ),
-                                    );
-                                  },
-                                  child: SplitKineticNavBar(
-                                    currentIndex: _secilenIndex,
-                                    isDark: isDark,
-                                    isAudioPlaying: isAudioPlaying,
-                                    profileAvatarUrl: avatarUrl,
-                                    profileInitials: initials,
-                                    onTap: _onItemTapped,
-                                    items: [
-                                      BottomNavigationBarItem(
-                                        icon: const Icon(
-                                            Icons.grid_view_rounded),
-                                        label: l10n.home,
-                                      ),
-                                      BottomNavigationBarItem(
-                                        icon:
-                                            const Icon(Icons.forum_outlined),
-                                        activeIcon:
-                                            const Icon(Icons.forum_rounded),
-                                        label: l10n.discussionTitle,
-                                      ),
-                                      BottomNavigationBarItem(
-                                        icon: const Icon(Icons.edit_square),
-                                        label: l10n.write,
-                                      ),
-                                      BottomNavigationBarItem(
-                                        icon: const Icon(
-                                            Icons.explore_outlined),
-                                        activeIcon:
-                                            const Icon(Icons.explore_rounded),
-                                        label: l10n.explore,
-                                      ),
-                                      BottomNavigationBarItem(
-                                        icon: const Icon(
-                                            Icons.person_outline_rounded),
-                                        label: l10n.profile,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
+                                    ),
+                                  );
+                                },
+                                child: SplitKineticNavBar(
+                                  currentIndex: _secilenIndex,
+                                  isDark: isDark,
+                                  isAudioPlaying: isAudioPlaying,
+                                  profileAvatarUrl: avatarUrl,
+                                  profileInitials: initials,
+                                  onTap: _onItemTapped,
+                                  items: [
+                                    BottomNavigationBarItem(
+                                      icon: const Icon(Icons.grid_view_rounded),
+                                      label: l10n.home,
+                                    ),
+                                    BottomNavigationBarItem(
+                                      icon: const Icon(Icons.forum_outlined),
+                                      activeIcon:
+                                          const Icon(Icons.forum_rounded),
+                                      label: l10n.discussionTitle,
+                                    ),
+                                    BottomNavigationBarItem(
+                                      icon: const Icon(Icons.edit_square),
+                                      label: l10n.write,
+                                    ),
+                                    BottomNavigationBarItem(
+                                      icon: const Icon(Icons.explore_outlined),
+                                      activeIcon:
+                                          const Icon(Icons.explore_rounded),
+                                      label: l10n.explore,
+                                    ),
+                                    BottomNavigationBarItem(
+                                      icon: const Icon(
+                                          Icons.person_outline_rounded),
+                                      label: l10n.profile,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        ],
-                      );
-                    },
-                  ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -384,7 +366,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       final delta = notification.scrollDelta ?? 0;
       final pixels = notification.metrics.pixels;
 
-      if ((pixels <= 50 || pixels >= notification.metrics.maxScrollExtent - 40) &&
+      if ((pixels <= 50 ||
+              pixels >= notification.metrics.maxScrollExtent - 40) &&
           !_navBarVisible.value) {
         _navBarVisible.value = true;
         return false;
@@ -429,7 +412,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       decoration: BoxDecoration(
         color: t.bgCanvas.withValues(alpha: 0.94),
         border: Border(
-          bottom: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+          bottom:
+              BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
       ),
       child: Row(

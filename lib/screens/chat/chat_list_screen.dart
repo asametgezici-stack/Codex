@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -12,7 +11,6 @@ import 'new_message_search_screen.dart';
 
 import 'package:codex_app/screens/chat/tabs/channels_tab.dart';
 import 'package:codex_app/screens/chat/channels/create_channel_screen.dart';
-import '../web/web_chat_screen.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
   const ChatListScreen({super.key});
@@ -59,11 +57,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
-    if (kIsWeb) {
-      return WebChatScreen(isDarkMode: isDarkMode);
-    }
 
     final t = context.folio;
 

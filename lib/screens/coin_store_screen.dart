@@ -279,10 +279,10 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     final isDesktop = kIsWeb || screenWidth >= 900;
 
     final defaultPackages = [
-      {'amount': 50, 'price': isLocalUser ? "₺29.99" : "\$1.99", 'id': 'coin_50'},
-      {'amount': 100, 'price': isLocalUser ? "₺49.99" : "\$3.49", 'id': 'coin_100'},
-      {'amount': 500, 'price': isLocalUser ? "₺199.99" : "\$14.99", 'id': 'coin_500'},
-      {'amount': 1000, 'price': isLocalUser ? "₺349.99" : "\$24.99", 'id': 'coin_1000'},
+      {'amount': 50, 'price': isLocalUser ? "₺49" : "\$0.99", 'id': 'coin_50'},
+      {'amount': 100, 'price': isLocalUser ? "₺89" : "\$1.79", 'id': 'coin_100'},
+      {'amount': 500, 'price': isLocalUser ? "₺399" : "\$7.99", 'id': 'coin_500'},
+      {'amount': 1000, 'price': isLocalUser ? "₺659" : "\$14.99", 'id': 'coin_1000'},
     ];
 
     final t = context.folio;

@@ -12,7 +12,6 @@ import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
 import '../database/models/cached_user.dart';
-import 'web/leaderboard/web_leaderboard_screen.dart';
 
 class LeaderboardScreen extends ConsumerStatefulWidget {
   const LeaderboardScreen({super.key});
@@ -39,9 +38,6 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return const WebLeaderboardScreen();
-    }
     final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
     final metrics = {

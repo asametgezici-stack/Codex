@@ -31,7 +31,6 @@ import '../widgets/story_world/factions_tab.dart';
 import '../widgets/story_world/world_map_tab.dart';
 import '../widgets/story_world/character_relation_map.dart';
 import 'package:codex_app/widgets/dashboard/collaborators_section.dart';
-import 'web/dashboard/web_story_dashboard_screen.dart';
 
 class StoryDashboardScreen extends StatefulWidget {
   final Map<String, dynamic> storyData;
@@ -356,13 +355,17 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       // BİLDİRİM: Takipçilere yeni hikaye haberi ver
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        NotificationService.notifyFollowersOfNewStory(
-          authorId: currentUserId,
-          authorName: user.displayName ?? "Bir Yazar",
-          storyId: widget.storyId!,
-          storyTitle: widget.storyData['title'] ?? "İsimsiz",
-          authorImg: user.photoURL,
-        );
+        try {
+          await NotificationService.notifyFollowersOfNewStory(
+            authorId: currentUserId,
+            authorName: user.displayName ?? "Bir Yazar",
+            storyId: widget.storyId!,
+            storyTitle: widget.storyData['title'] ?? "İsimsiz",
+            authorImg: user.photoURL,
+          );
+        } catch (e) {
+          debugPrint("Publish notification warning: $e");
+        }
       }
 
       if (mounted) {
@@ -658,13 +661,6 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.of(context).size.width;
-    if (kIsWeb) {
-      return WebStoryDashboardScreen(
-        storyData: widget.storyData,
-        storyId: widget.storyId ?? '',
-        isPublished: widget.isPublished,
-      );
-    }
 
     if (screenWidth >= 900) {
       return _buildWebDesktopStudio(context, isDark, l10n);
@@ -1707,8 +1703,15 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               Icons.share_rounded,
               t.inkPrimary,
               () {
-                final shareText =
-                    "$storyTitle - Codex'te oku!\nhttps://codexstories.com/story/${widget.storyId}";
+                final rawSlug = (widget.storyData['authorUsername'] ?? '')
+                    .toString()
+                    .trim()
+                    .replaceAll(RegExp(r'^@+'), '')
+                    .replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '');
+                final shareUrl = rawSlug.isNotEmpty
+                    ? "https://codexstories.com/story/$rawSlug/${widget.storyId}"
+                    : "https://codexstories.com/story/${widget.storyId}";
+                final shareText = "$storyTitle - Codex'te oku!\n$shareUrl";
                 SharePlus.instance.share(
                   ShareParams(text: shareText, subject: storyTitle),
                 );

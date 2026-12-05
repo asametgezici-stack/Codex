@@ -88,13 +88,13 @@ class UserBadgeWidget extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               message: "${l10n.verifiedBadge}\n${l10n.verifiedBadgeDesc}",
               decoration: BoxDecoration(
-                color: Colors.blue.shade900.withValues(alpha: 0.9),
+                color: const Color(0xFFE84A27).withValues(alpha: 0.92),
                 borderRadius: BorderRadius.circular(8),
               ),
               textStyle: const TextStyle(color: Colors.white, fontSize: 12),
               child: Icon(
                 Icons.verified,
-                color: Colors.blue,
+                color: const Color(0xFFE84A27),
                 size: iconSize,
               ),
             ),

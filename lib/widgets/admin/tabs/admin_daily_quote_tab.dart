@@ -576,7 +576,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       stream: _firestore
                           .collection('stories')
                           .where('isPublished', isEqualTo: true)
-                          .limit(50)
+                          .limit(120)
                           .snapshots(),
                       builder: (context, snapshot) {
                         if (!snapshot.hasData) {
@@ -591,7 +591,15 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                               .toLowerCase();
                           if (query.isEmpty) return true;
                           return title.contains(query) || author.contains(query);
-                        }).toList();
+                        }).toList()
+                          ..sort((a, b) {
+                            final aData = a.data() as Map<String, dynamic>;
+                            final bData = b.data() as Map<String, dynamic>;
+                            final aTs = (aData['publishedDate'] ?? aData['createdAt']) as Timestamp?;
+                            final bTs = (bData['publishedDate'] ?? bData['createdAt']) as Timestamp?;
+                            return (bTs?.millisecondsSinceEpoch ?? 0)
+                                .compareTo(aTs?.millisecondsSinceEpoch ?? 0);
+                          });
 
                         if (docs.isEmpty) {
                           return Center(

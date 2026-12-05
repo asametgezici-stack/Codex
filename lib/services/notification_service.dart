@@ -622,8 +622,7 @@ class NotificationService {
         final followersSnap = await q.get();
         if (followersSnap.docs.isEmpty) break;
 
-        final batch = firestore.batch();
-        int ops = 0;
+        final List<Future<void>> writes = [];
         for (final doc in followersSnap.docs) {
           final followerId = doc.id;
           if (followerId == authorId) continue;
@@ -633,24 +632,25 @@ class NotificationService {
               .collection('notifications')
               .doc('new_story_${storyId}_$followerId');
 
-          batch.set(notifRef, {
-            'senderId': currentUid,
-            'title': "Yeni Hikaye: $storyTitle",
-            'body': "$authorName yeni bir hikaye yayınladı: $storyTitle",
-            'type': 'new_story',
-            'senderName': authorName,
-            'senderImg': authorImg,
-            'relatedId': storyId,
-            'storyId': storyId,
-            'storyTitle': storyTitle,
-            'timestamp': FieldValue.serverTimestamp(),
-            'isRead': false,
-            'needsUnreadIncrement': true,
-          });
-          ops++;
+          writes.add(
+            notifRef.set({
+              'senderId': currentUid,
+              'title': "Yeni Hikaye: $storyTitle",
+              'body': "$authorName yeni bir hikaye yayınladı: $storyTitle",
+              'type': 'new_story',
+              'senderName': authorName,
+              'senderImg': authorImg,
+              'relatedId': storyId,
+              'storyId': storyId,
+              'storyTitle': storyTitle,
+              'timestamp': FieldValue.serverTimestamp(),
+              'isRead': false,
+              'needsUnreadIncrement': true,
+            }).catchError((_) {}),
+          );
         }
-        if (ops > 0) {
-          await batch.commit();
+        if (writes.isNotEmpty) {
+          await Future.wait(writes);
         }
         lastDoc = followersSnap.docs.last;
         if (followersSnap.docs.length < 300) break;
@@ -690,8 +690,7 @@ class NotificationService {
         final followersSnap = await q.get();
         if (followersSnap.docs.isEmpty) break;
 
-        final batch = firestore.batch();
-        int ops = 0;
+        final List<Future<void>> writes = [];
         for (final doc in followersSnap.docs) {
           final followerId = doc.id;
           if (followerId == currentUid) continue;
@@ -701,26 +700,27 @@ class NotificationService {
               .collection('notifications')
               .doc('new_chapter_${chapterId}_$followerId');
 
-          batch.set(notifRef, {
-            'senderId': currentUid,
-            'title': "$storyTitle - Yeni Bölüm!",
-            'body': "$chapterTitle yayında! Hemen okumaya başla.",
-            'type': 'new_chapter',
-            'senderName': authorName,
-            'senderImg': authorImg,
-            'relatedId': storyId,
-            'storyId': storyId,
-            'storyTitle': storyTitle,
-            'chapterId': chapterId,
-            'chapterTitle': chapterTitle,
-            'timestamp': FieldValue.serverTimestamp(),
-            'isRead': false,
-            'needsUnreadIncrement': true,
-          });
-          ops++;
+          writes.add(
+            notifRef.set({
+              'senderId': currentUid,
+              'title': "$storyTitle - Yeni Bölüm!",
+              'body': "$chapterTitle yayında! Hemen okumaya başla.",
+              'type': 'new_chapter',
+              'senderName': authorName,
+              'senderImg': authorImg,
+              'relatedId': storyId,
+              'storyId': storyId,
+              'storyTitle': storyTitle,
+              'chapterId': chapterId,
+              'chapterTitle': chapterTitle,
+              'timestamp': FieldValue.serverTimestamp(),
+              'isRead': false,
+              'needsUnreadIncrement': true,
+            }).catchError((_) {}),
+          );
         }
-        if (ops > 0) {
-          await batch.commit();
+        if (writes.isNotEmpty) {
+          await Future.wait(writes);
         }
         lastDoc = followersSnap.docs.last;
         if (followersSnap.docs.length < 300) break;

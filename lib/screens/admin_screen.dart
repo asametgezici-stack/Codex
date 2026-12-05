@@ -13,7 +13,6 @@ import '../widgets/skeleton/skeleton_loaders.dart';
 
 import '../services/admin_service.dart';
 import '../services/user_repair_service.dart';
-import 'web/admin/web_admin_screen.dart';
 
 import '../widgets/admin/tabs/admin_dashboard_tab.dart';
 import '../widgets/admin/tabs/admin_sales_tab.dart';
@@ -423,10 +422,6 @@ class _AdminScreenState extends State<AdminScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return const WebAdminScreen();
-    }
-
     final t = context.folio;
     final currentUser = FirebaseAuth.instance.currentUser;
     if (currentUser == null) {

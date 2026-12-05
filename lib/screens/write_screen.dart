@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -18,7 +17,6 @@ import 'create_story_screen.dart';
 import 'writing_streak_screen.dart';
 import 'writing_marathon_screen.dart';
 import 'quote_studio_screen.dart';
-import 'web/write/web_write_screen.dart';
 import '../widgets/writer/author_story_card.dart';
 import '../widgets/writer/writer_stats_card.dart';
 import '../services/hive_cache_service.dart';
@@ -180,10 +178,6 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return const WebWriteScreen();
-    }
-
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
 

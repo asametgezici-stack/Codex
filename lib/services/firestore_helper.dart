@@ -7,6 +7,20 @@ class FirestoreHelper {
   static final Map<String, DateTime> _lastDocRefresh = {};
   static final Map<String, Future<QuerySnapshot>> _inFlightQueries = {};
   static final Map<String, Future<DocumentSnapshot>> _inFlightDocs = {};
+  static DateTime? _forcedRefreshUntil;
+
+  /// Triggers an immediate server fetch window (e.g. on user pull-to-refresh)
+  /// so cross-platform updates (Web -> Mobile) reflect instantaneously.
+  static void requestNextServerRefresh({
+    Duration window = const Duration(seconds: 6),
+  }) {
+    _forcedRefreshUntil = DateTime.now().add(window);
+    _lastQueryRefresh.clear();
+    _lastDocRefresh.clear();
+  }
+
+  static bool get _shouldForceServer =>
+      _forcedRefreshUntil != null && DateTime.now().isBefore(_forcedRefreshUntil!);
 
   /// Reads from Firestore local persistence cache first when available,
   /// and throttles background server refreshes by [refreshInterval] to
@@ -18,7 +32,7 @@ class FirestoreHelper {
   }) async {
     final key = query.parameters.toString();
 
-    if (forceRefresh) {
+    if (forceRefresh || _shouldForceServer) {
       return _fetchQueryWithDedup(query, key);
     }
 
@@ -82,7 +96,7 @@ class FirestoreHelper {
   }) async {
     final key = ref.path;
 
-    if (forceRefresh) {
+    if (forceRefresh || _shouldForceServer) {
       return _fetchDocWithDedup(ref, key);
     }
 

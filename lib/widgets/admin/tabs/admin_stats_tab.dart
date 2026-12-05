@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-import '../../../screens/web/profile/web_public_profile_screen.dart';
 import '../../../screens/public_profile_screen.dart';
-import '../../../screens/web/story_detail/web_story_detail_screen.dart';
 import '../../../screens/story_detail_screen.dart';
 import '../../author_avatar.dart';
 
@@ -389,48 +386,26 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
 
   void _navigateToUserProfile(String userId) {
     if (userId.isEmpty) return;
-    if (kIsWeb) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => WebPublicProfileScreen(userId: userId),
-        ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PublicProfileScreen(userId: userId),
-        ),
-      );
-    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PublicProfileScreen(userId: userId),
+      ),
+    );
   }
 
   void _navigateToStory(String storyId, String title, String cover) {
     if (storyId.isEmpty) return;
-    if (kIsWeb) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => WebStoryDetailScreen(
-            storyId: storyId,
-            storyTitle: title,
-            imageUrl: cover,
-          ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => StoryDetailScreen(
+          storyId: storyId,
+          storyTitle: title,
+          imageUrl: cover,
         ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => StoryDetailScreen(
-            storyId: storyId,
-            storyTitle: title,
-            imageUrl: cover,
-          ),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   @override

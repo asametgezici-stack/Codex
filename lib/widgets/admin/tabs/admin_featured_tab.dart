@@ -149,19 +149,47 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
               return StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection('stories')
-                    .where('language', isEqualTo: _selectedLanguage)
-                    .orderBy('publishedDate', descending: true)
+                    .orderBy('createdAt', descending: true)
+                    .limit(300)
                     .snapshots(),
                 builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Hikayeler yüklenemedi: ${snapshot.error}',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    );
+                  }
                   if (!snapshot.hasData)
                     return const SearchResultSkeleton();
+                  final targetLang = _selectedLanguage.toLowerCase();
                   final filteredDocs = snapshot.data!.docs.where((doc) {
                     final data = doc.data() as Map<String, dynamic>;
+                    final docLang = (data['language'] ?? 'tr')
+                        .toString()
+                        .trim()
+                        .toLowerCase();
+                    if (docLang.isNotEmpty && docLang != targetLang) {
+                      return false;
+                    }
                     return (data['title'] ?? "")
                         .toString()
                         .toLowerCase()
                         .contains(_bookSearchQuery.toLowerCase());
-                  }).toList();
+                  }).toList()
+                    ..sort((a, b) {
+                      final aData = a.data() as Map<String, dynamic>;
+                      final bData = b.data() as Map<String, dynamic>;
+                      final aTs = (aData['publishedDate'] ?? aData['createdAt']) as Timestamp?;
+                      final bTs = (bData['publishedDate'] ?? bData['createdAt']) as Timestamp?;
+                      final aMs = aTs?.millisecondsSinceEpoch ?? 0;
+                      final bMs = bTs?.millisecondsSinceEpoch ?? 0;
+                      return bMs.compareTo(aMs);
+                    });
                   return ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount: filteredDocs.length,

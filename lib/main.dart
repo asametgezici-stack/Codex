@@ -46,7 +46,6 @@ import 'theme/app_theme.dart';
 import 'theme/mobile_folio_theme.dart';
 import 'providers/theme_mode_provider.dart';
 import 'providers/locale_provider.dart';
-import 'utils/web_url_helper.dart';
 import 'utils/fallback_localization_delegates.dart';
 
 final audioPlayerProvider = Provider((ref) => MusicService.instance);
@@ -74,15 +73,11 @@ final ValueNotifier<bool> adSdkReady = ValueNotifier(false);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {
-    WebUrlHelper.initUrlStrategy();
-  } else {
-    // Google Play Fotoğraf ve Video İzinleri Politikası uyumu: Android Photo Picker zorunlu kullanımı
-    final ImagePickerPlatform imagePickerImplementation =
-        ImagePickerPlatform.instance;
-    if (imagePickerImplementation is ImagePickerAndroid) {
-      imagePickerImplementation.useAndroidPhotoPicker = true;
-    }
+  // Google Play Fotoğraf ve Video İzinleri Politikası uyumu: Android Photo Picker zorunlu kullanımı
+  final ImagePickerPlatform imagePickerImplementation =
+      ImagePickerPlatform.instance;
+  if (imagePickerImplementation is ImagePickerAndroid) {
+    imagePickerImplementation.useAndroidPhotoPicker = true;
   }
 
   // Android 15+ edge-to-edge support (no deprecated system bar color APIs)

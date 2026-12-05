@@ -1,0 +1,572 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  addDoc,
+  arrayRemove,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  increment,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+} from "firebase/firestore";
+import {
+  ChevronDown,
+  ChevronUp,
+  CornerDownRight,
+  Heart,
+  MessageSquare,
+  Send,
+  Trash2,
+  User as UserIcon,
+  X,
+} from "lucide-react";
+import { useAuth } from "./AuthProvider";
+import { DiscussionPostActions } from "./DiscussionPostActions";
+import { SafeImg } from "./SafeImg";
+import { formatRelativeTr } from "@/lib/content-parser";
+import { db } from "@/lib/firebase-client";
+import { DiscussionComment } from "@/lib/types";
+
+interface ReplyItem {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorImage: string;
+  content: string;
+  timestamp: string;
+  likes: string[];
+}
+
+interface DiscussionDetailClientProps {
+  postId: string;
+  postTitle: string;
+  postAuthorId?: string;
+  postAuthorName?: string;
+  postAuthorImage?: string;
+  postContent?: string;
+  postImageUrl?: string;
+  category?: string;
+  initialLikes: string[];
+  initialReposts?: string[];
+  views?: number;
+  initialComments: DiscussionComment[];
+}
+
+export function DiscussionDetailClient({
+  postId,
+  postTitle,
+  postAuthorId = "",
+  postAuthorName = "Okur",
+  postAuthorImage = "",
+  postContent = "",
+  postImageUrl = "",
+  category = "Genel",
+  initialLikes,
+  initialReposts = [],
+  views = 0,
+  initialComments,
+}: DiscussionDetailClientProps) {
+  const router = useRouter();
+  const { user, profile } = useAuth();
+  const [comments, setComments] = useState<DiscussionComment[]>(initialComments);
+  const [draft, setDraft] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Nested reply state (matching mobile DiscussionDetailScreen)
+  const [replyTarget, setReplyTarget] = useState<{
+    commentId: string;
+    authorName: string;
+  } | null>(null);
+  const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
+  const [repliesMap, setRepliesMap] = useState<Record<string, ReplyItem[]>>({});
+
+  // Auto increment view count once per session (matching mobile)
+  useEffect(() => {
+    try {
+      const k = `viewed_disc_${postId}`;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, "1");
+      updateDoc(doc(db, "discussions", postId), { views: increment(1) }).catch(() => {});
+    } catch {}
+  }, [postId]);
+
+  const canModeratePost = Boolean(
+    user &&
+      (postAuthorId === user.uid ||
+        profile?.role === "admin" ||
+        profile?.isAdmin === true)
+  );
+
+  const loadRepliesFor = async (commentId: string) => {
+    const snap = await getDocs(
+      query(
+        collection(db, "discussions", postId, "comments", commentId, "replies"),
+        orderBy("timestamp", "asc")
+      )
+    ).catch(() => null);
+    if (!snap) return;
+    setRepliesMap((prev) => ({
+      ...prev,
+      [commentId]: snap.docs.map((d) => {
+        const rd = d.data();
+        const tsVal = rd.timestamp?.toDate?.()
+          ? rd.timestamp.toDate().toISOString()
+          : "";
+        return {
+          id: d.id,
+          authorId: String(rd.authorId || ""),
+          authorName: String(rd.authorName || "Okur"),
+          authorImage: String(rd.authorImage || ""),
+          content: String(rd.content || ""),
+          timestamp: tsVal,
+          likes: Array.isArray(rd.likes) ? rd.likes.map(String) : [],
+        };
+      }),
+    }));
+  };
+
+  const toggleReplies = async (commentId: string) => {
+    const nextOpen = !expandedReplies[commentId];
+    setExpandedReplies((p) => ({ ...p, [commentId]: nextOpen }));
+    if (nextOpen && !repliesMap[commentId]) {
+      await loadRepliesFor(commentId);
+    }
+  };
+
+  const handleSubmitCommentOrReply = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || !user || submitting) return;
+    setSubmitting(true);
+    try {
+      const authorName =
+        profile?.name ||
+        user.displayName ||
+        user.email?.split("@")[0] ||
+        "Okur";
+      const authorImage = profile?.profilePic || user.photoURL || "";
+
+      if (replyTarget) {
+        const ref = await addDoc(
+          collection(db, "discussions", postId, "comments", replyTarget.commentId, "replies"),
+          {
+            authorId: user.uid,
+            authorName,
+            authorImage,
+            content: text,
+            timestamp: serverTimestamp(),
+            likes: [],
+          }
+        );
+        await updateDoc(
+          doc(db, "discussions", postId, "comments", replyTarget.commentId),
+          { replyCount: increment(1) }
+        ).catch(() => {});
+        await updateDoc(doc(db, "discussions", postId), {
+          popularityScore: increment(1),
+        }).catch(() => {});
+
+        const newReply: ReplyItem = {
+          id: ref.id,
+          authorId: user.uid,
+          authorName,
+          authorImage,
+          content: text,
+          timestamp: new Date().toISOString(),
+          likes: [],
+        };
+        setRepliesMap((p) => ({
+          ...p,
+          [replyTarget.commentId]: [...(p[replyTarget.commentId] || []), newReply],
+        }));
+        setComments((p) =>
+          p.map((c) =>
+            c.id === replyTarget.commentId
+              ? { ...c, replyCount: (c.replyCount || 0) + 1 }
+              : c
+          )
+        );
+        setExpandedReplies((p) => ({ ...p, [replyTarget.commentId]: true }));
+        setReplyTarget(null);
+        setDraft("");
+      } else {
+        const ref = await addDoc(collection(db, "discussions", postId, "comments"), {
+          authorId: user.uid,
+          authorName,
+          authorImage,
+          content: text,
+          timestamp: serverTimestamp(),
+          likes: [],
+          replyCount: 0,
+        });
+
+        await updateDoc(doc(db, "discussions", postId), {
+          commentCount: increment(1),
+          popularityScore: increment(2),
+        }).catch(() => {});
+
+        setComments((prev) => [
+          {
+            id: ref.id,
+            authorId: user.uid,
+            authorName,
+            authorImage,
+            content: text,
+            timestamp: new Date().toISOString(),
+            likes: [],
+            replyCount: 0,
+          },
+          ...prev,
+        ]);
+        setDraft("");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleToggleCommentLike = async (c: DiscussionComment) => {
+    if (!user) return;
+    const liked = c.likes.includes(user.uid);
+    setComments((prev) =>
+      prev.map((item) =>
+        item.id === c.id
+          ? {
+              ...item,
+              likes: liked
+                ? item.likes.filter((x) => x !== user.uid)
+                : [...item.likes, user.uid],
+            }
+          : item
+      )
+    );
+    await updateDoc(doc(db, "discussions", postId, "comments", c.id), {
+      likes: liked ? arrayRemove(user.uid) : arrayUnion(user.uid),
+    }).catch(() => {});
+  };
+
+  const handleToggleReplyLike = async (commentId: string, r: ReplyItem) => {
+    if (!user) return;
+    const liked = r.likes.includes(user.uid);
+    setRepliesMap((prev) => ({
+      ...prev,
+      [commentId]: (prev[commentId] || []).map((item) =>
+        item.id === r.id
+          ? {
+              ...item,
+              likes: liked
+                ? item.likes.filter((x) => x !== user.uid)
+                : [...item.likes, user.uid],
+            }
+          : item
+      ),
+    }));
+    await updateDoc(
+      doc(db, "discussions", postId, "comments", commentId, "replies", r.id),
+      { likes: liked ? arrayRemove(user.uid) : arrayUnion(user.uid) }
+    ).catch(() => {});
+  };
+
+  const handleDeleteDiscussion = async () => {
+    if (!canModeratePost) return;
+    if (!confirm("Bu tartışmayı ve tüm yorumlarını kalıcı olarak silmek istiyor musun?")) {
+      return;
+    }
+    try {
+      await deleteDoc(doc(db, "discussions", postId));
+      router.push("/discussions");
+    } catch {
+      alert("Tartışma silinemedi.");
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!user || !confirm("Bu yorumu silmek istiyor musun?")) return;
+    try {
+      await deleteDoc(doc(db, "discussions", postId, "comments", commentId));
+      setComments((prev) => prev.filter((item) => item.id !== commentId));
+    } catch {
+      alert("Yorum silinemedi.");
+    }
+  };
+
+  const handleDeleteReply = async (commentId: string, replyId: string) => {
+    if (!user || !confirm("Bu yanıtı silmek istiyor musun?")) return;
+    try {
+      await deleteDoc(
+        doc(db, "discussions", postId, "comments", commentId, "replies", replyId)
+      );
+      setRepliesMap((prev) => ({
+        ...prev,
+        [commentId]: (prev[commentId] || []).filter((x) => x.id !== replyId),
+      }));
+      await updateDoc(doc(db, "discussions", postId, "comments", commentId), {
+        replyCount: increment(-1),
+      }).catch(() => {});
+    } catch {}
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="folio-bento p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 min-w-[260px]">
+          <DiscussionPostActions
+            postId={postId}
+            postTitle={postTitle}
+            postAuthorId={postAuthorId}
+            postAuthorName={postAuthorName}
+            postAuthorImage={postAuthorImage}
+            postContent={postContent}
+            postImageUrl={postImageUrl}
+            category={category}
+            initialLikes={initialLikes}
+            initialReposts={initialReposts}
+            commentCount={comments.length}
+            views={views}
+          />
+        </div>
+        {canModeratePost && (
+          <button
+            type="button"
+            onClick={handleDeleteDiscussion}
+            className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs !text-[var(--status-danger)] !border-[var(--status-danger)]/40"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Tartışmayı Sil</span>
+          </button>
+        )}
+      </div>
+
+      <section id="comments" className="folio-bento p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-coral" />
+            <h2 className="folio-display text-lg font-bold">
+              Yanıtlar ve Yorumlar
+            </h2>
+          </div>
+          <span className="folio-badge">{comments.length}</span>
+        </div>
+
+        {user ? (
+          <form onSubmit={handleSubmitCommentOrReply} className="space-y-3">
+            {replyTarget && (
+              <div className="flex items-center justify-between rounded-[10px] border border-coral/40 bg-[var(--signal-coral)]/8 px-3 py-2 text-xs">
+                <span className="font-semibold text-coral inline-flex items-center gap-1.5">
+                  <CornerDownRight className="h-3.5 w-3.5" />
+                  {replyTarget.authorName} adlı kişiye yanıt veriliyor
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReplyTarget(null)}
+                  className="text-ink-muted hover:text-ink-primary cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={3}
+              placeholder={
+                replyTarget
+                  ? `${replyTarget.authorName} için yanıtını yaz...`
+                  : "Tartışmaya görüşünü ekle..."
+              }
+              className="w-full rounded-[14px] border border-border-subtle bg-canvas p-3 text-sm focus:border-coral focus:outline-none"
+            />
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={!draft.trim() || submitting}
+                className="folio-btn folio-btn-coral disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+                <span>
+                  {submitting
+                    ? "Gönderiliyor..."
+                    : replyTarget
+                      ? "Yanıtı Gönder"
+                      : "Yorum Gönder"}
+                </span>
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="folio-bento-elevated p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm text-ink-secondary">
+              Bu tartışmaya yanıt vermek için giriş yap.
+            </span>
+            <Link
+              href={`/login?next=${encodeURIComponent(`/discussion/${postId}`)}`}
+              className="folio-btn folio-btn-coral !py-2 !px-4"
+            >
+              Giriş Yap
+            </Link>
+          </div>
+        )}
+
+        <div className="divide-y divide-border-subtle">
+          {comments.map((c) => {
+            const cLiked = !!(user && c.likes.includes(user.uid));
+            const replies = repliesMap[c.id] || [];
+            const showReplies = expandedReplies[c.id] === true;
+            return (
+              <div key={c.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+                <div className="flex gap-3">
+                  <div className="h-9 w-9 rounded-full border border-border-subtle bg-elevated overflow-hidden shrink-0 flex items-center justify-center">
+                    <SafeImg
+                      src={c.authorImage}
+                      alt={c.authorName}
+                      className="h-full w-full object-cover"
+                      fallback={<UserIcon className="h-4 w-4 text-ink-secondary" />}
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      {c.authorId ? (
+                        <Link
+                          href={`/user/${c.authorId}`}
+                          className="text-sm font-bold text-ink-primary hover:text-coral truncate"
+                        >
+                          {c.authorName}
+                        </Link>
+                      ) : (
+                        <span className="text-sm font-bold">{c.authorName}</span>
+                      )}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="folio-mono text-[11px] text-ink-muted">
+                          {formatRelativeTr(c.timestamp)}
+                        </span>
+                        {user && (c.authorId === user.uid || canModeratePost) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteComment(c.id)}
+                            title="Yorumu Sil"
+                            className="text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-sm leading-relaxed text-ink-secondary whitespace-pre-wrap">
+                      {c.content}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCommentLike(c)}
+                        className={`inline-flex items-center gap-1 cursor-pointer ${
+                          cLiked ? "text-coral font-bold" : "hover:text-coral"
+                        }`}
+                      >
+                        <Heart className={`h-3.5 w-3.5 ${cLiked ? "fill-current" : ""}`} />
+                        <span>{c.likes.length}</span>
+                      </button>
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReplyTarget({ commentId: c.id, authorName: c.authorName })
+                          }
+                          className="inline-flex items-center gap-1 hover:text-ink-primary cursor-pointer"
+                        >
+                          <CornerDownRight className="h-3.5 w-3.5" />
+                          <span>Yanıtla</span>
+                        </button>
+                      )}
+                      {c.replyCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleReplies(c.id)}
+                          className="inline-flex items-center gap-1 text-coral font-semibold cursor-pointer"
+                        >
+                          {showReplies ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                          <span>
+                            {showReplies
+                              ? "Yanıtları Gizle"
+                              : `${c.replyCount} Yanıtı Gör`}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {showReplies && replies.length > 0 && (
+                  <div className="ml-8 pl-4 border-l-2 border-border-subtle space-y-3">
+                    {replies.map((r) => {
+                      const rLiked = !!(user && r.likes.includes(user.uid));
+                      return (
+                        <div key={r.id} className="flex gap-2.5 text-sm">
+                          <div className="h-7 w-7 rounded-full bg-elevated overflow-hidden shrink-0">
+                            <SafeImg
+                              src={r.authorImage}
+                              alt={r.authorName}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0 space-y-0.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <Link
+                                href={`/user/${r.authorId}`}
+                                className="text-xs font-bold hover:text-coral truncate"
+                              >
+                                {r.authorName}
+                              </Link>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="folio-mono text-[10px] text-ink-muted">
+                                  {formatRelativeTr(r.timestamp)}
+                                </span>
+                                {user && (r.authorId === user.uid || canModeratePost) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteReply(c.id, r.id)}
+                                    className="text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <p className="text-xs text-ink-secondary whitespace-pre-wrap">
+                              {r.content}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleReplyLike(c.id, r)}
+                              className={`inline-flex items-center gap-1 text-[11px] cursor-pointer pt-0.5 ${
+                                rLiked ? "text-coral font-bold" : "text-ink-muted hover:text-coral"
+                              }`}
+                            >
+                              <Heart className={`h-3 w-3 ${rLiked ? "fill-current" : ""}`} />
+                              <span>{r.likes.length}</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,8 +8,6 @@ import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
-
-import 'web/profile/web_settings_screen.dart';
 
 import 'wallet_screen.dart';
 import 'admin_screen.dart';
@@ -434,9 +431,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (kIsWeb) {
-      return const WebSettingsScreen();
-    }
 
     final user = FirebaseAuth.instance.currentUser;
     final t = context.folio;
@@ -547,9 +541,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 _buildSettingTile(
                   icon: Icons.verified_rounded,
-                  iconColor: isVerified ? Colors.blue : (isVerRequested ? Colors.orange : Colors.grey),
+                  iconColor: isVerified ? const Color(0xFFE84A27) : (isVerRequested ? Colors.orange : Colors.grey),
                   title: isVerified ? l10n.verificationActive : (isVerRequested ? l10n.verificationPending : l10n.verificationApply),
-                  trailing: isVerified ? const Icon(Icons.check_circle_rounded, color: Colors.blue, size: 20) : null,
+                  trailing: isVerified ? const Icon(Icons.verified_rounded, color: Color(0xFFE84A27), size: 20) : null,
                   isDark: isDark,
                   onTap: (isVerified || isVerRequested)
                       ? null

@@ -462,7 +462,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (snapshot.docs.isNotEmpty) _lastStoryDocument = snapshot.docs.last;
         if (snapshot.docs.length < 25) _hasMoreStories = false;
       } else {
-        final cleanQuery = _searchQuery.trim().toLowerCase();
+        final cleanQuery = _searchQuery
+            .trim()
+            .replaceAll('İ', 'i')
+            .replaceAll('I', 'ı')
+            .toLowerCase()
+            .replaceAll('\u0307', '');
+        final foldTr = (String s) => s
+            .replaceAll('İ', 'i')
+            .replaceAll('I', 'ı')
+            .toLowerCase()
+            .replaceAll('\u0307', '')
+            .replaceAll('ı', 'i')
+            .replaceAll('ş', 's')
+            .replaceAll('ğ', 'g')
+            .replaceAll('ü', 'u')
+            .replaceAll('ö', 'o')
+            .replaceAll('ç', 'c');
+        final foldedQuery = foldTr(_searchQuery.trim());
         if (cleanQuery.isEmpty) {
           if (mounted) setState(() => _loadingMoreStories = false);
           return;
@@ -470,7 +487,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (isInitial && cleanQuery.length >= 2) {
           AppDatabase.addSearchToHistory(cleanQuery);
         }
-        // Search ALL stories (no language filter)
+        // Search ALL stories (prefix + keywords + recent substring/author fallback)
         Query titleQuery = collectionRef
             .where('isPublished', isEqualTo: true)
             .orderBy('title_lowercase')
@@ -484,10 +501,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             .where('isPublished', isEqualTo: true)
             .where('tags', arrayContains: cleanQuery)
             .limit(10);
-        final results = await Future.wait(
-            [titleQuery.get(), if (isInitial) tagQuery.get()]);
+        Query keywordQuery = collectionRef
+            .where('isPublished', isEqualTo: true)
+            .where('keywords', arrayContains: cleanQuery)
+            .limit(15);
+        Query recentQuery = collectionRef
+            .where('isPublished', isEqualTo: true)
+            .orderBy('publishedDate', descending: true)
+            .limit(60);
+        final results = await Future.wait([
+          titleQuery.get(),
+          if (isInitial) tagQuery.get(),
+          if (isInitial) keywordQuery.get(),
+          if (isInitial) recentQuery.get(),
+        ]);
         final titleSnap = results[0];
         final tagSnap = (isInitial && results.length > 1) ? results[1] : null;
+        final keywordSnap = (isInitial && results.length > 2) ? results[2] : null;
+        final recentSnap = (isInitial && results.length > 3) ? results[3] : null;
         final Map<String, DocumentSnapshot> uniqueDocs = {};
         for (var doc in titleSnap.docs) {
           uniqueDocs[doc.id] = doc;
@@ -495,6 +526,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (tagSnap != null) {
           for (var doc in tagSnap.docs) {
             uniqueDocs.putIfAbsent(doc.id, () => doc);
+          }
+        }
+        if (keywordSnap != null) {
+          for (var doc in keywordSnap.docs) {
+            uniqueDocs.putIfAbsent(doc.id, () => doc);
+          }
+        }
+        if (recentSnap != null) {
+          for (var doc in recentSnap.docs) {
+            final d = doc.data() as Map<String, dynamic>;
+            final t = foldTr((d['title'] ?? '').toString());
+            final a = foldTr((d['authorName'] ?? '').toString());
+            final s = foldTr((d['summary'] ?? '').toString());
+            if (t.contains(foldedQuery) || a.contains(foldedQuery) || s.contains(foldedQuery)) {
+              uniqueDocs.putIfAbsent(doc.id, () => doc);
+            }
           }
         }
         fetchedDocs = uniqueDocs.values.toList();

@@ -9,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:crypto/crypto.dart';
 import 'firestore_helper.dart';
@@ -67,13 +68,38 @@ class AuthService {
   Future<OAuthCredential?> obtainGoogleCredential({
     bool clearCachedSession = true,
   }) async {
-    if (clearCachedSession) {
-      try {
-        await _googleSignIn.signOut();
-      } catch (_) {}
+    Future<GoogleSignInAccount?> tryInteractiveSignIn(GoogleSignIn client) async {
+      if (clearCachedSession) {
+        try {
+          await client.signOut();
+        } catch (_) {}
+      }
+      return client.signIn();
     }
 
-    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    GoogleSignInAccount? googleUser;
+    try {
+      googleUser = await tryInteractiveSignIn(_googleSignIn);
+    } on PlatformException catch (e) {
+      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      // ApiException: 10 (DEVELOPER_ERROR) — retry once using default_web_client_id
+      if (!kIsWeb && (msg.contains('sign_in_failed') || msg.contains('apiexception: 10') || msg.contains(': 10'))) {
+        try {
+          final fallbackClient = GoogleSignIn(scopes: ['email']);
+          googleUser = await tryInteractiveSignIn(fallbackClient);
+        } on PlatformException catch (fallbackErr) {
+          throw FirebaseAuthException(
+            code: 'google-developer-error',
+            message:
+                'Google ile giriş yapılandırma hatası (ApiException: 10). '
+                'APK imzasının SHA-1 parmak izini Firebase Console > Android (com.codex.story.official) ile eşleştirin. '
+                'Detay: ${fallbackErr.message ?? e.message}',
+          );
+        }
+      } else {
+        rethrow;
+      }
+    }
     if (googleUser == null) return null;
 
     final GoogleSignInAuthentication googleAuth =

@@ -176,7 +176,7 @@ class _PopularAuthorsSectionState extends State<PopularAuthorsSection> {
                             Icon(
                               Icons.verified_rounded,
                               size: 12,
-                              color: t.petrolTeal,
+                              color: t.signalCoral,
                             ),
                           ],
                         ],

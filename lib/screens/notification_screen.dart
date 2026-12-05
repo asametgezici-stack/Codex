@@ -16,7 +16,6 @@ import '../services/feedback_service.dart';
 import '../widgets/notification/notification_tile.dart';
 import '../widgets/notification/feedback_message_tile.dart';
 import '../services/hive_cache_service.dart';
-import 'web/notification/web_notification_screen.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -204,9 +203,6 @@ class _NotificationScreenState extends State<NotificationScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return const WebNotificationScreen();
-    }
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
     if (currentUserId.isEmpty) {

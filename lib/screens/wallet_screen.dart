@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -27,6 +28,57 @@ class _WalletScreenState extends State<WalletScreen> {
 
   final double minWithdrawTL = 200.0;
   final double minWithdrawUSD = 25.0;
+  final Map<String, String> _supporterNameCache = {};
+
+  bool _isValidTurkishIban(String raw) {
+    final clean = raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+    if (!RegExp(r'^TR\d{24}$').hasMatch(clean)) return false;
+    final rearranged = clean.substring(4) + clean.substring(0, 4);
+    int remainder = 0;
+    for (int i = 0; i < rearranged.length; i++) {
+      final code = rearranged.codeUnitAt(i);
+      final chunk = (code >= 65 && code <= 90)
+          ? (code - 55).toString()
+          : rearranged[i];
+      for (int j = 0; j < chunk.length; j++) {
+        remainder = (remainder * 10 + int.parse(chunk[j])) % 97;
+      }
+    }
+    return remainder == 1;
+  }
+
+  Future<String> _resolveSupporterName(
+    String? rawName,
+    String? readerId,
+  ) async {
+    final clean = (rawName ?? '').trim();
+    if (clean.isNotEmpty &&
+        clean.toLowerCase() != 'null' &&
+        clean != 'Okur' &&
+        clean != 'Okuyucu') {
+      return clean;
+    }
+    final uid = (readerId ?? '').trim();
+    if (uid.isEmpty) return 'Bir Okur';
+    if (_supporterNameCache.containsKey(uid)) {
+      return _supporterNameCache[uid]!;
+    }
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+      final uData = snap.data();
+      final resolved = (uData?['name'] ?? uData?['username'] ?? '')
+          .toString()
+          .trim();
+      final finalName = resolved.isNotEmpty ? resolved : 'Bir Okur';
+      _supporterNameCache[uid] = finalName;
+      return finalName;
+    } catch (_) {
+      return 'Bir Okur';
+    }
+  }
 
   bool get isLocalUser =>
       WidgetsBinding.instance.platformDispatcher.locale.countryCode == 'TR';
@@ -429,6 +481,17 @@ class _WalletScreenState extends State<WalletScreen> {
                               return;
                             }
 
+                            if (isLocalUser && !_isValidTurkishIban(paymentInfo)) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli IBAN girin.',
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+
                             if (reqAmount < currentLimit) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -453,18 +516,18 @@ class _WalletScreenState extends State<WalletScreen> {
                                 ScaffoldMessenger.of(context);
                             setModalState(() => isLoading = true);
                             try {
-                              await FirebaseFirestore.instance
-                                  .collection('withdrawal_requests')
-                                  .add({
-                                'userId': uid,
+                              final res = await FirebaseFunctions.instance
+                                  .httpsCallable('requestWithdrawal')
+                                  .call({
                                 'fullName': fullName,
                                 'paymentInfo': paymentInfo,
-                                'iban': paymentInfo,
                                 'amount': reqAmount,
-                                'currency': currencySym,
-                                'status': 'pending',
-                                'requestedAt': FieldValue.serverTimestamp(),
+                                'currency': isLocalUser ? 'TL' : 'USD',
                               });
+                              final resData = res.data as Map?;
+                              if (resData?['success'] != true) {
+                                throw Exception(l10n.insufficientBalance);
+                              }
 
                               if (ctx.mounted) {
                                 Navigator.pop(ctx);
@@ -1069,15 +1132,32 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            isSub
-                                ? "${tx['readerName']} - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
-                                : "${tx['readerName']} ${l10n.tipSent}",
-                            style: FolioTypography.display(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: t.inkPrimary,
+                          FutureBuilder<String>(
+                            future: _resolveSupporterName(
+                              tx['readerName']?.toString(),
+                              (tx['readerId'] ?? tx['userId'])?.toString(),
                             ),
+                            builder: (context, nameSnap) {
+                              final supporter = nameSnap.data ??
+                                  ((tx['readerName']?.toString().trim().isNotEmpty ??
+                                          false)
+                                      ? tx['readerName'].toString().trim()
+                                      : 'Bir Okur');
+                              final txType = (tx['type'] ?? '').toString();
+                              final labelText = isSub
+                                  ? "$supporter - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
+                                  : txType == 'patronage'
+                                      ? "$supporter · Melek Destekçi (${tx['storyTitle'] ?? ''})"
+                                      : "$supporter ${l10n.tipSent}";
+                              return Text(
+                                labelText,
+                                style: FolioTypography.display(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.inkPrimary,
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 3),
                           Text(

@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/story_teaser.dart';
 import 'discover_feed_item.dart';
 import 'create_teaser_screen.dart';
-import 'web/codys/web_codys_screen.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/mobile/folio_bento.dart';
@@ -217,10 +216,6 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return const WebCodysScreen();
-    }
-
     final l10n = AppLocalizations.of(context)!;
     const tDark = FolioTokens.dark;
 

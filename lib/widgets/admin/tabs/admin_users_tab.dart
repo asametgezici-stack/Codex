@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,7 +9,6 @@ import '../../../widgets/author_avatar.dart';
 import '../../../widgets/user_badge_widget.dart';
 import '../../skeleton/skeleton_loaders.dart';
 import '../../../screens/public_profile_screen.dart';
-import '../../../screens/web/profile/web_public_profile_screen.dart';
 
 class AdminUsersTab extends StatefulWidget {
   final Function(String userId, String userName)? onShowNotification;
@@ -40,21 +38,12 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
 
   void _navigateToUserProfile(String userId) {
     if (userId.isEmpty) return;
-    if (kIsWeb) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => WebPublicProfileScreen(userId: userId),
-        ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PublicProfileScreen(userId: userId),
-        ),
-      );
-    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PublicProfileScreen(userId: userId),
+      ),
+    );
   }
 
   Future<void> _editUserRank(DocumentSnapshot doc) async {

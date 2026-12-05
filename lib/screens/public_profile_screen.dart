@@ -15,10 +15,8 @@ import '../widgets/profile/tabs/boards_tab.dart';
 import '../widgets/profile/tabs/discussions_tab.dart';
 import '../widgets/profile/tabs/reading_lists_tab.dart';
 import '../widgets/profile/tabs/achievements_tab.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import '../services/discussion_service.dart';
 import '../services/wallet_service.dart';
-import 'web/profile/web_public_profile_screen.dart';
 
 class PublicProfileScreen extends StatefulWidget {
   final String userId;
@@ -487,10 +485,6 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return WebPublicProfileScreen(userId: widget.userId);
-    }
-
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 

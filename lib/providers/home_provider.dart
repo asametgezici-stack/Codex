@@ -19,7 +19,7 @@ final Map<String, Future<Map<String, dynamic>?>> _inFlightFeedDocs = {};
 
 Future<Map<String, dynamic>?> _getAggregatedHomeFeedDoc(String lang) async {
   final cacheKey = '${HiveCacheService.keyHome}aggregated_$lang';
-  final cached = HiveCacheService.get(cacheKey, maxAgeMinutes: 45);
+  final cached = HiveCacheService.get(cacheKey, maxAgeMinutes: 3);
   if (cached != null && cached['_isStale'] != true) {
     return cached;
   }
@@ -33,7 +33,7 @@ Future<Map<String, dynamic>?> _getAggregatedHomeFeedDoc(String lang) async {
         FirebaseFirestore.instance
             .collection('app_config')
             .doc('home_feed_$lang'),
-        refreshInterval: const Duration(minutes: 30),
+        refreshInterval: const Duration(minutes: 2),
       );
       if (!doc.exists || doc.data() == null) return cached;
       final data = Map<String, dynamic>.from(doc.data()! as Map);
@@ -242,7 +242,7 @@ Future<List<Map<String, dynamic>>> popularStories(Ref ref) async {
   // 1. Try Cache First 
   final cached = HiveCacheService.getList(cacheKey);
   if (cached != null && cached.isNotEmpty) {
-    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 60)) {
+    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 5)) {
        return cached;
     }
     _refreshPopularStories(ref, lang, cacheKey);
@@ -610,7 +610,7 @@ Future<List<Map<String, dynamic>>> smartRecommendations(Ref ref) async {
 
   final cached = HiveCacheService.getList(cacheKey);
   if (cached != null && cached.isNotEmpty) {
-    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 15)) return cached;
+    if (HiveCacheService.isFresh(cacheKey, maxAgeMinutes: 5)) return cached;
     _refreshSmartRecommendations(ref, cacheKey);
     return cached;
   }

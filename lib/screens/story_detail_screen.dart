@@ -47,7 +47,6 @@ import '../services/export_service.dart';
 import '../services/patronage_service.dart';
 import '../widgets/story/story_patronage_dialog.dart';
 import '../widgets/auth/login_dialog.dart';
-import 'web/story_detail/web_story_detail_screen.dart';
 
 class StoryDetailScreen extends ConsumerStatefulWidget {
   final String storyTitle;
@@ -637,13 +636,6 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (kIsWeb && MediaQuery.of(context).size.width > 800) {
-      return WebStoryDetailScreen(
-        storyTitle: widget.storyTitle,
-        imageUrl: widget.imageUrl,
-        storyId: widget.storyId,
-      );
-    }
 
     final storyState = ref.watch(storyDetailsProvider(widget.storyId));
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -831,6 +823,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                     storyId: widget.storyId,
                     authorName: authorName,
                     realAuthorName: realAuthorName,
+                    authorUsername: data['authorUsername']?.toString(),
                     authorId: authorId,
                     authorImageUrl: (data['authorImageUrl'] ??
                         data['authorPhotoUrl'] ??

@@ -15,6 +15,8 @@ import '../../screens/reading_screen.dart';
 import '../../screens/search_screen.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../services/ad_helper.dart';
+import '../../services/firestore_helper.dart';
+import '../../services/hive_cache_service.dart';
 import '../../services/podcast_service.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
@@ -167,6 +169,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
               color: t.signalCoral,
               backgroundColor: t.surfaceCard,
               onRefresh: () async {
+                await HiveCacheService.deleteByPrefix(HiveCacheService.keyHome);
+                FirestoreHelper.requestNextServerRefresh();
                 ref.invalidate(popularStoriesProvider);
                 ref.invalidate(writersOfTheDayProvider);
                 ref.invalidate(smartRecommendationsProvider);

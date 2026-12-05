@@ -16,6 +16,7 @@ class StoryDetailHeader extends StatefulWidget {
   final String storyId;
   final String authorName;
   final String? realAuthorName;
+  final String? authorUsername;
   final String authorId;
   final String? authorImageUrl;
   final bool isOriginal;
@@ -40,6 +41,7 @@ class StoryDetailHeader extends StatefulWidget {
     required this.storyId,
     required this.authorName,
     this.realAuthorName,
+    this.authorUsername,
     required this.authorId,
     this.authorImageUrl,
     required this.isOriginal,
@@ -185,7 +187,13 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
             icon: Icons.share_rounded,
             tooltip: l10n.share,
             onPressed: () {
-              final url = 'https://codexstories.com/story/${widget.storyId}';
+              final rawSlug = (widget.authorUsername ?? '')
+                  .trim()
+                  .replaceAll(RegExp(r'^@+'), '')
+                  .replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '');
+              final url = rawSlug.isNotEmpty
+                  ? 'https://codexstories.com/story/$rawSlug/${widget.storyId}'
+                  : 'https://codexstories.com/story/${widget.storyId}';
               SharePlus.instance.share(
                 ShareParams(
                   text: '${widget.storyTitle} - ${widget.authorName}\n$url',

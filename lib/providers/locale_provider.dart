@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../utils/web_url_helper.dart';
 
 const List<String> kSupportedLanguageCodes = [
   // 13 Existing Core Languages
@@ -108,7 +107,6 @@ class LocaleNotifier extends Notifier<Locale?> {
       final code = prefs.getString(_prefsKey);
       if (code != null && kSupportedLanguageCodes.contains(code)) {
         state = Locale(code);
-        WebUrlHelper.updateLocale(code);
       }
     } catch (_) {}
   }
@@ -117,7 +115,6 @@ class LocaleNotifier extends Notifier<Locale?> {
     final lower = languageCode.toLowerCase();
     if (kSupportedLanguageCodes.contains(lower)) {
       state = Locale(lower);
-      WebUrlHelper.updateLocale(lower);
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_prefsKey, lower);

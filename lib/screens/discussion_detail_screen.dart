@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -22,7 +21,6 @@ import '../utils/author_resolver.dart';
 import 'story_detail_screen.dart';
 import 'profile_screen.dart';
 import 'public_profile_screen.dart';
-import 'web/discussion/web_discussion_detail_screen.dart';
 
 class DiscussionDetailScreen extends StatefulWidget {
   final String postId;
@@ -149,9 +147,6 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (kIsWeb) {
-      return WebDiscussionDetailScreen(postId: widget.postId);
-    }
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
     final isDark = Theme.of(context).brightness == Brightness.dark;

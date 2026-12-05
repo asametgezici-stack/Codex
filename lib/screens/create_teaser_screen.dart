@@ -13,8 +13,6 @@ import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
 
-import 'web/codys/web_create_codys_screen.dart';
-
 class CreateTeaserScreen extends StatefulWidget {
   final String storyId;
   final Map<String, dynamic> storyData;
@@ -248,14 +246,6 @@ class _CreateTeaserScreenState extends State<CreateTeaserScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (kIsWeb) {
-      return WebCreateCodysScreen(
-        storyId: widget.storyId,
-        storyData: widget.storyData,
-        initialText: widget.initialText,
-        storyAuthorName: widget.storyAuthorName,
-      );
-    }
 
     final t = context.folio;
     return Scaffold(

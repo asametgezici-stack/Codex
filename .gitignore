@@ -65,6 +65,11 @@ lib/firebase_options.dart
 *.apk
 *.ipa
 firebase-debug.log*
+.firebase/
 .flutter-plugins
 android/app/key.properties
 android/key.properties
+firebase_public/
+functions/next-bundle/
+functions-web/next-bundle/
+functions-web/node_modules/

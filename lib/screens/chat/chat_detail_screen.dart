@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -20,7 +19,6 @@ import '../public_profile_screen.dart';
 import '../../services/message_cache_service.dart';
 import 'package:codex_app/models/chat_message.dart';
 import 'package:intl/intl.dart';
-import '../web/web_chat_screen.dart';
 
 class ChatDetailScreen extends StatefulWidget {
   final String chatId;
@@ -341,16 +339,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    if (kIsWeb) {
-      return WebChatScreen(
-        isDarkMode: isDarkMode,
-        initialUserId: widget.otherUserId,
-        initialChatId: widget.chatId,
-      );
-    }
-    
     final t = context.folio;
 
     return Scaffold(

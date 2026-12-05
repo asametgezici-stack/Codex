@@ -17,7 +17,6 @@ import '../widgets/profile/tabs/discussions_tab.dart';
 import '../widgets/profile/tabs/reading_lists_tab.dart';
 import '../widgets/profile/tabs/achievements_tab.dart';
 import 'codex_wrapped_screen.dart';
-import 'web/profile/web_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -210,12 +209,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (kIsWeb) {
-      return WebProfileScreen(
-        toggleTheme: widget.toggleTheme,
-        isDarkMode: widget.isDarkMode,
-      );
-    }
 
     if (currentUserId.isEmpty) {
       final t = context.folio;

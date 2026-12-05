@@ -170,7 +170,10 @@ class StoryService {
     if (user == null) throw Exception("User session not found");
 
     String coverUrl = storyData["coverUrl"] ?? "";
-    await _firestore.collection('stories').add({
+    final List<dynamic> mainChars = storyData["mainCharacters"] is List
+        ? List<dynamic>.from(storyData["mainCharacters"] as List)
+        : <dynamic>[];
+    final createdStoryRef = await _firestore.collection('stories').add({
       "title": storyData["title"],
       "title_lowercase": storyData["title"].toString().toLowerCase(),
       "summary": storyData["summary"],
@@ -191,11 +194,25 @@ class StoryService {
       "coverUrl": coverUrl,
       "isPublished": isPublished,
       "isCompleted": false,
-      "mainCharacters": storyData["mainCharacters"] ?? [],
+      "mainCharacters": mainChars,
       "keywords": FirestoreHelper.generateKeywords(storyData["title"]),
       "podcast": {"isEnabled": storyData["isAudioStory"] ?? false},
       "storyFormat": storyData["storyFormat"] ?? "text",
     });
+
+    for (final rawChar in mainChars) {
+      final charName = rawChar.toString().trim();
+      if (charName.isEmpty) continue;
+      await createdStoryRef.collection('characters').add({
+        "name": charName,
+        "role": "Ana Karakter",
+        "description": "",
+        "status": "alive",
+        "imageUrl": "",
+        "isHidden": false,
+        "createdAt": FieldValue.serverTimestamp(),
+      });
+    }
 
     if (isPublished) {
       await _firestore.collection('users').doc(user.uid).set({
@@ -349,6 +366,8 @@ class StoryService {
       await _firestore.collection('stories').doc(storyId).update({
         'stats.chapters': FieldValue.increment(1),
         'stats.totalWords': FieldValue.increment(wc),
+        'updatedAt': FieldValue.serverTimestamp(),
+        if (isPublished) 'lastChapterAt': FieldValue.serverTimestamp(),
         if (editorResult.containsKey('audioUrl')) 'podcast.isEnabled': true,
       });
 
