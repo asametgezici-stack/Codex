@@ -8,6 +8,7 @@ on:
       - 'developer_site/**'
       - 'functions/**'
       - 'website/**'
+      - 'store_metadata/**'
       - '*.md'
   workflow_dispatch:
     inputs:
