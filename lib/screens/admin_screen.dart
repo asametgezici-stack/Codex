@@ -28,6 +28,7 @@ import '../widgets/admin/tabs/admin_stats_tab.dart';
 import '../widgets/admin/tabs/admin_announcements_tab.dart';
 import '../widgets/admin/tabs/admin_users_tab.dart';
 import '../widgets/admin/tabs/admin_daily_quote_tab.dart';
+import '../widgets/admin/tabs/admin_reports_tab.dart';
 import '../widgets/admin/dialogs/multi_language_notification_dialog.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -47,6 +48,7 @@ class _AdminScreenState extends State<AdminScreen>
   bool _isFixingData = false;
 
   Future<void> _pickAndUploadLogo() async {
+    final l10n = this.l10n;
     final messenger = ScaffoldMessenger.of(context);
     try {
       final picked = await ImagePicker().pickImage(
@@ -58,14 +60,16 @@ class _AdminScreenState extends State<AdminScreen>
       if (mounted) setState(() => _isUploadingLogo = true);
       await _adminService.uploadLogo(kIsWeb ? picked : File(picked.path));
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('✅ Uygulama logosu güncellendi.'),
+        SnackBar(
+          content: Text(l10n.adminLogoUpdatedSuccess),
           backgroundColor: Colors.green,
         ),
       );
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Logo yükleme hatası: $e'), backgroundColor: Colors.red),
+        SnackBar(
+            content: Text(l10n.adminLogoUploadError(e.toString())),
+            backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _isUploadingLogo = false);
@@ -73,6 +77,7 @@ class _AdminScreenState extends State<AdminScreen>
   }
 
   Future<void> _rebuildDiscoveryFeeds() async {
+    final l10n = this.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _isFixingData = true);
     try {
@@ -80,12 +85,13 @@ class _AdminScreenState extends State<AdminScreen>
           .httpsCallable('rebuildDiscoveryFeedsNow')
           .call();
       final data = result.data as Map?;
-      final stories = (data?['totalPublished'] as num?)?.toInt() ?? 0;
-      final langs = (data?['languagesBuilt'] as num?)?.toInt() ?? 0;
+      final disc = (data?['discovery'] as Map?) ?? data;
+      final stories = (disc?['totalPublished'] as num?)?.toInt() ?? 0;
+      final langs = (disc?['languagesBuilt'] as num?)?.toInt() ?? 0;
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            '✅ Akıllı keşfet akışı yenilendi ($stories hikaye, $langs dil).',
+            l10n.adminDiscoveryRefreshed('$stories', '$langs'),
           ),
           backgroundColor: Colors.green,
         ),
@@ -93,7 +99,7 @@ class _AdminScreenState extends State<AdminScreen>
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Keşfet akışı güncellenemedi: $e'),
+          content: Text(l10n.adminDiscoveryRefreshFailed(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -108,7 +114,7 @@ class _AdminScreenState extends State<AdminScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 14, vsync: this);
+    _tabController = TabController(length: 15, vsync: this);
     _tabController.addListener(() {
       if (mounted) setState(() {});
     });
@@ -128,7 +134,7 @@ class _AdminScreenState extends State<AdminScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
-                "✅ Sistem Onarıldı: ${result['fixedUsers']} kullanıcı düzeltildi."),
+                l10n.adminSystemRepairedCount('${result['fixedUsers']}')),
             backgroundColor: Colors.green));
       }
     } catch (e) {
@@ -171,13 +177,13 @@ class _AdminScreenState extends State<AdminScreen>
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("✅ $repaired kullanıcı profili onarıldı (Firebase Auth senkronizasyonu)"),
+            content: Text(l10n.adminProfilesRepairedSync('$repaired')),
             backgroundColor: Colors.green));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Hata: $e"), backgroundColor: Colors.red));
+            SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _isFixingData = false);
@@ -198,8 +204,8 @@ class _AdminScreenState extends State<AdminScreen>
         ),
         title: Text(
           specificUserId == null
-              ? "TOPLU SİSTEM MESAJI"
-              : "$userName İÇİN ÖZEL MESAJ",
+              ? l10n.topluSistemMesaji1
+              : l10n.adminPrivateMessageForUser('$userName'),
           style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
         ),
         content: Column(
@@ -260,7 +266,7 @@ class _AdminScreenState extends State<AdminScreen>
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(
-                      '✅ $sentCount kullanıcıya bildirim gönderildi.',
+                      l10n.adminNotifSentToUsersCount('$sentCount'),
                     ),
                     backgroundColor: Colors.green,
                   ),
@@ -268,7 +274,7 @@ class _AdminScreenState extends State<AdminScreen>
               } catch (e) {
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text('Bildirim hatası: $e'),
+                    content: Text(l10n.adminNotifError(e.toString())),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -322,7 +328,7 @@ class _AdminScreenState extends State<AdminScreen>
             side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
           ),
           title: Text(
-            doc == null ? "YENİ PAKET EKLE" : "PAKETİ DÜZENLE",
+            doc == null ? l10n.addNewPackage : l10n.editPackage,
             style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
           ),
           content: SingleChildScrollView(
@@ -449,7 +455,7 @@ class _AdminScreenState extends State<AdminScreen>
           );
         }
         final userData = snapshot.data!.data() as Map<String, dynamic>? ?? {};
-        if (userData['role'] != 'admin') {
+        if (userData['role'] != 'admin' && userData['isAdmin'] != true) {
           return Scaffold(
             backgroundColor: t.bgCanvas,
             body: Center(
@@ -532,19 +538,20 @@ class _AdminScreenState extends State<AdminScreen>
                   ),
                   tabs: [
                     Tab(text: l10n.ozet, icon: const Icon(Icons.dashboard_rounded, size: 16)),
-                    const Tab(text: "İSTATİSTİK", icon: Icon(Icons.analytics_rounded, size: 16)),
-                    const Tab(text: "KULLANICILAR", icon: Icon(Icons.people_alt_rounded, size: 16)),
+                    Tab(text: l10n.istatistik, icon: const Icon(Icons.analytics_rounded, size: 16)),
+                    Tab(text: l10n.users.toUpperCase(), icon: const Icon(Icons.people_alt_rounded, size: 16)),
                     Tab(text: l10n.satislar, icon: const Icon(Icons.shopping_cart_rounded, size: 16)),
                     Tab(text: l10n.odemeler, icon: const Icon(Icons.payments_rounded, size: 16)),
-                    const Tab(text: "ONAYLAR", icon: Icon(Icons.verified_user_rounded, size: 16)),
-                    const Tab(text: "ABONELİK", icon: Icon(Icons.workspace_premium_rounded, size: 16)),
+                    Tab(text: l10n.approvals, icon: const Icon(Icons.verified_user_rounded, size: 16)),
+                    Tab(text: l10n.abonelik, icon: const Icon(Icons.workspace_premium_rounded, size: 16)),
                     Tab(text: l10n.magaza, icon: const Icon(Icons.store_rounded, size: 16)),
-                    const Tab(text: "VİTRİN", icon: Icon(Icons.star_rounded, size: 16)),
+                    Tab(text: l10n.showcase, icon: const Icon(Icons.star_rounded, size: 16)),
                     Tab(text: l10n.secki, icon: const Icon(Icons.auto_awesome_rounded, size: 16)),
-                    const Tab(text: "GÜNÜN ALINTISI", icon: Icon(Icons.format_quote_rounded, size: 16)),
-                    const Tab(text: "DUYURULAR", icon: Icon(Icons.campaign_rounded, size: 16)),
-                    const Tab(text: "MESAJLAR", icon: Icon(Icons.inbox_rounded, size: 16)),
-                    const Tab(text: "AYARLAR", icon: Icon(Icons.settings_suggest_rounded, size: 16)),
+                    Tab(text: l10n.dailyQuoteTitle, icon: const Icon(Icons.format_quote_rounded, size: 16)),
+                    Tab(text: l10n.duyurular, icon: const Icon(Icons.campaign_rounded, size: 16)),
+                    Tab(text: l10n.mesajlar.toUpperCase(), icon: const Icon(Icons.inbox_rounded, size: 16)),
+                    Tab(text: l10n.report.toUpperCase(), icon: const Icon(Icons.flag_rounded, size: 16)),
+                    Tab(text: l10n.ayarlar.toUpperCase(), icon: const Icon(Icons.settings_suggest_rounded, size: 16)),
                   ],
                 ),
               ),
@@ -591,12 +598,12 @@ class _AdminScreenState extends State<AdminScreen>
               const AdminDailyQuoteTab(),
               const AdminAnnouncementsTab(),
               const AdminFeedbackTab(),
+              const AdminReportsTab(),
               AdminConfigTab(
                   isUploadingLogo: _isUploadingLogo,
                   onPickLogo: _pickAndUploadLogo,
                   onResetLogo: _adminService.resetLogo,
-                  onUpdateGeneral: _adminService.updateGeneralConfig,
-                  onUpdateColor: _adminService.updateColorConfig),
+                  onUpdateGeneral: _adminService.updateGeneralConfig),
             ],
           ),
           floatingActionButton: _tabController.index == 7

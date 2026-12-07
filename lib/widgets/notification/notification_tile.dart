@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:intl/intl.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -10,6 +11,7 @@ import '../../screens/public_profile_screen.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../screens/reading_screen.dart';
 import '../../screens/discussion_detail_screen.dart';
+import '../../screens/coin_store_screen.dart';
 
 class NotificationTile extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -32,7 +34,14 @@ class NotificationTile extends StatelessWidget {
 
     // Data extraction
     final String? senderImg = data['senderImg'];
-    final bool isSystem = type == 'system' || type == 'admin' || type == 'update';
+    final bool isSystem = type == 'system' ||
+        type == 'admin' ||
+        type == 'update' ||
+        type == 'subscription_expiring' ||
+        type == 'subscription_expired' ||
+        type == 'writer_subscription_expiring' ||
+        type == 'writer_subscription_expired' ||
+        type == 'smart_discovery';
     final String senderName = isSystem
         ? (data['senderName'] ?? l10n.codexTeam)
         : (data['senderName'] ?? l10n.anonymousLabel);
@@ -187,6 +196,78 @@ class NotificationTile extends StatelessWidget {
 
   Widget _buildAvatar(BuildContext context, String? imageUrl, String type) {
     final t = context.folio;
+    if (type == 'co_author_invite' || type == 'co_author_response') {
+      const Color accent = Color(0xFF2563EB);
+      return Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          color: accent.withValues(alpha: 0.14),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: const Icon(Icons.groups_rounded, color: accent, size: 22),
+      );
+    }
+
+    if (type == 'smart_discovery') {
+      return Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          color: t.signalCoral.withValues(alpha: 0.14),
+          border: Border.all(
+            color: t.signalCoral.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Icon(Icons.auto_awesome_rounded, color: t.signalCoral, size: 22),
+      );
+    }
+
+    if (type == 'writer_subscription_expiring' ||
+        type == 'writer_subscription_expired') {
+      final Color accent = type == 'writer_subscription_expiring'
+          ? Colors.amber.shade700
+          : t.signalCoral;
+      return Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          color: accent.withValues(alpha: 0.14),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Icon(Icons.volunteer_activism_rounded, color: accent, size: 22),
+      );
+    }
+
+    if (type == 'subscription_expiring' || type == 'subscription_expired') {
+      final Color accent = type == 'subscription_expiring'
+          ? const Color(0xFF8B5CF6)
+          : t.signalCoral;
+      return Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+          color: accent.withValues(alpha: 0.14),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.35),
+            width: FolioMetrics.hairline,
+          ),
+        ),
+        child: Icon(Icons.workspace_premium_rounded, color: accent, size: 22),
+      );
+    }
+
     // If system, show app logo or icon
     if (type == 'system' || type == 'admin') {
       return Container(
@@ -289,7 +370,7 @@ class NotificationTile extends StatelessWidget {
       case 'repost':
         return l10n.repostedYourPost;
       case 'social_interaction':
-        return data['body'] ?? data['message'] ?? 'seninle etkileşime geçti';
+        return data['body'] ?? data['message'] ?? l10n.seninleEtkilesimeGecti;
       case 'social_reply':
         return "${l10n.repliedToYourPost}: ${data['body'] ?? data['message'] ?? ''}";
       case 'mention':
@@ -298,6 +379,19 @@ class NotificationTile extends StatelessWidget {
         return "${l10n.publishedANewStory}: ${data['storyTitle'] ?? ''}";
       case 'new_chapter':
         return "${l10n.publishedANewChapter}: ${data['chapterTitle'] ?? ''}";
+      case 'subscription_expiring':
+      case 'subscription_expired':
+      case 'writer_subscription_expiring':
+      case 'writer_subscription_expired':
+      case 'co_author_invite':
+      case 'co_author_response':
+      case 'smart_discovery':
+        final titleText = (data['title'] ?? '').toString().trim();
+        final bodyText = (data['body'] ?? data['message'] ?? '').toString().trim();
+        if (titleText.isNotEmpty && bodyText.isNotEmpty) {
+          return "$titleText\n$bodyText";
+        }
+        return titleText.isNotEmpty ? titleText : bodyText;
       case 'system':
       case 'admin':
         return data['title'] ?? l10n.systemMessage;
@@ -348,6 +442,31 @@ class NotificationTile extends StatelessWidget {
       case 'mention':
         icon = Icons.alternate_email_rounded;
         col = Colors.blueGrey;
+        break;
+      case 'co_author_invite':
+      case 'co_author_response':
+        icon = Icons.groups_rounded;
+        col = const Color(0xFF2563EB);
+        break;
+      case 'smart_discovery':
+        icon = Icons.auto_awesome_rounded;
+        col = Colors.deepOrange;
+        break;
+      case 'subscription_expiring':
+        icon = Icons.workspace_premium_rounded;
+        col = const Color(0xFF8B5CF6);
+        break;
+      case 'subscription_expired':
+        icon = Icons.workspace_premium_outlined;
+        col = Colors.deepOrange;
+        break;
+      case 'writer_subscription_expiring':
+        icon = Icons.volunteer_activism_rounded;
+        col = Colors.amber.shade700;
+        break;
+      case 'writer_subscription_expired':
+        icon = Icons.volunteer_activism_outlined;
+        col = Colors.deepOrange;
         break;
       case 'system':
       case 'admin':
@@ -469,6 +588,41 @@ class NotificationTile extends StatelessWidget {
                   builder: (_) => DiscussionDetailScreen(postId: relatedId)));
         }
         break;
+      case 'co_author_invite':
+        _showCoAuthorInviteDialog(context);
+        break;
+      case 'co_author_response':
+        if (relatedId != null) _navigateToStoryDetail(context, relatedId);
+        break;
+      case 'smart_discovery':
+        final targetStoryId = (data['storyId'] ?? relatedId ?? '').toString().trim();
+        if (targetStoryId.isNotEmpty) {
+          _navigateToStoryDetail(context, targetStoryId);
+        } else {
+          _showSystemMessageDialog(context);
+        }
+        break;
+      case 'subscription_expiring':
+      case 'subscription_expired':
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const CoinStoreScreen(initialFocusPremium: true),
+          ),
+        );
+        break;
+      case 'writer_subscription_expiring':
+      case 'writer_subscription_expired':
+        final targetWriterId =
+            (data['writerId'] ?? relatedId ?? data['senderId'] ?? '')
+                .toString()
+                .trim();
+        if (targetWriterId.isNotEmpty) {
+          _navigateToProfile(context, targetWriterId);
+        } else {
+          _showSystemMessageDialog(context);
+        }
+        break;
       case 'system':
       case 'admin':
         _showSystemMessageDialog(context);
@@ -533,6 +687,128 @@ class NotificationTile extends StatelessWidget {
                   // If 0, prev might be disabled.
                   initialAction: openComments ? 'open_comments' : null,
                 )));
+  }
+
+  void _showCoAuthorInviteDialog(BuildContext context) {
+    final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
+    final storyId = (data['storyId'] ?? data['relatedId'] ?? '').toString().trim();
+    final inviteId = (data['inviteId'] ??
+            (storyId.isNotEmpty ? '${storyId}_$currentUserId' : ''))
+        .toString()
+        .trim();
+    final storyTitle = (data['storyTitle'] ?? '').toString().trim();
+    final senderName = (data['senderName'] ?? '').toString().trim();
+
+    if (inviteId.isEmpty) {
+      if (storyId.isNotEmpty) _navigateToStoryDetail(context, storyId);
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        bool busy = false;
+        return StatefulBuilder(
+          builder: (dlgCtx, setDlgState) {
+            Future<void> respond(bool accept) async {
+              setDlgState(() => busy = true);
+              try {
+                await FirebaseFunctions.instance
+                    .httpsCallable('respondToCoAuthorInvite')
+                    .call({'inviteId': inviteId, 'accept': accept});
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      accept
+                          ? l10n.coAuthorInviteAccepted
+                          : l10n.coAuthorInviteDeclined,
+                    ),
+                    backgroundColor: accept ? t.statusSuccess : t.inkSecondary,
+                  ),
+                );
+              } on FirebaseFunctionsException catch (e) {
+                if (!ctx.mounted) return;
+                setDlgState(() => busy = false);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(e.message ?? e.code),
+                    backgroundColor: t.statusDanger,
+                  ),
+                );
+              } catch (e) {
+                if (!ctx.mounted) return;
+                setDlgState(() => busy = false);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(e.toString()),
+                    backgroundColor: t.statusDanger,
+                  ),
+                );
+              }
+            }
+
+            return AlertDialog(
+              backgroundColor: t.surfaceCard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
+                side: BorderSide(color: t.borderSubtle),
+              ),
+              title: Row(
+                children: [
+                  const Icon(Icons.groups_rounded, color: Color(0xFF2563EB)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.coAuthorInviteTitle,
+                      style: FolioTypography.display(
+                        fontSize: 17,
+                        color: t.inkPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              content: Text(
+                l10n.coAuthorInviteMessage(
+                  senderName.isNotEmpty ? senderName : l10n.author,
+                  storyTitle.isNotEmpty ? storyTitle : l10n.untitled,
+                ),
+                style: FolioTypography.body(
+                  fontSize: 13.5,
+                  color: t.inkSecondary,
+                  height: 1.45,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: busy ? null : () => respond(false),
+                  child: Text(
+                    l10n.coAuthorDeclineBtn,
+                    style: FolioTypography.body(
+                      color: t.statusDanger,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: busy ? null : () => respond(true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2563EB),
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(
+                    busy ? '...' : l10n.coAuthorAcceptBtn,
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   void _showSystemMessageDialog(BuildContext context) {

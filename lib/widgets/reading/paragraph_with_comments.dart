@@ -125,6 +125,8 @@ class ParagraphWithComments extends StatelessWidget {
   final Function(String selectedText, int paragraphIndex)? onSelectionShareToCodys;
   final Function(String? selectedText, int paragraphIndex)? onSelectionChanged;
   final ValueListenable<TtsHighlightState?>? ttsHighlightNotifier;
+  final Color? coAuthorColor;
+  final String? coAuthorLabel;
 
   const ParagraphWithComments({
     super.key,
@@ -145,6 +147,8 @@ class ParagraphWithComments extends StatelessWidget {
     this.onSelectionShareToCodys,
     this.onSelectionChanged,
     this.ttsHighlightNotifier,
+    this.coAuthorColor,
+    this.coAuthorLabel,
   });
 
   TextSpan _buildHighlightedSpan(
@@ -207,28 +211,64 @@ class ParagraphWithComments extends StatelessWidget {
       height: 1.8,
     );
 
+    final Color? accentColor = isActiveParagraph ? t.signalCoral : coAuthorColor;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: isActiveParagraph
-            ? t.signalCoral.withValues(alpha: 0.08)
-            : Colors.transparent,
+            ? t.signalCoral.withValues(alpha: 0.09)
+            : (coAuthorColor != null
+                ? coAuthorColor!.withValues(alpha: 0.065)
+                : Colors.transparent),
         borderRadius: BorderRadius.circular(12),
-        border: isActiveParagraph
+        border: accentColor != null
             ? Border(
-                left: BorderSide(color: t.signalCoral, width: 3),
+                left: BorderSide(color: accentColor, width: 3),
               )
             : null,
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Paragraf metni
-          Expanded(
-            child: SelectableText.rich(
+          if (coAuthorColor != null &&
+              coAuthorLabel != null &&
+              coAuthorLabel!.trim().isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: coAuthorColor,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    coAuthorLabel!,
+                    style: FolioTypography.mono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: coAuthorColor!,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Paragraf metni
+              Expanded(
+                child: SelectableText.rich(
               _buildHighlightedSpan(baseStyle, highlight, t),
               onSelectionChanged: (selection, cause) {
                 if (onSelectionChanged != null) {
@@ -341,6 +381,8 @@ class ParagraphWithComments extends StatelessWidget {
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 
@@ -436,9 +478,10 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
         'selection': widget.paragraphText,
         'paragraphIndex': widget.paragraphIndex,
         'userId': currentUserId,
-        'userName': userData['name'] ?? 'User',
+        'userName': userData['name'] ?? l10n.user,
         'userPic': userData['profilePic'] ?? '',
         'timestamp': FieldValue.serverTimestamp(),
+        'createdAt': FieldValue.serverTimestamp(),
       });
 
       // Send Notification to author
@@ -465,7 +508,7 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
         content: commentText,
         type: 'inline_comment',
         senderId: currentUserId,
-        senderName: userData['name'] ?? "Bir Okur",
+        senderName: userData['name'] ?? l10n.birOkur,
         senderImg: userData['profilePic'],
         relatedId: widget.storyId,
       );
@@ -480,7 +523,7 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(l10n.hataOlustu(e.toString()))),
         );
       }
     } finally {
@@ -626,7 +669,7 @@ class _ParagraphCommentsSheetState extends State<ParagraphCommentsSheet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    comment['userName'] ?? 'User',
+                                    comment['userName'] ?? AppLocalizations.of(context)!.user,
                                     style: FolioTypography.body(
                                       fontWeight: FontWeight.w700,
                                       color: t.inkPrimary,

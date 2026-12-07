@@ -65,10 +65,13 @@ class _NewMessageSearchScreenState extends State<NewMessageSearchScreen> {
         return;
       }
       if (mounted) setState(() => _isLoading = true);
-      final results = await UserService.instance.searchUsers(q);
+      final results = await UserService.instance.searchUsers(
+        q,
+        excludeUid: currentUserId,
+      );
       if (!mounted) return;
       setState(() {
-        _users = results.where((u) => u['uid'] != currentUserId).toList();
+        _users = results;
         _isLoading = false;
       });
     });

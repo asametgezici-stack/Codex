@@ -23,8 +23,8 @@ class GiftService {
     int price = 5,
   }) async {
     final senderId = FirebaseAuth.instance.currentUser?.uid;
-    if (senderId == null) return GiftResult.error('Giriş yapılmamış');
-    if (senderId == receiverId) return GiftResult.error('Kendinize hediye edemezsiniz');
+    if (senderId == null) return GiftResult.error('not_signed_in');
+    if (senderId == receiverId) return GiftResult.error('cannot_gift_self');
 
     try {
       final response = await FirebaseFunctions.instance.httpsCallable('giftChapter').call({
@@ -54,14 +54,14 @@ class GiftService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final senderName = user.displayName ?? (l10n?.birOkur ?? 'Bir Okur');
+    final senderName = user.displayName ?? (l10n?.birOkur ?? 'Reader');
 
     await NotificationService.sendInAppNotification(
       targetUserId: receiverId,
-      title: l10n?.bolumHediyesi ?? '🎁 Bölüm Hediyesi!',
+      title: l10n?.bolumHediyesi ?? '🎁 Chapter Gift!',
       body: l10n != null
           ? l10n.bolumHediyesiBody(senderName, chapterTitle)
-          : '$senderName sana "$chapterTitle" bölümünü hediye etti!',
+          : '$senderName gifted you the chapter "$chapterTitle"!',
       type: 'gift_chapter',
       relatedId: storyId,
       chapterId: chapterId,

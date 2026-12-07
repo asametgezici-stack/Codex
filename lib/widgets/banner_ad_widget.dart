@@ -62,6 +62,9 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
           setState(() {});
           return;
         }
+        if (previous?.isActive == true && !next.isActive) {
+          _resetLoadedAdState(resetFailure: true);
+        }
         if (!next.isLoading &&
             widget.preloadedAd == null &&
             !_isAdLoading &&
@@ -288,7 +291,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
     if (kIsWeb || !AppConfig.adsEnabled) return const SizedBox.shrink();
 
     final premiumState = ref.watch(premiumProvider);
-    if (premiumState.isActive) {
+    if (premiumState.isLoading || premiumState.isActive) {
       return const SizedBox.shrink();
     }
 

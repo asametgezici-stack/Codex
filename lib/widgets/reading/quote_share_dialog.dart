@@ -438,7 +438,7 @@ class _QuoteShareDialogState extends State<QuoteShareDialog> {
           // Share Button
           FolioTactileButton(
             label: _isSharing
-                ? "Preparing..."
+                ? (AppLocalizations.of(context)?.preparingEllipsis ?? "Preparing...")
                 : (AppLocalizations.of(context)?.share ?? "Share"),
             leadingIcon: Icons.share_rounded,
             variant: FolioButtonVariant.primaryCoral,

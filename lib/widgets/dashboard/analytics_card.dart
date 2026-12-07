@@ -27,7 +27,6 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bool isTurkish = Localizations.localeOf(context).languageCode == 'tr';
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
@@ -88,7 +87,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                           _buildTabItem(l10n.audience, 2, isDark, Icons.people_rounded),
                           _buildTabItem(l10n.gunlukOkuma, 3, isDark, Icons.insights_rounded),
                           _buildTabItem(l10n.coinGelir, 4, isDark, Icons.monetization_on_rounded),
-                          _buildTabItem(isTurkish ? 'Isı Haritası' : 'Heatmap', 5, isDark, Icons.local_fire_department_rounded),
+                          _buildTabItem(l10n.isiHaritasi, 5, isDark, Icons.local_fire_department_rounded),
                         ],
                       ),
                     ),
@@ -111,7 +110,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                       key: ValueKey(_selectedAnalyticsTab),
                       height: 380,
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      child: _buildSelectedTabContent(chapters, l10n, isDark, isTurkish),
+                      child: _buildSelectedTabContent(chapters, l10n, isDark),
                     ),
                   ),
                 ],
@@ -172,18 +171,18 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     );
   }
 
-  Widget _buildSelectedTabContent(List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark, bool isTurkish) {
+  Widget _buildSelectedTabContent(List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark) {
     switch (_selectedAnalyticsTab) {
       case 0:
-        return _buildGeneralStats(widget.storyStats, chapters, l10n, isDark, isTurkish);
+        return _buildGeneralStats(widget.storyStats, chapters, l10n, isDark);
       case 1:
-        return _buildFlowAnalysisTab(chapters, widget.storyStats, l10n, isDark, isTurkish);
+        return _buildFlowAnalysisTab(chapters, widget.storyStats, l10n, isDark);
       case 2:
-        return _buildAudienceTab(widget.storyStats, l10n, isDark, isTurkish);
+        return _buildAudienceTab(widget.storyStats, l10n, isDark);
       case 3:
-        return _buildRetentionChart(l10n, isDark, isTurkish);
+        return _buildRetentionChart(l10n, isDark);
       case 4:
-        return _buildCoinSalesTab(widget.storyStats, chapters, l10n, isDark, isTurkish);
+        return _buildCoinSalesTab(widget.storyStats, chapters, l10n, isDark);
       case 5:
         return SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -201,7 +200,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ─── Tab 0: General Overview ───────────────────
   // ═══════════════════════════════════════════════
   Widget _buildGeneralStats(
-      Map<String, dynamic> stats, List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark, bool isTurkish) {
+      Map<String, dynamic> stats, List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark) {
     int totalComments = stats['comments'] ?? 0;
     int totalLikes = stats['likes'] ?? 0;
     int totalReads = stats['views'] ?? 0;
@@ -253,7 +252,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               children: [
                 CircularActivityRing(
                   value: readFinishRatio,
-                  label: isTurkish ? 'Okunma Oranı' : 'Read Ratio',
+                  label: l10n.okunmaOrani,
                   valText: _formatCount(totalReads),
                   color: Colors.blueAccent,
                   icon: Icons.remove_red_eye_rounded,
@@ -261,7 +260,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 ),
                 CircularActivityRing(
                   value: likeRatio,
-                  label: isTurkish ? 'Beğeni Oranı' : 'Like Ratio',
+                  label: l10n.begeniOrani,
                   valText: _formatCount(totalLikes),
                   color: Colors.pinkAccent,
                   icon: Icons.favorite_rounded,
@@ -269,7 +268,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 ),
                 CircularActivityRing(
                   value: commentRatio,
-                  label: isTurkish ? 'Yorum Oranı' : 'Comment Ratio',
+                  label: l10n.yorumOrani,
                   valText: _formatCount(totalComments),
                   color: Colors.tealAccent,
                   icon: Icons.chat_bubble_rounded,
@@ -350,7 +349,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ═══════════════════════════════════════════════
   // ─── Tab 1: Flow & Drop-off Analysis ───────────
   // ═══════════════════════════════════════════════
-  Widget _buildFlowAnalysisTab(List<DocumentSnapshot> chapters, Map<String, dynamic> stats, AppLocalizations l10n, bool isDark, bool isTurkish) {
+  Widget _buildFlowAnalysisTab(List<DocumentSnapshot> chapters, Map<String, dynamic> stats, AppLocalizations l10n, bool isDark) {
       final l10n = AppLocalizations.of(context)!;
     if (chapters.isEmpty) {
       return _buildEmptyChartState(l10n.noData, l10n.notEnoughChaptersForAnalysis, Icons.analytics_outlined);
@@ -395,7 +394,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isTurkish ? 'Etkileşim Skoru' : l10n.engagementScore,
+                  l10n.engagementScore,
                   style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
                 ),
                 Text(
@@ -405,7 +404,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               ],
             ),
             _buildStatChip(
-              isTurkish ? 'Bölüm Bitirme Oranı' : 'Book Completion Rate',
+              l10n.bolumBitirmeOrani,
               "$completionRate%",
               Colors.greenAccent,
               isDark,
@@ -414,7 +413,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
         ),
         const SizedBox(height: 12),
         Text(
-          isTurkish ? 'Bölümler Arası Geçiş Oranı (%)' : l10n.chapterTransitionRate,
+          l10n.chapterTransitionRate,
           style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey.shade500),
         ),
         const SizedBox(height: 8),
@@ -503,9 +502,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isTurkish
-                      ? "Akış Önerisi: Okurların %$completionRate kadarı eseri sonuna kadar okudu. İlk bölümlerdeki cliffhanger (merak unsuru) oranlarını güçlendirebilirsiniz."
-                      : "Flow Recommendation: Around $completionRate% of readers finished the book. Try adding stronger cliffhangers in early chapters to retain more audience.",
+                  l10n.analyticsFlowRecommendation('$completionRate'),
                   style: GoogleFonts.outfit(
                     fontSize: 10,
                     color: isDark ? Colors.white70 : Colors.black87,
@@ -523,8 +520,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ═══════════════════════════════════════════════
   // ─── Tab 2: Audience & Reader Profiles ─────────
   // ═══════════════════════════════════════════════
-  Widget _buildAudienceTab(Map<String, dynamic> stats, AppLocalizations l10n, bool isDark, bool isTurkish) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildAudienceTab(Map<String, dynamic> stats, AppLocalizations l10n, bool isDark) {
     final demographics = stats['demographics'] as Map<String, dynamic>?;
 
     // Sum for Age counts to compute actual percentages (never synthesize fake metrics)
@@ -622,13 +618,13 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isTurkish ? 'YAŞ GRUPLARI' : l10n.ageGroups.toUpperCase(),
+                        l10n.ageGroups.toUpperCase(),
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
                       if (ageMap.isEmpty)
                         Text(
-                          isTurkish ? 'Henüz yaş verisi yok' : 'No age data yet',
+                          l10n.analyticsNoAgeData,
                           style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
                         )
                       else
@@ -655,7 +651,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isTurkish ? 'CİNSİYET DAĞILIMI' : l10n.gender.toUpperCase(),
+                        l10n.gender.toUpperCase(),
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
@@ -669,7 +665,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                           String label = e.key;
                           if (label == 'female') label = l10n.female;
                           else if (label == 'male') label = l10n.male;
-                          else label = isTurkish ? 'Diğer' : 'Other';
+                          else label = l10n.other;
 
                           final double val = e.value;
                           final Color col = e.key == 'female' ? Colors.pinkAccent : (e.key == 'male' ? Colors.blueAccent : Colors.tealAccent);
@@ -697,18 +693,18 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isTurkish ? 'OKUYUCU REAKSİYONLARI (DUYGU)' : 'READER EMOTIONAL REACTIONS',
+                  l10n.okuyucuReaksiyonlariDuygu,
                   style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildEmojiReaction('🥳', isTurkish ? 'Heyecanlı' : 'Excited', emotionsMap['excited']!, Colors.amber, isDark),
-                    _buildEmojiReaction('😍', isTurkish ? 'Aşık' : 'In Love', emotionsMap['inLove']!, Colors.pinkAccent, isDark),
-                    _buildEmojiReaction('😲', isTurkish ? 'Hayran' : 'Amazed', emotionsMap['amazed']!, Colors.cyanAccent, isDark),
-                    _buildEmojiReaction('😢', isTurkish ? 'Hüzünlü' : 'Sad', emotionsMap['sad']!, Colors.indigoAccent, isDark),
-                    _buildEmojiReaction('😐', isTurkish ? 'Düz' : 'Neutral', emotionsMap['neutral']!, Colors.grey, isDark),
+                    _buildEmojiReaction('🥳', l10n.moodExciting, emotionsMap['excited']!, Colors.amber, isDark),
+                    _buildEmojiReaction('😍', l10n.analyticsMoodInLove, emotionsMap['inLove']!, Colors.pinkAccent, isDark),
+                    _buildEmojiReaction('😲', l10n.analyticsMoodAmazed, emotionsMap['amazed']!, Colors.cyanAccent, isDark),
+                    _buildEmojiReaction('😢', l10n.moodSad, emotionsMap['sad']!, Colors.indigoAccent, isDark),
+                    _buildEmojiReaction('😐', l10n.analyticsMoodNeutral, emotionsMap['neutral']!, Colors.grey, isDark),
                   ],
                 ),
               ],
@@ -735,11 +731,11 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isTurkish ? 'OKUMA MODU TERCİHİ' : 'READING MODE PREFERENCES',
+                        l10n.okumaModuTercihi,
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 12),
-                      _buildPreferencesBar(textPct, audioPct, scrollPct, isDark, isTurkish),
+                      _buildPreferencesBar(textPct, audioPct, scrollPct, isDark, l10n),
                     ],
                   ),
                 ),
@@ -760,13 +756,13 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isTurkish ? 'COĞRAFİ KONUM' : 'GEOGRAPHICAL DISTRIBUTION',
+                        l10n.cografiKonum,
                         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
                       if (geographyEntries.isEmpty)
                         Text(
-                          isTurkish ? 'Henüz konum verisi yok' : 'No location data yet',
+                          l10n.analyticsNoLocationData,
                           style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
                         )
                       else
@@ -783,17 +779,17 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
 
           // RPG Level Distribution
           Text(
-            isTurkish ? 'OKUYUCU SEVİYE GRUPLARI (RPG)' : 'READER EXPERIENCE TIERS',
+            l10n.okuyucuSeviyeGruplariRpg,
             style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildTierBadge(isTurkish ? 'Bilge' : 'Sage', "Lv 40+", sages, Colors.amber),
-              _buildTierBadge(isTurkish ? 'Alim' : 'Scholar', "Lv 20-39", scholars, Colors.indigoAccent),
-              _buildTierBadge(isTurkish ? 'Kitapkurdu' : 'Bookworm', "Lv 5-19", bookworms, Colors.teal),
-              _buildTierBadge(isTurkish ? 'Çömez' : 'Novice', "Lv 1-4", novices, Colors.grey),
+              _buildTierBadge(l10n.webDefaultQuizChar2, "Lv 40+", sages, Colors.amber),
+              _buildTierBadge(l10n.analyticsTierScholar, "Lv 20-39", scholars, Colors.indigoAccent),
+              _buildTierBadge(l10n.analyticsTierBookworm, "Lv 5-19", bookworms, Colors.teal),
+              _buildTierBadge(l10n.readerLevelNovice, "Lv 1-4", novices, Colors.grey),
             ],
           ),
         ],
@@ -819,7 +815,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
     );
   }
 
-  Widget _buildPreferencesBar(double textPct, double audioPct, double scrollPct, bool isDark, bool isTurkish) {
+  Widget _buildPreferencesBar(double textPct, double audioPct, double scrollPct, bool isDark, AppLocalizations l10n) {
     final int textFlex = textPct > 0 ? textPct.round().clamp(1, 100) : 0;
     final int audioFlex = audioPct > 0 ? audioPct.round().clamp(1, 100) : 0;
     final int scrollFlex = scrollPct > 0 ? scrollPct.round().clamp(1, 100) : 0;
@@ -854,11 +850,11 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
         const SizedBox(height: 8),
         Column(
           children: [
-            _buildLegendItem(isTurkish ? "Metin Okuma" : "Text Reading", "${textPct.toInt()}%", Colors.blueAccent),
+            _buildLegendItem(l10n.analyticsModeTextReading, "${textPct.toInt()}%", Colors.blueAccent),
             const SizedBox(height: 4),
-            _buildLegendItem(isTurkish ? "Sesli Dinleme" : "Audio Narrator", "${audioPct.toInt()}%", Colors.orangeAccent),
+            _buildLegendItem(l10n.analyticsModeAudioNarrator, "${audioPct.toInt()}%", Colors.orangeAccent),
             const SizedBox(height: 4),
-            _buildLegendItem(isTurkish ? "İmmersif Kaydırma" : "Auto Scroll", "${scrollPct.toInt()}%", Colors.tealAccent),
+            _buildLegendItem(l10n.immersifKaydirma, "${scrollPct.toInt()}%", Colors.tealAccent),
           ],
         ),
       ],
@@ -981,8 +977,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ═══════════════════════════════════════════════
   // ─── Tab 3: Daily Reads (Retention) ────────────
   // ═══════════════════════════════════════════════
-  Widget _buildRetentionChart(AppLocalizations l10n, bool isDark, bool isTurkish) {
-      final l10n = AppLocalizations.of(context)!;
+  Widget _buildRetentionChart(AppLocalizations l10n, bool isDark) {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('stories')
@@ -1046,10 +1041,10 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
         String? peakLabel;
         if (totalHourly > 0) {
           final buckets = <String, int>{
-            if (isTurkish) 'Sabah': morningSum else 'Morning': morningSum,
-            if (isTurkish) 'Öğle': afternoonSum else 'Afternoon': afternoonSum,
-            if (isTurkish) 'Akşam': eveningSum else 'Evening': eveningSum,
-            if (isTurkish) 'Gece': nightSum else 'Night': nightSum,
+            l10n.analyticsTimeMorning: morningSum,
+            l10n.analyticsTimeAfternoon: afternoonSum,
+            l10n.analyticsTimeEvening: eveningSum,
+            l10n.nightTheme: nightSum,
           };
           peakLabel = buckets.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
         }
@@ -1061,7 +1056,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isTurkish ? '14 Günlük Okuma Grafiği' : l10n.dailyReadsTitle,
+                  l10n.dailyReadsTitle,
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 if (peakLabel != null)
@@ -1076,7 +1071,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                         const Icon(Icons.wb_twilight_rounded, size: 10, color: Colors.amber),
                         const SizedBox(width: 4),
                         Text(
-                          isTurkish ? 'En Aktif: $peakLabel' : 'Peak: $peakLabel',
+                          l10n.analyticsPeakHourLabel(peakLabel),
                           style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.amber),
                         ),
                       ],
@@ -1158,23 +1153,23 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
             
             const SizedBox(height: 8),
             Text(
-              isTurkish ? 'GÜNÜN AKTİF OKUMA SAATLERİ' : 'READING TIME HEATMAP (24H)',
+              l10n.gununAktifOkumaSaatleri,
               style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
             ),
             const SizedBox(height: 6),
             if (totalHourly == 0)
               Text(
-                isTurkish ? 'Saatlik dağılım henüz kaydedilmedi' : 'No hourly breakdown recorded yet',
+                l10n.analyticsNoHourlyData,
                 style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
               )
             else
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildHeatmapChip(isTurkish ? 'Sabah' : 'Morning', "06-12", "$morningPct%", Colors.yellow.shade700, isDark),
-                  _buildHeatmapChip(isTurkish ? 'Öğle' : 'Afternoon', "12-18", "$afternoonPct%", Colors.orange, isDark),
-                  _buildHeatmapChip(isTurkish ? 'Akşam' : 'Evening', "18-00", "$eveningPct%", Colors.amber, isDark),
-                  _buildHeatmapChip(isTurkish ? 'Gece' : 'Night', "00-06", "$nightPct%", Colors.indigoAccent, isDark),
+                  _buildHeatmapChip(l10n.analyticsTimeMorning, "06-12", "$morningPct%", Colors.yellow.shade700, isDark),
+                  _buildHeatmapChip(l10n.analyticsTimeAfternoon, "12-18", "$afternoonPct%", Colors.orange, isDark),
+                  _buildHeatmapChip(l10n.analyticsTimeEvening, "18-00", "$eveningPct%", Colors.amber, isDark),
+                  _buildHeatmapChip(l10n.nightTheme, "00-06", "$nightPct%", Colors.indigoAccent, isDark),
                 ],
               ),
           ],
@@ -1209,7 +1204,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
   // ═══════════════════════════════════════════════
   // ─── Tab 4: Coins & Sales Income ───────────────
   // ═══════════════════════════════════════════════
-  Widget _buildCoinSalesTab(Map<String, dynamic> stats, List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark, bool isTurkish) {
+  Widget _buildCoinSalesTab(Map<String, dynamic> stats, List<DocumentSnapshot> chapters, AppLocalizations l10n, bool isDark) {
     final int chapterPrice = ((stats['customChapterPrice'] ?? 0) as num).toInt();
     final bool isPaidStory = (stats['isPaid'] == true) ||
         (stats['isOriginal'] == true) ||
@@ -1217,10 +1212,8 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
 
     if (!isPaidStory) {
       return _buildEmptyChartState(
-        isTurkish ? 'Ücretsiz Eser' : 'Free Story',
-        isTurkish
-            ? 'Bu eser ücretsizdir. Gelir istatistiklerini görebilmek için ayarlar panelinden eseri premium / ücretli yapmalısınız.'
-            : 'This story is free. Change pricing options in settings to start earning coins.',
+        l10n.ucretsizEser,
+        l10n.thisStoryIsFree,
         Icons.monetization_on_outlined,
       );
     }
@@ -1260,7 +1253,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
             children: [
               Expanded(
                 child: _buildFinancialStatTile(
-                  isTurkish ? 'Net Kazanç' : 'Net Income',
+                  l10n.netKazanc,
                   "$netEarned Coins",
                   Colors.amber,
                   isDark,
@@ -1269,7 +1262,7 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildFinancialStatTile(
-                  isTurkish ? 'Dönüşüm Oranı' : 'Conversion Rate',
+                  l10n.donusumOrani,
                   "${conversionRate.toStringAsFixed(1)}%",
                   Colors.teal,
                   isDark,
@@ -1291,16 +1284,16 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isTurkish ? 'FİNANSAL GELİR PIPELINE' : 'FINANCIAL REVENUE PIPELINE',
+                  l10n.finansalGelirPipeline,
                   style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.grey),
                 ),
                 const SizedBox(height: 12),
-                _buildRowItem(isTurkish ? 'Brüt Kazanç' : 'Gross Coins', "$rawCoinsEarned Coins", Colors.grey),
+                _buildRowItem(l10n.brutKazanc, "$rawCoinsEarned Coins", Colors.grey),
                 const SizedBox(height: 8),
-                _buildRowItem(isTurkish ? 'Platform Payı (%30)' : 'Platform Fee (30%)', "-$platformFee Coins", Colors.redAccent),
+                _buildRowItem(l10n.platformPayi30, "-$platformFee Coins", Colors.redAccent),
                 const Divider(height: 20, color: Colors.grey),
                 _buildRowItem(
-                  isTurkish ? 'Net Gelir (Yazara Kalan)' : 'Net Creator Income',
+                  l10n.netGelirYazaraKalan,
                   "$netEarned Coins",
                   Colors.amber,
                   isHeader: true,
@@ -1323,13 +1316,12 @@ class _AnalyticsCardState extends State<AnalyticsCard> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    isTurkish
-                        ? (rawCoinsEarned == 0
-                            ? "Henüz kaydedilmiş bölüm kilidi açma geliri yok. Okuyucular ücretli bölümleri açtıkça gerçek kazancınız burada görünecektir."
-                            : "Dönüşüm oranınız %${conversionRate.toStringAsFixed(1)} seviyesinde. Bölüm başı ücretlendirme (${effectivePrice} Coin) performansınızı buradan takip edebilirsiniz.")
-                        : (rawCoinsEarned == 0
-                            ? "No chapter unlock revenue recorded yet. Real earnings will appear here as readers unlock paid chapters."
-                            : "Your conversion rate is ${conversionRate.toStringAsFixed(1)}%. Track your chapter pricing ($effectivePrice Coins) performance here."),
+                    rawCoinsEarned == 0
+                        ? l10n.analyticsNoUnlockRevenue
+                        : l10n.analyticsConversionSummary(
+                            conversionRate.toStringAsFixed(1),
+                            '$effectivePrice',
+                          ),
                     style: GoogleFonts.outfit(
                       fontSize: 10,
                       color: isDark ? Colors.white70 : Colors.black87,

@@ -1,17 +1,23 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
+
+import '../services/auth_service.dart';
 import '../services/firestore_helper.dart';
-import '../widgets/common/codex_cached_image.dart';
+import '../services/username_service.dart';
 import '../theme/mobile_folio_theme.dart';
+import '../utils/codex_links.dart';
+import '../widgets/common/app_version_badge.dart';
+import '../widgets/common/codex_cached_image.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
-import 'package:codex_app/gen_l10n/app_localizations.dart';
+
+enum _Step2UsernameState { idle, checking, available, taken, reserved, invalid }
 
 class CompleteProfileScreen extends StatefulWidget {
   final VoidCallback? onComplete;
@@ -23,1167 +29,1297 @@ class CompleteProfileScreen extends StatefulWidget {
 
 class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
   final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _locationController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  DateTime? _selectedBirthDate;
-  bool _isLoading = false;
+
+  bool _isHydrating = true;
+  bool _isSaving = false;
   bool _isGettingLocation = false;
-  String? _selectedGender;
-  bool _needsPassword = false;
+  bool _canLinkPassword = false;
+  bool _showPasswordSection = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+
+  String _selectedGender = 'Belirtmek İstemiyorum';
+  DateTime? _selectedBirthDate;
   String? _photoUrl;
   String? _userEmail;
+
+  // Live username check
+  _Step2UsernameState _usernameState = _Step2UsernameState.idle;
+  List<String> _usernameSuggestions = const [];
+  Timer? _usernameDebounce;
+  int _usernameReqId = 0;
+
+  // Password strength
+  int _passwordStrength = 0;
 
   @override
   void initState() {
     super.initState();
-    _checkUserAndRequirements();
-  }
-
-  /// Email adını düzgün formata çevirir: "john.doe" -> "John Doe"
-  String _formatEmailToName(String emailPart) {
-    if (emailPart.isEmpty) return '';
-    String cleaned = emailPart.replaceAll(RegExp(r'\d+$'), '');
-    if (cleaned.isEmpty) cleaned = emailPart;
-    cleaned = cleaned.replaceAll(RegExp(r'[._\-+]'), ' ');
-    final words = cleaned.trim().split(RegExp(r'\s+'));
-    final formatted = words
-        .where((w) => w.isNotEmpty)
-        .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
-        .join(' ');
-    return formatted.isNotEmpty ? formatted : emailPart;
-  }
-
-  Future<int> _getNextJoinIndex() async {
-    try {
-      final result = await FirebaseFunctions.instance
-          .httpsCallable('allocateJoinIndex')
-          .call();
-      return (result.data['joinIndex'] as num).toInt();
-    } catch (e) {
-      debugPrint("getNextJoinIndex callable error: $e");
-      return DateTime.now().millisecondsSinceEpoch;
-    }
-  }
-
-  Future<void> _checkUserAndRequirements() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      _userEmail = user.email;
-
-      // 1. Şifre kontrolü (Google/Apple ile girenlerde zorunlu değil)
-      final hasPasswordProvider = user.providerData
-          .any((userInfo) => userInfo.providerId == 'password');
-      final isSocialUser = user.providerData
-          .any((p) => p.providerId == 'google.com' || p.providerId == 'apple.com');
-
-      Map<String, dynamic> data = {};
-      Map<String, dynamic> privateData = {};
-      try {
-        final doc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .get()
-            .timeout(const Duration(seconds: 8));
-
-        if (doc.exists && doc.data() != null) {
-          data = doc.data()!;
-        }
-        final privateDoc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('private')
-            .doc('account')
-            .get()
-            .timeout(const Duration(seconds: 8));
-        privateData = privateDoc.data() ?? {};
-      } catch (e) {
-        debugPrint("⏳ CompleteProfileScreen doc fetch: $e");
-      }
-
-      // ─── 1. İSMİ ÇÖZÜMLE ───
-      String resolvedName = '';
-      final existingName = (data['name'] as String?)?.trim() ?? '';
-      if (existingName.isNotEmpty &&
-          existingName.toLowerCase() != 'user' &&
-          !existingName.startsWith('user_') &&
-          !existingName.startsWith('User_') &&
-          existingName != 'Okur') {
-        resolvedName = existingName;
-      } else if (user.displayName != null && user.displayName!.trim().isNotEmpty) {
-        final authName = user.displayName!.trim();
-        if (authName.toLowerCase() != 'user' &&
-            !authName.startsWith('user_') &&
-            !authName.startsWith('User_')) {
-          resolvedName = authName;
-        }
-      }
-      if (resolvedName.isEmpty) {
-        for (final p in user.providerData) {
-          final pName = p.displayName?.trim() ?? '';
-          if (pName.isNotEmpty &&
-              pName.toLowerCase() != 'user' &&
-              !pName.startsWith('user_') &&
-              !pName.startsWith('User_')) {
-            resolvedName = pName;
-            break;
-          }
-        }
-      }
-      if (resolvedName.isEmpty && user.email != null && user.email!.isNotEmpty) {
-        final emailPart = user.email!.split('@').first;
-        resolvedName = _formatEmailToName(emailPart);
-      }
-
-      // ─── 2. USERNAME ÇÖZÜMLE ───
-      String resolvedUsername = '';
-      final existingUsername = (data['username'] as String?)?.trim() ?? '';
-      if (existingUsername.isNotEmpty &&
-          existingUsername != '@new_user' &&
-          existingUsername != '@okur' &&
-          !existingUsername.contains('user_')) {
-        resolvedUsername = existingUsername.replaceAll('@', '');
-      } else if (user.email != null && user.email!.isNotEmpty) {
-        resolvedUsername = user.email!.split('@').first.toLowerCase();
-      } else if (resolvedName.isNotEmpty) {
-        resolvedUsername = resolvedName.toLowerCase().replaceAll(' ', '');
-      }
-
-      // ─── 3. PROFİL RESMİ ÇÖZÜMLE ───
-      String resolvedPhoto = '';
-      final existingPhoto = (data['profilePic'] as String?)?.trim() ?? '';
-      if (existingPhoto.isNotEmpty && !existingPhoto.contains('picsum.photos')) {
-        resolvedPhoto = existingPhoto;
-      } else if (user.photoURL != null && user.photoURL!.isNotEmpty) {
-        resolvedPhoto = user.photoURL!;
-      } else {
-        for (final p in user.providerData) {
-          if (p.photoURL != null && p.photoURL!.isNotEmpty) {
-            resolvedPhoto = p.photoURL!;
-            break;
-          }
-        }
-      }
-
-      // ─── 4. KONUM ÇÖZÜMLE ───
-      String resolvedLocation = '';
-      final existingLoc = (data['location'] ?? data['city'] ?? '')?.toString().trim() ?? '';
-      if (existingLoc.isNotEmpty &&
-          existingLoc != 'Dünya' &&
-          existingLoc != 'World' &&
-          existingLoc != 'null') {
-        resolvedLocation = existingLoc;
-      }
-
-      // ─── 5. CİNSİYET ÇÖZÜMLE ───
-      String? resolvedGender;
-      final storedGender = data['gender'] ?? privateData['gender'];
-      if (storedGender != null) {
-        final dbGender = storedGender as String?;
-        const validGenders = ['Kadın', 'Erkek', 'Belirtmek İstemiyorum'];
-        if (validGenders.contains(dbGender)) {
-          resolvedGender = dbGender;
-        }
-      }
-
-      // ─── 6. DOĞUM TARİHİ ÇÖZÜMLE ───
-      DateTime? resolvedBirthDate;
-      final storedBirthDate = privateData['birthDate'] ?? data['birthDate'];
-      if (storedBirthDate != null) {
-        try {
-          resolvedBirthDate = DateTime.parse(storedBirthDate);
-        } catch (_) {}
-      }
-
-      if (mounted) {
-        setState(() {
-          _needsPassword = !hasPasswordProvider && !isSocialUser;
-          if (resolvedName.isNotEmpty) _nameController.text = resolvedName;
-          if (resolvedUsername.isNotEmpty) _usernameController.text = resolvedUsername;
-          if (resolvedLocation.isNotEmpty) _locationController.text = resolvedLocation;
-          _selectedGender = resolvedGender;
-          _selectedBirthDate = resolvedBirthDate;
-          _photoUrl = resolvedPhoto.isNotEmpty ? resolvedPhoto : null;
-        });
-      }
-    }
+    _nameController.addListener(_onNameChanged);
+    _usernameController.addListener(_onUsernameChanged);
+    _passwordController.addListener(_onPasswordChanged);
+    _hydrateProfile();
   }
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _usernameDebounce?.cancel();
+    _nameController.removeListener(_onNameChanged);
+    _usernameController.removeListener(_onUsernameChanged);
+    _passwordController.removeListener(_onPasswordChanged);
     _nameController.dispose();
+    _usernameController.dispose();
     _locationController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  int? _getCalculatedAge() {
-    if (_selectedBirthDate == null) return null;
+  void _onNameChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _onPasswordChanged() {
+    final next =
+        UsernameService.computePasswordStrength(_passwordController.text);
+    if (next != _passwordStrength && mounted) {
+      setState(() => _passwordStrength = next);
+    }
+  }
+
+  void _onUsernameChanged() {
+    if (_isHydrating) return;
+    _usernameDebounce?.cancel();
+    final raw = _usernameController.text.trim();
+    if (raw.isEmpty) {
+      setState(() {
+        _usernameState = _Step2UsernameState.idle;
+        _usernameSuggestions = const [];
+      });
+      return;
+    }
+
+    final fmt = UsernameService.validateFormat(raw);
+    if (!fmt.valid && fmt.reason != 'reserved') {
+      setState(() {
+        _usernameState = _Step2UsernameState.invalid;
+        _usernameSuggestions = const [];
+      });
+      return;
+    }
+
+    final reqId = ++_usernameReqId;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    setState(() => _usernameState = _Step2UsernameState.checking);
+    _usernameDebounce = Timer(const Duration(milliseconds: 340), () async {
+      final res = await UsernameService.instance.checkAvailability(
+        raw,
+        requesterUid: uid,
+      );
+      if (!mounted || _usernameReqId != reqId) return;
+      setState(() {
+        if (res.available) {
+          _usernameState = _Step2UsernameState.available;
+          _usernameSuggestions = const [];
+        } else if (res.reason == 'reserved') {
+          _usernameState = _Step2UsernameState.reserved;
+          _usernameSuggestions = res.suggestions;
+        } else if (res.reason == 'taken') {
+          _usernameState = _Step2UsernameState.taken;
+          _usernameSuggestions = res.suggestions;
+        } else {
+          _usernameState = _Step2UsernameState.invalid;
+          _usernameSuggestions = const [];
+        }
+      });
+    });
+  }
+
+  DateTime? _parseStoredBirthDate(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is DateTime) return raw;
+    final str = raw.toString().trim();
+    if (str.isEmpty) return null;
+    final iso = DateTime.tryParse(str);
+    if (iso != null) return iso;
+    final dmy = str.split('/');
+    if (dmy.length == 3) {
+      return DateTime.tryParse(
+        '${dmy[2]}-${dmy[1].padLeft(2, '0')}-${dmy[0].padLeft(2, '0')}',
+      );
+    }
+    return null;
+  }
+
+  Future<void> _hydrateProfile() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (mounted) setState(() => _isHydrating = false);
+      return;
+    }
+
+    try {
+      final hasPwd = user.providerData.any((p) => p.providerId == 'password');
+      final email = (user.email ?? '').trim();
+      final hasUsableEmail = email.contains('@') &&
+          !email.toLowerCase().endsWith('@privaterelay.appleid.com');
+
+      DocumentSnapshot<Map<String, dynamic>>? userDoc;
+      DocumentSnapshot<Map<String, dynamic>>? privDoc;
+
+      await Future.wait([
+        FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get()
+            .timeout(const Duration(seconds: 6))
+            .then<void>((d) => userDoc = d)
+            .catchError((Object _) {}),
+        FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('private')
+            .doc('account')
+            .get()
+            .timeout(const Duration(seconds: 4))
+            .then<void>((d) => privDoc = d)
+            .catchError((Object _) {}),
+      ]);
+
+      if (!mounted) return;
+      final data = userDoc?.data() ?? <String, dynamic>{};
+      final priv = privDoc?.data() ?? <String, dynamic>{};
+
+      final storedName =
+          (data['name'] ?? user.displayName ?? '').toString().trim();
+      if (storedName.isNotEmpty &&
+          storedName.toLowerCase() != 'user' &&
+          !storedName.toLowerCase().startsWith('user_') &&
+          storedName != 'Okur' &&
+          storedName != 'Codex Üyesi') {
+        _nameController.text = storedName;
+      }
+
+      final storedSlug = UsernameService.normalizeSlug(
+        (data['username_lowercase'] ?? data['username'] ?? '').toString(),
+      );
+      if (storedSlug.isNotEmpty &&
+          storedSlug != 'okur' &&
+          storedSlug != 'new_user' &&
+          !storedSlug.contains('user_')) {
+        _usernameController.text = storedSlug;
+      }
+
+      final storedGender = (data['gender'] ?? '').toString().trim();
+      if (storedGender == 'Erkek' ||
+          storedGender == 'Kadın' ||
+          storedGender == 'Belirtmek İstemiyorum') {
+        _selectedGender = storedGender;
+      }
+
+      _selectedBirthDate =
+          _parseStoredBirthDate(priv['birthDate'] ?? data['birthDate']);
+
+      final storedLoc = (data['location'] ?? '').toString().trim();
+      if (storedLoc.isNotEmpty && storedLoc != 'Dünya' && storedLoc != 'World') {
+        _locationController.text = storedLoc;
+      }
+
+      final storedPhoto =
+          (data['profilePic'] ?? user.photoURL ?? '').toString().trim();
+      if (storedPhoto.isNotEmpty && !storedPhoto.contains('picsum.photos')) {
+        _photoUrl = storedPhoto;
+      }
+
+      _userEmail = email.isNotEmpty ? email : null;
+      _canLinkPassword = !hasPwd && hasUsableEmail;
+    } catch (e) {
+      debugPrint('Step2 hydrate warning: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isHydrating = false);
+        if (_usernameController.text.trim().isNotEmpty) {
+          _onUsernameChanged();
+        }
+      }
+    }
+  }
+
+  int _calculateAge(DateTime birthDate) {
     final now = DateTime.now();
-    int age = now.year - _selectedBirthDate!.year;
-    if (now.month < _selectedBirthDate!.month ||
-        (now.month == _selectedBirthDate!.month &&
-            now.day < _selectedBirthDate!.day)) {
+    int age = now.year - birthDate.year;
+    if (now.month < birthDate.month ||
+        (now.month == birthDate.month && now.day < birthDate.day)) {
       age--;
     }
     return age;
   }
 
-  bool _isAgeValid() {
-    final age = _getCalculatedAge();
-    if (age == null) return false;
-    return age >= 13;
+  bool _isAgeAtLeast13(DateTime birthDate) {
+    final age = _calculateAge(birthDate);
+    return age >= 13 && age <= 125;
   }
 
-  Future<void> _getCurrentLocation() async {
-    final l10n = AppLocalizations.of(context)!;
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final maxAllowedDate = DateTime(now.year - 13, now.month, now.day);
+    final minAllowedDate = DateTime(1900, 1, 1);
+
+    DateTime initial =
+        _selectedBirthDate ?? DateTime(now.year - 20, now.month, now.day);
+    if (initial.isAfter(maxAllowedDate)) initial = maxAllowedDate;
+    if (initial.isBefore(minAllowedDate)) initial = minAllowedDate;
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: minAllowedDate,
+      lastDate: maxAllowedDate,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedBirthDate = picked);
+    }
+  }
+
+  Future<void> _detectLocation() async {
+    if (_isGettingLocation) return;
     setState(() => _isGettingLocation = true);
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.konumIzniReddedildi)),
-            );
-          }
-          return;
-        }
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) return;
+
+      LocationPermission perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
+        return;
       }
 
-      Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 8),
+        ),
       );
-
-      if (!kIsWeb) {
-        List<Placemark> placemarks = await placemarkFromCoordinates(
-          position.latitude,
-          position.longitude,
-        );
-        if (placemarks.isNotEmpty) {
-          Placemark place = placemarks[0];
-          String city = place.administrativeArea ?? place.locality ?? "";
-          String country = place.country ?? "";
-          String district = place.subAdministrativeArea ?? "";
-
-          String formatted = "";
-          if (district.isNotEmpty && city.isNotEmpty) {
-            formatted = "$district, $city";
-          } else if (city.isNotEmpty && country.isNotEmpty) {
-            formatted = "$city, $country";
-          } else if (city.isNotEmpty) {
-            formatted = city;
-          } else if (country.isNotEmpty) {
-            formatted = country;
-          }
-
-          if (formatted.isNotEmpty) {
-            setState(() {
-              _locationController.text = formatted;
-            });
-          }
+      final placemarks =
+          await placemarkFromCoordinates(pos.latitude, pos.longitude);
+      if (placemarks.isNotEmpty && mounted) {
+        final p = placemarks.first;
+        final city = (p.administrativeArea ?? p.locality ?? '').trim();
+        final country = (p.country ?? '').trim();
+        final combined = [city, country].where((s) => s.isNotEmpty).join(', ');
+        if (combined.isNotEmpty) {
+          setState(() => _locationController.text = combined);
         }
       }
     } catch (e) {
-      debugPrint("Konum alma hatası: $e");
+      debugPrint('Step2 GPS detect warning: $e');
     } finally {
       if (mounted) setState(() => _isGettingLocation = false);
     }
   }
 
-  void _presentDatePicker() {
-    showDatePicker(
-      context: context,
-      initialDate: _selectedBirthDate ?? DateTime.now().subtract(const Duration(days: 365 * 18)),
-      firstDate: DateTime(1920),
-      lastDate: DateTime.now().subtract(const Duration(days: 365 * 13)),
-    ).then((pickedDate) {
-      if (pickedDate == null) return;
-      setState(() {
-        _selectedBirthDate = pickedDate;
-      });
-    });
+  void _showSnack(String msg, {bool isError = true}) {
+    if (!mounted) return;
+    final t = context.folio;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: isError ? t.statusDanger : t.statusSuccess,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _switchAccount() async {
+    await AuthService.instance.signOut();
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   Future<void> _saveProfile() async {
+    if (_isSaving) return;
     final l10n = AppLocalizations.of(context)!;
-    final isValid = _formKey.currentState!.validate();
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
 
-    final enteredName = _nameController.text.trim();
-    final enteredUsername = _usernameController.text.trim().toLowerCase().replaceAll('@', '');
-    final enteredLocation = _locationController.text.trim();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    if (enteredName.isEmpty || enteredName.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.fillAllFields)),
+    final cleanName = _nameController.text.trim();
+    if (cleanName.length < 2 ||
+        cleanName.toLowerCase() == 'user' ||
+        cleanName.toLowerCase().startsWith('user_') ||
+        cleanName == 'Okur' ||
+        cleanName == 'Codex Üyesi') {
+      _showSnack(l10n.authNameMinError);
+      return;
+    }
+
+    final uCheck = UsernameService.validateFormat(_usernameController.text);
+    if (!uCheck.valid) {
+      _showSnack(
+        uCheck.reason == 'reserved'
+            ? l10n.usernameReserved
+            : l10n.usernameFormatHint,
       );
       return;
     }
 
-    if (enteredUsername.isEmpty || enteredUsername.length < 3) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.usernameLengthError)),
-      );
+    if (_selectedBirthDate == null) {
+      _showSnack(l10n.authBirthDateRequired);
+      return;
+    }
+    if (!_isAgeAtLeast13(_selectedBirthDate!)) {
+      _showSnack(l10n.ageRestrictionError);
       return;
     }
 
-    if (enteredLocation.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.fillAllFields)),
-      );
-      return;
+    final wantsPassword = _canLinkPassword &&
+        (_passwordController.text.isNotEmpty ||
+            _confirmPasswordController.text.isNotEmpty);
+    if (wantsPassword) {
+      if (_passwordController.text.length < 6) {
+        _showSnack(l10n.passwordLengthError);
+        return;
+      }
+      if (_passwordController.text != _confirmPasswordController.text) {
+        _showSnack(l10n.passwordsDoNotMatch);
+        return;
+      }
     }
 
-    if (_selectedGender == null || _selectedBirthDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.fillAllFields)),
-      );
-      return;
-    }
-
-    if (!_isAgeValid()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.ageRestrictionError),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    if (!isValid) return;
-
-    setState(() => _isLoading = true);
-
+    setState(() => _isSaving = true);
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) return;
-
-      // 1. Şifre gerekiyorsa güncelle
-      if (_needsPassword) {
+      // 1. Optional password linking (only if user opted in and has a valid email)
+      if (wantsPassword && _userEmail != null && _userEmail!.isNotEmpty) {
         try {
-          final credential = EmailAuthProvider.credential(
-            email: user.email!,
-            password: _passwordController.text.trim(),
+          final cred = EmailAuthProvider.credential(
+            email: _userEmail!,
+            password: _passwordController.text,
           );
-          await user.linkWithCredential(credential);
-          await user.reload();
-        } catch (e) {
-          throw Exception(l10n.sifreOlusturulamadi(e.toString()));
-        }
-      }
-
-      String finalUsername = '@$enteredUsername';
-      String cleanName = enteredName;
-
-      final int calculatedAge = _getCalculatedAge() ?? 18;
-
-      // Şehir ve Ülke ayrıştırma
-      String city = enteredLocation;
-      String country = 'Türkiye';
-      if (enteredLocation.contains(',')) {
-        final parts = enteredLocation.split(',');
-        city = parts[0].trim();
-        country = parts.sublist(1).join(',').trim();
-      }
-
-      final firestore = FirebaseFirestore.instance;
-      final userRef = firestore.collection('users').doc(user.uid);
-
-      String finalPhoto = '';
-      if (_photoUrl != null && _photoUrl!.isNotEmpty) {
-        finalPhoto = _photoUrl!;
-      } else if (user.photoURL != null && user.photoURL!.isNotEmpty) {
-        finalPhoto = user.photoURL!;
-      } else {
-        for (final p in user.providerData) {
-          if (p.photoURL != null && p.photoURL!.isNotEmpty) {
-            finalPhoto = p.photoURL!;
-            break;
+          await user.linkWithCredential(cred);
+        } on FirebaseAuthException catch (e) {
+          if (e.code != 'provider-already-linked') {
+            _showSnack(AuthService.instance.mapFirebaseError(e.code, l10n));
+            if (mounted) setState(() => _isSaving = false);
+            return;
           }
         }
       }
 
-      final Map<String, dynamic> userData = {
+      // 2. Atomically claim globally unique username (`usernames/{slug}` + `users/{uid}` + `user_stats/{uid}`)
+      final claim = await UsernameService.instance.claimUsername(uCheck.slug);
+      if (!claim.ok) {
+        if (mounted) {
+          if (claim.reason == 'taken') {
+            setState(() => _usernameState = _Step2UsernameState.taken);
+            _showSnack(l10n.usernameTaken);
+          } else if (claim.reason == 'reserved') {
+            setState(() => _usernameState = _Step2UsernameState.reserved);
+            _showSnack(l10n.usernameReserved);
+          } else {
+            _showSnack(l10n.usernameFormatHint);
+          }
+          setState(() => _isSaving = false);
+        }
+        return;
+      }
+
+      // 3. Persist private/account (`birthDate`, `email`) BEFORE setting `isProfileSetupDone: true`
+      final bd = _selectedBirthDate!;
+      final birthIso =
+          '${bd.year}-${bd.month.toString().padLeft(2, '0')}-${bd.day.toString().padLeft(2, '0')}';
+
+      final userRef =
+          FirebaseFirestore.instance.collection('users').doc(user.uid);
+      await userRef.collection('private').doc('account').set({
+        'birthDate': birthIso,
+        if (_userEmail != null && _userEmail!.isNotEmpty) 'email': _userEmail,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // 4. Parse optional location cleanly ("City, Country") — never hardcode 'Türkiye'
+      final locTrimmed = _locationController.text.trim();
+      String city = '';
+      String country = '';
+      if (locTrimmed.contains(',')) {
+        final parts = locTrimmed
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (parts.isNotEmpty) city = parts.first;
+        if (parts.length > 1) country = parts.last;
+      } else {
+        city = locTrimmed;
+      }
+
+      // 5. Update user profile doc & mark setup complete
+      await userRef.set({
         'name': cleanName,
         'name_lowercase': cleanName.toLowerCase(),
         'keywords': FirestoreHelper.generateKeywords(cleanName),
-        'username': finalUsername,
-        'profilePic': finalPhoto,
         'gender': _selectedGender,
-        'age': calculatedAge,
-        'location': enteredLocation,
-        'city': city,
-        'country': country,
-        'isDeleted': false,
+        'location': locTrimmed,
+        if (city.isNotEmpty) 'city': city,
+        if (country.isNotEmpty) 'country': country,
+        if (_photoUrl != null && _photoUrl!.isNotEmpty) 'profilePic': _photoUrl,
         'isProfileSetupDone': true,
-      };
-
-      bool needsJoinIndex = false;
-      final userSnap = await userRef.get();
-      final existingData = userSnap.data() ?? {};
-
-      if (!existingData.containsKey('bio') || existingData['bio'] == null) {
-        userData['bio'] = l10n.defaultBioReader;
-      }
-      if (!existingData.containsKey('coverPic') || existingData['coverPic'] == null) {
-        userData['coverPic'] = '';
-      }
-      if (!existingData.containsKey('joinIndex') || existingData['joinIndex'] == null) {
-        needsJoinIndex = true;
-      }
-      if (!existingData.containsKey('role') || existingData['role'] == null) {
-        userData['role'] = 'user';
-      }
-      if (!existingData.containsKey('joinedAt') || existingData['joinedAt'] == null) {
-        userData['joinedAt'] = FieldValue.serverTimestamp();
-      }
-      if (!existingData.containsKey('genres') || existingData['genres'] == null) {
-        userData['genres'] = ['Genel'];
-      }
-      if (!existingData.containsKey('followerCount') || existingData['followerCount'] == null) {
-        userData['followerCount'] = 0;
-      }
-      if (!userSnap.exists) {
-        userData['codexCoins'] = 0;
-      }
-      if (!existingData.containsKey('stats') || existingData['stats'] == null) {
-        userData['stats'] = {
-          'followers': 0,
-          'following': 0,
-          'works': 0,
-          'words': 0,
-          'books': 0,
-          'chapters': 0,
-          'ratings': 0,
-          'comments': 0,
-          'valid_chapters': 0,
-          'streak': 0,
-          'library_count': 0,
-          'written_words': 0,
-          'earnedCoins': 0,
-        };
-      }
-
-      userData['email'] = FieldValue.delete();
-      userData['birthDate'] = FieldValue.delete();
-      try {
-        await userRef.set(userData, SetOptions(merge: true));
-      } catch (e) {
-        debugPrint("Error saving complete profile with initial fields: $e");
-        userData.remove('role');
-        await userRef.set(userData, SetOptions(merge: true));
-      }
-      await userRef.collection('private').doc('account').set({
-        'email': user.email ?? '',
-        'birthDate': _selectedBirthDate!.toIso8601String(),
+        'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
-      if (needsJoinIndex) {
-        final int nextIndex = await _getNextJoinIndex();
-        await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
-      }
+      // Mirror public profile onto user_stats/{uid}
+      await FirebaseFirestore.instance
+          .collection('user_stats')
+          .doc(user.uid)
+          .set({
+        'name': cleanName,
+        'username': claim.slug,
+        'username_lowercase': claim.slug,
+        'location': locTrimmed,
+        if (_photoUrl != null && _photoUrl!.isNotEmpty) 'profilePic': _photoUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true)).catchError((_) {});
 
-      // Firebase Auth displayName ve photoURL güncelle
+      // Best-effort Firebase Auth displayName + joinIndex allocation
       try {
         await user.updateDisplayName(cleanName);
-        if (finalPhoto.isNotEmpty && !finalPhoto.contains('picsum.photos')) {
-          await user.updatePhotoURL(finalPhoto);
-        }
-      } catch (e) {
-        debugPrint("FirebaseAuth display name update error: $e");
-      }
+      } catch (_) {}
+      try {
+        await FirebaseFunctions.instanceFor(region: 'us-central1')
+            .httpsCallable('allocateJoinIndex')
+            .call();
+      } catch (_) {}
 
-      debugPrint("✅ CompleteProfileScreen: Profil kaydedildi (${user.uid}) -> $cleanName ($finalUsername)");
-
-      // 3. Başarılı! MainScreen'e yönlendir
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.profilBasariylaTamamlandi)),
-        );
         if (widget.onComplete != null) {
           widget.onComplete!();
+        } else if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
         }
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.error(e.toString()))),
-        );
-      }
+    } catch (_) {
+      if (mounted) _showSnack(l10n.unknownError);
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  InputDecoration _inputDecoration({
+    required FolioTokens t,
+    required String hint,
+    required IconData icon,
+    Widget? suffix,
+    Color? borderOverride,
+  }) {
+    final borderColor = borderOverride ?? t.borderSubtle;
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
+      prefixIcon: Icon(icon, size: 19, color: t.inkMuted),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: t.surfaceElevated,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+        borderSide: BorderSide(
+          color: borderOverride ?? t.signalCoral,
+          width: 1.5,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktopWeb = kIsWeb || screenWidth >= 900;
-    final calculatedAge = _getCalculatedAge();
     final t = context.folio;
 
-    InputDecoration mobileDecoration(
-      String label,
-      IconData icon, {
-      String? hint,
-      String? prefixText,
-      Widget? suffixIcon,
-    }) {
-      return InputDecoration(
-        labelText: label,
-        hintText: hint,
-        prefixText: prefixText,
-        prefixIcon: Icon(icon, color: t.signalCoral, size: 19),
-        suffixIcon: suffixIcon,
-        filled: true,
-        fillColor: t.surfaceElevated,
-        labelStyle: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
-        hintStyle: FolioTypography.body(fontSize: 13.5, color: t.inkMuted),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-          borderSide: BorderSide(
-            color: t.borderSubtle,
-            width: FolioMetrics.hairline,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-          borderSide: BorderSide(
-            color: t.borderSubtle,
-            width: FolioMetrics.hairline,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-          borderSide: BorderSide(color: t.signalCoral, width: 1.4),
-        ),
-      );
-    }
-
-    if (!kIsWeb && !isDesktopWeb) {
+    if (_isHydrating) {
       return Scaffold(
         backgroundColor: t.bgCanvas,
-        appBar: AppBar(
-          backgroundColor: t.bgCanvas,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          title: Row(
-            children: [
-              Flexible(
-                child: FolioMonoBadge(
-                  label: folioUpper(context, l10n.completeRegistration),
-                  backgroundColor: t.surfaceElevated,
-                  textColor: t.inkPrimary,
-                  borderColor: t.borderSubtle,
-                  fontSize: 12,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        body: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Contrast identity header card
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: t.contrastBlock,
-                    borderRadius:
-                        BorderRadius.circular(FolioMetrics.outerRadius),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: t.signalCoral, width: 2.5),
-                        ),
-                        child: CodexAvatar(
-                          imageUrl: _photoUrl,
-                          name: _nameController.text.isNotEmpty
-                              ? _nameController.text
-                              : (_userEmail ?? 'U'),
-                          radius: 38,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        l10n.oneLastStep,
-                        textAlign: TextAlign.center,
-                        style: FolioTypography.display(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: t.contrastInk,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.completeInfoToContinue,
-                        textAlign: TextAlign.center,
-                        style: FolioTypography.body(
-                          fontSize: 13,
-                          color: t.contrastInk.withValues(alpha: 0.72),
-                        ),
-                      ),
-                      if (_userEmail != null && _userEmail!.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        FolioMonoBadge(
-                          label: _userEmail!,
-                          backgroundColor:
-                              t.contrastInk.withValues(alpha: 0.1),
-                          textColor: t.contrastInk,
-                          borderColor:
-                              t.contrastInk.withValues(alpha: 0.2),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                FolioBentoCard(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TextFormField(
-                        controller: _nameController,
-                        style: FolioTypography.body(color: t.inkPrimary),
-                        decoration: mobileDecoration(
-                          '${l10n.fullName} *',
-                          Icons.badge_outlined,
-                          hint: 'Ahmet Yılmaz',
-                        ),
-                        textCapitalization: TextCapitalization.words,
-                        validator: (value) {
-                          if (value == null || value.trim().length < 2) {
-                            return l10n.fillAllFields;
-                          }
-                          if (value.trim().toLowerCase() == 'user' ||
-                              value.trim().startsWith('user_')) {
-                            return l10n.fillAllFields;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _usernameController,
-                        style: FolioTypography.body(color: t.inkPrimary),
-                        decoration: mobileDecoration(
-                          '${l10n.chooseUsername} *',
-                          Icons.alternate_email,
-                          hint: l10n.usernameHint,
-                          prefixText: '@',
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().length < 4) {
-                            return l10n.usernameLengthError;
-                          }
-                          if (value.contains(' ')) {
-                            return l10n.usernameSpaceError;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _locationController,
-                        style: FolioTypography.body(color: t.inkPrimary),
-                        decoration: mobileDecoration(
-                          '${l10n.location} *',
-                          Icons.location_on_outlined,
-                          hint: l10n.locationHint,
-                          suffixIcon: _isGettingLocation
-                              ? Padding(
-                                  padding: const EdgeInsets.all(12.0),
-                                  child: SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: t.signalCoral,
-                                    ),
-                                  ),
-                                )
-                              : IconButton(
-                                  icon: Icon(
-                                    Icons.my_location_rounded,
-                                    color: t.signalCoral,
-                                  ),
-                                  tooltip: l10n.location,
-                                  onPressed: _getCurrentLocation,
-                                ),
-                        ),
-                        textCapitalization: TextCapitalization.words,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return l10n.fillAllFields;
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      if (_needsPassword) ...[
-                        TextFormField(
-                          controller: _passwordController,
-                          style: FolioTypography.body(color: t.inkPrimary),
-                          decoration: mobileDecoration(
-                            '${l10n.password} *',
-                            Icons.lock_outline,
-                          ),
-                          obscureText: true,
-                          validator: (value) {
-                            if (value == null || value.length < 6) {
-                              return l10n.passwordLengthError;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        TextFormField(
-                          controller: _confirmPasswordController,
-                          style: FolioTypography.body(color: t.inkPrimary),
-                          decoration: mobileDecoration(
-                            '${l10n.confirmPassword} *',
-                            Icons.lock_outline,
-                          ),
-                          obscureText: true,
-                          validator: (value) {
-                            if (value != _passwordController.text) {
-                              return l10n.passwordsDoNotMatch;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedGender,
-                        dropdownColor: t.surfaceCard,
-                        style: FolioTypography.body(color: t.inkPrimary),
-                        decoration: mobileDecoration(
-                          '${l10n.gender} *',
-                          Icons.people_outline,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: 'Kadın',
-                            child: Text(l10n.female),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Erkek',
-                            child: Text(l10n.male),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Belirtmek İstemiyorum',
-                            child: Text(l10n.preferNotToSay),
-                          ),
-                        ],
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return l10n.fillAllFields;
-                          }
-                          return null;
-                        },
-                        onChanged: (v) {
-                          setState(() {
-                            _selectedGender = v;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      InkWell(
-                        onTap: _presentDatePicker,
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.midRadius),
-                        child: InputDecorator(
-                          decoration: mobileDecoration(
-                            '${l10n.birthDate} *',
-                            Icons.cake_outlined,
-                            suffixIcon: calculatedAge != null
-                                ? Padding(
-                                    padding: const EdgeInsets.only(right: 10),
-                                    child: FolioMonoBadge(
-                                      label: l10n.localeName == 'tr'
-                                          ? '$calculatedAge YAŞ'
-                                          : '$calculatedAge',
-                                      backgroundColor: t.signalCoral
-                                          .withValues(alpha: 0.14),
-                                      textColor: t.signalCoral,
-                                      borderColor: t.signalCoral
-                                          .withValues(alpha: 0.35),
-                                    ),
-                                  )
-                                : Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: t.inkMuted,
-                                  ),
-                          ),
-                          child: Text(
-                            _selectedBirthDate == null
-                                ? l10n.select
-                                : "${_selectedBirthDate!.day.toString().padLeft(2, '0')}/${_selectedBirthDate!.month.toString().padLeft(2, '0')}/${_selectedBirthDate!.year}",
-                            style: FolioTypography.body(
-                              color: _selectedBirthDate == null
-                                  ? t.inkMuted
-                                  : t.inkPrimary,
-                              fontWeight: _selectedBirthDate != null
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                FolioTactileButton(
-                  label: l10n.completeRegistration,
-                  expanded: true,
-                  height: 52,
-                  trailingArrow: true,
-                  phase: _isLoading
-                      ? FolioButtonPhase.loading
-                      : FolioButtonPhase.idle,
-                  onPressed: _isLoading ? null : _saveProfile,
-                ),
-              ],
-            ),
-          ),
+        body: Center(
+          child: CircularProgressIndicator(color: t.signalCoral),
         ),
       );
     }
 
-    final formContent = Form(
-      key: _formKey,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Profil Avatarı & Hoşgeldiniz Alanı
-            Center(
+    final displaySource = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : (_userEmail ?? 'C');
+    final initials = displaySource
+        .substring(0, displaySource.length >= 2 ? 2 : 1)
+        .toUpperCase();
+
+    final genderOptions = [
+      ('Erkek', l10n.male),
+      ('Kadın', l10n.female),
+      ('Belirtmek İstemiyorum', l10n.preferNotToSay),
+    ];
+
+    final strengthColors = [
+      t.borderSubtle,
+      t.statusDanger,
+      const Color(0xFFD97706),
+      t.petrolTeal,
+      t.statusSuccess,
+    ];
+    final strengthLabels = [
+      '',
+      l10n.authPasswordStrengthWeak,
+      l10n.authPasswordStrengthFair,
+      l10n.authPasswordStrengthGood,
+      l10n.authPasswordStrengthStrong,
+    ];
+
+    return Scaffold(
+      backgroundColor: t.bgCanvas,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // 1. Dark Editorial Step 2 Banner + Switch Account Escape Hatch
                   Container(
-                    padding: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [Colors.orange, Colors.deepOrange],
+                      color: const Color(0xFF141312),
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.outerRadius),
+                      border: Border.all(
+                        color: t.signalCoral.withValues(alpha: 0.30),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.3),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: t.signalCoral.withValues(alpha: 0.20),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(
+                                  color: t.signalCoral.withValues(alpha: 0.45),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.auto_awesome_rounded,
+                                      size: 12, color: Color(0xFFFF8C66)),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    l10n.step2ProgressBadge,
+                                    style: FolioTypography.mono(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFFFF8C66),
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: _isSaving ? null : _switchAccount,
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white70,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                              ),
+                              icon: const Icon(Icons.logout_rounded, size: 15),
+                              label: Text(
+                                l10n.step2SwitchAccountBtn,
+                                style: FolioTypography.body(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // 2-step progress bar
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 3.5,
+                                decoration: BoxDecoration(
+                                  color: t.signalCoral,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Container(
+                                height: 3.5,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [t.signalCoral, t.petrolTeal],
+                                  ),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.step2HeroTitle,
+                          style: FolioTypography.display(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.step2HeroSubtitle,
+                          style: FolioTypography.body(
+                            fontSize: 12.5,
+                            color: Colors.white.withValues(alpha: 0.72),
+                            height: 1.4,
+                          ),
                         ),
                       ],
                     ),
-                    child: CodexAvatar(
-                      imageUrl: _photoUrl,
-                      name: _nameController.text.isNotEmpty
-                          ? _nameController.text
-                          : (_userEmail ?? 'U'),
-                      radius: 42,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // 2. Step 2 Form Card
+                  FolioBentoCard(
+                    padding: const EdgeInsets.all(20),
+                    borderRadius: FolioMetrics.outerRadius,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Live Initials / Social Avatar
+                          Center(
+                            child: Container(
+                              width: 78,
+                              height: 78,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: t.surfaceElevated,
+                                border: Border.all(
+                                  color: t.signalCoral.withValues(alpha: 0.45),
+                                  width: 2,
+                                ),
+                              ),
+                              child: ClipOval(
+                                child: (_photoUrl != null &&
+                                        _photoUrl!.isNotEmpty)
+                                    ? CodexCachedImage(
+                                        imageUrl: _photoUrl!,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          initials,
+                                          style: FolioTypography.display(
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.w800,
+                                            color: t.signalCoral,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+
+                          // Full Name
+                          TextFormField(
+                            controller: _nameController,
+                            textCapitalization: TextCapitalization.words,
+                            maxLength: 48,
+                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                                null,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: _inputDecoration(
+                              t: t,
+                              hint: l10n.fullName,
+                              icon: Icons.person_outline_rounded,
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().length < 2) {
+                                return l10n.authNameMinError;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Live Unique Username
+                          TextFormField(
+                            controller: _usernameController,
+                            autocorrect: false,
+                            maxLength: 24,
+                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                                null,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: _inputDecoration(
+                              t: t,
+                              hint: l10n.usernameLabel,
+                              icon: Icons.alternate_email_rounded,
+                              borderOverride: _usernameState ==
+                                      _Step2UsernameState.available
+                                  ? t.statusSuccess
+                                  : (_usernameState ==
+                                              _Step2UsernameState.taken ||
+                                          _usernameState ==
+                                              _Step2UsernameState.reserved ||
+                                          _usernameState ==
+                                              _Step2UsernameState.invalid
+                                      ? t.statusDanger
+                                      : null),
+                              suffix: _buildUsernameStatusIcon(t),
+                            ),
+                            validator: (v) {
+                              final fmt =
+                                  UsernameService.validateFormat(v ?? '');
+                              if (!fmt.valid) {
+                                return fmt.reason == 'reserved'
+                                    ? l10n.usernameReserved
+                                    : l10n.usernameFormatHint;
+                              }
+                              return null;
+                            },
+                          ),
+
+                          if (_usernameState != _Step2UsernameState.idle) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              switch (_usernameState) {
+                                _Step2UsernameState.checking =>
+                                  l10n.usernameChecking,
+                                _Step2UsernameState.available =>
+                                  l10n.usernameAvailable,
+                                _Step2UsernameState.taken =>
+                                  l10n.usernameTaken,
+                                _Step2UsernameState.reserved =>
+                                  l10n.usernameReserved,
+                                _ => l10n.usernameFormatHint,
+                              },
+                              style: FolioTypography.body(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: _usernameState ==
+                                        _Step2UsernameState.available
+                                    ? t.statusSuccess
+                                    : (_usernameState ==
+                                            _Step2UsernameState.checking
+                                        ? t.inkMuted
+                                        : t.statusDanger),
+                              ),
+                            ),
+                          ],
+
+                          if (_usernameSuggestions.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.usernameSuggestionsLabel,
+                                  style: FolioTypography.body(
+                                    fontSize: 11,
+                                    color: t.inkMuted,
+                                  ),
+                                ),
+                                ..._usernameSuggestions.map(
+                                  (sug) => GestureDetector(
+                                    onTap: () => _usernameController.text = sug,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: t.signalCoral
+                                            .withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(
+                                          color: t.signalCoral
+                                              .withValues(alpha: 0.35),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '@$sug',
+                                        style: FolioTypography.mono(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: t.signalCoral,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+
+                          const SizedBox(height: 14),
+
+                          // Birth Date
+                          InkWell(
+                            onTap: _pickBirthDate,
+                            borderRadius:
+                                BorderRadius.circular(FolioMetrics.midRadius),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: t.surfaceElevated,
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.midRadius),
+                                border: Border.all(
+                                  color: t.borderSubtle,
+                                  width: FolioMetrics.hairline,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.cake_outlined,
+                                      size: 19, color: t.inkMuted),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      _selectedBirthDate == null
+                                          ? l10n.birthDateLabel
+                                          : '${_selectedBirthDate!.day.toString().padLeft(2, '0')}.${_selectedBirthDate!.month.toString().padLeft(2, '0')}.${_selectedBirthDate!.year}',
+                                      style: FolioTypography.body(
+                                        fontSize: 13.5,
+                                        color: _selectedBirthDate == null
+                                            ? t.inkMuted
+                                            : t.inkPrimary,
+                                        fontWeight: _selectedBirthDate == null
+                                            ? FontWeight.w400
+                                            : FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_selectedBirthDate != null)
+                                    FolioMonoBadge(
+                                      label:
+                                          '${_calculateAge(_selectedBirthDate!)}',
+                                      backgroundColor:
+                                          t.statusSuccess.withValues(alpha: 0.14),
+                                      textColor: t.statusSuccess,
+                                      borderColor:
+                                          t.statusSuccess.withValues(alpha: 0.35),
+                                      fontSize: 10.5,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // Canonical Gender Selector Pills
+                          Text(
+                            l10n.gender,
+                            style: FolioTypography.body(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: t.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: genderOptions.map((opt) {
+                              final canonical = opt.$1;
+                              final label = opt.$2;
+                              final active = _selectedGender == canonical;
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: opt == genderOptions.last ? 0 : 6,
+                                  ),
+                                  child: GestureDetector(
+                                    onTap: () => setState(
+                                        () => _selectedGender = canonical),
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 160),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 11,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? t.signalCoral
+                                                .withValues(alpha: 0.14)
+                                            : t.surfaceElevated,
+                                        borderRadius: BorderRadius.circular(11),
+                                        border: Border.all(
+                                          color: active
+                                              ? t.signalCoral
+                                              : t.borderSubtle,
+                                          width: active ? 1.2 : 0.8,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        label,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: FolioTypography.body(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: active
+                                              ? t.signalCoral
+                                              : t.inkSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // Optional Location with Safe GPS Button
+                          TextFormField(
+                            controller: _locationController,
+                            maxLength: 60,
+                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                                null,
+                            style: FolioTypography.body(color: t.inkPrimary),
+                            decoration: _inputDecoration(
+                              t: t,
+                              hint: l10n.step2LocationOptionalHint,
+                              icon: Icons.location_on_outlined,
+                              suffix: IconButton(
+                                onPressed:
+                                    _isGettingLocation ? null : _detectLocation,
+                                icon: _isGettingLocation
+                                    ? SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: t.signalCoral,
+                                        ),
+                                      )
+                                    : Icon(Icons.my_location_rounded,
+                                        size: 18, color: t.petrolTeal),
+                              ),
+                            ),
+                          ),
+
+                          // Optional Email Password Section for Google / Apple Sign-In
+                          if (_canLinkPassword) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: t.surfaceElevated.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(
+                                    FolioMetrics.midRadius),
+                                border: Border.all(
+                                  color: t.borderSubtle,
+                                  width: FolioMetrics.hairline,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  InkWell(
+                                    onTap: () => setState(() =>
+                                        _showPasswordSection =
+                                            !_showPasswordSection),
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.midRadius),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 12),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 32,
+                                            height: 32,
+                                            decoration: BoxDecoration(
+                                              color: t.petrolTeal
+                                                  .withValues(alpha: 0.12),
+                                              borderRadius:
+                                                  BorderRadius.circular(9),
+                                            ),
+                                            child: Icon(Icons.lock_outline_rounded,
+                                                size: 16, color: t.petrolTeal),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  l10n.step2OptionalPasswordTitle,
+                                                  style: FolioTypography.body(
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: t.inkPrimary,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  l10n.step2OptionalPasswordDesc,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: FolioTypography.body(
+                                                    fontSize: 11,
+                                                    color: t.inkMuted,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Icon(
+                                            _showPasswordSection
+                                                ? Icons.keyboard_arrow_up_rounded
+                                                : Icons
+                                                    .keyboard_arrow_down_rounded,
+                                            color: t.inkMuted,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  if (_showPasswordSection)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          14, 0, 14, 14),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Divider(
+                                              color: t.borderSubtle, height: 14),
+                                          TextFormField(
+                                            controller: _passwordController,
+                                            obscureText: _obscurePassword,
+                                            style: FolioTypography.body(
+                                                color: t.inkPrimary),
+                                            decoration: _inputDecoration(
+                                              t: t,
+                                              hint: l10n.password,
+                                              icon: Icons.lock_outline_rounded,
+                                              suffix: IconButton(
+                                                onPressed: () => setState(() =>
+                                                    _obscurePassword =
+                                                        !_obscurePassword),
+                                                icon: Icon(
+                                                  _obscurePassword
+                                                      ? Icons
+                                                          .visibility_outlined
+                                                      : Icons
+                                                          .visibility_off_outlined,
+                                                  size: 18,
+                                                  color: t.inkMuted,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (_passwordController
+                                              .text.isNotEmpty) ...[
+                                            const SizedBox(height: 8),
+                                            Row(
+                                              children:
+                                                  List.generate(4, (idx) {
+                                                return Expanded(
+                                                  child: Container(
+                                                    height: 4,
+                                                    margin: EdgeInsets.only(
+                                                        right: idx < 3 ? 6 : 0),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              99),
+                                                      color: _passwordStrength >
+                                                              idx
+                                                          ? strengthColors[
+                                                              _passwordStrength]
+                                                          : t.borderSubtle,
+                                                    ),
+                                                  ),
+                                                );
+                                              }),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              strengthLabels[_passwordStrength],
+                                              style: FolioTypography.body(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: t.inkMuted,
+                                              ),
+                                            ),
+                                          ],
+                                          const SizedBox(height: 10),
+                                          TextFormField(
+                                            controller:
+                                                _confirmPasswordController,
+                                            obscureText:
+                                                _obscureConfirmPassword,
+                                            style: FolioTypography.body(
+                                                color: t.inkPrimary),
+                                            decoration: _inputDecoration(
+                                              t: t,
+                                              hint:
+                                                  l10n.authConfirmPasswordLabel,
+                                              icon: Icons.lock_reset_rounded,
+                                              suffix: IconButton(
+                                                onPressed: () => setState(() =>
+                                                    _obscureConfirmPassword =
+                                                        !_obscureConfirmPassword),
+                                                icon: Icon(
+                                                  _obscureConfirmPassword
+                                                      ? Icons
+                                                          .visibility_outlined
+                                                      : Icons
+                                                          .visibility_off_outlined,
+                                                  size: 18,
+                                                  color: t.inkMuted,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+
+                          const SizedBox(height: 20),
+
+                          FolioTactileButton(
+                            label: l10n.step2FinishBtn,
+                            trailingArrow: true,
+                            expanded: true,
+                            height: 50,
+                            phase: _isSaving
+                                ? FolioButtonPhase.loading
+                                : FolioButtonPhase.idle,
+                            variant: FolioButtonVariant.primaryCoral,
+                            onPressed: (_usernameState ==
+                                        _Step2UsernameState.taken ||
+                                    _usernameState ==
+                                        _Step2UsernameState.reserved ||
+                                    _usernameState ==
+                                        _Step2UsernameState.checking)
+                                ? null
+                                : _saveProfile,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  if (_userEmail != null && _userEmail!.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        _userEmail!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).textTheme.bodySmall?.color,
+
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: () =>
+                            CodexLinks.openExternal(CodexLinks.baseUrl),
+                        child: Text(
+                          CodexLinks.domain,
+                          style: FolioTypography.mono(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: t.inkMuted.withValues(alpha: 0.78),
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          '·',
+                          style: TextStyle(
+                            color: t.inkMuted.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                      const AppVersionBadge(
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.zero,
+                        fontSize: 10.5,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.oneLastStep,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.completeInfoToContinue,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
-
-            // 1. Ad Soyad Alanı (Zorunlu)
-            TextFormField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: '${l10n.fullName} *',
-                hintText: 'Ahmet Yılmaz',
-                prefixIcon: const Icon(Icons.badge_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) {
-                if (value == null || value.trim().length < 2) {
-                  return l10n.fillAllFields;
-                }
-                if (value.trim().toLowerCase() == 'user' || value.trim().startsWith('user_')) {
-                  return l10n.fillAllFields;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // 2. Kullanıcı Adı Alanı (Zorunlu)
-            TextFormField(
-              controller: _usernameController,
-              decoration: InputDecoration(
-                labelText: '${l10n.chooseUsername} *',
-                hintText: l10n.usernameHint,
-                prefixText: '@',
-                prefixIcon: const Icon(Icons.alternate_email),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().length < 4) {
-                  return l10n.usernameLengthError;
-                }
-                if (value.contains(' ')) {
-                  return l10n.usernameSpaceError;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // 3. Konum Alanı (Zorunlu) + GPS Konum Al Butonu
-            TextFormField(
-              controller: _locationController,
-              decoration: InputDecoration(
-                labelText: '${l10n.location} *',
-                hintText: l10n.locationHint,
-                prefixIcon: const Icon(Icons.location_on_outlined),
-                suffixIcon: _isGettingLocation
-                    ? const Padding(
-                        padding: EdgeInsets.all(12.0),
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : IconButton(
-                        icon: const Icon(Icons.my_location, color: Colors.orange),
-                        tooltip: l10n.location,
-                        onPressed: _getCurrentLocation,
-                      ),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.fillAllFields;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Şifre Alanları (Eğer gerekiyorsa)
-            if (_needsPassword) ...[
-              TextFormField(
-                controller: _passwordController,
-                decoration: InputDecoration(
-                  labelText: '${l10n.password} *',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                obscureText: true,
-                validator: (value) {
-                  if (value == null || value.length < 6) {
-                    return l10n.passwordLengthError;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _confirmPasswordController,
-                decoration: InputDecoration(
-                  labelText: '${l10n.confirmPassword} *',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                obscureText: true,
-                validator: (value) {
-                  if (value != _passwordController.text) {
-                    return l10n.passwordsDoNotMatch;
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // 4. Cinsiyet Alanı (Zorunlu)
-            DropdownButtonFormField<String>(
-              initialValue: _selectedGender,
-              decoration: InputDecoration(
-                labelText: '${l10n.gender} *',
-                prefixIcon: const Icon(Icons.people_outline),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              items: [
-                DropdownMenuItem(
-                  value: 'Kadın',
-                  child: Text(l10n.female),
-                ),
-                DropdownMenuItem(
-                  value: 'Erkek',
-                  child: Text(l10n.male),
-                ),
-                DropdownMenuItem(
-                  value: 'Belirtmek İstemiyorum',
-                  child: Text(l10n.preferNotToSay),
-                ),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.fillAllFields;
-                }
-                return null;
-              },
-              onChanged: (v) {
-                setState(() {
-                  _selectedGender = v;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // 5. Doğum Tarihi & Yaş Alanı (Zorunlu)
-            InkWell(
-              onTap: _presentDatePicker,
-              borderRadius: BorderRadius.circular(16),
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: '${l10n.birthDate} *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                  prefixIcon: const Icon(Icons.cake_outlined),
-                  suffixIcon: calculatedAge != null
-                      ? Container(
-                          margin: const EdgeInsets.only(right: 12),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
-                          ),
-                          child: Text(
-                            l10n.localeName == 'tr' ? '$calculatedAge Yaş' : '$calculatedAge',
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: Colors.orange.shade800,
-                            ),
-                          ),
-                        )
-                      : const Icon(Icons.calendar_month_outlined),
-                ),
-                child: Text(
-                  _selectedBirthDate == null
-                      ? l10n.select
-                      : "${_selectedBirthDate!.day.toString().padLeft(2, '0')}/${_selectedBirthDate!.month.toString().padLeft(2, '0')}/${_selectedBirthDate!.year}",
-                  style: TextStyle(
-                    color: _selectedBirthDate == null ? Colors.grey : null,
-                    fontWeight: _selectedBirthDate != null ? FontWeight.w600 : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            if (_isLoading)
-              const Center(child: CircularProgressIndicator())
-            else
-              ElevatedButton(
-                onPressed: _saveProfile,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Text(
-                  l10n.completeRegistration,
-                  style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
+  }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.completeRegistration),
-      ),
-      body: isDesktopWeb
-          ? Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: Card(
-                    elevation: 6,
-                    shadowColor: Colors.black.withValues(alpha: 0.1),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(36),
-                      child: formContent,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: formContent,
+  Widget? _buildUsernameStatusIcon(FolioTokens t) {
+    return switch (_usernameState) {
+      _Step2UsernameState.checking => Padding(
+          padding: const EdgeInsets.all(13),
+          child: SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: t.inkMuted,
             ),
-    );
+          ),
+        ),
+      _Step2UsernameState.available =>
+        Icon(Icons.check_circle_rounded, color: t.statusSuccess, size: 20),
+      _Step2UsernameState.taken ||
+      _Step2UsernameState.reserved ||
+      _Step2UsernameState.invalid =>
+        Icon(Icons.cancel_rounded, color: t.statusDanger, size: 20),
+      _ => null,
+    };
   }
 }

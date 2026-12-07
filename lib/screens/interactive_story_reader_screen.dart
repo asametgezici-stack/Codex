@@ -50,6 +50,7 @@ class _InteractiveStoryReaderScreenState
   // Reklam
   InterstitialAd? _interstitialAd;
   VoidCallback? _cancelAdSdkListener;
+  ProviderSubscription<PremiumState>? _premiumSubscription;
 
   // Sosyal
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -61,22 +62,39 @@ class _InteractiveStoryReaderScreenState
   void initState() {
     super.initState();
     _loadRootNode();
+    _premiumSubscription = ref.listenManual<PremiumState>(
+      premiumProvider,
+      (previous, next) {
+        if (!mounted) return;
+        if (next.isActive) {
+          _cancelAdSdkListener?.call();
+          _cancelAdSdkListener = null;
+          _interstitialAd?.dispose();
+          _interstitialAd = null;
+        } else if (!next.isLoading && _interstitialAd == null) {
+          _loadInterstitialAd();
+        }
+      },
+    );
     _loadInterstitialAd();
     _loadSocialData();
   }
 
   @override
   void dispose() {
+    _premiumSubscription?.close();
+    _premiumSubscription = null;
     _cancelAdSdkListener?.call();
     _cancelAdSdkListener = null;
     _interstitialAd?.dispose();
     super.dispose();
   }
 
-  bool get _canServeAds =>
-      !kIsWeb &&
-      AppConfig.adsEnabled &&
-      !ref.read(premiumProvider).isActive;
+  bool get _canServeAds {
+    if (kIsWeb || !AppConfig.adsEnabled) return false;
+    final premiumState = ref.read(premiumProvider);
+    return !premiumState.isLoading && !premiumState.isActive;
+  }
 
   // ==================== REKLAM ====================
   void _loadInterstitialAd() {
@@ -309,7 +327,7 @@ class _InteractiveStoryReaderScreenState
       }
     } catch (e) {
       if (!mounted) return;
-      if (e.toString().contains('YETERSİZ')) {
+      if (e.toString().contains('INSUFFICIENT_BALANCE') || e.toString().contains('YETERSİZ')) {
         _showLowBalanceDialog();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -491,7 +509,7 @@ class _InteractiveStoryReaderScreenState
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            widget.storyData['title'] ?? 'İnteraktif Hikaye',
+                            widget.storyData['title'] ?? l10n.formatInteractive,
                             style: FolioTypography.body(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
@@ -940,6 +958,7 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
     final text = _commentController.text.trim();
     if (text.isEmpty || widget.currentUserId.isEmpty) return;
 
+    final fallbackAnon = AppLocalizations.of(context)!.anonymous;
     setState(() => _isSending = true);
 
     try {
@@ -950,16 +969,20 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
           .get();
       final userData = userDoc.data() ?? {};
 
+      final resolvedPic =
+          (userData['profilePic'] ?? userData['photoUrl'] ?? '').toString();
       await FirebaseFirestore.instance
           .collection('stories')
           .doc(widget.storyId)
           .collection('comments')
           .add({
         'userId': widget.currentUserId,
-        'userName': userData['name'] ?? 'Anonim',
-        'userAvatar': userData['photoUrl'] ?? '',
+        'userName': userData['name'] ?? fallbackAnon,
+        'userPic': resolvedPic,
+        'userAvatar': resolvedPic,
         'text': text,
         'timestamp': FieldValue.serverTimestamp(),
+        'createdAt': FieldValue.serverTimestamp(),
       });
 
       // İstatistik güncelle
@@ -1202,7 +1225,7 @@ class _InteractiveCommentsSheetState extends State<_InteractiveCommentsSheet> {
   String _formatTimeAgo(DateTime dateTime) {
     final l10n = AppLocalizations.of(context);
     final diff = DateTime.now().difference(dateTime);
-    if (diff.inMinutes < 1) return l10n?.azOnce ?? "Az önce";
+    if (diff.inMinutes < 1) return l10n?.azOnce ?? "Just now";
     if (diff.inMinutes < 60) return '${diff.inMinutes}m';
     if (diff.inHours < 24) return '${diff.inHours}h';
     if (diff.inDays < 7) return '${diff.inDays}d';

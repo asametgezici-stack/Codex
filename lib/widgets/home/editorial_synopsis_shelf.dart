@@ -276,7 +276,7 @@ class _SynopsisDossierCard extends StatelessWidget {
                               if (translatedCat.isNotEmpty)
                                 const SizedBox(width: 6),
                               Text(
-                                '$chapters ${l10n.localeName == 'tr' ? 'Bölüm' : 'Ch'}',
+                                l10n.homeEditorialChapterSuffix(chapters.toString()),
                                 style: FolioTypography.mono(
                                   color: t.inkMuted,
                                   fontSize: 9.5,

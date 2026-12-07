@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,13 +48,14 @@ class AdminDailyQuoteTab extends StatefulWidget {
 }
 
 class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   String _selectedLangCode = 'tr';
 
   static List<String> get _filterCodes => ['all', ...kSupportedLanguageCodes];
 
   String _getLanguageRaw(String code) {
-    if (code == 'all') return '🌐 Tüm Diller';
+    if (code == 'all') return l10n.adminQuoteAllLangsEmoji;
     return kLanguageNames[code] ?? code.toUpperCase();
   }
 
@@ -64,7 +66,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   }
 
   String _getLanguageName(String code) {
-    if (code == 'all') return 'Tüm Diller';
+    if (code == 'all') return l10n.adminQuoteAllLangs;
     final raw = kLanguageNames[code];
     if (raw == null) return code.toUpperCase();
     final spaceIdx = raw.indexOf(' ');
@@ -159,8 +161,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           SnackBar(
             content: Text(
               mode == _QuotePublishMode.permanent
-                  ? '${_getLanguageFlag(quoteLang)} ${_getLanguageName(quoteLang)} için sürekli sabitlendi!'
-                  : '${_getLanguageFlag(quoteLang)} ${_getLanguageName(quoteLang)} için bugün yayınlandı (yarın oto-değişecek).',
+                  ? l10n.adminQuotePinnedAlways(_getLanguageFlag(quoteLang), _getLanguageName(quoteLang))
+                  : l10n.adminQuotePublishedToday(_getLanguageFlag(quoteLang), _getLanguageName(quoteLang)),
             ),
             backgroundColor: t.signalCoral,
             behavior: SnackBarBehavior.floating,
@@ -172,7 +174,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Yayınlama hatası: $e'),
+            content: Text(l10n.adminPublishError(e.toString())),
             backgroundColor: t.statusDanger,
           ),
         );
@@ -204,7 +206,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${_getLanguageName(langCode)} için otomatik günlük rotasyon aktif edildi.',
+              l10n.adminQuoteAutoRotationOn(_getLanguageName(langCode)),
             ),
             backgroundColor: t.statusSuccess,
           ),
@@ -214,7 +216,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       if (mounted) {
         final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: t.statusDanger),
+          SnackBar(content: Text(l10n.hataE1(e)), backgroundColor: t.statusDanger),
         );
       }
     }
@@ -241,8 +243,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(newStatus
-                ? '${_getLanguageName(langCode)} dili için Günün Alıntısı aktif edildi.'
-                : '${_getLanguageName(langCode)} dili için Günün Alıntısı gizlendi.'),
+                ? l10n.adminQuoteEnabledForLang(_getLanguageName(langCode))
+                : l10n.adminQuoteHiddenForLang(_getLanguageName(langCode))),
             backgroundColor: newStatus ? t.statusSuccess : t.inkSecondary,
           ),
         );
@@ -251,7 +253,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       if (mounted) {
         final t = context.folio;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: t.statusDanger),
+          SnackBar(content: Text(l10n.hataE1(e)), backgroundColor: t.statusDanger),
         );
       }
     }
@@ -269,7 +271,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           side: BorderSide(color: t.borderSubtle),
         ),
         title: Text(
-          'Alıntıyı Sil',
+          l10n.adminQuoteDeleteTitle,
           style: FolioTypography.display(
             fontWeight: FontWeight.w800,
             fontSize: 18,
@@ -277,19 +279,19 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           ),
         ),
         content: Text(
-          'Bu alıntıyı havuzdan silmek istediğinize emin misiniz?',
+          l10n.adminQuoteDeleteConfirm,
           style: FolioTypography.body(color: t.inkSecondary),
         ),
         actions: [
           FolioTactileButton(
-            label: 'İptal',
+            label: l10n.cancel,
             variant: FolioButtonVariant.outlineHairline,
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           FolioTactileButton(
-            label: 'Sil',
+            label: l10n.deleteAction,
             variant: FolioButtonVariant.primaryCoral,
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -306,7 +308,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Alıntı silindi.'),
+            content: Text(l10n.adminQuoteDeletedMsg),
             backgroundColor: t.signalCoral,
           ),
         );
@@ -315,7 +317,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Silinemedi: $e'),
+            content: Text(l10n.adminQuoteDeleteFailed(e.toString())),
             backgroundColor: t.statusDanger,
           ),
         );
@@ -369,7 +371,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     child: Row(
                       children: [
                         FolioMonoBadge(
-                          label: '60 DİL',
+                          label: l10n.adminQuote60LangsBadge,
                           backgroundColor:
                               t.petrolTeal.withValues(alpha: 0.14),
                           textColor: t.petrolTeal,
@@ -377,7 +379,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Hedef Dil Seçimi',
+                            l10n.adminQuoteTargetLangTitle,
                             style: FolioTypography.display(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
@@ -401,7 +403,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       style:
                           FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Dil adı veya kodu ara (örn: ja, Almanca)...',
+                        hintText: l10n.adminQuoteSearchLangHint,
                         hintStyle: FolioTypography.body(color: t.inkMuted),
                         prefixIcon:
                             Icon(Icons.search_rounded, color: t.inkSecondary),
@@ -523,7 +525,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Platformdaki Kitaplardan Seç',
+                            l10n.adminQuotePickBookTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: FolioTypography.display(
@@ -548,7 +550,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       style:
                           FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: 'Kitap veya yazar adı ara...',
+                        hintText: l10n.adminQuoteSearchBookHint,
                         hintStyle: FolioTypography.body(color: t.inkMuted),
                         prefixIcon:
                             Icon(Icons.search_rounded, color: t.inkSecondary),
@@ -604,7 +606,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         if (docs.isEmpty) {
                           return Center(
                             child: Text(
-                              'Eşleşen kitap bulunamadı.',
+                              l10n.adminQuoteNoMatchingBooks,
                               style:
                                   FolioTypography.body(color: t.inkSecondary),
                             ),
@@ -619,9 +621,9 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                           itemBuilder: (context, i) {
                             final doc = docs[i];
                             final data = doc.data() as Map<String, dynamic>;
-                            final title = data['title'] ?? 'Başlıksız';
+                            final title = data['title'] ?? l10n.editorPicksUntitled;
                             final author =
-                                data['authorName'] ?? 'Bilinmeyen Yazar';
+                                data['authorName'] ?? l10n.bilinmeyenYazar;
                             final coverUrl = data['coverUrl'] as String?;
 
                             return FolioBentoCard(
@@ -781,7 +783,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               FolioMonoBadge(
-                                label: existingDoc == null ? 'YENİ' : 'DÜZENLE',
+                                label: existingDoc == null ? l10n.newBadge : l10n.adminEditUpper,
                                 backgroundColor:
                                     t.signalCoral.withValues(alpha: 0.14),
                                 textColor: t.signalCoral,
@@ -789,8 +791,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                               const SizedBox(height: 4),
                               Text(
                                 existingDoc == null
-                                    ? 'Yeni Günün Alıntısı'
-                                    : 'Alıntıyı Düzenle',
+                                    ? l10n.adminQuoteNewTitle
+                                    : l10n.adminQuoteEditTitle,
                                 style: FolioTypography.display(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
@@ -806,7 +808,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
 
                     // All 60 languages selector dropdown
                     Text(
-                      'Alıntı Dili (60 Sistem Dili) *',
+                      l10n.adminQuoteLangRequiredLabel,
                       style: FolioTypography.mono(
                         fontWeight: FontWeight.w700,
                         fontSize: 10.5,
@@ -886,8 +888,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                           Expanded(
                             child: Text(
                               selectedStoryId != null
-                                  ? 'Bağlı Kitap: ${storyTitleController.text} (Değiştir)'
-                                  : 'Platformdaki Bir Kitaptan Otomatik Seç',
+                                  ? l10n.adminQuoteLinkedBookLabel(storyTitleController.text)
+                                  : l10n.adminQuotePickBookAuto,
                               style: FolioTypography.body(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -903,7 +905,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     const SizedBox(height: 14),
 
                     Text(
-                      'Alıntı Metni *',
+                      l10n.adminQuoteTextRequiredLabel,
                       style: FolioTypography.mono(
                         fontWeight: FontWeight.w700,
                         fontSize: 10.5,
@@ -920,7 +922,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         color: t.inkPrimary,
                       ),
                       decoration: InputDecoration(
-                        hintText: '“İnsan sevmeye başladı mı, yaşamaya da başlar...”',
+                        hintText: l10n.adminQuoteSamplePlaceholder,
                         hintStyle: GoogleFonts.merriweather(
                             fontSize: 14, color: t.inkMuted),
                         filled: true,
@@ -941,7 +943,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     const SizedBox(height: 12),
 
                     Text(
-                      'Yazar Adı *',
+                      l10n.adminQuoteAuthorRequiredLabel,
                       style: FolioTypography.mono(
                         fontWeight: FontWeight.w700,
                         fontSize: 10.5,
@@ -954,7 +956,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       style: FolioTypography.body(
                           fontSize: 14, color: t.inkPrimary),
                       decoration: InputDecoration(
-                        hintText: 'Örn: Sabahattin Ali',
+                        hintText: l10n.adminQuoteAuthorHint,
                         hintStyle: FolioTypography.body(color: t.inkMuted),
                         filled: true,
                         fillColor: t.surfaceElevated,
@@ -975,7 +977,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     const SizedBox(height: 12),
 
                     Text(
-                      'Kitap / Eser Başlığı',
+                      l10n.adminQuoteBookTitleLabel,
                       style: FolioTypography.mono(
                         fontWeight: FontWeight.w700,
                         fontSize: 10.5,
@@ -988,7 +990,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       style: FolioTypography.body(
                           fontSize: 14, color: t.inkPrimary),
                       decoration: InputDecoration(
-                        hintText: 'Örn: Kürk Mantolu Madonna',
+                        hintText: l10n.adminQuoteBookTitleHint,
                         hintStyle: FolioTypography.body(color: t.inkMuted),
                         filled: true,
                         fillColor: t.surfaceElevated,
@@ -1009,7 +1011,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     const SizedBox(height: 14),
 
                     Text(
-                      'YAYINLAMA MODU',
+                      l10n.adminQuotePublishModeUpper,
                       style: FolioTypography.mono(
                         fontWeight: FontWeight.w700,
                         fontSize: 10.5,
@@ -1020,18 +1022,18 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     ...[
                       (
                         _QuotePublishMode.pool,
-                        'Havuza Kaydet (Oto-Rotasyon)',
-                        'Sırası geldiğinde her gün otomatik değişen havuza eklenir.'
+                        l10n.adminQuoteModePool,
+                        l10n.adminQuoteModePoolDesc
                       ),
                       (
                         _QuotePublishMode.todayOnly,
-                        'Yalnızca Bugün Yayınla',
-                        'Bugün ana sayfada görünür; yarın otomatik rotasyona döner.'
+                        l10n.adminQuoteModeToday,
+                        l10n.adminQuoteModeTodayDesc
                       ),
                       (
                         _QuotePublishMode.permanent,
-                        'Sürekli Sabitle',
-                        'Siz kaldırana kadar bu dilde sabit olarak görünür.'
+                        l10n.adminQuoteModePin,
+                        l10n.adminQuoteModePinDesc
                       ),
                     ].map((opt) {
                       final isSel = publishMode == opt.$1;
@@ -1093,7 +1095,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         FolioTactileButton(
-                          label: 'İptal',
+                          label: l10n.cancel,
                           variant: FolioButtonVariant.outlineHairline,
                           height: 42,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1102,8 +1104,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         const SizedBox(width: 8),
                         FolioTactileButton(
                           label: publishMode == _QuotePublishMode.pool
-                              ? 'Havuza Kaydet'
-                              : 'Kaydet ve Yayınla',
+                              ? l10n.adminQuoteSavePoolBtn
+                              : l10n.adminQuoteSavePublishBtn,
                           leadingIcon: Icons.check_rounded,
                           variant: FolioButtonVariant.primaryCoral,
                           phase: isSaving
@@ -1123,8 +1125,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                   if (quoteText.isEmpty || authorText.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: const Text(
-                                            'Lütfen alıntı metni ve yazar adını giriniz.'),
+                                        content: Text(
+                                            l10n.adminQuoteNeedTextAuthor),
                                         backgroundColor: t.signalCoral,
                                       ),
                                     );
@@ -1192,8 +1194,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                           content: Text(
                                             publishMode ==
                                                     _QuotePublishMode.pool
-                                                ? 'Alıntı havuza kaydedildi (oto-rotasyona dahil).'
-                                                : 'Alıntı kaydedildi ve ${_getLanguageName(selectedLang)} için yayınlandı!',
+                                                ? l10n.adminQuoteSavedPoolMsg
+                                                : l10n.adminQuotePublishedForLangMsg(_getLanguageName(selectedLang)),
                                           ),
                                           backgroundColor: t.statusSuccess,
                                         ),
@@ -1203,7 +1205,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                                     if (mounted) {
                                       messenger.showSnackBar(
                                         SnackBar(
-                                          content: Text('Hata: $e'),
+                                          content: Text(l10n.hataE1(e)),
                                           backgroundColor: t.statusDanger,
                                         ),
                                       );
@@ -1245,7 +1247,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'HEDEF CİHAZ DİLİ (60 DİL)',
+                    l10n.adminQuoteTargetDeviceHeader,
                     style: FolioTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -1254,7 +1256,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Her dilde 7 roman sözü yer alır; sabitlenmedikçe günde 1 kez otomatik değişir.',
+                    l10n.adminQuoteRotationNote,
                     style:
                         FolioTypography.body(fontSize: 11.5, color: t.inkMuted),
                   ),
@@ -1263,7 +1265,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
             ),
             const SizedBox(width: 8),
             FolioTactileButton(
-              label: '60 Dilde Ara',
+              label: l10n.adminQuote60LangsBadge,
               leadingIcon: Icons.translate_rounded,
               variant: FolioButtonVariant.outlineHairline,
               height: 36,
@@ -1340,7 +1342,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Firestore Güvenlik Kuralı İzni Gerekli',
+                  l10n.adminFirestoreRuleTitle,
                   style: FolioTypography.display(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -1359,7 +1361,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           ),
           const SizedBox(height: 10),
           FolioTactileButton(
-            label: 'Kuralı Kopyala',
+            label: l10n.adminCopyRuleBtn,
             leadingIcon: Icons.copy_rounded,
             variant: FolioButtonVariant.outlineHairline,
             height: 36,
@@ -1370,8 +1372,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     "match /daily_quotes/{quoteId} {\n  allow read: if true;\n  allow write: if isAdmin();\n}",
               ));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Kural panoya kopyalandı.'),
+                SnackBar(
+                  content: Text(l10n.adminRuleCopiedMsg),
                 ),
               );
             },
@@ -1429,7 +1431,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
           overrideQuote.trim().isNotEmpty) {
         return _PreviewQuote(
           quote: overrideQuote.trim(),
-          author: (overrideSrc['author'] ?? 'Bilinmeyen Yazar').toString(),
+          author: (overrideSrc['author'] ?? l10n.bilinmeyenYazar).toString(),
           storyTitle: (overrideSrc['storyTitle'] ?? 'Codex').toString(),
           storyId: overrideSrc['storyId'] as String?,
           isLive: isLive,
@@ -1460,10 +1462,10 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
     }
 
     if (candidates.isEmpty) {
-      return const _PreviewQuote(
-        quote: 'Bu dilde henüz canlı alıntı eklenmedi.',
+      return _PreviewQuote(
+        quote: l10n.adminQuoteNoLiveYet,
         author: 'Codex',
-        storyTitle: 'Yeni Alıntı ekleyerek bu dilin günlük rotasyonunu başlatın.',
+        storyTitle: l10n.adminQuoteStartRotationHint,
         storyId: null,
         isLive: false,
         isTodayOverride: false,
@@ -1519,15 +1521,15 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       FolioMonoBadge(
-                        label: 'CANLI ALINTI HAVUZU · OTO-ROTASYON',
+                        label: l10n.adminQuotePoolHeaderBadge,
                         backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
                         textColor: t.petrolTeal,
                       ),
                       const SizedBox(height: 6),
                       Text(
                         _selectedLangCode == 'all'
-                            ? 'Kayıtlı Canlı Alıntılar (Tüm Diller)'
-                            : '${_getLanguageFlag(_selectedLangCode)} ${_getLanguageName(_selectedLangCode)} Canlı Havuzu',
+                            ? l10n.adminQuoteLiveAllLangs
+                            : l10n.adminQuoteLivePoolLang(_getLanguageFlag(_selectedLangCode), _getLanguageName(_selectedLangCode)),
                         style: FolioTypography.display(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -1539,7 +1541,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                 ),
                 const SizedBox(width: 8),
                 FolioTactileButton(
-                  label: 'Yeni',
+                  label: l10n.adminNewShortBtn,
                   leadingIcon: Icons.add_rounded,
                   variant: FolioButtonVariant.primaryCoral,
                   height: 38,
@@ -1597,7 +1599,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       enableHaptics: false,
                       child: Center(
                         child: Text(
-                          'Seçili dil için henüz canlı alıntı bulunmuyor. "Yeni" butonunu kullanarak ilk alıntıyı ekleyin.',
+                          l10n.adminQuoteEmptyPoolMsg,
                           textAlign: TextAlign.center,
                           style: FolioTypography.body(
                             fontSize: 13,
@@ -1667,12 +1669,12 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                 preview.isTodayOverride || preview.isPermanentPin;
 
             final String statusLabel = !preview.isLive
-                ? 'PASİF / GİZLİ'
+                ? l10n.adminQuoteStatusHidden
                 : preview.isPermanentPin
-                    ? 'SÜREKLİ SABİT'
+                    ? l10n.adminQuoteStatusPinned
                     : preview.isTodayOverride
-                        ? 'BUGÜN SABİT (YARIN OTO)'
-                        : 'OTO-ROTASYON · ${preview.activeIndex + 1}/${preview.poolLength}';
+                        ? l10n.adminQuoteStatusToday
+                        : '${l10n.adminQuoteLiveTodayBadge} · ${preview.activeIndex + 1}/${preview.poolLength}';
 
             final Color statusColor = !preview.isLive
                 ? t.statusDanger
@@ -1694,7 +1696,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          '${_getLanguageName(targetLang).toUpperCase()} · BUGÜNÜN YAYINI',
+                          l10n.adminQuoteTodayBroadcastLabel(_getLanguageName(targetLang).toUpperCase()),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: FolioTypography.mono(
@@ -1766,7 +1768,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                     children: [
                       if (isOverride)
                         FolioTactileButton(
-                          label: 'Otomatik Rotasyona Dön',
+                          label: l10n.adminQuoteReturnAutoBtn,
                           leadingIcon: Icons.autorenew_rounded,
                           variant: FolioButtonVariant.petrolSecondary,
                           height: 36,
@@ -1776,8 +1778,8 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                         ),
                       FolioTactileButton(
                         label: preview.isLive
-                            ? 'Bu Dilde Kaldır'
-                            : 'Bu Dilde Yayına Al',
+                            ? l10n.adminQuoteRemoveLangBtn
+                            : l10n.adminQuotePublishLangBtn,
                         leadingIcon: preview.isLive
                             ? Icons.visibility_off_rounded
                             : Icons.visibility_rounded,
@@ -1809,7 +1811,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
   }) {
     final data = doc.data() as Map<String, dynamic>;
     final String quote = data['quote'] ?? '';
-    final String author = data['author'] ?? 'Bilinmeyen Yazar';
+    final String author = data['author'] ?? l10n.bilinmeyenYazar;
     final String storyTitle = data['storyTitle'] ?? '';
     final String quoteLang = (data['language'] as String?)?.toLowerCase() ?? 'tr';
     final String? coverUrl = data['coverUrl'] as String?;
@@ -1833,7 +1835,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
               if (isShowingToday) ...[
                 const SizedBox(width: 6),
                 FolioMonoBadge(
-                  label: isPinned ? 'BUGÜN SABİT' : 'BUGÜN YAYINDA',
+                  label: isPinned ? l10n.adminQuotePinnedTodayBadge : l10n.adminQuoteLiveTodayBadge,
                   backgroundColor: t.signalCoral.withValues(alpha: 0.14),
                   textColor: t.signalCoral,
                 ),
@@ -1842,7 +1844,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
               FolioIconButton(
                 icon: Icons.edit_outlined,
                 size: 34,
-                tooltip: 'Düzenle',
+                tooltip: l10n.edit,
                 onPressed: () => _showQuoteDialog(
                   existingDoc: doc,
                   initialMode: isPinned
@@ -1855,7 +1857,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                 icon: Icons.delete_outline_rounded,
                 size: 34,
                 iconColor: t.statusDanger,
-                tooltip: 'Sil',
+                tooltip: l10n.deleteAction,
                 onPressed: () => _deleteQuote(doc.id),
               ),
             ],
@@ -1923,14 +1925,14 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                   PopupMenuItem(
                     value: _QuotePublishMode.todayOnly,
                     child: Text(
-                      'Bugün İçin Yayınla (Yarın Oto)',
+                      l10n.adminQuotePublishTodayMenu,
                       style: FolioTypography.body(color: t.inkPrimary),
                     ),
                   ),
                   PopupMenuItem(
                     value: _QuotePublishMode.permanent,
                     child: Text(
-                      'Sürekli Sabitle',
+                      l10n.adminQuoteModePin,
                       style: FolioTypography.body(color: t.inkPrimary),
                     ),
                   ),
@@ -1958,7 +1960,7 @@ class _AdminDailyQuoteTabState extends State<AdminDailyQuoteTab> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        isShowingToday ? 'Yayında' : 'Yayınla',
+                        isShowingToday ? l10n.adminQuoteLiveShort : l10n.publish,
                         style: FolioTypography.mono(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,

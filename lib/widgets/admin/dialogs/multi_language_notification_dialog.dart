@@ -153,7 +153,7 @@ class _MultiLanguageNotificationDialogState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '✅ ${_titlesMap.length} dil için çeviri tamamlandı! Aşağıdaki panelden tüm çevirileri inceleyebilir ve teyit edebilirsiniz.',
+              l10n.adminMultiLangTranslatedMsg('${_titlesMap.length}'),
             ),
             backgroundColor: Colors.green,
             duration: const Duration(seconds: 4),
@@ -203,7 +203,7 @@ class _MultiLanguageNotificationDialogState
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            '$langLabel dilindeki $count kullanıcıya bildirim başarıyla iletildi! 🚀',
+            l10n.adminMultiLangSentForLang(langLabel, '$count'),
           ),
           backgroundColor: Colors.green,
         ),
@@ -211,7 +211,7 @@ class _MultiLanguageNotificationDialogState
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Bildirim gönderilemedi: $e'),
+          content: Text(l10n.adminNotifSendFailed(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -262,7 +262,7 @@ class _MultiLanguageNotificationDialogState
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            '🎉 Tüm dillerdeki toplam $count kullanıcıya kendi dillerine özel bildirim başarıyla iletildi!',
+            l10n.adminMultiLangAllSentSuccess('$count'),
           ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 4),
@@ -271,7 +271,7 @@ class _MultiLanguageNotificationDialogState
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Çok dilli bildirim hatası: $e'),
+          content: Text(l10n.adminMultiLangError(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -322,7 +322,7 @@ class _MultiLanguageNotificationDialogState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '60 Dil Destekli Çok Dilli Toplu Bildirim Merkezi',
+                  l10n.adminMultiLangCenterTitle,
                   style: FolioTypography.body(
                     fontSize: 12,
                     color: t.inkSecondary,
@@ -346,7 +346,7 @@ class _MultiLanguageNotificationDialogState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '1. DÜZENLENEN DİL SEÇİMİ',
+                l10n.adminMultiLangStep1Upper,
                 style: FolioTypography.mono(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -393,7 +393,7 @@ class _MultiLanguageNotificationDialogState
                         if (hasTranslation) ...[
                           const SizedBox(width: 8),
                           FolioMonoBadge(
-                            label: 'ÇEVRİLDİ',
+                            label: l10n.adminTranslatedUpper,
                             backgroundColor:
                                 t.statusSuccess.withValues(alpha: 0.14),
                             textColor: t.statusSuccess,
@@ -510,7 +510,7 @@ class _MultiLanguageNotificationDialogState
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Otomatik Çeviri & Teyit Motoru',
+                            l10n.adminAutoTranslateEngineTitle,
                             style: FolioTypography.display(
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
@@ -530,7 +530,7 @@ class _MultiLanguageNotificationDialogState
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Yazdığınız metni 60 dünya diline anında çevirin. Çevirileri aşağıdaki panelden tek tek inceleyebilir, düzeltebilir ve teyit edebilirsiniz.',
+                      l10n.adminMultiLangEngineDesc,
                       style: FolioTypography.body(
                         fontSize: 12,
                         color: t.inkSecondary,
@@ -539,8 +539,8 @@ class _MultiLanguageNotificationDialogState
                     const SizedBox(height: 12),
                     FolioTactileButton(
                       label: _isTranslating
-                          ? 'Çevriliyor ($_translateProgress)...'
-                          : 'Tümünü 60 Dile Çevir',
+                          ? l10n.adminTranslatingProgress(_translateProgress)
+                          : l10n.adminTranslateAll60Btn,
                       leadingIcon: Icons.translate_rounded,
                       variant: FolioButtonVariant.petrolSecondary,
                       phase: _isTranslating
@@ -571,7 +571,7 @@ class _MultiLanguageNotificationDialogState
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Çevirileri İncele & Teyit Et (60 Dil)',
+                        l10n.adminReviewTranslationsCountTitle,
                         style: FolioTypography.body(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
@@ -596,7 +596,7 @@ class _MultiLanguageNotificationDialogState
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search_rounded,
                         size: 18, color: t.inkSecondary),
-                    hintText: 'Dil ara (Örn: Almanca, ja, ar, Arapça...)',
+                    hintText: l10n.adminSearchLangHint,
                     hintStyle:
                         FolioTypography.body(color: t.inkMuted, fontSize: 12.5),
                     filled: true,
@@ -667,7 +667,9 @@ class _MultiLanguageNotificationDialogState
                                   ),
                                 ),
                                 FolioMonoBadge(
-                                  label: hasContent ? 'ÇEVRİLDİ' : 'BEKLİYOR',
+                                  label: hasContent
+                                      ? l10n.adminTranslatedUpper
+                                      : l10n.adminPendingUpper,
                                   backgroundColor: (hasContent
                                           ? t.statusSuccess
                                           : t.inkMuted)
@@ -686,7 +688,7 @@ class _MultiLanguageNotificationDialogState
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: Text(
-                                    isSel ? 'Düzenleniyor' : 'Seç',
+                                    isSel ? l10n.adminEditingChipLabel : l10n.select,
                                     style: FolioTypography.mono(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
@@ -706,7 +708,7 @@ class _MultiLanguageNotificationDialogState
                                   fontSize: 12, color: t.inkPrimary),
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: 'Başlık',
+                                labelText: l10n.editorPicksTitleLabel,
                                 labelStyle: FolioTypography.body(
                                     fontSize: 11.5, color: t.inkSecondary),
                                 filled: true,
@@ -736,7 +738,7 @@ class _MultiLanguageNotificationDialogState
                                   fontSize: 12, color: t.inkPrimary),
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: 'Mesaj İçeriği',
+                                labelText: l10n.mesajIcerigi,
                                 labelStyle: FolioTypography.body(
                                     fontSize: 11.5, color: t.inkSecondary),
                                 filled: true,
@@ -783,8 +785,10 @@ class _MultiLanguageNotificationDialogState
               onPressed: () => Navigator.pop(context),
             ),
             FolioTactileButton(
-              label:
-                  'Seçili Dile (${kLanguageNames[_selectedLanguage]?.split(' ').last ?? _selectedLanguage}) Gönder',
+              label: l10n.adminSendToSelectedLangBtn(
+                kLanguageNames[_selectedLanguage]?.split(' ').last ??
+                    _selectedLanguage,
+              ),
               leadingIcon: Icons.send_rounded,
               variant: FolioButtonVariant.petrolSecondary,
               height: 40,
@@ -792,7 +796,7 @@ class _MultiLanguageNotificationDialogState
               onPressed: _isTranslating ? null : _sendToSelectedLanguage,
             ),
             FolioTactileButton(
-              label: 'Tüm Dillere Gönder (60 Dil)',
+              label: l10n.adminSendToAll60LangsBtn,
               leadingIcon: Icons.rocket_launch_rounded,
               variant: FolioButtonVariant.primaryCoral,
               height: 40,
@@ -845,7 +849,7 @@ class _MultiLanguageNotificationDialogState
                   ),
                 ),
                 Text(
-                  '60 Dil Destekli Çok Dilli Toplu Bildirim Merkezi',
+                  l10n.adminMultiLangCenterTitle,
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     color: Colors.grey,
@@ -869,7 +873,7 @@ class _MultiLanguageNotificationDialogState
             children: [
               // ─── 1. ACTIVE LANGUAGE SELECTOR ───
               Text(
-                '1. Düzenlenen Dil Seçimi',
+                l10n.adminMultiLangStep1Title,
                 style: GoogleFonts.outfit(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -911,9 +915,9 @@ class _MultiLanguageNotificationDialogState
                               color: Colors.green.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Çevrildi',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.adminTranslatedLabel,
+                              style: const TextStyle(
                                 fontSize: 10,
                                 color: Colors.green,
                                 fontWeight: FontWeight.bold,
@@ -1028,7 +1032,7 @@ class _MultiLanguageNotificationDialogState
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Otomatik Çeviri & Teyit Motoru',
+                            l10n.adminAutoTranslateEngineTitle,
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -1046,7 +1050,10 @@ class _MultiLanguageNotificationDialogState
                                   color: Colors.green.withValues(alpha: 0.4)),
                             ),
                             child: Text(
-                              '$translatedCount / ${kSupportedLanguageCodes.length} Dil Hazır ✅',
+                              l10n.adminLangsReadyCounter(
+                                '$translatedCount',
+                                '${kSupportedLanguageCodes.length}',
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -1058,7 +1065,7 @@ class _MultiLanguageNotificationDialogState
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Yazdığınız metni 60 dünya diline anında çevirin. Çevirileri aşağıdaki panelden tek tek inceleyebilir, düzeltebilir ve teyit edebilirsiniz.',
+                      l10n.adminMultiLangEngineDesc,
                       style: GoogleFonts.outfit(
                         fontSize: 12,
                         color: Colors.grey,
@@ -1090,8 +1097,8 @@ class _MultiLanguageNotificationDialogState
                             : const Icon(Icons.translate_rounded, size: 18),
                         label: Text(
                           _isTranslating
-                              ? 'Çevriliyor ($_translateProgress)...'
-                              : '🌍 Tümünü 60 Dile Çevir',
+                              ? l10n.adminTranslatingProgress(_translateProgress)
+                              : l10n.adminTranslateAll60EmojiBtn,
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
                             fontSize: 13.5,
@@ -1132,7 +1139,7 @@ class _MultiLanguageNotificationDialogState
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          '📋 Çevirileri İncele & Teyit Et (60 Dil)',
+                          l10n.adminReviewTranslationsEmojiTitle,
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w700,
                             fontSize: 13.5,
@@ -1158,7 +1165,7 @@ class _MultiLanguageNotificationDialogState
                   decoration: InputDecoration(
                     prefixIcon:
                         const Icon(Icons.search_rounded, size: 18),
-                    hintText: 'Dil ara (Örn: Almanca, ja, ar, Arapça...)',
+                    hintText: l10n.adminSearchLangHint,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     border: OutlineInputBorder(
@@ -1238,7 +1245,9 @@ class _MultiLanguageNotificationDialogState
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    hasContent ? '✅ Çevrildi' : '⏳ Bekliyor',
+                                    hasContent
+                                        ? '✅ ${l10n.adminTranslatedLabel}'
+                                        : l10n.adminWaitingLabel,
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -1260,8 +1269,8 @@ class _MultiLanguageNotificationDialogState
                                   ),
                                   child: Text(
                                     _selectedLanguage == code
-                                        ? 'Düzenleniyor'
-                                        : 'Seç',
+                                        ? l10n.adminEditingChipLabel
+                                        : l10n.select,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -1278,11 +1287,11 @@ class _MultiLanguageNotificationDialogState
                             TextFormField(
                               initialValue: transTitle,
                               key: ValueKey('title_${code}_$transTitle'),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 isDense: true,
-                                labelText: 'Başlık',
-                                border: OutlineInputBorder(),
-                                contentPadding: EdgeInsets.symmetric(
+                                labelText: l10n.editorPicksTitleLabel,
+                                border: const OutlineInputBorder(),
+                                contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 6),
                               ),
                               style: const TextStyle(fontSize: 12),
@@ -1299,11 +1308,11 @@ class _MultiLanguageNotificationDialogState
                               initialValue: transMsg,
                               key: ValueKey('msg_${code}_$transMsg'),
                               maxLines: 2,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 isDense: true,
-                                labelText: 'Mesaj İçeriği',
-                                border: OutlineInputBorder(),
-                                contentPadding: EdgeInsets.symmetric(
+                                labelText: l10n.mesajIcerigi,
+                                border: const OutlineInputBorder(),
+                                contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 6),
                               ),
                               style: const TextStyle(fontSize: 12),
@@ -1352,7 +1361,10 @@ class _MultiLanguageNotificationDialogState
                   ),
                   icon: const Icon(Icons.send_rounded, size: 16),
                   label: Text(
-                    'Seçili Dile (${kLanguageNames[_selectedLanguage]?.split(' ').last ?? _selectedLanguage}) Gönder',
+                    l10n.adminSendToSelectedLangBtn(
+                      kLanguageNames[_selectedLanguage]?.split(' ').last ??
+                          _selectedLanguage,
+                    ),
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
@@ -1366,9 +1378,9 @@ class _MultiLanguageNotificationDialogState
                     ),
                   ),
                   icon: const Icon(Icons.rocket_launch_rounded, size: 16),
-                  label: const Text(
-                    '🚀 Tüm Dillere Gönder (60 Dil)',
-                    style: TextStyle(
+                  label: Text(
+                    l10n.adminSendToAll60EmojiBtn,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),

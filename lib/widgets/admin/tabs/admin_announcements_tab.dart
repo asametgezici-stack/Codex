@@ -40,8 +40,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
         buttonsMap['tr'] = existing.actionButtonText!;
       }
     } else if (isNewUpdate) {
-      titlesMap['tr'] = 'Yeni Güncelleme Yayınlandı 🚀';
-      buttonsMap['tr'] = 'Şimdi Güncelle';
+      titlesMap['tr'] = l10n.adminPopupDefaultUpdateTitle;
+      buttonsMap['tr'] = l10n.updateNowButton;
     }
 
     String selectedType = initialMode;
@@ -55,7 +55,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
     final actionButtonTextController = TextEditingController(
       text: buttonsMap[selectedLangTab] ??
           existing?.actionButtonText ??
-          (isNewUpdate ? 'Şimdi Güncelle' : 'Hemen İncele'),
+          (isNewUpdate ? l10n.updateNowButton : l10n.popupInspectNow),
     );
 
     final imageUrlController = TextEditingController(text: existing?.imageUrl ?? '');
@@ -95,7 +95,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
               selectedLangTab = newLang;
               titleController.text = titlesMap[newLang] ?? '';
               messageController.text = messagesMap[newLang] ?? '';
-              actionButtonTextController.text = buttonsMap[newLang] ?? (buttonsMap['tr'] ?? 'Hemen İncele');
+              actionButtonTextController.text = buttonsMap[newLang] ?? (buttonsMap['tr'] ?? l10n.popupInspectNow);
             });
           }
 
@@ -108,7 +108,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
 
             final sourceTitle = titlesMap[selectedLangTab] ?? '';
             final sourceMessage = messagesMap[selectedLangTab] ?? '';
-            final sourceButton = buttonsMap[selectedLangTab] ?? 'Hemen İncele';
+            final sourceButton = buttonsMap[selectedLangTab] ?? l10n.popupInspectNow;
 
             if (sourceTitle.isEmpty || sourceMessage.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -190,9 +190,9 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                   child: Text(
                     existing == null
                         ? (selectedType == 'update'
-                            ? "Yeni Uygulama Güncellemesi"
-                            : "Yeni Pop-up Duyuru")
-                        : "Duyuru / Güncelleme Düzenle",
+                            ? l10n.adminPopupNewAppUpdateTitle
+                            : l10n.newPopupAnnouncement)
+                        : l10n.adminPopupEditAnnouncementTitle,
                     style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                 ),
@@ -211,7 +211,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         Expanded(
                           child: ChoiceChip(
                             avatar: const Icon(Icons.campaign_rounded, size: 16),
-                            label: const Text("Bilgi / Duyuru"),
+                            label: Text(l10n.adminPopupInfoType),
                             selected: selectedType == 'info',
                             onSelected: (_) => setDialogState(() {
                               selectedType = 'info';
@@ -222,16 +222,16 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         Expanded(
                           child: ChoiceChip(
                             avatar: const Icon(Icons.system_update_rounded, size: 16),
-                            label: const Text("Yeni Güncelleme"),
+                            label: Text(l10n.adminPopupNewUpdateType),
                             selected: selectedType == 'update',
                             selectedColor: Colors.teal.withValues(alpha: 0.2),
                             onSelected: (_) => setDialogState(() {
                               selectedType = 'update';
                               targetPlatform = 'mobile';
                               if (actionButtonTextController.text.trim().isEmpty ||
-                                  actionButtonTextController.text.trim() == 'Hemen İncele') {
-                                actionButtonTextController.text = 'Şimdi Güncelle';
-                                buttonsMap[selectedLangTab] = 'Şimdi Güncelle';
+                                  actionButtonTextController.text.trim() == l10n.popupInspectNow) {
+                                actionButtonTextController.text = l10n.updateNowButton;
+                                buttonsMap[selectedLangTab] = l10n.updateNowButton;
                               }
                             }),
                           ),
@@ -286,7 +286,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
                                 : const Icon(Icons.auto_awesome_rounded, size: 16),
-                            label: Text(isTranslating ? "Çevriliyor..." : "Tüm Dillere Çevir"),
+                            label: Text(isTranslating ? l10n.cevriliyor : l10n.popupAutoTranslateAll),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF6C5CE7),
                               foregroundColor: Colors.white,
@@ -419,7 +419,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         decoration: InputDecoration(
                           labelText:
                               "${l10n.popupButtonText} (${selectedLangTab.toUpperCase()})",
-                          hintText: "Örn: Şimdi Güncelle",
+                          hintText: l10n.adminPopupButtonHint,
                           prefixIcon: const Icon(Icons.touch_app_rounded),
                           border: const OutlineInputBorder(),
                         ),
@@ -427,23 +427,23 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: updateVersionController,
-                        decoration: const InputDecoration(
-                          labelText: "Yeni Uygulama Versiyonu",
-                          hintText: "Örn: 3.3.0 (Boş bırakılırsa tüm sürümler görür)",
-                          prefixIcon: Icon(Icons.new_releases_rounded),
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l10n.adminPopupVersionLabel,
+                          hintText: l10n.adminPopupVersionHint,
+                          prefixIcon: const Icon(Icons.new_releases_rounded),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: androidUrlController,
                         decoration: InputDecoration(
-                          labelText: "Google Play (Android) Güncelleme Linki",
+                          labelText: l10n.adminPopupPlayUrlLabel,
                           hintText:
                               "https://play.google.com/store/apps/details?id=com.codex.story.official",
                           prefixIcon: const Icon(Icons.android_rounded, color: Colors.green),
                           suffixIcon: IconButton(
-                            tooltip: "Varsayılan Play Store Linkini Doldur",
+                            tooltip: l10n.adminPopupFillDefaultPlayTooltip,
                             icon: const Icon(Icons.auto_fix_high_rounded),
                             onPressed: () {
                               setDialogState(() {
@@ -458,11 +458,11 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: iosUrlController,
-                        decoration: const InputDecoration(
-                          labelText: "App Store (iOS) Güncelleme Linki",
+                        decoration: InputDecoration(
+                          labelText: l10n.adminPopupAppStoreUrlLabel,
                           hintText: "https://apps.apple.com/app/id...",
-                          prefixIcon: Icon(Icons.apple_rounded),
-                          border: OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.apple_rounded),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -476,7 +476,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           ),
                         ),
                         child: Text(
-                          "Kullanıcı ekranında ham link metni gösterilmez. Android cihazlarda yalnızca Google Play butonu, iOS cihazlarda yalnızca App Store butonu görünür.",
+                          l10n.adminPopupRawUrlNote,
                           style: GoogleFonts.outfit(
                             fontSize: 11.5,
                             color: isDark ? Colors.white70 : Colors.black87,
@@ -503,7 +503,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           final urlField = TextField(
                             controller: actionUrlController,
                             decoration: InputDecoration(
-                              labelText: "${l10n.popupActionUrl} (Opsiyonel)",
+                              labelText: l10n.popupActionUrl,
                               hintText: "https://...",
                               prefixIcon: const Icon(Icons.link_rounded),
                               border: const OutlineInputBorder(),
@@ -630,13 +630,13 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          "Zorunlu Güncelleme",
+                          l10n.adminPopupForceUpdateLabel,
                           style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
                           isForceUpdate
-                              ? "Kapatma butonu gizlenir, mağazaya yönlendirir."
-                              : "Kullanıcı 'Daha Sonra' diyerek kapatabilir.",
+                              ? l10n.adminPopupForceUpdateDesc
+                              : l10n.adminPopupOptionalUpdateDesc,
                           style: const TextStyle(fontSize: 11.5),
                         ),
                         value: isForceUpdate,
@@ -647,12 +647,12 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          "Tüm Kullanıcılara Tekrar Göster",
+                          l10n.adminPopupReshowAllLabel,
                           style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
                         ),
-                        subtitle: const Text(
-                          "Açık uygulamalara ve daha önce görmüş kişilere yeniden pop-up gönderir.",
-                          style: TextStyle(fontSize: 11.5),
+                        subtitle: Text(
+                          l10n.adminPopupReshowAllDesc,
+                          style: const TextStyle(fontSize: 11.5),
                         ),
                         value: reBroadcast,
                         onChanged: (val) => setDialogState(() => reBroadcast = val),
@@ -664,7 +664,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       title: Text(l10n.popupPublishNow, style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        isActive ? "Aktif (Uygulaması açık olanlara anında ve açılışta gösterilir)" : "Pasif (Gizli)",
+                        isActive ? l10n.adminPopupActiveDesc : l10n.adminPopupPassiveDesc,
                         style: TextStyle(
                           fontSize: 11.5,
                           color: isActive ? Colors.green : Colors.grey,
@@ -728,8 +728,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           SnackBar(
                             content: Text(
                               target.isNotEmpty
-                                  ? 'Aksiyon testi: $target'
-                                  : 'Aksiyon testi tamamlandı.',
+                                  ? '${l10n.adminPopupActionTestDone}: $target'
+                                  : l10n.adminPopupActionTestDone,
                             ),
                           ),
                         );
@@ -773,8 +773,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
 
                         if (primaryTitle.isEmpty || primaryMessage.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Lütfen en az bir dilde başlık ve mesaj giriniz.'),
+                            SnackBar(
+                              content: Text(l10n.adminPopupNeedTitleMsg),
                               backgroundColor: Colors.orange,
                             ),
                           );
@@ -785,9 +785,9 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             androidUrlController.text.trim().isEmpty &&
                             iosUrlController.text.trim().isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Lütfen en az bir mağaza linki (Google Play veya App Store) giriniz.',
+                                l10n.adminPopupNeedStoreUrl,
                               ),
                               backgroundColor: Colors.orange,
                             ),
@@ -806,8 +806,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
 
                         try {
                           final fallbackBtn = selectedType == 'update'
-                              ? 'Şimdi Güncelle'
-                              : 'İncele';
+                              ? l10n.updateNowButton
+                              : l10n.communityViewAction;
                           if (existing == null) {
                             await _service.createAnnouncement(
                               title: primaryTitle,
@@ -835,8 +835,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                               SnackBar(
                                 content: Text(
                                   selectedType == 'update'
-                                      ? '🚀 Yeni güncelleme pop-up duyurusu yayınlandı!'
-                                      : '🎉 Pop-up duyuru tüm dillerle birlikte başarıyla yayınlandı!',
+                                      ? l10n.adminPopupUpdatePublished
+                                      : l10n.adminPopupMultiPublished,
                                 ),
                                 backgroundColor: Colors.green,
                                 duration: const Duration(seconds: 4),
@@ -869,10 +869,10 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             );
                             if (ctx.mounted) Navigator.pop(ctx);
                             messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('✅ Pop-up duyuru başarıyla güncellendi!'),
+                              SnackBar(
+                                content: Text(l10n.adminPopupUpdatedSuccess),
                                 backgroundColor: Colors.green,
-                                duration: Duration(seconds: 4),
+                                duration: const Duration(seconds: 4),
                               ),
                             );
                           }
@@ -881,7 +881,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           setDialogState(() => isSaving = false);
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text('Yayınlama hatası: $e'),
+                              content: Text(l10n.adminPublishError(e.toString())),
                               backgroundColor: Colors.red,
                               duration: const Duration(seconds: 5),
                             ),
@@ -899,7 +899,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         height: 18,
                         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                       )
-                    : Text(existing == null ? "YAYINLA" : "GÜNCELLE"),
+                    : Text(existing == null ? l10n.adminPublishUpper : l10n.editorPicksUpdateButton),
               ),
             ],
           );
@@ -915,7 +915,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.duyuruyuSil),
-        content: Text("'${item.title}' başlıklı duyuruyu kalıcı olarak silmek istediğinizden emin misiniz?"),
+        content: Text(l10n.adminPopupDeleteConfirm(item.title)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           ElevatedButton(
@@ -941,7 +941,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.popupResetStats),
-        content: Text("'${item.title}' başlıklı duyurunun görüntülenme (${item.viewCount}) ve tıklama (${item.clickCount}) sayaçları sıfırlanacak. Onaylıyor musunuz?"),
+        content: Text(l10n.adminPopupResetStatsConfirm(item.title, '${item.viewCount}', '${item.clickCount}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           ElevatedButton(
@@ -953,7 +953,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
-            child: const Text("SIFIRLA"),
+            child: Text(l10n.adminPopupResetUpper),
           ),
         ],
       ),
@@ -1052,7 +1052,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                                         Icons.system_update_rounded,
                                         size: 18,
                                       ),
-                                      label: const Text("Güncelleme"),
+                                      label: Text(l10n.adminPopupUpdateChip),
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.teal,
                                         foregroundColor: Colors.white,
@@ -1138,7 +1138,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             ElevatedButton.icon(
                               onPressed: () => _showFormDialog(initialType: 'update'),
                               icon: const Icon(Icons.system_update_rounded, size: 18),
-                              label: const Text("Yeni Güncelleme"),
+                              label: Text(l10n.adminPopupNewUpdateType),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.teal,
                                 foregroundColor: Colors.white,
@@ -1185,7 +1185,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Uygulamayı açan kullanıcılara özel duyuru göstermek için yukarıdaki 'YENİ DUYURU' butonuna tıklayın.",
+                        l10n.adminPopupEmptyHint,
                         style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
                       ),
                     ],
@@ -1207,13 +1207,10 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
     final bool isExpired = item.isExpired;
     final bool isActive = item.isActive && !isExpired;
 
-    final isTr = AppLocalizations.of(context)!.localeName == 'tr';
     Color statusColor = isActive ? Colors.green : (isExpired ? Colors.orange : Colors.grey);
     String statusText = isActive
-        ? AppLocalizations.of(context)!.published
-        : (isExpired
-            ? (isTr ? "SÜRESİ DOLDU" : "EXPIRED")
-            : (isTr ? "PASİF" : "INACTIVE"));
+        ? l10n.published
+        : (isExpired ? l10n.suresiDoldu : l10n.pasif);
 
     final availableLangs = item.availableLanguages;
 
@@ -1278,7 +1275,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           const SizedBox(width: 4),
                           Text(
                             availableLangs.length > 3
-                                ? "${availableLangs.take(3).map((l) => l.toUpperCase()).join(', ')} +${availableLangs.length - 3} Dil"
+                                ? "${availableLangs.take(3).map((l) => l.toUpperCase()).join(', ')} ${AppLocalizations.of(context)!.moreLanguagesCount(availableLangs.length - 3)}"
                                 : availableLangs.map((l) => l.toUpperCase()).join(', '),
                             style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF6C5CE7)),
                           ),
@@ -1294,7 +1291,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        item.targetPlatform == 'all' ? "Tüm Platformlar" : (item.targetPlatform == 'web' ? "Web" : "Mobil"),
+                        item.targetPlatform == 'all' ? l10n.popupAllPlatforms : (item.targetPlatform == 'web' ? "Web" : l10n.platformMobile),
                         style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey),
                       ),
                     ),
@@ -1309,8 +1306,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                         ),
                         child: Text(
                           (item.updateVersion ?? '').trim().isNotEmpty
-                              ? "GÜNCELLEME • v${item.updateVersion!.trim()}"
-                              : "GÜNCELLEME",
+                              ? l10n.adminPopupUpdateWithVersionUpper(item.updateVersion!.trim())
+                              : l10n.adminPopupUpdateUpper,
                           style: GoogleFonts.outfit(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1358,7 +1355,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            "ZORUNLU",
+                            l10n.adminPopupForcedBadge,
                             style: GoogleFonts.outfit(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
@@ -1434,7 +1431,7 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              "${item.actionButtonText ?? 'İncele'}: ${item.actionUrl}",
+                              "${item.actionButtonText ?? l10n.communityViewAction}: ${item.actionUrl}",
                               style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF6C5CE7)),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1460,18 +1457,18 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildStatChip(Icons.visibility_outlined, "${item.viewCount}", "Görüntülenme", Colors.blue, isDark),
+                    _buildStatChip(Icons.visibility_outlined, "${item.viewCount}", l10n.goruntulenmeStat, Colors.blue, isDark),
                     const SizedBox(width: 8),
-                    _buildStatChip(Icons.touch_app_outlined, "${item.clickCount}", "Tıklama", Colors.purple, isDark),
+                    _buildStatChip(Icons.touch_app_outlined, "${item.clickCount}", l10n.popupClicks, Colors.purple, isDark),
                     const SizedBox(width: 8),
-                    _buildStatChip(Icons.percent_rounded, item.clickThroughRate, "CTR Oranı", Colors.green, isDark),
+                    _buildStatChip(Icons.percent_rounded, item.clickThroughRate, l10n.ctrOrani, Colors.green, isDark),
                     const SizedBox(width: 8),
                     _buildStatChip(
                       Icons.schedule_rounded,
                       item.activeDays == 0
-                          ? "Süresiz"
-                          : (isExpired ? "Doldu" : "${item.remainingDays} gün"),
-                      item.expiresAt != null ? DateFormat('dd/MM/yyyy').format(item.expiresAt!) : "Limitsiz",
+                          ? l10n.suresiz
+                          : (isExpired ? l10n.adminPopupExpiredShort : l10n.adminPopupDaysRemaining('${item.remainingDays}')),
+                      item.expiresAt != null ? DateFormat('dd/MM/yyyy').format(item.expiresAt!) : l10n.unlimited,
                       Colors.orange,
                       isDark,
                     ),
@@ -1498,8 +1495,8 @@ class _AdminAnnouncementsTabState extends State<AdminAnnouncementsTab> {
                               SnackBar(
                                 content: Text(
                                   target.isNotEmpty
-                                      ? 'Aksiyon testi: $target'
-                                      : 'Aksiyon testi tamamlandı.',
+                                      ? '${l10n.adminPopupActionTestDone}: $target'
+                                      : l10n.adminPopupActionTestDone,
                                 ),
                               ),
                             );

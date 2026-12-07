@@ -487,12 +487,11 @@ class _DiscoverFeedItemState extends State<DiscoverFeedItem> {
   Widget _buildInfoCard(AppLocalizations l10n) {
     const tDark = FolioTokens.dark;
     final List<String> genres = [];
-    final bool isTurkish = Localizations.localeOf(context).languageCode == 'tr';
 
     if (_storyCategory != null && _storyCategory!.isNotEmpty) {
       genres.add(CategoryHelper.getTranslatedCategory(context, _storyCategory!));
     } else if (widget.teaser.storyId != null) {
-      genres.add(isTurkish ? 'Hikaye' : 'Story');
+      genres.add(l10n.story);
     } else {
       genres.add(l10n.independentPost);
     }

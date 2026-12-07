@@ -11,6 +11,9 @@ import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 
 import 'interactive_node_editor_screen.dart';
+import 'story_world_screen.dart';
+import 'story_quiz_editor_screen.dart';
+import '../widgets/dashboard/collaborators_section.dart';
 
 class InteractiveStoryDashboardScreen extends StatefulWidget {
   final Map<String, dynamic> storyData;
@@ -37,11 +40,22 @@ class _InteractiveStoryDashboardScreenState
   late TabController _tabController;
   bool _showGuide = true;
   late bool _isPublished;
+  late bool _isScheduled;
+  DateTime? _scheduledPublishAt;
 
   @override
   void initState() {
     super.initState();
     _isPublished = widget.isPublished;
+    _isScheduled = widget.storyData['isScheduled'] == true;
+    final rawSched = widget.storyData['scheduledPublishAt'];
+    if (rawSched is Timestamp) {
+      _scheduledPublishAt = rawSched.toDate();
+    } else if (rawSched is DateTime) {
+      _scheduledPublishAt = rawSched;
+    } else if (rawSched is String) {
+      _scheduledPublishAt = DateTime.tryParse(rawSched);
+    }
     _tabController = TabController(length: 2, vsync: this);
   }
 
@@ -85,7 +99,7 @@ class _InteractiveStoryDashboardScreenState
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                'BRANCHING GRAPH STUDIO',
+                l10n.webBranchingFictionUpper,
                 style: FolioTypography.mono(
                   fontSize: 9.5,
                   color: t.signalCoral,
@@ -143,7 +157,21 @@ class _InteractiveStoryDashboardScreenState
             ),
           ),
           actions: [
-            if (!_isPublished)
+            if (!_isPublished) ...[
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Center(
+                  child: FolioIconButton(
+                    icon: Icons.schedule_send_rounded,
+                    size: 36,
+                    iconColor: const Color(0xFFD97706),
+                    tooltip: _isScheduled
+                        ? l10n.studioScheduleEditBtn
+                        : l10n.studioSchedulePublish,
+                    onPressed: _schedulePublishStory,
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: Center(
@@ -157,6 +185,7 @@ class _InteractiveStoryDashboardScreenState
                   ),
                 ),
               ),
+            ],
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: Center(
@@ -171,11 +200,109 @@ class _InteractiveStoryDashboardScreenState
             ),
             PopupMenuButton<String>(
               onSelected: (value) {
-                if (value == 'delete') _deleteEntireStory();
+                if (value == 'story_world') {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoryWorldScreen(
+                        storyId: widget.storyId,
+                        isAuthor: true,
+                        storyTitle: (widget.storyData['title'] ?? '').toString(),
+                      ),
+                    ),
+                  );
+                } else if (value == 'quiz') {
+                  final rawMain = widget.storyData['mainCharacters'];
+                  final mainChars = rawMain is List
+                      ? rawMain.map((e) => e.toString()).toList()
+                      : const <String>[];
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StoryQuizEditorScreen(
+                        storyId: widget.storyId,
+                        storyTitle: (widget.storyData['title'] ?? '').toString(),
+                        initialMainCharacters: mainChars,
+                      ),
+                    ),
+                  );
+                } else if (value == 'collaborators') {
+                  final currentUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+                  final authorId = (widget.storyData['authorId'] ?? currentUid).toString();
+                  final rawCo = widget.storyData['coAuthorIds'];
+                  final coIds = rawCo is List
+                      ? rawCo.map((e) => e.toString()).toList()
+                      : <String>[];
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (sheetCtx) => Container(
+                      height: MediaQuery.of(sheetCtx).size.height * 0.78,
+                      decoration: BoxDecoration(
+                        color: t.surfaceCard,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(FolioMetrics.outerRadius),
+                        ),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      child: SingleChildScrollView(
+                        child: CollaboratorsSection(
+                          storyId: widget.storyId,
+                          coAuthorIds: coIds,
+                          authorId: authorId,
+                          currentUserId: currentUid,
+                        ),
+                      ),
+                    ),
+                  );
+                } else if (value == 'delete') {
+                  _deleteEntireStory();
+                }
               },
               icon: Icon(Icons.more_vert_rounded, color: t.inkPrimary),
               color: t.surfaceCard,
               itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'story_world',
+                  child: Row(
+                    children: [
+                      Icon(Icons.public_rounded, color: t.petrolTeal),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.storyWorldTitle,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'quiz',
+                  child: Row(
+                    children: [
+                      Icon(Icons.quiz_outlined, color: t.signalCoral),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.quizTitle,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'collaborators',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.groups_rounded, color: Color(0xFF2563EB)),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.coAuthors,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'delete',
                   child: Row(
@@ -267,7 +394,15 @@ class _InteractiveStoryDashboardScreenState
           ],
         ),
         actions: [
-          if (!_isPublished)
+          if (!_isPublished) ...[
+            IconButton(
+              onPressed: _schedulePublishStory,
+              icon: const Icon(Icons.schedule_send_rounded,
+                  color: Color(0xFFD97706), size: 20),
+              tooltip: _isScheduled
+                  ? l10n.studioScheduleEditBtn
+                  : l10n.studioSchedulePublish,
+            ),
             TextButton.icon(
               onPressed: _publishStory,
               icon: const Icon(Icons.rocket_launch_rounded,
@@ -278,6 +413,7 @@ class _InteractiveStoryDashboardScreenState
                     color: Colors.orange, fontWeight: FontWeight.bold),
               ),
             ),
+          ],
           IconButton(
             icon: const Icon(Icons.help_outline_rounded, color: Colors.orange),
             onPressed: () => _showTutorialDialog(context),
@@ -999,7 +1135,7 @@ class _InteractiveStoryDashboardScreenState
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  content.isEmpty ? "İçerik boş..." : content,
+                                  content.isEmpty ? l10n.icerikBos : content,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: FolioTypography.body(
@@ -1103,7 +1239,7 @@ class _InteractiveStoryDashboardScreenState
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            content.isEmpty ? "İçerik boş..." : content,
+                            content.isEmpty ? l10n.icerikBos : content,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1161,7 +1297,7 @@ class _InteractiveStoryDashboardScreenState
       final data = doc.data() as Map<String, dynamic>;
       return {
         'id': doc.id,
-        'title': data['title'] ?? 'İsimsiz',
+        'title': data['title'] ?? l10n.unnamed,
         'isRoot': data['isRoot'] == true,
         'isEndNode': data['isEndNode'] == true,
         'options': (data['options'] as List? ?? []),
@@ -1495,9 +1631,8 @@ class _InteractiveStoryDashboardScreenState
       // --- SEVİYE 3: SONLAR (4 Adet) ---
       final end1 = chaptersRef.doc();
       batch.set(end1, {
-        'title': 'Efsanevi Hazine',
-        'content':
-            'Tebrikler! Ormanın derinliklerinde kayıp hazineyi buldun ve zengin oldun.',
+        'title': l10n.interactiveTplEnd1Title,
+        'content': l10n.tebriklerOrmaninDerinliklerindeKayip,
         'isEndNode': true,
         'options': [],
         'isRoot': false,
@@ -1507,9 +1642,8 @@ class _InteractiveStoryDashboardScreenState
 
       final end2 = chaptersRef.doc();
       batch.set(end2, {
-        'title': 'Gizli Şehir',
-        'content':
-            'Tuzağa düştüğünü sanmıştın ama kendini gelişmiş bir yer altı şehrinde buldun...',
+        'title': l10n.gizliSehir,
+        'content': l10n.tuzagaDustugunuSanmistinAma,
         'isEndNode': true,
         'options': [],
         'isRoot': false,
@@ -1519,8 +1653,8 @@ class _InteractiveStoryDashboardScreenState
 
       final end3 = chaptersRef.doc();
       batch.set(end3, {
-        'title': 'Mutlu Dönüş',
-        'content': 'Gemi seni fark etti! Ailene ve evine sağ salim kavuştun.',
+        'title': l10n.mutluDonus,
+        'content': l10n.gemiSeniFarkEtti,
         'isEndNode': true,
         'options': [],
         'isRoot': false,
@@ -1530,9 +1664,8 @@ class _InteractiveStoryDashboardScreenState
 
       final end4 = chaptersRef.doc();
       batch.set(end4, {
-        'title': 'Adada Mahsur',
-        'content':
-            'Fırtına her şeyi yok etti. Artık bu adanın yeni hükümdarı sensin...',
+        'title': l10n.interactiveTplEnd4Title,
+        'content': l10n.firtinaHerSeyiYok,
         'isEndNode': true,
         'options': [],
         'isRoot': false,
@@ -1543,14 +1676,17 @@ class _InteractiveStoryDashboardScreenState
       // --- SEVİYE 2: ARA YOLLAR (2 Adet) ---
       final pathForest = chaptersRef.doc();
       batch.set(pathForest, {
-        'title': 'Derin Orman',
-        'content':
-            'Ağaçların arasından gelen tuhaf sesler seni korkutuyor. Ne yapacaksın?',
+        'title': l10n.interactiveTplPath1Title,
+        'content': l10n.agaclarinArasindanGelenTuhaf,
         'isEndNode': false,
         'isRoot': false,
         'options': [
-          {'id': 'f1', 'text': 'Sesi takip et', 'targetNodeId': end1.id},
-          {'id': 'f2', 'text': 'Mağaraya saklan', 'targetNodeId': end2.id}
+          {
+            'id': 'f1',
+            'text': l10n.interactiveTplOptFollowSound,
+            'targetNodeId': end1.id
+          },
+          {'id': 'f2', 'text': l10n.magarayaSaklan, 'targetNodeId': end2.id}
         ],
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -1558,14 +1694,17 @@ class _InteractiveStoryDashboardScreenState
 
       final pathBeach = chaptersRef.doc();
       batch.set(pathBeach, {
-        'title': 'Issız Sahil',
-        'content':
-            'Sıcak kumlar ve uçsuz bucaksız deniz... Ufukta bir karaltı var.',
+        'title': l10n.issizSahil,
+        'content': l10n.sicakKumlarVeUcsuz,
         'isEndNode': false,
         'isRoot': false,
         'options': [
-          {'id': 'b1', 'text': 'Yardım çağır', 'targetNodeId': end3.id},
-          {'id': 'b2', 'text': 'Sandala bin', 'targetNodeId': end4.id}
+          {'id': 'b1', 'text': l10n.yardimCagir, 'targetNodeId': end3.id},
+          {
+            'id': 'b2',
+            'text': l10n.interactiveTplOptTakeBoat,
+            'targetNodeId': end4.id
+          }
         ],
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -1574,14 +1713,21 @@ class _InteractiveStoryDashboardScreenState
       // --- SEVİYE 1: BAŞLANGIÇ ---
       final start = chaptersRef.doc();
       batch.set(start, {
-        'title': 'Gizemli Ada: İlk Adım',
-        'content':
-            'Gözlerini açtığında kendini tanımadığın bir adada buldun. Önünde iki yol var...',
+        'title': l10n.gizemliAdaIlkAdim,
+        'content': l10n.gozleriniActigindaKendiniTanimadigin,
         'isEndNode': false,
         'isRoot': true,
         'options': [
-          {'id': 's1', 'text': 'Ormana gir', 'targetNodeId': pathForest.id},
-          {'id': 's2', 'text': 'Sahile in', 'targetNodeId': pathBeach.id}
+          {
+            'id': 's1',
+            'text': l10n.interactiveTplOptEnterForest,
+            'targetNodeId': pathForest.id
+          },
+          {
+            'id': 's2',
+            'text': l10n.interactiveTplOptGoBeach,
+            'targetNodeId': pathBeach.id
+          }
         ],
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -1636,14 +1782,14 @@ class _InteractiveStoryDashboardScreenState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _tutorialStep("1", "Buradan Başla",
-                  "İlk bölüme tıkla ve hikayeni anlatmaya başla."),
+              _tutorialStep("1", l10n.interactiveTutorialStep1Title,
+                  l10n.ilkBolumeTiklaVe),
               const SizedBox(height: 12),
-              _tutorialStep("2", "Seçenekleri Yaz",
-                  "Okurun yapabileceği 2 farklı kararı düzenle."),
+              _tutorialStep("2", l10n.interactiveTutorialStep2Title,
+                  l10n.okurunYapabilecegi2Farkli),
               const SizedBox(height: 12),
-              _tutorialStep("3", "Sonları Ayarla",
-                  "Okurun seçimine göre varacağı 2 farklı sonu yaz."),
+              _tutorialStep("3", l10n.interactiveTutorialStep3Title,
+                  l10n.okurunSecimineGoreVaracagi),
               const SizedBox(height: 18),
               FolioBentoCard(
                 backgroundColor: t.signalCoral.withValues(alpha: 0.08),
@@ -1697,14 +1843,14 @@ class _InteractiveStoryDashboardScreenState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _tutorialStep("1", "Buradan Başla",
-                "İlk bölüme tıkla ve hikayeni anlatmaya başla."),
+            _tutorialStep("1", l10n.interactiveTutorialStep1Title,
+                l10n.ilkBolumeTiklaVe),
             const SizedBox(height: 12),
-            _tutorialStep("2", "Seçenekleri Yaz",
-                "Okurun yapabileceği 2 farklı kararı düzenle."),
+            _tutorialStep("2", l10n.interactiveTutorialStep2Title,
+                l10n.okurunYapabilecegi2Farkli),
             const SizedBox(height: 12),
-            _tutorialStep("3", "Sonları Ayarla",
-                "Okurun seçimine göre varacağı 2 farklı sonu yaz."),
+            _tutorialStep("3", l10n.interactiveTutorialStep3Title,
+                l10n.okurunSecimineGoreVaracagi),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(12),
@@ -1771,6 +1917,143 @@ class _InteractiveStoryDashboardScreenState
     );
   }
 
+  Future<void> _schedulePublishStory() async {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+
+    if (_isScheduled && _scheduledPublishAt != null) {
+      final d = _scheduledPublishAt!.day.toString().padLeft(2, '0');
+      final m = _scheduledPublishAt!.month.toString().padLeft(2, '0');
+      final h = _scheduledPublishAt!.hour.toString().padLeft(2, '0');
+      final min = _scheduledPublishAt!.minute.toString().padLeft(2, '0');
+      final formatted = '$d.$m.${_scheduledPublishAt!.year} $h:$min';
+
+      final action = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.studioScheduleTitle),
+          content: Text(l10n.studioScheduledForLabel(formatted)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'cancel_schedule'),
+              child: Text(l10n.studioScheduleCancelBtn,
+                  style: const TextStyle(color: Colors.red)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, 'reschedule'),
+              child: Text(l10n.studioScheduleEditBtn),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || action == null) return;
+      if (action == 'cancel_schedule') {
+        await _cancelScheduledPublish();
+        return;
+      }
+    }
+
+    final initial = (_scheduledPublishAt != null &&
+            _scheduledPublishAt!.isAfter(now))
+        ? _scheduledPublishAt!
+        : now.add(const Duration(days: 1));
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (pickedDate == null || !mounted) return;
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (pickedTime == null || !mounted) return;
+    final selected = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+    if (!selected.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.studioScheduleMustBeFuture),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .update({
+        'isScheduled': true,
+        'scheduledPublishAt': Timestamp.fromDate(selected),
+      });
+      if (mounted) {
+        final d = selected.day.toString().padLeft(2, '0');
+        final m = selected.month.toString().padLeft(2, '0');
+        final h = selected.hour.toString().padLeft(2, '0');
+        final min = selected.minute.toString().padLeft(2, '0');
+        final formatted = '$d.$m.${selected.year} $h:$min';
+        setState(() {
+          _isScheduled = true;
+          _scheduledPublishAt = selected;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.studioScheduleSavedMsg(formatted)),
+            backgroundColor: const Color(0xFFD97706),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _cancelScheduledPublish() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .update({
+        'isScheduled': false,
+        'scheduledPublishAt': FieldValue.delete(),
+      });
+      if (mounted) {
+        setState(() {
+          _isScheduled = false;
+          _scheduledPublishAt = null;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.studioScheduleCancelledMsg)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _publishStory() async {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
     if (currentUserId == null) return;
@@ -1781,6 +2064,8 @@ class _InteractiveStoryDashboardScreenState
           .doc(widget.storyId)
           .update({
         'isPublished': true,
+        'isScheduled': false,
+        'scheduledPublishAt': FieldValue.delete(),
         'publishedDate': FieldValue.serverTimestamp()
       });
 
@@ -1794,9 +2079,9 @@ class _InteractiveStoryDashboardScreenState
       if (user != null) {
         NotificationService.notifyFollowersOfNewStory(
           authorId: currentUserId,
-          authorName: user.displayName ?? "Bir Yazar",
+          authorName: user.displayName ?? l10n.anAuthor,
           storyId: widget.storyId,
-          storyTitle: widget.storyData['title'] ?? "İsimsiz",
+          storyTitle: widget.storyData['title'] ?? l10n.unnamed,
           authorImg: user.photoURL,
         );
       }
@@ -1805,6 +2090,8 @@ class _InteractiveStoryDashboardScreenState
           final l10n = AppLocalizations.of(context)!;
         setState(() {
           _isPublished = true;
+          _isScheduled = false;
+          _scheduledPublishAt = null;
         });
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.storyPublishedSuccess),

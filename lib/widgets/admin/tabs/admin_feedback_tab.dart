@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../../services/feedback_service.dart';
 import '../../../services/admin_service.dart';
+import '../../../services/notification_service.dart';
 import '../../common/codex_cached_image.dart';
 import '../../skeleton/skeleton_loaders.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
@@ -18,6 +19,182 @@ class _AdminFeedbackTabState extends State<AdminFeedbackTab> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
 
   final FeedbackService _feedbackService = FeedbackService();
+  final AdminService _adminService = AdminService();
+  bool _smartActionBusy = false;
+
+  Future<void> _runTestPush() async {
+    if (_smartActionBusy) return;
+    setState(() => _smartActionBusy = true);
+    try {
+      // Ensure this device's latest FCM token is persisted right before testing
+      await NotificationService.saveTokenToDatabase(force: true);
+      final res = await _adminService.sendTestPushNotification();
+      final sent = (res['sent'] as num?)?.toInt() ?? 0;
+      final tokenCount = (res['tokenCount'] as num?)?.toInt() ?? 0;
+      final errors = res['errors'];
+      if (!mounted) return;
+      final ok = res['success'] == true && sent > 0;
+      final errDetail =
+          errors is List && errors.isNotEmpty ? errors.first.toString() : '';
+      final msg = ok
+          ? l10n.adminSmartTestPushSent(sent, tokenCount)
+          : l10n.adminSmartTestPushFailed(errDetail, tokenCount);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          backgroundColor: ok ? Colors.green : Colors.redAccent,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.adminSmartTestPushError(e.toString())),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _smartActionBusy = false);
+    }
+  }
+
+  Future<void> _runSmartCampaign({required bool selfOnly}) async {
+    if (_smartActionBusy) return;
+    setState(() => _smartActionBusy = true);
+    try {
+      if (selfOnly) {
+        await NotificationService.saveTokenToDatabase(force: true);
+      }
+      final res = await _adminService.triggerSmartCuriosityCampaign(
+        targetSelfOnly: selfOnly,
+        force: selfOnly,
+      );
+      final sent = (res['sent'] as num?)?.toInt() ?? 0;
+      final noToken = (res['skippedNoToken'] as num?)?.toInt() ?? 0;
+      final quiet = (res['skippedQuietHours'] as num?)?.toInt() ?? 0;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            selfOnly
+                ? (sent > 0
+                    ? l10n.adminSmartSelfStorySent
+                    : l10n.adminSmartNoFcmToken(noToken))
+                : l10n.adminSmartWaveCompleted(noToken, quiet, sent),
+          ),
+          backgroundColor: sent > 0 ? Colors.green : Colors.orange,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.adminSmartError(e.toString())),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _smartActionBusy = false);
+    }
+  }
+
+  Widget _buildSmartPushControlCard() {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('smart_notifications')
+          .snapshots(),
+      builder: (context, snap) {
+        final cfg = snap.data?.data() ?? <String, dynamic>{};
+        final enabled = cfg['enabled'] != false;
+        final intervalHours = (cfg['intervalHours'] as num?)?.toInt() ?? 36;
+        final lastSent = (cfg['lastSentCount'] as num?)?.toInt() ?? 0;
+        final totalSent = (cfg['totalSentAllTime'] as num?)?.toInt() ?? 0;
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.auto_awesome_rounded, color: Colors.deepOrange),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.adminSmartPushTitle,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5),
+                      ),
+                    ),
+                    Switch(
+                      value: enabled,
+                      activeTrackColor: Colors.deepOrange,
+                      onChanged: (v) => _adminService.updateSmartNotificationConfig(enabled: v),
+                    ),
+                  ],
+                ),
+                Text(
+                  l10n.adminSmartPushDesc(lastSent, totalSent),
+                  style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [24, 36, 48, 72].map((hrs) {
+                    final selected = intervalHours == hrs;
+                    return ChoiceChip(
+                      label: Text(l10n.adminSmartIntervalChip(hrs)),
+                      selected: selected,
+                      onSelected: (_) =>
+                          _adminService.updateSmartNotificationConfig(intervalHours: hrs),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _smartActionBusy ? null : _runTestPush,
+                      icon: const Icon(Icons.notifications_active_rounded, size: 16),
+                      label: Text(l10n.adminSmartTestPushBtn),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.teal,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: _smartActionBusy ? null : () => _runSmartCampaign(selfOnly: true),
+                      icon: const Icon(Icons.auto_stories_rounded, size: 16),
+                      label: Text(l10n.adminSmartStoryTestBtn),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.deepPurple,
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _smartActionBusy ? null : () => _runSmartCampaign(selfOnly: false),
+                      icon: const Icon(Icons.campaign_rounded, size: 16),
+                      label: Text(l10n.adminSmartLaunchWaveBtn),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   void _showGlobalNotificationDialog() {
       final l10n = AppLocalizations.of(context)!;
@@ -101,26 +278,40 @@ class _AdminFeedbackTabState extends State<AdminFeedbackTab> {
         
         final docs = snapshot.data!.docs;
         if (docs.isEmpty) {
-            final l10n = AppLocalizations.of(context)!;
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.inbox_outlined, size: 80, color: Colors.grey[300]),
-                const SizedBox(height: 16),
-                Text(l10n.noFeedback, style: const TextStyle(color: Colors.grey)),
-              ],
-            ),
+          final l10n = AppLocalizations.of(context)!;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _buildSmartPushControlCard(),
+              _buildGlobalNotificationButton(),
+              const SizedBox(height: 48),
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.inbox_outlined, size: 80, color: Colors.grey[300]),
+                    const SizedBox(height: 16),
+                    Text(l10n.noFeedback, style: const TextStyle(color: Colors.grey)),
+                  ],
+                ),
+              ),
+            ],
           );
         }
-        
+
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: docs.length + 1, // Add 1 for the header button
+          itemCount: docs.length + 1, // Add 1 for the header controls
           separatorBuilder: (_, index) => index == 0 ? const SizedBox(height: 16) : const SizedBox(height: 12),
           itemBuilder: (context, index) {
             if (index == 0) {
-              return _buildGlobalNotificationButton();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildSmartPushControlCard(),
+                  _buildGlobalNotificationButton(),
+                ],
+              );
             }
             final data = docs[index - 1].data() as Map<String, dynamic>;
             final docId = docs[index - 1].id;

@@ -191,7 +191,7 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
                 child: _buildTierOption(
                   t: t,
                   tier: PatronTier.diamond,
-                  title: "Elmas",
+                  title: l10n.tierDiamond,
                   coins: 500,
                   accentColor: t.petrolTeal,
                 ),
@@ -243,6 +243,7 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
     required Color accentColor,
     String? popularLabel,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     final isSelected = _selectedTier == tier;
     final cardBg = isSelected ? t.contrastBlock : t.surfaceElevated;
     final titleColor = isSelected ? t.contrastInk : t.inkPrimary;
@@ -284,7 +285,7 @@ class _StoryPatronageDialogState extends State<StoryPatronageDialog> {
           ),
           const SizedBox(height: 2),
           Text(
-            "$coins COIN",
+            "$coins ${l10n.coin.toUpperCase()}",
             style: FolioTypography.mono(
               fontSize: 11,
               color: coinColor,

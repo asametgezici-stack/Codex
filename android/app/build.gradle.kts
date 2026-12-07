@@ -68,6 +68,14 @@ android {
         noCompress += "so"
     }
 
+    bundle {
+        language {
+            // App uses Flutter ARB localization in Dart; disable Android XML language splits
+            // so Play Console cannot inject stale localized string splits.
+            enableSplit = false
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = false
@@ -97,9 +105,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    // Codex AI Engine — on-device character intelligence
-    implementation("com.google.mediapipe:tasks-genai:0.10.32")
-
-    // OkHttp — fast HTTP/2 downloads
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Firebase Common — matches firebase_core BoM for CodexFirebaseInitProvider
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-common")
 }

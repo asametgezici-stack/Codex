@@ -30,8 +30,10 @@ class CoinStoreScreen extends ConsumerStatefulWidget {
 class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
   StreamSubscription<List<PurchaseDetails>>? _subscription;
 
-  bool get isLocalUser =>
-      WidgetsBinding.instance.platformDispatcher.locale.countryCode == 'TR';
+  bool get isLocalUser {
+    final loc = WidgetsBinding.instance.platformDispatcher.locale;
+    return loc.languageCode == 'tr' || loc.countryCode == 'TR';
+  }
   String get currencySym => isLocalUser ? "₺" : "\$";
   bool get isApplePlatform => !kIsWeb && (Platform.isIOS || Platform.isMacOS);
 
@@ -199,9 +201,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                l10n.localeName == 'tr'
-                    ? "Satın alımlar taranıyor ve kontrol ediliyor..."
-                    : "Checking for active purchases...",
+                l10n.coinStoreCheckingPurchases,
               ),
             ),
           ],
@@ -279,10 +279,10 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     final isDesktop = kIsWeb || screenWidth >= 900;
 
     final defaultPackages = [
-      {'amount': 50, 'price': isLocalUser ? "₺49" : "\$0.99", 'id': 'coin_50'},
-      {'amount': 100, 'price': isLocalUser ? "₺89" : "\$1.79", 'id': 'coin_100'},
-      {'amount': 500, 'price': isLocalUser ? "₺399" : "\$7.99", 'id': 'coin_500'},
-      {'amount': 1000, 'price': isLocalUser ? "₺659" : "\$14.99", 'id': 'coin_1000'},
+      {'amount': 50, 'price': isLocalUser ? "₺99,99" : "\$2.49", 'id': 'coin_50'},
+      {'amount': 100, 'price': isLocalUser ? "₺189,99" : "\$4.79", 'id': 'coin_100'},
+      {'amount': 500, 'price': isLocalUser ? "₺899,99" : "\$22.49", 'id': 'coin_500'},
+      {'amount': 1000, 'price': isLocalUser ? "₺1.699,99" : "\$42.49", 'id': 'coin_1000'},
     ];
 
     final t = context.folio;
@@ -382,9 +382,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
               children: [
                 Expanded(
                   child: FolioSectionHeader(
-                    title: l10n.localeName == 'tr'
-                        ? "Jeton Paketleri"
-                        : "Coin Packages",
+                    title: l10n.jetonPaketleri,
                     padding: EdgeInsets.zero,
                   ),
                 ),
@@ -392,7 +390,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 FolioMonoBadge(
                   label: folioUpper(
                     context,
-                    l10n.localeName == 'tr' ? "Tek Seferlik" : "One-Time",
+                    l10n.coinStoreOneTime,
                   ),
                   backgroundColor: t.surfaceElevated,
                   textColor: t.inkMuted,
@@ -438,6 +436,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
 
                     return _buildCoinCard(
                       context: context,
+                      l10n: l10n,
                       isDark: isDark,
                       amount: amount,
                       priceLabel: product.price,
@@ -453,6 +452,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
 
                     return _buildCoinCard(
                       context: context,
+                      l10n: l10n,
                       isDark: isDark,
                       amount: amount,
                       priceLabel: priceStr,
@@ -519,11 +519,14 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
     return StreamBuilder<DocumentSnapshot>(
       stream: UserSessionStream.instance.streamFor(currentUser.uid),
       builder: (context, snapshot) {
-        int userCoins = 0;
+        int paidCoins = 0;
+        int bonusCoins = 0;
         if (snapshot.hasData && snapshot.data?.data() != null) {
           final data = snapshot.data!.data() as Map<String, dynamic>;
-          userCoins = (data['codexCoins'] as num?)?.toInt() ?? 0;
+          paidCoins = (data['codexCoins'] as num?)?.toInt() ?? 0;
+          bonusCoins = (data['bonusCoins'] as num?)?.toInt() ?? 0;
         }
+        final int userCoins = paidCoins + bonusCoins;
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -554,10 +557,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        (l10n.localeName == 'tr'
-                                ? "Mevcut Bakiyeniz"
-                                : "Current Balance")
-                            .toUpperCase(),
+                        folioUpper(context, l10n.coinStoreCurrentBalance),
                         style: FolioTypography.mono(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -581,7 +581,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            l10n.localeName == 'tr' ? "Codex Jeton" : "Codex Coins",
+                            l10n.codexCoin,
                             style: FolioTypography.mono(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -711,9 +711,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                                 ? l10n.premiumExpiryDate(
                                     _formatDate(premiumState.premiumExpiryDate!),
                                   )
-                                : (l10n.localeName == 'tr'
-                                    ? "Ayrıcalıklı okuma ve AI deneyimi"
-                                    : "Exclusive reading & AI experience"),
+                                : l10n.coinStorePremiumSubtitle,
                             style: FolioTypography.body(
                               color: t.contrastInk.withValues(alpha: 0.72),
                               fontSize: 12.5,
@@ -736,9 +734,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                 const SizedBox(height: 8),
                 _buildFeatureRow(
                   Icons.smart_toy_rounded,
-                  l10n.localeName == 'tr'
-                      ? "Codex AI Karakter Sohbeti"
-                      : "Codex AI Character Chat",
+                  l10n.coinStoreAiCharChatFeature,
                   true,
                 ),
 
@@ -763,9 +759,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.localeName == 'tr'
-                                    ? "AYLIK ABONELİK"
-                                    : "MONTHLY PASS",
+                                l10n.coinStoreMonthlyPassUpper,
                                 style: FolioTypography.mono(
                                   color: t.signalCoral,
                                   fontWeight: FontWeight.w800,
@@ -777,12 +771,8 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                               Text(
                                 subscription?.price ??
                                     (storeState.isLoading
-                                        ? (l10n.localeName == 'tr'
-                                            ? 'Fiyat yükleniyor...'
-                                            : 'Loading price...')
-                                        : (l10n.localeName == 'tr'
-                                            ? 'Fiyat alınamadı'
-                                            : 'Price unavailable')),
+                                        ? l10n.coinStoreLoadingPrice
+                                        : l10n.coinStorePriceUnavailable),
                                 style: FolioTypography.display(
                                   color: t.contrastInk,
                                   fontWeight: FontWeight.w900,
@@ -877,6 +867,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
   /// 3. Vertical Coin Card (Zero Overflow Guaranteed)
   Widget _buildCoinCard({
     required BuildContext context,
+    required AppLocalizations l10n,
     required bool isDark,
     required int amount,
     required String priceLabel,
@@ -889,19 +880,19 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
 
     if (amount >= 1000) {
       tierColor = t.signalCoral;
-      tierBadge = "+%40 BONUS";
+      tierBadge = l10n.coinStoreBonus40Badge;
       tierIcon = Icons.auto_awesome_rounded;
     } else if (amount >= 500) {
       tierColor = t.petrolTeal;
-      tierBadge = "ÇOK SATAN";
+      tierBadge = l10n.bestSeller;
       tierIcon = Icons.stars_rounded;
     } else if (amount >= 100) {
       tierColor = t.statusSuccess;
-      tierBadge = "POPÜLER";
+      tierBadge = l10n.populer;
       tierIcon = Icons.diamond_rounded;
     } else {
       tierColor = t.inkPrimary;
-      tierBadge = "BAŞLANGIÇ";
+      tierBadge = l10n.coinStoreStarterBadge;
       tierIcon = Icons.diamond_outlined;
     }
 
@@ -981,7 +972,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
                         ),
                       ),
                       Text(
-                        "CODEX JETON",
+                        l10n.coinStoreUnitLabel,
                         style: FolioTypography.mono(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
@@ -1031,7 +1022,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isApplePlatform ? "Apple App Store Güvencesi" : "Google Play Güvenli Ödeme",
+                  isApplePlatform ? l10n.coinStoreAppleTrust : l10n.coinStorePlayTrust,
                   style: FolioTypography.display(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
@@ -1044,9 +1035,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.localeName == 'tr'
-                ? "Tüm ödeme işlemleri doğrudan Google Play / Apple Store üzerinden uçtan uca şifrelenmiş olarak gerçekleşir. Jetonlar satın alma anında hesabınıza otomatik tanımlanır."
-                : "All payments are processed securely through Google Play / Apple Store. Coins are automatically credited to your account upon purchase.",
+            l10n.coinStoreSecurityDesc,
             style: FolioTypography.body(
               fontSize: 11.5,
               height: 1.45,
@@ -1070,9 +1059,7 @@ class _CoinStoreScreenState extends ConsumerState<CoinStoreScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.localeName == 'tr'
-                ? "Aylık Premium abonelik (1 Ay) süre bitiminden en az 24 saat önce iptal edilmezse otomatik olarak yenilenir. Mağaza hesap ayarlarından yönetilebilir."
-                : "Monthly Premium subscription (1 Month) auto-renews unless cancelled at least 24 hours before the end of the current period. Manage in your store account settings.",
+            l10n.coinStoreAutoRenewNote,
             textAlign: TextAlign.center,
             style: FolioTypography.body(
               fontSize: 10.5,

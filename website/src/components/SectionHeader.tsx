@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useI18n } from "./LocaleProvider";
 
 interface SectionHeaderProps {
   title: string;
@@ -13,9 +16,11 @@ export function SectionHeader({
   title,
   subtitle,
   actionHref,
-  actionLabel = "Tümünü Gör",
+  actionLabel,
   accent = "coral",
 }: SectionHeaderProps) {
+  const { t } = useI18n();
+  const resolvedLabel = actionLabel || t("seeAll", "See All");
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="space-y-1">
@@ -40,7 +45,7 @@ export function SectionHeader({
           href={actionHref}
           className="inline-flex items-center gap-1.5 rounded-[10px] border border-border-subtle bg-card px-3 py-1.5 text-xs font-semibold text-ink-primary hover:border-coral transition-colors"
         >
-          <span>{actionLabel}</span>
+          <span>{resolvedLabel}</span>
           <ArrowRight className="h-3.5 w-3.5 text-coral" />
         </Link>
       )}

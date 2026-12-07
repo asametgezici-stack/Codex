@@ -64,7 +64,7 @@ class FeedbackMessageTile extends StatelessWidget {
                     const Spacer(),
                     if (createdAt != null)
                       Text(
-                        _formatDate(createdAt.toDate()),
+                        _formatDate(createdAt.toDate(), l10n),
                         style: FolioTypography.mono(
                           fontSize: 10.5,
                           color: t.inkMuted,
@@ -113,7 +113,7 @@ class FeedbackMessageTile extends StatelessWidget {
                           const Spacer(),
                           if (repliedAt != null)
                             Text(
-                              _formatDate(repliedAt.toDate()),
+                              _formatDate(repliedAt.toDate(), l10n),
                               style: FolioTypography.mono(
                                 fontSize: 10.5,
                                 color: t.inkMuted,
@@ -154,14 +154,14 @@ class FeedbackMessageTile extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) {
+  String _formatDate(DateTime date, AppLocalizations l10n) {
     final now = DateTime.now();
     final diff = now.difference(date);
     
     if (diff.inDays == 0) {
       return DateFormat.Hm().format(date);
     } else if (diff.inDays == 1) {
-      return 'Dün ${DateFormat.Hm().format(date)}';
+      return l10n.yesterdayAtTime(DateFormat.Hm().format(date));
     } else if (diff.inDays < 7) {
       return DateFormat.E().add_Hm().format(date);
     } else {

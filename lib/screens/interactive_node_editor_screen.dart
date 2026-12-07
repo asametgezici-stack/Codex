@@ -132,9 +132,8 @@ class _InteractiveNodeEditorScreenState
   Future<void> _quickCreateAndLinkNode(int optionIndex) async {
     final l10n = AppLocalizations.of(context)!;
     final optionText = _options[optionIndex]['text']?.toString() ?? '';
-    final isTr = l10n.localeName == 'tr';
     final placeholderTitle = optionText.isEmpty
-        ? (isTr ? 'Yeni Bölüm' : 'New Chapter')
+        ? l10n.newChapter
         : '${l10n.chapter}: $optionText';
 
     setState(() => _isSaving = true);
@@ -142,9 +141,7 @@ class _InteractiveNodeEditorScreenState
     try {
       final data = {
         'title': placeholderTitle,
-        'content': isTr
-            ? 'Hikayenin bu kısmını henüz yazmadınız...'
-            : 'Write this part of the story...',
+        'content': l10n.noContentYet,
         'isEndNode': false,
         'options': [],
         'isRoot': false,
@@ -261,7 +258,8 @@ class _InteractiveNodeEditorScreenState
                           ),
                           if (isRoot)
                             FolioMonoBadge(
-                              label: 'KÖK',
+                              label: AppLocalizations.of(context)!
+                                  .interactiveRootLabel,
                               backgroundColor:
                                   t.signalCoral.withValues(alpha: 0.14),
                               textColor: t.signalCoral,
@@ -486,7 +484,8 @@ class _InteractiveNodeEditorScreenState
                   itemCount: _options.length,
                   itemBuilder: (ctx, i) {
                     final option = _options[i];
-                    String targetName = "Bağlanmadı!";
+                    final optionL10n = AppLocalizations.of(ctx)!;
+                    String targetName = optionL10n.targetNodeNotSet;
                     if (option['targetNodeId'] != null) {
                       final targetDoc = _allNodes
                           .where((doc) => doc.id == option['targetNodeId'])
@@ -494,9 +493,9 @@ class _InteractiveNodeEditorScreenState
                       if (targetDoc.isNotEmpty) {
                         targetName = (targetDoc.first.data()
                                 as Map<String, dynamic>)['title'] ??
-                            'İsimsiz';
+                            optionL10n.unnamed;
                       } else {
-                        targetName = "Geçersiz Düğüm!";
+                        targetName = optionL10n.targetNodeNotFound;
                       }
                     }
 
@@ -602,8 +601,10 @@ class _InteractiveNodeEditorScreenState
                                   Expanded(
                                     child: Text(
                                       !isLinked
-                                          ? "BİR YERE BAĞLANMADI (Seçmek için dokun)"
-                                          : "Hedef: $targetName",
+                                          ? AppLocalizations.of(ctx)!
+                                              .targetNodeNotSet
+                                          : AppLocalizations.of(ctx)!
+                                              .targetNodeSet(targetName),
                                       style: FolioTypography.mono(
                                         fontSize: 11,
                                         color: !isLinked

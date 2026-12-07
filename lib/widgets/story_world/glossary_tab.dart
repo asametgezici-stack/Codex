@@ -25,12 +25,47 @@ class _GlossaryTabState extends State<GlossaryTab> {
   final _service = StoryWorldService();
   String _selectedCategory = 'all';
 
+  String _normalizeGlossaryType(dynamic raw, AppLocalizations l10n) {
+    final s = (raw ?? '').toString().trim().toLowerCase();
+    if (s == 'location' ||
+        s == 'konum' ||
+        s == 'yer' ||
+        s == 'mekan' ||
+        s == l10n.typeLocation.toLowerCase()) {
+      return l10n.typeLocation;
+    }
+    if (s == 'item' ||
+        s == 'eşya' ||
+        s == 'esya' ||
+        s == 'nesne' ||
+        s == l10n.typeItem.toLowerCase()) {
+      return l10n.typeItem;
+    }
+    if (s == 'magic' ||
+        s == 'büyü' ||
+        s == 'buyu' ||
+        s == 'güç' ||
+        s == l10n.typeMagic.toLowerCase()) {
+      return l10n.typeMagic;
+    }
+    if (s == 'term' ||
+        s == 'terim' ||
+        s == 'kavram' ||
+        s == l10n.typeTerm.toLowerCase()) {
+      return l10n.typeTerm;
+    }
+    return l10n.typeTerm;
+  }
+
   void _addOrEditTerm(BuildContext context, [DocumentSnapshot? doc]) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final termController = TextEditingController(text: doc?['term']);
-    final defController = TextEditingController(text: doc?['definition']);
-    String type = doc?['type'] ?? l10n.typeLocation;
+    final docData = doc?.data() as Map<String, dynamic>?;
+    final termController = TextEditingController(text: docData?['term']?.toString() ?? '');
+    final defController = TextEditingController(text: docData?['definition']?.toString() ?? '');
+    String type = docData != null
+        ? _normalizeGlossaryType(docData['type'], l10n)
+        : l10n.typeLocation;
 
     showModalBottomSheet(
       context: context,
@@ -200,14 +235,19 @@ class _GlossaryTabState extends State<GlossaryTab> {
               
               // Filter by horizontal type filter
               if (_selectedCategory != 'all') {
-                docs = docs.where((doc) => doc['type'] == _selectedCategory).toList();
+                docs = docs.where((doc) {
+                  final d = doc.data() as Map<String, dynamic>? ?? {};
+                  return _normalizeGlossaryType(d['type'], l10n) ==
+                      _normalizeGlossaryType(_selectedCategory, l10n);
+                }).toList();
               }
 
               // Filter by search query
               if (widget.searchQuery.isNotEmpty) {
                 docs = docs.where((doc) {
-                  final term = (doc['term'] as String? ?? '').toLowerCase();
-                  final definition = (doc['definition'] as String? ?? '').toLowerCase();
+                  final d = doc.data() as Map<String, dynamic>? ?? {};
+                  final term = (d['term'] as String? ?? '').toLowerCase();
+                  final definition = (d['definition'] as String? ?? '').toLowerCase();
                   return term.contains(widget.searchQuery.toLowerCase()) ||
                       definition.contains(widget.searchQuery.toLowerCase());
                 }).toList();

@@ -14,8 +14,10 @@ import '../widgets/profile/tabs/my_stories_tab.dart';
 import '../widgets/profile/tabs/boards_tab.dart';
 import '../widgets/profile/tabs/discussions_tab.dart';
 import '../widgets/profile/tabs/reading_lists_tab.dart';
+import '../widgets/profile/tabs/subscriptions_tab.dart';
 import '../widgets/profile/tabs/achievements_tab.dart';
 import '../services/discussion_service.dart';
+import '../services/economy_config_service.dart';
 import '../services/wallet_service.dart';
 
 class PublicProfileScreen extends StatefulWidget {
@@ -34,6 +36,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
   bool isBlocked = false;
   bool isBlockedByThem = false;
   bool isSubscribedToWriter = false;
+  DateTime? _writerSubExpiry;
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
   final DiscussionService _discussionService = DiscussionService();
   bool _isAdmin = false;
@@ -47,8 +50,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
   void initState() {
     super.initState();
     final bool isOfficial = widget.userId == "codex_library_official";
-    // Güncellenen tab sayısı: Stories, Boards, Discussions, Reading Lists, Achievements (Toplam 5)
-    _tabController = TabController(length: isOfficial ? 1 : 5, vsync: this);
+    // Güncellenen tab sayısı: Stories, Boards, Discussions, Reading Lists, Subscriptions, Achievements (Toplam 6)
+    _tabController = TabController(length: isOfficial ? 1 : 6, vsync: this);
     _tabController.addListener(() {
       if (mounted) setState(() {});
     });
@@ -73,12 +76,21 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
       if (doc.exists) {
         final expiryDate = (doc.data()?['expiryDate'] as Timestamp?)?.toDate();
         if (expiryDate != null && expiryDate.isAfter(DateTime.now())) {
-          setState(() => isSubscribedToWriter = true);
+          setState(() {
+            isSubscribedToWriter = true;
+            _writerSubExpiry = expiryDate;
+          });
         } else {
-          setState(() => isSubscribedToWriter = false);
+          setState(() {
+            isSubscribedToWriter = false;
+            _writerSubExpiry = null;
+          });
         }
       } else {
-        setState(() => isSubscribedToWriter = false);
+        setState(() {
+          isSubscribedToWriter = false;
+          _writerSubExpiry = null;
+        });
       }
     }
   }
@@ -89,7 +101,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
         .collection('users')
         .doc(currentUserId)
         .get();
-    if (mounted) setState(() => _isAdmin = doc.data()?['role'] == 'admin');
+    final d = doc.data();
+    final isAdmin = d?['role'] == 'admin' || d?['isAdmin'] == true;
+    if (mounted) {
+      setState(() => _isAdmin = isAdmin);
+      if (isAdmin && currentUserId != widget.userId) {
+        _syncStatsSilent();
+      }
+    }
   }
 
   Future<void> _syncStats() async {
@@ -133,6 +152,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
   }
 
   Future<void> _syncStatsSilent() async {
+    if (currentUserId != widget.userId && !_isAdmin) return;
     try {
       final storiesSnap = await FirebaseFirestore.instance
           .collection('stories')
@@ -329,14 +349,28 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
     ).then((_) => reasonController.dispose());
   }
 
+  bool get _canRenewWriterSub {
+    if (!isSubscribedToWriter || _writerSubExpiry == null) return false;
+    final remaining = _writerSubExpiry!.difference(DateTime.now());
+    return remaining.inSeconds > 0 && remaining.inHours <= 72;
+  }
+
   void _showSubscribeDialog(Map<String, dynamic> userData) {
     if (currentUserId.isEmpty) return;
-    if (isSubscribedToWriter) return;
+    if (isSubscribedToWriter && !_canRenewWriterSub) return;
 
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    final int price = userData['subscriptionPriceCoins'] ?? 50;
-    final String benefits = userData['subscriptionBenefits'] ?? '';
+    final cfg = EconomyConfigService.current;
+    final rawPrice =
+        userData['subscriptionPriceCoins'] ?? userData['subscriptionPrice'];
+    final int price =
+        cfg.clampWriterSubPrice(rawPrice is num ? rawPrice : null);
+    final List<String> benefitItems = EconomyConfig.parseBenefitsList(
+      userData['subscriptionBenefits'] ?? userData['subscriptionBenefitsText'],
+    );
+    final String benefits = benefitItems.join('\n• ');
+    final bool isRenewing = _canRenewWriterSub;
 
     showDialog(
       context: context,
@@ -398,13 +432,24 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      benefits,
+                      '• $benefits',
                       style: FolioTypography.body(color: t.inkSecondary, fontSize: 13),
                     ),
                   ],
                 ],
               ),
             ),
+            if (isRenewing) ...[
+              const SizedBox(height: 10),
+              Text(
+                l10n.subRenewPreservesDays,
+                style: FolioTypography.body(
+                  color: const Color(0xFF059669),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             Text(
               l10n.onayladiginizdaBelirtilenMiktarCuzdaninizdan,
@@ -435,25 +480,51 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
   }
 
   Future<void> _processSubscription(int price) async {
-    final success = await WalletService.subscribeToWriter(
+    final res = await WalletService.subscribeToWriterDetailed(
       readerId: currentUserId,
       writerId: widget.userId,
-      coinPrice: price,
+      expectedCoinPrice: price,
     );
-    
-    if (mounted) {
-      final l10n = AppLocalizations.of(context)!;
-      if (success) {
-        setState(() => isSubscribedToWriter = true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.abonelikBasarili), backgroundColor: Colors.green),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.yetersizBakiyeHata), backgroundColor: Colors.red),
-        );
-      }
+
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    if (res['success'] == true) {
+      final rawExp = res['expiryDate']?.toString();
+      final parsedExp = rawExp != null ? DateTime.tryParse(rawExp) : null;
+      setState(() {
+        isSubscribedToWriter = true;
+        _writerSubExpiry =
+            parsedExp ?? DateTime.now().add(const Duration(days: 30));
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            res['renewed'] == true
+                ? l10n.subExtendedSuccess
+                : l10n.abonelikBasarili,
+          ),
+          backgroundColor: Colors.green,
+        ),
+      );
+      return;
     }
+
+    final errCode = res['error']?.toString() ?? '';
+    String errMsg;
+    if (errCode == 'INSUFFICIENT_FUNDS') {
+      errMsg = l10n.yetersizBakiyeHata;
+    } else if (errCode == 'ALREADY_SUBSCRIBED') {
+      errMsg = l10n.subAlreadyActiveError;
+    } else if (errCode == 'PRICE_CHANGED') {
+      final newP = res['currentPrice'];
+      errMsg = l10n.subPriceChangedError(newP ?? '');
+    } else {
+      errMsg = res['message']?.toString() ?? l10n.yetersizBakiyeHata;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(errMsg), backgroundColor: Colors.red),
+    );
   }
 
   void _loadCachedData() {
@@ -678,6 +749,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                 badges: badges,
                 isWriterSubscribable: userData['isSubscribedAuthor'] == true,
                 isSubscribed: isSubscribedToWriter,
+                canRenewSubscription: _canRenewWriterSub,
                 onSubscribe: () => _showSubscribeDialog(userData),
                 onTapStories: () => _tabController.animateTo(0),
               ),
@@ -737,6 +809,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                               Tab(text: l10n.boards.toUpperCase()),
                               Tab(text: l10n.discussionTitle.toUpperCase()),
                               Tab(text: l10n.readingLists.toUpperCase()),
+                              Tab(text: l10n.subProfileTabUpper),
                               Tab(text: l10n.achievements.toUpperCase()),
                             ],
                           ),
@@ -748,20 +821,19 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
               else
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: Row(
                       children: [
-                        Divider(color: t.borderSubtle),
-                        const SizedBox(height: 8),
                         FolioMonoBadge(
-                          label: l10n.stories.toUpperCase(),
-                          backgroundColor: t.contrastBlock,
-                          textColor: t.contrastInk,
-                          borderColor: t.contrastBlock,
+                          label: l10n.officialArchiveCatalogUpper,
+                          icon: Icons.auto_stories_rounded,
+                          backgroundColor: const Color(0xFF141413),
+                          textColor: const Color(0xFFF2C97D),
+                          borderColor:
+                              const Color(0xFFD9A441).withValues(alpha: 0.45),
                         ),
-                        const SizedBox(height: 6),
-                        Container(height: 2, width: 36, color: t.signalCoral),
+                        const SizedBox(width: 10),
+                        Expanded(child: Divider(color: t.borderSubtle)),
                       ],
                     ),
                   ),
@@ -783,11 +855,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen>
                           currentUserId: currentUserId,
                           isDark: isDark,
                           userData: userData),
+                      SubscriptionsTab(
+                          userId: widget.userId,
+                          isOwnProfile: widget.userId == currentUserId),
                       AchievementsTab(
                           userId: widget.userId,
                           isDark: isDark,
                           stats: stats,
-                          badges: badges),
+                          badges: badges,
+                          userData: userData),
                     ],
             ),
           ),

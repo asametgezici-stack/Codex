@@ -12,7 +12,6 @@ import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
-import 'character_chat_screen.dart';
 
 class CharacterQuizScreen extends StatefulWidget {
   final String storyId;
@@ -26,6 +25,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
   List<Map<String, dynamic>> _characters = [];
   List<_QuizQuestion> _questions = [];
   final Map<String, int> _scores = {};
+  final List<String> _answerHistory = [];
   int _currentQ = 0;
   bool _isLoading = true;
   bool _showResult = false;
@@ -123,7 +123,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
       for (final qItem in rawQuestions) {
         if (qItem is! Map) continue;
         final qMap = Map<String, dynamic>.from(qItem);
-        final stem = (qMap['question'] ?? '').toString().trim();
+        final stem = (qMap['question'] ?? qMap['stem'] ?? '').toString().trim();
         if (stem.isEmpty) continue;
         final rawOpts = qMap['options'] as List? ?? const [];
         final opts = <_QuizOption>[];
@@ -192,6 +192,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
     final scoreKey =
         (targetChar['id'] ?? targetChar['name'] ?? 'Unknown').toString();
     _scores[scoreKey] = (_scores[scoreKey] ?? 0) + 1;
+    _answerHistory.add(scoreKey);
 
     if (_currentQ < _questions.length - 1) {
       _anim.reset();
@@ -213,6 +214,32 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
     }
   }
 
+  void _goPreviousQuestion() {
+    if (_currentQ <= 0 || _answerHistory.isEmpty) return;
+    final lastKey = _answerHistory.removeLast();
+    final cur = _scores[lastKey] ?? 0;
+    _scores[lastKey] = cur > 0 ? cur - 1 : 0;
+    _anim.reset();
+    setState(() => _currentQ--);
+    _anim.forward();
+  }
+
+  void _retakeQuiz() {
+    _answerHistory.clear();
+    _scores.clear();
+    for (final c in _characters) {
+      final key = (c['id'] ?? c['name'] ?? 'Unknown').toString();
+      _scores[key] = 0;
+    }
+    _anim.reset();
+    setState(() {
+      _currentQ = 0;
+      _showResult = false;
+      _resultChar = null;
+    });
+    _anim.forward();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.folio;
@@ -223,7 +250,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
       );
     }
     if (_characters.isEmpty || _questions.isEmpty) {
-      final isTr = Localizations.localeOf(context).languageCode == 'tr';
+      final l10n = AppLocalizations.of(context)!;
       return Scaffold(
         backgroundColor: t.bgCanvas,
         appBar: AppBar(
@@ -261,9 +288,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    isTr
-                        ? 'Yazar henüz bu hikaye için karakter testi hazırlayıp açmamış.'
-                        : 'The author has not created and opened a character quiz for this story yet.',
+                    l10n.quizNotOpenYet,
                     textAlign: TextAlign.center,
                     style: FolioTypography.body(color: t.inkSecondary, fontSize: 15),
                   ),
@@ -382,6 +407,24 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                   ),
                 );
               }),
+              if (_currentQ > 0) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _goPreviousQuestion,
+                    icon: Icon(Icons.arrow_back_rounded, size: 16, color: t.inkSecondary),
+                    label: Text(
+                      AppLocalizations.of(context)!.quizPreviousQuestion,
+                      style: FolioTypography.body(
+                        color: t.inkSecondary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -393,9 +436,28 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
     final char = _resultChar!;
-    final name = char['name'] ?? 'Bilinmeyen';
-    final desc = char['description'] ?? '';
+    final name = (char['name'] ?? '').toString().trim().isNotEmpty
+        ? char['name'].toString().trim()
+        : l10n.statusUnknown;
+    final role = (char['role'] ?? '').toString().trim();
+    final desc = (char['description'] ?? '').toString().trim();
     final imageUrl = char['imageUrl'] as String?;
+
+    final totalAnswers = _answerHistory.isNotEmpty
+        ? _answerHistory.length
+        : _questions.length;
+    final breakdown = _characters.map((c) {
+      final k = (c['id'] ?? c['name'] ?? 'Unknown').toString();
+      final s = _scores[k] ?? 0;
+      final pct = totalAnswers > 0 ? ((s / totalAnswers) * 100).round() : 0;
+      return (
+        id: k,
+        name: (c['name'] ?? '?').toString(),
+        pct: pct,
+        score: s,
+      );
+    }).toList()
+      ..sort((a, b) => b.score.compareTo(a.score));
 
     return Scaffold(
       backgroundColor: t.bgCanvas,
@@ -446,7 +508,7 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                                 radius: 46,
                                 backgroundColor: t.contrastInk.withValues(alpha: 0.14),
                                 child: Text(
-                                  name[0],
+                                  name.isNotEmpty ? name[0].toUpperCase() : '?',
                                   style: GoogleFonts.merriweather(
                                     fontSize: 34,
                                     color: t.contrastInk,
@@ -465,6 +527,18 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (role.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          role,
+                          textAlign: TextAlign.center,
+                          style: FolioTypography.mono(
+                            color: t.signalCoral,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 8),
                       FolioMonoBadge(
                         label: widget.storyTitle,
@@ -500,43 +574,94 @@ class _CharacterQuizScreenState extends State<CharacterQuizScreen> with SingleTi
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: FolioTactileButton(
-                      label: l10n.sharePost,
-                      leadingIcon: Icons.share_rounded,
-                      expanded: true,
-                      onPressed: _shareResult,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FolioTactileButton(
-                      label: l10n.sohbetEt,
-                      leadingIcon: Icons.chat_bubble_outline_rounded,
-                      variant: FolioButtonVariant.petrolSecondary,
-                      expanded: true,
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => CharacterChatScreen(
-                              storyId: widget.storyId,
-                              storyTitle: widget.storyTitle,
-                              characterName: name,
-                              characterDescription: desc,
-                              characterImageUrl: imageUrl,
-                            ),
+              if (breakdown.length > 1) ...[
+                const SizedBox(height: 18),
+                FolioBentoCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.quizMatchBreakdownUpper,
+                        style: FolioTypography.mono(
+                          color: t.inkMuted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...breakdown.take(5).map((item) {
+                        final isWinner = item.id ==
+                            (char['id'] ?? char['name'] ?? 'Unknown').toString();
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FolioTypography.body(
+                                        color: isWinner ? t.signalCoral : t.inkPrimary,
+                                        fontSize: 13.5,
+                                        fontWeight: isWinner
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '%${item.pct}',
+                                    style: FolioTypography.mono(
+                                      color: isWinner ? t.signalCoral : t.inkSecondary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: (item.pct / 100).clamp(0.0, 1.0),
+                                  minHeight: 6,
+                                  backgroundColor: t.surfaceElevated,
+                                  valueColor: AlwaysStoppedAnimation(
+                                    isWinner ? t.signalCoral : t.petrolTeal,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         );
-                      },
-                    ),
+                      }),
+                    ],
                   ),
-                ],
+                ),
+              ],
+              const SizedBox(height: 22),
+              FolioTactileButton(
+                label: l10n.sharePost,
+                leadingIcon: Icons.share_rounded,
+                expanded: true,
+                onPressed: _shareResult,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              FolioTactileButton(
+                label: l10n.webRetakeQuiz,
+                leadingIcon: Icons.refresh_rounded,
+                variant: FolioButtonVariant.outlineHairline,
+                expanded: true,
+                onPressed: _retakeQuiz,
+              ),
+              const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   addDoc,
   collection,
@@ -12,22 +13,28 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import {
   Bell,
   BookOpen,
+  Check,
   CheckCheck,
+  Crown,
   Diamond,
   Heart,
   MessageCircle,
   Send,
+  Sparkles,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useI18n } from "@/components/LocaleProvider";
 import { formatRelativeTr } from "@/lib/content-parser";
-import { db } from "@/lib/firebase-client";
+import { db, functions } from "@/lib/firebase-client";
 
 interface NotifItem {
   id: string;
@@ -44,6 +51,16 @@ interface NotifItem {
 }
 
 function resolveNotificationHref(n: NotifItem): string {
+  if (n.type === "subscription_expiring" || n.type === "subscription_expired") {
+    return "/wallet?tab=store&focus=premium";
+  }
+  if (
+    n.type === "writer_subscription_expiring" ||
+    n.type === "writer_subscription_expired"
+  ) {
+    const targetWriter = n.relatedId || n.senderId;
+    return targetWriter ? `/user/${targetWriter}` : "/wallet";
+  }
   if (n.type === "follow" && n.senderId) return `/user/${n.senderId}`;
   if (n.type === "chat") return "/messages";
   if (n.storyId && n.chapterId) return `/read/${n.storyId}/${n.chapterId}`;
@@ -61,13 +78,67 @@ function resolveNotificationHref(n: NotifItem): string {
 }
 
 export default function NotificationsPage() {
+  const router = useRouter();
   const { user, profile, loading } = useAuth();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [tab, setTab] = useState<"notifs" | "feedback">("notifs");
   const [items, setItems] = useState<NotifItem[]>([]);
+  const [pendingInvites, setPendingInvites] = useState<
+    Array<{ id: string; storyId: string; storyTitle: string; inviterName: string }>
+  >([]);
+  const [respondingId, setRespondingId] = useState<string | null>(null);
   const [fbMsg, setFbMsg] = useState("");
   const [sendingFb, setSendingFb] = useState(false);
   const [fbSuccess, setFbSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const unsubInvites = onSnapshot(
+      query(
+        collection(db, "coauthor_invites"),
+        where("inviteeId", "==", user.uid)
+      ),
+      (snap) => {
+        setPendingInvites(
+          snap.docs
+            .map((d) => {
+              const data = d.data() as Record<string, unknown>;
+              if (data.status !== "pending") return null;
+              return {
+                id: d.id,
+                storyId: String(data.storyId || ""),
+                storyTitle: String(data.storyTitle || "Hikaye"),
+                inviterName: String(data.inviterName || "Yazar"),
+              };
+            })
+            .filter((x): x is NonNullable<typeof x> => x !== null)
+        );
+      },
+      () => {}
+    );
+    return () => unsubInvites();
+  }, [user]);
+
+  const handleRespondCoAuthorInvite = async (
+    inviteId: string,
+    storyId: string,
+    accept: boolean
+  ) => {
+    if (respondingId) return;
+    setRespondingId(inviteId);
+    try {
+      const fn = httpsCallable<
+        { inviteId: string; accept: boolean },
+        { success: boolean }
+      >(functions, "respondToCoAuthorInvite");
+      await fn({ inviteId, accept });
+      if (accept && storyId) {
+        router.push(`/studio/${storyId}`);
+      }
+    } finally {
+      setRespondingId(null);
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -153,10 +224,13 @@ export default function NotificationsPage() {
             {t("notifications", "Bildirimler")}
           </h1>
           <p className="text-sm text-ink-secondary">
-            Bildirimlerini ve destek yanıtlarını görmek için hesabına giriş yap.
+            {t(
+              "webNotificationsLoginPrompt",
+              "Sign in to your account to view your notifications and support replies."
+            )}
           </p>
           <Link href="/login?next=%2Fnotifications" className="folio-btn folio-btn-coral">
-            {t("login", "Giriş Yap")}
+            {t("login", "Login")}
           </Link>
         </div>
       </div>
@@ -167,7 +241,9 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-[1040px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div className="folio-bento p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="folio-badge folio-badge-coral">ETKİNLİK</span>
+          <span className="folio-badge folio-badge-coral">
+            {t("webActivityBadge", "ACTIVITY")}
+          </span>
           <h1 className="folio-display text-2xl sm:text-3xl font-bold">
             {t("notifications", "Bildirimler")}
           </h1>
@@ -199,24 +275,78 @@ export default function NotificationsPage() {
               className="folio-btn folio-btn-outline !py-2 !px-3 !text-xs"
             >
               <CheckCheck className="h-3.5 w-3.5 text-[var(--status-success)]" />
-              <span>{t("markAllRead", "Tümünü Okundu İşaretle")}</span>
+              <span>{t("markAllRead", "Mark all as read")}</span>
             </button>
           )}
         </div>
       </div>
 
       {tab === "notifs" ? (
+        <div className="space-y-4">
+          {pendingInvites.length > 0 && (
+            <div className="folio-bento border-[#2563EB]/40 bg-[#2563EB]/5 p-4 space-y-2.5">
+              <div className="folio-mono text-[11px] font-bold uppercase text-[#2563EB] dark:text-blue-400">
+                {t("coAuthorPendingInvitesTitle", "Pending Co-Author Invites ({count})", {
+                  count: pendingInvites.length,
+                })}
+              </div>
+              {pendingInvites.map((inv) => (
+                <div
+                  key={inv.id}
+                  className="rounded-[12px] border border-border-subtle bg-card p-3 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="text-sm">
+                    {t(
+                      "coAuthorInvitedToStoryLine",
+                      '{sender} invited you to co-author "{title}".',
+                      { sender: inv.inviterName, title: inv.storyTitle }
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={respondingId === inv.id}
+                      onClick={() =>
+                        handleRespondCoAuthorInvite(inv.id, inv.storyId, true)
+                      }
+                      className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs cursor-pointer"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      <span>{t("coAuthorAcceptBtn", "Accept")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={respondingId === inv.id}
+                      onClick={() =>
+                        handleRespondCoAuthorInvite(inv.id, inv.storyId, false)
+                      }
+                      className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         <div className="folio-bento p-4 sm:p-6">
           {items.length === 0 ? (
             <div className="py-12 text-center text-sm text-ink-muted">
-              {t("noNotificationsYet", "Henüz bir bildirimin yok.")}
+              {t("noNotificationsYet", "No notifications yet.")}
             </div>
           ) : (
             <div className="divide-y divide-border-subtle">
               {items.map((n) => {
                 const href = resolveNotificationHref(n);
                 const Icon =
-                  n.type === "like" || n.type === "story_like" || n.type === "social_interaction"
+                  n.type === "subscription_expiring" ||
+                  n.type === "subscription_expired" ||
+                  n.type === "writer_subscription_expiring" ||
+                  n.type === "writer_subscription_expired"
+                    ? Crown
+                    : n.type === "smart_discovery"
+                      ? Sparkles
+                      : n.type === "like" || n.type === "story_like" || n.type === "social_interaction"
                     ? Heart
                     : n.type === "follow" || n.type === "co_author_invite"
                       ? UserPlus
@@ -262,7 +392,7 @@ export default function NotificationsPage() {
                           {n.title || n.body}
                         </span>
                         <span className="folio-mono text-[11px] text-ink-muted shrink-0">
-                          {formatRelativeTr(n.timestamp)}
+                          {formatRelativeTr(n.timestamp, t, locale)}
                         </span>
                       </div>
                       {n.title && n.body && (
@@ -280,14 +410,15 @@ export default function NotificationsPage() {
             </div>
           )}
         </div>
+        </div>
       ) : (
         <div className="folio-bento p-6 space-y-4">
           <h2 className="folio-display text-lg font-bold">
-            Ekibe Geri Bildirim veya Hata Raporu Gönder
+            {t("webSendFeedbackTitle", "Send Feedback or Bug Report to the Team")}
           </h2>
           {fbSuccess && (
             <div className="folio-bento-elevated p-3 text-sm text-[var(--status-success)] font-semibold">
-              Geri bildirimin iletildi. Teşekkürler!
+              {t("feedbackSentSuccess", "Your feedback has been submitted. Thank you!")}
             </div>
           )}
           <form onSubmit={handleSendFeedback} className="space-y-3">
@@ -299,7 +430,7 @@ export default function NotificationsPage() {
                 setFbMsg(e.target.value);
                 setFbSuccess(false);
               }}
-              placeholder="Karşılaştığın sorunu veya önerini detaylandır..."
+              placeholder={t("feedbackHint", "Describe the issue or suggestion you encountered...")}
               className="w-full rounded-[14px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <button
@@ -308,7 +439,7 @@ export default function NotificationsPage() {
               className="folio-btn folio-btn-coral disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
-              <span>{sendingFb ? "Gönderiliyor..." : "Gönder"}</span>
+              <span>{sendingFb ? t("sending", "Sending...") : t("send", "Send")}</span>
             </button>
           </form>
         </div>

@@ -30,9 +30,9 @@ import '../widgets/auth/login_dialog.dart';
 import '../widgets/reading/appearance_settings_sheet.dart';
 import '../widgets/reading/comments_bottom_sheet.dart';
 import '../widgets/reading/paragraph_with_comments.dart';
+import '../utils/co_author_helper.dart';
 import '../utils/micro_interaction_helper.dart';
 import '../widgets/reading/quote_share_dialog.dart';
-import '../widgets/reading/story_recap_card.dart';
 import '../widgets/discussion/create_post_sheet.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,6 +128,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   // TTS & Veri
   final TtsService _ttsService = TtsService();
+  final VoiceNoteService _authorVoiceNoteService = VoiceNoteService();
   final TextEditingController _commentController = TextEditingController();
   List<DocumentSnapshot> _allChapters = [];
   DateTime? _startTime;
@@ -143,6 +144,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   // Reklamlar
   InterstitialAd? _interstitialAd;
   VoidCallback? _cancelAdSdkListener;
+  ProviderSubscription<PremiumState>? _premiumSubscription;
   DocumentSnapshot? _nextChapterDocToNavigate;
   int? _nextChapterIndexToNavigate;
   String? _authorVoiceNoteUrl;
@@ -171,6 +173,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   int? _storyTotalWords;
   bool _habitExitRecorded = false;
 
+  // Co-author color attribution
+  List<CoAuthorEntry> _coAuthorRoster = const [];
+  List<String> _paragraphAuthors = const [];
+  String _chapterAuthorId = '';
+  bool _showCoAuthorColors = true;
+
   void _recordHabitSignal(String eventType) {
     if (widget.storyId.isEmpty || widget.storyId.startsWith('static_')) return;
     unawaited(
@@ -192,6 +200,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   @override
   void initState() {
     super.initState();
+    _authorVoiceNoteUrl = widget.authorNoteAudioUrl;
     _startTime = DateTime.now();
     _initTts();
     _checkAccessAndInit();
@@ -199,6 +208,20 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _loadCommentCounts();
     _scrollController.addListener(_onScroll);
     if (!kIsWeb) {
+      _premiumSubscription = ref.listenManual<PremiumState>(
+        premiumProvider,
+        (previous, next) {
+          if (!mounted) return;
+          if (next.isActive) {
+            _cancelAdSdkListener?.call();
+            _cancelAdSdkListener = null;
+            _interstitialAd?.dispose();
+            _interstitialAd = null;
+          } else if (!next.isLoading && _interstitialAd == null) {
+            _loadInterstitialAd();
+          }
+        },
+      );
       _loadInterstitialAd();
       SmartRetentionNotificationService.recordLastReadStory(
         storyId: widget.storyId,
@@ -280,6 +303,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _focusTimer?.cancel();
     _updateBadgeStats();
     _ttsService.dispose();
+    _authorVoiceNoteService.dispose();
     _ttsHighlightNotifier.dispose();
     _commentController.dispose();
     _editorState?.dispose();
@@ -287,6 +311,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     _scrollProgressNotifier.dispose();
     _scrollController.dispose();
     _focusNode.dispose();
+    _premiumSubscription?.close();
+    _premiumSubscription = null;
     _cancelAdSdkListener?.call();
     _cancelAdSdkListener = null;
     _interstitialAd?.dispose();
@@ -653,12 +679,10 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     final paragraphs = _getSpeakableParagraphs();
     if (paragraphs.isEmpty) {
       if (mounted) {
-        final isTr = Localizations.localeOf(context).languageCode == 'tr';
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(isTr
-                ? 'Seslendirilecek metin henüz yüklenmedi.'
-                : 'Chapter text is still loading.'),
+            content: Text(l10n.readingTtsNotLoaded),
           ),
         );
       }
@@ -753,6 +777,15 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
             .doc(widget.chapterId)
             .get();
         final data = chapterDoc.data();
+        if (data != null) {
+          if (data['authorId'] is String && (data['authorId'] as String).isNotEmpty) {
+            _chapterAuthorId = data['authorId'] as String;
+          }
+          if (data['paragraphAuthors'] is List) {
+            _paragraphAuthors = List<String>.from(
+                (data['paragraphAuthors'] as List).map((e) => e.toString()));
+          }
+        }
         dynamic remoteContent = data?['content'];
         final bool hasPrivateContent =
             data?['hasPrivateContent'] == true || data?['isPaidLocked'] == true;
@@ -765,7 +798,12 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                 .collection('private')
                 .doc('content')
                 .get();
-            remoteContent = privateDoc.data()?['content'];
+            final pData = privateDoc.data();
+            remoteContent = pData?['content'];
+            if (pData?['paragraphAuthors'] is List) {
+              _paragraphAuthors = List<String>.from(
+                  (pData!['paragraphAuthors'] as List).map((e) => e.toString()));
+            }
           } catch (_) {
             try {
               final res = await FirebaseFunctions.instance
@@ -774,7 +812,16 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                 'storyId': widget.storyId,
                 'chapterId': widget.chapterId,
               });
-              remoteContent = (res.data as Map?)?['content'];
+              final resMap = res.data as Map?;
+              remoteContent = resMap?['content'];
+              if (resMap?['paragraphAuthors'] is List) {
+                _paragraphAuthors = List<String>.from(
+                    (resMap!['paragraphAuthors'] as List).map((e) => e.toString()));
+              }
+              if (resMap?['authorId'] is String &&
+                  (resMap!['authorId'] as String).isNotEmpty) {
+                _chapterAuthorId = resMap['authorId'] as String;
+              }
             } catch (_) {}
           }
         }
@@ -796,6 +843,40 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       content = l10n.errorLoadingContent;
     } else if (content == "Loading...") {
       content = l10n.loading;
+    }
+
+    if (widget.chapterId.isNotEmpty) {
+      FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .collection('chapters')
+          .doc(widget.chapterId)
+          .get()
+          .then((chapSnap) {
+        final chapData = chapSnap.data();
+        if (chapData == null || !mounted) return;
+        final rawVoice =
+            (chapData['authorNoteAudioUrl'] as String? ?? '').trim();
+        bool changed = false;
+        if ((_authorVoiceNoteUrl == null ||
+                _authorVoiceNoteUrl!.trim().isEmpty) &&
+            rawVoice.isNotEmpty) {
+          _authorVoiceNoteUrl = rawVoice;
+          changed = true;
+        }
+        if (_paragraphAuthors.isEmpty && chapData['paragraphAuthors'] is List) {
+          _paragraphAuthors = List<String>.from(
+              (chapData['paragraphAuthors'] as List).map((e) => e.toString()));
+          changed = true;
+        }
+        if (_chapterAuthorId.isEmpty &&
+            chapData['authorId'] is String &&
+            (chapData['authorId'] as String).isNotEmpty) {
+          _chapterAuthorId = chapData['authorId'] as String;
+          changed = true;
+        }
+        if (changed) setState(() {});
+      }).catchError((_) {});
     }
 
     if (!mounted) return;
@@ -823,11 +904,31 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           newEditorState =
               EditorState(document: Document.fromJson(jsonDecode(str)));
         } else {
-          newEditorState = EditorState.blank();
-          final transaction = newEditorState.transaction;
-          transaction.insertText(
-              newEditorState.document.root.children.first, 0, str);
-          newEditorState.apply(transaction);
+          final lines = str
+              .split(RegExp(r'\r?\n+'))
+              .map((l) => l.trim())
+              .where((l) => l.isNotEmpty)
+              .toList();
+          if (lines.isEmpty) {
+            newEditorState = EditorState.blank();
+          } else {
+            final docMap = {
+              'document': {
+                'type': 'page',
+                'children': lines
+                    .map((line) => {
+                          'type': 'paragraph',
+                          'data': {
+                            'delta': [
+                              {'insert': line}
+                            ]
+                          }
+                        })
+                    .toList(),
+              }
+            };
+            newEditorState = EditorState(document: Document.fromJson(docMap));
+          }
         }
       } catch (_) {
         newEditorState = EditorState.blank();
@@ -852,6 +953,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       if (!storyDoc.exists) return;
 
       final data = storyDoc.data()!;
+      _coAuthorRoster = CoAuthorHelper.getAuthorsRoster(data);
       _storyCategories =
           data['categories'] is List ? List.from(data['categories']) : const [];
       _storyTags = data['tags'] is List ? List.from(data['tags']) : const [];
@@ -912,7 +1014,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
       if (isOriginal &&
           widget.chapterIndex >= freeChapters &&
-          widget.authorId != currentUserId) {
+          !CoAuthorHelper.isAuthorOrCoAuthor(data, currentUserId)) {
         // Parallel fetch: user doc (for unlock check) + library doc
         final results = await Future.wait([
           FirebaseFirestore.instance
@@ -1026,7 +1128,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
   }
 
   void _markAsRead(bool isNew) async {
-    final updateData = {
+    final updateData = <String, dynamic>{
       'lastReadAt': FieldValue.serverTimestamp(),
       'lastChapterId': widget.chapterId,
       'lastChapterTitle': widget.chapterTitle,
@@ -1034,6 +1136,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
       'title': widget.storyTitle,
       'coverUrl': widget.imageUrl,
       'storyId': widget.storyId,
+      if (widget.authorId.isNotEmpty) 'authorId': widget.authorId,
       'isAudioLast': false,
     };
     if (isNew) {
@@ -1045,6 +1148,14 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         .collection('library')
         .doc(widget.storyId)
         .set(updateData, SetOptions(merge: true));
+
+    if (isNew) {
+      FirebaseFirestore.instance.collection('users').doc(currentUserId).set({
+        'stats': {
+          'chapters': FieldValue.increment(1),
+        },
+      }, SetOptions(merge: true));
+    }
 
     HomeWidgetService.instance.updateWidgetData();
 
@@ -1294,10 +1405,11 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
   // --- Reklam ve Navigasyon Mantığı ---
 
-  bool get _canServeReadingAds =>
-      !kIsWeb &&
-      AppConfig.adsEnabled &&
-      !ref.read(premiumProvider).isActive;
+  bool get _canServeReadingAds {
+    if (kIsWeb || !AppConfig.adsEnabled) return false;
+    final premiumState = ref.read(premiumProvider);
+    return !premiumState.isLoading && !premiumState.isActive;
+  }
 
   void _loadInterstitialAd() {
     if (!_canServeReadingAds) return;
@@ -1396,6 +1508,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                     authorId: widget.authorId,
                     authorName: widget.authorName,
                     chapterIndex: _nextChapterIndexToNavigate!,
+                    authorNoteAudioUrl: data['authorNoteAudioUrl'] as String?,
                     preloadedChapters:
                         _allChapters, // OPTIMIZATION: pass existing list
                   )));
@@ -1434,17 +1547,19 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           "🚀 Anti-Manipulation: Word count capped from $scrolledWords to $timeCappedWords (Speed too high)");
     }
 
-    if (minutes > 0.1 || finalWords > 0) {
+    final int addedMinutes = minutes >= 0.5 ? minutes.round() : 0;
+    if (addedMinutes > 0 || finalWords > 0) {
       FirebaseFirestore.instance.collection('users').doc(currentUserId).set({
         'stats': {
-          'total_read_minutes': FieldValue.increment(minutes.toPrecision(1)),
-          'words': FieldValue.increment(finalWords),
+          if (addedMinutes > 0)
+            'total_read_minutes': FieldValue.increment(addedMinutes),
+          if (finalWords > 0) 'words': FieldValue.increment(finalWords),
           'last_active_date': FieldValue.serverTimestamp()
         }
       }, SetOptions(merge: true));
 
       debugPrint(
-          "📊 Stats Updated: ${minutes.toStringAsFixed(1)} min, $finalWords words (Scroll: ${(_maxScrollProgress * 100).toInt()}%)");
+          "📊 Stats Updated: $addedMinutes min, $finalWords words (Scroll: ${(_maxScrollProgress * 100).toInt()}%)");
     }
   }
 
@@ -1550,14 +1665,16 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.authorNote,
+                    l10n.webAuthorVoiceNoteTitle,
                     style: FolioTypography.body(
                       fontWeight: FontWeight.w700,
                       color: _textColor,
                     ),
                   ),
                   Text(
-                    l10n.audioNote,
+                    "${l10n.webAuthorVoiceNoteDesc} · ${widget.authorName}",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: FolioTypography.body(
                       fontSize: 12,
                       color: _textColor.withValues(alpha: 0.65),
@@ -1566,15 +1683,22 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                 ],
               ),
             ),
-            FolioIconButton(
-              icon: Icons.play_arrow_rounded,
-              onPressed: () {
-                VoiceNoteService()
-                    .playVoiceNote("author_note_${widget.chapterId}", url);
+            ValueListenableBuilder<bool>(
+              valueListenable: _authorVoiceNoteService.isPlayingNotifier,
+              builder: (context, isPlaying, _) {
+                return FolioIconButton(
+                  icon: isPlaying
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                  onPressed: () {
+                    _authorVoiceNoteService.playVoiceNote(
+                        "author_note_${widget.chapterId}", url);
+                  },
+                  size: 40,
+                  backgroundColor: t.signalCoral,
+                  iconColor: Colors.white,
+                );
               },
-              size: 40,
-              backgroundColor: t.signalCoral,
-              iconColor: Colors.white,
             ),
           ],
         ),
@@ -1642,7 +1766,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    "Codex'teki hikaye ve bölümleri okumak için lütfen giriş yapın.",
+                    l10n.readingLoginRequired,
                     style: FolioTypography.body(
                       color: t.inkSecondary,
                       height: 1.5,
@@ -1731,21 +1855,19 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
                   // Chapter Header
                   SliverToBoxAdapter(child: _buildChapterHeader()),
 
-                  // Previous Chapters AI/Smart Recap
-                  SliverToBoxAdapter(
-                    child: StoryRecapCard(
-                      storyId: widget.storyId,
-                      chapterIndex: widget.chapterIndex,
-                    ),
-                  ),
+                  // Co-Author Color Legend Bar (only for multi-author stories)
+                  if (_coAuthorRoster.length > 1)
+                    SliverToBoxAdapter(child: _buildCoAuthorLegendBar()),
 
                   // Main Content (SliverList for virtualization)
                   _buildWattpadStyleContentSliver(),
 
                   // Author Note Audio if exists
-                  if (_authorVoiceNoteUrl != null)
+                  if (_authorVoiceNoteUrl != null &&
+                      _authorVoiceNoteUrl!.trim().isNotEmpty)
                     SliverToBoxAdapter(
-                        child: _buildAuthorVoiceNotePlayer(_authorVoiceNoteUrl!)),
+                        child: _buildAuthorVoiceNotePlayer(
+                            _authorVoiceNoteUrl!.trim())),
 
                   _buildDecisionPollSliver(),
 
@@ -1966,6 +2088,102 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
     );
   }
 
+  Widget _buildCoAuthorLegendBar() {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: _textColor.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _textColor.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.people_alt_rounded,
+                      size: 14, color: Color(0xFF2563EB)),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.coAuthorColorsUpper,
+                    style: FolioTypography.mono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF2563EB),
+                    ),
+                  ),
+                ],
+              ),
+              GestureDetector(
+                onTap: () =>
+                    setState(() => _showCoAuthorColors = !_showCoAuthorColors),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: _textColor.withValues(alpha: 0.2)),
+                  ),
+                  child: Text(
+                    _showCoAuthorColors ? l10n.hideItem : l10n.showItem,
+                    style: FolioTypography.mono(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: _textColor.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: _coAuthorRoster.map((entry) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: entry.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: entry.color.withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: entry.color,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      entry.name,
+                      style: FolioTypography.body(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: _textColor,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWattpadStyleContentSliver() {
     final nodes = _editorState?.document.root.children.toList() ?? [];
 
@@ -1976,6 +2194,27 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
           child: CommentListSkeleton(count: 4),
         ),
       );
+    }
+
+    final bool enableCoAuthorHighlight =
+        _coAuthorRoster.length > 1 && _showCoAuthorColors;
+    final Map<String, CoAuthorEntry> rosterByUid = {
+      for (final entry in _coAuthorRoster) entry.uid: entry,
+    };
+    final List<int> nonEmptySeqIndices = List<int>.filled(nodes.length, -1);
+    int seq = 0;
+    for (int i = 0; i < nodes.length; i++) {
+      final txt = nodes[i].delta?.toPlainText() ?? '';
+      if (txt.trim().isNotEmpty) {
+        nonEmptySeqIndices[i] = seq++;
+      }
+    }
+
+    String resolveUidForSeq(int s) {
+      if (s >= 0 && s < _paragraphAuthors.length && _paragraphAuthors[s].isNotEmpty) {
+        return _paragraphAuthors[s];
+      }
+      return _chapterAuthorId.isNotEmpty ? _chapterAuthorId : widget.authorId;
     }
 
     return SliverList(
@@ -1993,6 +2232,19 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
 
           final paraKey = _paragraphKeys.putIfAbsent(index, () => GlobalKey());
 
+          Color? paraAuthorColor;
+          String? paraAuthorLabel;
+          if (enableCoAuthorHighlight) {
+            final sIdx = nonEmptySeqIndices[index];
+            final uid = resolveUidForSeq(sIdx);
+            final prevUid = sIdx > 0 ? resolveUidForSeq(sIdx - 1) : '';
+            final entry = rosterByUid[uid] ?? _coAuthorRoster.first;
+            paraAuthorColor = entry.color;
+            if (sIdx == 0 || uid != prevUid) {
+              paraAuthorLabel = entry.name;
+            }
+          }
+
           return KeyedSubtree(
             key: paraKey,
             child: ParagraphWithComments(
@@ -2008,6 +2260,8 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
               storyTitle: widget.storyTitle,
               chapterTitle: widget.chapterTitle,
               ttsHighlightNotifier: _ttsHighlightNotifier,
+              coAuthorColor: paraAuthorColor,
+              coAuthorLabel: paraAuthorLabel,
               onCommentTap: () {
               showModalBottomSheet(
                 context: context,
@@ -2380,7 +2634,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen>
         }
       }
     } catch (e) {
-      if (e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
         _showLowBalanceDialog();
       } else {
         ScaffoldMessenger.of(context)

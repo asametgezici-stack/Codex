@@ -1,13 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../screens/story_detail_screen.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../../utils/firestore_constants.dart';
-import '../mobile/folio_bento.dart';
 import '../skeleton/skeleton_loaders.dart';
 
-/// Top 10 Neo-Swiss ranked story strip with oversized tabular index numerals.
+/// Dark Cinematic Top 10 ranked story stage matching Web's dark obsidian contrast band.
 class NumberedRankingSection extends StatelessWidget {
   final String title;
   final Future<List<Map<String, dynamic>>> future;
@@ -24,47 +24,117 @@ class NumberedRankingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FolioSectionHeader(
-          title: title,
-          accentColor: t.signalCoral,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF0E1015),
+              Color(0xFF151923),
+              Color(0xFF101218),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.11),
+            width: 1.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.24),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 204,
-          child: FutureBuilder<List<Map<String, dynamic>>>(
-            future: future,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting &&
-                  !snapshot.hasData) {
-                return _buildShimmer();
-              }
-              if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const SizedBox.shrink();
-              }
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 5,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF623D),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.display(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 15),
+                    child: Text(
+                      l10n.homeTopTenStageSub,
+                      style: FolioTypography.body(
+                        color: Colors.white.withValues(alpha: 0.65),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 214,
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
+                    return _buildShimmer();
+                  }
+                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
 
-              final stories = snapshot.data!.take(10).toList();
-              return ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 16, right: 8),
-                physics: const BouncingScrollPhysics(),
-                itemCount: stories.length,
-                itemBuilder: (context, index) {
-                  return _RankingCard(
-                    data: stories[index],
-                    rank: index + 1,
-                    onLongPress: onLongPress,
+                  final stories = snapshot.data!.take(10).toList();
+                  return ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(left: 14, right: 10),
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: stories.length,
+                    itemBuilder: (context, index) {
+                      return _RankingCard(
+                        data: stories[index],
+                        rank: index + 1,
+                        onLongPress: onLongPress,
+                      );
+                    },
                   );
                 },
-              );
-            },
-          ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -119,10 +189,10 @@ class _RankingCard extends StatelessWidget {
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
 
     final Color rankColor = switch (rank) {
-      1 => t.signalCoral,
-      2 => t.petrolTeal,
-      3 => t.inkPrimary,
-      _ => t.inkMuted,
+      1 => const Color(0xFFFF623D),
+      2 => const Color(0xFFFF8E6E),
+      3 => const Color(0xFF3FA7B8),
+      _ => Colors.white.withValues(alpha: 0.78),
     };
 
     return GestureDetector(

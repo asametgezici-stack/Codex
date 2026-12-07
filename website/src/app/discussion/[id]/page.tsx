@@ -7,7 +7,15 @@ import { DiscussionDetailClient } from "@/components/DiscussionDetailClient";
 import { SafeImg } from "@/components/SafeImg";
 import { formatRelativeTr } from "@/lib/content-parser";
 import { SITE_URL } from "@/lib/firebase-config";
+import { getTranslatedCategory } from "@/lib/i18n/helpers";
+import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { getDiscussionBundle } from "@/lib/public-data";
+import {
+  buildBreadcrumbJsonLd,
+  buildOpenGraph,
+  buildTwitterCard,
+  safeJsonLd,
+} from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -16,34 +24,43 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
+  const [{ id }, { locale, dict }] = await Promise.all([
+    params,
+    getRequestLocaleAndDict(),
+  ]);
+  const t = createServerTranslator(dict);
   const bundle = await getDiscussionBundle(id);
   if (!bundle) {
     return {
-      title: "Tartışma Bulunamadı",
+      title: t("webDiscussionNotFound", "Discussion Not Found"),
       robots: { index: false, follow: false },
     };
   }
 
   const { discussion } = bundle;
   const heading =
-    discussion.title || discussion.content.slice(0, 70) || "Codex Tartışması";
+    discussion.title || discussion.content.slice(0, 70) || t("webCodexDiscussion", "Codex Discussion");
   const desc = discussion.content.slice(0, 160);
   const canonical = `${SITE_URL}/discussion/${discussion.id}`;
 
   return {
-    title: `${heading} — Tartışma`,
+    title: `${heading} — ${t("tartisma", "Discussion")}`,
     description: desc,
     alternates: { canonical },
-    openGraph: {
+    openGraph: buildOpenGraph({
       type: "article",
       title: heading,
       description: desc,
       url: canonical,
-      images: discussion.imageUrl
-        ? [{ url: discussion.imageUrl, alt: heading }]
-        : undefined,
-    },
+      image: discussion.imageUrl,
+      imageAlt: heading,
+      locale,
+    }),
+    twitter: buildTwitterCard({
+      title: heading,
+      description: desc,
+      image: discussion.imageUrl,
+    }),
   };
 }
 
@@ -52,20 +69,25 @@ export default async function DiscussionDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { dict, locale }] = await Promise.all([params, getRequestLocaleAndDict()]);
+  const t = createServerTranslator(dict);
   const bundle = await getDiscussionBundle(id);
   if (!bundle) {
     notFound();
   }
 
   const { discussion, comments } = bundle;
-  const titleText = discussion.title || `${discussion.authorName} — Tartışma`;
+  const titleText =
+    discussion.title || `${discussion.authorName} — ${t("tartisma", "Discussion")}`;
 
-  const jsonLd = {
+  const postingJsonLd = {
     "@context": "https://schema.org",
     "@type": "DiscussionForumPosting",
     headline: titleText,
     text: discussion.content,
+    ...(discussion.category ? { articleSection: discussion.category } : {}),
+    ...(discussion.imageUrl ? { image: discussion.imageUrl } : {}),
+    commentCount: comments.length,
     author: {
       "@type": "Person",
       name: discussion.authorName,
@@ -73,15 +95,28 @@ export default async function DiscussionDetailPage({
         ? { url: `${SITE_URL}/user/${discussion.authorId}` }
         : {}),
     },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Codex",
+    },
     datePublished: discussion.timestamp || undefined,
     url: `${SITE_URL}/discussion/${discussion.id}`,
   };
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: t("home", "Home"), url: "/" },
+    { name: t("discussions", "Discussions"), url: "/discussions" },
+    { name: titleText, url: `/discussion/${discussion.id}` },
+  ]);
 
   return (
     <div className="mx-auto max-w-[920px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLd([postingJsonLd, breadcrumbJsonLd]),
+        }}
       />
 
       <div className="flex items-center justify-between">
@@ -90,10 +125,10 @@ export default async function DiscussionDetailPage({
           className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Tüm Tartışmalara Dön</span>
+          <span>{t("webBackToAllDiscussions", "Back to All Discussions")}</span>
         </Link>
         <span className="folio-badge folio-badge-petrol">
-          {discussion.category || "Genel"}
+          {getTranslatedCategory(discussion.category || "Genel", t)}
         </span>
       </div>
 
@@ -131,14 +166,14 @@ export default async function DiscussionDetailPage({
               <div className="folio-mono text-xs text-ink-muted flex items-center gap-2">
                 {discussion.authorUsername && <span>{discussion.authorUsername}</span>}
                 <span>·</span>
-                <span>{formatRelativeTr(discussion.timestamp)}</span>
+                <span>{formatRelativeTr(discussion.timestamp, t, locale)}</span>
               </div>
             </div>
           </div>
 
           <span className="folio-mono text-xs text-ink-muted inline-flex items-center gap-1">
             <Eye className="h-3.5 w-3.5" />
-            {discussion.views} görüntülenme
+            {discussion.views} {t("views", "views")}
           </span>
         </div>
 
@@ -183,12 +218,13 @@ export default async function DiscussionDetailPage({
               <div className="h-6 w-6 rounded-full bg-elevated overflow-hidden shrink-0">
                 <SafeImg
                   src={discussion.originalPostData?.authorImage}
-                  alt={discussion.originalPostData?.authorName || "Alıntı"}
+                  alt={discussion.originalPostData?.authorName || t("quote", "Quote")}
                   className="h-full w-full object-cover"
                 />
               </div>
               <span className="font-bold">
-                {discussion.originalPostData?.authorName || "Alıntılanan Tartışma"}
+                {discussion.originalPostData?.authorName ||
+                  t("webQuotedDiscussion", "Quoted Discussion")}
               </span>
             </div>
             {discussion.originalPostData?.content && (
@@ -214,7 +250,7 @@ export default async function DiscussionDetailPage({
             </div>
             <div>
               <span className="folio-badge folio-badge-coral !text-[10px]">
-                BAĞLANTILI HİKAYE
+                {t("webLinkedStoryUpper", "LINKED STORY")}
               </span>
               <div className="mt-1 folio-display text-base font-bold">
                 {discussion.storyTitle}

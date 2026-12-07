@@ -178,7 +178,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                     return _buildCollectionTile(
                       t: t,
                       id: doc.id,
-                      name: data['name'] ?? 'Koleksiyon',
+                      name: data['name'] ?? AppLocalizations.of(context)!.collections,
                       coverUrl: data['coverUrl'],
                       storyCount: storyIds.length,
                       isInCollection: isInCollection,
@@ -198,7 +198,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                 border: Border(top: BorderSide(color: t.borderSubtle)),
               ),
               child: FolioTactileButton(
-                label: '${_selectedCollections.length} Koleksiyona Ekle',
+                label: AppLocalizations.of(context)!.addToCollectionsCount(_selectedCollections.length),
                 leadingIcon: Icons.bookmark_added_rounded,
                 variant: FolioButtonVariant.primaryCoral,
                 expanded: true,
@@ -298,6 +298,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
     required int storyCount,
     required bool isInCollection,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     final isSelected = _selectedCollections.contains(id) || isInCollection;
 
     return FolioBentoCard(
@@ -358,7 +359,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$storyCount hikaye',
+                  l10n.storiesInList(storyCount),
                   style: FolioTypography.mono(
                     color: t.inkSecondary,
                     fontSize: 11,
@@ -429,7 +430,9 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
         .add({
       'name': name,
       'storyIds': [widget.storyId],
+      'isPublic': true,
       'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
     });
 
     _newCollectionController.clear();
@@ -443,7 +446,7 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
             children: [
               const Icon(Icons.check_circle, color: Colors.white),
               const SizedBox(width: 8),
-              Text('"$name" oluşturuldu ve hikaye eklendi!'),
+              Text(AppLocalizations.of(context)!.collectionCreatedStoryAdded(name)),
             ],
           ),
           backgroundColor: t.statusSuccess,
@@ -468,13 +471,14 @@ class _CollectionPickerSheetState extends State<CollectionPickerSheet> {
 
     if (mounted) {
       final t = context.folio;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
             children: [
               const Icon(Icons.collections_bookmark, color: Colors.white),
               const SizedBox(width: 8),
-              Text('${_selectedCollections.length} koleksiyona eklendi'),
+              Text(l10n.addedToCollection),
             ],
           ),
           backgroundColor: t.signalCoral,

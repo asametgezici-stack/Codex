@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -69,7 +70,7 @@ class StoryChoicePoll {
       if (data['optionB'] != null) resolvedOptions.add(data['optionB'].toString().trim());
     }
     if (resolvedOptions.isEmpty) {
-      resolvedOptions = ['Seçenek 1', 'Seçenek 2'];
+      resolvedOptions = ['Option 1', 'Option 2'];
     }
 
     // Resolve votes map
@@ -153,67 +154,24 @@ class CommunityPollService {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return false;
 
-    // Normalize choice index
-    String choiceIndex = choice;
-    if (choice == 'A') choiceIndex = '0';
-    if (choice == 'B') choiceIndex = '1';
-    if (choice == 'C') choiceIndex = '2';
-    if (choice == 'D') choiceIndex = '3';
+    // Normalize choice index (0..9)
+    int optionIndex = int.tryParse(choice) ?? -1;
+    if (optionIndex < 0) {
+      const letters = ['A', 'B', 'C', 'D'];
+      optionIndex = letters.indexOf(choice.trim().toUpperCase());
+    }
+    if (optionIndex < 0) return false;
 
     try {
-      final pollDocRef = _firestore
-          .collection('stories')
-          .doc(storyId)
-          .collection('chapters')
-          .doc(chapterId)
-          .collection('polls')
-          .doc('active_poll');
-
-      final chapterDocRef = _firestore
-          .collection('stories')
-          .doc(storyId)
-          .collection('chapters')
-          .doc(chapterId);
-
-      await _firestore.runTransaction((transaction) async {
-        final snapshot = await transaction.get(pollDocRef);
-        if (!snapshot.exists || snapshot.data() == null) return;
-
-        final data = snapshot.data()!;
-        final userVotes = Map<String, dynamic>.from(data['userVotes'] as Map? ?? {});
-
-        // Prevent double voting
-        if (userVotes.containsKey(userId)) {
-          return;
-        }
-
-        userVotes[userId] = choiceIndex;
-
-        final Map<String, dynamic> pollUpdates = {
-          'userVotes': userVotes,
-          'totalVotes': FieldValue.increment(1),
-          'votes.$choiceIndex': FieldValue.increment(1),
-        };
-
-        if (choiceIndex == '0') {
-          pollUpdates['votesA'] = FieldValue.increment(1);
-        } else if (choiceIndex == '1') {
-          pollUpdates['votesB'] = FieldValue.increment(1);
-        } else if (choiceIndex == '2') {
-          pollUpdates['votesC'] = FieldValue.increment(1);
-        } else if (choiceIndex == '3') {
-          pollUpdates['votesD'] = FieldValue.increment(1);
-        }
-
-        transaction.update(pollDocRef, pollUpdates);
-
-        // Also sync counter on chapter doc for summary queries
-        transaction.update(chapterDocRef, {
-          'pollVotes.$choiceIndex': FieldValue.increment(1),
-        });
+      final res = await FirebaseFunctions.instance
+          .httpsCallable('castStoryPollVote')
+          .call({
+        'storyId': storyId,
+        'chapterId': chapterId,
+        'optionIndex': optionIndex,
       });
-
-      return true;
+      final data = res.data as Map?;
+      return data?['success'] == true;
     } catch (e) {
       debugPrint("Vote error: $e");
       return false;

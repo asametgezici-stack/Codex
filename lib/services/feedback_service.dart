@@ -10,13 +10,14 @@ class FeedbackService {
     required String message,
     String? userName,
     String? userProfilePic,
+    String defaultUserName = 'User',
   }) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null || message.trim().isEmpty) return;
 
     await _db.collection('user_feedback').add({
       'userId': userId,
-      'userName': userName ?? 'Kullanıcı',
+      'userName': userName ?? defaultUserName,
       'userProfilePic': userProfilePic,
       'message': message.trim(),
       'isRead': false,
@@ -108,7 +109,7 @@ class FeedbackService {
     // Send notification to user with original message reference
     await NotificationService.sendInAppNotification(
       targetUserId: targetUserId,
-      title: notificationTitle ?? "Destek Yanıtı",
+      title: notificationTitle ?? "Support Response",
       body: reply,
       type: 'feedback_reply',
       data: {

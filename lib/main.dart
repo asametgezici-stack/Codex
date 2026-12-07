@@ -1,4 +1,4 @@
-import 'dart:async' show Completer, unawaited;
+import 'dart:async' show Completer, StreamSubscription, unawaited;
 import 'dart:isolate' show ReceivePort;
 import 'dart:ui' show IsolateNameServer, PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -25,8 +25,11 @@ import 'screens/discussion_detail_screen.dart';
 import 'screens/chat/chat_detail_screen.dart';
 import 'screens/chat/channels/channel_chat_screen.dart';
 import 'screens/notification_screen.dart';
+import 'screens/coin_store_screen.dart';
 import 'screens/public_profile_screen.dart';
 import 'screens/profile_check_wrapper.dart';
+import 'screens/codex_splash_screen.dart';
+import 'services/app_version_service.dart';
 import 'services/notification_service.dart';
 import 'services/smart_retention_notification_service.dart';
 import 'services/app_config_service.dart';
@@ -34,6 +37,9 @@ import 'services/ad_helper.dart';
 import 'services/music_service.dart';
 import 'services/home_widget_service.dart';
 import 'screens/reading_screen.dart';
+import 'screens/quote_studio_screen.dart';
+import 'screens/legal_disclosure_screen.dart';
+import 'screens/help_support_screen.dart';
 
 import 'database/app_database.dart';
 import 'services/preload_service.dart';
@@ -95,6 +101,10 @@ void main() async {
   timeago.setLocaleMessages('zh', timeago.ZhMessages());
   timeago.setLocaleMessages('ar', timeago.ArMessages());
 
+  // Hydrate ThemeMode before first frame to avoid light/dark splash flash
+  await ThemeModeNotifier.preload();
+  unawaited(AppVersionService.instance.load());
+
   // 5. Start the app immediately - don't wait for other services
   runApp(
     ProviderScope(
@@ -141,7 +151,9 @@ void _handleNotificationData(
           builder: (context) => ChatDetailScreen(
             chatId: chatId,
             otherUserId: (data['userId'] ?? data['senderId'] ?? '').toString(),
-            otherUserName: title.isNotEmpty ? title : 'Kullanıcı',
+            otherUserName: title.isNotEmpty
+                ? title
+                : (AppLocalizations.of(context)?.user ?? 'User'),
             otherUserImg:
                 (data['senderImg'] ?? data['userImage'] ?? '').toString(),
           ),
@@ -165,6 +177,7 @@ void _handleNotificationData(
     'gift_chapter',
     'co_author_invite',
     'like_comment',
+    'smart_discovery',
   };
 
   final String storyId =
@@ -180,6 +193,15 @@ void _handleNotificationData(
           storyTitle: (data['storyTitle'] ?? title).toString(),
           imageUrl: (data['storyImg'] ?? data['coverUrl'] ?? '').toString(),
         ),
+      ),
+    );
+    return;
+  }
+
+  if (type == 'subscription_expiring' || type == 'subscription_expired') {
+    nav.push(
+      MaterialPageRoute(
+        builder: (context) => const CoinStoreScreen(initialFocusPremium: true),
       ),
     );
     return;
@@ -219,14 +241,19 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
-  bool _configLoaded = false;
   bool _isInitialized = false;
+  bool _splashComplete = false;
   bool _adsInitStarted = false;
   bool _precachedImages = false;
   bool? _lastOverlayIsDark;
   User? _currentUser;
+  Uri? _pendingDeepLink;
   late AppLinks _appLinks;
   ReceivePort? _foregroundPort;
+  StreamSubscription<User?>? _authSub;
+  StreamSubscription<Uri>? _deepLinkSub;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _configSub;
+  StreamSubscription<RemoteMessage>? _fcmOpenedSub;
 
   @override
   void initState() {
@@ -248,6 +275,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         FirebaseAuth.instance.currentUser != null) {
       NotificationService.saveTokenToDatabase();
       NotificationService.resetBadgeCount();
+      if (!kIsWeb) {
+        SmartRetentionNotificationService.recordAppOpen();
+      }
     }
   }
 
@@ -265,6 +295,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _authSub?.cancel();
+    _deepLinkSub?.cancel();
+    _configSub?.cancel();
+    _fcmOpenedSub?.cancel();
     if (!kIsWeb) {
       try {
         IsolateNameServer.removePortNameMapping(SyncService.foregroundIsolatePortName);
@@ -297,15 +331,33 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Future<void> _initDeepLinks() async {
     _appLinks = AppLinks();
 
-    // Check initial link
+    // Check initial link (queue until initialization + splash complete)
     final initialUri = await _appLinks.getInitialLink();
     if (initialUri != null) {
-      _handleDeepLink(initialUri);
+      if (_isInitialized && _splashComplete && _firebaseInitialized) {
+        _handleDeepLink(initialUri);
+      } else {
+        _pendingDeepLink = initialUri;
+      }
     }
 
     // Listen to link changes
-    _appLinks.uriLinkStream.listen((uri) {
-      _handleDeepLink(uri);
+    _deepLinkSub = _appLinks.uriLinkStream.listen((uri) {
+      if (_isInitialized && _splashComplete && _firebaseInitialized) {
+        _handleDeepLink(uri);
+      } else {
+        _pendingDeepLink = uri;
+      }
+    });
+  }
+
+  void _flushPendingDeepLinkIfReady() {
+    if (!_isInitialized || !_splashComplete || !_firebaseInitialized) return;
+    final uri = _pendingDeepLink;
+    if (uri == null) return;
+    _pendingDeepLink = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _handleDeepLink(uri);
     });
   }
 
@@ -328,11 +380,15 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     }
 
     if (path.startsWith('/story')) {
-      final storyId = qp['id'] ?? (segments.length > 1 ? segments[1] : null);
+      // Canonical URL is /story/<username>/<storyId> (3 segments); legacy is /story/<storyId> (2 segments)
+      final String? storyId = qp['id'] ??
+          (segments.length >= 3
+              ? segments[2]
+              : (segments.length == 2 ? segments[1] : null));
       if (storyId != null && storyId.isNotEmpty) {
         _navigateToStory(storyId);
       }
-    } else if (path.startsWith('/read')) {
+    } else if (path.startsWith('/read') || path.startsWith('/listen')) {
       final storyId = qp['storyId'] ?? (segments.length > 1 ? segments[1] : null);
       final chapterId =
           qp['chapterId'] ?? (segments.length > 2 ? segments[2] : null);
@@ -341,6 +397,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           chapterId != null &&
           chapterId.isNotEmpty) {
         _navigateToReading(storyId, chapterId);
+      } else if (storyId != null && storyId.isNotEmpty) {
+        _navigateToStory(storyId);
       }
     } else if (path.startsWith('/user') ||
         (path.startsWith('/profile') &&
@@ -356,6 +414,21 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           MaterialPageRoute(builder: (_) => DiscussionDetailScreen(postId: postId)),
         );
       }
+    } else if (path.startsWith('/quote-studio')) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const QuoteStudioScreen()),
+      );
+    } else if (path.startsWith('/privacy') ||
+        path.startsWith('/terms') ||
+        path.startsWith('/rules') ||
+        path.startsWith('/legal')) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const LegalDisclosureScreen()),
+      );
+    } else if (path.startsWith('/help') || path.startsWith('/contact')) {
+      navigatorKey.currentState?.push(
+        MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
+      );
     }
   }
 
@@ -389,20 +462,31 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           .get();
       if (!direct.exists) {
         final clean = idOrUsername.replaceFirst(RegExp(r'^@+'), '');
-        final candidates = <String>{
-          idOrUsername,
-          clean,
-          '@$clean',
-          clean.toLowerCase(),
-          '@${clean.toLowerCase()}',
-        }.toList();
-        final snap = await FirebaseFirestore.instance
-            .collection('users')
-            .where('username', whereIn: candidates.take(10).toList())
-            .limit(1)
+        final cleanLower = clean.toLowerCase();
+        // Fast O(1) lookup via global usernames/{slug} registry first
+        final regDoc = await FirebaseFirestore.instance
+            .collection('usernames')
+            .doc(cleanLower)
             .get();
-        if (snap.docs.isNotEmpty) {
-          resolvedId = snap.docs.first.id;
+        if (regDoc.exists &&
+            (regDoc.data()?['uid'] ?? '').toString().isNotEmpty) {
+          resolvedId = regDoc.data()!['uid'].toString();
+        } else {
+          final candidates = <String>{
+            idOrUsername,
+            clean,
+            '@$clean',
+            cleanLower,
+            '@$cleanLower',
+          }.toList();
+          final snap = await FirebaseFirestore.instance
+              .collection('users')
+              .where('username', whereIn: candidates.take(10).toList())
+              .limit(1)
+              .get();
+          if (snap.docs.isNotEmpty) {
+            resolvedId = snap.docs.first.id;
+          }
         }
       }
     } catch (e) {
@@ -494,8 +578,21 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           // Firebase with retry logic
           () async {
             if (Firebase.apps.isNotEmpty) {
-              _firebaseInitialized = true;
-              return;
+              final existing = Firebase.app();
+              final expectedProjectId =
+                  DefaultFirebaseOptions.currentPlatform.projectId;
+              if (existing.options.projectId == expectedProjectId) {
+                _firebaseInitialized = true;
+                return;
+              }
+              debugPrint(
+                '⚠️ Wrong Firebase project detected (${existing.options.projectId}), resetting to $expectedProjectId...',
+              );
+              try {
+                await existing.delete();
+              } catch (e) {
+                debugPrint('Failed deleting mismatched FirebaseApp: $e');
+              }
             }
             for (int i = 0; i < 3; i++) {
               try {
@@ -570,7 +667,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         _currentUser = FirebaseAuth.instance.currentUser;
 
         // Listen for future auth changes (Reactive)
-        FirebaseAuth.instance.authStateChanges().listen((user) {
+        _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
           if (user != null) {
             NotificationService.saveTokenToDatabase();
           }
@@ -587,6 +684,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       // GUARANTEE: Always set _isInitialized to true so we escape the splash screen
       if (mounted) {
         setState(() => _isInitialized = true);
+        _flushPendingDeepLinkIfReady();
       }
       if (!kIsWeb && !_adsInitStarted) {
         _adsInitStarted = true;
@@ -600,7 +698,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   void _loadConfig() {
     try {
-      FirebaseFirestore.instance
+      _configSub = FirebaseFirestore.instance
           .collection('app_config')
           .doc('general')
           .snapshots()
@@ -608,22 +706,11 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         if (doc.exists && doc.data() != null) {
           AppConfig.updateConfigFromMap(doc.data()!);
         }
-        if (mounted) {
-          setState(() {
-            _configLoaded = true;
-          });
-        }
       }, onError: (e) {
         debugPrint("Config dinleme hatası: $e");
-        if (mounted && !_configLoaded) {
-          setState(() => _configLoaded = true);
-        }
       });
     } catch (e) {
       debugPrint("Config yükleme hatası: $e");
-      if (mounted) {
-        setState(() => _configLoaded = true);
-      }
     }
   }
 
@@ -756,7 +843,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         debugPrint("Initial message hatası: $e");
       });
 
-      FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationClick);
+      _fcmOpenedSub =
+          FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationClick);
     } catch (e) {
       debugPrint("FCM listener hatası: $e");
     }
@@ -785,55 +873,13 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     final ThemeData resolvedDarkTheme = kIsWeb
         ? AppTheme.darkTheme(AppConfig.primaryColor)
         : MobileFolioTheme.darkTheme();
-    final Color splashBgColor = kIsWeb
-        ? (isDark ? CodexTokens.dark.bgCanvas : CodexTokens.light.bgCanvas)
-        : (isDark ? FolioTokens.dark.bgCanvas : FolioTokens.light.bgCanvas);
-
-    if (!_isInitialized) {
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: resolvedLightTheme,
-        darkTheme: resolvedDarkTheme,
-        themeMode: themeMode,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          AppFlowyEditorLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          FallbackMaterialLocalizationsDelegate(),
-          GlobalWidgetsLocalizations.delegate,
-          FallbackWidgetsLocalizationsDelegate(),
-          GlobalCupertinoLocalizations.delegate,
-          FallbackCupertinoLocalizationsDelegate(),
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        localeResolutionCallback: (deviceLocale, supportedLocales) {
-          if (deviceLocale != null) {
-            for (var locale in supportedLocales) {
-              if (locale.languageCode.toLowerCase() == deviceLocale.languageCode.toLowerCase()) {
-                return locale;
-              }
-            }
-          }
-          return const Locale('en', '');
-        },
-        home: Scaffold(
-          backgroundColor: splashBgColor,
-          body: Center(
-            child: Image.asset(
-              'assets/images/logo1.png',
-              width: 240,
-              height: 240,
-            ),
-          ),
-        ),
-      );
-    }
-
     final selectedLocale = ref.watch(localeProvider);
+    final bool showSplash = !_isInitialized || !_splashComplete;
 
+    // Single MaterialApp with persistent navigatorKey prevents teardown & dropped cold deep links.
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
+      onGenerateTitle: (context) => AppLocalizations.of(context)?.appName ?? 'Codex',
       navigatorKey: navigatorKey,
       locale: selectedLocale,
       localizationsDelegates: const [
@@ -851,7 +897,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         if (locales != null && locales.isNotEmpty) {
           for (final userLocale in locales) {
             for (final supported in supportedLocales) {
-              if (supported.languageCode.toLowerCase() == userLocale.languageCode.toLowerCase()) {
+              if (supported.languageCode.toLowerCase() ==
+                  userLocale.languageCode.toLowerCase()) {
                 return supported;
               }
             }
@@ -862,7 +909,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       localeResolutionCallback: (deviceLocale, supportedLocales) {
         if (deviceLocale != null) {
           for (var locale in supportedLocales) {
-            if (locale.languageCode.toLowerCase() == deviceLocale.languageCode.toLowerCase()) {
+            if (locale.languageCode.toLowerCase() ==
+                deviceLocale.languageCode.toLowerCase()) {
               return locale;
             }
           }
@@ -873,7 +921,34 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       darkTheme: resolvedDarkTheme,
       themeMode: themeMode,
       scrollBehavior: kIsWeb ? const _WebSmoothScrollBehavior() : null,
-      home: ProfileCheckWrapper(_currentUser?.uid, isDark, toggleTheme),
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 520),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: child,
+          );
+        },
+        child: showSplash
+            ? CodexSplashScreen(
+                key: const ValueKey('codex_animated_splash'),
+                isReady: _isInitialized,
+                onFinished: () {
+                  if (mounted && !_splashComplete) {
+                    setState(() => _splashComplete = true);
+                    _flushPendingDeepLinkIfReady();
+                  }
+                },
+              )
+            : ProfileCheckWrapper(
+                _currentUser?.uid,
+                isDark,
+                toggleTheme,
+                key: const ValueKey('codex_profile_wrapper'),
+              ),
+      ),
     );
   }
 }

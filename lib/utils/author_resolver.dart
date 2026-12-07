@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../widgets/user_badge_widget.dart';
 
 /// Centralized utility to resolve live author names, avatars, and usernames
 /// across all discussion feeds, detail screens, comments, and replies.
@@ -106,12 +107,15 @@ class AuthorResolver {
             .toString();
 
         final res = {
+          'uid': authorId,
           'name': resolvedName,
           'username': resolvedUsername,
           'image': resolvedImg,
           'isVerified': u['isVerified'] ?? isVerified ?? false,
           'isFounder': u['isFounder'] ?? isFounder ?? false,
-          'isPremium': u['isPremium'] ?? isPremium ?? false,
+          'isPremium': UserBadgeWidget.isActivePremium(u),
+          if (u['premiumExpiryDate'] != null)
+            'premiumExpiryDate': u['premiumExpiryDate'],
         };
         _cache[authorId] = res;
         return res;
@@ -119,6 +123,7 @@ class AuthorResolver {
     } catch (_) {}
 
     final res = {
+      'uid': authorId,
       'name': hasValidName ? cleanFallbackName : 'Okur',
       'username': fallbackUsername ?? '@okur',
       'image': cleanFallbackImg,

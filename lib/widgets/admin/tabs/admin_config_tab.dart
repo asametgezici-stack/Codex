@@ -1,7 +1,6 @@
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:codex_app/services/app_config_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../skeleton/skeleton_loaders.dart';
@@ -11,7 +10,6 @@ class AdminConfigTab extends StatelessWidget {
   final VoidCallback onPickLogo;
   final VoidCallback onResetLogo;
   final Function(String, dynamic) onUpdateGeneral;
-  final Function(String, Color) onUpdateColor;
 
   const AdminConfigTab({
     super.key,
@@ -19,7 +17,6 @@ class AdminConfigTab extends StatelessWidget {
     required this.onPickLogo,
     required this.onResetLogo,
     required this.onUpdateGeneral,
-    required this.onUpdateColor,
   });
 
   @override
@@ -30,15 +27,14 @@ class AdminConfigTab extends StatelessWidget {
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SearchResultSkeleton();
         Map<String, dynamic> data = snapshot.data!.exists ? (snapshot.data!.data() as Map<String, dynamic>) : {};
-        double currentLogoSize = (data['logoSize'] as num?)?.toDouble() ?? 40.0;
+        double currentLogoSize = (data['logoSize'] as num?)?.toDouble().clamp(24.0, 56.0) ?? 40.0;
         Color currentPrimary = AppConfig.hexToColor(data['primaryColor'] ?? "#FFA500");
-        Color currentScaffold = AppConfig.hexToColor(data['scaffoldColor'] ?? "#FFFFFF");
         String? currentLogoUrl = data['logoUrl'];
 
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(l10n.appearanceLogo, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(l10n.appearanceLogo, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             Card(
               child: Padding(
@@ -69,8 +65,8 @@ class AdminConfigTab extends StatelessWidget {
                     Text(l10n.logoBoyutu(currentLogoSize.toInt())),
                     Slider(
                         value: currentLogoSize,
-                        min: 20,
-                        max: 150,
+                        min: 24,
+                        max: 56,
                         activeColor: currentPrimary,
                         onChanged: (val) => onUpdateGeneral('logoSize', val)),
                   ],
@@ -78,48 +74,10 @@ class AdminConfigTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.themeColors, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 15),
-                    _buildColorPickerRow(context, "ANA RENK", currentPrimary, (color) => onUpdateColor('primaryColor', color)),
-                    const Divider(),
-                    _buildColorPickerRow(context, "ARKAPLAN RENGİ", currentScaffold, (color) => onUpdateColor('scaffoldColor', color)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            const SizedBox(height: 10),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.gelismisOzellikler, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    SwitchListTile(
-                      title: Text(l10n.codexAiEnabled),
-                      subtitle: Text(l10n.yapayZekaOzellikleriniTum),
-                      value: data['isCodexAiEnabled'] ?? true,
-                      activeThumbColor: currentPrimary,
-                      onChanged: (val) => onUpdateGeneral('isCodexAiEnabled', val),
-                    ),
-                    const Divider(),
-                    SwitchListTile(
-                      title: Text(l10n.appleSignInAdminTitle),
-                      subtitle: Text(l10n.appleSignInAdminSubtitle),
-                      value: data['isAppleAuthEnabled'] ?? false,
-                      activeThumbColor: currentPrimary,
-                      onChanged: (val) => onUpdateGeneral('isAppleAuthEnabled', val),
-                    ),
-                  ],
-                ),
-              ),
+            _AdminPlatformControlsCard(
+              data: data,
+              primaryColor: currentPrimary,
+              onUpdateGeneral: onUpdateGeneral,
             ),
             const SizedBox(height: 10),
             _AdminHomeSectionsCard(primaryColor: currentPrimary),
@@ -135,69 +93,163 @@ class AdminConfigTab extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _buildColorPickerRow(BuildContext context, String label, Color currentColor, Function(Color) onColorChanged) {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(label),
-      GestureDetector(
-          onTap: () => _openBlockColorPicker(context, currentColor, onColorChanged),
-          child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                  color: currentColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 5)]))),
-    ]);
+class _AdminPlatformControlsCard extends StatefulWidget {
+  final Map<String, dynamic> data;
+  final Color primaryColor;
+  final Function(String, dynamic) onUpdateGeneral;
+
+  const _AdminPlatformControlsCard({
+    required this.data,
+    required this.primaryColor,
+    required this.onUpdateGeneral,
+  });
+
+  @override
+  State<_AdminPlatformControlsCard> createState() =>
+      _AdminPlatformControlsCardState();
+}
+
+class _AdminPlatformControlsCardState extends State<_AdminPlatformControlsCard> {
+  late final TextEditingController _maintenanceMsgController;
+  bool _savingMaint = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _maintenanceMsgController = TextEditingController(
+      text: (widget.data['maintenanceMessage'] ?? '').toString(),
+    );
   }
 
-  void _openBlockColorPicker(BuildContext context, Color currentColor, Function(Color) onSave) {
-      final l10n = AppLocalizations.of(context)!;
-    showDialog(
-        context: context,
-        builder: (ctx) {
-          Color tempColor = currentColor;
-          return AlertDialog(
-            title: Text(l10n.pickColor),
-            content: SingleChildScrollView(
-                child: BlockPicker(
-                    pickerColor: currentColor,
-                    availableColors: const [
-                      Colors.white,
-                      Colors.red,
-                      Colors.pink,
-                      Colors.purple,
-                      Colors.deepPurple,
-                      Colors.indigo,
-                      Colors.blue,
-                      Colors.lightBlue,
-                      Colors.cyan,
-                      Colors.teal,
-                      Colors.green,
-                      Colors.lightGreen,
-                      Colors.lime,
-                      Colors.yellow,
-                      Colors.amber,
-                      Colors.orange,
-                      Colors.deepOrange,
-                      Colors.brown,
-                      Colors.grey,
-                      Colors.blueGrey,
-                      Colors.black,
-                    ],
-                    onColorChanged: (color) => tempColor = color)),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.editorPicksCancel)),
-              ElevatedButton(
-                  onPressed: () {
-                    onSave(tempColor);
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(l10n.editorPicksSave))
-            ],
-          );
-        });
+  @override
+  void didUpdateWidget(covariant _AdminPlatformControlsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.data['maintenanceMessage'] !=
+            widget.data['maintenanceMessage'] &&
+        !_maintenanceMsgController.selection.isValid) {
+      _maintenanceMsgController.text =
+          (widget.data['maintenanceMessage'] ?? '').toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    _maintenanceMsgController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveMaintenanceMessage() async {
+    setState(() => _savingMaint = true);
+    try {
+      await FirebaseFirestore.instance
+          .collection('app_config')
+          .doc('general')
+          .set(
+        {'maintenanceMessage': _maintenanceMsgController.text.trim()},
+        SetOptions(merge: true),
+      );
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.ayarlarBasariylaKaydedildi),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.birHataOlustu}: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingMaint = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final bool maintenanceEnabled = widget.data['maintenanceMode'] == true;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.gelismisOzellikler,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.appleSignInAdminTitle),
+              subtitle: Text(l10n.appleSignInAdminSubtitle),
+              value: widget.data['isAppleAuthEnabled'] ?? false,
+              activeThumbColor: widget.primaryColor,
+              onChanged: (val) => widget.onUpdateGeneral('isAppleAuthEnabled', val),
+            ),
+            const Divider(),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.webAdminConfigMaintenanceMode,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: maintenanceEnabled ? Colors.redAccent : null,
+                ),
+              ),
+              value: maintenanceEnabled,
+              activeThumbColor: Colors.redAccent,
+              onChanged: (val) => widget.onUpdateGeneral('maintenanceMode', val),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _maintenanceMsgController,
+                    decoration: InputDecoration(
+                      hintText: l10n.webAdminMaintenanceMsgPlaceholder,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _savingMaint ? null : _saveMaintenanceMessage,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.primaryColor,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: _savingMaint
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text(l10n.editorPicksSave),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -217,7 +269,6 @@ class _AdminAdConfigCard extends StatefulWidget {
 }
 
 class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
-  late final TextEditingController _scriptController;
   late final TextEditingController _titleController;
   late final TextEditingController _descController;
   late final TextEditingController _imgUrlController;
@@ -227,7 +278,6 @@ class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
   @override
   void initState() {
     super.initState();
-    _scriptController = TextEditingController(text: widget.data['adScriptCode'] ?? '');
     _titleController = TextEditingController(text: widget.data['adBannerTitle'] ?? '');
     _descController = TextEditingController(text: widget.data['adBannerDescription'] ?? '');
     _imgUrlController = TextEditingController(text: widget.data['adBannerImageUrl'] ?? '');
@@ -235,16 +285,7 @@ class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
   }
 
   @override
-  void didUpdateWidget(covariant _AdminAdConfigCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.data['adScriptCode'] != widget.data['adScriptCode'] && !_scriptController.selection.isValid) {
-      _scriptController.text = widget.data['adScriptCode'] ?? '';
-    }
-  }
-
-  @override
   void dispose() {
-    _scriptController.dispose();
     _titleController.dispose();
     _descController.dispose();
     _imgUrlController.dispose();
@@ -256,7 +297,6 @@ class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
     setState(() => _isSaving = true);
     try {
       await FirebaseFirestore.instance.collection('app_config').doc('general').set({
-        'adScriptCode': _scriptController.text.trim(),
         'adBannerTitle': _titleController.text.trim(),
         'adBannerDescription': _descController.text.trim(),
         'adBannerImageUrl': _imgUrlController.text.trim(),
@@ -343,23 +383,6 @@ class _AdminAdConfigCardState extends State<_AdminAdConfigCard> {
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.reklamKoduHtmlScript,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _scriptController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                hintText: l10n.reklamKoduHint,
-                hintStyle: const TextStyle(fontSize: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: isDark ? Colors.black26 : Colors.grey[100],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
               l10n.ozelSponsorBannerAyarlari,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
@@ -441,7 +464,9 @@ class _AdminHomeSectionsCard extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.error(e.toString())),
+              backgroundColor: Colors.red),
         );
       }
     }
@@ -451,12 +476,10 @@ class _AdminHomeSectionsCard extends StatelessWidget {
     try {
       final Map<String, bool> allSections = {
         'hero_slider': value,
-        'community_ticker': value,
         'genre_chips': value,
         'reading_streak': value,
         'writers_of_the_day': value,
         'continue_reading': value,
-        'spotlight_story': value,
         'cody_button': value,
         'interactive_duet': value,
         'daily_quote': value,
@@ -465,28 +488,22 @@ class _AdminHomeSectionsCard extends StatelessWidget {
         'staggered_duo': value,
         'banner_ad_1': value,
         'stories_of_the_day': value,
-        'category_browser': value,
         'completed_stories': value,
         'codex_picks': value,
-        'narrated_stories': value,
         'fresh_authors': value,
-        'random_stories': value,
-        'codex_originals': value,
         'banner_ad_2': value,
-        'young_adult': value,
-        'new_adult': value,
-        'adult_stories': value,
       };
       await FirebaseFirestore.instance
           .collection('app_config')
           .doc('home_sections')
           .set(allSections, SetOptions(merge: true));
       if (context.mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(value
-                ? '✅ Tüm ana sayfa bölümleri aktif edildi.'
-                : '⏸️ Tüm ana sayfa bölümleri pasife alındı.'),
+                ? l10n.adminConfigHomeSectionsEnabled
+                : l10n.adminConfigHomeSectionsPaused),
             backgroundColor: value ? Colors.green : Colors.orange,
           ),
         );
@@ -494,7 +511,9 @@ class _AdminHomeSectionsCard extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.error(e.toString())),
+              backgroundColor: Colors.red),
         );
       }
     }
@@ -594,6 +613,7 @@ class _AdminHomeSectionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     return StreamBuilder<DocumentSnapshot>(
       stream: FirebaseFirestore.instance.collection('app_config').doc('home_sections').snapshots(),
@@ -627,7 +647,7 @@ class _AdminHomeSectionsCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ANA SAYFA BÖLÜM VE MODÜL YÖNETİMİ',
+                                  l10n.adminConfigHomeManagerTitle,
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 14,
@@ -635,7 +655,7 @@ class _AdminHomeSectionsCard extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Ana sayfadaki vitrin ve rafları anlık olarak açıp kapatın',
+                                  l10n.adminConfigHomeManagerSubtitle,
                                   style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey),
                                 ),
                               ],
@@ -652,7 +672,7 @@ class _AdminHomeSectionsCard extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => _setAll(context, true),
                       icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
-                      label: Text('Tümünü Aç', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      label: Text(l10n.adminConfigEnableAllBtn, style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.green,
                         side: const BorderSide(color: Colors.green),
@@ -664,7 +684,7 @@ class _AdminHomeSectionsCard extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => _setAll(context, false),
                       icon: const Icon(Icons.visibility_off_outlined, size: 14),
-                      label: Text('Tümünü Kapat', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      label: Text(l10n.adminConfigDisableAllBtn, style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.redAccent,
                         side: const BorderSide(color: Colors.redAccent),
@@ -678,62 +698,53 @@ class _AdminHomeSectionsCard extends StatelessWidget {
 
                 // Grup 1: Üst Vitrin & Canlı Akış
                 _buildCategoryGroup(
-                  'ÜST VİTRİN & CANLI AKIŞ',
+                  l10n.adminConfigGrpTopHero,
                   Icons.view_carousel_rounded,
                   [
-                    _buildSwitchItem(context, 'hero_slider', 'Hero Slider Vitrini', 'Sinematik büyük kapak kaydırıcısı', Icons.slideshow_rounded, config),
-                    _buildSwitchItem(context, 'community_ticker', 'Canlı Topluluk Akışı', 'Okuyucu hareketleri ve anlık ticker bandı', Icons.trending_up_rounded, config),
-                    _buildSwitchItem(context, 'genre_chips', 'Kategori & Tür Filtre Butonları', 'Yatay kaydırılabilir tür ve ruh hali çipleri', Icons.label_rounded, config),
-                    _buildSwitchItem(context, 'reading_streak', 'Günlük Okuma Serisi', 'Hedef ve streak durum kartı', Icons.local_fire_department_rounded, config),
-                    _buildSwitchItem(context, 'writers_of_the_day', 'Günün Yazarları', 'Instagram hikaye stili yazar halkaları', Icons.people_outline_rounded, config),
-                    _buildSwitchItem(context, 'continue_reading', 'Okumaya Devam Et', 'Kullanıcının yarım kalan kitap rafı', Icons.bookmark_added_rounded, config),
-                    _buildSwitchItem(context, 'spotlight_story', 'Spotlight (Günün Manşeti)', 'Büyük editoryal manşet kitap kartı', Icons.stars_rounded, config),
-                    _buildSwitchItem(context, 'cody_button', 'Cody AI Keşfet Butonu', 'Yapay zeka asistanı ve keşif akışı butonu', Icons.smart_toy_rounded, config),
+                    _buildSwitchItem(context, 'hero_slider', l10n.adminConfigModHeroTitle, l10n.adminConfigModHeroDesc, Icons.slideshow_rounded, config),
+                    _buildSwitchItem(context, 'genre_chips', l10n.adminConfigModGenresTitle, l10n.adminConfigModGenresDesc, Icons.label_rounded, config),
+                    _buildSwitchItem(context, 'reading_streak', l10n.adminConfigModStreakTitle, l10n.adminConfigModStreakDesc, Icons.local_fire_department_rounded, config),
+                    _buildSwitchItem(context, 'writers_of_the_day', l10n.adminConfigModWritersTitle, l10n.adminConfigModWritersDesc, Icons.people_outline_rounded, config),
+                    _buildSwitchItem(context, 'continue_reading', l10n.adminConfigModContinueTitle, l10n.adminConfigModContinueDesc, Icons.bookmark_added_rounded, config),
+                    _buildSwitchItem(context, 'cody_button', l10n.adminConfigModCodyTitle, l10n.adminConfigModCodyDesc, Icons.smart_toy_rounded, config),
                   ],
                   isDark,
                 ),
 
                 // Grup 2: Özel Vitrinler & Alıntılar
                 _buildCategoryGroup(
-                  'ÖZEL VİTRİNLER & EDEBİ ALINTI',
+                  l10n.adminConfigGrpSpecial,
                   Icons.auto_awesome_rounded,
                   [
-                    _buildSwitchItem(context, 'interactive_duet', 'İnteraktif & Düet Vitrini', 'Bento kutusu stili dallanan ve ortak hikayeler', Icons.alt_route_rounded, config),
-                    _buildSwitchItem(context, 'daily_quote', 'Günün Edebi Alıntısı', 'Cihaz diline duyarlı magazin stili alıntı kartı', Icons.format_quote_rounded, config),
-                    _buildSwitchItem(context, 'featured_playlists', 'Editör Seçkisi & Listeler', 'Küratörlü editoryal çalma listeleri', Icons.playlist_play_rounded, config),
-                    _buildSwitchItem(context, 'numbered_ranking', 'Popüler İlk 10 Sıralama', 'Numaralandırılmış trend hikayeler listesi', Icons.format_list_numbered_rounded, config),
-                    _buildSwitchItem(context, 'staggered_duo', 'Keşfedilmeyi Bekleyenler', 'İkili kademeli gizli cevherler vitrini', Icons.explore_rounded, config),
+                    _buildSwitchItem(context, 'interactive_duet', l10n.adminConfigModDuetTitle, l10n.adminConfigModDuetDesc, Icons.alt_route_rounded, config),
+                    _buildSwitchItem(context, 'daily_quote', l10n.adminConfigModQuoteTitle, l10n.adminConfigModQuoteDesc, Icons.format_quote_rounded, config),
+                    _buildSwitchItem(context, 'featured_playlists', l10n.adminConfigModPlaylistsTitle, l10n.adminConfigModPlaylistsDesc, Icons.playlist_play_rounded, config),
+                    _buildSwitchItem(context, 'numbered_ranking', l10n.adminConfigModTop10Title, l10n.adminConfigModTop10Desc, Icons.format_list_numbered_rounded, config),
+                    _buildSwitchItem(context, 'staggered_duo', l10n.adminConfigModStaggeredTitle, l10n.adminConfigModStaggeredDesc, Icons.explore_rounded, config),
                   ],
                   isDark,
                 ),
 
                 // Grup 3: Keşif Rafları & İçerik
                 _buildCategoryGroup(
-                  'KEŞİF RAFLARI & İÇERİK',
+                  l10n.adminConfigGrpShelves,
                   Icons.menu_book_rounded,
                   [
-                    _buildSwitchItem(context, 'stories_of_the_day', 'Günün Hikayeleri', 'Yatay afiş poster rafı', Icons.local_library_rounded, config),
-                    _buildSwitchItem(context, 'category_browser', 'Kategori & Tür Izgarası', 'Orta sayfa tür keşif kartları', Icons.grid_view_rounded, config),
-                    _buildSwitchItem(context, 'completed_stories', 'Tamamlanan Hikayeler', 'Final yapmış eserler rafı', Icons.check_circle_rounded, config),
-                    _buildSwitchItem(context, 'codex_picks', 'Codex Seçimleri', 'Kişiselleştirilmiş akıllı öneriler', Icons.recommend_rounded, config),
-                    _buildSwitchItem(context, 'narrated_stories', 'Sesli Hikayeler', 'Sesinden dinle sesli anlatım listesi', Icons.headset_rounded, config),
-                    _buildSwitchItem(context, 'fresh_authors', 'Yeni Yetenekler', 'Topluluğa yeni katılan yazarlar', Icons.person_add_rounded, config),
-                    _buildSwitchItem(context, 'random_stories', 'Rastgele Keşifler', 'Sürpriz eserler rafı', Icons.shuffle_rounded, config),
-                    _buildSwitchItem(context, 'codex_originals', 'Codex Orijinalleri', 'Özel orijinal yapımlar', Icons.shield_rounded, config),
+                    _buildSwitchItem(context, 'stories_of_the_day', l10n.adminConfigModDailyStoriesTitle, l10n.adminConfigModDailyStoriesDesc, Icons.local_library_rounded, config),
+                    _buildSwitchItem(context, 'completed_stories', l10n.adminConfigModCompletedTitle, l10n.adminConfigModCompletedDesc, Icons.check_circle_rounded, config),
+                    _buildSwitchItem(context, 'codex_picks', l10n.adminConfigModPicksTitle, l10n.adminConfigModPicksDesc, Icons.recommend_rounded, config),
+                    _buildSwitchItem(context, 'fresh_authors', l10n.adminConfigModFreshTitle, l10n.adminConfigModFreshDesc, Icons.person_add_rounded, config),
                   ],
                   isDark,
                 ),
 
-                // Grup 4: Tür Vitrinleri & Reklamlar
+                // Grup 4: Reklam Alanları
                 _buildCategoryGroup(
-                  'TÜR VİTRİNLERİ & REKLAMLAR',
-                  Icons.category_rounded,
+                  l10n.adminConfigGrpGenresAds,
+                  Icons.ad_units_rounded,
                   [
-                    _buildSwitchItem(context, 'young_adult', 'Genç Yetişkin Tür Vitrini', 'Genç yetişkin kategorisi rafı', Icons.school_rounded, config),
-                    _buildSwitchItem(context, 'new_adult', 'Yeni Yetişkin Tür Vitrini', 'Yeni yetişkin kategorisi rafı', Icons.apartment_rounded, config),
-                    _buildSwitchItem(context, 'adult_stories', 'Yetişkin Tür Vitrini (+18)', 'Yaş kısıtlamalı yetişkin hikayeleri', Icons.warning_amber_rounded, config),
-                    _buildSwitchItem(context, 'banner_ad_1', '1. Reklam Banner Alanı', 'İlk ara banner reklamı', Icons.ad_units_rounded, config),
-                    _buildSwitchItem(context, 'banner_ad_2', '2. Reklam Banner Alanı', 'İkinci ara banner reklamı', Icons.ad_units_rounded, config),
+                    _buildSwitchItem(context, 'banner_ad_1', l10n.adminConfigModBanner1Title, l10n.adminConfigModBanner1Desc, Icons.ad_units_rounded, config),
+                    _buildSwitchItem(context, 'banner_ad_2', l10n.adminConfigModBanner2Title, l10n.adminConfigModBanner2Desc, Icons.ad_units_rounded, config),
                   ],
                   isDark,
                 ),

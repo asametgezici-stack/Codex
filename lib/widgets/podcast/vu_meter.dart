@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 /// Professional VU Meter Widget with LED-style indicators
 class VUMeter extends StatelessWidget {
@@ -200,7 +201,10 @@ class DualVUMeter extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text('REC', style: TextStyle(fontSize: 10, color: Colors.red[400], fontWeight: FontWeight.bold)),
+                Text(
+                  AppLocalizations.of(context)!.podcastRecBadge,
+                  style: TextStyle(fontSize: 10, color: Colors.red[400], fontWeight: FontWeight.bold),
+                ),
               ],
             ),
         ],

@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
 import { db } from "@/lib/firebase-client";
 
@@ -61,6 +62,7 @@ export function DiscussionPostActions({
 }: Props) {
   const router = useRouter();
   const { user, profile } = useAuth();
+  const { t } = useI18n();
   const [likes, setLikes] = useState<string[]>(initialLikes);
   const [reposts, setReposts] = useState<string[]>(initialReposts);
   const [copied, setCopied] = useState(false);
@@ -164,7 +166,10 @@ export function DiscussionPostActions({
     const shareUrl = `https://codexstories.com/discussion/${postId}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: postTitle || "Codex Tartışması", url: shareUrl });
+        await navigator.share({
+          title: postTitle || t("webCodexDiscussion", "Codex Discussion"),
+          url: shareUrl,
+        });
         return;
       }
     } catch {}
@@ -177,7 +182,10 @@ export function DiscussionPostActions({
 
   const handleReport = async () => {
     if (!requireAuth() || !user || reported) return;
-    const reason = prompt("Şikayet nedenini kısaca yazabilirsin:", "Uygunsuz içerik");
+    const reason = prompt(
+      t("webReportReasonPrompt", "Briefly state your reason for reporting:"),
+      t("webReportInappropriateDefault", "Inappropriate content")
+    );
     if (!reason || !reason.trim()) return;
     await addDoc(collection(db, "reports"), {
       reporterId: user.uid,
@@ -232,7 +240,9 @@ export function DiscussionPostActions({
                   onClick={handleToggleRepost}
                   className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-elevated cursor-pointer font-semibold"
                 >
-                  {isReposted ? "Yeniden Paylaşımı Kaldır" : "Yeniden Paylaş"}
+                  {isReposted
+                    ? t("webRemoveRepost", "Remove Repost")
+                    : t("webRepost", "Repost")}
                 </button>
                 <button
                   type="button"
@@ -242,7 +252,7 @@ export function DiscussionPostActions({
                   }}
                   className="w-full text-left px-3 py-2 rounded-[8px] hover:bg-elevated cursor-pointer font-semibold"
                 >
-                  Alıntılayarak Paylaş
+                  {t("webQuoteRepost", "Quote Post")}
                 </button>
               </div>
             )}
@@ -256,7 +266,7 @@ export function DiscussionPostActions({
           <button
             type="button"
             onClick={handleShare}
-            title="Paylaş"
+            title={t("share", "Share")}
             className="inline-flex items-center gap-1 hover:text-ink-primary cursor-pointer"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-[var(--status-success)]" /> : <Share2 className="h-3.5 w-3.5" />}
@@ -266,7 +276,7 @@ export function DiscussionPostActions({
             <button
               type="button"
               onClick={handleReport}
-              title={reported ? "Şikayet Alındı" : "Şikayet Et"}
+              title={reported ? t("webReported", "Reported") : t("report", "Report")}
               className={`inline-flex items-center gap-1 cursor-pointer ${
                 reported ? "text-coral" : "hover:text-[var(--status-danger)]"
               }`}
@@ -281,7 +291,7 @@ export function DiscussionPostActions({
             href={detailHref}
             className="font-sans font-semibold text-ink-primary hover:text-coral"
           >
-            Başlığa Git →
+            {t("webGoToTopic", "Open Thread →")}
           </Link>
         )}
       </div>
@@ -291,7 +301,9 @@ export function DiscussionPostActions({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm font-sans">
           <form onSubmit={handleSubmitQuote} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">Tartışmayı Alıntıla</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("webQuoteDiscussionTitle", "Quote Discussion")}
+              </h3>
               <button type="button" onClick={() => setQuoteModalOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -301,7 +313,7 @@ export function DiscussionPostActions({
               rows={3}
               value={quoteDraft}
               onChange={(e) => setQuoteDraft(e.target.value)}
-              placeholder="Bu tartışma hakkındaki düşüncen..."
+              placeholder={t("webQuoteThoughtsHint", "Your thoughts on this discussion...")}
               className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <div className="rounded-[12px] border border-border-subtle bg-canvas p-3 space-y-1.5 text-xs">
@@ -315,7 +327,9 @@ export function DiscussionPostActions({
             </div>
             <button type="submit" disabled={quoting} className="folio-btn folio-btn-coral w-full">
               <Send className="h-4 w-4" />
-              <span>{quoting ? "Paylaşılıyor..." : "Alıntıyı Paylaş"}</span>
+              <span>
+                {quoting ? t("webSharing", "Sharing...") : t("webShareQuote", "Share Quote")}
+              </span>
             </button>
           </form>
         </div>

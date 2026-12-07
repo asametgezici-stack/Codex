@@ -20,15 +20,16 @@ import 'story_world_screen.dart';
 import 'reading_screen.dart';
 import 'interactive_story_reader_screen.dart';
 import 'narration_player_screen.dart';
-import 'character_chat_screen.dart';
 import 'public_profile_screen.dart';
 import '../services/podcast_service.dart';
 import 'coin_store_screen.dart';
 import '../services/offline_service.dart';
 import '../services/firestore_helper.dart';
+import '../utils/co_author_helper.dart';
 import '../utils/micro_interaction_helper.dart';
 import '../services/ad_helper.dart';
 import '../providers/story_provider.dart';
+import '../providers/premium_provider.dart';
 import '../widgets/banner_ad_widget.dart';
 import '../widgets/story/story_detail_header.dart';
 import '../widgets/story/story_stats_row.dart';
@@ -221,20 +222,15 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
     final userRef =
         FirebaseFirestore.instance.collection('users').doc(currentUserId);
     try {
-      // Create update map for affinity
-      Map<String, dynamic> updates = {
-        'stats.genre_count': FieldValue.increment(1),
-      };
-
+      // Track per-genre affinity and distinct read_genres_list (never blindly inflate genre_count on repeated clicks)
+      final Map<String, dynamic> updates = {};
       for (var cat in categories) {
-        // Increment affinity for each category
-        updates['stats.genre_affinity.$cat'] = FieldValue.increment(1);
-
-        // Keep legacy list for badges if needed, but arrayUnion is separate operation usually
-        // We can combine if we use set/update differently, but update is safest for map fields
+        final safeCat = cat.toString().replaceAll(RegExp(r'[.~*/\[\]]'), '_').trim();
+        if (safeCat.isNotEmpty) {
+          updates['stats.genre_affinity.$safeCat'] = FieldValue.increment(1);
+        }
       }
 
-      // Also update array list for uniqueness
       await userRef.update(
           {'read_genres_list': FieldValue.arrayUnion(categories), ...updates});
     } catch (e) {
@@ -303,6 +299,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
               freeChapters: freeChapters,
               isOriginal: isOriginal,
               authorId: authorId,
+              defaultChapterTitle: l10n.chapterUpper,
             );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -453,6 +450,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                   authorId: authorId,
                   authorName: authorName,
                   chapterIndex: index,
+                  authorNoteAudioUrl: data['authorNoteAudioUrl'] as String?,
                 )));
   }
 
@@ -502,7 +500,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             content: Text(l10n.chapterUnlockedEnjoy),
             backgroundColor: Colors.green));
     } catch (e) {
-      if (e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
         _showLowBalanceDialog();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -621,7 +619,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
         }
       }
     } catch (e) {
-      if (e.toString().contains("YETERSİZ")) {
+      if (e.toString().contains("INSUFFICIENT_BALANCE") || e.toString().contains("YETERSİZ")) {
         if (mounted) _showLowBalanceDialog();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -696,13 +694,14 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
         final Color dominant = _dominantColor ?? const Color(0xFFC5A059);
         final Color vibrant = _vibrantColor ?? const Color(0xFFAB8640);
 
-        // Robust data extraction for Duet stories
-        final List<String> coAuthorNames = [];
-        if (data['coAuthorNames'] is List) {
-          for (var item in (data['coAuthorNames'] as List)) {
-            if (item != null) coAuthorNames.add(item.toString());
-          }
-        }
+        // Robust data extraction for Co-Authored stories (handles both List & Map coAuthorNames)
+        final List<String> coAuthorIds = CoAuthorHelper.parseCoAuthorIds(data);
+        final List<String> coAuthorNames =
+            CoAuthorHelper.parseCoAuthorNamesList(data['coAuthorNames']);
+        final Map<String, String> coAuthorColors =
+            CoAuthorHelper.resolveColorHexMap(data);
+        final bool isAuthorOrCoAuthor =
+            CoAuthorHelper.isAuthorOrCoAuthor(data, currentUserId);
         final String authorName = data['authorName'] ?? l10n.author;
         final String? realAuthorName = data['realAuthorName'];
         final String authorId = data['authorId'] ?? "";
@@ -831,14 +830,14 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         data['authorAvatar'])?.toString(),
                     isOriginal: isOriginal,
                     isCompleted: data['isCompleted'] == true,
-                    isDuet: data['coAuthorIds'] != null &&
-                        data['coAuthorIds'] is List &&
-                        (data['coAuthorIds'] as List).isNotEmpty,
+                    isDuet: CoAuthorHelper.isCoAuthored(data),
                     hasAudio: (data['podcast'] is Map)
                         ? (data['podcast']['isEnabled'] ?? false)
                         : (data['hasAudio'] ?? false),
                     isInteractive: data['storyFormat'] == 'interactive',
                     coAuthorNames: coAuthorNames,
+                    coAuthorIds: coAuthorIds,
+                    coAuthorColors: coAuthorColors,
                     onAddToList: _showAddToPlaylistBottomSheet,
                     onAuthorTap: () => Navigator.push(
                         context,
@@ -963,7 +962,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                               dominant,
                               vibrant,
                               authorNote: authorNote,
-                              categories: categories),
+                              categories: categories,
+                              isAuthorOrCoAuthor: isAuthorOrCoAuthor),
                         ),
 
 
@@ -1002,7 +1002,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         }(),
 
                         // Full Story Purchase Button (only for original/premium stories)
-                        if (isOriginal && authorId != currentUserId)
+                        if (isOriginal && !isAuthorOrCoAuthor)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
                             child: FutureBuilder<int>(
@@ -1022,8 +1022,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             ),
                           ),
 
-                        // PDF Export Button (only for story owner)
-                        if (data['isCompleted'] == true && authorId == currentUserId)
+                        // PDF Export Button (for story owner & co-authors)
+                        if (data['isCompleted'] == true && isAuthorOrCoAuthor)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
                             child: _buildFeatureButton(
@@ -1179,7 +1179,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                             children: [
                               CodexAvatar(
                                 imageUrl: p.userAvatar,
-                                name: p.userName,
+                                name: p.userName.isNotEmpty ? p.userName : l10n.secretReaderFallback,
                                 radius: 20,
                               ),
                               Container(
@@ -1230,7 +1230,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       Color dominantColor,
       Color vibrantColor,
       {String? authorNote,
-      List<dynamic> categories = const []}) {
+      List<dynamic> categories = const [],
+      bool isAuthorOrCoAuthor = false}) {
     if (_selectedTab == 0) {
       final isDark = Theme.of(context).brightness == Brightness.dark;
       return Column(
@@ -1253,22 +1254,8 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                 MaterialPageRoute(
                     builder: (c) => StoryWorldScreen(
                         storyId: widget.storyId,
-                        isAuthor: authorId == currentUserId,
+                        isAuthor: isAuthorOrCoAuthor,
                         storyTitle: widget.storyTitle))),
-            onCharacterChatTap: (charName) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (c) => CharacterChatScreen(
-                    storyId: widget.storyId,
-                    storyTitle: widget.storyTitle,
-                    characterName: charName,
-                    characterDescription: '',
-                    storySummary: summary,
-                  ),
-                ),
-              );
-            },
           ),
           _buildPatronWallSection(isDark),
         ],
@@ -1330,10 +1317,12 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                         freeChapters: freeChapters,
                         authorId: authorId,
                         currentUserId: currentUserId,
+                        isAuthorOrCoAuthor: isAuthorOrCoAuthor,
                         storyId: widget.storyId,
                         isDownloading: storyState.isDownloading,
                         isDownloaded: storyState.isDownloaded,
                         isSubscribedToAuthor: isSubscribed,
+                        hasActivePremium: ref.watch(premiumProvider).isActive,
                         dominantColor: dominantColor,
                         vibrantColor: vibrantColor,
                         onPremiumLockedTap: () => _showPremiumRequiredDialog(authorId),
@@ -1775,7 +1764,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'REVIEW // SUBMIT',
+                      l10n.storyReviewSubmitHeader,
                       style: FolioTypography.mono(
                         color: t.signalCoral,
                         letterSpacing: 1.0,
@@ -1903,8 +1892,6 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                                       'stats.comments': FieldValue.increment(1),
                                       'stats.rating': newAvg,
                                       'stats.ratingCount': newCount,
-                                      'rating': newAvg,
-                                      'ratingCount': newCount,
                                     });
                                   }
                                 });
@@ -2151,7 +2138,6 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
   }) {
     final l10n = AppLocalizations.of(context)!;
     final codex = CodexTokens.of(context);
-    final bool isTr = l10n.localeName == 'tr';
 
     showModalBottomSheet(
       context: context,
@@ -2179,7 +2165,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             ListTile(
               leading: Icon(Icons.card_giftcard_outlined, color: codex.accentPrimary),
               title: Text(
-                isTr ? 'Yazara Hediye Gönder' : 'Send Gift to Author',
+                l10n.storySendGiftToAuthor,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
@@ -2190,7 +2176,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             ListTile(
               leading: const Icon(Icons.workspace_premium_rounded, color: Colors.amber),
               title: Text(
-                isTr ? 'Patronaj & Destekçiler' : 'Patronage & Supporters',
+                l10n.storyPatronageSupporters,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
@@ -2201,7 +2187,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             ListTile(
               leading: Icon(Icons.playlist_add_rounded, color: codex.textSecondary),
               title: Text(
-                isTr ? 'Okuma Listesine Ekle' : 'Add to Reading List',
+                l10n.addToReadingList,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
@@ -2212,7 +2198,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
             ListTile(
               leading: Icon(Icons.public_rounded, color: codex.accentSecondary),
               title: Text(
-                isTr ? 'Hikaye Dünyasını Keşfet' : 'Explore Story World',
+                l10n.exploreStoryWorld,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: codex.textPrimary),
               ),
               onTap: () {
@@ -2265,7 +2251,9 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
                   imageUrl: widget.imageUrl,
                   authorId: authorId,
                   authorName: authorName,
-                  chapterIndex: index)));
+                  chapterIndex: index,
+                  authorNoteAudioUrl: localData['authorNoteAudioUrl'] as String?,
+                )));
     }
   }
 
@@ -2432,6 +2420,7 @@ class _StoryDetailScreenState extends ConsumerState<StoryDetailScreen> {
       storyId: widget.storyId,
       storyTitle: widget.storyTitle,
       authorName: authorName,
+      chapterLabel: l10n.chapter,
     );
 
     if (file != null && mounted) {

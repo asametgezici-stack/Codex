@@ -38,6 +38,10 @@ class UserRepairService {
       _repairedUidsThisSession.add(user.uid);
 
       final data = doc.data() ?? {};
+      // Never auto-repair unfinished accounts (Step 2 handles them cleanly)
+      if (data['isProfileSetupDone'] == false) {
+        return;
+      }
       final updates = <String, dynamic>{};
 
       // ─── 1. İSİM KONTROLÜ ───
@@ -103,21 +107,8 @@ class UserRepairService {
       }
 
       // ─── 2. KULLANICI ADI KONTROLÜ ───
-      final currentUsername = (data['username'] as String?)?.trim() ?? '';
-      if (currentUsername.isEmpty ||
-          currentUsername == '@new_user' ||
-          currentUsername == '@okur' ||
-          currentUsername.contains('user_')) {
-        String newUsername = '';
-        if (user.email != null && user.email!.isNotEmpty) {
-          newUsername = '@${user.email!.split('@').first.toLowerCase()}';
-        } else if (updates.containsKey('name')) {
-          newUsername = '@${(updates['name'] as String).toLowerCase().replaceAll(' ', '')}';
-        }
-        if (newUsername.isNotEmpty && newUsername != '@') {
-          updates['username'] = newUsername;
-        }
-      }
+      // Note: Do not synthesize unvalidated/colliding usernames here; Step 2 & UsernameService
+      // enforce globally unique handles via `usernames/{slug}`.
 
       // ─── 3. PROFİL FOTOĞRAFI KONTROLÜ ───
       final currentPhoto = (data['profilePic'] as String?)?.trim() ?? '';

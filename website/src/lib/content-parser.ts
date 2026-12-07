@@ -178,6 +178,12 @@ export function parseChapterBlocks(raw: unknown): ContentBlock[] {
   });
 }
 
+import {
+  formatEstimatedReadingTime,
+  formatRelativeTimeLocalized,
+  TranslateFn,
+} from "./i18n/helpers";
+
 export function formatCompactNumber(num: number): string {
   const safe = Number.isFinite(num) ? num : 0;
   if (safe >= 1_000_000) return `${(safe / 1_000_000).toFixed(1)}M`;
@@ -185,33 +191,29 @@ export function formatCompactNumber(num: number): string {
   return String(safe);
 }
 
-export function estimateReadingMinutes(wordCount: number): string {
-  const mins = Math.max(1, Math.ceil((wordCount || 0) / 200));
-  if (mins >= 60) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return m > 0 ? `${h} sa ${m} dk` : `${h} sa`;
+const defaultIdentityTranslate: TranslateFn = (_key, fallback, vars) => {
+  let out = fallback || _key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      out = out.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+    }
   }
-  return `${mins} dk`;
+  return out;
+};
+
+export function estimateReadingMinutes(
+  wordCount: number,
+  t: TranslateFn = defaultIdentityTranslate
+): string {
+  return formatEstimatedReadingTime(wordCount, t);
 }
 
-export function formatRelativeTr(isoDate?: string): string {
-  if (!isoDate) return "";
-  const ts = Date.parse(isoDate);
-  if (Number.isNaN(ts)) return "";
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 60) return "Az önce";
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin} dk önce`;
-  const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour} sa önce`;
-  const diffDay = Math.floor(diffHour / 24);
-  if (diffDay < 30) return `${diffDay} gün önce`;
-  return new Date(ts).toLocaleDateString("tr-TR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+export function formatRelativeTr(
+  isoDate?: string,
+  t: TranslateFn = defaultIdentityTranslate,
+  locale?: string
+): string {
+  return formatRelativeTimeLocalized(isoDate, t, locale);
 }
 
 const BROKEN_IMAGE_HOST_PATTERNS = [

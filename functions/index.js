@@ -1,14 +1,52 @@
-const {onCall, onRequest, HttpsError} = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const {
   onDocumentCreated,
   onDocumentUpdated,
   onDocumentDeleted,
   onDocumentWritten,
 } = require("firebase-functions/v2/firestore");
-const {onSchedule} = require("firebase-functions/v2/scheduler");
-const {setGlobalOptions} = require("firebase-functions/v2");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
+const {
+  normalizeLang: normalizeSmartLang,
+  getUserLocalHour,
+  isWithinPrimeWindow,
+  buildSmartNotificationForUser,
+} = require("./smart_notifications");
+const {
+  normalizeNotifLang,
+  extractUserLang,
+  getNotifText,
+} = require("./notification_i18n");
+const {
+  extractStoryTaxonomy,
+  buildExploreTaxonomyIndex,
+} = require("./discovery_taxonomy");
+const {
+  checkUsernameAvailabilityLogic,
+  claimUsernameTransaction,
+  releaseUsernamesForUid,
+  backfillUsernameRegistryLogic,
+} = require("./username_registry");
+const {
+  SITE_ORIGIN,
+  buildStoryCanonicalUrl,
+  submitUrlsToIndexNow,
+} = require("./indexnow");
+const {
+  DEFAULT_ECONOMY_CONFIG,
+  OPTION_A_COIN_PACKAGES,
+  round2,
+  getEconomyConfig,
+  splitCoinSpend,
+  computeAuthorTotalNetTL,
+  usdToTlParity,
+  getEffectiveWriterSubBounds,
+  resolveWriterSubCoinPrice,
+  normalizeSubscriptionBenefits,
+} = require("./economy");
 
 if (admin.apps.length === 0) {
   admin.initializeApp();
@@ -17,7 +55,7 @@ if (admin.apps.length === 0) {
 const db = admin.firestore();
 
 // Live `(default)` Firestore database is in `nam5` (matches `us-central1`).
-setGlobalOptions({region: "us-central1"});
+setGlobalOptions({ region: "us-central1" });
 
 const AUTHOR_REVENUE_SHARE = 0.70;
 const ANDROID_PACKAGE_NAME = "com.codex.story.official";
@@ -53,8 +91,8 @@ function verifyUser(request) {
   }
   if (process.env.REQUIRE_APP_CHECK === "true" && !request.app) {
     throw new HttpsError(
-        "failed-precondition",
-        "Uygulama bütünlük doğrulaması (App Check) başarısız.",
+      "failed-precondition",
+      "Uygulama bütünlük doğrulaması (App Check) başarısız.",
     );
   }
   return request.auth.uid;
@@ -74,8 +112,8 @@ async function requireAdmin(request) {
   const userData = userDoc.data() || {};
   if (userData.role === "admin" || userData.isAdmin === true) return uid;
   throw new HttpsError(
-      "permission-denied",
-      "Bu işlem için yönetici yetkisi gerekir.",
+    "permission-denied",
+    "Bu işlem için yönetici yetkisi gerekir.",
   );
 }
 
@@ -92,46 +130,103 @@ function isAuthorOrCoauthor(story, uid) {
 }
 
 /**
+ * Checks whether a user document has an active non-expired Codex Premium pass.
+ * @param {object} userData Firestore user document data.
+ * @return {boolean} Active premium status.
+ */
+function hasActivePremium(userData) {
+  if (!userData || userData.isPremium !== true) return false;
+  const rawExp = userData.premiumExpiryDate;
+  if (!rawExp) return true;
+  const expMs = typeof rawExp.toMillis === "function" ?
+    rawExp.toMillis() :
+    Date.parse(String(rawExp));
+  return Number.isFinite(expMs) ? expMs > Date.now() : true;
+}
+
+/**
+ * Extracts public badge, subscription, and profile metadata for user_stats mirror.
+ * @param {object} data User document data.
+ * @return {object} Public mirror fields.
+ */
+function buildPublicStatsMirror(data) {
+  const joinIndexNum = Number(data.joinIndex || 0) || 0;
+  const isFounder = data.isFounder === true ||
+    (joinIndexNum > 0 && joinIndexNum <= 1000);
+  const rawSubPrice = Number(data.subscriptionPriceCoins ?? data.subscriptionPrice ?? 0) || 0;
+  const subPrice = rawSubPrice > 0
+    ? resolveWriterSubCoinPrice(data, DEFAULT_ECONOMY_CONFIG)
+    : 0;
+  const subBenefits = normalizeSubscriptionBenefits(
+    data.subscriptionBenefits ?? data.subscriptionBenefitsText,
+  );
+  const rawName = data.name ? String(data.name).trim() : "";
+  const rawUsername = data.username ? String(data.username).trim().replace(/^@+/, "") : "";
+  const trLower = (val) =>
+    val.replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase().replace(/\u0307/g, "");
+  return {
+    ...(rawName ? { name: rawName, name_lowercase: trLower(rawName) } : {}),
+    ...(rawUsername ? { username: rawUsername, username_lowercase: trLower(rawUsername) } : {}),
+    ...(data.profilePic != null ? { profilePic: String(data.profilePic || "") } : {}),
+    ...(data.coverPic != null ? { coverPic: String(data.coverPic || "") } : {}),
+    ...(data.bio != null ? { bio: String(data.bio || "") } : {}),
+    ...(data.title != null ? { title: String(data.title || "") } : {}),
+    isVerified: data.isVerified === true,
+    isFounder,
+    isPremium: hasActivePremium(data),
+    ...(data.premiumExpiryDate !== undefined ? { premiumExpiryDate: data.premiumExpiryDate } : {}),
+    isSubscribedAuthor: data.isSubscribedAuthor === true,
+    ...(subPrice > 0 ? { subscriptionPrice: subPrice, subscriptionPriceCoins: subPrice } : {}),
+    ...(subBenefits.length > 0 ? {
+      subscriptionBenefits: subBenefits,
+      subscriptionBenefitsText: subBenefits.join("\n"),
+    } : {}),
+    ...(joinIndexNum > 0 ? { joinIndex: joinIndexNum } : {}),
+    ...(typeof data.followerCount === "number" ? { followerCount: data.followerCount, followers: data.followerCount } : {}),
+  };
+}
+
+/**
  * Synchronizes Firebase Auth custom claims when admin flags change.
  */
 exports.syncAdminClaims = onDocumentWritten(
-    "users/{userId}",
-    async (event) => {
-      const userId = event.params.userId;
-      const afterSnap = event.data?.after;
-      const beforeSnap = event.data?.before;
-      const afterData = afterSnap?.exists ? afterSnap.data() : null;
-      const beforeData = beforeSnap?.exists ? beforeSnap.data() : null;
+  "users/{userId}",
+  async (event) => {
+    const userId = event.params.userId;
+    const afterSnap = event.data?.after;
+    const beforeSnap = event.data?.before;
+    const afterData = afterSnap?.exists ? afterSnap.data() : null;
+    const beforeData = beforeSnap?.exists ? beforeSnap.data() : null;
 
-      const wasAdmin = Boolean(
-          beforeData &&
-          (beforeData.role === "admin" || beforeData.isAdmin === true),
-      );
-      const isNowAdmin = Boolean(
-          afterData &&
-          (afterData.role === "admin" || afterData.isAdmin === true),
-      );
+    const wasAdmin = Boolean(
+      beforeData &&
+      (beforeData.role === "admin" || beforeData.isAdmin === true),
+    );
+    const isNowAdmin = Boolean(
+      afterData &&
+      (afterData.role === "admin" || afterData.isAdmin === true),
+    );
 
-      if (wasAdmin === isNowAdmin) return null;
+    if (wasAdmin === isNowAdmin) return null;
 
-      try {
-        const userRecord = await admin.auth().getUser(userId);
-        const existingClaims = {...(userRecord.customClaims || {})};
-        if (isNowAdmin) {
-          existingClaims.admin = true;
-          existingClaims.role = "admin";
-        } else {
-          delete existingClaims.admin;
-          if (existingClaims.role === "admin") {
-            delete existingClaims.role;
-          }
+    try {
+      const userRecord = await admin.auth().getUser(userId);
+      const existingClaims = { ...(userRecord.customClaims || {}) };
+      if (isNowAdmin) {
+        existingClaims.admin = true;
+        existingClaims.role = "admin";
+      } else {
+        delete existingClaims.admin;
+        if (existingClaims.role === "admin") {
+          delete existingClaims.role;
         }
-        await admin.auth().setCustomUserClaims(userId, existingClaims);
-      } catch (err) {
-        console.error("syncAdminClaims error:", err);
       }
-      return null;
-    },
+      await admin.auth().setCustomUserClaims(userId, existingClaims);
+    } catch (err) {
+      console.error("syncAdminClaims error:", err);
+    }
+    return null;
+  },
 );
 
 exports.allocateJoinIndex = onCall(async (request) => {
@@ -145,7 +240,7 @@ exports.allocateJoinIndex = onCall(async (request) => {
   ]);
   const preExistingIndex = preUserDoc.data()?.joinIndex;
   if (Number.isInteger(preExistingIndex) && preExistingIndex > 0) {
-    return {joinIndex: preExistingIndex};
+    return { joinIndex: preExistingIndex };
   }
 
   let fallbackCount = 1000;
@@ -161,7 +256,7 @@ exports.allocateJoinIndex = onCall(async (request) => {
     ]);
     const existingIndex = userDoc.data()?.joinIndex;
     if (Number.isInteger(existingIndex) && existingIndex > 0) {
-      return {joinIndex: existingIndex};
+      return { joinIndex: existingIndex };
     }
     const current = Number.isInteger(counterDoc.data()?.totalUsers) ?
       counterDoc.data().totalUsers : fallbackCount;
@@ -169,9 +264,17 @@ exports.allocateJoinIndex = onCall(async (request) => {
     transaction.set(counterRef, {
       totalUsers: joinIndex,
       lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-    transaction.set(userRef, {joinIndex: joinIndex}, {merge: true});
-    return {joinIndex: joinIndex};
+    }, { merge: true });
+    const isFounder = joinIndex <= 1000;
+    transaction.set(userRef, {
+      joinIndex: joinIndex,
+      isFounder: isFounder,
+    }, { merge: true });
+    transaction.set(db.collection("user_stats").doc(uid), {
+      joinIndex: joinIndex,
+      isFounder: isFounder,
+    }, { merge: true });
+    return { joinIndex: joinIndex, isFounder: isFounder };
   });
 });
 
@@ -182,8 +285,8 @@ exports.migratePrivateProfileData = onCall(async (request) => {
   const startAfterId = typeof request.data?.startAfterId === "string" ?
     request.data.startAfterId : null;
   let query = db.collection("users")
-      .orderBy(admin.firestore.FieldPath.documentId())
-      .limit(batchLimit);
+    .orderBy(admin.firestore.FieldPath.documentId())
+    .limit(batchLimit);
   if (startAfterId) query = query.startAfter(startAfterId);
   const users = await query.get();
   const batch = db.batch();
@@ -200,9 +303,9 @@ exports.migratePrivateProfileData = onCall(async (request) => {
     }
     if (Object.keys(privateData).length > 0) {
       batch.set(
-          userDoc.ref.collection("private").doc("account"),
-          privateData,
-          {merge: true},
+        userDoc.ref.collection("private").doc("account"),
+        privateData,
+        { merge: true },
       );
       batch.update(userDoc.ref, publicUpdates);
       migrated++;
@@ -230,41 +333,158 @@ exports.incrementHashtagCount = onCall(async (request) => {
   await db.collection("hashtags").doc(`#${tag}`).set({
     count: admin.firestore.FieldValue.increment(1),
     lastUsed: admin.firestore.FieldValue.serverTimestamp(),
-  }, {merge: true});
-  return {success: true};
+  }, { merge: true });
+  return { success: true };
 });
 
 exports.castStoryPollVote = onCall(async (request) => {
   const uid = verifyUser(request);
-  const {storyId, chapterId, choice} = request.data || {};
+  const { storyId, chapterId, choice, optionIndex } = request.data || {};
   if (typeof storyId !== "string" || !storyId ||
-      typeof chapterId !== "string" || !chapterId ||
-      !["A", "B"].includes(choice)) {
+    typeof chapterId !== "string" || !chapterId) {
     throw new HttpsError("invalid-argument", "Anket oyu geçersiz.");
   }
-  const pollRef = db.collection("stories").doc(storyId)
-      .collection("chapters").doc(chapterId)
-      .collection("polls").doc("active_poll");
+
+  let resolvedIdx = -1;
+  if (Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex <= 9) {
+    resolvedIdx = optionIndex;
+  } else if (typeof choice === "string") {
+    const clean = choice.trim().toUpperCase();
+    const letterIdx = ["A", "B", "C", "D"].indexOf(clean);
+    if (letterIdx >= 0) {
+      resolvedIdx = letterIdx;
+    } else if (/^[0-9]$/.test(clean)) {
+      resolvedIdx = Number(clean);
+    }
+  }
+  if (resolvedIdx < 0 || resolvedIdx > 9) {
+    throw new HttpsError("invalid-argument", "Anket oyu geçersiz.");
+  }
+
+  const chapterRef = db.collection("stories").doc(storyId)
+    .collection("chapters").doc(chapterId);
+  const pollRef = chapterRef.collection("polls").doc("active_poll");
+
   return db.runTransaction(async (transaction) => {
     const pollDoc = await transaction.get(pollRef);
     if (!pollDoc.exists) throw new HttpsError("not-found", "Anket bulunamadı.");
-    const poll = pollDoc.data();
+    const poll = pollDoc.data() || {};
     if (poll.isClosed === true ||
-        (poll.expiresAt && poll.expiresAt.toMillis() <= Date.now())) {
+      (poll.expiresAt && typeof poll.expiresAt.toMillis === "function" &&
+        poll.expiresAt.toMillis() <= Date.now())) {
       throw new HttpsError("failed-precondition", "Anket kapalı.");
     }
-    if (poll.userVotes && poll.userVotes[uid]) {
+    const maxOpts = Array.isArray(poll.options) && poll.options.length >= 2 ?
+      poll.options.length : 4;
+    if (resolvedIdx >= maxOpts) {
+      throw new HttpsError("invalid-argument", "Anket seçeneği geçersiz.");
+    }
+    if (poll.userVotes && Object.prototype.hasOwnProperty.call(poll.userVotes, uid)) {
       throw new HttpsError(
-          "already-exists",
-          "Bu ankette zaten oy kullandınız.",
+        "already-exists",
+        "Bu ankette zaten oy kullandınız.",
       );
     }
-    const countField = choice === "A" ? "votesA" : "votesB";
-    transaction.update(pollRef, {
-      [`userVotes.${uid}`]: choice,
-      [countField]: admin.firestore.FieldValue.increment(1),
+
+    const idxKey = String(resolvedIdx);
+    const pollUpdates = {
+      [`userVotes.${uid}`]: resolvedIdx,
+      [`votes.${idxKey}`]: admin.firestore.FieldValue.increment(1),
+      totalVotes: admin.firestore.FieldValue.increment(1),
+    };
+    const legacyField = ["votesA", "votesB", "votesC", "votesD"][resolvedIdx];
+    if (legacyField) {
+      pollUpdates[legacyField] = admin.firestore.FieldValue.increment(1);
+    }
+
+    transaction.update(pollRef, pollUpdates);
+    transaction.update(chapterRef, {
+      [`pollVotes.${idxKey}`]: admin.firestore.FieldValue.increment(1),
     });
-    return {success: true};
+    return { success: true, optionIndex: resolvedIdx };
+  });
+});
+
+/**
+ * Server-validated writing streak rescue (deducts 10 Codex Coins atomically,
+ * using bonusCoins first then codexCoins, writes immutable transaction ledger,
+ * and marks today's writing_days doc as rescued).
+ */
+exports.rescueWritingStreak = onCall(async (request) => {
+  const uid = verifyUser(request);
+  const STREAK_RESCUE_COST = 10;
+  const now = new Date();
+  const rawDateKey = typeof request.data?.dateKey === "string" ?
+    request.data.dateKey.trim() : "";
+  const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(rawDateKey) ?
+    rawDateKey :
+    `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-${String(now.getUTCDate()).padStart(2, "0")}`;
+
+  const userRef = db.collection("users").doc(uid);
+  const dayRef = userRef.collection("writing_days").doc(todayKey);
+  const txRef = db.collection("transactions").doc();
+
+  return db.runTransaction(async (transaction) => {
+    const userDoc = await transaction.get(userRef);
+    if (!userDoc.exists) {
+      throw new HttpsError("not-found", "Kullanıcı bulunamadı.");
+    }
+    const userData = userDoc.data() || {};
+    const stats = userData.stats && typeof userData.stats === "object" ?
+      userData.stats : {};
+    const currentStreak = Math.max(0, Math.floor(Number(stats.streak || 0) || 0));
+
+    const spend = splitCoinSpend(userData, STREAK_RESCUE_COST);
+    if (!spend.ok) {
+      return {
+        success: false,
+        error: "INSUFFICIENT_FUNDS",
+        required: STREAK_RESCUE_COST,
+      };
+    }
+
+    const userUpdates = {
+      "stats.streak": currentStreak,
+      "stats.last_write_date": todayKey,
+      "stats.streak_rescued": admin.firestore.FieldValue.increment(1),
+    };
+    if (spend.fromBonus > 0) {
+      userUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.fromBonus);
+    }
+    if (spend.fromPaid > 0) {
+      userUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.fromPaid);
+    }
+
+    transaction.update(userRef, userUpdates);
+    transaction.set(
+      dayRef,
+      {
+        date: todayKey,
+        words: 0,
+        rescued: true,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastUpdate: admin.firestore.FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+    transaction.set(txRef, {
+      userId: uid,
+      readerId: uid,
+      type: "streak_rescue",
+      amount: STREAK_RESCUE_COST,
+      fromBonus: spend.fromBonus,
+      fromPaid: spend.fromPaid,
+      dateKey: todayKey,
+      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return {
+      success: true,
+      cost: STREAK_RESCUE_COST,
+      dateKey: todayKey,
+      streak: currentStreak,
+    };
   });
 });
 
@@ -279,13 +499,13 @@ exports.recordReaderAnalytics = onCall(async (request) => {
     totalParagraphs,
   } = request.data || {};
   if (typeof storyId !== "string" || !storyId ||
-      typeof chapterId !== "string" || !chapterId ||
-      !dwellByParagraph || typeof dwellByParagraph !== "object" ||
-      Array.isArray(dwellByParagraph) || typeof reachedEnd !== "boolean" ||
-      !Number.isInteger(totalParagraphs) ||
-      totalParagraphs < 1 || totalParagraphs > 10000 ||
-      !Number.isInteger(lastActiveParagraph) || lastActiveParagraph < 0 ||
-      lastActiveParagraph >= totalParagraphs) {
+    typeof chapterId !== "string" || !chapterId ||
+    !dwellByParagraph || typeof dwellByParagraph !== "object" ||
+    Array.isArray(dwellByParagraph) || typeof reachedEnd !== "boolean" ||
+    !Number.isInteger(totalParagraphs) ||
+    totalParagraphs < 1 || totalParagraphs > 10000 ||
+    !Number.isInteger(lastActiveParagraph) || lastActiveParagraph < 0 ||
+    lastActiveParagraph >= totalParagraphs) {
     throw new HttpsError("invalid-argument", "Okuma analitiği geçersiz.");
   }
 
@@ -299,13 +519,13 @@ exports.recordReaderAnalytics = onCall(async (request) => {
     const index = Number(rawIndex);
     const seconds = Number(rawSeconds);
     if (!Number.isInteger(index) || index < 0 || index >= totalParagraphs ||
-        !Number.isFinite(seconds) || seconds <= 0.5 || seconds > 300) {
+      !Number.isFinite(seconds) || seconds <= 0.5 || seconds > 300) {
       throw new HttpsError("invalid-argument", "Paragraf süresi geçersiz.");
     }
     totalDwell += seconds;
     normalizedEntries.push([index, seconds]);
   }
-  if (normalizedEntries.length === 0) return {success: true, recorded: false};
+  if (normalizedEntries.length === 0) return { success: true, recorded: false };
 
   const storyRef = db.collection("stories").doc(storyId);
   const chapterRef = storyRef.collection("chapters").doc(chapterId);
@@ -334,10 +554,10 @@ exports.recordReaderAnalytics = onCall(async (request) => {
       updates[`paragraphs.${index}.totalDwell`] =
         admin.firestore.FieldValue.increment(seconds);
     }
-    transaction.set(heatmapRef, updates, {merge: true});
+    transaction.set(heatmapRef, updates, { merge: true });
     const storyUpdates = {
       "stats.totalDwellSeconds": admin.firestore.FieldValue.increment(
-          Math.round(totalDwell),
+        Math.round(totalDwell),
       ),
     };
     if (reachedEnd) {
@@ -345,7 +565,7 @@ exports.recordReaderAnalytics = onCall(async (request) => {
         admin.firestore.FieldValue.increment(1);
     }
     transaction.update(storyRef, storyUpdates);
-    return {success: true, recorded: true};
+    return { success: true, recorded: true };
   });
 });
 
@@ -390,8 +610,8 @@ function getGooglePlayCredentials() {
     };
   }
   throw new HttpsError(
-      "failed-precondition",
-      "Google Play doğrulama kimlik bilgileri sunucuda yapılandırılmamış.",
+    "failed-precondition",
+    "Google Play doğrulama kimlik bilgileri sunucuda yapılandırılmamış.",
   );
 }
 
@@ -400,24 +620,24 @@ function getGooglePlayCredentials() {
  * @return {Promise<string>} OAuth2 bearer access token.
  */
 async function getGooglePlayAccessToken() {
-  const {clientEmail, privateKey} = getGooglePlayCredentials();
+  const { clientEmail, privateKey } = getGooglePlayCredentials();
   const nowSec = Math.floor(Date.now() / 1000);
   const headerB64 = Buffer.from(
-      JSON.stringify({alg: "RS256", typ: "JWT"}),
+    JSON.stringify({ alg: "RS256", typ: "JWT" }),
   ).toString("base64url");
   const claimB64 = Buffer.from(
-      JSON.stringify({
-        iss: clientEmail,
-        scope: ANDROID_PUBLISHER_SCOPE,
-        aud: GOOGLE_OAUTH_TOKEN_URL,
-        iat: nowSec,
-        exp: nowSec + 300,
-      }),
+    JSON.stringify({
+      iss: clientEmail,
+      scope: ANDROID_PUBLISHER_SCOPE,
+      aud: GOOGLE_OAUTH_TOKEN_URL,
+      iat: nowSec,
+      exp: nowSec + 300,
+    }),
   ).toString("base64url");
   const assertionInput = `${headerB64}.${claimB64}`;
   const signature = crypto
-      .sign("RSA-SHA256", Buffer.from(assertionInput), privateKey)
-      .toString("base64url");
+    .sign("RSA-SHA256", Buffer.from(assertionInput), privateKey)
+    .toString("base64url");
   const jwt = `${assertionInput}.${signature}`;
 
   const body = new URLSearchParams({
@@ -427,21 +647,21 @@ async function getGooglePlayAccessToken() {
 
   const resp = await fetch(GOOGLE_OAUTH_TOKEN_URL, {
     method: "POST",
-    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
     signal: AbortSignal.timeout(10000),
   });
   if (!resp.ok) {
     throw new HttpsError(
-        "unavailable",
-        `Google OAuth sunucusu yanıt vermedi (${resp.status}).`,
+      "unavailable",
+      `Google OAuth sunucusu yanıt vermedi (${resp.status}).`,
     );
   }
   const json = await resp.json();
   if (!json.access_token) {
     throw new HttpsError(
-        "unavailable",
-        "Google Play erişim belirteci alınamadı.",
+      "unavailable",
+      "Google Play erişim belirteci alınamadı.",
     );
   }
   return json.access_token;
@@ -455,9 +675,9 @@ async function getGooglePlayAccessToken() {
  * @return {Promise<object>} Verified Google Play metadata.
  */
 async function verifyGooglePlayPurchase(
-    purchaseToken,
-    expectedProductId,
-    options = {},
+  purchaseToken,
+  expectedProductId,
+  options = {},
 ) {
   const accessToken = await getGooglePlayAccessToken();
   const pkg = encodeURIComponent(ANDROID_PACKAGE_NAME);
@@ -470,13 +690,13 @@ async function verifyGooglePlayPurchase(
       `${baseUrl}/${pkg}/purchases/subscriptionsv2/tokens/${tok}`;
     const resp = await fetch(url, {
       method: "GET",
-      headers: {Authorization: `Bearer ${accessToken}`},
+      headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(10000),
     });
     if (!resp.ok) {
       throw new HttpsError(
-          "permission-denied",
-          `Google Play abonelik doğrulaması başarısız (${resp.status}).`,
+        "permission-denied",
+        `Google Play abonelik doğrulaması başarısız (${resp.status}).`,
       );
     }
     const subData = await resp.json();
@@ -486,26 +706,26 @@ async function verifyGooglePlayPurchase(
       state !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"
     ) {
       throw new HttpsError(
-          "failed-precondition",
-          `Abonelik aktif değil (${state || "UNKNOWN"}).`,
+        "failed-precondition",
+        `Abonelik aktif değil (${state || "UNKNOWN"}).`,
       );
     }
     const items = Array.isArray(subData.lineItems) ? subData.lineItems : [];
     const matchedItem = items.find(
-        (item) => item && item.productId === expectedProductId,
+      (item) => item && item.productId === expectedProductId,
     );
     if (!matchedItem) {
       throw new HttpsError(
-          "permission-denied",
-          "Abonelik beklenen ürün kimliğiyle eşleşmiyor.",
+        "permission-denied",
+        "Abonelik beklenen ürün kimliğiyle eşleşmiyor.",
       );
     }
     const expiryMs = matchedItem.expiryTime ?
       Date.parse(matchedItem.expiryTime) : null;
     if (!expiryMs || !Number.isFinite(expiryMs) || expiryMs <= Date.now()) {
       throw new HttpsError(
-          "failed-precondition",
-          "Google Play abonelik süresi dolmuş.",
+        "failed-precondition",
+        "Google Play abonelik süresi dolmuş.",
       );
     }
     return {
@@ -520,20 +740,20 @@ async function verifyGooglePlayPurchase(
   const url = `${baseUrl}/${pkg}/purchases/products/${sku}/tokens/${tok}`;
   const resp = await fetch(url, {
     method: "GET",
-    headers: {Authorization: `Bearer ${accessToken}`},
+    headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(10000),
   });
   if (!resp.ok) {
     throw new HttpsError(
-        "permission-denied",
-        `Google Play satın alma doğrulaması başarısız (${resp.status}).`,
+      "permission-denied",
+      `Google Play satın alma doğrulaması başarısız (${resp.status}).`,
     );
   }
   const prodData = await resp.json();
   if (prodData.purchaseState !== 0) {
     throw new HttpsError(
-        "failed-precondition",
-        "Satın alma tamamlanmamış veya iptal edilmiş.",
+      "failed-precondition",
+      "Satın alma tamamlanmamış veya iptal edilmiş.",
     );
   }
   return {
@@ -564,8 +784,8 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
     payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
   } catch (err) {
     throw new HttpsError(
-        "invalid-argument",
-        "Apple JWS içeriği çözümlenemedi.",
+      "invalid-argument",
+      "Apple JWS içeriği çözümlenemedi.",
     );
   }
 
@@ -576,20 +796,20 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
     header.x5c.length < 2
   ) {
     throw new HttpsError(
-        "permission-denied",
-        "Apple işlem sertifika zinciri eksik veya geçersiz.",
+      "permission-denied",
+      "Apple işlem sertifika zinciri eksik veya geçersiz.",
     );
   }
 
   let certs;
   try {
     certs = header.x5c.map(
-        (derB64) => new crypto.X509Certificate(Buffer.from(derB64, "base64")),
+      (derB64) => new crypto.X509Certificate(Buffer.from(derB64, "base64")),
     );
   } catch (err) {
     throw new HttpsError(
-        "invalid-argument",
-        "Apple x5c sertifikaları okunamadı.",
+      "invalid-argument",
+      "Apple x5c sertifikaları okunamadı.",
     );
   }
 
@@ -605,16 +825,16 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
       checkTimeMs > validToMs
     ) {
       throw new HttpsError(
-          "permission-denied",
-          "Apple sertifikası geçerlilik süresi dışında.",
+        "permission-denied",
+        "Apple sertifikası geçerlilik süresi dışında.",
       );
     }
     if (i < certs.length - 1) {
       const parent = certs[i + 1];
       if (!certs[i].verify(parent.publicKey) || !certs[i].checkIssued(parent)) {
         throw new HttpsError(
-            "permission-denied",
-            "Apple sertifika zinciri doğrulanamadı.",
+          "permission-denied",
+          "Apple sertifika zinciri doğrulanamadı.",
         );
       }
     }
@@ -624,44 +844,44 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
   const rootFp = normalizeFingerprint(rootCert.fingerprint256);
   if (rootFp !== APPLE_ROOT_CA_G3_SHA256) {
     throw new HttpsError(
-        "permission-denied",
-        "Apple Root CA - G3 parmak izi eşleşmiyor.",
+      "permission-denied",
+      "Apple Root CA - G3 parmak izi eşleşmiyor.",
     );
   }
 
   const signedContent = Buffer.from(`${parts[0]}.${parts[1]}`, "utf8");
   const signature = Buffer.from(parts[2], "base64url");
   const isSignatureValid = crypto.verify(
-      "sha256",
-      signedContent,
-      {key: certs[0].publicKey, dsaEncoding: "ieee-p1363"},
-      signature,
+    "sha256",
+    signedContent,
+    { key: certs[0].publicKey, dsaEncoding: "ieee-p1363" },
+    signature,
   );
   if (!isSignatureValid) {
     throw new HttpsError(
-        "permission-denied",
-        "Apple JWS imzası doğrulanamadı.",
+      "permission-denied",
+      "Apple JWS imzası doğrulanamadı.",
     );
   }
 
   if (payload.bundleId !== APPLE_BUNDLE_ID) {
     throw new HttpsError(
-        "permission-denied",
-        "Satın alma farklı bir uygulamaya ait.",
+      "permission-denied",
+      "Satın alma farklı bir uygulamaya ait.",
     );
   }
 
   if (payload.productId !== expectedProductId) {
     throw new HttpsError(
-        "invalid-argument",
-        "Satın alınan ürün kimliği eşleşmiyor.",
+      "invalid-argument",
+      "Satın alınan ürün kimliği eşleşmiyor.",
     );
   }
 
   if (payload.revocationDate != null) {
     throw new HttpsError(
-        "failed-precondition",
-        "Bu satın alma iptal/iade edilmiş.",
+      "failed-precondition",
+      "Bu satın alma iptal/iade edilmiş.",
     );
   }
 
@@ -670,8 +890,8 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
     expiresAtMs = Number(payload.expiresDate);
     if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
       throw new HttpsError(
-          "failed-precondition",
-          "Abonelik süresi dolmuş görünüyor.",
+        "failed-precondition",
+        "Abonelik süresi dolmuş görünüyor.",
       );
     }
   }
@@ -697,14 +917,14 @@ function verifyAppleStoreKit2Jws(jws, expectedProductId, options = {}) {
 async function postAppleVerifyReceipt(url, body) {
   const response = await fetch(url, {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
     throw new HttpsError(
-        "unavailable",
-        `Apple doğrulama sunucusu yanıt vermedi (${response.status}).`,
+      "unavailable",
+      `Apple doğrulama sunucusu yanıt vermedi (${response.status}).`,
     );
   }
   return response.json();
@@ -718,9 +938,9 @@ async function postAppleVerifyReceipt(url, body) {
  * @return {Promise<object>} Verified transaction metadata.
  */
 async function verifyAppleLegacyReceipt(
-    receiptData,
-    expectedProductId,
-    options = {},
+  receiptData,
+  expectedProductId,
+  options = {},
 ) {
   const sharedSecret = process.env.APPLE_SHARED_SECRET;
   const requestBody = {
@@ -732,39 +952,39 @@ async function verifyAppleLegacyReceipt(
   }
 
   let result = await postAppleVerifyReceipt(
-      APPLE_VERIFY_RECEIPT_PROD,
-      requestBody,
+    APPLE_VERIFY_RECEIPT_PROD,
+    requestBody,
   );
   if (result.status === 21007) {
     result = await postAppleVerifyReceipt(
-        APPLE_VERIFY_RECEIPT_SANDBOX,
-        requestBody,
+      APPLE_VERIFY_RECEIPT_SANDBOX,
+      requestBody,
     );
   } else if (result.status === 21008) {
     result = await postAppleVerifyReceipt(
-        APPLE_VERIFY_RECEIPT_PROD,
-        requestBody,
+      APPLE_VERIFY_RECEIPT_PROD,
+      requestBody,
     );
   }
 
   if (result.status === 21004 && !sharedSecret) {
     throw new HttpsError(
-        "failed-precondition",
-        "Sunucu üzerinde APPLE_SHARED_SECRET yapılandırılmamış.",
+      "failed-precondition",
+      "Sunucu üzerinde APPLE_SHARED_SECRET yapılandırılmamış.",
     );
   }
 
   if (result.status !== 0) {
     throw new HttpsError(
-        "permission-denied",
-        `Apple makbuz doğrulaması başarısız (status: ${result.status}).`,
+      "permission-denied",
+      `Apple makbuz doğrulaması başarısız (status: ${result.status}).`,
     );
   }
 
   if (result.receipt?.bundle_id !== APPLE_BUNDLE_ID) {
     throw new HttpsError(
-        "permission-denied",
-        "Makbuz farklı bir uygulamaya ait.",
+      "permission-denied",
+      "Makbuz farklı bir uygulamaya ait.",
     );
   }
 
@@ -774,22 +994,22 @@ async function verifyAppleLegacyReceipt(
       []),
     ...(Array.isArray(result.receipt?.in_app) ? result.receipt.in_app : []),
   ].filter(
-      (item) =>
-        item &&
+    (item) =>
+      item &&
       item.product_id === expectedProductId &&
       !item.cancellation_date_ms,
   );
 
   if (allItems.length === 0) {
     throw new HttpsError(
-        "permission-denied",
-        "Makbuzda geçerli ürün satın alması bulunamadı.",
+      "permission-denied",
+      "Makbuzda geçerli ürün satın alması bulunamadı.",
     );
   }
 
   allItems.sort(
-      (a, b) =>
-        Number(b.expires_date_ms || b.purchase_date_ms || 0) -
+    (a, b) =>
+      Number(b.expires_date_ms || b.purchase_date_ms || 0) -
       Number(a.expires_date_ms || a.purchase_date_ms || 0),
   );
   const latestItem = allItems[0];
@@ -799,8 +1019,8 @@ async function verifyAppleLegacyReceipt(
     expiresAtMs = Number(latestItem.expires_date_ms);
     if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
       throw new HttpsError(
-          "failed-precondition",
-          "Abonelik süresi dolmuş görünüyor.",
+        "failed-precondition",
+        "Abonelik süresi dolmuş görünüyor.",
       );
     }
   }
@@ -827,9 +1047,9 @@ async function verifyAppleLegacyReceipt(
  * @return {Promise<object>} Verified transaction details.
  */
 async function verifyApplePurchase(
-    purchaseToken,
-    expectedProductId,
-    options = {},
+  purchaseToken,
+  expectedProductId,
+  options = {},
 ) {
   const trimmed = purchaseToken.trim();
   if (trimmed.split(".").length === 3) {
@@ -840,12 +1060,12 @@ async function verifyApplePurchase(
 
 exports.buyCoins = onCall(async (request) => {
   const uid = verifyUser(request);
-  const {purchaseToken, productId, platform} = request.data || {};
+  const { purchaseToken, productId, platform } = request.data || {};
 
   if (!purchaseToken || typeof purchaseToken !== "string") {
     throw new HttpsError(
-        "invalid-argument",
-        "Satın alma doğrulama verisi (purchaseToken) eksik.",
+      "invalid-argument",
+      "Satın alma doğrulama verisi (purchaseToken) eksik.",
     );
   }
 
@@ -856,8 +1076,8 @@ exports.buyCoins = onCall(async (request) => {
   const coinAmount = COIN_AMOUNTS[productId];
   if (!coinAmount) {
     throw new HttpsError(
-        "invalid-argument",
-        `Geçersiz ürün kimliği: ${productId}`,
+      "invalid-argument",
+      `Geçersiz ürün kimliği: ${productId}`,
     );
   }
 
@@ -872,9 +1092,9 @@ exports.buyCoins = onCall(async (request) => {
     });
   } else if (normalizedPlatform === "android") {
     googleVerification = await verifyGooglePlayPurchase(
-        purchaseToken,
-        productId,
-        {isSubscription: false},
+      purchaseToken,
+      productId,
+      { isSubscription: false },
     );
   } else {
     throw new HttpsError("invalid-argument", "Desteklenmeyen platform.");
@@ -886,9 +1106,9 @@ exports.buyCoins = onCall(async (request) => {
       `android_tx_${googleVerification.orderId}` :
       `${normalizedPlatform}_${purchaseToken}`);
   const safeToken = crypto
-      .createHash("sha256")
-      .update(idempotencySource)
-      .digest("hex");
+    .createHash("sha256")
+    .update(idempotencySource)
+    .digest("hex");
   const purchaseRef = db.collection("purchases").doc(safeToken);
   const userRef = db.collection("users").doc(uid);
 
@@ -905,8 +1125,8 @@ exports.buyCoins = onCall(async (request) => {
         };
       }
       throw new HttpsError(
-          "already-exists",
-          "Bu makbuz başka bir kullanıcı tarafından kullanılmış.",
+        "already-exists",
+        "Bu makbuz başka bir kullanıcı tarafından kullanılmış.",
       );
     }
 
@@ -962,55 +1182,16 @@ exports.buyCoins = onCall(async (request) => {
 });
 
 /**
- * Rewarded ad coin grant with strict daily cap & cooldown.
+ * Deprecated unverified client-callable ad reward endpoint.
+ * Rewarded ad bonus coins are granted exclusively via cryptographically
+ * verified Google AdMob Server-Side Verification (`admobSsvCallback`).
  */
 exports.rewardAdCoin = onCall(async (request) => {
-  const uid = verifyUser(request);
-  const userRef = db.collection("users").doc(uid);
-  const todayKey = new Date().toISOString().slice(0, 10);
-
-  return db.runTransaction(async (transaction) => {
-    const userDoc = await transaction.get(userRef);
-    if (!userDoc.exists) {
-      throw new HttpsError("not-found", "Kullanıcı profili bulunamadı.");
-    }
-    const stats = userDoc.data()?.stats || {};
-    const lastAdAt = stats.lastAdRewardAt;
-    if (lastAdAt && typeof lastAdAt.toMillis === "function") {
-      const elapsed = Date.now() - lastAdAt.toMillis();
-      if (elapsed < AD_REWARD_COOLDOWN_MS) {
-        throw new HttpsError(
-            "resource-exhausted",
-            "Yeni reklam ödülü için lütfen biraz bekleyin.",
-        );
-      }
-    }
-
-    const prevDay = stats.adCoinsDayKey;
-    const isSameDay = prevDay === todayKey;
-    const todayCount = isSameDay && Number.isInteger(stats.adCoinsToday) ?
-      stats.adCoinsToday : 0;
-    if (todayCount >= MAX_DAILY_AD_COINS) {
-      throw new HttpsError(
-          "resource-exhausted",
-          "Günlük reklam ödül limitine ulaştınız.",
-      );
-    }
-
-    transaction.update(userRef, {
-      "codexCoins": admin.firestore.FieldValue.increment(1),
-      "stats.adCoinsEarned": admin.firestore.FieldValue.increment(1),
-      "stats.adCoinsDayKey": todayKey,
-      "stats.adCoinsToday": todayCount + 1,
-      "stats.lastAdRewardAt": admin.firestore.FieldValue.serverTimestamp(),
-    });
-
-    return {
-      success: true,
-      coinsAdded: 1,
-      remainingToday: MAX_DAILY_AD_COINS - (todayCount + 1),
-    };
-  });
+  verifyUser(request);
+  throw new HttpsError(
+    "failed-precondition",
+    "Reklam ödülleri yalnızca doğrulanmış AdMob sunucu geri çağrısı (SSV) ile verilir.",
+  );
 });
 
 /**
@@ -1062,10 +1243,10 @@ exports.admobSsvCallback = onRequest(async (req, res) => {
 
     const normalizedSig = signatureB64.replace(/-/g, "+").replace(/_/g, "/");
     const verified = crypto.verify(
-        "sha256",
-        Buffer.from(contentToVerify, "utf8"),
-        matched.pem,
-        Buffer.from(normalizedSig, "base64"),
+      "sha256",
+      Buffer.from(contentToVerify, "utf8"),
+      matched.pem,
+      Buffer.from(normalizedSig, "base64"),
     );
     if (!verified) {
       res.status(403).send("Invalid signature");
@@ -1094,7 +1275,7 @@ exports.admobSsvCallback = onRequest(async (req, res) => {
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
       transaction.update(userRef, {
-        "codexCoins": admin.firestore.FieldValue.increment(rewardAmount),
+        "bonusCoins": admin.firestore.FieldValue.increment(rewardAmount),
         "stats.adCoinsEarned":
           admin.firestore.FieldValue.increment(rewardAmount),
         "stats.adCoinsDayKey": todayKey,
@@ -1116,19 +1297,19 @@ exports.admobSsvCallback = onRequest(async (req, res) => {
 
 exports.verifySubscription = onCall(async (request) => {
   const uid = verifyUser(request);
-  const {purchaseToken, productId, platform} = request.data || {};
+  const { purchaseToken, productId, platform } = request.data || {};
 
   if (!purchaseToken || typeof purchaseToken !== "string") {
     throw new HttpsError(
-        "invalid-argument",
-        "Abonelik doğrulama verisi (purchaseToken) eksik.",
+      "invalid-argument",
+      "Abonelik doğrulama verisi (purchaseToken) eksik.",
     );
   }
 
   if (productId !== "codex_premium_monthly") {
     throw new HttpsError(
-        "invalid-argument",
-        `Geçersiz abonelik kimliği: ${productId}`,
+      "invalid-argument",
+      `Geçersiz abonelik kimliği: ${productId}`,
     );
   }
 
@@ -1143,9 +1324,9 @@ exports.verifySubscription = onCall(async (request) => {
     });
   } else if (normalizedPlatform === "android") {
     googleVerification = await verifyGooglePlayPurchase(
-        purchaseToken,
-        productId,
-        {isSubscription: true},
+      purchaseToken,
+      productId,
+      { isSubscription: true },
     );
   } else {
     throw new HttpsError("invalid-argument", "Desteklenmeyen platform.");
@@ -1157,9 +1338,9 @@ exports.verifySubscription = onCall(async (request) => {
       `android_sub_${googleVerification.orderId}` :
       `${normalizedPlatform}_${purchaseToken}`);
   const safeToken = crypto
-      .createHash("sha256")
-      .update(idempotencySource)
-      .digest("hex");
+    .createHash("sha256")
+    .update(idempotencySource)
+    .digest("hex");
   const subRef = db.collection("subscriptions").doc(safeToken);
   const userRef = db.collection("users").doc(uid);
 
@@ -1181,8 +1362,8 @@ exports.verifySubscription = onCall(async (request) => {
     const subOwner = subDoc.data()?.userId;
     if (subDoc.exists && subOwner && subOwner !== uid) {
       throw new HttpsError(
-          "already-exists",
-          "Bu abonelik başka bir kullanıcı hesabına tanımlı.",
+        "already-exists",
+        "Bu abonelik başka bir kullanıcı hesabına tanımlı.",
       );
     }
 
@@ -1204,15 +1385,26 @@ exports.verifySubscription = onCall(async (request) => {
       } : {}),
       expiryDate: admin.firestore.Timestamp.fromDate(expiryDate),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    }, { merge: true });
 
+    const isNewSubscriptionGrant = !subDoc.exists;
     transaction.update(userRef, {
       isPremium: true,
       premiumExpiryDate: admin.firestore.Timestamp.fromDate(expiryDate),
       subscriptionId: productId,
       subscriptionPlatform: normalizedPlatform,
       lastSubscriptionCheck: admin.firestore.FieldValue.serverTimestamp(),
+      premiumExpiryReminderSentFor: admin.firestore.FieldValue.delete(),
+      premiumExpiredNotifiedFor: admin.firestore.FieldValue.delete(),
+      premiumExpiredAt: admin.firestore.FieldValue.delete(),
+      ...(isNewSubscriptionGrant ? {
+        bonusCoins: admin.firestore.FieldValue.increment(45),
+      } : {}),
     });
+    transaction.set(db.collection("user_stats").doc(uid), {
+      isPremium: true,
+      premiumExpiryDate: admin.firestore.Timestamp.fromDate(expiryDate),
+    }, { merge: true });
 
     return {
       success: true,
@@ -1230,15 +1422,25 @@ exports.renewSubscription = onCall(async (request) => {
       adminUid;
   const userRef = db.collection("users").doc(targetUid);
   const newExpiry = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
+  const newExpiryTs = admin.firestore.Timestamp.fromDate(newExpiry);
 
-  await userRef.update({
-    isPremium: true,
-    premiumExpiryDate: admin.firestore.Timestamp.fromDate(newExpiry),
-    codexCoins: admin.firestore.FieldValue.increment(45),
-    lastSubscriptionRenew: admin.firestore.FieldValue.serverTimestamp(),
-  });
+  await Promise.all([
+    userRef.update({
+      isPremium: true,
+      premiumExpiryDate: newExpiryTs,
+      bonusCoins: admin.firestore.FieldValue.increment(45),
+      lastSubscriptionRenew: admin.firestore.FieldValue.serverTimestamp(),
+      premiumExpiryReminderSentFor: admin.firestore.FieldValue.delete(),
+      premiumExpiredNotifiedFor: admin.firestore.FieldValue.delete(),
+      premiumExpiredAt: admin.firestore.FieldValue.delete(),
+    }),
+    db.collection("user_stats").doc(targetUid).set({
+      isPremium: true,
+      premiumExpiryDate: newExpiryTs,
+    }, { merge: true }),
+  ]);
 
-  return {success: true, renewed: true, expiryDate: newExpiry.toISOString()};
+  return { success: true, renewed: true, expiryDate: newExpiry.toISOString() };
 });
 
 exports.cancelSubscription = onCall(async (request) => {
@@ -1250,92 +1452,685 @@ exports.cancelSubscription = onCall(async (request) => {
     cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 
-  return {success: true, cancelled: true};
+  return { success: true, cancelled: true };
 });
 
 /**
- * Atomic writer subscription handler (replaces unsafe client balance write).
+ * Server-validated writer subscription pricing & perks updater.
+ * Enforces anti-abuse ceiling (max 150 TL equivalent -> 75 Codex Coins at 2 TL/coin,
+ * identical coin cap for Turkey and Global writers/readers).
+ */
+exports.updateWriterSubscriptionSettings = onCall(async (request) => {
+  const uid = verifyUser(request);
+  const economy = await getEconomyConfig(db);
+  const bounds = getEffectiveWriterSubBounds(economy);
+
+  const rawPrice = Number(request.data?.coinPrice);
+  const reqLocale = String(request.data?.locale || "tr").toLowerCase();
+  const isTr = reqLocale.startsWith("tr");
+  if (
+    !Number.isInteger(rawPrice) ||
+    rawPrice < bounds.minCoins ||
+    rawPrice > bounds.maxCoins
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      isTr ?
+        `Aylık yazar abonelik ücreti ${bounds.minCoins} ile ${bounds.maxCoins} Codex Coin (maks. ${bounds.maxTL} ₺) arasında olmalıdır.` :
+        `Monthly writer subscription fee must be between ${bounds.minCoins} and ${bounds.maxCoins} Codex Coins (max $${bounds.maxUSD}).`,
+    );
+  }
+
+  const userRef = db.collection("users").doc(uid);
+  const userSnap = await userRef.get();
+  if (!userSnap.exists) {
+    throw new HttpsError("not-found", "Kullanıcı bulunamadı.");
+  }
+  const userData = userSnap.data() || {};
+  if (userData.isSubscribedAuthor !== true) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Yazar abonelik sisteminiz henüz onaylanmamış.",
+    );
+  }
+
+  const benefitsList = normalizeSubscriptionBenefits(request.data?.benefits);
+  const benefitsText = benefitsList.join("\n");
+
+  const patch = {
+    subscriptionPrice: rawPrice,
+    subscriptionPriceCoins: rawPrice,
+    subscriptionBenefits: benefitsList,
+    subscriptionBenefitsText: benefitsText,
+    subscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+
+  await Promise.all([
+    userRef.update(patch),
+    db.collection("user_stats").doc(uid).set(
+      {
+        isSubscribedAuthor: true,
+        subscriptionPrice: rawPrice,
+        subscriptionPriceCoins: rawPrice,
+        subscriptionBenefits: benefitsList,
+        subscriptionBenefitsText: benefitsText,
+      },
+      { merge: true },
+    ),
+  ]);
+
+  return {
+    success: true,
+    coinPrice: rawPrice,
+    benefits: benefitsList,
+    bounds,
+  };
+});
+
+// ==========================================
+// ORTAK YAZAR (CO-AUTHOR) DAVET & RENK SİSTEMİ
+// ==========================================
+const CO_AUTHOR_PALETTE = [
+  "#E84A27", // Signal Coral (Primary Author)
+  "#2563EB", // Cobalt Ink Blue (Co-Author 1)
+  "#0F766E", // Petrol Teal (Co-Author 2)
+  "#7C3AED", // Royal Violet (Co-Author 3)
+  "#D97706", // Warm Amber (Co-Author 4)
+  "#DB2777", // Editorial Rose (Co-Author 5)
+];
+
+function buildCoAuthorColorMap(authorId, coAuthorIds, existingColors = {}) {
+  const safeExisting =
+    existingColors && typeof existingColors === "object" ? existingColors : {};
+  const ordered = [authorId, ...coAuthorIds].filter(
+    (id, idx, arr) => typeof id === "string" && id && arr.indexOf(id) === idx,
+  );
+  const used = new Set();
+  const result = {};
+
+  for (const uid of ordered) {
+    const prev = safeExisting[uid];
+    if (
+      typeof prev === "string" &&
+      /^#[0-9A-Fa-f]{6}$/.test(prev) &&
+      !used.has(prev.toUpperCase())
+    ) {
+      result[uid] = prev;
+      used.add(prev.toUpperCase());
+    }
+  }
+  for (const uid of ordered) {
+    if (result[uid]) continue;
+    const nextColor =
+      CO_AUTHOR_PALETTE.find((c) => !used.has(c.toUpperCase())) ||
+      CO_AUTHOR_PALETTE[Object.keys(result).length % CO_AUTHOR_PALETTE.length];
+    result[uid] = nextColor;
+    used.add(nextColor.toUpperCase());
+  }
+  return result;
+}
+
+exports.inviteCoAuthor = onCall(async (request) => {
+  const callerUid = verifyUser(request);
+  const storyId = String(request.data?.storyId || "").trim();
+  const targetUserId = String(request.data?.targetUserId || "").trim();
+  if (!storyId || !targetUserId) {
+    throw new HttpsError("invalid-argument", "Hikaye ve kullanıcı kimliği gerekli.");
+  }
+
+  const storyRef = db.collection("stories").doc(storyId);
+  const targetUserRef = db.collection("users").doc(targetUserId);
+  const callerUserRef = db.collection("users").doc(callerUid);
+
+  const [storySnap, targetSnap, callerSnap] = await Promise.all([
+    storyRef.get(),
+    targetUserRef.get(),
+    callerUserRef.get(),
+  ]);
+  if (!storySnap.exists) {
+    throw new HttpsError("not-found", "Hikaye bulunamadı.");
+  }
+  if (!targetSnap.exists) {
+    throw new HttpsError("not-found", "Davet edilecek kullanıcı bulunamadı.");
+  }
+
+  const story = storySnap.data() || {};
+  const callerData = callerSnap.data() || {};
+  const isAdminUser = callerData.role === "admin" || callerData.isAdmin === true;
+  if (story.authorId !== callerUid && !isAdminUser) {
+    throw new HttpsError(
+      "permission-denied",
+      "Yalnızca hikayenin ana yazarı ortak yazar davet edebilir.",
+    );
+  }
+  if (targetUserId === story.authorId) {
+    throw new HttpsError("invalid-argument", "Ana yazar kendisine davet gönderemez.");
+  }
+
+  const existingCoIds = Array.isArray(story.coAuthorIds) ? story.coAuthorIds : [];
+  if (existingCoIds.includes(targetUserId)) {
+    throw new HttpsError("already-exists", "Bu kullanıcı zaten ortak yazar.");
+  }
+  if (existingCoIds.length >= 5) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Bir hikayede en fazla 5 ortak yazar bulunabilir.",
+    );
+  }
+
+  const inviteId = `${storyId}_${targetUserId}`;
+  const inviteRef = db.collection("coauthor_invites").doc(inviteId);
+  const targetData = targetSnap.data() || {};
+  const storyTitle = String(story.title || "Hikaye").trim();
+  const storyCover = String(story.coverUrl || story.img || "").trim();
+  const inviterName = String(
+    callerData.name || story.authorName || callerData.username || "Yazar",
+  ).trim();
+  const inviterPic = String(
+    callerData.profilePic || callerData.photoURL || story.authorImage || "",
+  ).trim();
+  const inviteeName = String(
+    targetData.name || targetData.username || "Yazar",
+  ).trim();
+  const inviteeUsername = String(targetData.username || "").trim();
+  const inviteePic = String(
+    targetData.profilePic || targetData.photoURL || "",
+  ).trim();
+
+  await inviteRef.set({
+    storyId,
+    storyTitle,
+    storyCover,
+    inviterId: story.authorId,
+    inviterName,
+    inviterPic,
+    inviteeId: targetUserId,
+    inviteeName,
+    inviteeUsername,
+    inviteePic,
+    status: "pending",
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  await createIdempotentNotification({
+    targetUserId,
+    docId: `coauthor_invite_${inviteId}_${Date.now()}`,
+    senderId: story.authorId,
+    senderName: inviterName,
+    senderImg: inviterPic,
+    type: "co_author_invite",
+    titleKey: "fnNotifCoAuthorInviteTitle",
+    bodyKey: "fnNotifCoAuthorInviteBody",
+    bodyVars: { inviterName, storyTitle },
+    relatedId: storyId,
+    storyId,
+    storyTitle,
+    extra: { inviteId, inviteStatus: "pending" },
+  });
+
+  return { success: true, inviteId, inviteeName };
+});
+
+exports.cancelCoAuthorInvite = onCall(async (request) => {
+  const callerUid = verifyUser(request);
+  const inviteId = String(request.data?.inviteId || "").trim();
+  if (!inviteId) {
+    throw new HttpsError("invalid-argument", "Davet kimliği gerekli.");
+  }
+
+  const inviteRef = db.collection("coauthor_invites").doc(inviteId);
+  const [inviteSnap, callerSnap] = await Promise.all([
+    inviteRef.get(),
+    db.collection("users").doc(callerUid).get(),
+  ]);
+  if (!inviteSnap.exists) {
+    throw new HttpsError("not-found", "Davet bulunamadı.");
+  }
+  const invite = inviteSnap.data() || {};
+  const callerData = callerSnap.data() || {};
+  const isAdminUser = callerData.role === "admin" || callerData.isAdmin === true;
+  if (invite.inviterId !== callerUid && !isAdminUser) {
+    throw new HttpsError("permission-denied", "Bu daveti iptal etme yetkiniz yok.");
+  }
+  if (invite.status !== "pending") {
+    return { success: true, status: invite.status };
+  }
+
+  await inviteRef.update({
+    status: "cancelled",
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  return { success: true, status: "cancelled" };
+});
+
+exports.respondToCoAuthorInvite = onCall(async (request) => {
+  const callerUid = verifyUser(request);
+  const inviteId = String(request.data?.inviteId || "").trim();
+  const accept = request.data?.accept === true;
+  if (!inviteId) {
+    throw new HttpsError("invalid-argument", "Davet kimliği gerekli.");
+  }
+
+  const inviteRef = db.collection("coauthor_invites").doc(inviteId);
+  const result = await db.runTransaction(async (tx) => {
+    const inviteSnap = await tx.get(inviteRef);
+    if (!inviteSnap.exists) {
+      throw new HttpsError("not-found", "Davet bulunamadı.");
+    }
+    const invite = inviteSnap.data() || {};
+    if (invite.inviteeId !== callerUid) {
+      throw new HttpsError("permission-denied", "Bu davet size ait değil.");
+    }
+    if (invite.status !== "pending") {
+      return {
+        alreadyHandled: true,
+        status: invite.status,
+        storyId: invite.storyId,
+        inviterId: invite.inviterId,
+        storyTitle: invite.storyTitle || "Hikaye",
+        inviteeName: invite.inviteeName || "Yazar",
+      };
+    }
+
+    const storyRef = db.collection("stories").doc(String(invite.storyId || ""));
+    const [storySnap, userSnap] = await Promise.all([
+      tx.get(storyRef),
+      tx.get(db.collection("users").doc(callerUid)),
+    ]);
+    if (!storySnap.exists) {
+      throw new HttpsError("not-found", "Hikaye artık mevcut değil.");
+    }
+    const story = storySnap.data() || {};
+    const userData = userSnap.data() || {};
+    const liveName = String(
+      userData.name || invite.inviteeName || userData.username || "Yazar",
+    ).trim();
+    const livePic = String(
+      userData.profilePic || userData.photoURL || invite.inviteePic || "",
+    ).trim();
+
+    if (!accept) {
+      tx.update(inviteRef, {
+        status: "declined",
+        respondedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return {
+        alreadyHandled: false,
+        status: "declined",
+        storyId: invite.storyId,
+        inviterId: story.authorId,
+        storyTitle: story.title || invite.storyTitle || "Hikaye",
+        inviteeName: liveName,
+        inviteePic: livePic,
+      };
+    }
+
+    const prevCoIds = Array.isArray(story.coAuthorIds) ?
+      story.coAuthorIds.filter((x) => typeof x === "string" && x) : [];
+    const nextCoIds = prevCoIds.includes(callerUid) ?
+      prevCoIds : [...prevCoIds, callerUid];
+
+    // Normalize coAuthorNames into canonical Map<uid, name>
+    const prevNamesMap = {};
+    if (story.coAuthorNames && !Array.isArray(story.coAuthorNames) &&
+      typeof story.coAuthorNames === "object") {
+      for (const [k, v] of Object.entries(story.coAuthorNames)) {
+        if (nextCoIds.includes(k) && typeof v === "string" && v.trim()) {
+          prevNamesMap[k] = v.trim();
+        }
+      }
+    } else if (Array.isArray(story.coAuthorNames)) {
+      prevCoIds.forEach((uid, i) => {
+        const n = story.coAuthorNames[i];
+        if (typeof n === "string" && n.trim()) prevNamesMap[uid] = n.trim();
+      });
+    }
+    prevNamesMap[callerUid] = liveName;
+
+    const colors = buildCoAuthorColorMap(
+      story.authorId,
+      nextCoIds,
+      story.coAuthorColors || {},
+    );
+
+    const prevList = Array.isArray(story.coAuthorList) ? story.coAuthorList : [];
+    const listByUid = {};
+    for (const entry of prevList) {
+      if (entry && typeof entry.uid === "string") listByUid[entry.uid] = entry;
+    }
+    listByUid[callerUid] = {
+      uid: callerUid,
+      name: liveName,
+      photoUrl: livePic,
+      color: colors[callerUid],
+    };
+    const nextList = nextCoIds.map((uid) => ({
+      uid,
+      name: prevNamesMap[uid] || listByUid[uid]?.name || "Ortak Yazar",
+      photoUrl: listByUid[uid]?.photoUrl || "",
+      color: colors[uid] || CO_AUTHOR_PALETTE[1],
+    }));
+
+    tx.update(storyRef, {
+      coAuthorIds: nextCoIds,
+      coAuthorNames: prevNamesMap,
+      coAuthorList: nextList,
+      coAuthorColors: colors,
+      isDuet: nextCoIds.length > 0,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    tx.update(inviteRef, {
+      status: "accepted",
+      inviteeName: liveName,
+      inviteePic: livePic,
+      respondedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return {
+      alreadyHandled: false,
+      status: "accepted",
+      storyId: invite.storyId,
+      inviterId: story.authorId,
+      storyTitle: story.title || invite.storyTitle || "Hikaye",
+      inviteeName: liveName,
+      inviteePic: livePic,
+      assignedColor: colors[callerUid],
+    };
+  });
+
+  if (!result.alreadyHandled && result.inviterId) {
+    await createIdempotentNotification({
+      targetUserId: result.inviterId,
+      docId: `coauthor_resp_${inviteId}_${result.status}_${Date.now()}`,
+      senderId: callerUid,
+      senderName: result.inviteeName,
+      senderImg: result.inviteePic || "",
+      type: "co_author_response",
+      titleKey: result.status === "accepted" ?
+        "fnNotifCoAuthorAcceptedTitle" :
+        "fnNotifCoAuthorDeclinedTitle",
+      bodyKey: result.status === "accepted" ?
+        "fnNotifCoAuthorAcceptedBody" :
+        "fnNotifCoAuthorDeclinedBody",
+      bodyVars: {
+        inviteeName: result.inviteeName,
+        storyTitle: result.storyTitle,
+      },
+      relatedId: result.storyId,
+      storyId: result.storyId,
+      storyTitle: result.storyTitle,
+    });
+  }
+
+  return { success: true, ...result };
+});
+
+exports.removeCoAuthor = onCall(async (request) => {
+  const callerUid = verifyUser(request);
+  const storyId = String(request.data?.storyId || "").trim();
+  const targetUserId = String(request.data?.targetUserId || callerUid).trim();
+  if (!storyId || !targetUserId) {
+    throw new HttpsError("invalid-argument", "Hikaye ve kullanıcı kimliği gerekli.");
+  }
+
+  const storyRef = db.collection("stories").doc(storyId);
+  const callerSnap = await db.collection("users").doc(callerUid).get();
+  const isAdminUser =
+    callerSnap.data()?.role === "admin" || callerSnap.data()?.isAdmin === true;
+
+  await db.runTransaction(async (tx) => {
+    const storySnap = await tx.get(storyRef);
+    if (!storySnap.exists) {
+      throw new HttpsError("not-found", "Hikaye bulunamadı.");
+    }
+    const story = storySnap.data() || {};
+    const isOwner = story.authorId === callerUid;
+    const isSelfLeave = callerUid === targetUserId;
+    if (!isOwner && !isSelfLeave && !isAdminUser) {
+      throw new HttpsError("permission-denied", "Bu işlem için yetkiniz yok.");
+    }
+
+    const prevCoIds = Array.isArray(story.coAuthorIds) ?
+      story.coAuthorIds.filter((x) => typeof x === "string" && x) : [];
+    const nextCoIds = prevCoIds.filter((uid) => uid !== targetUserId);
+
+    const nextNamesMap = {};
+    if (story.coAuthorNames && !Array.isArray(story.coAuthorNames) &&
+      typeof story.coAuthorNames === "object") {
+      for (const [k, v] of Object.entries(story.coAuthorNames)) {
+        if (nextCoIds.includes(k) && typeof v === "string" && v.trim()) {
+          nextNamesMap[k] = v.trim();
+        }
+      }
+    } else if (Array.isArray(story.coAuthorNames)) {
+      prevCoIds.forEach((uid, i) => {
+        if (uid !== targetUserId) {
+          const n = story.coAuthorNames[i];
+          if (typeof n === "string" && n.trim()) nextNamesMap[uid] = n.trim();
+        }
+      });
+    }
+
+    const nextColors = buildCoAuthorColorMap(
+      story.authorId,
+      nextCoIds,
+      story.coAuthorColors || {},
+    );
+    const prevList = Array.isArray(story.coAuthorList) ? story.coAuthorList : [];
+    const nextList = prevList
+      .filter((e) => e && e.uid !== targetUserId && nextCoIds.includes(e.uid))
+      .map((e) => ({
+        ...e,
+        color: nextColors[e.uid] || e.color || CO_AUTHOR_PALETTE[1],
+      }));
+
+    tx.update(storyRef, {
+      coAuthorIds: nextCoIds,
+      coAuthorNames: nextNamesMap,
+      coAuthorList: nextList,
+      coAuthorColors: nextColors,
+      isDuet: nextCoIds.length > 0,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    const inviteRef = db.collection("coauthor_invites").doc(`${storyId}_${targetUserId}`);
+    const inviteSnap = await tx.get(inviteRef);
+    if (inviteSnap.exists) {
+      tx.update(inviteRef, {
+        status: isSelfLeave ? "left" : "removed",
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+  });
+
+  return { success: true, storyId, removedUserId: targetUserId };
+});
+
+/**
+ * Atomic, tamper-proof writer subscription handler.
+ * - Reads authoritative price from the writer's profile server-side (never trusts client price).
+ * - Clamps against the anti-abuse ceiling (max 150 TL -> 75 Codex Coins for TR & Global).
+ * - Prevents accidental double-billing (>3 days left) and seamlessly extends remaining days
+ *   when renewing inside the 3-day pre-expiry window.
  */
 exports.subscribeToWriter = onCall(async (request) => {
   const readerId = verifyUser(request);
-  const {writerId, coinPrice} = request.data || {};
-  if (typeof writerId !== "string" || !writerId || writerId === readerId ||
-      !Number.isInteger(coinPrice) || coinPrice < 1 || coinPrice > 100000) {
+  const { writerId, coinPrice, expectedCoinPrice } = request.data || {};
+  if (typeof writerId !== "string" || !writerId || writerId === readerId) {
     throw new HttpsError("invalid-argument", "Abonelik bilgileri geçersiz.");
   }
 
+  const clientExpected = expectedCoinPrice !== undefined ?
+    Number(expectedCoinPrice) :
+    (coinPrice !== undefined ? Number(coinPrice) : null);
+
+  const economy = await getEconomyConfig(db);
+  const bounds = getEffectiveWriterSubBounds(economy);
   const readerRef = db.collection("users").doc(readerId);
   const writerRef = db.collection("users").doc(writerId);
+  const readerSubRef = readerRef.collection("activeSubscriptions").doc(writerId);
+  const writerSubRef = writerRef.collection("subscribers").doc(readerId);
 
   return db.runTransaction(async (transaction) => {
-    const [readerDoc, writerDoc] = await Promise.all([
+    const [readerDoc, writerDoc, existingSubDoc] = await Promise.all([
       transaction.get(readerRef),
       transaction.get(writerRef),
+      transaction.get(readerSubRef),
     ]);
     if (!readerDoc.exists || !writerDoc.exists) {
       throw new HttpsError("not-found", "Okuyucu veya yazar bulunamadı.");
     }
 
     const readerData = readerDoc.data() || {};
-    const currentCoins = Number.isInteger(readerData.codexCoins) ?
-      readerData.codexCoins : 0;
-    if (currentCoins < coinPrice) {
-      return {success: false, error: "INSUFFICIENT_FUNDS"};
+    const writerData = writerDoc.data() || {};
+    if (writerData.isSubscribedAuthor !== true) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Bu yazar için abonelik sistemi henüz aktif değil.",
+      );
     }
 
-    const expiryDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const expiryTs = admin.firestore.Timestamp.fromDate(expiryDate);
-    const netCoins = Math.round(coinPrice * AUTHOR_REVENUE_SHARE);
+    // Authoritative server-side price, strictly clamped to anti-abuse bounds (5..75 Coins)
+    const authorPrice = resolveWriterSubCoinPrice(writerData, economy);
+    if (
+      authorPrice < bounds.minCoins ||
+      authorPrice > bounds.maxCoins
+    ) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Yazarın abonelik ücreti izin verilen sınırların dışında.",
+      );
+    }
 
-    transaction.update(readerRef, {
-      codexCoins: admin.firestore.FieldValue.increment(-coinPrice),
-    });
+    // Guard against bait-and-switch or client price tampering
+    if (
+      clientExpected !== null &&
+      Number.isFinite(clientExpected) &&
+      Math.floor(clientExpected) !== authorPrice
+    ) {
+      return {
+        success: false,
+        error: "PRICE_CHANGED",
+        currentPrice: authorPrice,
+      };
+    }
+
+    // Double-billing guard & seamless 3-day renewal extension
+    const nowMs = Date.now();
+    const renewalWindowMs = 3 * 24 * 60 * 60 * 1000;
+    let existingExpMs = null;
+    let firstSubscribedAt = admin.firestore.FieldValue.serverTimestamp();
+    if (existingSubDoc.exists) {
+      const existingData = existingSubDoc.data() || {};
+      const rawExp = existingData.expiryDate;
+      const parsedExp = typeof rawExp?.toMillis === "function" ?
+        rawExp.toMillis() :
+        Date.parse(String(rawExp || ""));
+      if (Number.isFinite(parsedExp) && parsedExp > nowMs) {
+        if (parsedExp - nowMs > renewalWindowMs) {
+          return {
+            success: false,
+            error: "ALREADY_SUBSCRIBED",
+            expiryDate: new Date(parsedExp).toISOString(),
+          };
+        }
+        existingExpMs = parsedExp;
+        if (existingData.firstSubscribedAt || existingData.subscribedAt) {
+          firstSubscribedAt =
+            existingData.firstSubscribedAt || existingData.subscribedAt;
+        }
+      }
+    }
+
+    const writerName = String(
+      writerData.name || writerData.username || writerData.displayName ||
+      "Codex Author",
+    ).trim();
+    const writerPic = String(
+      writerData.profilePic || writerData.profilePicUrl || "",
+    );
+    const spend = splitCoinSpend(readerData, authorPrice, economy);
+    if (!spend.ok) {
+      return { success: false, error: "INSUFFICIENT_FUNDS", currentPrice: authorPrice };
+    }
+
+    const baseMs = existingExpMs && existingExpMs > nowMs ? existingExpMs : nowMs;
+    const expiryDate = new Date(baseMs + 30 * 24 * 60 * 60 * 1000);
+    const expiryTs = admin.firestore.Timestamp.fromDate(expiryDate);
+    const netCoins = spend.netAuthorCoins;
+
+    const readerUpdates = {
+      "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
+    };
+    if (spend.paidSpent > 0) {
+      readerUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      readerUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
+    transaction.update(readerRef, readerUpdates);
 
     transaction.update(writerRef, {
       "stats.earnedCoins": admin.firestore.FieldValue.increment(netCoins),
-      "stats.subscriptionRevenue":
-        admin.firestore.FieldValue.increment(netCoins),
+      "stats.subscriptionCoins": admin.firestore.FieldValue.increment(netCoins),
+      "stats.total_sales": admin.firestore.FieldValue.increment(1),
     });
 
-    transaction.set(
-        readerRef.collection("activeSubscriptions").doc(writerId),
-        {
-          writerId: writerId,
-          subscribedAt: admin.firestore.FieldValue.serverTimestamp(),
-          expiryDate: expiryTs,
-          price: coinPrice,
-        },
-    );
+    // Public-safe subscription metadata (visible in user's public "Subscriptions" profile tab)
+    transaction.set(readerSubRef, {
+      writerId: writerId,
+      writerName: writerName,
+      writerPic: writerPic,
+      subscribedAt: admin.firestore.FieldValue.serverTimestamp(),
+      firstSubscribedAt: firstSubscribedAt,
+      expiryDate: expiryTs,
+      status: "active",
+      price: authorPrice,
+      reminder3dSentFor: null,
+    });
 
-    transaction.set(
-        writerRef.collection("subscribers").doc(readerId),
-        {
-          readerId: readerId,
-          readerName: readerData.name || readerData.username ||
-          readerData.displayName || "Anonim",
-          readerPic: readerData.profilePic || readerData.profilePicUrl || "",
-          subscribedAt: admin.firestore.FieldValue.serverTimestamp(),
-          expiryDate: expiryTs,
-          price: coinPrice,
-        },
-    );
+    // Writer-private active subscriber record (powers the writer-only "Abonen" badge)
+    transaction.set(writerSubRef, {
+      readerId: readerId,
+      readerName: readerData.name || readerData.username ||
+        readerData.displayName || "Anonim",
+      readerPic: readerData.profilePic || readerData.profilePicUrl || "",
+      subscribedAt: admin.firestore.FieldValue.serverTimestamp(),
+      firstSubscribedAt: firstSubscribedAt,
+      expiryDate: expiryTs,
+      status: "active",
+      price: authorPrice,
+    });
 
     const txRef = db.collection("transactions").doc();
     transaction.set(txRef, {
       userId: readerId,
       readerId: readerId,
       readerName: String(
-          readerData.name || readerData.username || readerData.displayName || "Bir Okur",
+        readerData.name || readerData.username || readerData.displayName || "Bir Okur",
       ).trim(),
       authorId: writerId,
-      amount: coinPrice,
+      amount: authorPrice,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
       type: "writer_subscription",
+      renewed: Boolean(existingExpMs),
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    return {success: true, expiryDate: expiryDate.toISOString()};
+    return {
+      success: true,
+      renewed: Boolean(existingExpMs),
+      price: authorPrice,
+      expiryDate: expiryDate.toISOString(),
+    };
   });
 });
 
@@ -1344,19 +2139,20 @@ exports.subscribeToWriter = onCall(async (request) => {
  */
 exports.becomePatron = onCall(async (request) => {
   const uid = verifyUser(request);
-  const {storyId, storyTitle, tier, coinAmount} = request.data || {};
-  const validTiers = {silver: 100, gold: 250, diamond: 500};
+  const { storyId, storyTitle, tier, coinAmount } = request.data || {};
+  const validTiers = { silver: 100, gold: 250, diamond: 500 };
   const minCoins = validTiers[tier];
 
   if (typeof storyId !== "string" || !storyId || !minCoins ||
-      !Number.isInteger(coinAmount) || coinAmount < minCoins ||
-      coinAmount > 100000) {
+    !Number.isInteger(coinAmount) || coinAmount < minCoins ||
+    coinAmount > 100000) {
     throw new HttpsError(
-        "invalid-argument",
-        "Destekçi paketi bilgileri geçersiz.",
+      "invalid-argument",
+      "Destekçi paketi bilgileri geçersiz.",
     );
   }
 
+  const economy = await getEconomyConfig(db);
   const userRef = db.collection("users").doc(uid);
   const storyRef = db.collection("stories").doc(storyId);
   const patronRef = storyRef.collection("patrons").doc(uid);
@@ -1374,16 +2170,22 @@ exports.becomePatron = onCall(async (request) => {
     const userData = userDoc.data() || {};
     const storyData = storyDoc.data() || {};
     const authorId = storyData.authorId;
-    const currentCoins = Number.isInteger(userData.codexCoins) ?
-      userData.codexCoins : 0;
-    if (currentCoins < coinAmount) {
-      return {success: false, error: "INSUFFICIENT_FUNDS"};
+    const spend = splitCoinSpend(userData, coinAmount, economy);
+    if (!spend.ok) {
+      return { success: false, error: "INSUFFICIENT_FUNDS" };
     }
 
-    const netCoins = Math.round(coinAmount * AUTHOR_REVENUE_SHARE);
-    transaction.update(userRef, {
-      codexCoins: admin.firestore.FieldValue.increment(-coinAmount),
-    });
+    const netCoins = spend.netAuthorCoins;
+    const patronUserUpdates = {
+      "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
+    };
+    if (spend.paidSpent > 0) {
+      patronUserUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      patronUserUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
+    transaction.update(userRef, patronUserUpdates);
 
     if (typeof authorId === "string" && authorId && authorId !== uid) {
       const authorRef = db.collection("users").doc(authorId);
@@ -1391,6 +2193,7 @@ exports.becomePatron = onCall(async (request) => {
       if (authorDoc.exists) {
         transaction.update(authorRef, {
           "stats.earnedCoins": admin.firestore.FieldValue.increment(netCoins),
+          "stats.total_sales": admin.firestore.FieldValue.increment(1),
         });
       }
     }
@@ -1405,7 +2208,7 @@ exports.becomePatron = onCall(async (request) => {
       pledgedAt: admin.firestore.FieldValue.serverTimestamp(),
       storyTitle: typeof storyTitle === "string" ?
         storyTitle : (storyData.title || ""),
-    }, {merge: true});
+    }, { merge: true });
 
     const storyUpdates = {
       patronagePool: admin.firestore.FieldValue.increment(coinAmount),
@@ -1419,7 +2222,7 @@ exports.becomePatron = onCall(async (request) => {
       storyTitle.trim() :
       String(storyData.title || storyData.name || "Hikaye");
     const readerDisplayName = String(
-        userData.name || userData.username || "Bir Okur",
+      userData.name || userData.username || "Bir Okur",
     ).trim();
 
     const txRef = db.collection("transactions").doc();
@@ -1433,23 +2236,29 @@ exports.becomePatron = onCall(async (request) => {
       storyTitle: resolvedStoryTitle,
       tier: tier,
       amount: coinAmount,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
       type: "patronage",
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    return {success: true, coinsContributed: coinAmount};
+    return { success: true, coinsContributed: coinAmount };
   });
 });
 
 exports.unlockChapter = onCall(async (request) => {
   const readerId = verifyUser(request);
-  const {storyId, chapterId} = request.data || {};
+  const { storyId, chapterId } = request.data || {};
   if (typeof storyId !== "string" || !storyId ||
-      typeof chapterId !== "string" || !chapterId) {
+    typeof chapterId !== "string" || !chapterId) {
     throw new HttpsError("invalid-argument", "Hikaye ve bölüm gerekli.");
   }
+
+  const economy = await getEconomyConfig(db);
 
   return db.runTransaction(async (transaction) => {
     const userRef = db.collection("users").doc(readerId);
@@ -1457,9 +2266,9 @@ exports.unlockChapter = onCall(async (request) => {
     const chapterRef = storyRef.collection("chapters").doc(chapterId);
     // Sort by publishedDate with projection (never reads full chapter body)
     const chaptersQuery = storyRef
-        .collection("chapters")
-        .orderBy("publishedDate")
-        .select("publishedDate", "title", "order", "chapterNumber");
+      .collection("chapters")
+      .orderBy("publishedDate")
+      .select("publishedDate", "title", "order", "chapterNumber");
 
     const [userDoc, storyDoc, chapterDoc, chaptersSnap] = await Promise.all([
       transaction.get(userRef),
@@ -1469,8 +2278,8 @@ exports.unlockChapter = onCall(async (request) => {
     ]);
     if (!userDoc.exists || !storyDoc.exists || !chapterDoc.exists) {
       throw new HttpsError(
-          "not-found",
-          "Kullanıcı, hikaye veya bölüm bulunamadı.",
+        "not-found",
+        "Kullanıcı, hikaye veya bölüm bulunamadı.",
       );
     }
 
@@ -1481,12 +2290,15 @@ exports.unlockChapter = onCall(async (request) => {
     if (!authorId || !authorDoc || !authorDoc.exists || authorId === readerId) {
       throw new HttpsError("failed-precondition", "Hikaye yazarı geçersiz.");
     }
-    const price = Number.isInteger(story.customChapterPrice) ?
+    const rawChapterPrice = Number.isInteger(story.customChapterPrice) ?
       story.customChapterPrice : 5;
-    if (story.isOriginal !== true || price < 1 || price > 100000) {
+    const minChapterPrice = Math.max(1, Number(economy.minChapterPrice || 1));
+    const maxChapterPrice = Math.max(minChapterPrice, Number(economy.maxChapterPrice || 100));
+    const price = Math.min(maxChapterPrice, Math.max(minChapterPrice, rawChapterPrice));
+    if (story.isOriginal !== true || rawChapterPrice < 1 || rawChapterPrice > maxChapterPrice) {
       throw new HttpsError(
-          "failed-precondition",
-          "Bu bölüm ücretli olarak açılamaz.",
+        "failed-precondition",
+        `Bu bölüm ücretli olarak açılamaz (maks. ${maxChapterPrice} Coin).`,
       );
     }
 
@@ -1496,15 +2308,20 @@ exports.unlockChapter = onCall(async (request) => {
       Math.max(0, story.freeChapters) : 3;
     if (chapterIndex < 0 || chapterIndex < freeChapters) {
       throw new HttpsError(
-          "failed-precondition",
-          "Bu bölüm ücretsiz veya geçersiz.",
+        "failed-precondition",
+        "Bu bölüm ücretsiz veya geçersiz.",
       );
     }
 
     const userData = userDoc.data();
-    const currentCoins = Number.isInteger(userData.codexCoins) ?
-      userData.codexCoins : 0;
-    if (currentCoins < price) {
+    const unlockKey = `${storyId}_${chapterId}`;
+    const unlockedMap = userData.unlockedChapters || {};
+    if (unlockedMap[unlockKey] === true || unlockedMap[unlockKey] != null) {
+      return { success: true, message: "Zaten açık." };
+    }
+
+    const spend = splitCoinSpend(userData, price, economy);
+    if (!spend.ok) {
       return {
         success: false,
         error: "INSUFFICIENT_FUNDS",
@@ -1512,21 +2329,21 @@ exports.unlockChapter = onCall(async (request) => {
       };
     }
 
-    const unlockKey = `${storyId}_${chapterId}`;
-    const unlockedMap = userData.unlockedChapters || {};
-    if (unlockedMap[unlockKey] === true || unlockedMap[unlockKey] != null) {
-      return {success: true, message: "Zaten açık."};
-    }
-
-    const netAuthorCoins = Math.round(price * AUTHOR_REVENUE_SHARE);
-
-    transaction.update(userRef, {
-      codexCoins: admin.firestore.FieldValue.increment(-price),
+    const netAuthorCoins = spend.netAuthorCoins;
+    const readerUpdates = {
       [`unlockedChapters.${unlockKey}`]: true,
-    });
+    };
+    if (spend.paidSpent > 0) {
+      readerUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      readerUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
+    transaction.update(userRef, readerUpdates);
 
     transaction.update(authorRef, {
       "stats.earnedCoins": admin.firestore.FieldValue.increment(netAuthorCoins),
+      "stats.total_sales": admin.firestore.FieldValue.increment(1),
     });
 
     const txRef = db.collection("transactions").doc();
@@ -1538,22 +2355,32 @@ exports.unlockChapter = onCall(async (request) => {
       storyTitle: story.title || story.name || "Hikaye",
       chapterTitle: chapterDoc.data().title || "Bölüm",
       amount: price,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       type: "purchase",
     });
 
-    return {success: true};
+    return {
+      success: true,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
+      netAuthorCoins,
+    };
   });
 });
 
 exports.purchaseStory = onCall(async (request) => {
   const readerId = verifyUser(request);
-  const {storyId} = request.data || {};
+  const { storyId } = request.data || {};
   if (typeof storyId !== "string" || !storyId) {
     throw new HttpsError("invalid-argument", "Hikaye gerekli.");
   }
+  const economy = await getEconomyConfig(db);
   const userRef = db.collection("users").doc(readerId);
   const storyRef = db.collection("stories").doc(storyId);
   const purchaseRef = db.collection("purchases").doc();
@@ -1563,9 +2390,9 @@ exports.purchaseStory = onCall(async (request) => {
       transaction.get(userRef),
       transaction.get(storyRef),
       transaction.get(
-          storyRef.collection("chapters")
-              .orderBy("publishedDate")
-              .select("publishedDate", "title"),
+        storyRef.collection("chapters")
+          .orderBy("publishedDate")
+          .select("publishedDate", "title"),
       ),
     ]);
     if (!userDoc.exists || !storyDoc.exists) {
@@ -1575,31 +2402,33 @@ exports.purchaseStory = onCall(async (request) => {
     const story = storyDoc.data();
     const authorId = story.authorId;
     if (story.isOriginal !== true || typeof authorId !== "string" ||
-        !authorId || authorId === readerId) {
+      !authorId || authorId === readerId) {
       throw new HttpsError("failed-precondition", "Bu hikaye satın alınamaz.");
     }
     const freeChapters = Number.isInteger(story.freeChapters) ?
       Math.max(0, story.freeChapters) : 3;
+    const minChapterPrice = Math.max(1, Number(economy.minChapterPrice || 1));
+    const maxChapterPrice = Math.max(minChapterPrice, Number(economy.maxChapterPrice || 100));
     const pricePerChapter = Number.isInteger(story.customChapterPrice) ?
       story.customChapterPrice : 5;
     const discount = Number.isInteger(story.buyAllDiscount) ?
-      Math.min(90, Math.max(0, story.buyAllDiscount)) : 20;
-    if (pricePerChapter < 1 || pricePerChapter > 100000) {
+      Math.min(50, Math.max(0, story.buyAllDiscount)) : 20;
+    if (pricePerChapter < minChapterPrice || pricePerChapter > maxChapterPrice) {
       throw new HttpsError("failed-precondition", "Hikaye fiyatı geçersiz.");
     }
     const unlocked = userData.unlockedChapters || {};
     const chaptersToUnlock = chaptersSnap.docs.slice(freeChapters)
-        .filter((chapter) => unlocked[`${storyId}_${chapter.id}`] == null);
+      .filter((chapter) => unlocked[`${storyId}_${chapter.id}`] == null);
     if (chaptersToUnlock.length === 0) {
-      return {success: true, alreadyUnlocked: true, price: 0};
+      return { success: true, alreadyUnlocked: true, price: 0 };
     }
-    const price = Math.round(
-        chaptersToUnlock.length * pricePerChapter * (1 - discount / 100),
+    const price = Math.max(
+      1,
+      Math.round(chaptersToUnlock.length * pricePerChapter * (1 - discount / 100)),
     );
-    const currentCoins = Number.isInteger(userData.codexCoins) ?
-      userData.codexCoins : 0;
-    if (currentCoins < price) {
-      return {success: false, error: "INSUFFICIENT_FUNDS", price: price};
+    const spend = splitCoinSpend(userData, price, economy);
+    if (!spend.ok) {
+      return { success: false, error: "INSUFFICIENT_FUNDS", price: price };
     }
     const authorRef = db.collection("users").doc(authorId);
     const authorDoc = await transaction.get(authorRef);
@@ -1607,10 +2436,14 @@ exports.purchaseStory = onCall(async (request) => {
       throw new HttpsError("not-found", "Yazar bulunamadı.");
     }
 
-    const netAuthorCoins = Math.round(price * AUTHOR_REVENUE_SHARE);
-    const userUpdates = {
-      codexCoins: admin.firestore.FieldValue.increment(-price),
-    };
+    const netAuthorCoins = spend.netAuthorCoins;
+    const userUpdates = {};
+    if (spend.paidSpent > 0) {
+      userUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      userUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
     for (const chapter of chaptersToUnlock) {
       userUpdates[`unlockedChapters.${storyId}_${chapter.id}`] = {
         unlockedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -1628,12 +2461,31 @@ exports.purchaseStory = onCall(async (request) => {
       storyTitle: story.title || story.name || "Hikaye",
       authorId: authorId,
       price: price,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
       chaptersUnlocked: chaptersToUnlock.length,
       type: "full_purchase",
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    return {success: true, price: price};
+    const txRef = db.collection("transactions").doc();
+    transaction.set(txRef, {
+      userId: readerId,
+      readerId: readerId,
+      readerName: String(
+        userData.name || userData.username || userData.displayName || "Okur",
+      ).trim(),
+      authorId: authorId,
+      storyId: storyId,
+      storyTitle: story.title || story.name || "Hikaye",
+      amount: price,
+      netAmount: netAuthorCoins,
+      chaptersUnlocked: chaptersToUnlock.length,
+      type: "full_purchase",
+      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    return { success: true, price: price };
   });
 });
 
@@ -1642,12 +2494,12 @@ exports.purchaseStory = onCall(async (request) => {
  */
 exports.getChapterContent = onCall(async (request) => {
   const uid = verifyUser(request);
-  const {storyId, chapterId} = request.data || {};
+  const { storyId, chapterId } = request.data || {};
   if (typeof storyId !== "string" || !storyId ||
-      typeof chapterId !== "string" || !chapterId) {
+    typeof chapterId !== "string" || !chapterId) {
     throw new HttpsError(
-        "invalid-argument",
-        "Hikaye ve bölüm kimliği gerekli.",
+      "invalid-argument",
+      "Hikaye ve bölüm kimliği gerekli.",
     );
   }
 
@@ -1666,43 +2518,87 @@ exports.getChapterContent = onCall(async (request) => {
 
   const story = storyDoc.data() || {};
   const chapter = chapterDoc.data() || {};
+  const isStaffOrAuthor = isAuthorOrCoauthor(story, uid);
 
-  if (story.isOriginal === true && !isAuthorOrCoauthor(story, uid)) {
+  let cachedUserDoc = null;
+  const getCallerUser = async () => {
+    if (!cachedUserDoc) {
+      cachedUserDoc = await db.collection("users").doc(uid).get();
+    }
+    return cachedUserDoc.data() || {};
+  };
+
+  if (chapter.isPremiumOnly === true && !isStaffOrAuthor) {
+    const userData = await getCallerUser();
+    const isAdminUser =
+      userData.role === "admin" || userData.isAdmin === true;
+    const authorId = String(story.authorId || "");
+    let isActiveSub = false;
+    if (authorId) {
+      const subDoc = await db
+        .collection("users")
+        .doc(uid)
+        .collection("activeSubscriptions")
+        .doc(authorId)
+        .get();
+      if (subDoc.exists) {
+        const exp = subDoc.data()?.expiryDate;
+        const expMs = typeof exp?.toMillis === "function" ?
+          exp.toMillis() :
+          Date.parse(String(exp || ""));
+        if (Number.isFinite(expMs) && expMs > Date.now()) {
+          isActiveSub = true;
+        }
+      }
+    }
+    if (!isAdminUser && !isActiveSub && !hasActivePremium(userData)) {
+      throw new HttpsError(
+        "permission-denied",
+        "Bu bölüm yalnızca yazar abonelerine veya CODEX PRO üyelerine açıktır.",
+      );
+    }
+  }
+
+  if (story.isOriginal === true && !isStaffOrAuthor) {
     const freeChapters = Number.isInteger(story.freeChapters) ?
       Math.max(0, story.freeChapters) : 3;
     const orderSnap = await storyRef
-        .collection("chapters")
-        .orderBy("publishedDate")
-        .select("publishedDate")
-        .get();
+      .collection("chapters")
+      .orderBy("publishedDate")
+      .select("publishedDate")
+      .get();
     const idx = orderSnap.docs.findIndex((d) => d.id === chapterId);
     if (idx < 0 || idx >= freeChapters) {
       if (!uid) {
         throw new HttpsError(
-            "unauthenticated",
-            "Ücretli bölümü okumak için giriş yapmalısınız.",
+          "unauthenticated",
+          "Ücretli bölümü okumak için giriş yapmalısınız.",
         );
       }
-      const userDoc = await db.collection("users").doc(uid).get();
-      const userData = userDoc.data() || {};
+      const userData = await getCallerUser();
       const unlocked = userData.unlockedChapters || {};
       const isAdminUser =
         userData.role === "admin" || userData.isAdmin === true;
       if (!isAdminUser && unlocked[`${storyId}_${chapterId}`] == null) {
         throw new HttpsError(
-            "permission-denied",
-            "Bu bölümü okumak için kilidini açmalısınız.",
+          "permission-denied",
+          "Bu bölümü okumak için kilidini açmalısınız.",
         );
       }
     }
   }
 
-  const resolvedContent = privateDoc.exists ?
-    privateDoc.data()?.content :
-    chapter.content;
+  const privateData = privateDoc.exists ? (privateDoc.data() || {}) : null;
+  const resolvedContent = privateData ? privateData.content : chapter.content;
+  const resolvedParagraphAuthors = Array.isArray(privateData?.paragraphAuthors) ?
+    privateData.paragraphAuthors :
+    (Array.isArray(chapter.paragraphAuthors) ? chapter.paragraphAuthors : []);
   return {
     title: chapter.title || "",
     content: resolvedContent ?? "",
+    paragraphAuthors: resolvedParagraphAuthors,
+    authorId: String(chapter.authorId || story.authorId || ""),
+    lastEditedBy: String(chapter.lastEditedBy || ""),
   };
 });
 
@@ -1717,10 +2613,10 @@ exports.migratePaidChapterContent = onCall(async (request) => {
     request.data.startAfterId : null;
 
   let query = db
-      .collection("stories")
-      .where("isOriginal", "==", true)
-      .orderBy(admin.firestore.FieldPath.documentId())
-      .limit(batchLimit);
+    .collection("stories")
+    .where("isOriginal", "==", true)
+    .orderBy(admin.firestore.FieldPath.documentId())
+    .limit(batchLimit);
   if (startAfterId) query = query.startAfter(startAfterId);
 
   const storiesSnap = await query.get();
@@ -1730,9 +2626,9 @@ exports.migratePaidChapterContent = onCall(async (request) => {
     const freeChapters = Number.isInteger(storyDoc.data()?.freeChapters) ?
       Math.max(0, storyDoc.data().freeChapters) : 3;
     const chaptersSnap = await storyDoc.ref
-        .collection("chapters")
-        .orderBy("publishedDate")
-        .get();
+      .collection("chapters")
+      .orderBy("publishedDate")
+      .get();
 
     let batch = db.batch();
     let ops = 0;
@@ -1741,12 +2637,12 @@ exports.migratePaidChapterContent = onCall(async (request) => {
       const chData = chDoc.data() || {};
       if (chData.content != null) {
         batch.set(
-            chDoc.ref.collection("private").doc("content"),
-            {
-              content: chData.content,
-              migratedAt: admin.firestore.FieldValue.serverTimestamp(),
-            },
-            {merge: true},
+          chDoc.ref.collection("private").doc("content"),
+          {
+            content: chData.content,
+            migratedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true },
         );
         batch.update(chDoc.ref, {
           content: admin.firestore.FieldValue.delete(),
@@ -1776,13 +2672,14 @@ exports.migratePaidChapterContent = onCall(async (request) => {
 
 exports.giftChapter = onCall(async (request) => {
   const senderId = verifyUser(request);
-  const {receiverId, storyId, chapterId} = request.data || {};
+  const { receiverId, storyId, chapterId } = request.data || {};
   if (typeof receiverId !== "string" || !receiverId ||
-      receiverId === senderId ||
-      typeof storyId !== "string" || !storyId ||
-      typeof chapterId !== "string" || !chapterId) {
+    receiverId === senderId ||
+    typeof storyId !== "string" || !storyId ||
+    typeof chapterId !== "string" || !chapterId) {
     throw new HttpsError("invalid-argument", "Hediye bilgileri geçersiz.");
   }
+  const economy = await getEconomyConfig(db);
   const senderRef = db.collection("users").doc(senderId);
   const receiverRef = db.collection("users").doc(receiverId);
   const storyRef = db.collection("stories").doc(storyId);
@@ -1796,10 +2693,10 @@ exports.giftChapter = onCall(async (request) => {
       transaction.get(chapterRef),
     ]);
     if (!senderDoc.exists || !receiverDoc.exists ||
-        !storyDoc.exists || !chapterDoc.exists) {
+      !storyDoc.exists || !chapterDoc.exists) {
       throw new HttpsError(
-          "not-found",
-          "Kullanıcı, hikaye veya bölüm bulunamadı.",
+        "not-found",
+        "Kullanıcı, hikaye veya bölüm bulunamadı.",
       );
     }
     const story = storyDoc.data();
@@ -1807,21 +2704,20 @@ exports.giftChapter = onCall(async (request) => {
     const price = Number.isInteger(story.customChapterPrice) ?
       story.customChapterPrice : 5;
     if (story.isOriginal !== true || typeof authorId !== "string" ||
-        !authorId || price < 1 || price > 100000) {
+      !authorId || price < 1 || price > 100000) {
       throw new HttpsError(
-          "failed-precondition",
-          "Bu bölüm hediye edilemiyor.",
+        "failed-precondition",
+        "Bu bölüm hediye edilemiyor.",
       );
     }
     const receiverData = receiverDoc.data();
     const unlockKey = `${storyId}_${chapterId}`;
     if (receiverData.unlockedChapters?.[unlockKey] != null) {
-      return {success: false, error: "ALREADY_OWNED"};
+      return { success: false, error: "ALREADY_OWNED" };
     }
     const senderData = senderDoc.data();
-    const coins = Number.isInteger(senderData.codexCoins) ?
-      senderData.codexCoins : 0;
-    if (coins < price) return {success: false, error: "INSUFFICIENT_FUNDS"};
+    const spend = splitCoinSpend(senderData, price, economy);
+    if (!spend.ok) return { success: false, error: "INSUFFICIENT_FUNDS" };
     const authorRef = db.collection("users").doc(authorId);
     let authorDoc;
     if (authorId === senderId) {
@@ -1835,12 +2731,17 @@ exports.giftChapter = onCall(async (request) => {
       throw new HttpsError("not-found", "Yazar bulunamadı.");
     }
 
-    const netAuthorCoins = Math.round(price * AUTHOR_REVENUE_SHARE);
-
-    transaction.update(senderRef, {
-      "codexCoins": admin.firestore.FieldValue.increment(-price),
+    const netAuthorCoins = spend.netAuthorCoins;
+    const senderUpdates = {
       "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
-    });
+    };
+    if (spend.paidSpent > 0) {
+      senderUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      senderUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
+    transaction.update(senderRef, senderUpdates);
     transaction.update(receiverRef, {
       [`unlockedChapters.${unlockKey}`]: {
         unlockedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -1863,23 +2764,27 @@ exports.giftChapter = onCall(async (request) => {
       chapterTitle: chapterDoc.data().title || "Bölüm",
       storyTitle: story.title || story.name || "Hikaye",
       price: price,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    return {success: true, price: price};
+    return { success: true, price: price };
   });
 });
 
 exports.sendTip = onCall(async (request) => {
   const readerId = verifyUser(request);
-  const {authorId, amount, storyTitle, chapterTitle} = request.data || {};
+  const { authorId, amount, storyTitle, chapterTitle } = request.data || {};
   if (typeof authorId !== "string" || !authorId || authorId === readerId ||
-      !Number.isInteger(amount) || amount < 1 || amount > 10000) {
+    !Number.isInteger(amount) || amount < 1 || amount > 10000) {
     throw new HttpsError(
-        "invalid-argument",
-        "Bahşiş tutarı veya yazar geçersiz.",
+      "invalid-argument",
+      "Bahşiş tutarı veya yazar geçersiz.",
     );
   }
+
+  const economy = await getEconomyConfig(db);
 
   return db.runTransaction(async (transaction) => {
     const userRef = db.collection("users").doc(readerId);
@@ -1892,10 +2797,9 @@ exports.sendTip = onCall(async (request) => {
       throw new HttpsError("not-found", "Gönderen veya yazar bulunamadı.");
     }
     const userData = userDoc.data();
-    const currentCoins = Number.isInteger(userData.codexCoins) ?
-      userData.codexCoins : 0;
+    const spend = splitCoinSpend(userData, amount, economy);
 
-    if (currentCoins < amount) {
+    if (!spend.ok) {
       return {
         success: false,
         error: "INSUFFICIENT_FUNDS",
@@ -1903,11 +2807,17 @@ exports.sendTip = onCall(async (request) => {
       };
     }
 
-    const netAuthorCoins = Math.round(amount * AUTHOR_REVENUE_SHARE);
-
-    transaction.update(userRef, {
-      codexCoins: admin.firestore.FieldValue.increment(-amount),
-    });
+    const netAuthorCoins = spend.netAuthorCoins;
+    const tipperUpdates = {
+      "stats.gifts_sent": admin.firestore.FieldValue.increment(1),
+    };
+    if (spend.paidSpent > 0) {
+      tipperUpdates.codexCoins = admin.firestore.FieldValue.increment(-spend.paidSpent);
+    }
+    if (spend.bonusSpent > 0) {
+      tipperUpdates.bonusCoins = admin.firestore.FieldValue.increment(-spend.bonusSpent);
+    }
+    transaction.update(userRef, tipperUpdates);
 
     transaction.update(authorRef, {
       "stats.earnedCoins": admin.firestore.FieldValue.increment(netAuthorCoins),
@@ -1922,13 +2832,17 @@ exports.sendTip = onCall(async (request) => {
       storyTitle: storyTitle || "Genel",
       chapterTitle: chapterTitle || "Bahşiş",
       amount: amount,
+      paidCoinsSpent: spend.paidSpent,
+      bonusCoinsSpent: spend.bonusSpent,
       netAmount: netAuthorCoins,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       type: "tip",
     });
 
-    return {success: true};
+    return { success: true };
   });
 });
 
@@ -1954,6 +2868,7 @@ const STORY_NOTIFICATION_TYPES = new Set([
   "tip",
   "purchase",
   "full_purchase",
+  "smart_discovery",
 ]);
 
 /**
@@ -1970,7 +2885,7 @@ async function deleteStorageUrlIfOwned(rawUrl) {
     if (match[1] !== bucketName) return;
     const objectPath = decodeURIComponent(match[2]);
     if (objectPath) {
-      await bucket.file(objectPath).delete({ignoreNotFound: true});
+      await bucket.file(objectPath).delete({ ignoreNotFound: true });
     }
   } catch (err) {
     console.warn("Storage cleanup skipped:", err?.message || err);
@@ -2003,11 +2918,16 @@ async function createIdempotentNotification({
   targetUserId,
   docId,
   senderId,
-  senderName = "Bir Okur",
+  senderName = "",
   senderImg = "",
   type = "info",
-  title,
-  body,
+  title = "",
+  body = "",
+  titleKey = "",
+  titleVars = null,
+  bodyKey = "",
+  bodyVars = null,
+  targetLang = "",
   relatedId = "",
   storyId = "",
   storyTitle = "",
@@ -2018,29 +2938,75 @@ async function createIdempotentNotification({
 }) {
   if (!targetUserId || !docId || targetUserId === senderId) return false;
   try {
+    let lang = targetLang ? normalizeNotifLang(targetLang) : "";
+    if (!lang && (titleKey || bodyKey || !senderName || !title)) {
+      const targetDoc = await db.collection("users").doc(targetUserId).get()
+        .catch(() => null);
+      lang = extractUserLang(targetDoc?.data());
+    }
+    lang = lang || "en";
+
+    const enrichVars = (v) => {
+      if (!v || typeof v !== "object") return {};
+      const out = { ...v };
+      for (const k of [
+        "senderName",
+        "likerName",
+        "readerName",
+        "followerName",
+        "inviteeName",
+      ]) {
+        if (k in out && !out[k]) {
+          out[k] = getNotifText(lang, "fnNotifDefaultReader");
+        }
+      }
+      for (const k of ["inviterName", "authorName"]) {
+        if (k in out && !out[k]) {
+          out[k] = getNotifText(lang, "fnNotifDefaultAuthor");
+        }
+      }
+      if ("storyTitle" in out && !out.storyTitle) {
+        out.storyTitle = getNotifText(lang, "fnNotifDefaultStory");
+      }
+      if ("chapterTitle" in out && !out.chapterTitle) {
+        out.chapterTitle = getNotifText(lang, "fnNotifDefaultChapter");
+      }
+      return out;
+    };
+
+    const resolvedSenderName = String(
+      senderName || getNotifText(lang, "fnNotifDefaultReader"),
+    );
+    const resolvedTitle = titleKey
+      ? getNotifText(lang, titleKey, enrichVars(titleVars))
+      : String(title || getNotifText(lang, "fnNotifDefaultTitle"));
+    const resolvedBody = bodyKey
+      ? getNotifText(lang, bodyKey, enrichVars(bodyVars))
+      : String(body || "");
+
     await db
-        .collection("users")
-        .doc(targetUserId)
-        .collection("notifications")
-        .doc(docId)
-        .create({
-          senderId: String(senderId || "system"),
-          senderName: String(senderName || "Bir Okur"),
-          senderImg: String(senderImg || ""),
-          type: String(type || "info"),
-          title: String(title || "Yeni Bildirim"),
-          body: String(body || ""),
-          relatedId: String(relatedId || storyId || postId || ""),
-          ...(storyId ? {storyId: String(storyId)} : {}),
-          ...(storyTitle ? {storyTitle: String(storyTitle)} : {}),
-          ...(chapterId ? {chapterId: String(chapterId)} : {}),
-          ...(chapterTitle ? {chapterTitle: String(chapterTitle)} : {}),
-          ...(postId ? {postId: String(postId)} : {}),
-          ...extra,
-          isRead: false,
-          needsUnreadIncrement: true,
-          timestamp: admin.firestore.FieldValue.serverTimestamp(),
-        });
+      .collection("users")
+      .doc(targetUserId)
+      .collection("notifications")
+      .doc(docId)
+      .create({
+        senderId: String(senderId || "system"),
+        senderName: resolvedSenderName,
+        senderImg: String(senderImg || ""),
+        type: String(type || "info"),
+        title: resolvedTitle,
+        body: resolvedBody,
+        relatedId: String(relatedId || storyId || postId || ""),
+        ...(storyId ? { storyId: String(storyId) } : {}),
+        ...(storyTitle ? { storyTitle: String(storyTitle) } : {}),
+        ...(chapterId ? { chapterId: String(chapterId) } : {}),
+        ...(chapterTitle ? { chapterTitle: String(chapterTitle) } : {}),
+        ...(postId ? { postId: String(postId) } : {}),
+        ...extra,
+        isRead: false,
+        needsUnreadIncrement: true,
+        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      });
     return true;
   } catch (err) {
     if (err.code === 6 || String(err.message || "").includes("ALREADY_EXISTS")) {
@@ -2079,16 +3045,16 @@ async function notifyMentionedUsers({
   for (const h of handles) {
     try {
       let snap = await db
-          .collection("users")
-          .where("username", "==", `@${h}`)
-          .limit(1)
-          .get();
+        .collection("users")
+        .where("username", "==", `@${h}`)
+        .limit(1)
+        .get();
       if (snap.empty) {
         snap = await db
-            .collection("users")
-            .where("username", "==", h)
-            .limit(1)
-            .get();
+          .collection("users")
+          .where("username", "==", h)
+          .limit(1)
+          .get();
       }
       if (snap.empty) continue;
       const targetDoc = snap.docs[0];
@@ -2096,17 +3062,19 @@ async function notifyMentionedUsers({
 
       await createIdempotentNotification({
         targetUserId: targetDoc.id,
+        targetLang: extractUserLang(targetDoc.data()),
         docId: `${docIdPrefix}_mention_${targetDoc.id}`,
         senderId,
         senderName,
         senderImg,
         type: "mention",
-        title: "Bahsedildin",
-        body: `${senderName} senden bahsetti: ${snippet}`,
+        titleKey: "fnNotifMentionTitle",
+        bodyKey: "fnNotifMentionBody",
+        bodyVars: { senderName, snippet },
         relatedId,
         storyId,
         chapterId,
-        extra: {mentionContext},
+        extra: { mentionContext },
       });
     } catch (err) {
       console.warn(`Mention lookup error (@${h}):`, err?.message || err);
@@ -2176,23 +3144,43 @@ async function sendMulticastToTokens({
   legacySingleToken,
   title,
   body,
+  imageUrl = "",
   data = {},
   badgeCount = 1,
   channelId = "high_importance_channel",
   queueOnTransientFailure = true,
 }) {
   if (!Array.isArray(tokens) || tokens.length === 0) {
-    return {sent: 0, noToken: true, invalidTokens: [], transientTokens: []};
+    return {
+      sent: 0,
+      noToken: true,
+      invalidTokens: [],
+      transientTokens: [],
+      errors: [],
+    };
   }
 
-  const sanitizedData = {click_action: "FLUTTER_NOTIFICATION_CLICK"};
+  const safeImageUrl =
+    typeof imageUrl === "string" && /^https?:\/\//i.test(imageUrl.trim()) ?
+      imageUrl.trim() :
+      "";
+
+  const sanitizedData = { click_action: "FLUTTER_NOTIFICATION_CLICK" };
   for (const [k, v] of Object.entries(data)) {
     sanitizedData[k] = String(v == null ? "" : v);
   }
+  if (!sanitizedData.title && title) sanitizedData.title = String(title);
+  if (!sanitizedData.body && body) sanitizedData.body = String(body);
 
   const androidNotification = {
     sound: "default",
     channelId: channelId || "high_importance_channel",
+    priority: "max",
+    visibility: "public",
+    defaultSound: true,
+    defaultVibrateTimings: true,
+    color: "#E84A27",
+    ...(safeImageUrl ? { imageUrl: safeImageUrl } : {}),
   };
   if (typeof badgeCount === "number" && Number.isFinite(badgeCount)) {
     androidNotification.notificationCount = Math.max(0, Math.round(badgeCount));
@@ -2200,12 +3188,17 @@ async function sendMulticastToTokens({
 
   const permanentBadTokens = [];
   const transientTokens = [];
+  const errorDetails = [];
   let sentCount = 0;
 
   const dispatchChunk = async (tokenChunk) => {
     const resp = await admin.messaging().sendEachForMulticast({
       tokens: tokenChunk,
-      notification: {title, body},
+      notification: {
+        title,
+        body,
+        ...(safeImageUrl ? { imageUrl: safeImageUrl } : {}),
+      },
       data: sanitizedData,
       apns: {
         headers: {
@@ -2215,17 +3208,25 @@ async function sendMulticastToTokens({
         },
         payload: {
           aps: {
-            alert: {title, body},
+            alert: { title, body },
             badge: typeof badgeCount === "number" ? Math.max(0, badgeCount) : 1,
             sound: "default",
             "mutable-content": 1,
           },
         },
+        ...(safeImageUrl ? { fcmOptions: { imageUrl: safeImageUrl } } : {}),
       },
       android: {
         priority: "high",
         ttl: 86400 * 1000,
         notification: androidNotification,
+      },
+      webpush: {
+        notification: {
+          title,
+          body,
+          ...(safeImageUrl ? { image: safeImageUrl } : {}),
+        },
       },
     });
 
@@ -2234,8 +3235,10 @@ async function sendMulticastToTokens({
       if (item.success) {
         sentCount++;
       } else {
-        const errCode = item.error?.code || "";
+        const errCode = item.error?.code || "unknown";
+        const errMsg = item.error?.message || String(item.error || "");
         const failedToken = tokenChunk[idx];
+        errorDetails.push({ code: errCode, message: errMsg });
         if (PERMANENT_FCM_ERROR_CODES.has(errCode)) {
           permanentBadTokens.push(failedToken);
         } else {
@@ -2256,6 +3259,12 @@ async function sendMulticastToTokens({
     }
   }
 
+  if (errorDetails.length > 0) {
+    console.warn(
+      `[FCM] Delivery warnings for user=${userId}: sent=${sentCount}/${tokens.length}, errors=${JSON.stringify(errorDetails.slice(0, 3))}`,
+    );
+  }
+
   if (permanentBadTokens.length > 0) {
     await cleanupStaleUserTokens(userId, permanentBadTokens, legacySingleToken);
   }
@@ -2267,13 +3276,14 @@ async function sendMulticastToTokens({
         tokens: transientTokens,
         title,
         body,
+        imageUrl: safeImageUrl,
         data: sanitizedData,
         badgeCount: typeof badgeCount === "number" ? badgeCount : 1,
         channelId: channelId || "high_importance_channel",
         status: "pending",
         attempts: 1,
         nextAttemptAt: admin.firestore.Timestamp.fromMillis(
-            Date.now() + 2 * 60 * 1000,
+          Date.now() + 2 * 60 * 1000,
         ),
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
@@ -2287,159 +3297,180 @@ async function sendMulticastToTokens({
     noToken: false,
     invalidTokens: permanentBadTokens,
     transientTokens,
+    errors: errorDetails,
   };
 }
 
 exports.sendPushNotification = onDocumentCreated(
-    "users/{userId}/notifications/{notificationId}",
-    async (event) => {
-      const userId = event.params.userId;
-      const notificationData = event.data?.data();
-      if (!notificationData) return null;
+  "users/{userId}/notifications/{notificationId}",
+  async (event) => {
+    const userId = event.params.userId;
+    const notificationData = event.data?.data();
+    if (!notificationData) return null;
 
-      try {
-        const userRef = db.collection("users").doc(userId);
-        const userDoc = await userRef.get();
-        if (!userDoc.exists) return null;
+    try {
+      const userRef = db.collection("users").doc(userId);
+      const userDoc = await userRef.get();
+      if (!userDoc.exists) return null;
 
-        const userData = userDoc.data() || {};
-        let currentBadgeCount = Number(userData.unreadCount || 0);
+      const userData = userDoc.data() || {};
+      let currentBadgeCount = Number(userData.unreadCount || 0);
 
-        if (notificationData.needsUnreadIncrement === true) {
-          currentBadgeCount += 1;
-          await userRef.update({
-            unreadCount: admin.firestore.FieldValue.increment(1),
-          });
-        }
-
-        const tokens = extractUserTokens(userData);
-        const type = String(notificationData.type || "info");
-        const relatedId = String(notificationData.relatedId || "");
-        const resolvedStoryId = String(
-            notificationData.storyId ||
-          (STORY_NOTIFICATION_TYPES.has(type) ||
-           notificationData.mentionContext === "story_comment" ?
-            relatedId :
-            ""),
-        );
-        const resolvedChatId = String(
-            notificationData.chatId || (type === "chat" ? relatedId : ""),
-        );
-        const title = String(notificationData.title || "Yeni Bildirim");
-        const body = String(notificationData.body || "Yeni bir etkileşim var.");
-        const channelId = type === "chat" ?
-          "chat_messages_channel" :
-          "high_importance_channel";
-
-        if (tokens.length === 0) {
-          await event.data.ref.update({
-            deliveryStatus: "no_token",
-            needsUnreadIncrement: admin.firestore.FieldValue.delete(),
-          }).catch(() => {});
-          return {success: false, reason: "no_token"};
-        }
-
-        const result = await sendMulticastToTokens({
-          userId,
-          tokens,
-          legacySingleToken: userData.fcmToken,
-          title,
-          body,
-          badgeCount: currentBadgeCount,
-          channelId,
-          data: {
-            type,
-            relatedId,
-            storyId: resolvedStoryId,
-            chatId: resolvedChatId,
-            chapterId: String(notificationData.chapterId || ""),
-            storyTitle: String(notificationData.storyTitle || ""),
-            userId: String(notificationData.senderId || ""),
-            senderId: String(notificationData.senderId || ""),
-            senderImg: String(notificationData.senderImg || ""),
-          },
+      if (notificationData.needsUnreadIncrement === true) {
+        currentBadgeCount += 1;
+        await userRef.update({
+          unreadCount: admin.firestore.FieldValue.increment(1),
         });
-
-        await event.data.ref.update({
-          deliveryStatus: result.sent > 0 ?
-            "delivered" :
-            (result.transientTokens.length > 0 ? "retrying" : "failed"),
-          deliveredDevices: result.sent,
-          needsUnreadIncrement: admin.firestore.FieldValue.delete(),
-        }).catch(() => {});
-
-        return {success: result.sent > 0, ...result};
-      } catch (error) {
-        console.error(`Bildirim gönderme hatası (${userId}):`, error);
-        return {error: error.message || String(error)};
       }
-    },
+
+      const tokens = extractUserTokens(userData);
+      const type = String(notificationData.type || "info");
+      const relatedId = String(notificationData.relatedId || "");
+      const resolvedStoryId = String(
+        notificationData.storyId ||
+        (STORY_NOTIFICATION_TYPES.has(type) ||
+          notificationData.mentionContext === "story_comment" ?
+          relatedId :
+          ""),
+      );
+      const resolvedChatId = String(
+        notificationData.chatId || (type === "chat" ? relatedId : ""),
+      );
+      const title = String(notificationData.title || "Yeni Bildirim");
+      const body = String(
+        notificationData.body ||
+        notificationData.message ||
+        notificationData.content ||
+        "Yeni bir etkileşim var.",
+      );
+      const imageUrl = String(
+        notificationData.storyImg ||
+        notificationData.coverUrl ||
+        notificationData.imageUrl ||
+        "",
+      );
+      const channelId = type === "chat" ?
+        "chat_messages_channel" :
+        "high_importance_channel";
+
+      if (tokens.length === 0) {
+        console.log(`[FCM] no_token for user=${userId} type=${type}`);
+        await event.data.ref.update({
+          deliveryStatus: "no_token",
+          deliveryError: "NO_FCM_TOKEN_ON_USER_DOC",
+          needsUnreadIncrement: admin.firestore.FieldValue.delete(),
+        }).catch(() => { });
+        return { success: false, reason: "no_token" };
+      }
+
+      const result = await sendMulticastToTokens({
+        userId,
+        tokens,
+        legacySingleToken: userData.fcmToken,
+        title,
+        body,
+        imageUrl,
+        badgeCount: currentBadgeCount,
+        channelId,
+        data: {
+          type,
+          relatedId,
+          storyId: resolvedStoryId,
+          storyImg: imageUrl,
+          chatId: resolvedChatId,
+          chapterId: String(notificationData.chapterId || ""),
+          storyTitle: String(notificationData.storyTitle || ""),
+          userId: String(notificationData.senderId || ""),
+          senderId: String(notificationData.senderId || ""),
+          senderImg: String(notificationData.senderImg || ""),
+        },
+      });
+
+      const firstErr = Array.isArray(result.errors) && result.errors.length > 0 ?
+        `${result.errors[0].code}: ${result.errors[0].message}`.slice(0, 240) :
+        null;
+
+      await event.data.ref.update({
+        deliveryStatus: result.sent > 0 ?
+          "delivered" :
+          (result.transientTokens.length > 0 ? "retrying" : "failed"),
+        deliveredDevices: result.sent,
+        ...(firstErr && result.sent === 0 ? { deliveryError: firstErr } : {}),
+        needsUnreadIncrement: admin.firestore.FieldValue.delete(),
+      }).catch(() => { });
+
+      return { success: result.sent > 0, ...result };
+    } catch (error) {
+      console.error(`Bildirim gönderme hatası (${userId}):`, error);
+      return { error: error.message || String(error) };
+    }
+  },
 );
 
 /**
  * Retries transient FCM failures with exponential backoff (up to 3 attempts).
  */
 exports.retryFailedNotifications = onSchedule(
-    "every 10 minutes",
-    async () => {
-      const now = admin.firestore.Timestamp.now();
-      const snap = await db.collection("notification_retry_queue")
-          .where("status", "==", "pending")
-          .where("nextAttemptAt", "<=", now)
-          .limit(100)
-          .get();
+  "every 10 minutes",
+  async () => {
+    const now = admin.firestore.Timestamp.now();
+    const snap = await db.collection("notification_retry_queue")
+      .where("status", "==", "pending")
+      .where("nextAttemptAt", "<=", now)
+      .limit(100)
+      .get();
 
-      if (snap.empty) return;
+    if (snap.empty) return;
 
-      for (const doc of snap.docs) {
-        const item = doc.data() || {};
-        const attempts = Number(item.attempts || 1);
-        const userId = item.userId;
-        const tokens = Array.isArray(item.tokens) ? item.tokens : [];
-        if (!userId || tokens.length === 0) {
-          await doc.ref.update({status: "dropped"});
-          continue;
-        }
-
-        const userDoc = await db.collection("users").doc(userId).get();
-        const userData = userDoc.data() || {};
-        const result = await sendMulticastToTokens({
-          userId,
-          tokens,
-          legacySingleToken: userData.fcmToken,
-          title: String(item.title || "Codex"),
-          body: String(item.body || ""),
-          data: item.data || {},
-          badgeCount: Number(item.badgeCount || 1),
-          channelId: String(item.channelId || "high_importance_channel"),
-          queueOnTransientFailure: false,
-        });
-
-        if (result.sent > 0 || result.transientTokens.length === 0) {
-          await doc.ref.update({
-            status: result.sent > 0 ? "delivered" : "dropped_invalid_tokens",
-            deliveredDevices: result.sent,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        } else if (attempts >= 3) {
-          await doc.ref.update({
-            status: "failed",
-            attempts: attempts + 1,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        } else {
-          const delayMs = attempts === 1 ? 5 * 60 * 1000 : 20 * 60 * 1000;
-          await doc.ref.update({
-            attempts: attempts + 1,
-            tokens: result.transientTokens,
-            nextAttemptAt: admin.firestore.Timestamp.fromMillis(
-                Date.now() + delayMs,
-            ),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        }
+    for (const doc of snap.docs) {
+      const item = doc.data() || {};
+      const attempts = Number(item.attempts || 1);
+      const userId = item.userId;
+      const tokens = Array.isArray(item.tokens) ? item.tokens : [];
+      if (!userId || tokens.length === 0) {
+        await doc.ref.update({ status: "dropped" });
+        continue;
       }
-    },
+
+      const userDoc = await db.collection("users").doc(userId).get();
+      const userData = userDoc.data() || {};
+      const result = await sendMulticastToTokens({
+        userId,
+        tokens,
+        legacySingleToken: userData.fcmToken,
+        title: String(item.title || "Codex"),
+        body: String(item.body || ""),
+        data: item.data || {},
+        badgeCount: Number(item.badgeCount || 1),
+        channelId: String(item.channelId || "high_importance_channel"),
+        queueOnTransientFailure: false,
+      });
+
+      if (result.sent > 0 || result.transientTokens.length === 0) {
+        await doc.ref.update({
+          status: result.sent > 0 ? "delivered" : "dropped_invalid_tokens",
+          deliveredDevices: result.sent,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      } else if (attempts >= 3) {
+        await doc.ref.update({
+          status: "failed",
+          attempts: attempts + 1,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      } else {
+        const delayMs = attempts === 1 ? 5 * 60 * 1000 : 20 * 60 * 1000;
+        await doc.ref.update({
+          attempts: attempts + 1,
+          tokens: result.transientTokens,
+          nextAttemptAt: admin.firestore.Timestamp.fromMillis(
+            Date.now() + delayMs,
+          ),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+    }
+  },
 );
 
 /**
@@ -2447,56 +3478,56 @@ exports.retryFailedNotifications = onSchedule(
  * in-app notification if client disconnected before creating it.
  */
 exports.onChatMessageCreated = onDocumentCreated(
-    "chats/{chatId}/messages/{messageId}",
-    async (event) => {
-      const msg = event.data?.data();
-      if (!msg) return null;
+  "chats/{chatId}/messages/{messageId}",
+  async (event) => {
+    const msg = event.data?.data();
+    if (!msg) return null;
 
-      const senderId = String(msg.senderId || "");
-      const receiverId = String(msg.receiverId || "");
-      if (!senderId || !receiverId || senderId === receiverId) return null;
+    const senderId = String(msg.senderId || "");
+    const receiverId = String(msg.receiverId || "");
+    if (!senderId || !receiverId || senderId === receiverId) return null;
 
-      const {chatId, messageId} = event.params;
-      const notifRef = db.collection("users").doc(receiverId)
-          .collection("notifications").doc(`chat_msg_${messageId}`);
+    const { chatId, messageId } = event.params;
+    const notifRef = db.collection("users").doc(receiverId)
+      .collection("notifications").doc(`chat_msg_${messageId}`);
 
-      try {
-        const senderDoc = await db.collection("users").doc(senderId).get();
-        const senderData = senderDoc.data() || {};
-        const senderName = String(senderData.name || "Yeni Mesaj");
-        const senderImg = String(senderData.profilePic || "");
-        const type = String(msg.type || "text");
-        const body = type === "image" ?
-          "📸 Fotoğraf gönderdi" :
-          (type === "teaser" ? "Sana bir hikaye gönderdi." :
-            String(msg.content || "Yeni mesaj"));
+    try {
+      const senderDoc = await db.collection("users").doc(senderId).get();
+      const senderData = senderDoc.data() || {};
+      const senderName = String(senderData.name || "Yeni Mesaj");
+      const senderImg = String(senderData.profilePic || "");
+      const type = String(msg.type || "text");
+      const body = type === "image" ?
+        "📸 Fotoğraf gönderdi" :
+        (type === "teaser" ? "Sana bir hikaye gönderdi." :
+          String(msg.content || "Yeni mesaj"));
 
-        await notifRef.create({
-          senderId,
-          title: senderName,
-          body,
-          type: "chat",
-          senderName,
-          senderImg,
-          relatedId: chatId,
-          chatId,
-          isRead: false,
-          needsUnreadIncrement: true,
-          timestamp: admin.firestore.FieldValue.serverTimestamp(),
-        });
+      await notifRef.create({
+        senderId,
+        title: senderName,
+        body,
+        type: "chat",
+        senderName,
+        senderImg,
+        relatedId: chatId,
+        chatId,
+        isRead: false,
+        needsUnreadIncrement: true,
+        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      });
 
-        await db.collection("users").doc(receiverId).update({
-          unreadMessagesCount: admin.firestore.FieldValue.increment(1),
-        }).catch(() => {});
-      } catch (err) {
-        // ALREADY_EXISTS (code 6) means client ChatService already created it cleanly
-        if (err.code !== 6 &&
-            !String(err.message || "").includes("ALREADY_EXISTS")) {
-          console.error("Chat message safety-net notification error:", err);
-        }
+      await db.collection("users").doc(receiverId).update({
+        unreadMessagesCount: admin.firestore.FieldValue.increment(1),
+      }).catch(() => { });
+    } catch (err) {
+      // ALREADY_EXISTS (code 6) means client ChatService already created it cleanly
+      if (err.code !== 6 &&
+        !String(err.message || "").includes("ALREADY_EXISTS")) {
+        console.error("Chat message safety-net notification error:", err);
       }
-      return null;
-    },
+    }
+    return null;
+  },
 );
 
 /**
@@ -2504,685 +3535,695 @@ exports.onChatMessageCreated = onDocumentCreated(
  * even if the commenter loses network right after posting.
  */
 exports.onStoryCommentCreated = onDocumentCreated(
-    "stories/{storyId}/comments/{commentId}",
-    async (event) => {
-      const comment = event.data?.data();
-      if (!comment) return null;
+  "stories/{storyId}/comments/{commentId}",
+  async (event) => {
+    const comment = event.data?.data();
+    if (!comment) return null;
 
-      const {storyId, commentId} = event.params;
-      const commenterId = String(comment.userId || "");
-      if (!commenterId) return null;
+    const { storyId, commentId } = event.params;
+    const commenterId = String(comment.userId || "");
+    if (!commenterId) return null;
 
-      try {
-        const storyDoc = await db.collection("stories").doc(storyId).get();
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        if (!authorId || authorId === commenterId) return null;
+    try {
+      const storyDoc = await db.collection("stories").doc(storyId).get();
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      if (!authorId || authorId === commenterId) return null;
 
-        const commenterName = String(comment.userName || "Bir okur");
-        const text = String(comment.text || "").trim();
-        const notifRef = db.collection("users").doc(authorId)
-            .collection("notifications").doc(`story_comment_${commentId}`);
+      const commenterName = String(comment.userName || "").trim();
+      const text = String(comment.text || "").trim();
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `story_comment_${commentId}`,
+        senderId: commenterId,
+        senderName: commenterName,
+        senderImg: String(comment.userPic || ""),
+        type: "comment",
+        titleKey: "fnNotifNewCommentTitle",
+        body: commenterName ? `${commenterName}: ${text}` : text,
+        relatedId: storyId,
+        storyId,
+        storyTitle: String(story.title || ""),
+        chapterId: String(comment.chapterId || ""),
+      });
 
-        await notifRef.create({
-          senderId: commenterId,
-          title: "Yeni Yorum 💬",
-          body: `${commenterName}: ${text}`,
-          type: "comment",
-          senderName: commenterName,
-          senderImg: String(comment.userPic || ""),
-          relatedId: storyId,
-          storyId,
-          storyTitle: String(story.title || ""),
-          chapterId: String(comment.chapterId || ""),
-          isRead: false,
-          needsUnreadIncrement: true,
-          timestamp: admin.firestore.FieldValue.serverTimestamp(),
-        });
-
-        await notifyMentionedUsers({
-          content: text,
-          mentionContext: "story_comment",
-          senderId: commenterId,
-          senderName: commenterName,
-          senderImg: String(comment.userPic || ""),
-          relatedId: storyId,
-          storyId,
-          chapterId: String(comment.chapterId || ""),
-          docIdPrefix: `sc_${commentId}`,
-        });
-      } catch (err) {
-        if (err.code !== 6 &&
-            !String(err.message || "").includes("ALREADY_EXISTS")) {
-          console.error("Story comment safety-net notification error:", err);
-        }
+      await notifyMentionedUsers({
+        content: text,
+        mentionContext: "story_comment",
+        senderId: commenterId,
+        senderName: commenterName,
+        senderImg: String(comment.userPic || ""),
+        relatedId: storyId,
+        storyId,
+        chapterId: String(comment.chapterId || ""),
+        docIdPrefix: `sc_${commentId}`,
+      });
+    } catch (err) {
+      if (err.code !== 6 &&
+        !String(err.message || "").includes("ALREADY_EXISTS")) {
+        console.error("Story comment safety-net notification error:", err);
       }
-      return null;
-    },
+    }
+    return null;
+  },
 );
 
 /**
  * Guarantees author + mention notifications for chapter comments (Web & Mobile).
  */
 exports.onChapterCommentCreated = onDocumentCreated(
-    "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
-    async (event) => {
-      const comment = event.data?.data();
-      if (!comment) return null;
-      const {storyId, chapterId, commentId} = event.params;
-      const commenterId = String(comment.userId || "");
-      if (!commenterId) return null;
+  "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
+  async (event) => {
+    const comment = event.data?.data();
+    if (!comment) return null;
+    const { storyId, chapterId, commentId } = event.params;
+    const commenterId = String(comment.userId || "");
+    if (!commenterId) return null;
 
-      try {
-        const storyDoc = await db.collection("stories").doc(storyId).get();
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        const commenterName = String(comment.userName || "Bir Okur");
-        const commenterPic = String(comment.userPic || "");
-        const text = String(comment.text || "").trim();
-        const isInline = comment.paragraphIndex !== undefined &&
-          comment.paragraphIndex !== null;
+    try {
+      const storyDoc = await db.collection("stories").doc(storyId).get();
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      const commenterName = String(comment.userName || "").trim();
+      const commenterPic = String(comment.userPic || "");
+      const text = String(comment.text || "").trim();
+      const isInline = comment.paragraphIndex !== undefined &&
+        comment.paragraphIndex !== null;
 
-        if (authorId && authorId !== commenterId) {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `chapter_comment_${commentId}`,
-            senderId: commenterId,
-            senderName: commenterName,
-            senderImg: commenterPic,
-            type: isInline ? "inline_comment" : "comment",
-            title: isInline ? "Paragrafa Yeni Yorum" : "Bölüme Yeni Yorum",
-            body: `${commenterName}: ${text}`,
-            relatedId: storyId,
-            storyId,
-            storyTitle: String(story.title || ""),
-            chapterId,
-          });
-        }
-
-        await notifyMentionedUsers({
-          content: text,
-          mentionContext: "story_comment",
+      if (authorId && authorId !== commenterId) {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `chapter_comment_${commentId}`,
           senderId: commenterId,
           senderName: commenterName,
           senderImg: commenterPic,
+          type: isInline ? "inline_comment" : "comment",
+          titleKey: isInline
+            ? "fnNotifParagraphCommentTitle"
+            : "fnNotifChapterCommentTitle",
+          body: commenterName ? `${commenterName}: ${text}` : text,
           relatedId: storyId,
           storyId,
+          storyTitle: String(story.title || ""),
           chapterId,
-          docIdPrefix: `cc_${commentId}`,
         });
-      } catch (err) {
-        console.error("onChapterCommentCreated notification error:", err);
       }
-      return null;
-    },
+
+      await notifyMentionedUsers({
+        content: text,
+        mentionContext: "story_comment",
+        senderId: commenterId,
+        senderName: commenterName,
+        senderImg: commenterPic,
+        relatedId: storyId,
+        storyId,
+        chapterId,
+        docIdPrefix: `cc_${commentId}`,
+      });
+    } catch (err) {
+      console.error("onChapterCommentCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Guarantees notifications for inline paragraph comments (`inline_comments`).
  */
 exports.onInlineCommentCreated = onDocumentCreated(
-    "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
-    async (event) => {
-      const comment = event.data?.data();
-      if (!comment) return null;
-      const {storyId, chapterId, inlineCommentId} = event.params;
-      const commenterId = String(comment.userId || "");
-      if (!commenterId) return null;
+  "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
+  async (event) => {
+    const comment = event.data?.data();
+    if (!comment) return null;
+    const { storyId, chapterId, inlineCommentId } = event.params;
+    const commenterId = String(comment.userId || "");
+    if (!commenterId) return null;
 
-      try {
-        const storyDoc = await db.collection("stories").doc(storyId).get();
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        const commenterName = String(comment.userName || "Bir Okur");
-        const commenterPic = String(comment.userPic || "");
-        const text = String(comment.text || "").trim();
+    try {
+      const storyDoc = await db.collection("stories").doc(storyId).get();
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      const commenterName = String(comment.userName || "").trim();
+      const commenterPic = String(comment.userPic || "");
+      const text = String(comment.text || "").trim();
 
-        if (authorId && authorId !== commenterId) {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `inline_comment_${inlineCommentId}`,
-            senderId: commenterId,
-            senderName: commenterName,
-            senderImg: commenterPic,
-            type: "inline_comment",
-            title: "Satır İçi Yorum",
-            body: `${commenterName}: ${text}`,
-            relatedId: storyId,
-            storyId,
-            storyTitle: String(story.title || ""),
-            chapterId,
-          });
-        }
-
-        await notifyMentionedUsers({
-          content: text,
-          mentionContext: "story_comment",
+      if (authorId && authorId !== commenterId) {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `inline_comment_${inlineCommentId}`,
           senderId: commenterId,
           senderName: commenterName,
           senderImg: commenterPic,
+          type: "inline_comment",
+          titleKey: "fnNotifInlineCommentTitle",
+          body: commenterName ? `${commenterName}: ${text}` : text,
           relatedId: storyId,
           storyId,
+          storyTitle: String(story.title || ""),
           chapterId,
-          docIdPrefix: `ic_${inlineCommentId}`,
         });
-      } catch (err) {
-        console.error("onInlineCommentCreated notification error:", err);
       }
-      return null;
-    },
+
+      await notifyMentionedUsers({
+        content: text,
+        mentionContext: "story_comment",
+        senderId: commenterId,
+        senderName: commenterName,
+        senderImg: commenterPic,
+        relatedId: storyId,
+        storyId,
+        chapterId,
+        docIdPrefix: `ic_${inlineCommentId}`,
+      });
+    } catch (err) {
+      console.error("onInlineCommentCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies story author when a story receives a like (Web & Mobile).
  */
 exports.onStoryLikeCreated = onDocumentCreated(
-    "stories/{storyId}/likes/{userId}",
-    async (event) => {
-      const {storyId, userId} = event.params;
-      try {
-        const [storyDoc, likerDoc] = await Promise.all([
-          db.collection("stories").doc(storyId).get(),
-          db.collection("users").doc(userId).get(),
-        ]);
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        if (!authorId || authorId === userId) return null;
-        const liker = likerDoc.data() || {};
-        const likerName = String(liker.name || liker.username || "Bir Okur");
-        const likerImg = String(liker.profilePic || "");
-        const storyTitle = String(story.title || "Hikaye");
+  "stories/{storyId}/likes/{userId}",
+  async (event) => {
+    const { storyId, userId } = event.params;
+    try {
+      const [storyDoc, likerDoc] = await Promise.all([
+        db.collection("stories").doc(storyId).get(),
+        db.collection("users").doc(userId).get(),
+      ]);
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      if (!authorId || authorId === userId) return null;
+      const liker = likerDoc.data() || {};
+      const likerName = String(liker.name || liker.username || "").trim();
+      const likerImg = String(liker.profilePic || "");
+      const storyTitle = String(story.title || "").trim();
 
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `story_like_${storyId}_${userId}`,
-          senderId: userId,
-          senderName: likerName,
-          senderImg: likerImg,
-          type: "story_like",
-          title: "Hikayen Beğenildi",
-          body: `${likerName}, "${storyTitle}" hikayeni beğendi.`,
-          relatedId: storyId,
-          storyId,
-          storyTitle,
-        });
-      } catch (err) {
-        console.error("onStoryLikeCreated notification error:", err);
-      }
-      return null;
-    },
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `story_like_${storyId}_${userId}`,
+        senderId: userId,
+        senderName: likerName,
+        senderImg: likerImg,
+        type: "story_like",
+        titleKey: "fnNotifStoryLikedTitle",
+        bodyKey: "fnNotifStoryLikedBody",
+        bodyVars: { likerName, storyTitle },
+        relatedId: storyId,
+        storyId,
+        storyTitle,
+      });
+    } catch (err) {
+      console.error("onStoryLikeCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies story author when a chapter receives a like (Web & Mobile).
  */
 exports.onChapterLikeCreated = onDocumentCreated(
-    "stories/{storyId}/chapters/{chapterId}/chapter_likes/{userId}",
-    async (event) => {
-      const {storyId, chapterId, userId} = event.params;
-      try {
-        const [storyDoc, chapterDoc, likerDoc] = await Promise.all([
-          db.collection("stories").doc(storyId).get(),
-          db.collection("stories").doc(storyId).collection("chapters").doc(chapterId).get(),
-          db.collection("users").doc(userId).get(),
-        ]);
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        if (!authorId || authorId === userId) return null;
-        const liker = likerDoc.data() || {};
-        const likerName = String(liker.name || liker.username || "Bir Okur");
-        const likerImg = String(liker.profilePic || "");
-        const storyTitle = String(story.title || "Hikaye");
-        const chapTitle = String(chapterDoc.data()?.title || "Bölüm");
+  "stories/{storyId}/chapters/{chapterId}/chapter_likes/{userId}",
+  async (event) => {
+    const { storyId, chapterId, userId } = event.params;
+    try {
+      const [storyDoc, chapterDoc, likerDoc] = await Promise.all([
+        db.collection("stories").doc(storyId).get(),
+        db.collection("stories").doc(storyId).collection("chapters").doc(chapterId).get(),
+        db.collection("users").doc(userId).get(),
+      ]);
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      if (!authorId || authorId === userId) return null;
+      const liker = likerDoc.data() || {};
+      const likerName = String(liker.name || liker.username || "").trim();
+      const likerImg = String(liker.profilePic || "");
+      const storyTitle = String(story.title || "").trim();
+      const chapTitle = String(chapterDoc.data()?.title || "").trim();
 
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `chap_like_${chapterId}_${userId}`,
-          senderId: userId,
-          senderName: likerName,
-          senderImg: likerImg,
-          type: "story_like",
-          title: "Bölümün Beğenildi",
-          body: `${likerName}, "${storyTitle}" (${chapTitle}) bölümünü beğendi.`,
-          relatedId: storyId,
-          storyId,
-          storyTitle,
-          chapterId,
-          chapterTitle: chapTitle,
-        });
-      } catch (err) {
-        console.error("onChapterLikeCreated notification error:", err);
-      }
-      return null;
-    },
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `chap_like_${chapterId}_${userId}`,
+        senderId: userId,
+        senderName: likerName,
+        senderImg: likerImg,
+        type: "story_like",
+        titleKey: "fnNotifChapterLikedTitle",
+        bodyKey: "fnNotifChapterLikedBody",
+        bodyVars: { likerName, storyTitle, chapterTitle: chapTitle },
+        relatedId: storyId,
+        storyId,
+        storyTitle,
+        chapterId,
+        chapterTitle: chapTitle,
+      });
+    } catch (err) {
+      console.error("onChapterLikeCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies story author when a reader adds the story to their library.
  */
 exports.onLibraryStoryAdded = onDocumentCreated(
-    "users/{userId}/library/{storyId}",
-    async (event) => {
-      const {userId, storyId} = event.params;
-      try {
-        const [storyDoc, readerDoc] = await Promise.all([
-          db.collection("stories").doc(storyId).get(),
-          db.collection("users").doc(userId).get(),
-        ]);
-        if (!storyDoc.exists) return null;
-        const story = storyDoc.data() || {};
-        const authorId = String(story.authorId || "");
-        if (!authorId || authorId === userId) return null;
-        const reader = readerDoc.data() || {};
-        const readerName = String(reader.name || reader.username || "Bir Okur");
-        const readerImg = String(reader.profilePic || "");
-        const storyTitle = String(story.title || "Hikaye");
+  "users/{userId}/library/{storyId}",
+  async (event) => {
+    const { userId, storyId } = event.params;
+    try {
+      const [storyDoc, readerDoc] = await Promise.all([
+        db.collection("stories").doc(storyId).get(),
+        db.collection("users").doc(userId).get(),
+      ]);
+      if (!storyDoc.exists) return null;
+      const story = storyDoc.data() || {};
+      const authorId = String(story.authorId || "");
+      if (!authorId || authorId === userId) return null;
+      const reader = readerDoc.data() || {};
+      const readerName = String(reader.name || reader.username || "").trim();
+      const readerImg = String(reader.profilePic || "");
+      const storyTitle = String(story.title || "").trim();
 
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `lib_add_${storyId}_${userId}`,
-          senderId: userId,
-          senderName: readerName,
-          senderImg: readerImg,
-          type: "library_add",
-          title: "Kütüphaneye Eklendi",
-          body: `${readerName}, "${storyTitle}" hikayeni kütüphanesine ekledi.`,
-          relatedId: storyId,
-          storyId,
-          storyTitle,
-        });
-      } catch (err) {
-        console.error("onLibraryStoryAdded notification error:", err);
-      }
-      return null;
-    },
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `lib_add_${storyId}_${userId}`,
+        senderId: userId,
+        senderName: readerName,
+        senderImg: readerImg,
+        type: "library_add",
+        titleKey: "fnNotifLibraryAddedTitle",
+        bodyKey: "fnNotifLibraryAddedBody",
+        bodyVars: { readerName, storyTitle },
+        relatedId: storyId,
+        storyId,
+        storyTitle,
+      });
+    } catch (err) {
+      console.error("onLibraryStoryAdded notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Safety-net follower notification trigger for both Web and Mobile follows.
  */
 exports.onFollowerCreated = onDocumentCreated(
-    "users/{userId}/followers/{followerId}",
-    async (event) => {
-      const {userId, followerId} = event.params;
-      if (!userId || !followerId || userId === followerId) return null;
-      try {
-        const followerDoc = await db.collection("users").doc(followerId).get();
-        const fData = followerDoc.data() || {};
-        const followerName = String(fData.name || fData.username || "Bir Okur");
-        const followerImg = String(fData.profilePic || "");
+  "users/{userId}/followers/{followerId}",
+  async (event) => {
+    const { userId, followerId } = event.params;
+    if (!userId || !followerId || userId === followerId) return null;
+    try {
+      const followerDoc = await db.collection("users").doc(followerId).get();
+      const fData = followerDoc.data() || {};
+      const followerName = String(fData.name || fData.username || "").trim();
+      const followerImg = String(fData.profilePic || "");
 
-        await createIdempotentNotification({
-          targetUserId: userId,
-          docId: `follow_${userId}_${followerId}`,
-          senderId: followerId,
-          senderName: followerName,
-          senderImg: followerImg,
-          type: "follow",
-          title: `${followerName} seni takip etmeye başladı`,
-          body: `${followerName} seni takip etmeye başladı.`,
-          relatedId: followerId,
-        });
-      } catch (err) {
-        console.error("onFollowerCreated notification error:", err);
-      }
-      return null;
-    },
+      await createIdempotentNotification({
+        targetUserId: userId,
+        docId: `follow_${userId}_${followerId}`,
+        senderId: followerId,
+        senderName: followerName,
+        senderImg: followerImg,
+        type: "follow",
+        titleKey: "fnNotifNewFollowerTitle",
+        titleVars: { followerName },
+        bodyKey: "fnNotifNewFollowerBody",
+        bodyVars: { followerName },
+        relatedId: followerId,
+      });
+    } catch (err) {
+      console.error("onFollowerCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies discussion author on comment & handles @mentions.
  */
 exports.onDiscussionCommentCreated = onDocumentCreated(
-    "discussions/{postId}/comments/{commentId}",
-    async (event) => {
-      const comment = event.data?.data();
-      if (!comment) return null;
-      const {postId, commentId} = event.params;
-      const authorId = String(comment.authorId || comment.userId || "");
-      if (!authorId) return null;
+  "discussions/{postId}/comments/{commentId}",
+  async (event) => {
+    const comment = event.data?.data();
+    if (!comment) return null;
+    const { postId, commentId } = event.params;
+    const authorId = String(comment.authorId || comment.userId || "");
+    if (!authorId) return null;
 
-      try {
-        const postDoc = await db.collection("discussions").doc(postId).get();
-        if (!postDoc.exists) return null;
-        const post = postDoc.data() || {};
-        const postOwnerId = String(post.authorId || "");
-        const senderName = String(comment.authorName || comment.userName || "Bir Okur");
-        const senderImg = String(comment.authorImage || comment.userPic || "");
-        const content = String(comment.content || comment.text || "").trim();
+    try {
+      const postDoc = await db.collection("discussions").doc(postId).get();
+      if (!postDoc.exists) return null;
+      const post = postDoc.data() || {};
+      const postOwnerId = String(post.authorId || "");
+      const senderName = String(comment.authorName || comment.userName || "").trim();
+      const senderImg = String(comment.authorImage || comment.userPic || "");
+      const content = String(comment.content || comment.text || "").trim();
 
-        if (postOwnerId && postOwnerId !== authorId) {
-          await createIdempotentNotification({
-            targetUserId: postOwnerId,
-            docId: `disc_comment_${commentId}`,
-            senderId: authorId,
-            senderName,
-            senderImg,
-            type: "social_reply",
-            title: "Tartışmana Yeni Yorum",
-            body: `${senderName}: ${content}`,
-            relatedId: postId,
-            postId,
-          });
-        }
-
-        await notifyMentionedUsers({
-          content,
-          mentionContext: "discussion_comment",
+      if (postOwnerId && postOwnerId !== authorId) {
+        await createIdempotentNotification({
+          targetUserId: postOwnerId,
+          docId: `disc_comment_${commentId}`,
           senderId: authorId,
           senderName,
           senderImg,
+          type: "social_reply",
+          titleKey: "fnNotifDiscussionCommentTitle",
+          body: senderName ? `${senderName}: ${content}` : content,
           relatedId: postId,
-          docIdPrefix: `dc_${commentId}`,
+          postId,
         });
-      } catch (err) {
-        console.error("onDiscussionCommentCreated notification error:", err);
       }
-      return null;
-    },
+
+      await notifyMentionedUsers({
+        content,
+        mentionContext: "discussion_comment",
+        senderId: authorId,
+        senderName,
+        senderImg,
+        relatedId: postId,
+        docIdPrefix: `dc_${commentId}`,
+      });
+    } catch (err) {
+      console.error("onDiscussionCommentCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies parent comment author when someone replies in a discussion thread.
  */
 exports.onDiscussionReplyCreated = onDocumentCreated(
-    "discussions/{postId}/comments/{commentId}/replies/{replyId}",
-    async (event) => {
-      const reply = event.data?.data();
-      if (!reply) return null;
-      const {postId, commentId, replyId} = event.params;
-      const replierId = String(reply.authorId || reply.userId || "");
-      if (!replierId) return null;
+  "discussions/{postId}/comments/{commentId}/replies/{replyId}",
+  async (event) => {
+    const reply = event.data?.data();
+    if (!reply) return null;
+    const { postId, commentId, replyId } = event.params;
+    const replierId = String(reply.authorId || reply.userId || "");
+    if (!replierId) return null;
 
-      try {
-        const commentDoc = await db
-            .collection("discussions")
-            .doc(postId)
-            .collection("comments")
-            .doc(commentId)
-            .get();
-        if (!commentDoc.exists) return null;
-        const comment = commentDoc.data() || {};
-        const targetId = String(comment.authorId || comment.userId || "");
-        const senderName = String(reply.authorName || reply.userName || "Bir Okur");
-        const senderImg = String(reply.authorImage || reply.userPic || "");
-        const content = String(reply.content || reply.text || "").trim();
+    try {
+      const commentDoc = await db
+        .collection("discussions")
+        .doc(postId)
+        .collection("comments")
+        .doc(commentId)
+        .get();
+      if (!commentDoc.exists) return null;
+      const comment = commentDoc.data() || {};
+      const targetId = String(comment.authorId || comment.userId || "");
+      const senderName = String(reply.authorName || reply.userName || "").trim();
+      const senderImg = String(reply.authorImage || reply.userPic || "");
+      const content = String(reply.content || reply.text || "").trim();
 
-        if (targetId && targetId !== replierId) {
-          await createIdempotentNotification({
-            targetUserId: targetId,
-            docId: `disc_reply_${replyId}`,
-            senderId: replierId,
-            senderName,
-            senderImg,
-            type: "social_reply",
-            title: "Yorumuna Yanıt Geldi",
-            body: `${senderName}: ${content}`,
-            relatedId: postId,
-            postId,
-          });
-        }
-
-        await notifyMentionedUsers({
-          content,
-          mentionContext: "discussion_reply",
+      if (targetId && targetId !== replierId) {
+        await createIdempotentNotification({
+          targetUserId: targetId,
+          docId: `disc_reply_${replyId}`,
           senderId: replierId,
           senderName,
           senderImg,
+          type: "social_reply",
+          titleKey: "fnNotifDiscussionReplyTitle",
+          body: senderName ? `${senderName}: ${content}` : content,
           relatedId: postId,
-          docIdPrefix: `dr_${replyId}`,
+          postId,
         });
-      } catch (err) {
-        console.error("onDiscussionReplyCreated notification error:", err);
       }
-      return null;
-    },
+
+      await notifyMentionedUsers({
+        content,
+        mentionContext: "discussion_reply",
+        senderId: replierId,
+        senderName,
+        senderImg,
+        relatedId: postId,
+        docIdPrefix: `dr_${replyId}`,
+      });
+    } catch (err) {
+      console.error("onDiscussionReplyCreated notification error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies discussion author when newly liked (`discussions/{postId}.likes` grows).
  */
 exports.onDiscussionUpdatedNotifications = onDocumentUpdated(
-    "discussions/{postId}",
-    async (event) => {
-      const before = event.data?.before?.data() || {};
-      const after = event.data?.after?.data() || {};
-      const {postId} = event.params;
-      const beforeLikes = new Set(Array.isArray(before.likes) ? before.likes : []);
-      const afterLikes = Array.isArray(after.likes) ? after.likes : [];
-      const newLikers = afterLikes.filter((uid) => typeof uid === "string" && !beforeLikes.has(uid));
-      if (newLikers.length === 0) return null;
+  "discussions/{postId}",
+  async (event) => {
+    const before = event.data?.before?.data() || {};
+    const after = event.data?.after?.data() || {};
+    const { postId } = event.params;
+    const beforeLikes = new Set(Array.isArray(before.likes) ? before.likes : []);
+    const afterLikes = Array.isArray(after.likes) ? after.likes : [];
+    const newLikers = afterLikes.filter((uid) => typeof uid === "string" && !beforeLikes.has(uid));
+    if (newLikers.length === 0) return null;
 
-      const authorId = String(after.authorId || "");
-      if (!authorId) return null;
+    const authorId = String(after.authorId || "");
+    if (!authorId) return null;
 
-      for (const likerId of newLikers.slice(0, 5)) {
-        if (likerId === authorId) continue;
-        const likerDoc = await db.collection("users").doc(likerId).get().catch(() => null);
-        const liker = likerDoc?.data() || {};
-        const likerName = String(liker.name || liker.username || "Bir Okur");
-        const likerImg = String(liker.profilePic || "");
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `disc_like_${postId}_${likerId}`,
-          senderId: likerId,
-          senderName: likerName,
-          senderImg: likerImg,
-          type: "social_interaction",
-          title: "Tartışman Beğenildi",
-          body: `${likerName} tartışmanı beğendi.`,
-          relatedId: postId,
-          postId,
-        });
-      }
-      return null;
-    },
+    for (const likerId of newLikers.slice(0, 5)) {
+      if (likerId === authorId) continue;
+      const likerDoc = await db.collection("users").doc(likerId).get().catch(() => null);
+      const liker = likerDoc?.data() || {};
+      const likerName = String(liker.name || liker.username || "").trim();
+      const likerImg = String(liker.profilePic || "");
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `disc_like_${postId}_${likerId}`,
+        senderId: likerId,
+        senderName: likerName,
+        senderImg: likerImg,
+        type: "social_interaction",
+        titleKey: "fnNotifDiscussionLikedTitle",
+        bodyKey: "fnNotifDiscussionLikedBody",
+        bodyVars: { likerName },
+        relatedId: postId,
+        postId,
+      });
+    }
+    return null;
+  },
 );
 
 /**
  * Notifies teaser (Cody's) author on like & comment.
  */
 exports.onTeaserLikeCreated = onDocumentCreated(
-    "story_teasers/{teaserId}/likes/{userId}",
-    async (event) => {
-      const {teaserId, userId} = event.params;
-      try {
-        const [teaserDoc, likerDoc] = await Promise.all([
-          db.collection("story_teasers").doc(teaserId).get(),
-          db.collection("users").doc(userId).get(),
-        ]);
-        if (!teaserDoc.exists) return null;
-        const teaser = teaserDoc.data() || {};
-        const authorId = String(teaser.authorId || "");
-        if (!authorId || authorId === userId) return null;
-        const liker = likerDoc.data() || {};
-        const likerName = String(liker.name || liker.username || "Bir Okur");
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `teaser_like_${teaserId}_${userId}`,
-          senderId: userId,
-          senderName: likerName,
-          senderImg: String(liker.profilePic || ""),
-          type: "like",
-          title: "Cody's Alıntın Beğenildi",
-          body: `${likerName}, "${teaser.storyTitle || "hikaye"}" alıntını beğendi.`,
-          relatedId: String(teaser.storyId || ""),
-          storyId: String(teaser.storyId || ""),
-        });
-      } catch (err) {
-        console.error("onTeaserLikeCreated error:", err);
-      }
-      return null;
-    },
+  "story_teasers/{teaserId}/likes/{userId}",
+  async (event) => {
+    const { teaserId, userId } = event.params;
+    try {
+      const [teaserDoc, likerDoc] = await Promise.all([
+        db.collection("story_teasers").doc(teaserId).get(),
+        db.collection("users").doc(userId).get(),
+      ]);
+      if (!teaserDoc.exists) return null;
+      const teaser = teaserDoc.data() || {};
+      const authorId = String(teaser.authorId || "");
+      if (!authorId || authorId === userId) return null;
+      const liker = likerDoc.data() || {};
+      const likerName = String(liker.name || liker.username || "").trim();
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `teaser_like_${teaserId}_${userId}`,
+        senderId: userId,
+        senderName: likerName,
+        senderImg: String(liker.profilePic || ""),
+        type: "like",
+        titleKey: "fnNotifTeaserLikedTitle",
+        bodyKey: "fnNotifTeaserLikedBody",
+        bodyVars: { likerName, storyTitle: String(teaser.storyTitle || "").trim() },
+        relatedId: String(teaser.storyId || ""),
+        storyId: String(teaser.storyId || ""),
+      });
+    } catch (err) {
+      console.error("onTeaserLikeCreated error:", err);
+    }
+    return null;
+  },
 );
 
 exports.onTeaserCommentCreated = onDocumentCreated(
-    "story_teasers/{teaserId}/comments/{commentId}",
-    async (event) => {
-      const comment = event.data?.data();
-      if (!comment) return null;
-      const {teaserId, commentId} = event.params;
-      const userId = String(comment.userId || "");
-      if (!userId) return null;
-      try {
-        const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
-        if (!teaserDoc.exists) return null;
-        const teaser = teaserDoc.data() || {};
-        const authorId = String(teaser.authorId || "");
-        if (!authorId || authorId === userId) return null;
-        const userName = String(comment.userName || "Bir Okur");
-        const text = String(comment.text || "").trim();
-        await createIdempotentNotification({
-          targetUserId: authorId,
-          docId: `teaser_comment_${commentId}`,
-          senderId: userId,
-          senderName: userName,
-          senderImg: String(comment.userPic || ""),
-          type: "comment",
-          title: "Cody's Alıntına Yorum",
-          body: `${userName}: ${text}`,
-          relatedId: String(teaser.storyId || ""),
-          storyId: String(teaser.storyId || ""),
-        });
-      } catch (err) {
-        console.error("onTeaserCommentCreated error:", err);
-      }
-      return null;
-    },
+  "story_teasers/{teaserId}/comments/{commentId}",
+  async (event) => {
+    const comment = event.data?.data();
+    if (!comment) return null;
+    const { teaserId, commentId } = event.params;
+    const userId = String(comment.userId || "");
+    if (!userId) return null;
+    try {
+      const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
+      if (!teaserDoc.exists) return null;
+      const teaser = teaserDoc.data() || {};
+      const authorId = String(teaser.authorId || "");
+      if (!authorId || authorId === userId) return null;
+      const userName = String(comment.userName || "").trim();
+      const text = String(comment.text || "").trim();
+      await createIdempotentNotification({
+        targetUserId: authorId,
+        docId: `teaser_comment_${commentId}`,
+        senderId: userId,
+        senderName: userName,
+        senderImg: String(comment.userPic || ""),
+        type: "comment",
+        titleKey: "fnNotifTeaserCommentTitle",
+        body: userName ? `${userName}: ${text}` : text,
+        relatedId: String(teaser.storyId || ""),
+        storyId: String(teaser.storyId || ""),
+      });
+    } catch (err) {
+      console.error("onTeaserCommentCreated error:", err);
+    }
+    return null;
+  },
 );
 
 /**
  * Guarantees author notifications for tips, patronage, writer subscriptions, and unlocks.
  */
 exports.onTransactionCreatedNotifications = onDocumentCreated(
-    "transactions/{txId}",
-    async (event) => {
-      const tx = event.data?.data();
-      if (!tx) return null;
-      const txId = event.params.txId;
-      const readerId = String(tx.readerId || tx.userId || "");
-      const authorId = String(tx.authorId || "");
-      const type = String(tx.type || "");
-      const amount = Number(tx.amount || 0);
-      if (!readerId || !authorId || readerId === authorId) return null;
+  "transactions/{txId}",
+  async (event) => {
+    const tx = event.data?.data();
+    if (!tx) return null;
+    const txId = event.params.txId;
+    const readerId = String(tx.readerId || tx.userId || "");
+    const authorId = String(tx.authorId || "");
+    const type = String(tx.type || "");
+    const amount = Number(tx.amount || 0);
+    if (!readerId || !authorId || readerId === authorId) return null;
 
-      try {
-        const senderDoc = await db.collection("users").doc(readerId).get();
-        const sender = senderDoc.data() || {};
-        const senderName = String(tx.readerName || sender.name || sender.username || "Bir Okur");
-        const senderImg = String(sender.profilePic || "");
-        const storyId = String(tx.storyId || "");
-        const storyTitle = String(tx.storyTitle || "Hikaye");
+    try {
+      const senderDoc = await db.collection("users").doc(readerId).get();
+      const sender = senderDoc.data() || {};
+      const senderName = String(tx.readerName || sender.name || sender.username || "").trim();
+      const senderImg = String(sender.profilePic || "");
+      const storyId = String(tx.storyId || "");
+      const storyTitle = String(tx.storyTitle || "").trim();
 
-        if (type === "tip") {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `tx_tip_${txId}`,
-            senderId: readerId,
-            senderName,
-            senderImg,
-            type: "gift",
-            title: "Yeni Bahşiş Aldın!",
-            body: `${senderName} sana ${amount} Codex Coin bahşiş gönderdi (${storyTitle}).`,
-            relatedId: storyId || readerId,
-            storyId,
-            storyTitle,
-          });
-        } else if (type === "patronage") {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `tx_patron_${txId}`,
-            senderId: readerId,
-            senderName,
-            senderImg,
-            type: "gift",
-            title: "Yeni Hikaye Destekçisi!",
-            body: `${senderName}, "${storyTitle}" hikayene ${amount} Coin ile destek oldu!`,
-            relatedId: storyId,
-            storyId,
-            storyTitle,
-          });
-        } else if (type === "writer_subscription") {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `tx_sub_${txId}`,
-            senderId: readerId,
-            senderName,
-            senderImg,
-            type: "follow",
-            title: "Yeni Yazar Abonen Var!",
-            body: `${senderName} sana aylık abone oldu.`,
-            relatedId: readerId,
-          });
-        } else if (type === "purchase" || type === "full_purchase") {
-          await createIdempotentNotification({
-            targetUserId: authorId,
-            docId: `tx_purchase_${txId}`,
-            senderId: readerId,
-            senderName,
-            senderImg,
-            type: "gift",
-            title: "Yeni Bölüm / Hikaye Satışı",
-            body: `${senderName}, "${storyTitle}" içeriğini açtı (${amount} Coin).`,
-            relatedId: storyId || readerId,
-            storyId,
-            storyTitle,
-          });
-        }
-      } catch (err) {
-        console.error(`onTransactionCreatedNotifications error (${txId}):`, err);
+      if (type === "tip") {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `tx_tip_${txId}`,
+          senderId: readerId,
+          senderName,
+          senderImg,
+          type: "gift",
+          titleKey: "fnNotifTipReceivedTitle",
+          bodyKey: "fnNotifTipReceivedBody",
+          bodyVars: { senderName, amount, storyTitle },
+          relatedId: storyId || readerId,
+          storyId,
+          storyTitle,
+        });
+      } else if (type === "patronage") {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `tx_patron_${txId}`,
+          senderId: readerId,
+          senderName,
+          senderImg,
+          type: "gift",
+          titleKey: "fnNotifPatronTitle",
+          bodyKey: "fnNotifPatronBody",
+          bodyVars: { senderName, storyTitle, amount },
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+        });
+      } else if (type === "writer_subscription") {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `tx_sub_${txId}`,
+          senderId: readerId,
+          senderName,
+          senderImg,
+          type: "follow",
+          titleKey: "fnNotifNewSubscriberTitle",
+          bodyKey: "fnNotifNewSubscriberBody",
+          bodyVars: { senderName },
+          relatedId: readerId,
+        });
+      } else if (type === "purchase" || type === "full_purchase") {
+        await createIdempotentNotification({
+          targetUserId: authorId,
+          docId: `tx_purchase_${txId}`,
+          senderId: readerId,
+          senderName,
+          senderImg,
+          type: "gift",
+          titleKey: "fnNotifContentSaleTitle",
+          bodyKey: "fnNotifContentSaleBody",
+          bodyVars: { senderName, storyTitle, amount },
+          relatedId: storyId || readerId,
+          storyId,
+          storyTitle,
+        });
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onTransactionCreatedNotifications error (${txId}):`, err);
+    }
+    return null;
+  },
 );
 
 /**
  * Guarantees recipient & author notifications when a chapter is gifted.
  */
 exports.onGiftTransactionCreatedNotifications = onDocumentCreated(
-    "gift_transactions/{txId}",
-    async (event) => {
-      const g = event.data?.data();
-      if (!g) return null;
-      const txId = event.params.txId;
-      const senderId = String(g.senderId || "");
-      const receiverId = String(g.receiverId || "");
-      const storyId = String(g.storyId || "");
-      const chapterId = String(g.chapterId || "");
-      const storyTitle = String(g.storyTitle || "Hikaye");
-      const chapterTitle = String(g.chapterTitle || "Bölüm");
-      const senderName = String(g.senderName || "Bir Okur");
-      if (!senderId || !receiverId) return null;
+  "gift_transactions/{txId}",
+  async (event) => {
+    const g = event.data?.data();
+    if (!g) return null;
+    const txId = event.params.txId;
+    const senderId = String(g.senderId || "");
+    const receiverId = String(g.receiverId || "");
+    const storyId = String(g.storyId || "");
+    const chapterId = String(g.chapterId || "");
+    const storyTitle = String(g.storyTitle || "").trim();
+    const chapterTitle = String(g.chapterTitle || "").trim();
+    const senderName = String(g.senderName || "").trim();
+    if (!senderId || !receiverId) return null;
 
-      try {
-        const senderDoc = await db.collection("users").doc(senderId).get();
-        const senderImg = String(senderDoc.data()?.profilePic || "");
+    try {
+      const senderDoc = await db.collection("users").doc(senderId).get();
+      const senderImg = String(senderDoc.data()?.profilePic || "");
 
-        await createIdempotentNotification({
-          targetUserId: receiverId,
-          docId: `gift_chap_${txId}`,
-          senderId,
-          senderName,
-          senderImg,
-          type: "gift_chapter",
-          title: "Sana Bölüm Hediye Edildi!",
-          body: `${senderName} sana "${storyTitle} - ${chapterTitle}" bölümünü hediye etti.`,
-          relatedId: storyId,
-          storyId,
-          storyTitle,
-          chapterId,
-          chapterTitle,
-        });
-      } catch (err) {
-        console.error(`onGiftTransactionCreatedNotifications error (${txId}):`, err);
-      }
-      return null;
-    },
+      await createIdempotentNotification({
+        targetUserId: receiverId,
+        docId: `gift_chap_${txId}`,
+        senderId,
+        senderName,
+        senderImg,
+        type: "gift_chapter",
+        titleKey: "fnNotifChapterGiftTitle",
+        bodyKey: "fnNotifChapterGiftBody",
+        bodyVars: { senderName, storyTitle, chapterTitle },
+        relatedId: storyId,
+        storyId,
+        storyTitle,
+        chapterId,
+        chapterTitle,
+      });
+    } catch (err) {
+      console.error(`onGiftTransactionCreatedNotifications error (${txId}):`, err);
+    }
+    return null;
+  },
 );
 
 /**
@@ -3197,8 +4238,12 @@ async function fanOutFollowerNotifications({
   authorId,
   docIdPrefix,
   type,
-  title,
-  body,
+  title = "",
+  body = "",
+  titleKey = "",
+  titleVars = null,
+  bodyKey = "",
+  bodyVars = null,
   senderName,
   senderImg = "",
   storyId,
@@ -3213,11 +4258,11 @@ async function fanOutFollowerNotifications({
 
   while (true) {
     let q = db
-        .collection("users")
-        .doc(authorId)
-        .collection("followers")
-        .orderBy(admin.firestore.FieldPath.documentId())
-        .limit(300);
+      .collection("users")
+      .doc(authorId)
+      .collection("followers")
+      .orderBy(admin.firestore.FieldPath.documentId())
+      .limit(300);
     if (lastDoc) {
       q = q.startAfter(lastDoc);
     }
@@ -3225,47 +4270,83 @@ async function fanOutFollowerNotifications({
     const followersSnap = await q.get();
     if (followersSnap.empty) break;
 
+    const langByUid = {};
+    if (titleKey || bodyKey) {
+      const refs = followersSnap.docs
+        .map((d) => d.id)
+        .filter((fid) => fid && fid !== authorId)
+        .map((fid) => db.collection("users").doc(fid));
+      if (refs.length > 0) {
+        try {
+          const userSnaps = await db.getAll(...refs);
+          for (const snap of userSnaps) {
+            langByUid[snap.id] = extractUserLang(snap.data());
+          }
+        } catch (_) {
+          // Fallback safely to English
+        }
+      }
+    }
+
     const results = await Promise.allSettled(
-        followersSnap.docs.map(async (followerDoc) => {
-          const followerId = followerDoc.id;
-          if (!followerId || followerId === authorId) return false;
+      followersSnap.docs.map(async (followerDoc) => {
+        const followerId = followerDoc.id;
+        if (!followerId || followerId === authorId) return false;
 
-          const notifRef = db
-              .collection("users")
-              .doc(followerId)
-              .collection("notifications")
-              .doc(`${docIdPrefix}_${followerId}`);
+        const fLang = langByUid[followerId] || "en";
+        const resolvedStoryTitle = storyTitle || getNotifText(fLang, "fnNotifDefaultStory");
+        const resolvedChapterTitle = chapterTitle || getNotifText(fLang, "fnNotifDefaultChapter");
+        const finalTitle = titleKey
+          ? getNotifText(fLang, titleKey, {
+            storyTitle: resolvedStoryTitle,
+            chapterTitle: resolvedChapterTitle,
+            ...(titleVars || {}),
+          })
+          : title;
+        const finalBody = bodyKey
+          ? getNotifText(fLang, bodyKey, {
+            storyTitle: resolvedStoryTitle,
+            chapterTitle: resolvedChapterTitle,
+            ...(bodyVars || {}),
+          })
+          : body;
 
-          try {
-            await notifRef.create({
-              senderId: authorId,
-              title,
-              body,
-              type,
-              senderName,
-              senderImg: String(senderImg || ""),
-              relatedId: storyId,
-              storyId,
-              storyTitle,
-              ...(chapterId ? {chapterId} : {}),
-              ...(chapterTitle ? {chapterTitle} : {}),
-              timestamp: admin.firestore.FieldValue.serverTimestamp(),
-              isRead: false,
-              needsUnreadIncrement: true,
-            });
-            return true;
-          } catch (err) {
-            if (err.code === 6 ||
-                String(err.message || "").includes("ALREADY_EXISTS")) {
-              return false;
-            }
-            console.error(
-                `Follower notification create failed (${followerId}):`,
-                err,
-            );
+        const notifRef = db
+          .collection("users")
+          .doc(followerId)
+          .collection("notifications")
+          .doc(`${docIdPrefix}_${followerId}`);
+
+        try {
+          await notifRef.create({
+            senderId: authorId,
+            title: finalTitle,
+            body: finalBody,
+            type,
+            senderName: senderName || getNotifText(fLang, "fnNotifDefaultAuthor"),
+            senderImg: String(senderImg || ""),
+            relatedId: storyId,
+            storyId,
+            storyTitle: resolvedStoryTitle,
+            ...(chapterId ? { chapterId } : {}),
+            ...(chapterTitle ? { chapterTitle: resolvedChapterTitle } : {}),
+            timestamp: admin.firestore.FieldValue.serverTimestamp(),
+            isRead: false,
+            needsUnreadIncrement: true,
+          });
+          return true;
+        } catch (err) {
+          if (err.code === 6 ||
+            String(err.message || "").includes("ALREADY_EXISTS")) {
             return false;
           }
-        }),
+          console.error(
+            `Follower notification create failed (${followerId}):`,
+            err,
+          );
+          return false;
+        }
+      }),
     );
 
     for (const res of results) {
@@ -3287,141 +4368,134 @@ async function fanOutFollowerNotifications({
  * notifications when a story transitions to published.
  */
 exports.onStoryPublishChanged = onDocumentWritten(
-    "stories/{storyId}",
-    async (event) => {
-      const before = event.data?.before?.data() || null;
-      const after = event.data?.after?.data() || null;
-      const storyId = event.params.storyId;
+  "stories/{storyId}",
+  async (event) => {
+    const before = event.data?.before?.data() || null;
+    const after = event.data?.after?.data() || null;
+    const storyId = event.params.storyId;
 
-      const wasPublished = before?.isPublished === true;
-      const isNowPublished = after?.isPublished === true;
+    const wasPublished = before?.isPublished === true;
+    const isNowPublished = after?.isPublished === true;
 
-      if (!after) {
-        if (wasPublished) {
-          await buildDiscoveryAggregations().catch((err) =>
-            console.error("Feed rebuild after story delete failed:", err),
-          );
-        }
-        return null;
-      }
-
-      const becamePublished = !wasPublished && isNowPublished;
-      const becameUnpublished = wasPublished && !isNowPublished;
-      const metadataChangedWhilePublished =
-        isNowPublished &&
-        before &&
-        (before.title !== after.title ||
-          before.coverUrl !== after.coverUrl ||
-          before.language !== after.language ||
-          before.isCompleted !== after.isCompleted ||
-          before.isOriginal !== after.isOriginal ||
-          before.isAudioStory !== after.isAudioStory);
-
-      if (becamePublished) {
-        const patch = {};
-        if (!after.publishedDate) {
-          patch.publishedDate = admin.firestore.FieldValue.serverTimestamp();
-        }
-        if (!after.updatedAt) {
-          patch.updatedAt = admin.firestore.FieldValue.serverTimestamp();
-        }
-        if (!after.language || typeof after.language !== "string") {
-          patch.language = "tr";
-        } else if (after.language !== after.language.toLowerCase()) {
-          patch.language = after.language.toLowerCase();
-        }
-        const trimmedTitle = String(after.title || "").trim();
-        if (trimmedTitle && !after.title_lowercase) {
-          patch.title_lowercase = trimmedTitle.toLowerCase();
-        }
-
-        const cleanSlug = (v) =>
-          String(v || "")
-              .trim()
-              .replace(/^@+/, "")
-              .toLowerCase()
-              .replace(/\s+/g, "")
-              .replace(/[^a-z0-9._-]/g, "");
-
-        const authorId = String(after.authorId || "");
-        let authorName = String(after.authorName || "Bir Yazar");
-        let authorImg = String(after.authorImage || "");
-        if (authorId) {
-          const authorDoc = await db.collection("users").doc(authorId).get()
-              .catch(() => null);
-          const authorData = authorDoc?.data();
-          if (authorData) {
-            authorName = String(authorData.name || authorName);
-            authorImg = String(authorData.profilePic || authorImg);
-            if (!after.authorImage && authorImg) {
-              patch.authorImage = authorImg;
-            }
-            const resolvedSlug = cleanSlug(authorData.username);
-            if (resolvedSlug && after.authorUsername !== resolvedSlug) {
-              patch.authorUsername = resolvedSlug;
-            }
-          }
-        }
-
-        if (Object.keys(patch).length > 0) {
-          await event.data.after.ref.update(patch).catch((err) =>
-            console.warn(`Story metadata backfill skipped (${storyId}):`, err),
-          );
-        }
-
-        if (authorId) {
-          const storyTitle = trimmedTitle || "İsimsiz";
-          await fanOutFollowerNotifications({
-            authorId,
-            docIdPrefix: `new_story_${storyId}`,
-            type: "new_story",
-            title: `Yeni Hikaye: ${storyTitle}`,
-            body: `${authorName} yeni bir hikaye yayınladı: ${storyTitle}`,
-            senderName: authorName,
-            senderImg: authorImg,
-            storyId,
-            storyTitle,
-          });
-        }
-      }
-
-      const beforeCo = new Set(
-          Array.isArray(before?.coAuthorIds) ? before.coAuthorIds : [],
-      );
-      const afterCo = Array.isArray(after.coAuthorIds) ? after.coAuthorIds : [];
-      const addedCoAuthors = afterCo.filter(
-          (uid) => typeof uid === "string" && uid && !beforeCo.has(uid),
-      );
-      if (addedCoAuthors.length > 0) {
-        const inviterId = String(after.authorId || "system");
-        const storyTitle = String(after.title || "Hikaye");
-        const authorName = String(after.authorName || "Bir Yazar");
-        const authorImg = String(after.authorImage || "");
-        for (const coUid of addedCoAuthors) {
-          await createIdempotentNotification({
-            targetUserId: coUid,
-            docId: `coauthor_${storyId}_${coUid}`,
-            senderId: inviterId,
-            senderName: authorName,
-            senderImg: authorImg,
-            type: "co_author_invite",
-            title: "Ortak Yazar Olarak Eklendin",
-            body: `${authorName} seni "${storyTitle}" hikayesine ortak yazar olarak ekledi.`,
-            relatedId: storyId,
-            storyId,
-            storyTitle,
-          });
-        }
-      }
-
-      if (becamePublished || becameUnpublished || metadataChangedWhilePublished) {
+    if (!after) {
+      if (wasPublished) {
         await buildDiscoveryAggregations().catch((err) =>
-          console.error(`Feed rebuild after story change failed (${storyId}):`, err),
+          console.error("Feed rebuild after story delete failed:", err),
         );
       }
-
       return null;
-    },
+    }
+
+    const becamePublished = !wasPublished && isNowPublished;
+    const becameUnpublished = wasPublished && !isNowPublished;
+    const metadataChangedWhilePublished =
+      isNowPublished &&
+      before &&
+      (before.title !== after.title ||
+        before.coverUrl !== after.coverUrl ||
+        before.language !== after.language ||
+        before.isCompleted !== after.isCompleted ||
+        before.isOriginal !== after.isOriginal ||
+        before.isAudioStory !== after.isAudioStory);
+
+    if (becamePublished) {
+      const patch = {};
+      if (!after.publishedDate) {
+        patch.publishedDate = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (!after.updatedAt) {
+        patch.updatedAt = admin.firestore.FieldValue.serverTimestamp();
+      }
+      if (!after.language || typeof after.language !== "string") {
+        patch.language = "tr";
+      } else if (after.language !== after.language.toLowerCase()) {
+        patch.language = after.language.toLowerCase();
+      }
+      const trimmedTitle = String(after.title || "").trim();
+      if (trimmedTitle && !after.title_lowercase) {
+        patch.title_lowercase = trimmedTitle.toLowerCase();
+      }
+
+      const cleanSlug = (v) =>
+        String(v || "")
+          .trim()
+          .replace(/^@+/, "")
+          .toLowerCase()
+          .replace(/\s+/g, "")
+          .replace(/[^a-z0-9._-]/g, "");
+
+      const authorId = String(after.authorId || "");
+      let authorName = String(after.authorName || "Bir Yazar");
+      let authorImg = String(after.authorImage || "");
+      if (authorId) {
+        const authorDoc = await db.collection("users").doc(authorId).get()
+          .catch(() => null);
+        const authorData = authorDoc?.data();
+        if (authorData) {
+          authorName = String(authorData.name || authorName);
+          authorImg = String(authorData.profilePic || authorImg);
+          if (!after.authorImage && authorImg) {
+            patch.authorImage = authorImg;
+          }
+          const resolvedSlug = cleanSlug(authorData.username);
+          if (resolvedSlug && after.authorUsername !== resolvedSlug) {
+            patch.authorUsername = resolvedSlug;
+          }
+        }
+      }
+
+      if (Object.keys(patch).length > 0) {
+        await event.data.after.ref.update(patch).catch((err) =>
+          console.warn(`Story metadata backfill skipped (${storyId}):`, err),
+        );
+      }
+    }
+
+    const beforeCo = new Set(
+      Array.isArray(before?.coAuthorIds) ? before.coAuthorIds : [],
+    );
+    const afterCo = Array.isArray(after.coAuthorIds) ? after.coAuthorIds : [];
+    const addedCoAuthors = afterCo.filter(
+      (uid) => typeof uid === "string" && uid && !beforeCo.has(uid),
+    );
+    if (addedCoAuthors.length > 0) {
+      const inviterId = String(after.authorId || "system");
+      const storyTitle = String(after.title || "").trim();
+      const authorName = String(after.authorName || "").trim();
+      const authorImg = String(after.authorImage || "");
+      for (const coUid of addedCoAuthors) {
+        // Skip duplicate notification if already handled via inviteCoAuthor/respondToCoAuthorInvite
+        const inviteSnap = await db
+          .collection("coauthor_invites")
+          .doc(`${storyId}_${coUid}`)
+          .get()
+          .catch(() => null);
+        if (inviteSnap && inviteSnap.exists) continue;
+        await createIdempotentNotification({
+          targetUserId: coUid,
+          docId: `coauthor_${storyId}_${coUid}`,
+          senderId: inviterId,
+          senderName: authorName,
+          senderImg: authorImg,
+          type: "co_author_invite",
+          titleKey: "fnNotifCoAuthorAddedTitle",
+          bodyKey: "fnNotifCoAuthorAddedBody",
+          bodyVars: { authorName, storyTitle },
+          relatedId: storyId,
+          storyId,
+          storyTitle,
+        });
+      }
+    }
+
+    if (becamePublished || becameUnpublished || metadataChangedWhilePublished) {
+      await buildDiscoveryAggregations().catch((err) =>
+        console.error(`Feed rebuild after story change failed (${storyId}):`, err),
+      );
+    }
+
+    return null;
+  },
 );
 
 /**
@@ -3429,72 +4503,72 @@ exports.onStoryPublishChanged = onDocumentWritten(
  * transitions to published on a published story (from Web or Mobile).
  */
 exports.onChapterPublishChanged = onDocumentWritten(
-    "stories/{storyId}/chapters/{chapterId}",
-    async (event) => {
-      const before = event.data?.before?.data() || null;
-      const after = event.data?.after?.data() || null;
-      const {storyId, chapterId} = event.params;
+  "stories/{storyId}/chapters/{chapterId}",
+  async (event) => {
+    const before = event.data?.before?.data() || null;
+    const after = event.data?.after?.data() || null;
+    const { storyId, chapterId } = event.params;
 
-      if (!after) return null;
+    if (!after) return null;
 
-      const wasPublished = before?.isPublished === true;
-      const isNowPublished = after?.isPublished === true;
-      if (wasPublished || !isNowPublished) return null;
+    const wasPublished = before?.isPublished === true;
+    const isNowPublished = after?.isPublished === true;
+    if (wasPublished || !isNowPublished) return null;
 
-      try {
-        const storyRef = db.collection("stories").doc(storyId);
-        const storyDoc = await storyRef.get();
-        if (!storyDoc.exists) return null;
+    try {
+      const storyRef = db.collection("stories").doc(storyId);
+      const storyDoc = await storyRef.get();
+      if (!storyDoc.exists) return null;
 
-        const story = storyDoc.data() || {};
-        await storyRef.update({
-          lastChapterAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        }).catch(() => {});
+      const story = storyDoc.data() || {};
+      await storyRef.update({
+        lastChapterAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }).catch(() => { });
 
-        if (story.isPublished !== true) {
-          return null;
-        }
-
-        const authorId = String(story.authorId || "");
-        if (!authorId) return null;
-
-        let authorName = String(story.authorName || "Bir Yazar");
-        let authorImg = String(story.authorImage || "");
-        const authorDoc = await db.collection("users").doc(authorId).get()
-            .catch(() => null);
-        const authorData = authorDoc?.data();
-        if (authorData) {
-          authorName = String(authorData.name || authorName);
-          authorImg = String(authorData.profilePic || authorImg);
-        }
-
-        const storyTitle = String(story.title || "Hikaye");
-        const chapterTitle = String(after.title || "Yeni Bölüm");
-
-        await fanOutFollowerNotifications({
-          authorId,
-          docIdPrefix: `new_chapter_${chapterId}`,
-          type: "new_chapter",
-          title: `${storyTitle} - Yeni Bölüm!`,
-          body: `${chapterTitle} yayında! Hemen okumaya başla.`,
-          senderName: authorName,
-          senderImg: authorImg,
-          storyId,
-          storyTitle,
-          chapterId,
-          chapterTitle,
-        });
-
-        await buildDiscoveryAggregations().catch((err) =>
-          console.error(`Feed rebuild after chapter publish failed (${storyId}):`, err),
-        );
-      } catch (err) {
-        console.error(`onChapterPublishChanged error (${storyId}/${chapterId}):`, err);
+      if (story.isPublished !== true) {
+        return null;
       }
 
-      return null;
-    },
+      const authorId = String(story.authorId || "");
+      if (!authorId) return null;
+
+      let authorName = String(story.authorName || "Bir Yazar");
+      let authorImg = String(story.authorImage || "");
+      const authorDoc = await db.collection("users").doc(authorId).get()
+        .catch(() => null);
+      const authorData = authorDoc?.data();
+      if (authorData) {
+        authorName = String(authorData.name || authorName);
+        authorImg = String(authorData.profilePic || authorImg);
+      }
+
+      const storyTitle = String(story.title || "").trim();
+      const chapterTitle = String(after.title || "").trim();
+
+      await fanOutFollowerNotifications({
+        authorId,
+        docIdPrefix: `new_chapter_${chapterId}`,
+        type: "new_chapter",
+        titleKey: "fnNotifNewChapterTitle",
+        bodyKey: "fnNotifNewChapterBody",
+        senderName: authorName,
+        senderImg: authorImg,
+        storyId,
+        storyTitle,
+        chapterId,
+        chapterTitle,
+      });
+
+      await buildDiscoveryAggregations().catch((err) =>
+        console.error(`Feed rebuild after chapter publish failed (${storyId}):`, err),
+      );
+    } catch (err) {
+      console.error(`onChapterPublishChanged error (${storyId}/${chapterId}):`, err);
+    }
+
+    return null;
+  },
 );
 
 /**
@@ -3513,6 +4587,15 @@ exports.sendBulkSystemNotification = onCall(async (request) => {
   } = request.data || {};
 
   let totalSent = 0;
+  let withPushToken = 0;
+
+  const rawLangFilter = typeof language === "string" ?
+    language.trim().toLowerCase() :
+    "";
+  const targetLangFilter =
+    rawLangFilter && rawLangFilter !== "all" && rawLangFilter !== "*" ?
+      normalizeSmartLang(rawLangFilter) :
+      "";
 
   const commitBatchForDocs = async (userDocs) => {
     const batch = db.batch();
@@ -3520,24 +4603,33 @@ exports.sendBulkSystemNotification = onCall(async (request) => {
 
     for (const userDoc of userDocs) {
       const data = userDoc.data() || {};
-      const userLang = (data.deviceLanguage || data.language || defaultLanguage)
-          .toString()
-          .toLowerCase()
-          .trim();
+      if (data.isDeleted === true) continue;
+
+      const userLang = normalizeSmartLang(
+        data.deviceLanguage || data.language || defaultLanguage,
+      );
+      if (targetLangFilter && userLang !== targetLangFilter) {
+        continue;
+      }
 
       const resolvedTitle = titles && typeof titles === "object" ?
         (titles[userLang] || titles[defaultLanguage] ||
-         Object.values(titles)[0] || "Codex") :
+          Object.values(titles)[0] || "Codex") :
         (title || "Codex");
       const resolvedBody = messages && typeof messages === "object" ?
         (messages[userLang] || messages[defaultLanguage] ||
-         Object.values(messages)[0] || "") :
+          Object.values(messages)[0] || "") :
         (message || "");
 
       if (!String(resolvedBody).trim()) continue;
 
+      if (extractUserTokens(data).length > 0) {
+        withPushToken++;
+      }
+
       const notifRef = userDoc.ref.collection("notifications").doc();
       batch.set(notifRef, {
+        senderId: "codex_system",
         title: resolvedTitle,
         message: resolvedBody,
         body: resolvedBody,
@@ -3567,18 +4659,16 @@ exports.sendBulkSystemNotification = onCall(async (request) => {
       const docs = await db.getAll(...refs);
       await commitBatchForDocs(docs.filter((d) => d.exists));
     }
-    return {success: true, sent: totalSent};
+    return { success: true, sent: totalSent, withPushToken };
   }
 
   let lastDoc = null;
   let hasMore = true;
   while (hasMore) {
     let q = db.collection("users")
-        .select("deviceLanguage", "language");
-    if (typeof language === "string" && language.trim()) {
-      q = q.where("deviceLanguage", "==", language.trim().toLowerCase());
-    }
-    q = q.orderBy(admin.firestore.FieldPath.documentId()).limit(200);
+      .select("deviceLanguage", "language", "isDeleted", "fcmToken", "fcmTokens")
+      .orderBy(admin.firestore.FieldPath.documentId())
+      .limit(200);
     if (lastDoc) q = q.startAfter(lastDoc);
 
     const snap = await q.get();
@@ -3589,8 +4679,356 @@ exports.sendBulkSystemNotification = onCall(async (request) => {
     hasMore = snap.docs.length === 200;
   }
 
-  return {success: true, sent: totalSent};
+  return { success: true, sent: totalSent, withPushToken };
 });
+
+/**
+ * Diagnostic test push callable: sends an immediate push directly to the caller's
+ * (or admin-specified user's) registered FCM tokens and returns full delivery diagnostics.
+ */
+exports.sendTestPushNotification = onCall(async (request) => {
+  const callerUid = verifyUser(request);
+  let targetUid = callerUid;
+  if (
+    typeof request.data?.targetUserId === "string" &&
+    request.data.targetUserId.trim() &&
+    request.data.targetUserId.trim() !== callerUid
+  ) {
+    await requireAdmin(request);
+    targetUid = request.data.targetUserId.trim();
+  }
+
+  const userSnap = await db.collection("users").doc(targetUid).get();
+  if (!userSnap.exists) {
+    throw new HttpsError("not-found", "Kullanıcı profili bulunamadı.");
+  }
+  const userData = userSnap.data() || {};
+  const tokens = extractUserTokens(userData);
+  const lang = normalizeSmartLang(userData.deviceLanguage || userData.language || "tr");
+
+  const title = lang === "tr" ?
+    "🔔 Codex Test Bildirimi" :
+    "🔔 Codex Test Push Notification";
+  const body = lang === "tr" ?
+    "Harika! Push bildirim sistemi cihazında sorunsuz çalışıyor." :
+    "Great! Push notifications are working smoothly on your device.";
+
+  if (tokens.length === 0) {
+    return {
+      success: false,
+      reason: "no_token",
+      sent: 0,
+      tokenCount: 0,
+      devicePlatform: userData.devicePlatform || "unknown",
+      deviceLanguage: lang,
+      errors: [{ code: "no_token", message: "Bu hesapta kayıtlı FCM cihaz token'ı bulunamadı. Uygulamayı telefonda açıp bildirim izni verin." }],
+    };
+  }
+
+  const result = await sendMulticastToTokens({
+    userId: targetUid,
+    tokens,
+    legacySingleToken: userData.fcmToken,
+    title,
+    body,
+    badgeCount: Number(userData.unreadCount || 0) + 1,
+    channelId: "high_importance_channel",
+    queueOnTransientFailure: false,
+    data: {
+      type: "system",
+      title,
+      body,
+    },
+  });
+
+  return {
+    success: result.sent > 0,
+    sent: result.sent,
+    tokenCount: tokens.length,
+    invalidCount: result.invalidTokens.length,
+    transientCount: result.transientTokens.length,
+    devicePlatform: userData.devicePlatform || "unknown",
+    deviceLanguage: lang,
+    errors: result.errors || [],
+  };
+});
+
+/**
+ * Loads fresh, rising, and hidden-gem stories grouped by language from precomputed
+ * discovery feeds (with live published fallback).
+ */
+async function loadSmartNotificationStoryPools() {
+  const poolsByLang = new Map();
+  const feedSnaps = await db.collection("app_config").get();
+
+  for (const doc of feedSnaps.docs) {
+    if (!doc.id.startsWith("home_feed_")) continue;
+    const langKey = doc.id.replace("home_feed_", "").toLowerCase();
+    const d = doc.data() || {};
+    const ordered = [
+      ...(Array.isArray(d.risingStars) ? d.risingStars : []),
+      ...(Array.isArray(d.freshAuthors) ? d.freshAuthors : []),
+      ...(Array.isArray(d.latest) ? d.latest : []),
+      ...(Array.isArray(d.hiddenGems) ? d.hiddenGems : []),
+      ...(Array.isArray(d.trendingNow) ? d.trendingNow : []),
+    ];
+    const dedup = [];
+    const seen = new Set();
+    for (const item of ordered) {
+      if (!item || !item.id || seen.has(item.id)) continue;
+      seen.add(item.id);
+      dedup.push(item);
+      if (dedup.length >= 30) break;
+    }
+    if (dedup.length > 0) {
+      poolsByLang.set(langKey, dedup);
+    }
+  }
+
+  // Fallback: query latest published stories directly if home_feed_all is missing
+  if (!poolsByLang.has("all") || poolsByLang.get("all").length === 0) {
+    const snap = await db.collection("stories")
+      .where("isPublished", "==", true)
+      .limit(40)
+      .get();
+    const fallbackList = snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() || {}) }))
+      .filter((s) => s.title);
+    if (fallbackList.length > 0) {
+      poolsByLang.set("all", fallbackList);
+      for (const s of fallbackList) {
+        const l = normalizeSmartLang(s.language || "tr");
+        if (!poolsByLang.has(l)) poolsByLang.set(l, []);
+        poolsByLang.get(l).push(s);
+      }
+    }
+  }
+
+  return poolsByLang;
+}
+
+/**
+ * Core Smart Curiosity Push Campaign runner (used by both scheduled sweep & admin trigger).
+ * @param {object} options Execution options.
+ * @return {Promise<object>} Campaign delivery metrics.
+ */
+async function runSmartCuriosityCampaign({
+  force = false,
+  targetSelfUid = null,
+  overrideIntervalHours = null,
+} = {}) {
+  const nowMs = Date.now();
+  const cfgRef = db.collection("app_config").doc("smart_notifications");
+  const cfgSnap = await cfgRef.get().catch(() => null);
+  const cfg = cfgSnap?.exists ? (cfgSnap.data() || {}) : {};
+
+  if (!force && cfg.enabled === false) {
+    return { skipped: true, reason: "disabled_in_config", sent: 0 };
+  }
+
+  const intervalHours = Math.max(
+    6,
+    Math.min(168, Number(overrideIntervalHours ?? cfg.intervalHours ?? 36) || 36),
+  );
+  const cooldownMs = intervalHours * 60 * 60 * 1000;
+  const maxUsersPerRun = Math.max(
+    50,
+    Math.min(5000, Number(cfg.maxUsersPerRun || 1500) || 1500),
+  );
+
+  const poolsByLang = await loadSmartNotificationStoryPools();
+  const waveKey = Math.floor(nowMs / (3 * 60 * 60 * 1000));
+  const nowTs = admin.firestore.Timestamp.fromMillis(nowMs);
+
+  let sent = 0;
+  let skippedNoToken = 0;
+  let skippedQuietHours = 0;
+  let skippedCooldown = 0;
+  let skippedOptOut = 0;
+  let scanned = 0;
+
+  const processDocs = async (userDocs) => {
+    for (const userDoc of userDocs) {
+      if (sent >= maxUsersPerRun) break;
+      scanned++;
+      const uid = userDoc.id;
+      const data = userDoc.data() || {};
+      if (data.isDeleted === true) continue;
+      if (!force && data.smartNotificationsEnabled === false) {
+        skippedOptOut++;
+        continue;
+      }
+
+      const tokens = extractUserTokens(data);
+      if (tokens.length === 0) {
+        skippedNoToken++;
+        continue;
+      }
+
+      if (!force) {
+        const lastAtMs = data.lastSmartPushAt?.toMillis?.() || 0;
+        if (lastAtMs > 0 && nowMs - lastAtMs < cooldownMs) {
+          skippedCooldown++;
+          continue;
+        }
+        const localHour = getUserLocalHour(data, nowMs);
+        if (!isWithinPrimeWindow(localHour)) {
+          skippedQuietHours++;
+          continue;
+        }
+      }
+
+      const userLang = normalizeSmartLang(data.deviceLanguage || data.language || "tr");
+      const candidates =
+        poolsByLang.get(userLang) ||
+        poolsByLang.get("en") ||
+        poolsByLang.get("all") ||
+        poolsByLang.get("tr") ||
+        [];
+
+      const payload = buildSmartNotificationForUser({
+        uid,
+        userData: data,
+        candidateStories: candidates,
+        seedNumber: force ? nowMs : waveKey,
+      });
+
+      const docId = force ?
+        `smart_manual_${nowMs}_${uid.slice(0, 6)}` :
+        `smart_wave_${waveKey}_${uid.slice(0, 6)}`;
+
+      const created = await createIdempotentNotification({
+        targetUserId: uid,
+        docId,
+        senderId: "codex_system",
+        senderName: "Codex",
+        type: payload.type,
+        title: payload.title,
+        body: payload.body,
+        relatedId: payload.storyId || "",
+        storyId: payload.storyId || "",
+        storyTitle: payload.storyTitle || "",
+        extra: {
+          ...(payload.storyImg ? { storyImg: payload.storyImg, imageUrl: payload.storyImg } : {}),
+          templateKey: payload.templateKey,
+          smartWave: waveKey,
+        },
+      });
+
+      if (created) {
+        sent++;
+        const prevSeen = Array.isArray(data.lastSmartPushStoryIds) ?
+          data.lastSmartPushStoryIds.map((x) => String(x)) :
+          [];
+        const nextSeen = payload.storyId ?
+          [payload.storyId, ...prevSeen.filter((id) => id !== payload.storyId)].slice(0, 12) :
+          prevSeen.slice(0, 12);
+
+        await userDoc.ref.update({
+          lastSmartPushAt: nowTs,
+          lastSmartPushStoryIds: nextSeen,
+        }).catch(() => { });
+      }
+    }
+  };
+
+  if (targetSelfUid) {
+    const snap = await db.collection("users").doc(targetSelfUid).get();
+    if (snap.exists) {
+      await processDocs([snap]);
+    }
+  } else {
+    let lastDoc = null;
+    while (sent < maxUsersPerRun) {
+      let q = db.collection("users")
+        .select(
+          "deviceLanguage",
+          "language",
+          "timezoneOffsetMinutes",
+          "fcmToken",
+          "fcmTokens",
+          "isDeleted",
+          "smartNotificationsEnabled",
+          "lastSmartPushAt",
+          "lastSmartPushStoryIds",
+        )
+        .orderBy(admin.firestore.FieldPath.documentId())
+        .limit(200);
+      if (lastDoc) q = q.startAfter(lastDoc);
+      const snap = await q.get();
+      if (snap.empty) break;
+      await processDocs(snap.docs);
+      if (snap.docs.length < 200) break;
+      lastDoc = snap.docs[snap.docs.length - 1];
+    }
+  }
+
+  if (!targetSelfUid) {
+    await cfgRef.set({
+      enabled: cfg.enabled !== false,
+      intervalHours,
+      maxUsersPerRun,
+      lastRunAt: nowTs,
+      lastScannedCount: scanned,
+      lastSentCount: sent,
+      lastSkippedNoToken: skippedNoToken,
+      lastSkippedQuietHours: skippedQuietHours,
+      lastSkippedCooldown: skippedCooldown,
+      lastSkippedOptOut: skippedOptOut,
+      totalSentAllTime: admin.firestore.FieldValue.increment(sent),
+    }, { merge: true }).catch(() => { });
+  }
+
+  console.log(
+    `[SmartPush] done: sent=${sent}, scanned=${scanned}, noToken=${skippedNoToken}, quiet=${skippedQuietHours}, cooldown=${skippedCooldown}, optOut=${skippedOptOut}`,
+  );
+
+  return {
+    success: true,
+    sent,
+    scanned,
+    skippedNoToken,
+    skippedQuietHours,
+    skippedCooldown,
+    skippedOptOut,
+    intervalHours,
+  };
+}
+
+/**
+ * Automatic multilingual smart curiosity notification dispatcher (runs every 3 hours;
+ * each user receives at most 1 rich story-discovery push per `intervalHours` during
+ * their local 11:00–22:59 prime reading window).
+ */
+exports.dispatchSmartCuriosityNotifications = onSchedule(
+  { schedule: "every 3 hours", timeoutSeconds: 300, memory: "512MiB" },
+  async () => {
+    try {
+      await runSmartCuriosityCampaign({ force: false });
+    } catch (err) {
+      console.error("dispatchSmartCuriosityNotifications error:", err);
+    }
+  },
+);
+
+/**
+ * Admin callable to test a live smart curiosity notification on themselves or trigger a wave.
+ */
+exports.triggerSmartCuriosityCampaign = onCall(
+  { timeoutSeconds: 300, memory: "512MiB" },
+  async (request) => {
+    const adminUid = await requireAdmin(request);
+    const targetSelfOnly = request.data?.targetSelfOnly === true;
+    const force = request.data?.force === true || targetSelfOnly;
+    const overrideIntervalHours = request.data?.intervalHours ?? null;
+
+    return await runSmartCuriosityCampaign({
+      force,
+      targetSelfUid: targetSelfOnly ? adminUid : null,
+      overrideIntervalHours,
+    });
+  },
+);
 
 /**
  * Deletes a user's references and content with pagination & recursive cleanup.
@@ -3650,40 +5088,43 @@ async function cleanupUserContent(userId) {
   });
 
   await paginateAndRun(
-      db.collection("stories").where("authorId", "==", userId).select(),
-      async (docs) => {
-        for (const storyDoc of docs) {
-          await db.recursiveDelete(storyDoc.ref);
-        }
-      },
+    db.collection("stories").where("authorId", "==", userId).select(),
+    async (docs) => {
+      for (const storyDoc of docs) {
+        await db.recursiveDelete(storyDoc.ref);
+      }
+    },
   );
 
   await paginateAndRun(
-      db.collection("discussions").where("authorId", "==", userId).select(),
-      async (docs) => {
-        for (const dDoc of docs) {
-          await db.recursiveDelete(dDoc.ref);
-        }
-      },
+    db.collection("discussions").where("authorId", "==", userId).select(),
+    async (docs) => {
+      for (const dDoc of docs) {
+        await db.recursiveDelete(dDoc.ref);
+      }
+    },
   );
 
   await paginateAndRun(
-      db.collection("reading_lists").where("creatorId", "==", userId).select(),
-      async (docs) => {
-        const batch = db.batch();
-        for (const rDoc of docs) batch.delete(rDoc.ref);
-        await batch.commit();
-      },
+    db.collection("reading_lists").where("creatorId", "==", userId).select(),
+    async (docs) => {
+      const batch = db.batch();
+      for (const rDoc of docs) batch.delete(rDoc.ref);
+      await batch.commit();
+    },
   );
 
   await paginateAndRun(
-      db.collection("story_teasers").where("authorId", "==", userId).select(),
-      async (docs) => {
-        for (const tDoc of docs) {
-          await db.recursiveDelete(tDoc.ref);
-        }
-      },
+    db.collection("story_teasers").where("authorId", "==", userId).select(),
+    async (docs) => {
+      for (const tDoc of docs) {
+        await db.recursiveDelete(tDoc.ref);
+      }
+    },
   );
+
+  await releaseUsernamesForUid(db, userId);
+  await db.collection("user_stats").doc(userId).delete().catch(() => {});
 }
 
 /**
@@ -3691,319 +5132,319 @@ async function cleanupUserContent(userId) {
  * featured lists, quotes, teasers, author stats, storage cover, and discovery feeds.
  */
 exports.onStoryDeleted = onDocumentDeleted(
-    "stories/{storyId}",
-    async (event) => {
-      const story = event.data?.data() || {};
-      const storyId = event.params.storyId;
-      const authorId = String(story.authorId || "");
+  "stories/{storyId}",
+  async (event) => {
+    const story = event.data?.data() || {};
+    const storyId = event.params.storyId;
+    const authorId = String(story.authorId || "");
 
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) {
-          await db.recursiveDelete(subcol);
-        }
-
-        await paginateQueryBatch(
-            db.collection("story_teasers").where("storyId", "==", storyId).select(),
-            async (docs) => {
-              for (const d of docs) await db.recursiveDelete(d.ref);
-            },
-        );
-
-        await paginateQueryBatch(
-            db.collection("daily_quotes").where("storyId", "==", storyId).select(),
-            async (docs) => {
-              const batch = db.batch();
-              for (const d of docs) batch.delete(d.ref);
-              await batch.commit();
-            },
-        );
-
-        await paginateQueryBatch(
-            db.collection("reading_lists").where("storyIds", "array-contains", storyId).select(),
-            async (docs) => {
-              const batch = db.batch();
-              for (const d of docs) {
-                batch.update(d.ref, {
-                  storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
-                });
-              }
-              await batch.commit();
-            },
-        );
-
-        await paginateQueryBatch(
-            db.collection("featured_playlists").where("storyIds", "array-contains", storyId).select(),
-            async (docs) => {
-              const batch = db.batch();
-              for (const d of docs) {
-                batch.update(d.ref, {
-                  storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
-                });
-              }
-              await batch.commit();
-            },
-        );
-
-        const featuredDoc = await db.collection("app_config").doc("featured").get();
-        if (featuredDoc.exists) {
-          const fData = featuredDoc.data() || {};
-          const fUpdates = {};
-          for (const [k, v] of Object.entries(fData)) {
-            if (Array.isArray(v) && v.includes(storyId)) {
-              fUpdates[k] = admin.firestore.FieldValue.arrayRemove(storyId);
-            }
-          }
-          if (Object.keys(fUpdates).length > 0) {
-            await featuredDoc.ref.update(fUpdates).catch(() => {});
-          }
-        }
-
-        await paginateQueryBatch(
-            db.collectionGroup("notifications").where("storyId", "==", storyId).select(),
-            async (docs) => {
-              const batch = db.batch();
-              for (const d of docs) batch.delete(d.ref);
-              await batch.commit();
-            },
-        ).catch((err) => console.warn("Story notif cleanup skipped:", err?.message || err));
-
-        if (authorId) {
-          const publishedSnap = await db
-              .collection("stories")
-              .where("authorId", "==", authorId)
-              .where("isPublished", "==", true)
-              .select()
-              .get();
-          await db.collection("users").doc(authorId).update({
-            "stats.works": publishedSnap.size,
-          }).catch(() => {});
-        }
-
-        await Promise.all([
-          deleteStorageUrlIfOwned(story.coverUrl),
-          deleteStorageUrlIfOwned(story.worldMapUrl),
-        ]);
-
-        await buildDiscoveryAggregations().catch(() => {});
-      } catch (err) {
-        console.error(`onStoryDeleted cleanup failed (${storyId}):`, err);
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) {
+        await db.recursiveDelete(subcol);
       }
-      return null;
-    },
+
+      await paginateQueryBatch(
+        db.collection("story_teasers").where("storyId", "==", storyId).select(),
+        async (docs) => {
+          for (const d of docs) await db.recursiveDelete(d.ref);
+        },
+      );
+
+      await paginateQueryBatch(
+        db.collection("daily_quotes").where("storyId", "==", storyId).select(),
+        async (docs) => {
+          const batch = db.batch();
+          for (const d of docs) batch.delete(d.ref);
+          await batch.commit();
+        },
+      );
+
+      await paginateQueryBatch(
+        db.collection("reading_lists").where("storyIds", "array-contains", storyId).select(),
+        async (docs) => {
+          const batch = db.batch();
+          for (const d of docs) {
+            batch.update(d.ref, {
+              storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
+            });
+          }
+          await batch.commit();
+        },
+      );
+
+      await paginateQueryBatch(
+        db.collection("featured_playlists").where("storyIds", "array-contains", storyId).select(),
+        async (docs) => {
+          const batch = db.batch();
+          for (const d of docs) {
+            batch.update(d.ref, {
+              storyIds: admin.firestore.FieldValue.arrayRemove(storyId),
+            });
+          }
+          await batch.commit();
+        },
+      );
+
+      const featuredDoc = await db.collection("app_config").doc("featured").get();
+      if (featuredDoc.exists) {
+        const fData = featuredDoc.data() || {};
+        const fUpdates = {};
+        for (const [k, v] of Object.entries(fData)) {
+          if (Array.isArray(v) && v.includes(storyId)) {
+            fUpdates[k] = admin.firestore.FieldValue.arrayRemove(storyId);
+          }
+        }
+        if (Object.keys(fUpdates).length > 0) {
+          await featuredDoc.ref.update(fUpdates).catch(() => { });
+        }
+      }
+
+      await paginateQueryBatch(
+        db.collectionGroup("notifications").where("storyId", "==", storyId).select(),
+        async (docs) => {
+          const batch = db.batch();
+          for (const d of docs) batch.delete(d.ref);
+          await batch.commit();
+        },
+      ).catch((err) => console.warn("Story notif cleanup skipped:", err?.message || err));
+
+      if (authorId) {
+        const publishedSnap = await db
+          .collection("stories")
+          .where("authorId", "==", authorId)
+          .where("isPublished", "==", true)
+          .select()
+          .get();
+        await db.collection("users").doc(authorId).update({
+          "stats.works": publishedSnap.size,
+        }).catch(() => { });
+      }
+
+      await Promise.all([
+        deleteStorageUrlIfOwned(story.coverUrl),
+        deleteStorageUrlIfOwned(story.worldMapUrl),
+      ]);
+
+      await buildDiscoveryAggregations().catch(() => { });
+    } catch (err) {
+      console.error(`onStoryDeleted cleanup failed (${storyId}):`, err);
+    }
+    return null;
+  },
 );
 
 /**
  * Recursively deletes chapter subcollections and keeps story stats & feeds clean.
  */
 exports.onChapterDeleted = onDocumentDeleted(
-    "stories/{storyId}/chapters/{chapterId}",
-    async (event) => {
-      const {storyId, chapterId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) {
-          await db.recursiveDelete(subcol);
-        }
-
-        const storyRef = db.collection("stories").doc(storyId);
-        const storyDoc = await storyRef.get();
-        if (!storyDoc.exists) return null;
-
-        const remainingSnap = await storyRef
-            .collection("chapters")
-            .select("wordCount")
-            .get();
-        let totalWords = 0;
-        for (const cDoc of remainingSnap.docs) {
-          totalWords += Number(cDoc.data()?.wordCount || 0);
-        }
-        await storyRef.update({
-          "stats.chapters": remainingSnap.size,
-          "stats.totalWords": totalWords,
-          "updatedAt": admin.firestore.FieldValue.serverTimestamp(),
-        }).catch(() => {});
-
-        await paginateQueryBatch(
-            db.collectionGroup("notifications").where("storyId", "==", storyId).select("chapterId"),
-            async (docs) => {
-              const toDelete = docs.filter((d) => d.data()?.chapterId === chapterId);
-              if (toDelete.length === 0) return;
-              const batch = db.batch();
-              for (const d of toDelete) batch.delete(d.ref);
-              await batch.commit();
-            },
-        ).catch(() => {});
-      } catch (err) {
-        console.error(`onChapterDeleted failed (${storyId}/${chapterId}):`, err);
+  "stories/{storyId}/chapters/{chapterId}",
+  async (event) => {
+    const { storyId, chapterId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) {
+        await db.recursiveDelete(subcol);
       }
-      return null;
-    },
+
+      const storyRef = db.collection("stories").doc(storyId);
+      const storyDoc = await storyRef.get();
+      if (!storyDoc.exists) return null;
+
+      const remainingSnap = await storyRef
+        .collection("chapters")
+        .select("wordCount")
+        .get();
+      let totalWords = 0;
+      for (const cDoc of remainingSnap.docs) {
+        totalWords += Number(cDoc.data()?.wordCount || 0);
+      }
+      await storyRef.update({
+        "stats.chapters": remainingSnap.size,
+        "stats.totalWords": totalWords,
+        "updatedAt": admin.firestore.FieldValue.serverTimestamp(),
+      }).catch(() => { });
+
+      await paginateQueryBatch(
+        db.collectionGroup("notifications").where("storyId", "==", storyId).select("chapterId"),
+        async (docs) => {
+          const toDelete = docs.filter((d) => d.data()?.chapterId === chapterId);
+          if (toDelete.length === 0) return;
+          const batch = db.batch();
+          for (const d of toDelete) batch.delete(d.ref);
+          await batch.commit();
+        },
+      ).catch(() => { });
+    } catch (err) {
+      console.error(`onChapterDeleted failed (${storyId}/${chapterId}):`, err);
+    }
+    return null;
+  },
 );
 
 /**
  * Cleans up deleted story/chapter/inline/discussion/teaser comments and their notifications.
  */
 exports.onStoryCommentDeleted = onDocumentDeleted(
-    "stories/{storyId}/comments/{commentId}",
-    async (event) => {
-      const {storyId, commentId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) await db.recursiveDelete(subcol);
+  "stories/{storyId}/comments/{commentId}",
+  async (event) => {
+    const { storyId, commentId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) await db.recursiveDelete(subcol);
 
-        const storyRef = db.collection("stories").doc(storyId);
-        const storyDoc = await storyRef.get();
-        if (storyDoc.exists) {
-          const s = storyDoc.data() || {};
-          const authorId = String(s.authorId || "");
-          if (authorId) {
-            await db.collection("users").doc(authorId)
-                .collection("notifications").doc(`story_comment_${commentId}`)
-                .delete().catch(() => {});
-          }
-          const cur = Number(s.stats?.comments || 0);
-          if (cur > 0) {
-            await storyRef.update({"stats.comments": admin.firestore.FieldValue.increment(-1)}).catch(() => {});
-          }
+      const storyRef = db.collection("stories").doc(storyId);
+      const storyDoc = await storyRef.get();
+      if (storyDoc.exists) {
+        const s = storyDoc.data() || {};
+        const authorId = String(s.authorId || "");
+        if (authorId) {
+          await db.collection("users").doc(authorId)
+            .collection("notifications").doc(`story_comment_${commentId}`)
+            .delete().catch(() => { });
         }
-      } catch (err) {
-        console.error(`onStoryCommentDeleted error (${storyId}/${commentId}):`, err);
+        const cur = Number(s.stats?.comments || 0);
+        if (cur > 0) {
+          await storyRef.update({ "stats.comments": admin.firestore.FieldValue.increment(-1) }).catch(() => { });
+        }
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onStoryCommentDeleted error (${storyId}/${commentId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onChapterCommentDeleted = onDocumentDeleted(
-    "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
-    async (event) => {
-      const {storyId, chapterId, commentId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) await db.recursiveDelete(subcol);
+  "stories/{storyId}/chapters/{chapterId}/comments/{commentId}",
+  async (event) => {
+    const { storyId, chapterId, commentId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) await db.recursiveDelete(subcol);
 
-        const storyRef = db.collection("stories").doc(storyId);
-        const storyDoc = await storyRef.get();
-        if (storyDoc.exists) {
-          const s = storyDoc.data() || {};
-          const authorId = String(s.authorId || "");
-          if (authorId) {
-            await db.collection("users").doc(authorId)
-                .collection("notifications").doc(`chapter_comment_${commentId}`)
-                .delete().catch(() => {});
-          }
-          const chapRef = storyRef.collection("chapters").doc(chapterId);
-          const chapDoc = await chapRef.get();
-          if (chapDoc.exists && Number(chapDoc.data()?.comments || 0) > 0) {
-            await chapRef.update({comments: admin.firestore.FieldValue.increment(-1)}).catch(() => {});
-          }
-          if (Number(s.stats?.comments || 0) > 0) {
-            await storyRef.update({"stats.comments": admin.firestore.FieldValue.increment(-1)}).catch(() => {});
-          }
+      const storyRef = db.collection("stories").doc(storyId);
+      const storyDoc = await storyRef.get();
+      if (storyDoc.exists) {
+        const s = storyDoc.data() || {};
+        const authorId = String(s.authorId || "");
+        if (authorId) {
+          await db.collection("users").doc(authorId)
+            .collection("notifications").doc(`chapter_comment_${commentId}`)
+            .delete().catch(() => { });
         }
-      } catch (err) {
-        console.error(`onChapterCommentDeleted error (${storyId}/${chapterId}/${commentId}):`, err);
+        const chapRef = storyRef.collection("chapters").doc(chapterId);
+        const chapDoc = await chapRef.get();
+        if (chapDoc.exists && Number(chapDoc.data()?.comments || 0) > 0) {
+          await chapRef.update({ comments: admin.firestore.FieldValue.increment(-1) }).catch(() => { });
+        }
+        if (Number(s.stats?.comments || 0) > 0) {
+          await storyRef.update({ "stats.comments": admin.firestore.FieldValue.increment(-1) }).catch(() => { });
+        }
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onChapterCommentDeleted error (${storyId}/${chapterId}/${commentId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onInlineCommentDeleted = onDocumentDeleted(
-    "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
-    async (event) => {
-      const {storyId, inlineCommentId} = event.params;
-      try {
-        const storyDoc = await db.collection("stories").doc(storyId).get();
-        const authorId = String(storyDoc.data()?.authorId || "");
-        if (authorId) {
-          await db.collection("users").doc(authorId)
-              .collection("notifications").doc(`inline_comment_${inlineCommentId}`)
-              .delete().catch(() => {});
-        }
-      } catch (err) {
-        console.error(`onInlineCommentDeleted error (${inlineCommentId}):`, err);
+  "stories/{storyId}/chapters/{chapterId}/inline_comments/{inlineCommentId}",
+  async (event) => {
+    const { storyId, inlineCommentId } = event.params;
+    try {
+      const storyDoc = await db.collection("stories").doc(storyId).get();
+      const authorId = String(storyDoc.data()?.authorId || "");
+      if (authorId) {
+        await db.collection("users").doc(authorId)
+          .collection("notifications").doc(`inline_comment_${inlineCommentId}`)
+          .delete().catch(() => { });
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onInlineCommentDeleted error (${inlineCommentId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onDiscussionDeleted = onDocumentDeleted(
-    "discussions/{postId}",
-    async (event) => {
-      const post = event.data?.data() || {};
-      const {postId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) await db.recursiveDelete(subcol);
-        await deleteStorageUrlIfOwned(post.imageUrl);
-      } catch (err) {
-        console.error(`onDiscussionDeleted error (${postId}):`, err);
-      }
-      return null;
-    },
+  "discussions/{postId}",
+  async (event) => {
+    const post = event.data?.data() || {};
+    const { postId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) await db.recursiveDelete(subcol);
+      await deleteStorageUrlIfOwned(post.imageUrl);
+    } catch (err) {
+      console.error(`onDiscussionDeleted error (${postId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onDiscussionCommentDeleted = onDocumentDeleted(
-    "discussions/{postId}/comments/{commentId}",
-    async (event) => {
-      const {postId, commentId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) await db.recursiveDelete(subcol);
-        const postRef = db.collection("discussions").doc(postId);
-        const postDoc = await postRef.get();
-        if (postDoc.exists) {
-          const post = postDoc.data() || {};
-          const postOwnerId = String(post.authorId || "");
-          if (postOwnerId) {
-            await db.collection("users").doc(postOwnerId)
-                .collection("notifications").doc(`disc_comment_${commentId}`)
-                .delete().catch(() => {});
-          }
-          if (Number(post.commentCount || 0) > 0) {
-            await postRef.update({commentCount: admin.firestore.FieldValue.increment(-1)}).catch(() => {});
-          }
+  "discussions/{postId}/comments/{commentId}",
+  async (event) => {
+    const { postId, commentId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) await db.recursiveDelete(subcol);
+      const postRef = db.collection("discussions").doc(postId);
+      const postDoc = await postRef.get();
+      if (postDoc.exists) {
+        const post = postDoc.data() || {};
+        const postOwnerId = String(post.authorId || "");
+        if (postOwnerId) {
+          await db.collection("users").doc(postOwnerId)
+            .collection("notifications").doc(`disc_comment_${commentId}`)
+            .delete().catch(() => { });
         }
-      } catch (err) {
-        console.error(`onDiscussionCommentDeleted error (${postId}/${commentId}):`, err);
+        if (Number(post.commentCount || 0) > 0) {
+          await postRef.update({ commentCount: admin.firestore.FieldValue.increment(-1) }).catch(() => { });
+        }
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onDiscussionCommentDeleted error (${postId}/${commentId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onTeaserDeleted = onDocumentDeleted(
-    "story_teasers/{teaserId}",
-    async (event) => {
-      const teaser = event.data?.data() || {};
-      const {teaserId} = event.params;
-      try {
-        const subcols = await event.data.ref.listCollections();
-        for (const subcol of subcols) await db.recursiveDelete(subcol);
-        await deleteStorageUrlIfOwned(teaser.backgroundImageUrl);
-      } catch (err) {
-        console.error(`onTeaserDeleted error (${teaserId}):`, err);
-      }
-      return null;
-    },
+  "story_teasers/{teaserId}",
+  async (event) => {
+    const teaser = event.data?.data() || {};
+    const { teaserId } = event.params;
+    try {
+      const subcols = await event.data.ref.listCollections();
+      for (const subcol of subcols) await db.recursiveDelete(subcol);
+      await deleteStorageUrlIfOwned(teaser.backgroundImageUrl);
+    } catch (err) {
+      console.error(`onTeaserDeleted error (${teaserId}):`, err);
+    }
+    return null;
+  },
 );
 
 exports.onTeaserCommentDeleted = onDocumentDeleted(
-    "story_teasers/{teaserId}/comments/{commentId}",
-    async (event) => {
-      const {teaserId, commentId} = event.params;
-      try {
-        const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
-        const authorId = String(teaserDoc.data()?.authorId || "");
-        if (authorId) {
-          await db.collection("users").doc(authorId)
-              .collection("notifications").doc(`teaser_comment_${commentId}`)
-              .delete().catch(() => {});
-        }
-      } catch (err) {
-        console.error(`onTeaserCommentDeleted error (${commentId}):`, err);
+  "story_teasers/{teaserId}/comments/{commentId}",
+  async (event) => {
+    const { teaserId, commentId } = event.params;
+    try {
+      const teaserDoc = await db.collection("story_teasers").doc(teaserId).get();
+      const authorId = String(teaserDoc.data()?.authorId || "");
+      if (authorId) {
+        await db.collection("users").doc(authorId)
+          .collection("notifications").doc(`teaser_comment_${commentId}`)
+          .delete().catch(() => { });
       }
-      return null;
-    },
+    } catch (err) {
+      console.error(`onTeaserCommentDeleted error (${commentId}):`, err);
+    }
+    return null;
+  },
 );
 
 /**
@@ -4012,151 +5453,551 @@ exports.onTeaserCommentDeleted = onDocumentDeleted(
  * notifications, and discovery feeds.
  */
 exports.onUserProfileUpdated = onDocumentUpdated(
-    "users/{userId}",
-    async (event) => {
-      const before = event.data?.before?.data();
-      const after = event.data?.after?.data();
-      if (!before || !after) return null;
+  "users/{userId}",
+  async (event) => {
+    const before = event.data?.before?.data();
+    const after = event.data?.after?.data();
+    if (!before || !after) return null;
 
-      const userId = event.params.userId;
-      const oldPic = String(before.profilePic || "");
-      const newPic = String(after.profilePic || "");
-      const oldName = String(before.name || "");
-      const newName = String(after.name || "");
-      const cleanU = (v) =>
-        String(v || "")
-            .trim()
-            .replace(/^@+/, "")
-            .toLowerCase()
-            .replace(/\s+/g, "")
-            .replace(/[^a-z0-9._-]/g, "");
-      const oldSlug = cleanU(before.username);
-      const newSlug = cleanU(after.username);
+    const userId = event.params.userId;
+    const oldPic = String(before.profilePic || "");
+    const newPic = String(after.profilePic || "");
+    const oldName = String(before.name || "");
+    const newName = String(after.name || "");
+    const cleanU = (v) =>
+      String(v || "")
+        .trim()
+        .replace(/^@+/, "")
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[^a-z0-9._-]/g, "");
+    const oldSlug = cleanU(before.username);
+    const newSlug = cleanU(after.username);
 
-      const picChanged = oldPic !== newPic;
-      const nameChanged = Boolean(newName) && oldName !== newName;
-      const usernameChanged = Boolean(newSlug) && oldSlug !== newSlug;
-      if (!picChanged && !nameChanged && !usernameChanged) return null;
+    const picChanged = oldPic !== newPic;
+    const nameChanged = Boolean(newName) && oldName !== newName;
+    const usernameChanged = Boolean(newSlug) && oldSlug !== newSlug;
+    const badgesOrSubChanged =
+      before.isVerified !== after.isVerified ||
+      before.isFounder !== after.isFounder ||
+      before.joinIndex !== after.joinIndex ||
+      before.isPremium !== after.isPremium ||
+      before.premiumExpiryDate !== after.premiumExpiryDate ||
+      before.isSubscribedAuthor !== after.isSubscribedAuthor ||
+      before.subscriptionPrice !== after.subscriptionPrice ||
+      before.subscriptionPriceCoins !== after.subscriptionPriceCoins ||
+      JSON.stringify(before.subscriptionBenefits || null) !==
+      JSON.stringify(after.subscriptionBenefits || null) ||
+      before.bio !== after.bio ||
+      before.title !== after.title ||
+      before.coverPic !== after.coverPic ||
+      before.followerCount !== after.followerCount;
 
-      let touchedStories = false;
-      try {
-        const commitUpdates = async (baseQuery, buildPatch) => {
-          await paginateQueryBatch(baseQuery, async (docs) => {
-            const batch = db.batch();
-            for (const d of docs) {
-              batch.update(d.ref, buildPatch(d));
-            }
+    if (!picChanged && !nameChanged && !usernameChanged && !badgesOrSubChanged) {
+      return null;
+    }
+
+    try {
+      await db.collection("user_stats").doc(userId).set(
+        buildPublicStatsMirror(after),
+        { merge: true },
+      ).catch(() => { });
+    } catch (_) { }
+
+    const badgesOnlyChanged =
+      before.isVerified !== after.isVerified ||
+      before.isFounder !== after.isFounder ||
+      before.isPremium !== after.isPremium;
+
+    if (!picChanged && !nameChanged && !usernameChanged && !badgesOnlyChanged) {
+      return null;
+    }
+
+    let touchedStories = false;
+    try {
+      const commitUpdates = async (baseQuery, buildPatch) => {
+        await paginateQueryBatch(baseQuery, async (docs) => {
+          const batch = db.batch();
+          for (const d of docs) {
+            batch.update(d.ref, buildPatch(d));
+          }
+          await batch.commit();
+        }, 200);
+      };
+
+      if (picChanged || nameChanged || usernameChanged) {
+        await commitUpdates(
+          db.collection("stories").where("authorId", "==", userId).select(),
+          () => {
+            touchedStories = true;
+            return {
+              ...(picChanged ? { authorImage: newPic } : {}),
+              ...(nameChanged ? { authorName: newName } : {}),
+              ...(usernameChanged ? { authorUsername: newSlug } : {}),
+            };
+          },
+        );
+      }
+
+      await commitUpdates(
+        db.collection("discussions").where("authorId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { authorImage: newPic, authorPic: newPic } : {}),
+          ...(nameChanged ? { authorName: newName } : {}),
+          ...(badgesOnlyChanged ? {
+            isVerified: after.isVerified === true,
+            isFounder: after.isFounder === true ||
+              (Number(after.joinIndex || 0) > 0 && Number(after.joinIndex || 0) <= 1000),
+            isPremium: hasActivePremium(after),
+          } : {}),
+        }),
+      );
+
+      if (!picChanged && !nameChanged && !usernameChanged) {
+        return null;
+      }
+
+      await commitUpdates(
+        db.collection("story_teasers").where("authorId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { authorPic: newPic, authorImage: newPic } : {}),
+          ...(nameChanged ? { authorName: newName } : {}),
+        }),
+      );
+
+      await commitUpdates(
+        db.collection("reading_lists").where("creatorId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { creatorImage: newPic } : {}),
+          ...(nameChanged ? { creatorName: newName } : {}),
+        }),
+      );
+
+      await commitUpdates(
+        db.collection("book_clubs").where("creatorId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { creatorImage: newPic } : {}),
+          ...(nameChanged ? { creatorName: newName } : {}),
+        }),
+      );
+
+      await commitUpdates(
+        db.collection("chats").where("participants", "array-contains", userId).select(),
+        () => ({
+          ...(picChanged ? { [`participantMeta.${userId}.profilePic`]: newPic } : {}),
+          ...(nameChanged ? { [`participantMeta.${userId}.name`]: newName } : {}),
+        }),
+      ).catch(() => { });
+
+      await commitUpdates(
+        db.collectionGroup("comments").where("userId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { userPic: newPic } : {}),
+          ...(nameChanged ? { userName: newName } : {}),
+        }),
+      ).catch((err) => console.warn("Comment userId sync skipped:", err?.message || err));
+
+      await commitUpdates(
+        db.collectionGroup("comments").where("authorId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { authorImage: newPic } : {}),
+          ...(nameChanged ? { authorName: newName } : {}),
+        }),
+      ).catch((err) => console.warn("Comment authorId sync skipped:", err?.message || err));
+
+      await commitUpdates(
+        db.collectionGroup("notifications").where("senderId", "==", userId).select(),
+        () => ({
+          ...(picChanged ? { senderImg: newPic } : {}),
+          ...(nameChanged ? { senderName: newName } : {}),
+        }),
+      ).catch((err) => console.warn("Notification sender sync skipped:", err?.message || err));
+
+      if (touchedStories) {
+        await buildDiscoveryAggregations().catch(() => { });
+      }
+    } catch (err) {
+      console.error(`onUserProfileUpdated error (${userId}):`, err);
+    }
+    return null;
+  },
+);
+
+/**
+ * Builds localized push & in-app copy for Codex Premium lifecycle alerts.
+ * @param {string} rawLang User language code.
+ * @param {"expiring"|"expired"} kind Lifecycle event kind.
+ * @param {number} daysLeft Days remaining (for "expiring").
+ * @return {{title: string, body: string}} Localized notification copy.
+ */
+function buildSubscriptionLifecycleCopy(rawLang, kind, daysLeft = 3) {
+  const lang = normalizeNotifLang(rawLang || "en");
+  const d = Math.max(1, Math.min(3, Number(daysLeft) || 3));
+
+  if (kind === "expiring") {
+    return {
+      title: getNotifText(lang, "fnNotifPremiumExpiringTitle", { days: d }),
+      body: getNotifText(lang, "fnNotifPremiumExpiringBody"),
+    };
+  }
+
+  return {
+    title: getNotifText(lang, "fnNotifPremiumExpiredTitle"),
+    body: getNotifText(lang, "fnNotifPremiumExpiredBody"),
+  };
+}
+
+/**
+ * Multilingual push/in-app notification copy for Writer Subscription lifecycle events (all 60 languages).
+ * @param {string} rawLang Preferred language code.
+ * @param {"expiring"|"expired"} kind Lifecycle event kind.
+ * @param {string} writerName Subscribed writer display name.
+ * @param {number} daysLeft Days remaining (1..3).
+ * @return {{title: string, body: string}} Localized notification copy.
+ */
+function buildWriterSubscriptionLifecycleCopy(
+  rawLang,
+  kind,
+  writerName,
+  daysLeft = 3,
+) {
+  const lang = normalizeNotifLang(rawLang || "en");
+  const d = Math.max(1, Math.min(3, Number(daysLeft) || 3));
+  const w = String(writerName || "Codex").trim();
+
+  if (kind === "expiring") {
+    return {
+      title: getNotifText(lang, "fnNotifWriterSubExpiringTitle", { writer: w, days: d }),
+      body: getNotifText(lang, "fnNotifWriterSubExpiringBody", { writer: w }),
+    };
+  }
+
+  return {
+    title: getNotifText(lang, "fnNotifWriterSubExpiredTitle", { writer: w }),
+    body: getNotifText(lang, "fnNotifWriterSubExpiredBody", { writer: w }),
+  };
+}
+
+/**
+ * Hourly subscription lifecycle sweep (Codex PRO + Writer Subscriptions):
+ * 1) Codex PRO: 3-day reminder + auto-revoke PRO badge & re-enable ads on expiry.
+ * 2) Writer Subscriptions: 3-day reminder + auto-cleanup expired `activeSubscriptions` & `subscribers`
+ *    docs (revoking the writer-only subscriber badge and public profile listing) + expiry notice.
+ */
+exports.expireExpiredSubscriptions = onSchedule("every 1 hours", async () => {
+  const nowMs = Date.now();
+  const nowTs = admin.firestore.Timestamp.fromMillis(nowMs);
+  const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+  const threeDaysAheadTs = admin.firestore.Timestamp.fromMillis(nowMs + threeDaysMs);
+  let expiredCount = 0;
+  let remindedCount = 0;
+  let writerExpiredCount = 0;
+  let writerRemindedCount = 0;
+
+  try {
+    await paginateQueryBatch(
+      db.collection("users").where("isPremium", "==", true),
+      async (docs) => {
+        let batch = db.batch();
+        let batchOps = 0;
+        const pendingNotifications = [];
+
+        const flushBatch = async () => {
+          if (batchOps > 0) {
             await batch.commit();
-          }, 200);
+            batch = db.batch();
+            batchOps = 0;
+          }
         };
 
-        await commitUpdates(
-            db.collection("stories").where("authorId", "==", userId).select(),
-            () => {
-              touchedStories = true;
-              return {
-                ...(picChanged ? {authorImage: newPic} : {}),
-                ...(nameChanged ? {authorName: newName} : {}),
-                ...(usernameChanged ? {authorUsername: newSlug} : {}),
-              };
-            },
-        );
+        for (const d of docs) {
+          const data = d.data() || {};
+          const rawExp = data.premiumExpiryDate;
+          if (!rawExp) continue; // Admin lifetime pass without expiry date
 
-        await commitUpdates(
-            db.collection("discussions").where("authorId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {authorImage: newPic, authorPic: newPic} : {}),
-              ...(nameChanged ? {authorName: newName} : {}),
-            }),
-        );
+          const expMs = typeof rawExp.toMillis === "function" ?
+            rawExp.toMillis() :
+            Date.parse(String(rawExp));
+          if (!Number.isFinite(expMs)) continue;
 
-        await commitUpdates(
-            db.collection("story_teasers").where("authorId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {authorPic: newPic, authorImage: newPic} : {}),
-              ...(nameChanged ? {authorName: newName} : {}),
-            }),
-        );
+          const userLang = data.deviceLanguage || data.language || "tr";
 
-        await commitUpdates(
-            db.collection("reading_lists").where("creatorId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {creatorImage: newPic} : {}),
-              ...(nameChanged ? {creatorName: newName} : {}),
-            }),
-        );
+          // 1. Subscription has expired → revoke PRO badge & re-enable ads
+          if (expMs <= nowMs) {
+            batch.update(d.ref, {
+              isPremium: false,
+              premiumExpiredAt: nowTs,
+              premiumExpiredNotifiedFor: expMs,
+            });
+            batch.set(
+              db.collection("user_stats").doc(d.id),
+              {
+                isPremium: false,
+                premiumExpiryDate: rawExp,
+              },
+              { merge: true },
+            );
+            batchOps += 2;
+            expiredCount++;
 
-        await commitUpdates(
-            db.collection("book_clubs").where("creatorId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {creatorImage: newPic} : {}),
-              ...(nameChanged ? {creatorName: newName} : {}),
-            }),
-        );
+            if (Number(data.premiumExpiredNotifiedFor || 0) !== expMs) {
+              const copy = buildSubscriptionLifecycleCopy(userLang, "expired", 0);
+              pendingNotifications.push({
+                targetUserId: d.id,
+                docId: `sub_expired_${expMs}`,
+                senderId: "codex_system",
+                senderName: "Codex",
+                type: "subscription_expired",
+                title: copy.title,
+                body: copy.body,
+                extra: {
+                  expiryDateMs: expMs,
+                },
+              });
+            }
 
-        await commitUpdates(
-            db.collection("chats").where("participants", "array-contains", userId).select(),
-            () => ({
-              ...(picChanged ? {[`participantMeta.${userId}.profilePic`]: newPic} : {}),
-              ...(nameChanged ? {[`participantMeta.${userId}.name`]: newName} : {}),
-            }),
-        ).catch(() => {});
+            if (batchOps >= 400) await flushBatch();
+            continue;
+          }
 
-        await commitUpdates(
-            db.collectionGroup("comments").where("userId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {userPic: newPic} : {}),
-              ...(nameChanged ? {userName: newName} : {}),
-            }),
-        ).catch((err) => console.warn("Comment userId sync skipped:", err?.message || err));
+          // 2. Within 3 days of expiry → send single 3-day reminder notification
+          const remainingMs = expMs - nowMs;
+          if (
+            remainingMs > 0 &&
+            remainingMs <= threeDaysMs &&
+            Number(data.premiumExpiryReminderSentFor || 0) !== expMs
+          ) {
+            const daysLeft = Math.max(
+              1,
+              Math.min(3, Math.ceil(remainingMs / (24 * 60 * 60 * 1000))),
+            );
+            batch.update(d.ref, {
+              premiumExpiryReminderSentFor: expMs,
+            });
+            batchOps += 1;
+            remindedCount++;
 
-        await commitUpdates(
-            db.collectionGroup("comments").where("authorId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {authorImage: newPic} : {}),
-              ...(nameChanged ? {authorName: newName} : {}),
-            }),
-        ).catch((err) => console.warn("Comment authorId sync skipped:", err?.message || err));
+            const copy = buildSubscriptionLifecycleCopy(
+              userLang,
+              "expiring",
+              daysLeft,
+            );
+            pendingNotifications.push({
+              targetUserId: d.id,
+              docId: `sub_expiring_3d_${expMs}`,
+              senderId: "codex_system",
+              senderName: "Codex",
+              type: "subscription_expiring",
+              title: copy.title,
+              body: copy.body,
+              extra: {
+                daysLeft,
+                expiryDateMs: expMs,
+              },
+            });
 
-        await commitUpdates(
-            db.collectionGroup("notifications").where("senderId", "==", userId).select(),
-            () => ({
-              ...(picChanged ? {senderImg: newPic} : {}),
-              ...(nameChanged ? {senderName: newName} : {}),
-            }),
-        ).catch((err) => console.warn("Notification sender sync skipped:", err?.message || err));
-
-        if (touchedStories) {
-          await buildDiscoveryAggregations().catch(() => {});
+            if (batchOps >= 400) await flushBatch();
+          }
         }
-      } catch (err) {
-        console.error(`onUserProfileUpdated error (${userId}):`, err);
-      }
-      return null;
-    },
-);
+
+        await flushBatch();
+
+        for (const notif of pendingNotifications) {
+          await createIdempotentNotification(notif).catch((err) => {
+            console.warn(`Sub notification error (${notif.targetUserId}):`, err?.message || err);
+          });
+        }
+      },
+      250,
+    );
+
+    // ─── PART 2: Writer Subscriptions (3-day reminder + auto-expiry cleanup) ───
+    try {
+      const readerLangCache = new Map();
+      const getReaderLang = async (readerId) => {
+        if (readerLangCache.has(readerId)) return readerLangCache.get(readerId);
+        try {
+          const snap = await db.collection("users").doc(readerId).get();
+          const u = snap.data() || {};
+          const lang = u.deviceLanguage || u.language || "tr";
+          readerLangCache.set(readerId, lang);
+          return lang;
+        } catch (_) {
+          readerLangCache.set(readerId, "tr");
+          return "tr";
+        }
+      };
+
+      await paginateQueryBatch(
+        db.collectionGroup("activeSubscriptions")
+          .where("expiryDate", "<=", threeDaysAheadTs),
+        async (docs) => {
+          let batch = db.batch();
+          let batchOps = 0;
+          const pendingNotifications = [];
+
+          const flushBatch = async () => {
+            if (batchOps > 0) {
+              await batch.commit();
+              batch = db.batch();
+              batchOps = 0;
+            }
+          };
+
+          for (const d of docs) {
+            const parentUserRef = d.ref.parent?.parent;
+            if (!parentUserRef || parentUserRef.parent?.id !== "users") continue;
+            const readerId = parentUserRef.id;
+            const writerId = d.id;
+            const data = d.data() || {};
+            const rawExp = data.expiryDate;
+            const expMs = typeof rawExp?.toMillis === "function" ?
+              rawExp.toMillis() :
+              Date.parse(String(rawExp || ""));
+            if (!Number.isFinite(expMs)) continue;
+
+            const writerName = String(data.writerName || "Codex").trim();
+            const writerPic = String(data.writerPic || "");
+
+            if (expMs <= nowMs) {
+              // Expired → delete both sides so ghost rows & writer-only badge disappear immediately
+              batch.delete(d.ref);
+              batch.delete(
+                db.collection("users")
+                  .doc(writerId)
+                  .collection("subscribers")
+                  .doc(readerId),
+              );
+              batchOps += 2;
+              writerExpiredCount++;
+
+              const lang = await getReaderLang(readerId);
+              const copy = buildWriterSubscriptionLifecycleCopy(
+                lang,
+                "expired",
+                writerName,
+                0,
+              );
+              pendingNotifications.push({
+                targetUserId: readerId,
+                docId: `writer_sub_expired_${writerId}_${expMs}`,
+                senderId: writerId,
+                senderName: writerName,
+                senderImg: writerPic,
+                type: "writer_subscription_expired",
+                title: copy.title,
+                body: copy.body,
+                relatedId: writerId,
+                extra: {
+                  writerId,
+                  writerName,
+                  expiryDateMs: expMs,
+                },
+              });
+
+              if (batchOps >= 400) await flushBatch();
+              continue;
+            }
+
+            // Within 3 days of expiry → send single 3-day reminder notification
+            const remainingMs = expMs - nowMs;
+            if (
+              remainingMs > 0 &&
+              remainingMs <= threeDaysMs &&
+              Number(data.reminder3dSentFor || 0) !== expMs
+            ) {
+              const daysLeft = Math.max(
+                1,
+                Math.min(3, Math.ceil(remainingMs / (24 * 60 * 60 * 1000))),
+              );
+              batch.update(d.ref, {
+                reminder3dSentFor: expMs,
+              });
+              batchOps += 1;
+              writerRemindedCount++;
+
+              const lang = await getReaderLang(readerId);
+              const copy = buildWriterSubscriptionLifecycleCopy(
+                lang,
+                "expiring",
+                writerName,
+                daysLeft,
+              );
+              pendingNotifications.push({
+                targetUserId: readerId,
+                docId: `writer_sub_expiring_3d_${writerId}_${expMs}`,
+                senderId: writerId,
+                senderName: writerName,
+                senderImg: writerPic,
+                type: "writer_subscription_expiring",
+                title: copy.title,
+                body: copy.body,
+                relatedId: writerId,
+                extra: {
+                  writerId,
+                  writerName,
+                  daysLeft,
+                  expiryDateMs: expMs,
+                },
+              });
+
+              if (batchOps >= 400) await flushBatch();
+            }
+          }
+
+          await flushBatch();
+
+          for (const notif of pendingNotifications) {
+            await createIdempotentNotification(notif).catch((err) => {
+              console.warn(
+                `Writer sub notification error (${notif.targetUserId}):`,
+                err?.message || err,
+              );
+            });
+          }
+        },
+        250,
+      );
+    } catch (writerErr) {
+      console.error("expireExpiredSubscriptions (writer subs) error:", writerErr);
+    }
+
+    if (
+      expiredCount > 0 ||
+      remindedCount > 0 ||
+      writerExpiredCount > 0 ||
+      writerRemindedCount > 0
+    ) {
+      console.log(
+        `expireExpiredSubscriptions completed: proExpired=${expiredCount}, proReminded3d=${remindedCount}, writerExpired=${writerExpiredCount}, writerReminded3d=${writerRemindedCount}`,
+      );
+    }
+  } catch (err) {
+    console.error("expireExpiredSubscriptions error:", err);
+  }
+});
 
 exports.onUserDelete = onDocumentDeleted("users/{userId}", async (event) => {
   return cleanupUserContent(event.params.userId);
 });
 
 exports.onUserMarkedDeleted = onDocumentUpdated(
-    "users/{userId}",
-    async (event) => {
-      const beforeData = event.data?.before?.data();
-      const afterData = event.data?.after?.data();
-      if (!beforeData || !afterData) return null;
-      if (beforeData.isDeleted === true || afterData.isDeleted !== true) {
-        return null;
-      }
-      return cleanupUserContent(event.params.userId);
-    });
+  "users/{userId}",
+  async (event) => {
+    const beforeData = event.data?.before?.data();
+    const afterData = event.data?.after?.data();
+    if (!beforeData || !afterData) return null;
+    if (beforeData.isDeleted === true || afterData.isDeleted !== true) {
+      return null;
+    }
+    return cleanupUserContent(event.params.userId);
+  });
 
 exports.onMatchCreated = onDocumentCreated("chats/{chatId}", async (event) => {
   const chatData = event.data?.data();
 
   if (!chatData || !chatData.isMatch || !chatData.participants ||
-      chatData.participants.length < 2) {
+    chatData.participants.length < 2) {
     return null;
   }
 
@@ -4177,25 +6018,25 @@ exports.onMatchCreated = onDocumentCreated("chats/{chatId}", async (event) => {
       const title = "Yeni Eşleşme! 🎉";
       const body = `${otherData.name || "Biri"} ile eşleştin! Hemen sohbet et.`;
       await db.collection("users").doc(targetId)
-          .collection("notifications").doc(`match_${chatId}_${targetId}`)
-          .create({
-            senderId: otherId,
-            title,
-            body,
-            type: "chat",
-            senderName: String(otherData.name || "Biri"),
-            senderImg: String(otherData.profilePic || ""),
-            relatedId: chatId,
-            chatId,
-            isRead: false,
-            needsUnreadIncrement: true,
-            timestamp: admin.firestore.FieldValue.serverTimestamp(),
-          }).catch((err) => {
-            if (err.code !== 6 &&
-                !String(err.message || "").includes("ALREADY_EXISTS")) {
-              console.error(`Match notification create error (${targetId}):`, err);
-            }
-          });
+        .collection("notifications").doc(`match_${chatId}_${targetId}`)
+        .create({
+          senderId: otherId,
+          title,
+          body,
+          type: "chat",
+          senderName: String(otherData.name || "Biri"),
+          senderImg: String(otherData.profilePic || ""),
+          relatedId: chatId,
+          chatId,
+          isRead: false,
+          needsUnreadIncrement: true,
+          timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        }).catch((err) => {
+          if (err.code !== 6 &&
+            !String(err.message || "").includes("ALREADY_EXISTS")) {
+            console.error(`Match notification create error (${targetId}):`, err);
+          }
+        });
     };
 
     await Promise.all([
@@ -4221,33 +6062,46 @@ exports.onMatchCreated = onDocumentCreated("chats/{chatId}", async (event) => {
 function serializeFeedStory(doc) {
   const data = doc.data() || {};
   const stats = data.stats || {};
-  const hasAudio = (data.podcast && data.podcast.isEnabled === true) ||
+  const hasAudio = data.hasAudio === true ||
+    (data.podcast && data.podcast.isEnabled === true) ||
     data.storyFormat === "audio";
-  const isDuet = Array.isArray(data.coAuthorIds) && data.coAuthorIds.length > 0;
+  const coAuthorIds = Array.isArray(data.coAuthorIds) ?
+    data.coAuthorIds.filter((x) => typeof x === "string" && x) : [];
+  const isDuet = coAuthorIds.length > 0 || data.isDuet === true;
+  const coAuthorNames = data.coAuthorNames && typeof data.coAuthorNames === "object" ?
+    data.coAuthorNames : {};
+  const coAuthorColors = data.coAuthorColors && typeof data.coAuthorColors === "object" ?
+    data.coAuthorColors : {};
+  const rawSummary = String(data.summary || data.synopsis || "").trim();
+  const summary = rawSummary.length > 320 ? `${rawSummary.slice(0, 317)}...` : rawSummary;
   return {
+    id: doc.id,
     _id: doc.id,
     title: data.title || "",
     authorId: data.authorId || "",
     authorName: data.authorName || "",
     authorUsername: String(data.authorUsername || "")
-        .trim()
-        .replace(/^@+/, "")
-        .toLowerCase(),
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase(),
     coverUrl: data.coverUrl || data.img || "",
     categories: Array.isArray(data.categories) ? data.categories : [],
-    tags: Array.isArray(data.tags) ? data.tags : [],
+    tags: Array.isArray(data.tags) ? data.tags.slice(0, 8) : [],
     language: data.language || "tr",
     storyFormat: data.storyFormat || (hasAudio ? "audio" : "text"),
     hasAudio,
     isDuet,
+    coAuthorIds,
+    coAuthorNames,
+    coAuthorColors,
     isOriginal: data.isOriginal === true,
     isCompleted: data.isCompleted === true,
     isMature: data.isMature === true,
-    chapterCount: Number(stats.chapters || 0),
-    totalWords: Number(stats.totalWords || 0),
-    rating: Number(data.rating || 0),
+    chapterCount: Number(stats.chapters || data.chapterCount || 0),
+    totalWords: Number(stats.totalWords || data.totalWords || 0),
+    rating: Number(data.rating || stats.rating || 0),
     stats,
-    summary: data.summary || "",
+    summary,
     publishedDate: data.publishedDate ? data.publishedDate.toMillis() : null,
     updatedAt: data.updatedAt ? data.updatedAt.toMillis() : null,
     lastChapterAt: data.lastChapterAt ? data.lastChapterAt.toMillis() : null,
@@ -4256,107 +6110,366 @@ function serializeFeedStory(doc) {
 }
 
 /**
- * Computes time-decayed engagement & efficiency score for server-side discovery lists.
- * @param {object} item Serialized feed story.
- * @return {number} Computed discovery score.
+ * Computes deterministic 6-hour rotation jitter in [0.93, 1.07] so similarly-scored
+ * rising/new stories rotate fairly across reader visits without thrashing.
  */
-function computeDiscoveryScore(item) {
-  const s = item.stats || {};
-  const views = Number(s.views || 0);
-  const likes = Number(s.likes || 0);
-  const comments = Number(s.comments || 0);
-  const libraryAdds = Number(s.libraryAdds || s.bookmarks || 0);
-  const ratingCount = Number(s.ratingCount || 0);
-  const ratingSum = Number(s.ratingSum || 0);
-  const avgRating = ratingCount > 0 ? ratingSum / ratingCount : Number(item.rating || 0);
-
-  const efficiencyRatio = views > 0 ?
-    Math.min(0.45, (likes + comments * 1.5 + libraryAdds * 1.2) / views) :
-    0;
-  const engagement =
-    18 +
-    Math.log(Math.max(0, views) + 1) * 6.5 +
-    likes * 4.5 +
-    comments * 6.0 +
-    libraryAdds * 5.0 +
-    avgRating * 6.0 +
-    efficiencyRatio * 80;
-
-  const ts = item.lastChapterAt ||
-    item.updatedAt ||
-    item.publishedDate ||
-    item.createdAt ||
-    Date.now();
-  const hoursOld = Math.max(0, (Date.now() - ts) / 3600000);
-  const decay = Math.pow(hoursOld / 24 + 2.5, -1.05);
-  return engagement * decay;
+function deterministicRotationJitter(storyId, nowMs) {
+  const bucket = Math.floor(nowMs / (6 * 3600000));
+  const seed = `${storyId}:${bucket}`;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const unit = ((h >>> 0) % 1000) / 1000; // [0, 1)
+  return 0.93 + unit * 0.14;
 }
 
 /**
- * Builds pre-aggregated category counts and per-language home feed documents.
+ * Evaluates story craft & completeness so well-crafted new books get full launch
+ * boost while empty/placeholder drafts are suppressed from discovery slots.
+ */
+function computeCraftScore(item) {
+  let craft = 0.35;
+  const cover = String(item.coverUrl || item.img || "").trim();
+  const hasRealCover = cover.length > 8 &&
+    !cover.includes("default") &&
+    !cover.includes("placeholder");
+  if (hasRealCover) craft += 0.25;
+
+  const summary = String(item.summary || "").trim();
+  if (summary.length >= 45) {
+    craft += 0.25;
+  } else if (summary.length >= 15) {
+    craft += 0.12;
+  }
+
+  const chapters = Number(item.chapterCount || item.stats?.chapters || 0);
+  const words = Number(item.totalWords || item.stats?.totalWords || 0);
+  if (words >= 1200 || chapters >= 3) {
+    craft += 0.35;
+  } else if (words >= 400 || chapters >= 2) {
+    craft += 0.24;
+  } else if (chapters >= 1 || words >= 120) {
+    craft += 0.12;
+  }
+
+  const hasCat = Array.isArray(item.categories) && item.categories.length > 0;
+  const hasTags = Array.isArray(item.tags) && item.tags.length > 0;
+  if (hasCat && hasTags) {
+    craft += 0.15;
+  } else if (hasCat || hasTags) {
+    craft += 0.08;
+  }
+
+  return Math.min(1.35, craft);
+}
+
+/**
+ * Codex Wattpad-Class Discovery & Fair-Exposure Scoring Engine.
+ * Combines:
+ *  1. Sub-linear engagement volume (prevents rich-get-richer veteran monopoly)
+ *  2. Bayesian-smoothed engagement/completion conversion rate (rewards early quality)
+ *  3. Craft/completeness gate (boosts real new books, suppresses empty drafts)
+ *  4. 14-day New-Book Launch Incubator boost
+ *  5. Fresh Voice / Emerging Author boost (< 100 followers or joined < 45d or <= 2 works)
+ *  6. Active Chapter Momentum boost (updated < 24h / 72h / 7d)
+ *  7. Gravity time decay + deterministic 6-hour fair rotation jitter
+ *
+ * @param {object} item Serialized feed story.
+ * @param {object|null} authorMeta Batched author metadata.
+ * @param {number} nowMs Current epoch ms.
+ * @return {object} Scoring metrics & discovery metadata.
+ */
+function computeDiscoveryMetrics(item, authorMeta, nowMs) {
+  const s = item.stats || {};
+  const views = Math.max(0, Number(s.views || 0));
+  const likes = Math.max(0, Number(s.likes || 0));
+  const comments = Math.max(0, Number(s.comments || 0));
+  const libraryAdds = Math.max(0, Number(s.libraryAdds || s.bookmarks || 0));
+  const completions = Math.max(0, Number(s.completions || 0));
+  const ratingCount = Math.max(0, Number(s.ratingCount || 0));
+  const ratingSum = Math.max(0, Number(s.ratingSum || 0));
+  const avgRating = ratingCount > 0 ? ratingSum / ratingCount : Number(item.rating || 0);
+
+  const craft = computeCraftScore(item);
+
+  // 1. Sub-linear engagement volume (prevents old 10k-view hits from locking out newcomers)
+  const volumeScore =
+    14 +
+    Math.log1p(views) * 6.0 +
+    Math.log1p(likes) * 14.0 +
+    Math.log1p(comments) * 18.0 +
+    Math.log1p(libraryAdds) * 16.0 +
+    Math.log1p(completions) * 20.0;
+
+  // 2. Bayesian-smoothed conversion rate (rewards strong early reader resonance)
+  const weightedActions =
+    likes + comments * 2.0 + libraryAdds * 1.6 + completions * 2.2;
+  const bayesianRate = (weightedActions + 2.5) / (views + 25);
+  const qualityRateBonus = Math.min(0.85, bayesianRate) * 115;
+
+  // 3. Rating quality lift
+  const ratingBoost = ratingCount > 0 && avgRating > 0
+    ? Math.max(-8, (avgRating - 3.0) * Math.log1p(ratingCount) * 10)
+    : 0;
+
+  const baseQuality = Math.max(10, (volumeScore + qualityRateBonus + ratingBoost) * craft);
+
+  // 4. 14-day New-Book Launch Incubator Boost (craft-gated)
+  const birthTs = item.createdAt || item.publishedDate || nowMs;
+  const bookAgeDays = Math.max(0, (nowMs - birthTs) / 86400000);
+  let launchBoost = 1.0;
+  if (craft >= 0.72) {
+    if (bookAgeDays <= 3) launchBoost = 2.15;
+    else if (bookAgeDays <= 7) launchBoost = 1.65;
+    else if (bookAgeDays <= 14) launchBoost = 1.32;
+    else if (bookAgeDays <= 30) launchBoost = 1.12;
+  }
+
+  // 5. Emerging / Fresh Author Boost
+  const followers = Number(authorMeta?.followers || 0);
+  const authorAgeDays = authorMeta?.joinedAtMs
+    ? Math.max(0, (nowMs - authorMeta.joinedAtMs) / 86400000)
+    : 999;
+  const worksCount = Number(authorMeta?.worksCount || 1);
+  const isEmergingAuthor =
+    followers < 100 || authorAgeDays <= 45 || worksCount <= 2;
+  const authorBoost = isEmergingAuthor
+    ? 1.42
+    : followers < 500
+      ? 1.16
+      : 1.0;
+
+  // 6. Active Chapter Update Momentum
+  const updateTs =
+    item.lastChapterAt ||
+    item.updatedAt ||
+    item.publishedDate ||
+    item.createdAt ||
+    nowMs;
+  const lastUpdateHours = Math.max(0, (nowMs - updateTs) / 3600000);
+  const isHotUpdate = lastUpdateHours <= 48;
+  let momentumBoost = 1.0;
+  if (lastUpdateHours <= 24) momentumBoost = 1.50;
+  else if (lastUpdateHours <= 72) momentumBoost = 1.28;
+  else if (lastUpdateHours <= 168) momentumBoost = 1.12;
+
+  // 7. Gentle gravity decay + 6-hour deterministic fair rotation
+  const decay = Math.pow(lastUpdateHours / 24 + 2.2, -0.92);
+  const jitter = deterministicRotationJitter(item.id, nowMs);
+
+  const discoveryScore =
+    baseQuality * launchBoost * authorBoost * momentumBoost * decay * jitter;
+
+  // Dedicated Rising / Underdog Score (surfaces promising new books with < 5k views)
+  const underdogCurve = 1.0 / Math.log1p(views / 120 + 1.8);
+  const risingScore =
+    (qualityRateBonus * 1.45 + Math.log1p(weightedActions) * 22 + 24) *
+    craft *
+    (bookAgeDays <= 14 ? 2.4 : bookAgeDays <= 45 ? 1.55 : 0.85) *
+    (isEmergingAuthor ? 1.75 : 1.0) *
+    momentumBoost *
+    underdogCurve *
+    jitter;
+
+  let discoveryBadge = null;
+  if (bookAgeDays <= 14 && craft >= 0.8) {
+    discoveryBadge = "rising";
+  } else if (isHotUpdate && craft >= 0.65) {
+    discoveryBadge = "hot_update";
+  } else if (isEmergingAuthor && craft >= 0.8) {
+    discoveryBadge = "new_author";
+  } else if (views < 2500 && craft >= 0.72 && bayesianRate >= 0.14) {
+    discoveryBadge = "hidden_gem";
+  }
+
+  return {
+    discoveryScore,
+    risingScore,
+    craft,
+    bookAgeDays,
+    isEmergingAuthor,
+    isHotUpdate,
+    discoveryBadge,
+  };
+}
+
+/**
+ * Anti-monopoly diversity re-ranker:
+ * - Caps max books per author in a shelf
+ * - Never places two books by the same author consecutively
+ * - Avoids 3+ consecutive books from the exact same primary category
+ */
+function diversifyStories(
+  sortedList,
+  { limit = 15, maxPerAuthor = 2, maxConsecutiveCategory = 2 } = {},
+) {
+  const result = [];
+  const usedIds = new Set();
+  const authorCounts = new Map();
+  const remaining = [...sortedList];
+
+  const getPrimaryCat = (s) =>
+    Array.isArray(s.categories) && s.categories.length > 0
+      ? String(s.categories[0]).trim()
+      : "";
+
+  const tryPick = (strict) => {
+    for (let i = 0; i < remaining.length && result.length < limit; i++) {
+      const cand = remaining[i];
+      if (!cand || usedIds.has(cand.id)) continue;
+      const aid = String(cand.authorId || cand.authorName || "");
+      const aCount = aid ? (authorCounts.get(aid) || 0) : 0;
+      if (aid && aCount >= maxPerAuthor) continue;
+
+      if (strict && result.length > 0) {
+        const prevAid = String(
+          result[result.length - 1].authorId ||
+          result[result.length - 1].authorName ||
+          "",
+        );
+        if (aid && aid === prevAid) continue;
+
+        const cat = getPrimaryCat(cand);
+        if (cat && result.length >= maxConsecutiveCategory) {
+          let sameRun = true;
+          for (let k = 1; k <= maxConsecutiveCategory; k++) {
+            if (getPrimaryCat(result[result.length - k]) !== cat) {
+              sameRun = false;
+              break;
+            }
+          }
+          if (sameRun) continue;
+        }
+      }
+
+      usedIds.add(cand.id);
+      if (aid) authorCounts.set(aid, aCount + 1);
+      result.push(cand);
+      remaining.splice(i, 1);
+      i--;
+    }
+  };
+
+  tryPick(true);
+  if (result.length < limit) tryPick(false);
+  return result.slice(0, limit);
+}
+
+/**
+ * Injects guaranteed rising/new-book exploration slots into a primary feed
+ * (Wattpad-style exploration/exploitation blend) without duplicating items.
+ */
+function injectExplorationSlots(primary, risingPool, slots = [3, 7, 11], limit = 15) {
+  const out = [...primary];
+  const existingIds = new Set(out.map((s) => s.id));
+  const candidates = risingPool.filter((s) => !existingIds.has(s.id));
+  let cIdx = 0;
+
+  for (const pos of slots) {
+    if (cIdx >= candidates.length) break;
+    const insertAt = Math.min(pos, out.length);
+    const pick = candidates[cIdx++];
+    existingIds.add(pick.id);
+    out.splice(insertAt, 0, pick);
+  }
+  return out.slice(0, limit);
+}
+
+/**
+ * Builds pre-aggregated category counts, Wattpad-style per-category ranks,
+ * rising/new-author pools, and per-language home feed documents.
  * @return {Promise<object>} Aggregation summary.
  */
 async function buildDiscoveryAggregations() {
+  const nowMs = Date.now();
   const publishedSnap = await db.collection("stories")
-      .where("isPublished", "==", true)
-      .select(
-          "title",
-          "authorId",
-          "authorName",
-          "authorUsername",
-          "coverUrl",
-          "img",
-          "categories",
-          "tags",
-          "language",
-          "storyFormat",
-          "podcast",
-          "coAuthorIds",
-          "isOriginal",
-          "isCompleted",
-          "isMature",
-          "rating",
-          "stats",
-          "summary",
-          "publishedDate",
-          "updatedAt",
-          "lastChapterAt",
-          "createdAt",
-      )
-      .limit(1500)
-      .get();
+    .where("isPublished", "==", true)
+    .select(
+      "title",
+      "authorId",
+      "authorName",
+      "authorUsername",
+      "authorImage",
+      "coverUrl",
+      "img",
+      "categories",
+      "tags",
+      "language",
+      "storyFormat",
+      "podcast",
+      "coAuthorIds",
+      "isOriginal",
+      "isCompleted",
+      "isMature",
+      "rating",
+      "stats",
+      "summary",
+      "publishedDate",
+      "updatedAt",
+      "lastChapterAt",
+      "createdAt",
+    )
+    .limit(1500)
+    .get();
 
-  // Backfill authorUsername onto any published story docs missing it so unauthenticated
-  // /story/<id> SSR requests can permanently redirect to /story/<username>/<id>.
+  // Batch-load all unique author profiles (enables Fresh Voice boost, Rising Writers,
+  // and authorUsername backfill in a single pass)
+  const uniqueAuthorIds = Array.from(
+    new Set(
+      publishedSnap.docs
+        .map((d) => String(d.data().authorId || "").trim())
+        .filter(Boolean),
+    ),
+  );
+  const authorMetaMap = new Map();
+  for (let i = 0; i < uniqueAuthorIds.length; i += 300) {
+    const chunk = uniqueAuthorIds.slice(i, i + 300);
+    const refs = chunk.map((uid) => db.collection("users").doc(uid));
+    const snaps = refs.length > 0 ? await db.getAll(...refs) : [];
+    for (const snap of snaps) {
+      if (!snap.exists) continue;
+      const ud = snap.data() || {};
+      const uStats = ud.stats || {};
+      const slug = String(ud.username || "")
+        .trim()
+        .replace(/^@+/, "")
+        .replace(/[^a-zA-Z0-9._-]/g, "");
+      const joinedAtMs = ud.joinedAt?.toMillis?.() ||
+        ud.createdAt?.toMillis?.() ||
+        0;
+      authorMetaMap.set(snap.id, {
+        uid: snap.id,
+        name: String(ud.name || ud.displayName || "").trim(),
+        username: slug,
+        profilePic: String(ud.profilePic || ud.photoURL || "").trim(),
+        isVerified: ud.isVerified === true,
+        isFounder: ud.isFounder === true,
+        isPremium: hasActivePremium(ud),
+        joinIndex: Number(ud.joinIndex || 0) || 0,
+        followers: Number(ud.followerCount ?? uStats.followers ?? 0) || 0,
+        worksCount: Number(uStats.works || 0) || 0,
+        totalViews: Number(uStats.totalViews || 0) || 0,
+        joinedAtMs,
+      });
+    }
+  }
+
+  // Backfill authorUsername onto published stories missing it
   const missingUsernameDocs = publishedSnap.docs.filter((d) => {
     const u = String(d.data().authorUsername || "").trim();
-    return !u && typeof d.data().authorId === "string" && d.data().authorId.trim();
+    const aid = String(d.data().authorId || "").trim();
+    return !u && aid && authorMetaMap.get(aid)?.username;
   });
-  const backfilledUsernames = new Map();
   if (missingUsernameDocs.length > 0) {
-    const uniqueAuthorIds = Array.from(
-        new Set(missingUsernameDocs.map((d) => String(d.data().authorId).trim())),
-    );
-    const authorRefs = uniqueAuthorIds.map((uid) => db.collection("users").doc(uid));
-    const authorSnaps = authorRefs.length > 0 ? await db.getAll(...authorRefs) : [];
-    const authorSlugMap = new Map();
-    for (const snap of authorSnaps) {
-      if (!snap.exists) continue;
-      const raw = String(snap.data()?.username || "")
-          .trim()
-          .replace(/^@+/, "")
-          .replace(/[^a-zA-Z0-9._-]/g, "");
-      if (raw) authorSlugMap.set(snap.id, raw);
-    }
-
     let backfillBatch = db.batch();
     let backfillOps = 0;
     for (const storyDoc of missingUsernameDocs) {
       const aid = String(storyDoc.data().authorId || "").trim();
-      const slug = authorSlugMap.get(aid);
+      const slug = authorMetaMap.get(aid)?.username;
       if (!slug) continue;
-      backfilledUsernames.set(storyDoc.id, slug);
-      backfillBatch.update(storyDoc.ref, {authorUsername: slug});
+      backfillBatch.update(storyDoc.ref, { authorUsername: slug });
       backfillOps++;
       if (backfillOps >= 400) {
         await backfillBatch.commit();
@@ -4373,10 +6486,29 @@ async function buildDiscoveryAggregations() {
 
   for (const doc of publishedSnap.docs) {
     const item = serializeFeedStory(doc);
-    if (!item.authorUsername && backfilledUsernames.has(doc.id)) {
-      item.authorUsername = backfilledUsernames.get(doc.id);
+    const authorMeta = item.authorId ? authorMetaMap.get(item.authorId) : null;
+    if (!item.authorUsername && authorMeta?.username) {
+      item.authorUsername = authorMeta.username;
     }
-    item._score = computeDiscoveryScore(item);
+    if (!item.authorImage && authorMeta?.profilePic) {
+      item.authorImage = authorMeta.profilePic;
+    }
+    const rawStoryData = doc.data() || {};
+    const taxonomy = extractStoryTaxonomy(rawStoryData);
+    item._taxonomy = taxonomy;
+    item._rawDocRef = doc.ref;
+    item._existingTaxonomyHash = String(rawStoryData.taxonomyHash || "");
+    item.normalizedTags = taxonomy.normalizedTags;
+    item.moods = taxonomy.moods;
+    const metrics = computeDiscoveryMetrics(item, authorMeta, nowMs);
+    item._score = metrics.discoveryScore;
+    item._risingScore = metrics.risingScore;
+    item._craft = metrics.craft;
+    item._bookAgeDays = metrics.bookAgeDays;
+    item._isEmergingAuthor = metrics.isEmergingAuthor;
+    if (metrics.discoveryBadge) {
+      item.discoveryBadge = metrics.discoveryBadge;
+    }
     allStories.push(item);
 
     const lang = String(item.language || "tr").toLowerCase();
@@ -4395,52 +6527,274 @@ async function buildDiscoveryAggregations() {
     counts: categoryCounts,
     totalPublished: publishedSnap.size,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, {merge: true});
+  }, { merge: true });
 
-  const stripInternalScore = (items) =>
-    items.map(({_score, ...rest}) => rest);
+  const stripInternal = (items) =>
+    items.map(({
+      _score,
+      _risingScore,
+      _craft,
+      _bookAgeDays,
+      _isEmergingAuthor,
+      _taxonomy,
+      _rawDocRef,
+      _existingTaxonomyHash,
+      ...rest
+    }) => rest);
 
   const buildFeedSections = (list) => {
-    const popular = [...list]
-        .sort((a, b) => ((b.stats?.views || 0) + b._score * 3) -
-          ((a.stats?.views || 0) + a._score * 3))
-        .slice(0, 15);
-    const liked = [...list]
-        .sort((a, b) => (b.stats?.likes || 0) - (a.stats?.likes || 0))
-        .slice(0, 15);
-    const trendingNow = [...list]
-        .sort((a, b) => b._score - a._score)
-        .slice(0, 15);
-    const latest = [...list]
-        .sort((a, b) => (b.lastChapterAt || b.createdAt || b.publishedDate || 0) -
-          (a.lastChapterAt || a.createdAt || a.publishedDate || 0))
-        .slice(0, 15);
-    const originals = list
+    // Compute Wattpad-style per-category rank (#1, #2, #3...) inside this language
+    const byCategory = new Map();
+    for (const s of list) {
+      const primaryCat = Array.isArray(s.categories) && s.categories.length > 0
+        ? String(s.categories[0]).trim()
+        : "";
+      if (!primaryCat) continue;
+      if (!byCategory.has(primaryCat)) byCategory.set(primaryCat, []);
+      byCategory.get(primaryCat).push(s);
+    }
+    const rankMap = new Map();
+    for (const [cat, catList] of byCategory.entries()) {
+      catList.sort((a, b) => b._score - a._score);
+      catList.forEach((s, idx) => {
+        rankMap.set(s.id, { rank: idx + 1, category: cat });
+      });
+    }
+    const rankedList = list.map((s) => {
+      const r = rankMap.get(s.id);
+      if (!r) return s;
+      return {
+        ...s,
+        discoveryRank: r.rank,
+        discoveryCategory: r.category,
+        discoveryBadge: s.discoveryBadge || (r.rank <= 3 ? "top_ranked" : null),
+      };
+    });
+
+    const relaxedAuthorCap = rankedList.length < 30 ? 3 : 2;
+    const strictAuthorCap = rankedList.length < 25 ? 2 : 1;
+
+    // Rising Stars: brand-new (<30d) or under-discovered (<2500 views) well-crafted books
+    const risingPrimary = rankedList
+      .filter((s) =>
+        s._craft >= 0.72 &&
+        (s._bookAgeDays <= 30 || (s.stats?.views || 0) < 2500),
+      )
+      .sort((a, b) => b._risingScore - a._risingScore);
+    const risingCandidates = risingPrimary.length >= 10
+      ? risingPrimary
+      : [...rankedList].sort((a, b) => b._risingScore - a._risingScore);
+    const risingStars = diversifyStories(risingCandidates, {
+      limit: 24,
+      maxPerAuthor: strictAuthorCap,
+      maxConsecutiveCategory: 2,
+    });
+
+    // Fresh Authors: best story per emerging/new writer
+    const freshAuthorCandidates = rankedList
+      .filter((s) => s._isEmergingAuthor && s._craft >= 0.60)
+      .sort((a, b) => b._risingScore - a._risingScore);
+    const freshAuthors = diversifyStories(
+      freshAuthorCandidates.length >= 8 ? freshAuthorCandidates : risingCandidates,
+      { limit: 24, maxPerAuthor: strictAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    // Trending Now: smart discovery score + guaranteed exploration slots (#4, #8, #12, #16)
+    const coreTrending = diversifyStories(
+      [...rankedList].sort((a, b) => b._score - a._score),
+      { limit: 24, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+    const trendingNow = injectExplorationSlots(
+      coreTrending,
+      risingStars,
+      [3, 7, 11, 15],
+      24,
+    );
+
+    // Popular: balanced views + smart velocity, diversified so 1 author can't dominate
+    const popular = diversifyStories(
+      [...rankedList].sort((a, b) =>
+        (Math.log1p(b.stats?.views || 0) * 18 + b._score * 2.2) -
+        (Math.log1p(a.stats?.views || 0) * 18 + a._score * 2.2),
+      ),
+      { limit: 24, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const liked = diversifyStories(
+      [...rankedList].sort((a, b) =>
+        ((b.stats?.likes || 0) + b._score * 0.4) -
+        ((a.stats?.likes || 0) + a._score * 0.4),
+      ),
+      { limit: 24, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const latestPrimary = [...rankedList]
+      .filter((s) => s._craft >= 0.50)
+      .sort((a, b) =>
+        (b.lastChapterAt || b.updatedAt || b.createdAt || b.publishedDate || 0) -
+        (a.lastChapterAt || a.updatedAt || a.createdAt || a.publishedDate || 0),
+      );
+    const latest = diversifyStories(
+      latestPrimary.length >= 12
+        ? latestPrimary
+        : [...rankedList].sort((a, b) =>
+          (b.lastChapterAt || b.updatedAt || b.createdAt || b.publishedDate || 0) -
+          (a.lastChapterAt || a.updatedAt || a.createdAt || a.publishedDate || 0),
+        ),
+      { limit: 24, maxPerAuthor: strictAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const originals = diversifyStories(
+      rankedList
         .filter((s) => s.isOriginal === true)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, 15);
-    const completed = list
+        .sort((a, b) => b._score - a._score),
+      { limit: 20, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const completed = diversifyStories(
+      rankedList
         .filter((s) => s.isCompleted === true)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, 15);
-    const hiddenGems = list
-        .filter((s) => (s.stats?.views || 0) < 2500)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, 15);
-    const shortReads = list
-        .filter((s) => (s.totalWords > 0 && s.totalWords < 7000) ||
-          (s.chapterCount > 0 && s.chapterCount <= 8))
-        .sort((a, b) => b._score - a._score)
-        .slice(0, 15);
+        .sort((a, b) => b._score - a._score),
+      { limit: 24, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const hiddenGemsPrimary = rankedList
+      .filter((s) => (s.stats?.views || 0) < 2500 && s._craft >= 0.65)
+      .sort((a, b) => b._risingScore - a._risingScore);
+    const hiddenGems = diversifyStories(
+      hiddenGemsPrimary.length >= 8 ? hiddenGemsPrimary : risingCandidates,
+      { limit: 24, maxPerAuthor: strictAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const shortReadsPrimary = rankedList
+      .filter((s) =>
+        (s.totalWords > 0 && s.totalWords < 10000) ||
+        (s.chapterCount > 0 && s.chapterCount <= 10),
+      )
+      .sort((a, b) => b._score - a._score);
+    const shortReads = diversifyStories(
+      shortReadsPrimary,
+      { limit: 20, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 2 },
+    );
+
+    const audioStories = diversifyStories(
+      rankedList
+        .filter((s) => s.hasAudio === true || s.storyFormat === "audio")
+        .sort((a, b) => b._score - a._score),
+      { limit: 18, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 3 },
+    );
+
+    const interactiveStories = diversifyStories(
+      rankedList
+        .filter((s) => s.storyFormat === "interactive")
+        .sort((a, b) => b._score - a._score),
+      { limit: 18, maxPerAuthor: relaxedAuthorCap, maxConsecutiveCategory: 3 },
+    );
+
+    // Book of the Week: high-craft standout with cover + synopsis (rotated weekly)
+    const spotlightPool = rankedList
+      .filter((s) => !s.isMature && s.coverUrl && (s.summary || "").length >= 40)
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 12);
+    const weekNumber = Math.floor(nowMs / (7 * 86400000));
+    const bookOfTheWeekRaw = spotlightPool.length > 0
+      ? spotlightPool[weekNumber % spotlightPool.length]
+      : (trendingNow[0] || popular[0] || null);
+
+    // Top 4 Populated Category Shelves (excluding mature)
+    const categoryEntries = Array.from(byCategory.entries())
+      .filter(([cat, arr]) => cat !== "Yetişkin" && arr.length >= 3)
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 4);
+    const categoryShelves = categoryEntries.map(([category, arr]) => ({
+      category,
+      count: arr.length,
+      stories: stripInternal(
+        diversifyStories(arr, {
+          limit: 14,
+          maxPerAuthor: relaxedAuthorCap,
+          maxConsecutiveCategory: 14,
+        }),
+      ),
+    }));
+
+    // Rising Writers Spotlight: blends 50% top active writers + 50% rising/new voices
+    const authorBestMap = new Map();
+    for (const s of rankedList) {
+      if (!s.authorId) continue;
+      const prev = authorBestMap.get(s.authorId);
+      if (!prev || s._risingScore > prev._risingScore) {
+        authorBestMap.set(s.authorId, s);
+      }
+    }
+    const writerPool = [];
+    for (const [aid, bestStory] of authorBestMap.entries()) {
+      const meta = authorMetaMap.get(aid);
+      const displayName = (meta?.name || bestStory.authorName || "").trim();
+      if (!displayName || displayName.toLowerCase() === "user" || displayName.startsWith("User_")) {
+        continue;
+      }
+      writerPool.push({
+        uid: aid,
+        name: displayName,
+        username: meta?.username || bestStory.authorUsername || "",
+        profilePic: meta?.profilePic || bestStory.authorImage || "",
+        isVerified: meta?.isVerified === true,
+        isFounder: meta?.isFounder === true,
+        isPremium: meta?.isPremium === true,
+        joinIndex: meta?.joinIndex || 0,
+        followersCount: meta?.followers || 0,
+        totalViews: meta?.totalViews || bestStory.stats?.views || 0,
+        isRising: bestStory._isEmergingAuthor === true,
+        _rankScore: bestStory._score,
+        _risingRank: bestStory._risingScore,
+      });
+    }
+    const topWriters = [...writerPool]
+      .sort((a, b) => b._rankScore - a._rankScore)
+      .slice(0, 6);
+    const emergingWriters = [...writerPool]
+      .filter((w) => w.isRising)
+      .sort((a, b) => b._risingRank - a._risingRank);
+    const risingWriters = [];
+    const seenW = new Set();
+    let tIdx = 0;
+    let eIdx = 0;
+    while (risingWriters.length < 12 && (tIdx < topWriters.length || eIdx < emergingWriters.length)) {
+      if (tIdx < topWriters.length) {
+        const w = topWriters[tIdx++];
+        if (!seenW.has(w.uid)) {
+          seenW.add(w.uid);
+          const { _rankScore, _risingRank, ...cleanW } = w;
+          risingWriters.push(cleanW);
+        }
+      }
+      if (risingWriters.length < 12 && eIdx < emergingWriters.length) {
+        const w = emergingWriters[eIdx++];
+        if (!seenW.has(w.uid)) {
+          seenW.add(w.uid);
+          const { _rankScore, _risingRank, ...cleanW } = w;
+          risingWriters.push(cleanW);
+        }
+      }
+    }
+
     return {
-      popular: stripInternalScore(popular),
-      liked: stripInternalScore(liked),
-      trendingNow: stripInternalScore(trendingNow),
-      latest: stripInternalScore(latest),
-      originals: stripInternalScore(originals),
-      completed: stripInternalScore(completed),
-      hiddenGems: stripInternalScore(hiddenGems),
-      shortReads: stripInternalScore(shortReads),
+      popular: stripInternal(popular),
+      liked: stripInternal(liked),
+      trendingNow: stripInternal(trendingNow),
+      risingStars: stripInternal(risingStars),
+      freshAuthors: stripInternal(freshAuthors),
+      risingWriters,
+      latest: stripInternal(latest),
+      originals: stripInternal(originals),
+      completed: stripInternal(completed),
+      hiddenGems: stripInternal(hiddenGems),
+      shortReads: stripInternal(shortReads),
+      audioStories: stripInternal(audioStories),
+      interactiveStories: stripInternal(interactiveStories),
+      bookOfTheWeek: bookOfTheWeekRaw ? stripInternal([bookOfTheWeekRaw])[0] : null,
+      categoryShelves,
     };
   };
 
@@ -4448,11 +6802,88 @@ async function buildDiscoveryAggregations() {
   let batch = db.batch();
   let writeOps = 0;
 
+  // Build Wattpad-style per-tag rankings & Explore index (global + per-language)
+  const globalTax = buildExploreTaxonomyIndex(allStories);
+  const perLangRankMap = new Map();
+
+  for (const lang of languages) {
+    const langStories = byLang[lang] || [];
+    const langTax = buildExploreTaxonomyIndex(
+      langStories.length >= 5 ? langStories : allStories,
+    );
+    for (const [sid, ranks] of langTax.tagRanksByStoryId.entries()) {
+      if (!perLangRankMap.has(sid)) perLangRankMap.set(sid, ranks);
+    }
+    batch.set(db.collection("app_config").doc(`explore_index_${lang}`), {
+      language: lang,
+      ...langTax.exploreIndex,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    writeOps++;
+    if (writeOps >= 400) {
+      await batch.commit();
+      batch = db.batch();
+      writeOps = 0;
+    }
+  }
+
+  batch.set(db.collection("app_config").doc("explore_index"), {
+    language: "all",
+    ...globalTax.exploreIndex,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+  writeOps++;
+
+  // Attach bestTagRank onto serialized feed items before generating home feeds
+  for (const s of allStories) {
+    const ranks = perLangRankMap.get(s.id) || globalTax.tagRanksByStoryId.get(s.id) || [];
+    if (ranks.length > 0) {
+      s.tagRanks = ranks;
+      s.bestTagRank = ranks[0];
+    }
+  }
+
+  // Diff-sync taxonomy & Wattpad tagRanks onto every published story document
+  let storiesTaxUpdated = 0;
+  for (const s of allStories) {
+    const tax = s._taxonomy;
+    const ranks = perLangRankMap.get(s.id) || globalTax.tagRanksByStoryId.get(s.id) || [];
+    const bestTagRank = ranks.length > 0 ? ranks[0] : null;
+    const payload = {
+      normalizedTags: tax.normalizedTags,
+      moods: tax.moods,
+      moodScores: tax.moodScores,
+      searchKeywords: tax.searchKeywords,
+      tagRanks: ranks,
+      ...(bestTagRank ? { bestTagRank } : {}),
+    };
+    const nextHash = crypto
+      .createHash("sha1")
+      .update(JSON.stringify(payload))
+      .digest("hex")
+      .slice(0, 16);
+    if (nextHash === s._existingTaxonomyHash) continue;
+
+    batch.update(s._rawDocRef, {
+      ...payload,
+      ...(!bestTagRank ? { bestTagRank: admin.firestore.FieldValue.delete() } : {}),
+      taxonomyHash: nextHash,
+    });
+    writeOps++;
+    storiesTaxUpdated++;
+    if (writeOps >= 380) {
+      await batch.commit();
+      batch = db.batch();
+      writeOps = 0;
+    }
+  }
+
   for (const lang of languages) {
     const source = byLang[lang].length >= 5 ? byLang[lang] : allStories;
     const sections = buildFeedSections(source);
     batch.set(db.collection("app_config").doc(`home_feed_${lang}`), {
       language: lang,
+      algorithmVersion: 2,
       ...sections,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -4469,16 +6900,316 @@ async function buildDiscoveryAggregations() {
     totalPublished: publishedSnap.size,
     languagesBuilt: languages.length,
     categoriesCount: Object.keys(categoryCounts).length,
+    trendingTagsCount: globalTax.exploreIndex.trendingTags.length,
+    storiesTaxUpdated,
+    algorithmVersion: 2,
+  };
+}
+
+/**
+ * Immediately enriches story taxonomy (normalizedTags, moods, moodScores, searchKeywords)
+ * whenever metadata changes, and refreshes discovery feeds when a new book publishes.
+ */
+exports.onStoryPublished = onDocumentWritten("stories/{storyId}", async (event) => {
+  const before = event.data?.before?.data() || null;
+  const after = event.data?.after?.data() || null;
+  if (!after) return null;
+
+  const metaChanged =
+    !before ||
+    before.title !== after.title ||
+    before.summary !== after.summary ||
+    before.description !== after.description ||
+    before.authorName !== after.authorName ||
+    JSON.stringify(before.tags || []) !== JSON.stringify(after.tags || []) ||
+    JSON.stringify(before.categories || []) !== JSON.stringify(after.categories || []) ||
+    JSON.stringify(before.manualMoods || []) !== JSON.stringify(after.manualMoods || []) ||
+    !Array.isArray(after.moods) ||
+    !Array.isArray(after.normalizedTags);
+
+  if (metaChanged) {
+    try {
+      const tax = extractStoryTaxonomy(after);
+      const existingRanks = Array.isArray(after.tagRanks) ? after.tagRanks : [];
+      const existingBest = after.bestTagRank || null;
+      const hashPayload = {
+        normalizedTags: tax.normalizedTags,
+        moods: tax.moods,
+        moodScores: tax.moodScores,
+        searchKeywords: tax.searchKeywords,
+        tagRanks: existingRanks,
+        ...(existingBest ? { bestTagRank: existingBest } : {}),
+      };
+      const nextHash = crypto
+        .createHash("sha1")
+        .update(JSON.stringify(hashPayload))
+        .digest("hex")
+        .slice(0, 16);
+
+      if (nextHash !== String(after.taxonomyHash || "")) {
+        await event.data.after.ref.update({
+          normalizedTags: tax.normalizedTags,
+          moods: tax.moods,
+          moodScores: tax.moodScores,
+          searchKeywords: tax.searchKeywords,
+          taxonomyHash: nextHash,
+        });
+      }
+    } catch (err) {
+      console.error(`Story taxonomy sync error (${event.params.storyId}):`, err);
+    }
+  }
+
+  const justPublished = before?.isPublished !== true && after.isPublished === true;
+  if (!justPublished) return null;
+  try {
+    await buildDiscoveryAggregations();
+  } catch (err) {
+    console.error(`onStoryPublished feed rebuild failed (${event.params.storyId}):`, err);
+  }
+  return null;
+});
+
+/**
+ * Builds 100% real, Wattpad-standard leaderboards from live published stories and
+ * active, non-deleted, non-system user profiles, storing the public snapshot at
+ * `app_config/leaderboards` so Mobile & Web render identical tamper-proof rankings.
+ */
+async function buildLeaderboardsAggregation() {
+  const isExcludedSystemOrDeletedUser = (uid, data) => {
+    if (!uid || uid === "codex_library_official") return true;
+    const u = data || {};
+    if (
+      u.isDeleted === true ||
+      u.deleted === true ||
+      u.status === "deleted" ||
+      u.isBanned === true ||
+      u.isTest === true
+    ) {
+      return true;
+    }
+    const cleanHandle = String(u.username || "")
+      .trim()
+      .toLowerCase()
+      .replace(/^@/, "");
+    if (cleanHandle === "codex" || cleanHandle === "deleted") return true;
+    return false;
+  };
+
+  const resolveDisplayName = (data) => {
+    const rawName = String(data?.name || data?.displayName || "").trim();
+    const rawUser = String(data?.username || "").trim().replace(/^@/, "");
+    const lower = rawName.toLowerCase();
+    const invalid =
+      !rawName ||
+      lower === "user" ||
+      lower === "okur" ||
+      lower === "anonim" ||
+      lower === "anonymous" ||
+      lower === "silinmiş kullanıcı" ||
+      lower.startsWith("user_");
+    if (!invalid) return rawName;
+    if (rawUser && !rawUser.toLowerCase().startsWith("user_") && rawUser.toLowerCase() !== "deleted") {
+      return rawUser;
+    }
+    return "";
+  };
+
+  // 1. Aggregate REAL published stories (top stories + true per-author views/works/written words)
+  const topStoriesPool = [];
+  const authorStoryAgg = new Map(); // authorId -> { works, views, likes, comments, words }
+
+  await paginateQueryBatch(
+    db.collection("stories").where("isPublished", "==", true),
+    async (docs) => {
+      for (const d of docs) {
+        const s = d.data() || {};
+        if (s.isDeleted === true || s.status === "deleted") continue;
+        const authorId = String(s.authorId || "").trim();
+        if (!authorId || authorId === "codex_library_official") continue;
+
+        const st = s.stats && typeof s.stats === "object" ? s.stats : {};
+        const views = Math.max(0, Number(st.views || s.views || 0) || 0);
+        const likes = Math.max(0, Number(st.likes || s.likes || 0) || 0);
+        const comments = Math.max(0, Number(st.totalComments || st.comments || 0) || 0);
+        const chapters = Math.max(1, Number(st.chapters || s.chapterCount || 1) || 1);
+        const totalWords = Math.max(0, Number(st.totalWords || s.wordCount || 0) || 0);
+        const rating = Math.max(0, Math.min(5, Number(st.rating || s.rating || 0) || 0));
+        const ratingCount = Math.max(0, Number(st.ratingCount || s.ratingCount || 0) || 0);
+
+        const prev = authorStoryAgg.get(authorId) || {
+          works: 0,
+          views: 0,
+          likes: 0,
+          comments: 0,
+          words: 0,
+        };
+        prev.works += 1;
+        prev.views += views;
+        prev.likes += likes;
+        prev.comments += comments;
+        prev.words += totalWords;
+        authorStoryAgg.set(authorId, prev);
+
+        // Wattpad-grade engagement formula: real views + likes + discussions + ratings
+        const engagementScore = Math.round(
+          views + likes * 6 + comments * 8 + rating * Math.min(ratingCount, 50) * 5,
+        );
+        if (engagementScore > 0) {
+          const title = String(s.title || "").trim();
+          if (title) {
+            topStoriesPool.push({
+              storyId: d.id,
+              title,
+              coverUrl: String(s.coverUrl || ""),
+              authorId,
+              authorName: String(s.authorName || "").trim(),
+              category: String(
+                s.category ||
+                (Array.isArray(s.categories) && s.categories[0]) ||
+                "",
+              ),
+              views,
+              likes,
+              comments,
+              chapters,
+              rating: Math.round(rating * 10) / 10,
+              ratingCount,
+              engagementScore,
+            });
+          }
+        }
+      }
+    },
+    300,
+  );
+
+  topStoriesPool.sort((a, b) =>
+    (b.engagementScore - a.engagementScore) || (b.views - a.views),
+  );
+  const topStories = topStoriesPool.slice(0, 25);
+
+  // 2. Scan active real users and compute verified rankings (zero fake / zero-score / deleted rows)
+  const buckets = {
+    author_reads: [],
+    author_works: [],
+    author_words: [],
+    reader_words: [],
+    reader_chapters: [],
+    top_followers: [],
+    top_community: [],
+  };
+
+  await paginateQueryBatch(
+    db.collection("users"),
+    async (docs) => {
+      for (const d of docs) {
+        const u = d.data() || {};
+        if (isExcludedSystemOrDeletedUser(d.id, u)) continue;
+
+        const name = resolveDisplayName(u);
+        if (!name) continue;
+
+        const st = u.stats && typeof u.stats === "object" ? u.stats : {};
+        const agg = authorStoryAgg.get(d.id);
+        const joinIndexNum = Number(u.joinIndex || 0) || 0;
+        const baseRow = {
+          uid: d.id,
+          name,
+          username: String(u.username || "").trim(),
+          profilePic: String(u.profilePic || u.photoURL || ""),
+          isVerified: u.isVerified === true,
+          isFounder: u.isFounder === true || (joinIndexNum > 0 && joinIndexNum <= 1000),
+          isPremium: hasActivePremium(u),
+          ...(joinIndexNum > 0 ? { joinIndex: joinIndexNum } : {}),
+        };
+
+        const realAuthorViews = agg ? agg.views : 0;
+        const realAuthorWorks = agg ? agg.works : 0;
+        const realWrittenWords = Math.max(
+          Math.floor(Number(st.written_words || 0) || 0),
+          agg ? agg.words : 0,
+        );
+        const wordsRead = Math.floor(Number(st.words || 0) || 0);
+        const chaptersRead = Math.floor(Number(st.chapters || 0) || 0);
+        const followers = Math.max(
+          Math.floor(Number(u.followerCount || 0) || 0),
+          Math.floor(Number(st.followers || 0) || 0),
+        );
+        const communityScore =
+          Math.floor(Number(st.comments || 0) || 0) +
+          Math.floor(Number(st.ratings || 0) || 0);
+
+        if (realAuthorViews > 0) {
+          buckets.author_reads.push({ ...baseRow, score: realAuthorViews, works: realAuthorWorks });
+        }
+        if (realAuthorWorks > 0) {
+          buckets.author_works.push({ ...baseRow, score: realAuthorWorks, views: realAuthorViews });
+        }
+        if (realWrittenWords > 0) {
+          buckets.author_words.push({ ...baseRow, score: realWrittenWords });
+        }
+        if (wordsRead > 0) {
+          buckets.reader_words.push({ ...baseRow, score: wordsRead });
+        }
+        if (chaptersRead > 0) {
+          buckets.reader_chapters.push({ ...baseRow, score: chaptersRead });
+        }
+        if (followers > 0) {
+          buckets.top_followers.push({ ...baseRow, score: followers });
+        }
+        if (communityScore > 0) {
+          buckets.top_community.push({ ...baseRow, score: communityScore });
+        }
+      }
+    },
+    300,
+  );
+
+  const finalize = (arr, tieField) =>
+    arr
+      .sort((a, b) => (b.score - a.score) || ((b[tieField] || 0) - (a[tieField] || 0)))
+      .slice(0, 25);
+
+  const payload = {
+    version: 2,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    top_stories: topStories,
+    author_reads: finalize(buckets.author_reads, "works"),
+    author_works: finalize(buckets.author_works, "views"),
+    author_words: finalize(buckets.author_words),
+    reader_words: finalize(buckets.reader_words),
+    reader_chapters: finalize(buckets.reader_chapters),
+    top_followers: finalize(buckets.top_followers),
+    top_community: finalize(buckets.top_community),
+  };
+
+  await db.collection("app_config").doc("leaderboards").set(payload);
+  return {
+    topStories: topStories.length,
+    authorReads: payload.author_reads.length,
+    readerWords: payload.reader_words.length,
+    topFollowers: payload.top_followers.length,
   };
 }
 
 exports.rebuildDiscoveryFeeds = onSchedule("every 30 minutes", async () => {
   await buildDiscoveryAggregations();
+  await buildLeaderboardsAggregation().catch((err) =>
+    console.error("Scheduled buildLeaderboardsAggregation error:", err),
+  );
 });
 
 exports.rebuildDiscoveryFeedsNow = onCall(async (request) => {
   await requireAdmin(request);
-  return buildDiscoveryAggregations();
+  const discovery = await buildDiscoveryAggregations();
+  const leaderboards = await buildLeaderboardsAggregation().catch(() => null);
+  return { discovery, leaderboards };
+});
+
+exports.rebuildLeaderboardsNow = onCall(async (request) => {
+  await requireAdmin(request);
+  return buildLeaderboardsAggregation();
 });
 
 // ==========================================
@@ -4487,21 +7218,21 @@ exports.rebuildDiscoveryFeedsNow = onCall(async (request) => {
 
 exports.generateAgoraToken = onCall(async (request) => {
   const userId = verifyUser(request);
-  const {RtcTokenBuilder, RtcRole} = require("agora-access-token");
+  const { RtcTokenBuilder, RtcRole } = require("agora-access-token");
   const appId = process.env.AGORA_APP_ID;
   const appCertificate = process.env.AGORA_APP_CERTIFICATE;
 
   if (!appId || !appCertificate || appId === "YOUR_APP_ID" ||
-      appCertificate === "YOUR_APP_CERTIFICATE") {
+    appCertificate === "YOUR_APP_CERTIFICATE") {
     throw new HttpsError(
-        "failed-precondition",
-        "Agora ses servisi sunucu üzerinde yapılandırılmamış.",
+      "failed-precondition",
+      "Agora ses servisi sunucu üzerinde yapılandırılmamış.",
     );
   }
 
-  const {channelId, roomId} = request.data || {};
+  const { channelId, roomId } = request.data || {};
   if (typeof channelId !== "string" || !channelId ||
-      (roomId != null && (typeof roomId !== "string" || !roomId))) {
+    (roomId != null && (typeof roomId !== "string" || !roomId))) {
     throw new HttpsError("invalid-argument", "Kanal veya oda geçersiz.");
   }
 
@@ -4525,12 +7256,12 @@ exports.generateAgoraToken = onCall(async (request) => {
   }
   if (roomId && roomDoc.data().isPrivate === true) {
     const roomMember = await channelRef.collection("rooms").doc(roomId)
-        .collection("members").doc(userId).get();
+      .collection("members").doc(userId).get();
     if (!roomMember.exists && channel.ownerId !== userId &&
-        member.role !== "admin") {
+      member.role !== "admin") {
       throw new HttpsError(
-          "permission-denied",
-          "Bu ses odasına erişiminiz yok.",
+        "permission-denied",
+        "Bu ses odasına erişiminiz yok.",
       );
     }
   }
@@ -4549,14 +7280,14 @@ exports.generateAgoraToken = onCall(async (request) => {
 
   try {
     const token = RtcTokenBuilder.buildTokenWithUid(
-        appId,
-        appCertificate,
-        channelName,
-        uid,
-        role,
-        privilegeExpiredTs,
+      appId,
+      appCertificate,
+      channelName,
+      uid,
+      role,
+      privilegeExpiredTs,
     );
-    return {token: token};
+    return { token: token };
   } catch (err) {
     console.error(err);
     throw new HttpsError("internal", "Token generation failed");
@@ -4583,8 +7314,15 @@ function isValidTurkishIban(raw) {
   return remainder === 1;
 }
 
+const PAYOUT_MAX_ACTIVE_PENDING = 3;
+
+function roundCurrency(val) {
+  return round2(val);
+}
+
 /**
- * Verified writer payout request handler (identity, IBAN checksum, balance & pending check).
+ * Verified writer payout request handler with atomic escrow locking on users/{uid}.
+ * Uses live Seçenek A economy settings from `app_config/economy`.
  */
 exports.requestWithdrawal = onCall(async (request) => {
   const uid = verifyUser(request);
@@ -4592,22 +7330,26 @@ exports.requestWithdrawal = onCall(async (request) => {
   const provider = token.firebase?.sign_in_provider;
   if (provider === "password" && token.email_verified !== true) {
     throw new HttpsError(
-        "failed-precondition",
-        "Para çekme talebi için önce e-posta adresinizi doğrulamanız gerekir.",
+      "failed-precondition",
+      "Para çekme talebi için önce e-posta adresinizi doğrulamanız gerekir.",
     );
   }
+
+  const economy = await getEconomyConfig(db);
+  const usdRate = usdToTlParity(economy);
 
   const data = request.data || {};
   const fullName = String(data.fullName || "").trim();
   const paymentInfo = String(data.paymentInfo || data.iban || "").trim();
   const rawCurrency = String(data.currency || "TL").trim().toUpperCase();
   const isTL = rawCurrency === "TL" || rawCurrency === "TRY" || rawCurrency === "₺";
-  const amount = Number(data.amount || 0);
+  const amount = roundCurrency(data.amount);
 
-  if (fullName.length < 4 || fullName.split(/\s+/).filter(Boolean).length < 2) {
+  if (fullName.length < 4 || fullName.length > 100 ||
+    fullName.split(/\s+/).filter(Boolean).length < 2) {
     throw new HttpsError(
-        "invalid-argument",
-        "Hesap sahibinin geçerli Ad ve Soyad bilgisini girin.",
+      "invalid-argument",
+      "Hesap sahibinin geçerli Ad ve Soyad bilgisini girin.",
     );
   }
 
@@ -4618,39 +7360,53 @@ exports.requestWithdrawal = onCall(async (request) => {
   if (isTL) {
     if (!isValidTurkishIban(normalizedPayment)) {
       throw new HttpsError(
-          "invalid-argument",
-          "Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli bir IBAN girin.",
+        "invalid-argument",
+        "Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli bir IBAN girin.",
       );
     }
-  } else if (normalizedPayment.length < 6) {
+  } else if (normalizedPayment.length < 6 || normalizedPayment.length > 160) {
     throw new HttpsError(
-        "invalid-argument",
-        "Geçerli bir SWIFT/PayPal/hesap bilgisi girin.",
+      "invalid-argument",
+      "Geçerli bir SWIFT/PayPal/hesap bilgisi girin.",
     );
   }
 
-  const minLimit = isTL ? 200.0 : 25.0;
+  const minLimit = isTL ? economy.minWithdrawTL : economy.minWithdrawUSD;
   if (!Number.isFinite(amount) || amount < minLimit) {
     throw new HttpsError(
-        "invalid-argument",
-        `Minimum çekim tutarı ${minLimit} ${isTL ? "TL" : "USD"}'dir.`,
+      "invalid-argument",
+      `Minimum çekim tutarı ${minLimit} ${isTL ? "TL" : "USD"}'dir.`,
     );
   }
 
-  const usdRate = 34.0;
-  const userRef = db.collection("users").doc(uid);
-  const pendingSnap = await db.collection("withdrawal_requests")
-      .where("userId", "==", uid)
-      .where("status", "==", "pending")
-      .get();
+  const requestedTL = roundCurrency(
+    isTL ? amount : amount * usdRate,
+  );
+  if (requestedTL > economy.maxWithdrawTL) {
+    throw new HttpsError(
+      "invalid-argument",
+      `Tek seferde en fazla ${economy.maxWithdrawTL} TL çekim talebi verilebilir.`,
+    );
+  }
 
-  let pendingAmountTL = 0;
-  for (const docSnap of pendingSnap.docs) {
+  const userRef = db.collection("users").doc(uid);
+
+  // Account for any legacy pending requests created before atomic escrowLocked existed
+  // Single-field query avoids composite index requirements.
+  const legacyPendingSnap = await db.collection("withdrawal_requests")
+    .where("userId", "==", uid)
+    .get();
+
+  let legacyUnescrowedTL = 0;
+  let legacyUnescrowedCount = 0;
+  for (const docSnap of legacyPendingSnap.docs) {
     const pData = docSnap.data() || {};
+    if (pData.status !== "pending" || pData.escrowLocked === true) continue;
     const pAmt = Number(pData.amount || 0);
     const pCur = String(pData.currency || "TL").toUpperCase();
     const pIsTL = pCur === "TL" || pCur === "TRY" || pCur === "₺";
-    pendingAmountTL += pIsTL ? pAmt : pAmt * usdRate;
+    legacyUnescrowedTL += pIsTL ? pAmt : pAmt * usdRate;
+    legacyUnescrowedCount += 1;
   }
 
   return db.runTransaction(async (tx) => {
@@ -4659,36 +7415,84 @@ exports.requestWithdrawal = onCall(async (request) => {
       throw new HttpsError("not-found", "Kullanıcı hesabı bulunamadı.");
     }
     const uData = userDoc.data() || {};
-    const stats = uData.stats || {};
-    const earnedCoins = Number(stats.earnedCoins || 0);
-    const subNetTL = Number(stats.subscriptionRevenue || 0);
+    if (uData.isBanned === true) {
+      throw new HttpsError(
+        "permission-denied",
+        "Askıya alınmış hesaplar para çekim talebi oluşturamaz.",
+      );
+    }
 
-    // Match Mobile WalletScreen calculation: 1 Coin = 3 TL gross, %20 gift/sale deduction
-    const coinNetTL = earnedCoins * 3.0 * (1 - 0.20);
-    const totalNetTL = coinNetTL + subNetTL;
-    const availableTL = Math.max(0, totalNetTL - pendingAmountTL);
-    const requestedTL = isTL ? amount : amount * usdRate;
+    const stats = uData.stats || {};
+    const totalNetTL = computeAuthorTotalNetTL(stats, economy);
+    const withdrawnTL = Math.max(0, roundCurrency(stats.withdrawnTL || 0));
+    const storedPendingTL = Math.max(
+      0,
+      roundCurrency(stats.pendingWithdrawalTL || 0),
+    );
+    const storedPendingCount = Math.max(
+      0,
+      Number(stats.pendingWithdrawalCount || 0),
+    );
+
+    const effectivePendingTL = roundCurrency(
+      storedPendingTL + legacyUnescrowedTL,
+    );
+    const effectivePendingCount = storedPendingCount + legacyUnescrowedCount;
+
+    if (effectivePendingCount >= PAYOUT_MAX_ACTIVE_PENDING) {
+      throw new HttpsError(
+        "failed-precondition",
+        `Aynı anda en fazla ${PAYOUT_MAX_ACTIVE_PENDING} adet bekleyen çekim talebiniz olabilir.`,
+      );
+    }
+
+    const availableTL = Math.max(
+      0,
+      roundCurrency(totalNetTL - withdrawnTL - effectivePendingTL),
+    );
 
     if (requestedTL > availableTL + 0.01) {
       return {
         success: false,
         error: "INSUFFICIENT_BALANCE",
-        available: isTL ? availableTL : availableTL / usdRate,
+        available: roundCurrency(
+          isTL ? availableTL : availableTL / usdRate,
+        ),
       };
     }
+
+    const nextPendingTL = roundCurrency(storedPendingTL + requestedTL);
+    const nextPendingCount = storedPendingCount + 1;
+    const availableAfterTL = Math.max(0, roundCurrency(availableTL - requestedTL));
+    const userName = String(
+      uData.name || uData.username || uData.displayName || fullName,
+    ).trim();
+
+    tx.update(userRef, {
+      "stats.pendingWithdrawalTL": nextPendingTL,
+      "stats.pendingWithdrawalCount": nextPendingCount,
+    });
 
     const reqRef = db.collection("withdrawal_requests").doc();
     tx.set(reqRef, {
       userId: uid,
+      userName,
       fullName,
       paymentInfo: normalizedPayment,
       iban: normalizedPayment,
-      amount: Math.round(amount * 100) / 100,
+      amount,
+      amountTL: requestedTL,
       currency: isTL ? "TL" : "USD",
-      verifiedIban: isTL ? true : false,
+      payoutRateTL: economy.coinPayoutTL,
+      payoutRateUSD: economy.coinPayoutUSD,
+      usdToTlRate: usdRate,
+      escrowLocked: true,
+      verifiedIban: isTL,
       emailVerified: token.email_verified === true,
-      totalNetTLAtRequest: Math.round(totalNetTL * 100) / 100,
-      pendingTLAtRequest: Math.round(pendingAmountTL * 100) / 100,
+      totalNetTLAtRequest: totalNetTL,
+      withdrawnTLAtRequest: withdrawnTL,
+      pendingTLAtRequest: effectivePendingTL,
+      availableAfterTL,
       status: "pending",
       requestedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -4696,12 +7500,341 @@ exports.requestWithdrawal = onCall(async (request) => {
     return {
       success: true,
       requestId: reqRef.id,
-      availableRemaining: Math.max(
-          0,
-          (availableTL - requestedTL) / (isTL ? 1 : usdRate),
+      amountTL: requestedTL,
+      availableRemaining: roundCurrency(
+        isTL ? availableAfterTL : availableAfterTL / usdRate,
       ),
     };
   });
+});
+
+/**
+ * Allows a writer to cancel their own still-pending withdrawal request,
+ * atomically releasing the locked escrow balance back to available funds.
+ */
+exports.cancelWithdrawalRequest = onCall(async (request) => {
+  const uid = verifyUser(request);
+  const requestId = String(request.data?.requestId || "").trim();
+  if (!requestId) {
+    throw new HttpsError("invalid-argument", "Geçersiz çekim talebi ID'si.");
+  }
+
+  const economy = await getEconomyConfig(db);
+  const usdRate = usdToTlParity(economy);
+  const reqRef = db.collection("withdrawal_requests").doc(requestId);
+  const userRef = db.collection("users").doc(uid);
+
+  return db.runTransaction(async (tx) => {
+    const [reqSnap, userSnap] = await Promise.all([
+      tx.get(reqRef),
+      tx.get(userRef),
+    ]);
+    if (!reqSnap.exists) {
+      throw new HttpsError("not-found", "Çekim talebi bulunamadı.");
+    }
+    const reqData = reqSnap.data() || {};
+    if (reqData.userId !== uid) {
+      throw new HttpsError(
+        "permission-denied",
+        "Yalnızca kendi çekim talebinizi iptal edebilirsiniz.",
+      );
+    }
+    if (reqData.status !== "pending") {
+      throw new HttpsError(
+        "failed-precondition",
+        "Yalnızca bekleyen durumdaki talepler iptal edilebilir.",
+      );
+    }
+
+    const reqCur = String(reqData.currency || "TL").toUpperCase();
+    const reqIsTL = reqCur === "TL" || reqCur === "TRY" || reqCur === "₺";
+    const reqAmountTL = roundCurrency(
+      Number(reqData.amountTL ||
+        (reqIsTL
+          ? Number(reqData.amount || 0)
+          : Number(reqData.amount || 0) * usdRate)),
+    );
+
+    tx.update(reqRef, {
+      status: "cancelled",
+      cancelledAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    if (userSnap.exists && reqData.escrowLocked === true) {
+      const stats = userSnap.data()?.stats || {};
+      const curPendingTL = Number(stats.pendingWithdrawalTL || 0);
+      const curPendingCount = Number(stats.pendingWithdrawalCount || 0);
+      tx.update(userRef, {
+        "stats.pendingWithdrawalTL": Math.max(
+          0,
+          roundCurrency(curPendingTL - reqAmountTL),
+        ),
+        "stats.pendingWithdrawalCount": Math.max(0, curPendingCount - 1),
+      });
+    }
+
+    return { success: true, releasedTL: reqAmountTL };
+  });
+});
+
+/**
+ * Server-authoritative Admin payout processor (Approve or Reject).
+ * Moves locked escrow to stats.withdrawnTL on approval (never touches codexCoins),
+ * releases escrow on rejection, writes immutable ledger & admin audit logs,
+ * and notifies the writer.
+ */
+exports.processWithdrawalRequest = onCall(async (request) => {
+  const adminUid = await requireAdmin(request);
+  const data = request.data || {};
+  const requestId = String(data.requestId || "").trim();
+  const action = String(data.action || "").trim().toLowerCase();
+  const transferRef = String(data.transferRef || "").trim().slice(0, 120);
+  const adminNote = String(data.adminNote || "").trim().slice(0, 300);
+
+  if (!requestId || (action !== "approve" && action !== "reject")) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Geçerli bir talep ID'si ve işlem türü (approve/reject) gerekli.",
+    );
+  }
+
+  const economy = await getEconomyConfig(db);
+  const usdRate = usdToTlParity(economy);
+  const reqRef = db.collection("withdrawal_requests").doc(requestId);
+
+  const outcome = await db.runTransaction(async (tx) => {
+    const reqSnap = await tx.get(reqRef);
+    if (!reqSnap.exists) {
+      throw new HttpsError("not-found", "Çekim talebi bulunamadı.");
+    }
+    const reqData = reqSnap.data() || {};
+    if (reqData.status !== "pending") {
+      throw new HttpsError(
+        "failed-precondition",
+        `Bu talep zaten işlenmiş (durum: ${reqData.status}).`,
+      );
+    }
+
+    const targetUid = String(reqData.userId || "").trim();
+    if (!targetUid) {
+      throw new HttpsError("failed-precondition", "Talep kullanıcı bilgisi eksik.");
+    }
+
+    const userRef = db.collection("users").doc(targetUid);
+    const userSnap = await tx.get(userRef);
+    if (!userSnap.exists) {
+      throw new HttpsError("not-found", "Yazar hesabı bulunamadı.");
+    }
+
+    const uData = userSnap.data() || {};
+    const stats = uData.stats || {};
+    const reqCur = String(reqData.currency || "TL").toUpperCase();
+    const reqIsTL = reqCur === "TL" || reqCur === "TRY" || reqCur === "₺";
+    const reqAmount = roundCurrency(reqData.amount || 0);
+    const reqAmountTL = roundCurrency(
+      Number(reqData.amountTL ||
+        (reqIsTL ? reqAmount : reqAmount * usdRate)),
+    );
+    const escrowLocked = reqData.escrowLocked === true;
+
+    const currentWithdrawnTL = Math.max(0, roundCurrency(stats.withdrawnTL || 0));
+    const currentPendingTL = Math.max(
+      0,
+      roundCurrency(stats.pendingWithdrawalTL || 0),
+    );
+    const currentPendingCount = Math.max(
+      0,
+      Number(stats.pendingWithdrawalCount || 0),
+    );
+
+    const nextPendingTL = escrowLocked
+      ? Math.max(0, roundCurrency(currentPendingTL - reqAmountTL))
+      : currentPendingTL;
+    const nextPendingCount = escrowLocked
+      ? Math.max(0, currentPendingCount - 1)
+      : currentPendingCount;
+
+    const nowTs = admin.firestore.FieldValue.serverTimestamp();
+    const auditRef = db.collection("admin_logs").doc();
+    const notifRef = userRef.collection("notifications").doc();
+
+    if (action === "approve") {
+      const totalNetTL = computeAuthorTotalNetTL(stats, economy);
+      const remainingUnpaidTL = roundCurrency(totalNetTL - currentWithdrawnTL);
+      if (reqAmountTL > remainingUnpaidTL + 0.50) {
+        throw new HttpsError(
+          "failed-precondition",
+          `Yazarın ödenebilir net kazancı yetersiz (Kalan: ${remainingUnpaidTL} TL, Talep: ${reqAmountTL} TL).`,
+        );
+      }
+
+      const nextWithdrawnTL = roundCurrency(currentWithdrawnTL + reqAmountTL);
+
+      tx.update(userRef, {
+        "stats.withdrawnTL": nextWithdrawnTL,
+        "stats.pendingWithdrawalTL": nextPendingTL,
+        "stats.pendingWithdrawalCount": nextPendingCount,
+      });
+
+      tx.update(reqRef, {
+        status: "paid",
+        processedAt: nowTs,
+        processedBy: adminUid,
+        ...(transferRef ? { transferRef } : {}),
+        ...(adminNote ? { adminNote } : {}),
+      });
+
+      const ledgerRef = db.collection("transactions").doc();
+      tx.set(ledgerRef, {
+        userId: targetUid,
+        authorId: targetUid,
+        readerId: targetUid,
+        readerName: reqData.fullName || uData.name || "Codex",
+        storyTitle: transferRef
+          ? `Ödeme Dekontu: ${transferRef}`
+          : "Yazar Ödemesi (IBAN/Banka)",
+        amount: reqAmount,
+        amountTL: reqAmountTL,
+        currency: reqData.currency || "TL",
+        requestId,
+        ...(transferRef ? { transferRef } : {}),
+        type: "withdrawal_paid",
+        timestamp: nowTs,
+        createdAt: nowTs,
+      });
+
+      tx.set(auditRef, {
+        action: "withdrawal_approved",
+        adminId: adminUid,
+        targetUserId: targetUid,
+        requestId,
+        amount: reqAmount,
+        amountTL: reqAmountTL,
+        currency: reqData.currency || "TL",
+        transferRef: transferRef || null,
+        adminNote: adminNote || null,
+        createdAt: nowTs,
+      });
+
+      const writerLang = extractUserLang(uData);
+      const curLabel = reqData.currency || (writerLang === "tr" ? "TL" : "USD");
+      const refSuffix = transferRef ? ` (Ref: ${transferRef})` : "";
+      const paidTitle = getNotifText(writerLang, "fnNotifWithdrawalPaidTitle");
+      const paidBody = getNotifText(writerLang, "fnNotifWithdrawalPaidBody", {
+        amount: reqAmount,
+        currency: curLabel,
+        refSuffix,
+      });
+      const paidPushBody = getNotifText(writerLang, "fnNotifWithdrawalPaidPushBody", {
+        amount: reqAmount,
+        currency: curLabel,
+        refSuffix,
+      });
+      tx.set(notifRef, {
+        type: "withdrawal_paid",
+        title: paidTitle,
+        message: paidBody,
+        requestId,
+        isRead: false,
+        timestamp: nowTs,
+        createdAt: nowTs,
+      });
+
+      return {
+        success: true,
+        status: "paid",
+        targetUid,
+        fcmToken: uData.fcmToken || null,
+        notifTitle: paidTitle,
+        notifBody: paidPushBody,
+      };
+    } else {
+      tx.update(userRef, {
+        "stats.pendingWithdrawalTL": nextPendingTL,
+        "stats.pendingWithdrawalCount": nextPendingCount,
+      });
+
+      tx.update(reqRef, {
+        status: "rejected",
+        processedAt: nowTs,
+        processedBy: adminUid,
+        rejectionReason: adminNote || null,
+        adminNote: adminNote || null,
+      });
+
+      tx.set(auditRef, {
+        action: "withdrawal_rejected",
+        adminId: adminUid,
+        targetUserId: targetUid,
+        requestId,
+        amount: reqAmount,
+        amountTL: reqAmountTL,
+        currency: reqData.currency || "TL",
+        rejectionReason: adminNote || null,
+        createdAt: nowTs,
+      });
+
+      const writerLang = extractUserLang(uData);
+      const curLabel = reqData.currency || (writerLang === "tr" ? "TL" : "USD");
+      const reasonSuffix = adminNote
+        ? getNotifText(writerLang, "fnNotifWithdrawalReasonPrefix", { reason: adminNote })
+        : "";
+      const rejTitle = getNotifText(writerLang, "fnNotifWithdrawalRejectedTitle");
+      const rejBody = getNotifText(writerLang, "fnNotifWithdrawalRejectedBody", {
+        amount: reqAmount,
+        currency: curLabel,
+        reasonSuffix,
+      });
+      const rejPushBody = getNotifText(writerLang, "fnNotifWithdrawalRejectedPushBody", {
+        amount: reqAmount,
+        currency: curLabel,
+        reasonSuffix,
+      });
+      tx.set(notifRef, {
+        type: "withdrawal_rejected",
+        title: rejTitle,
+        message: rejBody,
+        requestId,
+        isRead: false,
+        timestamp: nowTs,
+        createdAt: nowTs,
+      });
+
+      return {
+        success: true,
+        status: "rejected",
+        targetUid,
+        fcmToken: uData.fcmToken || null,
+        notifTitle: rejTitle,
+        notifBody: rejPushBody,
+      };
+    }
+  });
+
+  // Best-effort FCM push notification to writer
+  if (outcome.fcmToken) {
+    try {
+      await admin.messaging().send({
+        token: outcome.fcmToken,
+        notification: {
+          title: outcome.notifTitle,
+          body: outcome.notifBody,
+        },
+        data: {
+          type: outcome.status === "paid" ? "withdrawal_paid" : "withdrawal_rejected",
+          requestId,
+        },
+      });
+    } catch (pushErr) {
+      logger.warn("Withdrawal push notification failed:", pushErr);
+    }
+  }
+
+  return {
+    success: true,
+    status: outcome.status,
+    requestId,
+  };
 });
 
 // ==========================================
@@ -4711,86 +7844,30 @@ exports.requestWithdrawal = onCall(async (request) => {
 exports.setupCoinPackages = onCall(async (request) => {
   await requireAdmin(request);
 
-  const packages = [
-    {
-      id: "coin_50",
-      amount: 50,
-      price: 49,
-      priceUSD: 0.99,
-      productId: "coin_50",
-      name: "50 Codex Coin",
-      description: "50 adet Codex Coin",
-      type: "consumable",
-      isActive: true,
-      order: 1,
-    },
-    {
-      id: "coin_100",
-      amount: 100,
-      price: 89,
-      priceUSD: 1.79,
-      productId: "coin_100",
-      name: "100 Codex Coin",
-      description: "100 adet Codex Coin",
-      type: "consumable",
-      isActive: true,
-      order: 2,
-    },
-    {
-      id: "coin_500",
-      amount: 500,
-      price: 399,
-      priceUSD: 7.99,
-      productId: "coin_500",
-      name: "500 Codex Coin",
-      description: "500 adet Codex Coin",
-      type: "consumable",
-      isActive: true,
-      order: 3,
-    },
-    {
-      id: "coin_1000",
-      amount: 1000,
-      price: 659,
-      priceUSD: 14.99,
-      productId: "coin_1000",
-      name: "1000 Codex Coin",
-      description: "1000 adet Codex Coin",
-      type: "consumable",
-      isActive: true,
-      order: 4,
-    },
-    {
-      id: "codex_premium_monthly",
-      amount: 45,
-      price: 149,
-      priceUSD: 7.90,
-      productId: "codex_premium_monthly",
-      name: "Codex Premium",
-      description: "Reklamsız deneyim + Aylık 45 Codex Coin",
-      type: "subscription",
-      features: [
-        "Reklamsız deneyim",
-        "Her ay 45 Codex Coin",
-        "Özel premium rozeti",
-      ],
-      billingPeriod: "monthly",
-      isActive: true,
-      order: 0,
-    },
-  ];
-
   const results = [];
 
-  for (const pkg of packages) {
+  for (const rawPkg of OPTION_A_COIN_PACKAGES) {
+    const pkg = { ...rawPkg };
     const docId = pkg.id;
     delete pkg.id;
 
-    await db.collection("coin_packages").doc(docId).set(pkg, {merge: true});
+    await db.collection("coin_packages").doc(docId).set(pkg, { merge: true });
     results.push(docId);
   }
 
-  return {success: true, addedPackages: results};
+  await db.collection("app_config").doc("economy").set(
+    {
+      ...DEFAULT_ECONOMY_CONFIG,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+
+  return {
+    success: true,
+    addedPackages: results,
+    economyConfig: DEFAULT_ECONOMY_CONFIG,
+  };
 });
 
 // ============================================================================
@@ -4850,7 +7927,7 @@ function toIsoDate(ts) {
     if (!Number.isNaN(d.getTime())) {
       return d.toISOString().split("T")[0];
     }
-  } catch (_) {}
+  } catch (_) { }
   return new Date().toISOString().split("T")[0];
 }
 
@@ -4884,12 +7961,12 @@ async function getSpaIndexShell(req) {
 
   try {
     const resp = await fetch(`https://${safeHost}/index.html`, {
-      headers: {"User-Agent": "CodexSeoRenderer/1.0"},
+      headers: { "User-Agent": "CodexSeoRenderer/1.0" },
     });
     if (resp.ok) {
       const html = await resp.text();
       if (html && html.includes("<head>") && html.includes("flutter_bootstrap.js")) {
-        cachedSpaShell = {html, fetchedAt: now, host: safeHost};
+        cachedSpaShell = { html, fetchedAt: now, host: safeHost };
         return html;
       }
     }
@@ -5035,16 +8112,16 @@ exports.sitemapXml = onRequest(async (req, res) => {
   try {
     const nowIso = new Date().toISOString().split("T")[0];
     const staticPages = [
-      {loc: `${SEO_SITE_BASE_URL}/`, changefreq: "daily", priority: "1.0"},
-      {loc: `${SEO_SITE_BASE_URL}/explore`, changefreq: "daily", priority: "0.9"},
-      {loc: `${SEO_SITE_BASE_URL}/discussions`, changefreq: "hourly", priority: "0.9"},
-      {loc: `${SEO_SITE_BASE_URL}/leaderboard`, changefreq: "daily", priority: "0.7"},
-      {loc: `${SEO_SITE_BASE_URL}/codys`, changefreq: "daily", priority: "0.8"},
-      {loc: `${SEO_SITE_BASE_URL}/about`, changefreq: "monthly", priority: "0.5"},
-      {loc: `${SEO_SITE_BASE_URL}/rules`, changefreq: "monthly", priority: "0.4"},
-      {loc: `${SEO_SITE_BASE_URL}/privacy`, changefreq: "monthly", priority: "0.4"},
-      {loc: `${SEO_SITE_BASE_URL}/terms`, changefreq: "monthly", priority: "0.4"},
-      {loc: `${SEO_SITE_BASE_URL}/contact`, changefreq: "monthly", priority: "0.4"},
+      { loc: `${SEO_SITE_BASE_URL}/`, changefreq: "daily", priority: "1.0" },
+      { loc: `${SEO_SITE_BASE_URL}/explore`, changefreq: "daily", priority: "0.9" },
+      { loc: `${SEO_SITE_BASE_URL}/discussions`, changefreq: "hourly", priority: "0.9" },
+      { loc: `${SEO_SITE_BASE_URL}/leaderboard`, changefreq: "daily", priority: "0.7" },
+      { loc: `${SEO_SITE_BASE_URL}/codys`, changefreq: "daily", priority: "0.8" },
+      { loc: `${SEO_SITE_BASE_URL}/about`, changefreq: "monthly", priority: "0.5" },
+      { loc: `${SEO_SITE_BASE_URL}/rules`, changefreq: "monthly", priority: "0.4" },
+      { loc: `${SEO_SITE_BASE_URL}/privacy`, changefreq: "monthly", priority: "0.4" },
+      { loc: `${SEO_SITE_BASE_URL}/terms`, changefreq: "monthly", priority: "0.4" },
+      { loc: `${SEO_SITE_BASE_URL}/contact`, changefreq: "monthly", priority: "0.4" },
     ];
 
     const [storiesSnap, usersSnap, discussionsSnap] = await Promise.all([
@@ -5082,13 +8159,13 @@ exports.sitemapXml = onRequest(async (req, res) => {
       if (!title) continue;
       const cover = String(d.coverUrl || d.img || "").trim();
       const rawU = String(d.authorUsername || "")
-          .trim()
-          .replace(/^@+/, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9._-]/g, "");
+        .trim()
+        .replace(/^@+/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "");
       const storyLoc = rawU
-          ? `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(rawU)}/${encodeURIComponent(doc.id)}`
-          : `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(doc.id)}`;
+        ? `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(rawU)}/${encodeURIComponent(doc.id)}`
+        : `${SEO_SITE_BASE_URL}/story/${encodeURIComponent(doc.id)}`;
       const lastmod = toIsoDate(d.updatedAt || d.publishedDate || d.createdAt);
       lines.push("  <url>");
       lines.push(`    <loc>${storyLoc}</loc>`);
@@ -5160,7 +8237,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
     // 1. Story Detail (/story/<id> or /story/<username>/<id> or /story?id=<id>)
     if (lowerPath === "/story" || lowerPath.startsWith("/story/")) {
       const storyId = String(
-          req.query.id || (segments.length >= 3 ? segments[2] : segments[1]) || "",
+        req.query.id || (segments.length >= 3 ? segments[2] : segments[1]) || "",
       ).trim();
       if (storyId) {
         const storyDoc = await db.collection("stories").doc(storyId).get();
@@ -5197,7 +8274,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
           .orderBy("index")
           .limit(30)
           .get()
-          .catch(() => ({docs: []}));
+          .catch(() => ({ docs: [] }));
 
         const chapterLinks = chaptersSnap.docs
           .filter((c) => (c.data() || {}).isPublished !== false)
@@ -5240,7 +8317,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
             "author": {
               "@type": "Person",
               "name": authorName,
-              ...(authorId ? {"url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}`} : {}),
+              ...(authorId ? { "url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}` } : {}),
             },
             "genre": category || "Literature",
             "inLanguage": lang,
@@ -5248,12 +8325,12 @@ exports.seoRenderer = onRequest(async (req, res) => {
             "url": canonicalUrl,
             ...(views > 0
               ? {
-                  "interactionStatistic": {
-                    "@type": "InteractionCounter",
-                    "interactionType": "https://schema.org/ReadAction",
-                    "userInteractionCount": views,
-                  },
-                }
+                "interactionStatistic": {
+                  "@type": "InteractionCounter",
+                  "interactionType": "https://schema.org/ReadAction",
+                  "userInteractionCount": views,
+                },
+              }
               : {}),
           },
           bodyHtml,
@@ -5355,7 +8432,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
           .where("isPublished", "==", true)
           .limit(20)
           .get()
-          .catch(() => ({docs: []}));
+          .catch(() => ({ docs: [] }));
 
         const storyListHtml = storiesSnap.docs
           .map((s) => {
@@ -5377,7 +8454,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
             "mainEntity": {
               "@type": "Person",
               "name": name,
-              ...(username ? {"alternateName": `@${username}`} : {}),
+              ...(username ? { "alternateName": `@${username}` } : {}),
               "description": truncateText(bio, 240),
               "image": isSafeHttpUrl(avatar) ? avatar : SEO_DEFAULT_IMAGE,
               "url": canonicalUrl,
@@ -5439,7 +8516,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
           .orderBy("timestamp", "desc")
           .limit(15)
           .get()
-          .catch(() => ({docs: []}));
+          .catch(() => ({ docs: [] }));
 
         const commentsHtml = commentsSnap.docs
           .map((c) => {
@@ -5463,7 +8540,7 @@ exports.seoRenderer = onRequest(async (req, res) => {
             "author": {
               "@type": "Person",
               "name": authorName,
-              ...(authorId ? {"url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}`} : {}),
+              ...(authorId ? { "url": `${SEO_SITE_BASE_URL}/user/${encodeURIComponent(authorId)}` } : {}),
             },
             "datePublished": toIsoDate(p.timestamp || p.createdAt),
             "url": canonicalUrl,
@@ -5546,3 +8623,183 @@ exports.seoRenderer = onRequest(async (req, res) => {
     return res.status(200).send(fallback);
   }
 });
+
+/**
+ * Automatically publishes stories scheduled via "Publish Later" (`isScheduled == true`
+ * and `scheduledPublishAt <= now`). Runs every 5 minutes.
+ */
+exports.publishScheduledStories = onSchedule("every 5 minutes", async () => {
+  const nowTs = admin.firestore.Timestamp.now();
+  try {
+    const dueSnap = await db
+      .collection("stories")
+      .where("isScheduled", "==", true)
+      .where("scheduledPublishAt", "<=", nowTs)
+      .limit(50)
+      .get();
+
+    if (dueSnap.empty) return;
+
+    let publishedCount = 0;
+    for (const docSnap of dueSnap.docs) {
+      const data = docSnap.data() || {};
+      if (data.isPublished === true) {
+        await docSnap.ref.update({
+          isScheduled: false,
+          scheduledPublishAt: admin.firestore.FieldValue.delete(),
+        }).catch(() => {});
+        continue;
+      }
+
+      const titleStr = String(data.title || "").trim();
+      await docSnap.ref.update({
+        isPublished: true,
+        isScheduled: false,
+        scheduledPublishAt: admin.firestore.FieldValue.delete(),
+        publishedDate: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...(!data.title_lowercase && titleStr
+          ? { title_lowercase: titleStr.toLowerCase() }
+          : {}),
+      });
+
+      const authorId = String(data.authorId || "").trim();
+      if (authorId) {
+        await db
+          .collection("users")
+          .doc(authorId)
+          .update({ "stats.works": admin.firestore.FieldValue.increment(1) })
+          .catch(() => {});
+      }
+      publishedCount++;
+    }
+
+    if (publishedCount > 0) {
+      console.log(`publishScheduledStories: auto-published ${publishedCount} scheduled story(ies).`);
+    }
+  } catch (err) {
+    console.error("publishScheduledStories error:", err);
+  }
+});
+
+// ============================================================================
+// ATOMIC GLOBAL USERNAME REGISTRY & AVAILABILITY CHECKS
+// ============================================================================
+
+/**
+ * Checks if a username slug is valid, non-reserved, and globally available.
+ * Callable without auth (so the Register screen can check live before signup).
+ */
+exports.checkUsernameAvailability = onCall(
+  { cors: true },
+  async (request) => {
+    const rawUsername = String(request.data?.username || "");
+    const requesterUid = request.auth?.uid || null;
+    return await checkUsernameAvailabilityLogic(db, rawUsername, requesterUid);
+  },
+);
+
+/**
+ * Atomically claims a globally unique username for the signed-in user inside
+ * a Firestore transaction (`usernames/{slug}` + `users/{uid}` + `user_stats/{uid}`).
+ */
+exports.claimUsername = onCall(
+  { cors: true },
+  async (request) => {
+    if (!request.auth?.uid) {
+      throw new HttpsError("unauthenticated", "Authentication required.");
+    }
+    const uid = request.auth.uid;
+    const rawUsername = String(request.data?.username || "");
+    const callerSnap = await db.collection("users").doc(uid).get();
+    const callerData = callerSnap.exists ? callerSnap.data() || {} : {};
+    const isAdmin = callerData.isAdmin === true || callerData.role === "admin";
+
+    const res = await claimUsernameTransaction(db, uid, rawUsername, { isAdmin });
+    if (!res.ok) {
+      if (res.reason === "taken") {
+        throw new HttpsError("already-exists", "username-taken");
+      }
+      if (res.reason === "reserved") {
+        throw new HttpsError("permission-denied", "username-reserved");
+      }
+      if (res.reason === "cooldown") {
+        throw new HttpsError(
+          "failed-precondition",
+          `username-cooldown:${res.remainingDays || 14}`,
+        );
+      }
+      throw new HttpsError("invalid-argument", "username-invalid");
+    }
+    return res;
+  },
+);
+
+/**
+ * Admin-only one-time migration callable to backfill `usernames/{slug}` for
+ * all existing users and resolve any legacy duplicates cleanly.
+ */
+exports.backfillUsernameRegistry = onCall(
+  { cors: true, timeoutSeconds: 540 },
+  async (request) => {
+    if (!request.auth?.uid) {
+      throw new HttpsError("unauthenticated", "Authentication required.");
+    }
+    const callerSnap = await db.collection("users").doc(request.auth.uid).get();
+    const callerData = callerSnap.exists ? callerSnap.data() || {} : {};
+    if (callerData.isAdmin !== true && callerData.role !== "admin") {
+      throw new HttpsError("permission-denied", "Admin access required.");
+    }
+    return await backfillUsernameRegistryLogic(db);
+  },
+);
+
+// ============================================================================
+// INDEXNOW AUTOMATIC SEARCH ENGINE SYNC (Bing, Yahoo, DuckDuckGo, Yandex)
+// ============================================================================
+
+exports.onStoryWrittenIndexNow = onDocumentWritten(
+  "stories/{storyId}",
+  async (event) => {
+    const storyId = event.params.storyId;
+    const before = event.data?.before?.data() || null;
+    const after = event.data?.after?.data() || null;
+
+    const wasPublic = before?.isPublished === true && before?.isMature !== true;
+    const isPublic = after?.isPublished === true && after?.isMature !== true;
+    if (!wasPublic && !isPublic) return;
+
+    const significantChange =
+      !before ||
+      !after ||
+      before.isPublished !== after.isPublished ||
+      before.title !== after.title ||
+      before.summary !== after.summary ||
+      before.authorUsername !== after.authorUsername ||
+      (before.stats?.chapters || 0) !== (after.stats?.chapters || 0);
+
+    if (!significantChange) return;
+
+    const urls = [
+      buildStoryCanonicalUrl(storyId, after || before || {}),
+      `${SITE_ORIGIN}/sitemap.xml`,
+    ];
+    if (after?.authorId) {
+      urls.push(`${SITE_ORIGIN}/user/${after.authorId}`);
+    }
+    await submitUrlsToIndexNow(urls);
+  },
+);
+
+exports.onDiscussionCreatedIndexNow = onDocumentCreated(
+  "discussions/{discussionId}",
+  async (event) => {
+    const data = event.data?.data() || {};
+    if (data.isDeleted === true) return;
+    const discussionId = event.params.discussionId;
+    await submitUrlsToIndexNow([
+      `${SITE_ORIGIN}/discussion/${discussionId}`,
+      `${SITE_ORIGIN}/discussions`,
+    ]);
+  },
+);

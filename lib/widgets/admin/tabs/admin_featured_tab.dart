@@ -102,24 +102,25 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                             onPressed: widget.isFixingData
                                 ? null
                                 : () async {
-                                    final messenger = ScaffoldMessenger.of(context);
-                                    try {
-                                      await widget.onCleanup(
-                                          _selectedLanguage, currentFeaturedIds);
-                                      messenger.showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Vitrin listesi temizlendi.'),
-                                          backgroundColor: Colors.green,
-                                        ),
-                                      );
-                                    } catch (e) {
-                                      messenger.showSnackBar(
-                                        SnackBar(
-                                          content: Text('Temizleme hatası: $e'),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    }
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      final clearedMsg = l10n.adminFeaturedCleared;
+                                      try {
+                                        await widget.onCleanup(
+                                            _selectedLanguage, currentFeaturedIds);
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text(clearedMsg),
+                                            backgroundColor: Colors.green,
+                                          ),
+                                        );
+                                      } catch (e) {
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text(l10n.adminClearError(e.toString())),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
                                   },
                             icon: const Icon(Icons.cleaning_services, size: 18),
                             label: Text(l10n.cleanupFeatured),
@@ -158,7 +159,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          'Hikayeler yüklenemedi: ${snapshot.error}',
+                          l10n.adminStoriesLoadFailed(snapshot.error.toString()),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -231,7 +232,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                                       color: Colors.grey[800],
                                       child: const Icon(Icons.book, size: 20, color: Colors.white38),
                                     )),
-                          title: Text(data['title'] ?? "BAŞLIKSIZ",
+                          title: Text(data['title'] ?? l10n.basliksiz,
                               style: TextStyle(
                                   fontWeight: isSelected
                                       ? FontWeight.bold
@@ -249,7 +250,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                                           currentFeaturedIds);
                                     } catch (e) {
                                       messenger.showSnackBar(SnackBar(
-                                        content: Text('Vitrin güncellenemedi: $e'),
+                                        content: Text(l10n.adminFeaturedUpdateFailed(e.toString())),
                                         backgroundColor: Colors.red,
                                       ));
                                     }
@@ -272,7 +273,7 @@ class _AdminFeaturedTabState extends State<AdminFeaturedTab> {
                                           } catch (e) {
                                             messenger.showSnackBar(SnackBar(
                                               content: Text(
-                                                  'Vitrinden ekleme hatası: $e'),
+                                                  l10n.adminFeaturedAddError(e.toString())),
                                               backgroundColor: Colors.red,
                                             ));
                                           }

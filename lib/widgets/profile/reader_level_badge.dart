@@ -25,6 +25,7 @@ class ReaderLevelBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final level = ReaderLevel.fromXp(xp);
     final progress = ReaderLevel.progressToNext(xp);
     final color = Color(level.color);
@@ -83,7 +84,7 @@ class ReaderLevelBadge extends StatelessWidget {
           if (showLabel) ...[
             const SizedBox(height: 4),
             Text(
-              level.name,
+              level.localizedName(l10n),
               style: FolioTypography.mono(
                 color: color,
                 fontSize: 11,
@@ -163,7 +164,7 @@ class ReaderLevelBadge extends StatelessWidget {
         if (showLabel) ...[
           const SizedBox(height: 4),
           Text(
-            level.name,
+            level.localizedName(l10n),
             style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -190,12 +191,12 @@ class XpProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final level = ReaderLevel.fromXp(xp);
     final next = ReaderLevel.nextLevel(xp);
     final progress = ReaderLevel.progressToNext(xp);
     final color = Color(level.color);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isTr = Localizations.localeOf(context).languageCode == 'tr';
 
     if (!kIsWeb) {
       final t = context.folio;
@@ -215,9 +216,10 @@ class XpProgressBar extends StatelessWidget {
               ),
               if (next != null)
                 Text(
-                  isTr
-                      ? 'Sonraki: ${next.nameTr} (${next.requiredXp} XP)'
-                      : 'Next: ${next.name} (${next.requiredXp} XP)',
+                  l10n.readerLevelNextXp(
+                    next.localizedName(l10n),
+                    next.requiredXp.toString(),
+                  ),
                   style: FolioTypography.mono(
                     color: t.inkMuted,
                     fontSize: 10.5,
@@ -265,9 +267,10 @@ class XpProgressBar extends StatelessWidget {
             ),
             if (next != null)
               Text(
-                isTr
-                    ? 'Sonraki: ${next.nameTr} (${next.requiredXp} XP)'
-                    : 'Next: ${next.name} (${next.requiredXp} XP)',
+                l10n.readerLevelNextXp(
+                  next.localizedName(l10n),
+                  next.requiredXp.toString(),
+                ),
                 style: GoogleFonts.outfit(
                   fontSize: 11,
                   color: isDark ? Colors.white54 : Colors.black45,
@@ -311,12 +314,10 @@ class XpProgressBar extends StatelessWidget {
 /// Level-up celebration dialog
 class LevelUpDialog extends StatelessWidget {
   final ReaderLevel newLevel;
-  final bool isTr;
 
   const LevelUpDialog({
     super.key,
     required this.newLevel,
-    this.isTr = false,
   });
 
   @override
@@ -365,7 +366,7 @@ class LevelUpDialog extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              isTr ? newLevel.nameTr : newLevel.name,
+              newLevel.localizedName(l10n),
               style: FolioTypography.body(
                 color: color,
                 fontSize: 16.5,
@@ -434,7 +435,7 @@ class LevelUpDialog extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            isTr ? newLevel.nameTr : newLevel.name,
+            newLevel.localizedName(l10n),
             style: GoogleFonts.outfit(
               fontSize: 18,
               fontWeight: FontWeight.w700,

@@ -55,21 +55,26 @@ List<Map<String, dynamic>>? _extractAggregatedSection(
   Map<String, dynamic>? feedDoc,
   String sectionKey, {
   bool shuffle = false,
-  int limit = 10,
+  int limit = 20,
 }) {
   if (feedDoc == null) return null;
   final raw = feedDoc[sectionKey];
   if (raw is! List || raw.isEmpty) return null;
   final items = raw.whereType<Map>().map((entry) {
     final map = Map<String, dynamic>.from(entry);
-    for (final dateKey in ['publishedDate', 'createdAt']) {
+    final resolvedId = (map['_id'] ?? map['id'] ?? '').toString();
+    if (resolvedId.isNotEmpty) {
+      map['_id'] = resolvedId;
+      map['id'] = resolvedId;
+    }
+    for (final dateKey in ['publishedDate', 'createdAt', 'updatedAt', 'lastChapterAt']) {
       final v = map[dateKey];
       if (v is int) {
         map[dateKey] = DateTime.fromMillisecondsSinceEpoch(v).toIso8601String();
       }
     }
     return map;
-  }).toList();
+  }).where((m) => (m['_id'] as String? ?? '').isNotEmpty).toList();
   if (items.isEmpty) return null;
   if (shuffle) items.shuffle();
   return items.take(limit).toList();
@@ -686,8 +691,18 @@ Future<List<Map<String, dynamic>>> _fetchSmartRecommendations(Ref ref, String ca
       if (topGenres.length > 10) topGenres = topGenres.sublist(0, 10);
 
       final feedDoc = await _getAggregatedHomeFeedDoc(lang);
-      final aggTrend = _extractAggregatedSection(feedDoc, 'popular', limit: 15);
-      final aggFresh = _extractAggregatedSection(feedDoc, 'latest', limit: 15);
+      final aggTrend = _extractAggregatedSection(feedDoc, 'trendingNow', limit: 15) ??
+          _extractAggregatedSection(feedDoc, 'popular', limit: 15);
+      final aggRising = _extractAggregatedSection(feedDoc, 'risingStars', limit: 15) ?? [];
+      final aggFreshAuthors = _extractAggregatedSection(feedDoc, 'freshAuthors', limit: 12) ?? [];
+      final aggLatest = _extractAggregatedSection(feedDoc, 'latest', limit: 12) ?? [];
+      final Map<String, Map<String, dynamic>> mergedFreshMap = {};
+      for (final s in [...aggRising, ...aggFreshAuthors, ...aggLatest]) {
+        final sid = (s['_id'] ?? s['id'] ?? '').toString();
+        if (sid.isNotEmpty) mergedFreshMap.putIfAbsent(sid, () => s);
+      }
+      final List<Map<String, dynamic>>? aggFresh =
+          mergedFreshMap.isNotEmpty ? mergedFreshMap.values.toList() : null;
 
       // 1. Aday Havuzu A: Kullanıcının okuma alışkanlıklarına uygun türler & favori yazarlar
       final List<DocumentSnapshot> affinityDocs = [];
@@ -960,76 +975,60 @@ Future<void> _refreshFreshAuthorsStories(Ref ref, String lang, String cacheKey) 
 Future<List<Map<String, dynamic>>> _fetchFreshAuthorsStories(Ref ref, String lang, String cacheKey) async {
   final Future<List<Map<String, dynamic>>> Function() fetcher = () async {
     try {
-      // 1. Get recent authors (newly joined)
-      final authorsSnap = await FirestoreHelper.getSmartData(FirebaseFirestore
+      // 1. Prefer server-compiled Wattpad-grade Fresh Authors / Rising Stars pool
+      final feedDoc = await _getAggregatedHomeFeedDoc(lang);
+      final aggFreshAuthors = _extractAggregatedSection(
+            feedDoc,
+            'freshAuthors',
+            limit: 12,
+          ) ??
+          _extractAggregatedSection(
+            feedDoc,
+            'risingStars',
+            limit: 12,
+          );
+      if (aggFreshAuthors != null && aggFreshAuthors.isNotEmpty) {
+        HiveCacheService.putList(cacheKey, aggFreshAuthors);
+        return aggFreshAuthors;
+      }
+
+      // 2. Fallback: recently published books diversified 1 story per author
+      final recentSnap = await FirestoreHelper.getSmartData(FirebaseFirestore
           .instance
-          .collection('users')
-          .orderBy('joinedAt', descending: true)
-          .limit(20));
+          .collection('stories')
+          .where('language', isEqualTo: lang)
+          .where('isPublished', isEqualTo: true)
+          .orderBy('publishedDate', descending: true)
+          .limit(35));
 
-      // 2. Collect author IDs that have works
-      final authorIds = <String>[];
-      for (var authorDoc in authorsSnap.docs) {
-        final userData = authorDoc.data() as Map<String, dynamic>;
-        final int worksCount = userData['stats']?['works'] ?? 0;
-        if (worksCount > 0) {
-          authorIds.add(authorDoc.id);
-        }
-      }
-
-      if (authorIds.isEmpty) {
-        final fallback = await FirestoreHelper.getSmartData(FirebaseFirestore
-            .instance
-            .collection('stories')
-            .where('language', isEqualTo: lang)
-            .where('isPublished', isEqualTo: true)
-            .limit(10));
-        final mapped = fallback.docs.map((e) => e.data() as Map<String, dynamic>..['_id'] = e.id).toList();
-        HiveCacheService.putList(cacheKey, mapped);
-        return mapped;
-      }
-
-      // 3. Batch fetch stories for all authors at once (whereIn max 30)
-      final List<DocumentSnapshot> allStories = [];
-      for (int i = 0; i < authorIds.length; i += 30) {
-        final chunk = authorIds.sublist(i, (i + 30).clamp(0, authorIds.length));
-        final storySnap = await FirestoreHelper.getSmartData(FirebaseFirestore
-            .instance
-            .collection('stories')
-            .where('authorId', whereIn: chunk)
-            .where('isPublished', isEqualTo: true)
-            .orderBy('publishedDate', descending: false)
-            .limit(50));
-        allStories.addAll(storySnap.docs);
-      }
-
-      // 4. Pick the earliest story per author (client-side)
-      final Map<String, DocumentSnapshot> firstStoryPerAuthor = {};
-      for (var doc in allStories) {
+      final Map<String, DocumentSnapshot> onePerAuthor = {};
+      for (final doc in recentSnap.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final authorId = data['authorId'] as String? ?? '';
-        if (!firstStoryPerAuthor.containsKey(authorId)) {
-          firstStoryPerAuthor[authorId] = doc;
-        }
+        final authorId = (data['authorId'] ?? '').toString();
+        if (authorId.isEmpty || onePerAuthor.containsKey(authorId)) continue;
+        onePerAuthor[authorId] = doc;
+        if (onePerAuthor.length >= 10) break;
       }
 
-      final firstStories = firstStoryPerAuthor.values.take(10).toList();
-
-      if (firstStories.isEmpty) {
-        final fallback = await FirestoreHelper.getSmartData(FirebaseFirestore
-            .instance
-            .collection('stories')
-            .where('language', isEqualTo: lang)
-            .where('isPublished', isEqualTo: true)
-            .limit(10));
-        final mapped = fallback.docs.map((e) => e.data() as Map<String, dynamic>..['_id'] = e.id).toList();
+      final mapped = onePerAuthor.values
+          .map((e) => Map<String, dynamic>.from(e.data() as Map<String, dynamic>)..['_id'] = e.id)
+          .toList();
+      if (mapped.isNotEmpty) {
         HiveCacheService.putList(cacheKey, mapped);
         return mapped;
       }
 
-      final mapped = firstStories.map((e) => e.data() as Map<String, dynamic>..['_id'] = e.id).toList();
-      HiveCacheService.putList(cacheKey, mapped);
-      return mapped;
+      final fallback = await FirestoreHelper.getSmartData(FirebaseFirestore
+          .instance
+          .collection('stories')
+          .where('isPublished', isEqualTo: true)
+          .orderBy('publishedDate', descending: true)
+          .limit(10));
+      final fallbackMapped = fallback.docs
+          .map((e) => Map<String, dynamic>.from(e.data() as Map<String, dynamic>)..['_id'] = e.id)
+          .toList();
+      HiveCacheService.putList(cacheKey, fallbackMapped);
+      return fallbackMapped;
     } catch (e) {
       debugPrint('💎 [DEBUG] freshAuthorsStories ERROR: $e');
       return [];

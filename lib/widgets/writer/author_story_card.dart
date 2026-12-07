@@ -1,4 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../common/codex_cached_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
@@ -109,7 +111,20 @@ class AuthorStoryCard extends StatelessWidget {
         data['coAuthorIds'] is List &&
         (data['coAuthorIds'] as List).isNotEmpty;
     final bool isInteractive = data['storyFormat'] == 'interactive';
+    final bool isAudio = data['hasAudio'] == true ||
+        data['isAudioStory'] == true ||
+        data['storyFormat'] == 'audio' ||
+        (data['podcast'] is Map && data['podcast']['isEnabled'] == true);
     final bool isCompleted = data['isCompleted'] == true;
+    final dynamic rawScheduled = data['scheduledPublishAt'];
+    DateTime? scheduledDate;
+    if (rawScheduled is Timestamp) {
+      scheduledDate = rawScheduled.toDate();
+    } else if (rawScheduled is int && rawScheduled > 0) {
+      scheduledDate = DateTime.fromMillisecondsSinceEpoch(rawScheduled);
+    }
+    final bool isScheduled =
+        !isPublished && (data['isScheduled'] == true || scheduledDate != null);
     final String storyId = data['id'] ?? '';
     final String title = data['title'] ?? l10n.untitled;
     final String coverUrl = data["coverUrl"] ?? "";
@@ -178,6 +193,7 @@ class AuthorStoryCard extends StatelessWidget {
                     t: t,
                     isPublished: isPublished,
                     isCompleted: isCompleted,
+                    isScheduled: isScheduled,
                     l10n: l10n,
                   ),
                 ),
@@ -207,10 +223,12 @@ class AuthorStoryCard extends StatelessWidget {
                       if (isDuet)
                         FolioMonoBadge(
                           icon: Icons.group_rounded,
-                          label: l10n.localeName == 'tr' ? 'DÜET' : 'DUET',
-                          backgroundColor: t.petrolTeal.withValues(alpha: 0.12),
-                          textColor: t.petrolTeal,
-                          borderColor: t.petrolTeal.withValues(alpha: 0.28),
+                          label: l10n.coAuthorBadgeUpper,
+                          backgroundColor:
+                              const Color(0xFF2563EB).withValues(alpha: 0.14),
+                          textColor: const Color(0xFF2563EB),
+                          borderColor:
+                              const Color(0xFF2563EB).withValues(alpha: 0.35),
                           fontSize: 9.5,
                         ),
                       if (isInteractive)
@@ -220,6 +238,15 @@ class AuthorStoryCard extends StatelessWidget {
                           backgroundColor: t.contrastBlock,
                           textColor: t.contrastInk,
                           borderColor: t.contrastBlock,
+                          fontSize: 9.5,
+                        ),
+                      if (isAudio)
+                        FolioMonoBadge(
+                          icon: Icons.headphones_rounded,
+                          label: l10n.webAudioBadge,
+                          backgroundColor: t.petrolTeal.withValues(alpha: 0.14),
+                          textColor: t.petrolTeal,
+                          borderColor: t.petrolTeal.withValues(alpha: 0.35),
                           fontSize: 9.5,
                         ),
                     ],
@@ -235,6 +262,33 @@ class AuthorStoryCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (isScheduled && scheduledDate != null) ...[
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule_send_rounded,
+                          size: 13,
+                          color: Color(0xFFD97706),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            l10n.studioScheduledForLabel(
+                              DateFormat('dd MMM yyyy, HH:mm').format(scheduledDate),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: FolioTypography.body(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFD97706),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 12,
@@ -346,12 +400,16 @@ class AuthorStoryCard extends StatelessWidget {
     required FolioTokens t,
     required bool isPublished,
     required bool isCompleted,
+    required bool isScheduled,
     required AppLocalizations l10n,
   }) {
     final Color badgeColor;
     final String badgeText;
 
-    if (!isPublished) {
+    if (isScheduled) {
+      badgeColor = const Color(0xFFD97706);
+      badgeText = l10n.studioBadgeScheduledUpper;
+    } else if (!isPublished) {
       badgeColor = t.signalCoral;
       badgeText = l10n.draft;
     } else if (isCompleted) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:io';
+import 'package:intl/intl.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
@@ -54,6 +55,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
   final ImagePicker _picker = ImagePicker();
   bool _isUploadingCover = false;
   bool _isCompleted = false;
+  DateTime? _scheduledPublishAt;
   final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
 
   // View mode state for chapters
@@ -65,18 +67,24 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
   List<Map<String, dynamic>> _drafts = [];
   bool _isDraftsExpanded = true;
   int _currentTipIndex = 0;
-  final List<String> _authorTips = [
-    "Kapak görselinizin kalitesi okuyucuların dikkatini çeker. Çekici kapaklar %40 daha fazla tıklanır.",
-    "Bölümlerinizi 1.500 - 2.500 kelime bandında tutmak okuma tamamlama oranını %35 artırır.",
-    "Evren sekmesinden karakterlerinize profil görseli ve ilişki haritası ekleyerek kurgunuzu zenginleştirin.",
-    "Düzenli bir yayın takvimi (örn. haftada 2 gün) sadık bir okur kitlesi edinmenizi kolaylaştırır.",
-    "Bölüm sonlarına okuyucularınızın geleceği oylayabileceği Karar Anketleri ekleyerek etkileşimi katlayın.",
-  ];
+  List<String> _localizedAuthorTips(AppLocalizations l10n) => [
+        l10n.dashboardAuthorTip1,
+        l10n.dashboardAuthorTip2,
+        l10n.dashboardAuthorTip3,
+        l10n.dashboardAuthorTip4,
+        l10n.dashboardAuthorTip5,
+      ];
 
   @override
   void initState() {
     super.initState();
     _isCompleted = widget.storyData['isCompleted'] ?? false;
+    final rawSched = widget.storyData['scheduledPublishAt'];
+    if (rawSched is Timestamp) {
+      _scheduledPublishAt = rawSched.toDate();
+    } else if (rawSched is int && rawSched > 0) {
+      _scheduledPublishAt = DateTime.fromMillisecondsSinceEpoch(rawSched);
+    }
     _tabController = TabController(length: 6, vsync: this);
     _tabController.addListener(() {
       setState(() {}); // FAB görünürlüğünü güncellemek için
@@ -187,8 +195,9 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       setState(() => _isUploadingCover = true);
 
       // Use standard naming
+      final uid = currentUserId.isNotEmpty ? currentUserId : 'user';
       String path =
-          "story_covers/${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
+          "story_covers/${uid}_${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
       if (!kIsWeb) {
         final fileObj = File(file.path);
         if (!fileObj.existsSync()) {
@@ -345,7 +354,10 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
           .doc(widget.storyId)
           .update({
         'isPublished': true,
-        'publishedDate': FieldValue.serverTimestamp()
+        'isScheduled': false,
+        'scheduledPublishAt': FieldValue.delete(),
+        'publishedDate': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
       });
       await FirebaseFirestore.instance
           .collection('users')
@@ -358,9 +370,9 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
         try {
           await NotificationService.notifyFollowersOfNewStory(
             authorId: currentUserId,
-            authorName: user.displayName ?? "Bir Yazar",
+            authorName: user.displayName ?? l10n.anAuthor,
             storyId: widget.storyId!,
-            storyTitle: widget.storyData['title'] ?? "İsimsiz",
+            storyTitle: widget.storyData['title'] ?? l10n.unnamed,
             authorImg: user.photoURL,
           );
         } catch (e) {
@@ -380,6 +392,114 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l10n.error(e.toString())),
             backgroundColor: Colors.red));
+    }
+  }
+
+  Future<void> _schedulePublishStory() async {
+    if (widget.storyId == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final initial = (_scheduledPublishAt != null && _scheduledPublishAt!.isAfter(now))
+        ? _scheduledPublishAt!
+        : now.add(const Duration(hours: 2));
+
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (pickedTime == null || !mounted) return;
+
+    final targetDt = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    if (!targetDt.isAfter(DateTime.now().add(const Duration(minutes: 1)))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.studioScheduleMustBeFuture),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .update({
+        'isPublished': false,
+        'isScheduled': true,
+        'scheduledPublishAt': Timestamp.fromDate(targetDt),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (!mounted) return;
+      setState(() {
+        _scheduledPublishAt = targetDt;
+        widget.storyData['isScheduled'] = true;
+        widget.storyData['scheduledPublishAt'] = Timestamp.fromDate(targetDt);
+      });
+      final formatted = DateFormat('dd MMM yyyy, HH:mm').format(targetDt);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.studioScheduleSavedMsg(formatted)),
+          backgroundColor: const Color(0xFFD97706),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _cancelScheduledPublish() async {
+    if (widget.storyId == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .update({
+        'isScheduled': false,
+        'scheduledPublishAt': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (!mounted) return;
+      setState(() {
+        _scheduledPublishAt = null;
+        widget.storyData['isScheduled'] = false;
+        widget.storyData.remove('scheduledPublishAt');
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.studioScheduleCancelledMsg)),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.error(e.toString())),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -1206,7 +1326,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
       case 'ar':
         return {'flag': '🇸🇦', 'name': 'العربية'};
       default:
-        return {'flag': '🌐', 'name': langCode?.toUpperCase() ?? 'Türkçe'};
+        return {'flag': '🌐', 'name': langCode?.toUpperCase() ?? 'Codex'};
     }
   }
 
@@ -1280,9 +1400,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                       children: [
                         FolioMonoBadge(
                           icon: Icons.tips_and_updates_rounded,
-                          label: l10n.localeName == 'tr'
-                              ? 'YAZAR İPUCU'
-                              : 'AUTHOR TIP',
+                          label: l10n.dashboardAuthorTipUpper,
                           backgroundColor: t.signalCoral.withValues(alpha: 0.2),
                           textColor: t.signalCoral,
                           borderColor: t.signalCoral.withValues(alpha: 0.4),
@@ -1293,8 +1411,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                               BorderRadius.circular(FolioMetrics.innerRadius),
                           onTap: () {
                             setState(() {
-                              _currentTipIndex =
-                                  (_currentTipIndex + 1) % _authorTips.length;
+                              _currentTipIndex = (_currentTipIndex + 1) % 5;
                             });
                           },
                           child: Container(
@@ -1311,7 +1428,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                                     size: 13, color: t.contrastInk),
                                 const SizedBox(width: 4),
                                 Text(
-                                  "${_currentTipIndex + 1}/${_authorTips.length}",
+                                  "${_currentTipIndex + 1}/5",
                                   style: FolioTypography.mono(
                                     fontSize: 10.5,
                                     color: t.contrastInk,
@@ -1327,7 +1444,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       child: Text(
-                        _authorTips[_currentTipIndex],
+                        _localizedAuthorTips(l10n)[_currentTipIndex],
                         key: ValueKey<int>(_currentTipIndex),
                         style: FolioTypography.body(
                           fontSize: 13.5,
@@ -1345,7 +1462,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               const SizedBox(height: 20),
 
               FolioSectionHeader(
-                title: l10n.localeName == 'tr' ? "Kategoriler" : "Categories",
+                title: l10n.tutorialSearchCategoriesTitle,
                 actionLabel: l10n.edit,
                 onActionTap: _showFullEditModal,
               ),
@@ -1371,9 +1488,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                             size: 16, color: t.signalCoral),
                         const SizedBox(width: 8),
                         Text(
-                          l10n.localeName == 'tr'
-                              ? "Kategori ekle"
-                              : "Add category",
+                          l10n.storyAddCategoryLabel,
                           style: FolioTypography.mono(
                             fontSize: 12,
                             color: t.signalCoral,
@@ -1431,10 +1546,9 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
         data['format'] ??
         (data['isAudioStory'] == true ? 'audio' : 'text');
     final format = switch (rawFormat) {
-      'audio' => l10n.localeName == 'tr' ? 'Sesli / Podcast' : 'Audio Story',
-      'interactive' =>
-        l10n.localeName == 'tr' ? 'İnteraktif' : 'Interactive',
-      'text' => l10n.localeName == 'tr' ? 'Metin / Roman' : 'Text / Novel',
+      'audio' => l10n.audioStory,
+      'interactive' => l10n.webInteractiveTool,
+      'text' => l10n.storyFormatTextNovel,
       _ => rawFormat.toString(),
     };
     final isMature = data['isMature'] == true;
@@ -1454,7 +1568,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               Icon(Icons.info_outline_rounded, size: 18, color: t.signalCoral),
               const SizedBox(width: 8),
               Text(
-                l10n.localeName == 'tr' ? "Hikaye Künyesi" : "Story Specs",
+                l10n.storySpecsHeading,
                 style: FolioTypography.display(
                   fontSize: 16,
                   color: t.inkPrimary,
@@ -1479,7 +1593,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               Expanded(
                 child: _buildSpecItem(
                   icon: Icons.language_rounded,
-                  label: l10n.localeName == 'tr' ? "Dil" : "Language",
+                  label: l10n.languageLabel,
                   value: "${langInfo['flag']} ${langInfo['name']}",
                 ),
               ),
@@ -1487,7 +1601,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               Expanded(
                 child: _buildSpecItem(
                   icon: Icons.menu_book_rounded,
-                  label: l10n.localeName == 'tr' ? "Format" : "Format",
+                  label: l10n.storyFormatLabel,
                   value: format,
                 ),
               ),
@@ -1501,10 +1615,10 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                   icon: isMature
                       ? Icons.explicit_rounded
                       : Icons.family_restroom_rounded,
-                  label: l10n.localeName == 'tr' ? "Yaş Sınırı" : "Rating",
+                  label: l10n.yasSiniri,
                   value: isMature
-                      ? "+18 Yetişkin"
-                      : (l10n.localeName == 'tr' ? "Genel Kitle" : "All Ages"),
+                      ? l10n.storyAudienceAdult18
+                      : l10n.storyAudienceAllAges,
                   badgeColor: isMature ? t.statusDanger : t.petrolTeal,
                 ),
               ),
@@ -1512,7 +1626,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
               Expanded(
                 child: _buildSpecItem(
                   icon: Icons.library_books_rounded,
-                  label: l10n.localeName == 'tr' ? "Bölümler" : "Chapters",
+                  label: l10n.chapters,
                   value: "$chapterCount ${l10n.chapters.toLowerCase()}",
                 ),
               ),
@@ -1717,13 +1831,29 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                 );
               },
             ),
-            if (!widget.isPublished)
+            if (!widget.isPublished) ...[
               _buildActionButton(
                 l10n.publishNow,
                 Icons.rocket_launch_rounded,
                 t.statusSuccess,
                 _publishStory,
               ),
+              _buildActionButton(
+                _scheduledPublishAt != null
+                    ? l10n.studioScheduleEditBtn
+                    : l10n.studioSchedulePublish,
+                Icons.schedule_send_rounded,
+                const Color(0xFFD97706),
+                _schedulePublishStory,
+              ),
+              if (_scheduledPublishAt != null)
+                _buildActionButton(
+                  l10n.studioScheduleCancelBtn,
+                  Icons.event_busy_rounded,
+                  t.statusDanger,
+                  _cancelScheduledPublish,
+                ),
+            ],
             _buildActionButton(
               _isCompleted ? l10n.continueAction : l10n.finishAction,
               _isCompleted
@@ -2391,7 +2521,7 @@ class _StoryDashboardScreenState extends State<StoryDashboardScreen>
                                 true)
                           FolioMonoBadge(
                             icon: Icons.graphic_eq_rounded,
-                            label: l10n.localeName == 'tr' ? "SESLİ" : "AUDIO",
+                            label: l10n.webAudioBadge,
                             backgroundColor:
                                 t.petrolTeal.withValues(alpha: 0.14),
                             textColor: t.petrolTeal,

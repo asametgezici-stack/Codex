@@ -19,13 +19,12 @@ class HomeGenreChipsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    final isTr = l10n.localeName == 'tr';
 
     final List<Map<String, dynamic>> items = [
       {'id': 'all', 'label': l10n.all, 'icon': Icons.grid_view_rounded},
       {
         'id': 'format:text',
-        'label': isTr ? 'Roman' : 'Fiction',
+        'label': l10n.homeGenreFiction,
         'icon': Icons.menu_book_rounded,
       },
       {

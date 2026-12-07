@@ -24,9 +24,9 @@ class AdminStoreTab extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Paketi Sil'),
+        title: Text(l10n.adminStoreDeletePkgTitle),
         content: Text(
-          '$amount Codex Coin paketini mağazadan kalıcı olarak silmek istediğinize emin misiniz?',
+          l10n.adminStoreDeletePkgConfirm(amount.toString()),
         ),
         actions: [
           TextButton(
@@ -48,14 +48,17 @@ class AdminStoreTab extends StatelessWidget {
     try {
       await onDelete(docId);
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Paket mağazadan kaldırıldı.'),
+        SnackBar(
+          content: Text(l10n.adminStorePkgRemoved),
           backgroundColor: Colors.green,
         ),
       );
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text(l10n.error(e.toString())),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }

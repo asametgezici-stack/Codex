@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/user_service.dart';
-import '../../services/notification_service.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../../utils/co_author_helper.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
 
@@ -29,579 +28,441 @@ class CollaboratorsSection extends StatefulWidget {
 
 class _CollaboratorsSectionState extends State<CollaboratorsSection> {
   final UserService _userService = UserService.instance;
-  List<Map<String, dynamic>> _collaborators = [];
-  bool _isLoading = true;
+  bool _busy = false;
+  Map<String, Map<String, dynamic>> _userCache = {};
 
-  @override
-  void initState() {
-    super.initState();
-    _loadCollaborators();
-  }
-
-  Future<void> _loadCollaborators() async {
-    if (widget.coAuthorIds.isEmpty) {
-      if (mounted) setState(() => _isLoading = false);
-      return;
-    }
-
-    final users = await _userService.getUsersByIds(widget.coAuthorIds);
-    if (mounted) {
+  Future<void> _ensureUsersLoaded(List<String> uids) async {
+    final missing = uids.where((id) => id.isNotEmpty && !_userCache.containsKey(id)).toList();
+    if (missing.isEmpty) return;
+    try {
+      final fetched = await _userService.getUsersByIds(missing);
+      if (!mounted) return;
       setState(() {
-        _collaborators = users;
-        _isLoading = false;
+        final next = Map<String, Map<String, dynamic>>.from(_userCache);
+        for (final u in fetched) {
+          final id = (u['uid'] ?? '').toString();
+          if (id.isNotEmpty) next[id] = u;
+        }
+        _userCache = next;
       });
-    }
+    } catch (_) {}
   }
 
-  Future<void> _addCollaborator(String uid) async {
-    if (widget.coAuthorIds.contains(uid) || uid == widget.authorId) return;
-
+  Future<void> _inviteCollaborator(String targetUid, String displayName) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
     try {
-      final userData = await _userService.getUserById(uid);
-      final userName = userData?['name'] ?? 'Yazar';
-
-      await FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .update({
-        'coAuthorIds': FieldValue.arrayUnion([uid]),
-        'coAuthorNames': FieldValue.arrayUnion([userName])
+      await FirebaseFunctions.instance.httpsCallable('inviteCoAuthor').call({
+        'storyId': widget.storyId,
+        'targetUserId': targetUid,
       });
-
-      // Send notification
-      try {
-        final l10n = AppLocalizations.of(context)!;
-        final storyDoc = await FirebaseFirestore.instance
-            .collection('stories')
-            .doc(widget.storyId)
-            .get();
-        final storyTitle = storyDoc.data()?['title'] ?? l10n.unnamedStory;
-        final senderDoc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(widget.currentUserId)
-            .get();
-        final senderName = senderDoc.data()?['name'] ?? l10n.anonymousWriter;
-        final senderImg = senderDoc.data()?['profilePic'];
-
-        await NotificationService.sendInAppNotification(
-          targetUserId: uid,
-          title: l10n.coAuthorInviteTitle,
-          body: l10n.coAuthorInviteBody(senderName, storyTitle),
-          type: "co_author_invite",
-          senderName: senderName,
-          senderImg: senderImg,
-          relatedId: widget.storyId,
-          storyTitle: storyTitle,
-        );
-      } catch (e) {
-        debugPrint("Error sending co-author notification: $e");
-      }
-
-      // Update local state
-      if (userData != null && mounted) {
-        setState(() {
-          _collaborators.add(userData);
-          widget.coAuthorIds.add(uid);
-        });
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.coAuthorInviteSent(displayName)),
+          backgroundColor: const Color(0xFF0F766E),
+        ),
+      );
     } catch (e) {
-      debugPrint("Error adding collaborator: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll(RegExp(r'^\[.*?\]\s*'), '')),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _removeCollaborator(String uid) async {
+  Future<void> _cancelInvite(String inviteId) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
     try {
-      final userToRemove =
-          _collaborators.firstWhere((u) => u['uid'] == uid, orElse: () => {});
-      final userName = userToRemove['name'];
-
-      await FirebaseFirestore.instance
-          .collection('stories')
-          .doc(widget.storyId)
-          .update({
-        'coAuthorIds': FieldValue.arrayRemove([uid]),
-        if (userName != null)
-          'coAuthorNames': FieldValue.arrayRemove([userName])
-      });
-
-      if (mounted) {
-        setState(() {
-          _collaborators.removeWhere((u) => u['uid'] == uid);
-          widget.coAuthorIds.remove(uid);
-        });
-      }
+      await FirebaseFunctions.instance
+          .httpsCallable('cancelCoAuthorInvite')
+          .call({'inviteId': inviteId});
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.coAuthorInviteCancelled),
+        ),
+      );
     } catch (e) {
-      debugPrint("Error removing collaborator: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.redAccent),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  void _showUserSearch() {
-    final isDesktop = kIsWeb || MediaQuery.of(context).size.width >= 700;
-
-    if (isDesktop) {
-      showDialog(
-        context: context,
-        builder: (ctx) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: _UserSearchSheet(
-                onUserSelected: (userData) {
-                  _addCollaborator(userData['uid']);
-                  Navigator.pop(ctx);
-                },
-                excludeIds: [widget.authorId, ...widget.coAuthorIds],
-              ),
+  Future<void> _removeCollaborator(String targetUid, {bool isSelfLeave = false}) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          isSelfLeave ? l10n.coAuthorLeaveTitle : l10n.coAuthorRemoveTitle,
+        ),
+        content: Text(
+          isSelfLeave ? l10n.coAuthorLeaveConfirm : l10n.coAuthorRemoveConfirm,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              isSelfLeave ? l10n.coAuthorLeaveBtn : l10n.remove,
+              style: const TextStyle(color: Colors.redAccent),
             ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await FirebaseFunctions.instance.httpsCallable('removeCoAuthor').call({
+        'storyId': widget.storyId,
+        'targetUserId': targetUid,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isSelfLeave ? l10n.coAuthorLeftSuccess : l10n.coAuthorRemovedSuccess,
           ),
         ),
       );
-    } else {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => _UserSearchSheet(
-          onUserSelected: (userData) {
-            _addCollaborator(userData['uid']);
-            Navigator.pop(context);
-          },
-          excludeIds: [widget.authorId, ...widget.coAuthorIds],
-        ),
+      if (isSelfLeave && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.redAccent),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _showUserSearch(List<String> excludeIds) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _UserSearchSheet(
+        excludeIds: excludeIds,
+        onUserSelected: (userData) {
+          Navigator.pop(ctx);
+          final uid = (userData['uid'] ?? '').toString();
+          final name = (userData['name'] ?? userData['username'] ?? AppLocalizations.of(context)!.author).toString();
+          if (uid.isNotEmpty) {
+            _inviteCollaborator(uid, name);
+          }
+        },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.folio;
     final isOwner = widget.currentUserId == widget.authorId;
 
-    if (!kIsWeb) {
-      final t = context.folio;
-      return Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FolioSectionHeader(
-              title: l10n.coAuthors,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.hikayeniziBirlikteYazabileceginizVeya,
-              style: FolioTypography.body(fontSize: 13, color: t.inkSecondary),
-            ),
-            if (isOwner) ...[
-              const SizedBox(height: 14),
-              FolioTactileButton(
-                label: l10n.addCoAuthor,
-                leadingIcon: Icons.person_add_rounded,
-                variant: FolioButtonVariant.primaryCoral,
-                expanded: true,
-                onPressed: _showUserSearch,
-              ),
-            ],
-            const SizedBox(height: 18),
-            if (_isLoading)
-              Center(child: CircularProgressIndicator(color: t.signalCoral))
-            else if (_collaborators.isEmpty)
-              FolioBentoCard(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                child: Column(
-                  children: [
-                    Icon(Icons.people_outline_rounded, size: 46, color: t.inkMuted),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.noCoAuthorsYet,
-                      style: FolioTypography.display(
-                          fontSize: 16, color: t.inkPrimary),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "Henüz bir ortak yazar eklenmedi. 'Ortak Yazar Ekle' butonunu kullanarak dilediğiniz yazarı davet edebilirsiniz.",
-                      textAlign: TextAlign.center,
-                      style: FolioTypography.body(
-                          fontSize: 12.5, color: t.inkSecondary),
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('stories')
+          .doc(widget.storyId)
+          .snapshots(),
+      builder: (context, storySnap) {
+        final storyData =
+            (storySnap.data?.data() as Map<String, dynamic>?) ??
+                {
+                  'authorId': widget.authorId,
+                  'coAuthorIds': widget.coAuthorIds,
+                };
+        final liveCoIds = CoAuthorHelper.parseCoAuthorIds(storyData);
+        final roster = CoAuthorHelper.getAuthorsRoster(storyData);
+        final isCoAuthor = liveCoIds.contains(widget.currentUserId);
+        if (liveCoIds.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _ensureUsersLoaded([widget.authorId, ...liveCoIds]);
+          });
+        }
+
+        return StreamBuilder<QuerySnapshot>(
+          stream: isOwner
+              ? FirebaseFirestore.instance
+                  .collection('coauthor_invites')
+                  .where('storyId', isEqualTo: widget.storyId)
+                  .snapshots()
+              : const Stream.empty(),
+          builder: (context, inviteSnap) {
+            final pendingInvites = (inviteSnap.data?.docs ?? []).where((d) {
+              final m = d.data() as Map<String, dynamic>?;
+              return m != null && m['status'] == 'pending';
+            }).toList();
+            final pendingUids = pendingInvites
+                .map((d) => ((d.data() as Map<String, dynamic>)['inviteeId'] ?? '').toString())
+                .where((s) => s.isNotEmpty)
+                .toList();
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FolioSectionHeader(title: l10n.coAuthors),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.coAuthorIntroDesc,
+                    style: FolioTypography.body(fontSize: 13, color: t.inkSecondary),
+                  ),
+                  if (isOwner) ...[
+                    const SizedBox(height: 14),
+                    FolioTactileButton(
+                      label: l10n.coAuthorInviteBtn,
+                      leadingIcon: Icons.person_add_rounded,
+                      variant: FolioButtonVariant.primaryCoral,
+                      expanded: true,
+                      onPressed: _busy
+                          ? null
+                          : () => _showUserSearch([
+                                widget.authorId,
+                                ...liveCoIds,
+                                ...pendingUids,
+                              ]),
                     ),
                   ],
-                ),
-              )
-            else
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _collaborators.length,
-                itemBuilder: (context, index) {
-                  final user = _collaborators[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: FolioBentoCard(
-                      padding: const EdgeInsets.all(12),
-                      borderRadius: FolioMetrics.midRadius,
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundColor: t.surfaceElevated,
-                            backgroundImage: (user['profilePic'] != null &&
-                                    user['profilePic']
-                                        .toString()
-                                        .startsWith('http') &&
-                                    !user['profilePic']
-                                        .toString()
-                                        .contains('picsum.photos'))
-                                ? NetworkImage(user['profilePic'])
-                                : null,
-                            child: (user['profilePic'] == null ||
-                                    !user['profilePic']
-                                        .toString()
-                                        .startsWith('http') ||
-                                    user['profilePic']
-                                        .toString()
-                                        .contains('picsum.photos'))
-                                ? Icon(Icons.person_rounded,
-                                    size: 18, color: t.inkMuted)
-                                : null,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  if (!isOwner && isCoAuthor) ...[
+                    const SizedBox(height: 14),
+                    FolioTactileButton(
+                      label: l10n.coAuthorLeaveTitle,
+                      leadingIcon: Icons.exit_to_app_rounded,
+                      variant: FolioButtonVariant.outlineHairline,
+                      expanded: true,
+                      onPressed: _busy
+                          ? null
+                          : () => _removeCollaborator(
+                                widget.currentUserId,
+                                isSelfLeave: true,
+                              ),
+                    ),
+                  ],
+
+                  // Active Authors & Assigned Colors
+                  const SizedBox(height: 20),
+                  Text(
+                    l10n.coAuthorRosterColorsUpper,
+                    style: FolioTypography.mono(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      color: t.inkMuted,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...roster.map((entry) {
+                    final cached = _userCache[entry.uid];
+                    final pic = (cached?['profilePic'] ?? entry.photoUrl).toString();
+                    final username = (cached?['username'] ?? '').toString();
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: FolioBentoCard(
+                        padding: const EdgeInsets.all(12),
+                        borderRadius: FolioMetrics.midRadius,
+                        borderColor: entry.color.withValues(alpha: 0.4),
+                        child: Row(
+                          children: [
+                            Stack(
                               children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        user['name'] ?? l10n.unknown,
-                                        style: FolioTypography.display(
-                                          fontSize: 14.5,
-                                          color: t.inkPrimary,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                CircleAvatar(
+                                  radius: 22,
+                                  backgroundColor: entry.color.withValues(alpha: 0.14),
+                                  backgroundImage: (pic.startsWith('http') &&
+                                          !pic.contains('picsum.photos'))
+                                      ? NetworkImage(pic)
+                                      : null,
+                                  child: (!pic.startsWith('http') ||
+                                          pic.contains('picsum.photos'))
+                                      ? Icon(Icons.person_rounded,
+                                          size: 18, color: entry.color)
+                                      : null,
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: 12,
+                                    height: 12,
+                                    decoration: BoxDecoration(
+                                      color: entry.color,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: t.surfaceCard,
+                                        width: 2,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    FolioMonoBadge(
-                                      label: l10n.esyazar.toUpperCase(),
-                                      backgroundColor:
-                                          t.petrolTeal.withValues(alpha: 0.14),
-                                      textColor: t.petrolTeal,
-                                      borderColor:
-                                          t.petrolTeal.withValues(alpha: 0.35),
-                                      fontSize: 9,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  (user['username']?.toString().startsWith('@') ??
-                                          false)
-                                      ? "${user['username']}"
-                                      : "@${user['username'] ?? 'kullanici'}",
-                                  style: FolioTypography.mono(
-                                      fontSize: 11, color: t.inkMuted),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          if (isOwner)
-                            FolioIconButton(
-                              icon: Icons.remove_circle_outline_rounded,
-                              size: 36,
-                              iconColor: t.statusDanger,
-                              tooltip: l10n.ortakliktanCikar,
-                              onPressed: () =>
-                                  _removeCollaborator(user['uid']),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          entry.name,
+                                          style: FolioTypography.display(
+                                            fontSize: 14.5,
+                                            color: t.inkPrimary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      FolioMonoBadge(
+                                        label: entry.isPrimary
+                                            ? l10n.coAuthorLeadBadge
+                                            : l10n.coAuthorBadgeUpper,
+                                        backgroundColor:
+                                            entry.color.withValues(alpha: 0.14),
+                                        textColor: entry.color,
+                                        borderColor:
+                                            entry.color.withValues(alpha: 0.38),
+                                        fontSize: 9,
+                                      ),
+                                    ],
+                                  ),
+                                  if (username.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      username.startsWith('@')
+                                          ? username
+                                          : '@$username',
+                                      style: FolioTypography.mono(
+                                          fontSize: 11, color: t.inkMuted),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ),
-                        ],
+                            if (isOwner && !entry.isPrimary)
+                              FolioIconButton(
+                                icon: Icons.remove_circle_outline_rounded,
+                                size: 36,
+                                iconColor: t.statusDanger,
+                                tooltip: l10n.ortakliktanCikar,
+                                onPressed: _busy
+                                    ? null
+                                    : () => _removeCollaborator(entry.uid),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-          ],
-        ),
-      );
-    }
+                    );
+                  }),
 
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LayoutBuilder(
-            builder: (context, headerConstraints) {
-              final isNarrow = headerConstraints.maxWidth < 500;
-              if (isNarrow) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  // Pending Invites List (Owner View)
+                  if (isOwner && pendingInvites.isNotEmpty) ...[
+                    const SizedBox(height: 16),
                     Text(
-                      l10n.coAuthors,
-                      style: GoogleFonts.outfit(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : Colors.black87,
+                      l10n.coAuthorPendingInvitesUpper,
+                      style: FolioTypography.mono(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        color: t.inkMuted,
+                        letterSpacing: 1.1,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.hikayeniziBirlikteYazabileceginizVeya,
-                      style: GoogleFonts.outfit(
-                        fontSize: 13,
-                        color: isDark ? Colors.white54 : Colors.black54,
-                      ),
-                    ),
-                    if (isOwner) ...[
-                      const SizedBox(height: 14),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: _showUserSearch,
-                          icon: const Icon(Icons.person_add_rounded, size: 18),
-                          label: Text(l10n.addCoAuthor),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6C5CE7),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
-                            textStyle: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold, fontSize: 13),
+                    const SizedBox(height: 10),
+                    ...pendingInvites.map((doc) {
+                      final data = doc.data() as Map<String, dynamic>;
+                      final name = (data['inviteeName'] ?? l10n.author).toString();
+                      final pic = (data['inviteePic'] ?? '').toString();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: FolioBentoCard(
+                          padding: const EdgeInsets.all(12),
+                          borderRadius: FolioMetrics.midRadius,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 18,
+                                backgroundColor: t.surfaceElevated,
+                                backgroundImage: pic.startsWith('http')
+                                    ? NetworkImage(pic)
+                                    : null,
+                                child: !pic.startsWith('http')
+                                    ? Icon(Icons.mail_outline_rounded,
+                                        size: 16, color: t.inkMuted)
+                                    : null,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      style: FolioTypography.display(
+                                        fontSize: 14,
+                                        color: t.inkPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      l10n.coAuthorAwaitingAcceptance,
+                                      style: FolioTypography.mono(
+                                        fontSize: 10.5,
+                                        color: t.statusWarning,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: _busy ? null : () => _cancelInvite(doc.id),
+                                child: Text(
+                                  l10n.cancel,
+                                  style: FolioTypography.mono(
+                                    fontSize: 11,
+                                    color: t.statusDanger,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ],
-                );
-              }
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.coAuthors,
-                          style: GoogleFonts.outfit(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.hikayeniziBirlikteYazabileceginizVeya,
-                          style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            color: isDark ? Colors.white54 : Colors.black54,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isOwner) ...[
-                    const SizedBox(width: 16),
-                    ElevatedButton.icon(
-                      onPressed: _showUserSearch,
-                      icon: const Icon(Icons.person_add_rounded, size: 18),
-                      label: Text(l10n.addCoAuthor),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6C5CE7),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 14),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                        textStyle: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold, fontSize: 13),
-                      ),
-                    ),
+                      );
+                    }),
                   ],
                 ],
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator())
-          else if (_collaborators.isEmpty)
-            _buildEmptyState(isDark)
-          else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isGrid = constraints.maxWidth > 700;
-                if (isGrid) {
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 3.2,
-                    ),
-                    itemCount: _collaborators.length,
-                    itemBuilder: (context, index) {
-                      final user = _collaborators[index];
-                      return _buildCollaboratorTile(user, isOwner, isDark);
-                    },
-                  );
-                }
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _collaborators.length,
-                  itemBuilder: (context, index) {
-                    final user = _collaborators[index];
-                    return _buildCollaboratorTile(user, isOwner, isDark);
-                  },
-                );
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(bool isDark) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(40),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-        ),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.people_outline_rounded, size: 54, color: isDark ? Colors.white24 : Colors.black26),
-          const SizedBox(height: 14),
-          Text(
-            l10n.noCoAuthorsYet,
-            style: GoogleFonts.outfit(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            "Henüz bir ortak yazar eklenmedi. 'Ortak Yazar Ekle' butonunu kullanarak dilediğiniz yazarı davet edebilirsiniz.",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-              fontSize: 13,
-              color: isDark ? Colors.white38 : Colors.black45,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCollaboratorTile(Map<String, dynamic> user, bool isOwner, bool isDark) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.06),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: Colors.grey.shade800,
-            backgroundImage: (user['profilePic'] != null &&
-                    user['profilePic'].toString().startsWith('http') &&
-                    !user['profilePic'].toString().contains('picsum.photos'))
-                ? NetworkImage(user['profilePic'])
-                : null,
-            child: (user['profilePic'] == null ||
-                    !user['profilePic'].toString().startsWith('http') ||
-                    user['profilePic'].toString().contains('picsum.photos'))
-                ? const Icon(Icons.person_rounded, size: 18, color: Colors.white70)
-                : null,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        user['name'] ?? l10n.unknown,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(l10n.esyazar, style: GoogleFonts.outfit(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF8C7CFF),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  (user['username']?.toString().startsWith('@') ?? false)
-                      ? "${user['username']}"
-                      : "@${user['username'] ?? 'kullanici'}",
-                  style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          if (isOwner)
-            IconButton(
-              icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent, size: 20),
-              tooltip: l10n.ortakliktanCikar,
-              onPressed: () => _removeCollaborator(user['uid']),
-            ),
-        ],
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -628,276 +489,190 @@ class _UserSearchSheetState extends State<_UserSearchSheet> {
     super.dispose();
   }
 
-  void _onSearch(String val) async {
-    if (val.isEmpty) {
-      setState(() => _results = []);
+  Future<void> _onSearch(String val) async {
+    final clean = val.trim().replaceAll('@', '').toLowerCase();
+    if (clean.length < 2) {
+      if (mounted) setState(() => _results = []);
       return;
     }
     setState(() => _isSearching = true);
-    final users = await _userService.searchUsers(val);
-    if (mounted) {
-      setState(() {
-        _results = users.where((u) => !widget.excludeIds.contains(u['uid'])).toList();
-        _isSearching = false;
-      });
+    try {
+      final byName = await _userService.searchUsers(clean);
+      final byUsernameSnap = await FirebaseFirestore.instance
+          .collection('users')
+          .where('username', isGreaterThanOrEqualTo: clean)
+          .where('username', isLessThanOrEqualTo: '$clean\uf8ff')
+          .limit(10)
+          .get()
+          .catchError((_) => throw Exception('skip'));
+      final merged = <String, Map<String, dynamic>>{};
+      for (final u in byName) {
+        final uid = (u['uid'] ?? '').toString();
+        if (uid.isNotEmpty && !widget.excludeIds.contains(uid)) {
+          merged[uid] = u;
+        }
+      }
+      for (final d in byUsernameSnap.docs) {
+        if (!widget.excludeIds.contains(d.id) && !merged.containsKey(d.id)) {
+          final m = Map<String, dynamic>.from(d.data());
+          m['uid'] = d.id;
+          merged[d.id] = m;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _results = merged.values.toList();
+          _isSearching = false;
+        });
+      }
+    } catch (_) {
+      final byName = await _userService.searchUsers(clean);
+      if (mounted) {
+        setState(() {
+          _results = byName
+              .where((u) => !widget.excludeIds.contains(u['uid']))
+              .toList();
+          _isSearching = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    if (!kIsWeb) {
-      final t = context.folio;
-      return Container(
-        height: 520,
-        decoration: BoxDecoration(
-          color: t.surfaceCard,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(FolioMetrics.outerRadius),
-          ),
-          border: Border.all(
-            color: t.borderSubtle,
-            width: FolioMetrics.hairline,
-          ),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: t.inkMuted.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.ortakYazarAraEkle,
-                      style: FolioTypography.display(
-                        fontSize: 18,
-                        color: t.inkPrimary,
-                      ),
-                    ),
-                  ),
-                  FolioIconButton(
-                    icon: Icons.close_rounded,
-                    size: 36,
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-              child: TextField(
-                controller: _searchController,
-                onChanged: _onSearch,
-                autofocus: true,
-                style: FolioTypography.body(color: t.inkPrimary),
-                decoration: InputDecoration(
-                  hintText: l10n.searchUserHint,
-                  hintStyle: FolioTypography.body(color: t.inkMuted),
-                  prefixIcon: Icon(Icons.search_rounded, color: t.signalCoral),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    borderSide: BorderSide(
-                        color: t.borderSubtle, width: FolioMetrics.hairline),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    borderSide: BorderSide(
-                        color: t.borderSubtle, width: FolioMetrics.hairline),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    borderSide: BorderSide(color: t.signalCoral, width: 1.4),
-                  ),
-                  filled: true,
-                  fillColor: t.surfaceElevated,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                ),
-              ),
-            ),
-            Expanded(
-              child: _isSearching
-                  ? Center(child: CircularProgressIndicator(color: t.signalCoral))
-                  : _results.isEmpty
-                      ? Center(
-                          child: Text(
-                            _searchController.text.isEmpty
-                                ? "Yazar adı veya kullanıcı adı girin"
-                                : "Kullanıcı bulunamadı",
-                            style: FolioTypography.body(
-                                color: t.inkMuted, fontSize: 13),
-                          ),
-                        )
-                      : ListView.builder(
-                          itemCount: _results.length,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          itemBuilder: (context, index) {
-                            final user = _results[index];
-                            return ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: t.surfaceElevated,
-                                backgroundImage: (user['profilePic'] != null &&
-                                        user['profilePic']
-                                            .toString()
-                                            .startsWith('http') &&
-                                        !user['profilePic']
-                                            .toString()
-                                            .contains('picsum.photos'))
-                                    ? NetworkImage(user['profilePic'])
-                                    : null,
-                                child: (user['profilePic'] == null ||
-                                        !user['profilePic']
-                                            .toString()
-                                            .startsWith('http') ||
-                                        user['profilePic']
-                                            .toString()
-                                            .contains('picsum.photos'))
-                                    ? Icon(Icons.person_rounded,
-                                        size: 18, color: t.inkMuted)
-                                    : null,
-                              ),
-                              title: Text(
-                                user['name'] ?? '',
-                                style: FolioTypography.display(
-                                    fontSize: 14, color: t.inkPrimary),
-                              ),
-                              subtitle: Text(
-                                (user['username']?.toString().startsWith('@') ??
-                                        false)
-                                    ? "${user['username']}"
-                                    : "@${user['username'] ?? ''}",
-                                style: FolioTypography.mono(
-                                    fontSize: 11, color: t.inkMuted),
-                              ),
-                              trailing: FolioTactileButton(
-                                label: l10n.addCoAuthor,
-                                variant: FolioButtonVariant.primaryCoral,
-                                height: 34,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12),
-                                onPressed: () => widget.onUserSelected(user),
-                              ),
-                            );
-                          },
-                        ),
-            ),
-          ],
-        ),
-      );
-    }
-
+    final t = context.folio;
     return Container(
       height: 520,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF13141F) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: t.surfaceCard,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(FolioMetrics.outerRadius),
+        ),
+        border: Border.all(
+          color: t.borderSubtle,
+          width: FolioMetrics.hairline,
+        ),
       ),
       child: Column(
         children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: t.inkMuted.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 10),
             child: Row(
               children: [
-                Text(l10n.ortakYazarAraEkle, style: GoogleFonts.outfit(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+                Expanded(
+                  child: Text(
+                    l10n.ortakYazarAraEkle,
+                    style: FolioTypography.display(
+                      fontSize: 18,
+                      color: t.inkPrimary,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                FolioIconButton(
+                  icon: Icons.close_rounded,
+                  size: 36,
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
             child: TextField(
               controller: _searchController,
               onChanged: _onSearch,
               autofocus: true,
-              style: GoogleFonts.outfit(color: isDark ? Colors.white : Colors.black87),
+              style: FolioTypography.body(color: t.inkPrimary),
               decoration: InputDecoration(
                 hintText: l10n.searchUserHint,
-                hintStyle: GoogleFonts.outfit(color: Colors.grey),
-                prefixIcon: const Icon(Icons.search, color: Color(0xFF6C5CE7)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: isDark ? Colors.white10 : Colors.black12),
-                ),
+                hintStyle: FolioTypography.body(color: t.inkMuted),
+                prefixIcon: Icon(Icons.search_rounded, color: t.signalCoral),
                 filled: true,
-                fillColor: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                fillColor: t.surfaceElevated,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  borderSide: BorderSide(color: t.borderSubtle),
+                ),
               ),
             ),
           ),
           Expanded(
             child: _isSearching
-                ? const Center(child: CircularProgressIndicator())
+                ? Center(child: CircularProgressIndicator(color: t.signalCoral))
                 : _results.isEmpty
                     ? Center(
                         child: Text(
-                          _searchController.text.isEmpty
-                              ? "Yazar adı veya kullanıcı adı girin"
-                              : "Kullanıcı bulunamadı",
-                          style: GoogleFonts.outfit(color: Colors.grey, fontSize: 13),
+                          _searchController.text.trim().length < 2
+                              ? l10n.searchUserHint
+                              : l10n.noResultsFound,
+                          style: FolioTypography.body(color: t.inkMuted),
                         ),
                       )
-                    : ListView.builder(
+                    : ListView.separated(
+                        padding: const EdgeInsets.all(16),
                         itemCount: _results.length,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (context, index) {
-                          final user = _results[index];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.grey.shade800,
-                              backgroundImage: (user['profilePic'] != null &&
-                                      user['profilePic'].toString().startsWith('http') &&
-                                      !user['profilePic'].toString().contains('picsum.photos'))
-                                  ? NetworkImage(user['profilePic'])
-                                  : null,
-                              child: (user['profilePic'] == null ||
-                                      !user['profilePic'].toString().startsWith('http') ||
-                                      user['profilePic'].toString().contains('picsum.photos'))
-                                  ? const Icon(Icons.person_rounded, size: 18, color: Colors.white70)
-                                  : null,
-                            ),
-                            title: Text(
-                              user['name'] ?? '',
-                              style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : Colors.black87,
-                              ),
-                            ),
-                            subtitle: Text(
-                              (user['username']?.toString().startsWith('@') ?? false)
-                                  ? "${user['username']}"
-                                  : "@${user['username'] ?? ''}",
-                              style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey),
-                            ),
-                            trailing: ElevatedButton(
-                              onPressed: () => widget.onUserSelected(user),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF6C5CE7),
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              ),
-                              child: Text(l10n.addCoAuthor),
+                          final u = _results[index];
+                          final pic = (u['profilePic'] ?? '').toString();
+                          final name = (u['name'] ?? u['username'] ?? l10n.author).toString();
+                          final handle = (u['username'] ?? '').toString();
+                          return FolioBentoCard(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            borderRadius: FolioMetrics.midRadius,
+                            onTap: () => widget.onUserSelected(u),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: t.surfaceElevated,
+                                  backgroundImage: pic.startsWith('http')
+                                      ? NetworkImage(pic)
+                                      : null,
+                                  child: !pic.startsWith('http')
+                                      ? Icon(Icons.person_rounded,
+                                          size: 18, color: t.inkMuted)
+                                      : null,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        style: FolioTypography.display(
+                                          fontSize: 14,
+                                          color: t.inkPrimary,
+                                        ),
+                                      ),
+                                      if (handle.isNotEmpty)
+                                        Text(
+                                          handle.startsWith('@')
+                                              ? handle
+                                              : '@$handle',
+                                          style: FolioTypography.mono(
+                                            fontSize: 11,
+                                            color: t.inkMuted,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.send_rounded,
+                                    size: 18, color: t.signalCoral),
+                              ],
                             ),
                           );
                         },

@@ -170,7 +170,7 @@ class PopupAnnouncement {
     if (actionButtonText != null && actionButtonText!.trim().isNotEmpty) {
       return actionButtonText!.trim();
     }
-    return isUpdate ? "Şimdi Güncelle" : "İncele";
+    return isUpdate ? "Update Now" : "View";
   }
 
   List<String> get availableLanguages {

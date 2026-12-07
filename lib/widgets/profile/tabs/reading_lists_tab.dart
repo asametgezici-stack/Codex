@@ -263,6 +263,7 @@ class _ReadingListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (!kIsWeb) {
       final t = context.folio;
       return FolioBentoCard(
@@ -303,7 +304,7 @@ class _ReadingListCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                "$count Kitap",
+                l10n.storiesInList(count),
                 style: FolioTypography.mono(
                   color: t.inkMuted,
                   fontSize: 10.5,
@@ -359,7 +360,7 @@ class _ReadingListCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                "$count Kitap",
+                l10n.storiesInList(count),
                 style: GoogleFonts.outfit(color: Colors.grey, fontSize: 11),
               ),
               if (isOwner) ...[

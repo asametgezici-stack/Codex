@@ -9,6 +9,7 @@ import 'main_screen.dart';
 import 'complete_profile_screen.dart';
 import 'auth_screen.dart';
 import 'verify_email_screen.dart';
+import '../services/app_config_service.dart';
 import '../services/auth_service.dart';
 import '../services/version_service.dart';
 import '../services/user_repair_service.dart';
@@ -46,6 +47,9 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     super.initState();
     _loadProfileAndInit();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Wait briefly so AppConfig Firestore listener hydrates before version comparison
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      if (!mounted) return;
       await VersionService.checkUpdate(context);
       if (mounted) {
         await PopupAnnouncementService.checkAndShowPopup(context);
@@ -139,14 +143,14 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
 
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        _syncDeviceInfo(uid, data);
-        _updateDailyStreak(user, data);
+        final bool isSetupUnfinished = data['isProfileSetupDone'] == false;
+        if (!isSetupUnfinished) {
+          _syncDeviceInfo(uid, data);
+          _updateDailyStreak(user, data);
+          UserRepairService.instance.repairCurrentUserProfile();
+        }
         _resetNotificationBadge(user);
         NotificationService.saveTokenToDatabase();
-
-        // Firebase Auth bilgileriyle Firestore profilini senkronize et
-        // (User_xxx kalan profilleri otomatik düzeltir)
-        UserRepairService.instance.repairCurrentUserProfile();
       }
     } catch (e) {
       debugPrint("Profile init error: $e");
@@ -170,12 +174,7 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
       final platformName = kIsWeb ? 'Web' : (defaultTargetPlatform == TargetPlatform.iOS ? 'iOS' : 'Android');
 
       Map<String, dynamic> syncMap = {};
-      if (data != null) {
-        if (data['username'] != null && (data['username'] as String).trim().isNotEmpty) {
-          if (data['isProfileSetupDone'] != true) {
-            syncMap['isProfileSetupDone'] = true;
-          }
-        }
+      if (data != null && data['isProfileSetupDone'] != false) {
         if (data['deviceLanguage'] != deviceLang || data['language'] == null) {
           syncMap['deviceLanguage'] = deviceLang;
           syncMap['language'] = deviceLang;
@@ -371,11 +370,75 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
       );
     }
 
-    final currentUser = FirebaseAuth.instance.currentUser;
-    final isEmailUser = currentUser?.providerData
-            .any((p) => p.providerId == 'password') ?? false;
+    final bool isAdminUser =
+        _profileData?['isAdmin'] == true || _profileData?['role'] == 'admin';
+    if (AppConfig.maintenanceMode && !isAdminUser) {
+      final t = context.folio;
+      final customMsg = AppConfig.maintenanceMessage;
+      return Scaffold(
+        backgroundColor: t.bgCanvas,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: FolioBentoCard(
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 30),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FolioMonoBadge(
+                    label: 'CODEX',
+                    backgroundColor: t.contrastBlock,
+                    textColor: t.contrastInk,
+                  ),
+                  const SizedBox(height: 18),
+                  Icon(
+                    Icons.build_circle_rounded,
+                    size: 52,
+                    color: t.signalCoral,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    l10n.webAdminConfigMaintenanceMode,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.display(
+                      fontSize: 20,
+                      color: t.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    customMsg.isNotEmpty
+                        ? customMsg
+                        : l10n.webAdminMaintenanceMsgPlaceholder,
+                    textAlign: TextAlign.center,
+                    style: FolioTypography.body(
+                      fontSize: 14,
+                      color: t.inkSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  TextButton(
+                    onPressed: () => FirebaseAuth.instance.signOut(),
+                    child: Text(l10n.logout),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
-    if (currentUser != null && isEmailUser && !currentUser.emailVerified) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    final isSocialUser = currentUser?.providerData.any(
+          (p) => p.providerId == 'google.com' || p.providerId == 'apple.com',
+        ) ??
+        false;
+    final isEmailOnlyUser = !isSocialUser &&
+        (currentUser?.providerData.any((p) => p.providerId == 'password') ??
+            false);
+
+    if (currentUser != null && isEmailOnlyUser && !currentUser.emailVerified) {
       return VerifyEmailScreen(
         user: currentUser,
         onVerified: () {
@@ -389,8 +452,7 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
       );
     }
 
-    final isProfileSetupDone = _profileData?['isProfileSetupDone'] == true;
-
+    final rawSetupFlag = _profileData?['isProfileSetupDone'];
     final rawUsername = _profileData?['username']?.toString().trim() ?? '';
     final hasUsername = rawUsername.isNotEmpty &&
         !rawUsername.contains('user_') &&
@@ -400,16 +462,26 @@ class _ProfileCheckWrapperState extends State<ProfileCheckWrapper> {
     final rawName = _profileData?['name']?.toString().trim() ?? '';
     final hasName = rawName.isNotEmpty &&
         rawName.toLowerCase() != 'user' &&
-        !rawName.startsWith('user_') &&
+        !rawName.toLowerCase().startsWith('user_') &&
         rawName != 'Okur' &&
         rawName != 'Codex Üyesi';
 
-    // Kullanıcı profil kurulumunu tamamlamışsa VEYA
-    // geçerli bir isim ve kullanıcı adı zaten mevcutsa (eski/mevcut kullanıcılar) geçişe izin ver
-    final bool canProceed = isProfileSetupDone || (hasName && hasUsername);
+    // Explicitly unfinished accounts (isProfileSetupDone == false, e.g. new Google/Apple)
+    // MUST ALWAYS complete Step 2. Legacy accounts (null flag) pass if name+username exist.
+    final bool canProceed;
+    if (_profileData == null || _profileData!.isEmpty) {
+      canProceed = false;
+    } else if (rawSetupFlag == false) {
+      canProceed = false;
+    } else if (rawSetupFlag == true) {
+      canProceed = true;
+    } else {
+      canProceed = hasName && hasUsername;
+    }
 
     if (!canProceed) {
-      debugPrint('🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning CompleteProfileScreen (Incomplete Profile: username=$rawUsername, name=$rawName, isDone=$isProfileSetupDone)');
+      debugPrint(
+          '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> CompleteProfileScreen (username=$rawUsername, name=$rawName, setupFlag=$rawSetupFlag)');
       return CompleteProfileScreen(
         onComplete: () {
           setState(() {

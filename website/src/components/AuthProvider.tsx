@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import {
+  getAdditionalUserInfo,
   getRedirectResult,
   GoogleAuthProvider,
   OAuthProvider,
@@ -19,6 +20,7 @@ import {
   User,
 } from "firebase/auth";
 import {
+  collection,
   doc,
   getDoc,
   increment,
@@ -34,8 +36,14 @@ import {
   extractAuthErrorCode,
   formatEmailToName,
   generateKeywords,
+  isActivePremiumUser,
+  parseTimestampMs,
   UserProfileDoc,
 } from "@/lib/auth-helpers";
+import {
+  claimUniqueUsername,
+  normalizeCanonicalUsernameSlug,
+} from "@/lib/username-service";
 
 export type { UserProfileDoc };
 
@@ -54,13 +62,15 @@ interface AuthContextValue {
   profile: UserProfileDoc | null;
   profileLoaded: boolean;
   isAdmin: boolean;
+  myActiveSubscriberIds: ReadonlySet<string>;
   loading: boolean;
   needsEmailVerification: boolean;
   needsProfileCompletion: boolean;
   authRedirectError: unknown | null;
+  authRedirectProvider: "google" | "apple";
   clearRedirectError: () => void;
-  signInWithGoogle: () => Promise<void>;
-  signInWithApple: () => Promise<void>;
+  signInWithGoogle: () => Promise<"signed-in" | "redirected">;
+  signInWithApple: () => Promise<"signed-in" | "redirected">;
   signOutUser: () => Promise<void>;
   reloadAuthUser: () => Promise<User | null>;
   ensureUserProfile: (u: User, overrides?: ProfileSyncOverrides) => Promise<void>;
@@ -71,13 +81,15 @@ const AuthContext = createContext<AuthContextValue>({
   profile: null,
   profileLoaded: false,
   isAdmin: false,
+  myActiveSubscriberIds: new Set<string>(),
   loading: true,
   needsEmailVerification: false,
   needsProfileCompletion: false,
   authRedirectError: null,
+  authRedirectProvider: "google",
   clearRedirectError: () => {},
-  signInWithGoogle: async () => {},
-  signInWithApple: async () => {},
+  signInWithGoogle: async () => "signed-in",
+  signInWithApple: async () => "signed-in",
   signOutUser: async () => {},
   reloadAuthUser: async () => null,
   ensureUserProfile: async () => {},
@@ -120,9 +132,12 @@ export async function syncFirebaseUserProfile(
       }
     }
     if (!resolvedName && user.email) {
-      resolvedName = formatEmailToName(user.email.split("@")[0] || "");
+      const emailLocal = user.email.split("@")[0] || "";
+      // Avoid turning Apple Private Relay random strings into a display name
+      if (!user.email.toLowerCase().endsWith("@privaterelay.appleid.com")) {
+        resolvedName = formatEmailToName(emailLocal);
+      }
     }
-    if (!resolvedName) resolvedName = "Okur";
 
     const existingUsername = String(existing.username || "").trim();
     const hasValidUsername =
@@ -131,18 +146,9 @@ export async function syncFirebaseUserProfile(
       existingUsername !== "@okur" &&
       !existingUsername.includes("user_");
 
-    let resolvedUsername =
-      overrides?.username?.trim() || (hasValidUsername ? existingUsername : "");
-    if (resolvedUsername && !resolvedUsername.startsWith("@")) {
-      resolvedUsername = `@${resolvedUsername.toLowerCase()}`;
-    }
-    if (!resolvedUsername) {
-      if (user.email) {
-        resolvedUsername = `@${user.email.split("@")[0].toLowerCase()}`;
-      } else {
-        resolvedUsername = `@${resolvedName.toLowerCase().replace(/\s+/g, "") || `okur${user.uid.slice(0, 4)}`}`;
-      }
-    }
+    const requestedSlug = overrides?.username?.trim()
+      ? normalizeCanonicalUsernameSlug(overrides.username)
+      : "";
 
     let resolvedPhoto = "";
     const existingPhoto = String(existing.profilePic || "").trim();
@@ -180,11 +186,13 @@ export async function syncFirebaseUserProfile(
         name: resolvedName,
         name_lowercase: resolvedName.toLowerCase(),
         keywords: generateKeywords(resolvedName),
-        username: resolvedUsername,
+        // Leave empty for brand-new OAuth accounts so Step 2 lets them claim a unique handle
+        username: "",
+        username_lowercase: "",
         profilePic: resolvedPhoto,
         coverPic: "",
-        bio: overrides?.bio?.trim() || "Codex Okuru",
-        location: "Dünya",
+        bio: overrides?.bio?.trim() || "Codex Reader",
+        location: "",
         role: "user",
         isAdmin: false,
         isPremium: false,
@@ -206,6 +214,20 @@ export async function syncFirebaseUserProfile(
 
       await setDoc(userRef, initialPayload, { merge: true });
 
+      // Atomically claim username in usernames/{slug} when explicitly provided (e.g. email registration)
+      if (requestedSlug) {
+        const claimRes = await claimUniqueUsername(user.uid, requestedSlug);
+        if (!claimRes.ok) {
+          throw new Error(
+            claimRes.reason === "taken"
+              ? "username-taken"
+              : claimRes.reason === "reserved"
+                ? "username-reserved"
+                : "username-invalid"
+          );
+        }
+      }
+
       const privatePayload: Record<string, unknown> = {};
       if (user.email) privatePayload.email = user.email.trim();
       if (overrides?.birthDate) privatePayload.birthDate = overrides.birthDate;
@@ -226,13 +248,10 @@ export async function syncFirebaseUserProfile(
       }
     } else {
       const updates: Record<string, unknown> = {};
-      if (!hasValidName || overrides?.name) {
+      if ((!hasValidName && resolvedName) || overrides?.name) {
         updates.name = resolvedName;
         updates.name_lowercase = resolvedName.toLowerCase();
         updates.keywords = generateKeywords(resolvedName);
-      }
-      if (!hasValidUsername || overrides?.username) {
-        updates.username = resolvedUsername;
       }
       if (!existingPhoto && resolvedPhoto) {
         updates.profilePic = resolvedPhoto;
@@ -246,6 +265,9 @@ export async function syncFirebaseUserProfile(
       if (Object.keys(updates).length > 0) {
         await setDoc(userRef, updates, { merge: true }).catch(() => {});
       }
+      if (requestedSlug && (!hasValidUsername || overrides?.username)) {
+        await claimUniqueUsername(user.uid, requestedSlug);
+      }
       const privatePayload: Record<string, unknown> = {};
       if (user.email) privatePayload.email = user.email.trim();
       if (overrides?.birthDate) privatePayload.birthDate = overrides.birthDate;
@@ -258,29 +280,31 @@ export async function syncFirebaseUserProfile(
       }
     }
   } catch (err) {
+    // Rethrow explicit username claim errors so callers can surface them cleanly
+    if (
+      err instanceof Error &&
+      (err.message === "username-taken" ||
+        err.message === "username-reserved" ||
+        err.message === "username-invalid")
+    ) {
+      throw err;
+    }
     console.warn("[CodexAuth] syncFirebaseUserProfile non-fatal:", err);
   }
 }
 
 async function syncDeviceAndDailyStreak(uid: string, data: UserProfileDoc) {
   try {
+    // Do not run background streak/mirror sync until Step 2 profile setup completes
+    if (data.isProfileSetupDone === false) {
+      return;
+    }
     const lang =
       (typeof document !== "undefined" && document.documentElement.lang) ||
       (typeof navigator !== "undefined" ? navigator.language.split("-")[0] : "tr") ||
       "tr";
 
     const syncUpdates: Record<string, unknown> = {};
-    const rawUser = String(data.username || "").trim();
-    const rawName = String(data.name || "").trim();
-    if (
-      rawUser.length > 0 &&
-      !rawUser.includes("user_") &&
-      rawName.length > 0 &&
-      rawName.toLowerCase() !== "user" &&
-      data.isProfileSetupDone !== true
-    ) {
-      syncUpdates.isProfileSetupDone = true;
-    }
     if (data.deviceLanguage !== lang || !data.language) {
       syncUpdates.deviceLanguage = lang;
       syncUpdates.language = lang;
@@ -351,16 +375,23 @@ async function syncDeviceAndDailyStreak(uid: string, data: UserProfileDoc) {
       data.profilePic && !String(data.profilePic).includes("hikaye-uygulamasi-62d96")
         ? String(data.profilePic)
         : "";
+    const normalizedUsernameSlug = normalizeCanonicalUsernameSlug(
+      String(data.username_lowercase || data.username || "")
+    );
     await setDoc(
       doc(db, "user_stats", uid),
       {
-        name: String(data.name || "Codex Yazarı"),
-        username: String(data.username || ""),
+        name: String(data.name || "Codex Author"),
+        username: normalizedUsernameSlug,
+        username_lowercase: normalizedUsernameSlug,
         bio: String(data.bio || ""),
         ...(publicPic ? { profilePic: publicPic } : {}),
         isVerified: data.isVerified === true,
         isFounder: isFounderBadge,
-        isPremium: data.isPremium === true,
+        isPremium: isActivePremiumUser(data),
+        ...(data.premiumExpiryDate !== undefined
+          ? { premiumExpiryDate: data.premiumExpiryDate }
+          : {}),
         ...(joinNum > 0 ? { joinIndex: joinNum } : {}),
       },
       { merge: true }
@@ -375,19 +406,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfileDoc | null>(null);
   const [loadedProfileUid, setLoadedProfileUid] = useState<string | null>(null);
   const [isAdminClaim, setIsAdminClaim] = useState(false);
+  const [myActiveSubscriberIds, setMyActiveSubscriberIds] = useState<ReadonlySet<string>>(
+    () => new Set<string>()
+  );
   const [loading, setLoading] = useState(true);
+  const [, setAuthRevision] = useState(0);
   const [authRedirectError, setAuthRedirectError] = useState<unknown | null>(null);
+  const [authRedirectProvider, setAuthRedirectProvider] = useState<"google" | "apple">("google");
   const syncedSessionUidRef = useRef<string | null>(null);
 
   useEffect(() => {
     getRedirectResult(auth)
       .then((res) => {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("codex_oauth_provider");
+        }
         if (res?.user) {
-          return syncFirebaseUserProfile(res.user);
+          const extra = getAdditionalUserInfo(res);
+          const profileObj = (extra?.profile as Record<string, unknown> | undefined) || {};
+          const appleName =
+            typeof profileObj.name === "string"
+              ? profileObj.name
+              : typeof profileObj.firstName === "string"
+                ? `${profileObj.firstName} ${String(profileObj.lastName || "")}`.trim()
+                : undefined;
+          return syncFirebaseUserProfile(res.user, {
+            appleDisplayName: appleName,
+          });
         }
       })
       .catch((err: unknown) => {
         console.error("[CodexAuth] Redirect result error:", err);
+        const saved =
+          typeof window !== "undefined"
+            ? window.sessionStorage.getItem("codex_oauth_provider")
+            : null;
+        if (saved === "apple") setAuthRedirectProvider("apple");
+        else setAuthRedirectProvider("google");
         setAuthRedirectError(err);
       });
 
@@ -415,8 +470,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         unsubProfile = onSnapshot(
           doc(db, "users", firebaseUser.uid),
           (snap) => {
-            const docData = snap.exists()
+            const rawDoc = snap.exists()
               ? (snap.data() as UserProfileDoc)
+              : null;
+            const docData = rawDoc
+              ? {
+                  ...rawDoc,
+                  isPremium: isActivePremiumUser(rawDoc),
+                }
               : null;
             setProfile(docData);
             setLoadedProfileUid(firebaseUser.uid);
@@ -445,7 +506,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  // Automatically flip `profile.isPremium` to false the moment `premiumExpiryDate` passes
+  // while the user has an open tab, immediately removing PRO badge and restoring ads.
+  useEffect(() => {
+    if (!profile?.isPremium || !profile.premiumExpiryDate) return;
+    const expiryMs = parseTimestampMs(profile.premiumExpiryDate);
+    if (expiryMs === null) return;
+    let timerId: number | null = null;
+    const maxTimeoutMs = 24 * 60 * 60 * 1000;
+
+    const scheduleCheck = () => {
+      const remainingMs = expiryMs - Date.now();
+      if (remainingMs <= 0) {
+        setProfile((prev) => (prev ? { ...prev, isPremium: false } : prev));
+        return;
+      }
+      const delayMs = Math.min(remainingMs + 1000, maxTimeoutMs);
+      timerId = window.setTimeout(scheduleCheck, delayMs);
+    };
+
+    scheduleCheck();
+    return () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [profile?.isPremium, profile?.premiumExpiryDate]);
+
+  // Stream ONLY this signed-in writer's own active subscribers so the private
+  // "Abonen" badge renders strictly for the subscribed writer (zero clutter for others).
+  useEffect(() => {
+    if (!user || profile?.isSubscribedAuthor !== true) {
+      const id = window.setTimeout(() => {
+        setMyActiveSubscriberIds(new Set<string>());
+      }, 0);
+      return () => window.clearTimeout(id);
+    }
+    const unsub = onSnapshot(
+      collection(db, "users", user.uid, "subscribers"),
+      (snap) => {
+        const nowMs = Date.now();
+        const active = new Set<string>();
+        snap.docs.forEach((d) => {
+          const expMs = parseTimestampMs(d.data()?.expiryDate);
+          if (expMs !== null && expMs > nowMs) {
+            active.add(d.id);
+          }
+        });
+        setMyActiveSubscriberIds(active);
+      },
+      () => {
+        setMyActiveSubscriberIds(new Set<string>());
+      }
+    );
+    return () => unsub();
+  }, [user, profile?.isSubscribedAuthor]);
+
+  const signInWithGoogle = useCallback(async (): Promise<"signed-in" | "redirected"> => {
     auth.languageCode =
       (typeof document !== "undefined" && document.documentElement.lang) || "tr";
     const provider = new GoogleAuthProvider();
@@ -458,18 +573,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cred.user) {
         await syncFirebaseUserProfile(cred.user);
       }
+      return "signed-in";
     } catch (err: unknown) {
       const code = extractAuthErrorCode(err);
       console.error("[CodexAuth] Google Sign-In failed:", code, err);
       if (code === "auth/popup-blocked") {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem("codex_oauth_provider", "google");
+        }
         await signInWithRedirect(auth, provider);
-        return;
+        return "redirected";
       }
       throw err;
     }
   }, []);
 
-  const signInWithApple = useCallback(async () => {
+  const signInWithApple = useCallback(async (): Promise<"signed-in" | "redirected"> => {
     auth.languageCode =
       (typeof document !== "undefined" && document.documentElement.lang) || "tr";
     const appleProvider = new OAuthProvider("apple.com");
@@ -479,14 +598,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const cred = await signInWithPopup(auth, appleProvider);
       if (cred.user) {
-        await syncFirebaseUserProfile(cred.user);
+        const extra = getAdditionalUserInfo(cred);
+        const profileObj = (extra?.profile as Record<string, unknown> | undefined) || {};
+        const appleName =
+          typeof profileObj.name === "string"
+            ? profileObj.name
+            : typeof profileObj.firstName === "string"
+              ? `${profileObj.firstName} ${String(profileObj.lastName || "")}`.trim()
+              : undefined;
+        await syncFirebaseUserProfile(cred.user, {
+          appleDisplayName: appleName,
+        });
       }
+      return "signed-in";
     } catch (err: unknown) {
       const code = extractAuthErrorCode(err);
       console.error("[CodexAuth] Apple Sign-In failed:", code, err);
       if (code === "auth/popup-blocked") {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem("codex_oauth_provider", "apple");
+        }
         await signInWithRedirect(auth, appleProvider);
-        return;
+        return "redirected";
       }
       throw err;
     }
@@ -500,7 +633,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const reloadAuthUser = useCallback(async () => {
     if (!auth.currentUser) return null;
     await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true).catch(() => {});
+    // Bump revision so React re-renders even though reload() mutates currentUser in place
     setUser(auth.currentUser);
+    setAuthRevision((v) => v + 1);
     return auth.currentUser;
   }, []);
 
@@ -523,10 +659,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         profileLoaded,
         isAdmin,
+        myActiveSubscriberIds,
         loading,
         needsEmailVerification: onboarding.needsEmailVerification,
         needsProfileCompletion: profileLoaded && onboarding.needsProfileCompletion,
         authRedirectError,
+        authRedirectProvider,
         clearRedirectError,
         signInWithGoogle,
         signInWithApple,

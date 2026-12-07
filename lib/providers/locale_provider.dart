@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/notification_service.dart';
 
 const List<String> kSupportedLanguageCodes = [
   // 13 Existing Core Languages
@@ -119,6 +120,7 @@ class LocaleNotifier extends Notifier<Locale?> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_prefsKey, lower);
       } catch (_) {}
+      NotificationService.syncUserLanguage(lower);
     }
   }
 

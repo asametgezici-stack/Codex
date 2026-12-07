@@ -9,450 +9,1523 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
-  String get appName => 'Kodeks';
+  String get abonelereOzelAvantajlar => 'Abunəçilər üçün xüsusi üstünlüklər:';
 
   @override
-  String get codyTitle => 'Cody\'s';
+  String get abonelereSunulanAvantajlar => 'Abunəçilər üçün üstünlüklər:';
 
   @override
-  String get codySubtitle => 'Sürüşdürməklə yeni hekayələr tapın';
+  String get abonelik => 'TƏXSİBİ';
 
   @override
-  String get publish => 'dərc et';
+  String get abonelikAppStoreUzerinden =>
+      'Əmanət App Store vasitəsilə idarə olunur.Əmanət müddəti bitmədən ən azı 24 saat əvvəl ləğv edilməsə, avtomatik olaraq yenilənəcək.';
 
   @override
-  String get selectStoryOptional => '1. Hekayə seçin (İstəyə görə)';
+  String get abonelikAyarlariniYonet => 'Abunə parametrlərini idarə edin';
 
   @override
-  String get noStoryNeeded =>
-      'Yazınızı hekayə ilə əlaqələndirməyə ehtiyac yoxdur.';
+  String get abonelikBasarili => 'Abunəlik uğurlu oldu!';
 
   @override
-  String get independentPost => 'Müstəqil Post';
+  String get abonelikBasvurulari => 'Abunə müraciətləri';
 
   @override
-  String get selectColor => 'Rəng seçin';
+  String get abonelikGooglePlayUzerinden =>
+      'Əmanət Google Play vasitəsilə idarə olunur.Əmanət müddəti bitmədən ən azı 24 saat əvvəl ləğv edilməsə, avtomatik olaraq yenilənəcək.';
 
   @override
-  String get sendMessage => 'Mesaj olaraq göndərin';
+  String get about => 'HAQQINDA';
 
   @override
-  String codyShareText(String teaserText) {
-    return '$teaserText\n\nMən bu möhtəşəm Kodini Codex proqramında kəşf etdim! ✨\nİndi endirin: play.google.com/store/apps/details?id=com.codex.story.official';
+  String get aboutCodex => 'Codex haqqında';
+
+  @override
+  String get aboutMe => 'Haqqımda';
+
+  @override
+  String get aboutUs => 'Haqqımızda';
+
+  @override
+  String get aboutUsContent =>
+      'CODEX - DİJİTAL HEKAYƏLƏRİN GƏLƏCƏYİNƏ XOŞ GƏLİRSİNİZ\n\n1. BİZ KİMİZ\nCodex bütün dünya üzrə oxucular və müəlliflər üçün nəzərdə tutulmuş yeni nəsil interaktiv hekayə oxu və yaradıcı yazı platformasıdır. Biz immersiv vizual dizaynı, bölmə əsaslı hekayə seçimi mexanikasını, icma müzakirələrini və yaradıcıların monetizasiyasını Veb, iOS və Android-də mövcud olan qüsursuz cross-platform təcrübəsinə birləşdiririk.\n\n2. İNTERAKTİV OXU TƏCRÜBƏSİ\n- Oxucu Seçimləri: Əsas birləşmə nöqtələrində hekayə xəttini formalaşdırın və alternativ sonluqları araşdırın.\n- Cody Qısa Sitatlar: Xüsusi gradient kartları ilə hazırlanmış valehedici hekayə anlarını, sitatları və tizerləri kəşf edin.\n- Audio və Hekayə: Zəngin rəvayət səsi və immersiv soundtrack səsləndirilməsi ilə hekayələrə qulaq asın.\n- Canlı Müzakirələr və In-Line Şərhlər: Fəsil paraqrafları daxilində yoldaş oxucularla əlaqə qurun.\n\n3. YAZICILAR VƏ YARADICILAR ÜÇÜN\n- Yaradıcıların Monetizasiyası: Mükəmməl fəsil kilidləri, oxucu məsləhətləri və eksklüziv müəllif abunələri vasitəsilə hekayələrinizdən gəlir əldə edin.\n- Yaradıcı Studiya: Hekayələr hazırlayın, xarakter vərəqlərini idarə edin, filial qovşaqlarını təyin edin, analitikləri izləyin və bölmənin kilidini açma qiymətlərini fərdiləşdirin.\n- Təsdiqlənmiş Müəllif Nişanları: Reputasiya yaradın, trenddə olan reklam lövhələrində aşkar olun və qazancınızı birbaşa bank hesabınıza köçürün.\n\n4. QLOBAL MÜRACİƏT\nCodex ani tərcümə və həssas veb dizaynı ilə 60 qlobal dildə lokallaşdırılıb və hər qitədə hekayəçilərə və oxuculara imkan yaradır.\n\nMissiya: Hər bir səsə öz hekayəsini söyləmək və oxuculara sonsuz immersiv dünyalar təqdim etmək üçün güc vermək.';
+
+  @override
+  String get aboutUsTitle => 'Codex haqqında';
+
+  @override
+  String get accessAdminToolsAndFinance =>
+      'Sistem idarəetməsi, moderasiya, maliyyə və vitrin alətlərinə daxil olun.';
+
+  @override
+  String get account => 'HESAB';
+
+  @override
+  String get accountDeleted => 'Hesab silinib';
+
+  @override
+  String get accountDeletedDesc =>
+      'Bu istifadəçi hesabını silib və ya hesab artıq aktiv deyil.';
+
+  @override
+  String get achievements => 'NAİLİLİKLƏR';
+
+  @override
+  String get acikTema => 'Açıq mövzu';
+
+  @override
+  String get acilisPopupDuyurulari => 'Pop-up elanlarının açılması';
+
+  @override
+  String get activateWallet => 'Pulqabı aktivləşdirin';
+
+  @override
+  String activereadersOkurBuBolumde(Object activeReaders) {
+    return '${activeReaders}bu hissədə oxuyur';
   }
 
   @override
-  String get createCody => 'Cody yaradın';
-
-  @override
-  String get livePreview => 'CANLI ÖNİZLƏMƏ';
-
-  @override
-  String get quoteHint => 'Buraya təəccüblü bir sitat yazın...';
-
-  @override
-  String get gradientPresets => 'Gradient Əvvəlcədən Ayarları';
-
-  @override
-  String get codySuccess => 'Cody uğurla əlavə edildi! 🎉';
-
-  @override
-  String get codyEmpty => 'Hələ Codys yoxdur.';
-
-  @override
-  String get saved => 'Saxlandı';
-
-  @override
-  String get savedTeasersSubtitle => 'Saxlanmış yazılarınız';
-
-  @override
-  String get noSavedTeasers => 'Siz hələ heç bir yazı saxlamamısınız.';
-
-  @override
-  String get readingList => 'OXU SİYAHISI';
-
-  @override
-  String get premiumMembership => 'Premium Üzvlük';
-
-  @override
-  String get premiumBenefit => 'Limitsiz oxumaq və yazmaq';
-
-  @override
-  String get readingHistory => 'Tarix oxumaq';
-
-  @override
-  String get coinStore => 'Sikkə Dükanı';
-
-  @override
-  String get dayMode => 'Gün rejimi';
-
-  @override
-  String get nightMode => 'Gecə rejimi';
-
-  @override
-  String get helpSupport => 'Yardım və Dəstək';
-
-  @override
-  String get shareApp => 'Proqramı paylaşın';
-
-  @override
-  String get viewProfile => 'Profilə baxın';
-
-  @override
-  String get shareAppText =>
-      'Codex - Hekayə Oxuma və Yazma Platforması\n\nMinlərlə hekayəni kəşf edin, özünüz yazın!\n\nhttps://play.google.com/store/apps/details?id=com.codex.story.official';
-
-  @override
-  String get discover => 'kəşf edin';
-
-  @override
-  String get noDiscoverContent => 'Hələ kəşf ediləcək məzmun yoxdur.';
-
-  @override
-  String sharedTeaser(String title) {
-    return 'Kodi paylaşdı: $title';
-  }
-
-  @override
-  String sentTo(String name) {
-    return '$name ünvanına göndərildi';
-  }
-
-  @override
-  String get sendToFriend => 'Dostuna göndər';
-
-  @override
-  String get searchFriend => 'Dostları axtarın...';
-
-  @override
-  String get ok => 'OK';
-
-  @override
-  String get cancel => 'Ləğv et';
-
-  @override
-  String get delete => 'Sil';
-
-  @override
-  String error(String errorMessage) {
-    return 'Xəta: $errorMessage';
-  }
-
-  @override
-  String get loading => 'Yüklənir...';
-
-  @override
-  String get trendingStories => 'Populyar Hekayələr 🔥';
-
-  @override
-  String get bestOfWeek => 'Həftənin Ən Yaxşısı';
-
-  @override
-  String get bestOfWeekDesc => 'Ən çoxu bu həftə oxuyur';
-
-  @override
-  String get hiddenGems => 'Gizli Daşlar';
-
-  @override
-  String get hiddenGemsDesc => 'Kəşf olunmağı gözləyir';
-
-  @override
-  String get shortAndSweet => 'Qısa və Şirin';
-
-  @override
-  String get shortAndSweetDesc => 'Bir oturuşda bitirə biləcəyiniz hekayələr';
-
-  @override
-  String get featuredCollections => 'Seçilmiş Kolleksiyalar';
-
-  @override
-  String get freshAuthors => 'Təzə Müəlliflər 🌟';
-
-  @override
-  String get waitingToBeDiscovered => 'KƏŞF EDİLMƏYİ GÖZLƏYİRƏK 💎';
-
-  @override
-  String get whatsYourMood => 'əhvalın necədir?';
-
-  @override
-  String get moodSad => 'Kədərli';
-
-  @override
-  String get moodExciting => 'Həyəcanlı';
-
-  @override
-  String get moodRomantic => 'Romantik';
-
-  @override
-  String get moodScary => 'Qorxulu';
-
-  @override
-  String get moodRelaxing => 'Sakitləşdirici';
-
-  @override
-  String get moodMysterious => 'Sirli';
-
-  @override
-  String get moodFunny => 'Gülməli';
-
-  @override
-  String get processing => 'Emal edilir...';
-
-  @override
-  String get save => 'Saxla';
-
-  @override
-  String get update => 'Yeniləyin';
+  String get adDescription => 'Premium əldə etməklə reklamları silin!';
 
   @override
   String get add => 'Əlavə et';
 
   @override
-  String get close => 'Bağlayın';
+  String get addBook => 'Kitab əlavə et';
 
   @override
-  String get send => 'Göndər';
+  String get addBookmark => 'Əlfəcin əlavə edin';
 
   @override
-  String get share => 'Paylaşın';
+  String get addCharacter => 'Xarakter əlavə edin';
 
   @override
-  String get message => 'Mesaj';
+  String get addCharacterLabel => 'Xarakter əlavə edin';
 
   @override
-  String get linkCopied => 'Link buferə kopyalandı';
+  String get addCharacterName => 'XARAKTER ADI ƏLAVƏ EDİN';
 
   @override
-  String get edit => 'Redaktə et';
+  String get addCoAuthor => 'Əlavə et';
 
   @override
-  String get remove => 'Sil';
+  String get addEndOfChapterPoll => 'Fəsil Sonu Sorğusu Əlavə Et';
 
   @override
-  String get unknown => 'Naməlum';
+  String get addEvent => 'Hadisə əlavə edin';
 
   @override
-  String get status => 'Vəziyyət';
+  String get addFaction => 'Fraksiya əlavə edin';
 
   @override
-  String get reject => 'Rədd edin';
+  String get addFamilyMember => 'Üzv əlavə edin';
 
   @override
-  String get pay => 'Ödəmək';
+  String get addFirstBoardPhoto => 'İlk Şəklini / Lövhəni Əlavə Et';
 
   @override
-  String get price => 'Qiymət';
+  String get addImage => 'Şəkil əlavə edin';
 
   @override
-  String get yes => 'Bəli';
+  String get addInlineComment => 'Daxili Şərh əlavə edin';
 
   @override
-  String get no => 'yox';
+  String get addMember => 'Add member';
 
   @override
-  String get all => 'Hamısı';
+  String get addMembers => 'Üzvlər əlavə edin';
 
   @override
-  String loginFailed(String error) {
-    return 'Giriş uğursuz oldu: $error';
+  String get addMembers1 => 'Add members';
+
+  @override
+  String get addNewPackage => 'YENİ PAKET ƏLAVƏ EDİN';
+
+  @override
+  String get addNewPhoto => 'YENİ FOTO ƏLAVƏ EDİN';
+
+  @override
+  String get addNode => 'Yeni Node əlavə edin';
+
+  @override
+  String get addOption => 'Seçim əlavə edin';
+
+  @override
+  String get addPeopleToRoom => 'Otağa insanları əlavə edin';
+
+  @override
+  String get addPin => 'Pin əlavə edin';
+
+  @override
+  String get addRelation => 'Əlaqə əlavə edin';
+
+  @override
+  String get addSection => 'Bölmə əlavə edin';
+
+  @override
+  String get addShortNoteOrContext =>
+      'Siz qısa qeyd və ya kontekst əlavə edə bilərsiniz.';
+
+  @override
+  String get addTagHint => 'Etiket əlavə edin (Enter düyməsini basın)';
+
+  @override
+  String get addTagLabel => 'Tag əlavə edin';
+
+  @override
+  String get addToCollection => 'Kolleksiyaya əlavə edin';
+
+  @override
+  String get addToLibrary => 'Kitabxanaya əlavə et';
+
+  @override
+  String get addToList => 'Siyahıya əlavə et';
+
+  @override
+  String get addToPlaylist => 'Siyahıya əlavə et';
+
+  @override
+  String get addToReadingList => 'Oxu siyahısına əlavə edin';
+
+  @override
+  String get addToShowcase => 'VİTRİNƏ ƏLAVƏ EDİN';
+
+  @override
+  String get addTrait => 'Xüsusiyyət əlavə edin';
+
+  @override
+  String get added => 'Əlavə edilib';
+
+  @override
+  String get addedToCollection => 'Kolleksiyaya əlavə edildi';
+
+  @override
+  String get addedToFeatured => 'KİTAB VİTRİNƏ ƏLAVƏ OLUNUB!';
+
+  @override
+  String get addedToLibrary => 'Kitabxanaya əlavə edildi!';
+
+  @override
+  String get addedToPlaylist => 'Siyahıya əlavə edildi';
+
+  @override
+  String get addressCopied => 'Ünvan buferə kopyalandı!';
+
+  @override
+  String adimcurrentstep13(Object currentStep) {
+    return 'Addım $currentStep+ 1 / 3';
   }
 
   @override
-  String generalError(String message) {
-    return 'Ümumi xəta: $message';
+  String get admin => 'Admin';
+
+  @override
+  String get adminAutoTranslateEngineTitle =>
+      'Avtomatik tərcümə və yoxlama mühərriki';
+
+  @override
+  String get adminCannotDeleteOwnAccount =>
+      'Öz admin hesabınızı silə bilməzsiniz.';
+
+  @override
+  String adminClearError(String error) {
+    return 'Açıq səhv: $error';
   }
 
   @override
-  String get googleUser => 'Google İstifadəçisi';
+  String get adminConfigDisableAllBtn => 'Hər şeyi söndürün';
 
   @override
-  String get defaultBioReader => 'Salam, mən yeni oxucuyam!';
+  String get adminConfigEnableAllBtn => 'Bütün imkanları təmin edin';
 
   @override
-  String get defaultBioWriter => 'Salam, mən yeni yazıçıyam!';
+  String get adminConfigGrpGenresAds => 'Genr nümayişgahları və reklamlar';
 
   @override
-  String get fillAllFields => 'Zəhmət olmasa bütün sahələri doldurun.';
+  String get adminConfigGrpShelves => 'Discover shelves & content';
+
+  @override
+  String get adminConfigGrpSpecial => 'Xüsusi nümayişlər və ədəbi sitat';
+
+  @override
+  String get adminConfigGrpTopHero =>
+      'Ən yaxşı nümayiş mərhələsi və canlı feed';
+
+  @override
+  String get adminConfigHomeManagerSubtitle =>
+      'Ev ekrandanı real vaxtda rəf və modulları oynatmaq üçün ekranı dəyişdirin';
+
+  @override
+  String get adminConfigHomeManagerTitle =>
+      'Baş səhifə bölməsi və modul meneceri';
+
+  @override
+  String get adminConfigHomeSectionsEnabled =>
+      '✅ Bütün səhifə bölmələri aktivləşdirilmişdir.';
+
+  @override
+  String get adminConfigHomeSectionsPaused =>
+      '️ Bütün səhifə bölmələri dayandırıldı.';
+
+  @override
+  String get adminConfigModAdultDesc =>
+      'Yaş məhdudlaşdırılmış yetkin hekayələr';
+
+  @override
+  String get adminConfigModAdultTitle => 'Yetkinlər nümayişi (+18)';
+
+  @override
+  String get adminConfigModBanner1Desc => 'İlk inline banner ad';
+
+  @override
+  String get adminConfigModBanner1Title => '1-ci reklam baner yuvası';
+
+  @override
+  String get adminConfigModBanner2Desc => 'İkinci sətiriçi banner reklamı';
+
+  @override
+  String get adminConfigModBanner2Title => '2nd ad banner slot';
+
+  @override
+  String get adminConfigModCatBrowserDesc =>
+      'Orta səhifəli janr kəşfiyyat kartları';
+
+  @override
+  String get adminConfigModCatBrowserTitle => 'Kategoriya və janr şəbəkəsi';
+
+  @override
+  String get adminConfigModCodyDesc => 'AI köməkçisi və kəşf axını düyməsi';
+
+  @override
+  String get adminConfigModCodyTitle => 'Cody AI explore button';
+
+  @override
+  String get adminConfigModCompletedDesc => 'Tamamlanmış əsərlər rəfi';
+
+  @override
+  String get adminConfigModCompletedTitle => 'Tamamlanmış hekayələr';
+
+  @override
+  String get adminConfigModContinueDesc => 'Oxucunun yarımçıq kitablar rəfi';
+
+  @override
+  String get adminConfigModContinueTitle => 'Oxumağı davam etdirin';
+
+  @override
+  String get adminConfigModDailyStoriesDesc => 'Yüngül plakat banner şelfinə';
+
+  @override
+  String get adminConfigModDailyStoriesTitle => 'Günün hekayələri';
+
+  @override
+  String get adminConfigModDuetDesc =>
+      'Bento üslubunda şöbələrin bölünməsi və əməkdaşlıq hekayələri';
+
+  @override
+  String get adminConfigModDuetTitle => 'Interaktiv & duet nümayiş mərasimi';
+
+  @override
+  String get adminConfigModFreshDesc =>
+      'Son zamanlar icma ilə birləşən müəlliflər';
+
+  @override
+  String get adminConfigModFreshTitle => 'Fresh talant';
+
+  @override
+  String get adminConfigModGenresDesc =>
+      'Yüngül sürüşdürülə bilən janr və əhval çipləri';
+
+  @override
+  String get adminConfigModGenresTitle => 'Kategoriya və janr filtr çipləri';
+
+  @override
+  String get adminConfigModHeroDesc => 'Sinematik böyük örtük karusel';
+
+  @override
+  String get adminConfigModHeroTitle => 'Qəhrəman slayder nümayişgahı';
+
+  @override
+  String get adminConfigModNaDesc => 'Yeni yetkinlər kateqoriyası rəf';
+
+  @override
+  String get adminConfigModNaTitle => 'Yeni yetkin nümayiş mərkəzi';
+
+  @override
+  String get adminConfigModNarratedDesc => 'Listen-aloud narration shelf';
+
+  @override
+  String get adminConfigModNarratedTitle => 'Audio hekayələr';
+
+  @override
+  String get adminConfigModOriginalsDesc => 'Exclusive original productions';
+
+  @override
+  String get adminConfigModOriginalsTitle => 'Codex orijinalları';
+
+  @override
+  String get adminConfigModPicksDesc => 'Kişiselleştirilmiş ağıllı tövsiyələr';
+
+  @override
+  String get adminConfigModPicksTitle => 'Codex picks';
+
+  @override
+  String get adminConfigModPlaylistsDesc => 'Curated editorial playlists';
+
+  @override
+  String get adminConfigModPlaylistsTitle =>
+      'Redaktorun seçmələri və siyahıları';
+
+  @override
+  String get adminConfigModQuoteDesc =>
+      'Yerli jurnalistlikdən xəbərdar jurnal üslubunda sitat kartı';
+
+  @override
+  String get adminConfigModQuoteTitle => 'Gündəlik ədəbi sitat';
+
+  @override
+  String get adminConfigModRandomDesc => 'Təəccüblü rəf oxuyur';
+
+  @override
+  String get adminConfigModRandomTitle => 'Təsadüfi kəşflər';
+
+  @override
+  String get adminConfigModSpotlightDesc =>
+      'Böyük bir redaktorlıq başlıq kitab kartı';
+
+  @override
+  String get adminConfigModSpotlightTitle => 'Spotlight (başlıq seçimi)';
+
+  @override
+  String get adminConfigModStaggeredDesc =>
+      'İki sütunlu, qarışıq incilər nümayişi';
+
+  @override
+  String get adminConfigModStaggeredTitle => 'Gizli daşlar';
+
+  @override
+  String get adminConfigModStreakDesc => 'Məqsəd və seriya status kartı';
+
+  @override
+  String get adminConfigModStreakTitle => 'Gündəlik oxuma xətti';
+
+  @override
+  String get adminConfigModTickerDesc =>
+      'Oxucunun fəaliyyəti və canlı tiker zolağı';
+
+  @override
+  String get adminConfigModTickerTitle => 'Canlı icma qrupunun canlı yayımı';
+
+  @override
+  String get adminConfigModTop10Desc => 'Nömrəli trendli hekayələr siyahısı';
+
+  @override
+  String get adminConfigModTop10Title => 'Populyar 10 ən yaxşı reytinq';
+
+  @override
+  String get adminConfigModWritersDesc =>
+      'Hekayələr üslubunda müəllif üzükləri';
+
+  @override
+  String get adminConfigModWritersTitle => 'Günün yazıçıları';
+
+  @override
+  String get adminConfigModYaDesc => 'Gənc yetkinlər kateqoriyasının rafı';
+
+  @override
+  String get adminConfigModYaTitle => 'Gənc yetkinlərin nümayiş mərkəzi';
+
+  @override
+  String get adminCopyRuleBtn => 'Nüsxə qayda';
+
+  @override
+  String get adminDashNotifQueue => 'Xəbərdarlıq sıraları';
+
+  @override
+  String get adminDashPayoutRequest => 'Ödəniş tələbləri';
+
+  @override
+  String get adminDashPendingApproval => 'Rəsmiləşdirmə gözlənilir';
+
+  @override
+  String get adminDashRefreshEngineDesc =>
+      'Oxuma-əxlaq nəticə indekslərini və dil əsaslı əsas qidaları canlı şəkildə yeniləyir.';
+
+  @override
+  String get adminDashRefreshEngineTitle =>
+      'Update discover & recommendation engine';
+
+  @override
+  String get adminDashRepairProfileDesc =>
+      'Qalan User_xxx hesablarının adlarını Firebase Auth ekran adları ilə birləşdirir.';
+
+  @override
+  String get adminDashRepairProfileTitle => 'Profil repair (auth sync)';
+
+  @override
+  String adminDiscoveryRefreshFailed(String error) {
+    return 'Açıqlama qidalanmasını yeniləməyib: $error';
+  }
+
+  @override
+  String adminDiscoveryRefreshed(String stories, String langs) {
+    return '✅ Smart discover feed yenilənmiş (${stories}hekayələri, ${langs}dilləri).';
+  }
+
+  @override
+  String get adminEditingChipLabel => 'Redaktə edilir';
+
+  @override
+  String adminFeaturedAddError(String error) {
+    return 'Xüsusiyyətdən əlavə edilən səhv: $error';
+  }
+
+  @override
+  String get adminFeaturedCleared => 'Xüsusi siyahı təmizləndi.';
+
+  @override
+  String adminFeaturedUpdateFailed(String error) {
+    return 'Seçilmişlər yenilənmədi: $error';
+  }
+
+  @override
+  String get adminFirestoreRuleTitle =>
+      'Firestore təhlükəsizlik qaydalarına icazə tələb olunur';
+
+  @override
+  String get adminInvalidPayoutRequest => 'Ədalətsiz ödəniş tələbidir.';
+
+  @override
+  String adminLangsReadyCounter(String count, String total) {
+    return '$count/ ${total}Languages Ready ✅ ✅';
+  }
+
+  @override
+  String get adminLogoUpdatedSuccess => '✅ Tətbiq logosu yeniləndi.';
+
+  @override
+  String adminLogoUploadError(String error) {
+    return 'Logo yükləmə səhvi: $error';
+  }
+
+  @override
+  String adminMultiLangAllSentSuccess(String count) {
+    return '$countümumi istifadəçilərinə bütün dillərdə təqdim olunan fərdi bildirişlər!';
+  }
+
+  @override
+  String get adminMultiLangCenterTitle =>
+      '60-dilli çoxdilli toplu bildiriş mərkəzi';
+
+  @override
+  String get adminMultiLangEngineDesc =>
+      'Mesajınızı dərhal 60 dildə tərcümə edin.';
+
+  @override
+  String adminMultiLangError(String error) {
+    return 'Çoxdilli bildiriş səhvini bildirmək: $error';
+  }
+
+  @override
+  String adminMultiLangSentForLang(String langLabel, String count) {
+    return '${count}istifadəçilərinə $langLabel-də verilən bildiriş !';
+  }
+
+  @override
+  String get adminMultiLangStep1Title => '1. edited language selection';
+
+  @override
+  String get adminMultiLangStep1Upper => '1. edited language selection';
+
+  @override
+  String adminMultiLangTranslatedMsg(String count) {
+    return '✅ ${count}dillərində tərcümə tamamlandı! Aşağıda göstərilən bütün tərcümələri nəzərdən keçirin və təsdiqləyin.';
+  }
+
+  @override
+  String get adminNewShortBtn => 'Yeni';
+
+  @override
+  String adminNotifError(String error) {
+    return 'Xəta xəbərdarlığı: $error';
+  }
+
+  @override
+  String adminNotifSendFailed(String error) {
+    return 'Xatırlatma göndərə bilmədi: $error';
+  }
+
+  @override
+  String adminNotifSentToUsersCount(String count) {
+    return '✅ ${count}istifadəçilərinə bildiriş göndərilmişdir.';
+  }
+
+  @override
+  String adminOrderUpdateFailed(String error) {
+    return 'Sifariş yeniləməsi uğursuz oldu: $error';
+  }
+
+  @override
+  String get adminPanel => 'Admin panel';
+
+  @override
+  String get adminPanelSubtitle => 'İdarəetmə və parametrlər';
+
+  @override
+  String get adminPendingUpper => 'GÖZLƏMƏDƏ';
+
+  @override
+  String get adminPopupActionTestDone => 'Fəaliyyət sınağı başa çatdı.';
+
+  @override
+  String get adminPopupActiveDesc =>
+      '(İstifadəçilərin tətbiqlərini açmaq və buraxılış zamanı dərhal aktiv görünmək üçün)';
+
+  @override
+  String get adminPopupAndroidCheck => 'Android ✓';
+
+  @override
+  String get adminPopupAppStoreUrlLabel =>
+      'App Store (iOS) yeniləmə bağlantısı';
+
+  @override
+  String get adminPopupButtonHint => 'Məsələn, indi yeniləmə.';
+
+  @override
+  String adminPopupDaysRemaining(String days) {
+    return '${days}günlər';
+  }
+
+  @override
+  String get adminPopupDefaultUpdateTitle => 'Yeni yeniləmə buraxıldı';
+
+  @override
+  String adminPopupDeleteConfirm(String title) {
+    return '\' $title\' elanını daimi silmək istəyirsinizmi?';
+  }
+
+  @override
+  String get adminPopupEditAnnouncementTitle =>
+      'Bildirimi / yeniləməni redaktə edin';
+
+  @override
+  String get adminPopupEmptyHint =>
+      'Yuxarıda olan \'YENİ BİLİM\' düyməsinə basaraq istifadəçilərə xüsusi bir pop-up göstərin.';
+
+  @override
+  String get adminPopupExpiredShort => 'İndiki müddətdən keçdi';
+
+  @override
+  String get adminPopupFillDefaultPlayTooltip =>
+      'Varsayılan Play Store bağlantısını doldurun';
+
+  @override
+  String get adminPopupForceUpdateDesc =>
+      'Yaptıq düyməsini gizlədir və saxlanmağa yönləndirir.';
+
+  @override
+  String get adminPopupForceUpdateLabel => 'Qüvvət yeniləməsi';
+
+  @override
+  String get adminPopupForcedBadge => 'Tələb olunmuşdur';
+
+  @override
+  String get adminPopupInfoType => 'Info / elan';
+
+  @override
+  String get adminPopupIosCheck => 'iOS ✓';
+
+  @override
+  String get adminPopupMultiPublished => 'Bütün dillərdə yayılmış pop-up elan!';
+
+  @override
+  String get adminPopupNeedStoreUrl =>
+      'Xahiş edirik ən azı bir mağaza bağlantısını daxil edin (Google Play və ya App Store).';
+
+  @override
+  String get adminPopupNeedTitleMsg =>
+      'Xahiş edirik, ən azı bir dildə bir başlıq və mesaj daxil edin.';
+
+  @override
+  String get adminPopupNewAppUpdateTitle => 'Yeni tətbiq yeniləməsi';
+
+  @override
+  String get adminPopupNewUpdateType => 'Yeni yeniləmə';
+
+  @override
+  String get adminPopupOptionalUpdateDesc =>
+      'İstifadəçi \'Sonrakı\' vuraraq rədd edə bilər.';
+
+  @override
+  String get adminPopupPassiveDesc => 'İnaaktiv (Gölgülü)';
+
+  @override
+  String get adminPopupPlayUrlLabel =>
+      'Google Play (Android) yeniləmə bağlantısı';
+
+  @override
+  String get adminPopupRawUrlNote =>
+      'Android yalnız Google Play düyməsini, iOS isə yalnız App Store düyməsini göstərir.';
+
+  @override
+  String adminPopupResetStatsConfirm(
+      String title, String views, String clicks) {
+    return '\' $title\' üçün yenidən qurma baxışı ($views) və tıklayın ($clicks) hesabçıları?';
+  }
+
+  @override
+  String get adminPopupResetUpper => 'Yenidənqurma';
+
+  @override
+  String get adminPopupReshowAllDesc =>
+      'Pop-up-u artıq izləyən tətbiqləri və istifadəçilər üçün açmaq üçün yenidən göndərir.';
+
+  @override
+  String get adminPopupReshowAllLabel =>
+      'Bütün istifadəçilərə yenidən göstərin';
+
+  @override
+  String get adminPopupUpdateChip => 'Update';
+
+  @override
+  String get adminPopupUpdatePublished =>
+      'Yeni yeniləmə popup elanı dərc edildi!';
+
+  @override
+  String get adminPopupUpdateUpper => 'YENİLƏMƏ';
+
+  @override
+  String adminPopupUpdateWithVersionUpper(String version) {
+    return 'UPDATE • v $version';
+  }
+
+  @override
+  String get adminPopupUpdatedSuccess => '✅ Pop-up xəbərdarlığı yeniləndi!';
+
+  @override
+  String get adminPopupVersionHint =>
+      'Məsələn, 3.3.0 (hər versiya üçün boş buraxın)';
+
+  @override
+  String get adminPopupVersionLabel => 'Yeni tətbiq versiyası';
+
+  @override
+  String get adminPortal => 'Codex Admin Portalı';
+
+  @override
+  String get adminPortalSubtitle =>
+      'Tam sistem, məzmun və istifadəçi idarəetmə mərkəzi';
+
+  @override
+  String adminPrivateMessageForUser(String userName) {
+    return '$userNameüçün şəxsi mesaj';
+  }
+
+  @override
+  String adminProfilesRepairedSync(String count) {
+    return '✅ ${count}istifadəçi profilləri təmir olunub (Firebase Auth sinxronizasiyası)';
+  }
+
+  @override
+  String adminPublishError(String error) {
+    return 'Nəşr səhv: $error';
+  }
+
+  @override
+  String get adminPublishUpper => 'DƏRC ET';
+
+  @override
+  String get adminQuote60LangsBadge => '60 langs';
+
+  @override
+  String get adminQuoteAllLangs => 'Bütün dillər';
+
+  @override
+  String get adminQuoteAllLangsEmoji => 'bütün dillər';
+
+  @override
+  String get adminQuoteAuthorHint => 'Məsələn, Leo Tolstoy.';
+
+  @override
+  String get adminQuoteAuthorRequiredLabel => 'Müəllif adı *';
+
+  @override
+  String adminQuoteAutoRotationOn(String lang) {
+    return '$langüçün avtomatik gündəlik fırlanma təmin edilmişdir.';
+  }
+
+  @override
+  String get adminQuoteBookTitleHint => 'Məsələn, Anna Karenina.';
+
+  @override
+  String get adminQuoteBookTitleLabel => 'Kitab / iş adı';
+
+  @override
+  String get adminQuoteDeleteConfirm =>
+      'Bu sitatı hovuzdan silmək istədiyinizə əminsinizmi?';
+
+  @override
+  String adminQuoteDeleteFailed(String error) {
+    return 'Silə bilmədi: $error';
+  }
+
+  @override
+  String get adminQuoteDeleteTitle => 'Qeydləri silin';
+
+  @override
+  String get adminQuoteDeletedMsg => 'Sitat silindi.';
+
+  @override
+  String get adminQuoteEditTitle => 'Edit quote';
+
+  @override
+  String get adminQuoteEmptyPoolMsg =>
+      'Seçilmiş dildə hələ canlı sitat yoxdur.İlk sitat əlavə etmək üçün \"Yeni\" düyməsini istifadə edin.';
+
+  @override
+  String adminQuoteEnabledForLang(String lang) {
+    return '$langüçün gününün Quote-i aktivləşdirilmişdir.';
+  }
+
+  @override
+  String adminQuoteHiddenForLang(String lang) {
+    return '$langüçün gizli gününün alıntısı .';
+  }
+
+  @override
+  String get adminQuoteLangRequiredLabel => 'Quote language (60 sistem dili) *';
+
+  @override
+  String adminQuoteLinkedBookLabel(String title) {
+    return 'Linked book: $title(değişiklik)';
+  }
+
+  @override
+  String get adminQuoteLiveAllLangs => 'Saved live quotes (all languages)';
+
+  @override
+  String adminQuoteLivePoolLang(String flag, String lang) {
+    return '$flag ${lang}canlı hovuz';
+  }
+
+  @override
+  String get adminQuoteLiveShort => 'Canlı';
+
+  @override
+  String get adminQuoteLiveTodayBadge => 'Bu gün canlı yayımlayın';
+
+  @override
+  String get adminQuoteModePin => 'Daimi olaraq pin';
+
+  @override
+  String get adminQuoteModePinDesc => 'Bu dildə silinməsinə qədər saxlanılır.';
+
+  @override
+  String get adminQuoteModePool => '\"Pool\"a saxlayın (avtomatik fırlanma)';
+
+  @override
+  String get adminQuoteModePoolDesc =>
+      'Gündəlik avtomatik dövriyəyəyə çevriləcəyi zaman əlavə edilir.';
+
+  @override
+  String get adminQuoteModeToday => 'Yalnız bu gün nəşr edin';
+
+  @override
+  String get adminQuoteModeTodayDesc =>
+      'Bu gün ana səhifədə görünür; sabah avtomatik dövriyyəyə qayıdır.';
+
+  @override
+  String get adminQuoteNeedTextAuthor =>
+      'Xahiş edirik, alıntı mətnini və müəllif adını daxil edin.';
+
+  @override
+  String get adminQuoteNewTitle => 'Günün yeni sitatı';
+
+  @override
+  String get adminQuoteNoLiveYet =>
+      'Bu dildə hələlik canlı sitat əlavə edilməyib.';
+
+  @override
+  String get adminQuoteNoMatchingBooks => 'Heç bir uyğun kitab tapılmadı.';
+
+  @override
+  String get adminQuotePickBookAuto => 'Platform kitabından avtomatik seçmə';
+
+  @override
+  String get adminQuotePickBookTitle => 'Platformanın kitablarından seçin';
+
+  @override
+  String adminQuotePinnedAlways(String flag, String lang) {
+    return '$flag $langüçün daimi olaraq bağlanıb!';
+  }
+
+  @override
+  String get adminQuotePinnedTodayBadge => 'Bu gün pinned';
+
+  @override
+  String get adminQuotePublishLangBtn => 'Bu langda nəşr edin';
+
+  @override
+  String get adminQuotePublishModeUpper => 'Publish mode';
+
+  @override
+  String get adminQuotePublishTodayMenu =>
+      'Bu gün üçün nəşr edin (autosu sabah)';
+
+  @override
+  String adminQuotePublishedForLangMsg(String lang) {
+    return 'Sitat $lang dili üçün yadda saxlanıldı və dərc edildi!';
+  }
+
+  @override
+  String adminQuotePublishedToday(String flag, String lang) {
+    return '$flag $langüçün bu gün nəşr olunub (beş gün avtomatik dövriyyələşdirir).';
+  }
+
+  @override
+  String get adminQuoteRemoveLangBtn => 'Bu langda çıxarın';
+
+  @override
+  String get adminQuoteReturnAutoBtn => 'Avtomatik döngəyə qayıtmaq';
+
+  @override
+  String get adminQuoteRotationNote =>
+      'Hər bir dildə 7 klassik ədəbi sitat var; bir dəfə gündəlik fırlanır, əgər bir dəfə bağlanmamışdırsa.';
+
+  @override
+  String get adminQuoteSamplePlaceholder =>
+      'Bir insan sevməyə başlayanda, yaşamağa başlayır...';
+
+  @override
+  String get adminQuoteSavePoolBtn => '\"Pool\"a qənaət edin';
+
+  @override
+  String get adminQuoteSavePublishBtn => 'Qoru və nəşr edin';
+
+  @override
+  String get adminQuoteSavedPoolMsg =>
+      'Quote saved to pool (avtomatik döngədə daxil edilmişdir).';
+
+  @override
+  String get adminQuoteSearchBookHint => 'Axtarış kitabı və ya müəllif adı...';
+
+  @override
+  String get adminQuoteSearchLangHint =>
+      'Axtarış dilinin adı və ya kodu (məsələn, ja, almanca)...';
+
+  @override
+  String get adminQuoteStartRotationHint =>
+      'Bu dildə gündəlik rotasiyaya başlamaq üçün Yeni bir Qitə əlavə edin.';
+
+  @override
+  String get adminQuoteStatusHidden => 'Aktiv / gizli İnactive';
+
+  @override
+  String get adminQuoteStatusPinned => 'Daimi olaraq dırnaqlanmışdır';
+
+  @override
+  String get adminQuoteStatusToday => 'Bu gün (ortaya avtomobillər)';
+
+  @override
+  String get adminQuoteTargetDeviceHeader => 'Hədəf cihaz dili (60 langs)';
+
+  @override
+  String get adminQuoteTargetLangTitle => 'Hədəf dil seçimi';
+
+  @override
+  String get adminQuoteTextRequiredLabel => '*Qeydləyin mətni *';
+
+  @override
+  String adminQuoteTodayBroadcastLabel(String lang) {
+    return '$lang· BUGÜNDÜN SİRƏTİRİ';
+  }
+
+  @override
+  String get adminRefreshDataTooltip => 'Məlumatları yeniləyin';
+
+  @override
+  String get adminReply => 'Admin Cavab';
+
+  @override
+  String get adminRequestNotFound => 'Arzu tapılmadı!';
+
+  @override
+  String get adminReviewTranslationsCountTitle =>
+      'Tədqiqat & təsdiq tərcümələri (60 dildə)';
+
+  @override
+  String get adminReviewTranslationsEmojiTitle =>
+      'reviews & confirm translations (60 dildə)';
+
+  @override
+  String get adminRuleCopiedMsg => 'Qayda klipborduna nüsxələndi.';
+
+  @override
+  String get adminSearchLangHint =>
+      'Axtarış dili (məsələn, alman, ja, ar, ərəb...)';
+
+  @override
+  String get adminSendToAll60EmojiBtn => 'bütün dillərə göndərin (60 dil)';
+
+  @override
+  String get adminSendToAll60LangsBtn => 'Bütün dillərə göndər (60 dildə)';
+
+  @override
+  String adminSendToSelectedLangBtn(String lang) {
+    return 'Seçilmiş dildə göndər ($lang)';
+  }
+
+  @override
+  String get adminStatsAgeDistHeader =>
+      'yaş qrupunun paylanması (gdpr/kvkk uyğun)';
+
+  @override
+  String adminStatsAgeYearsValue(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String adminStatsAuthorColon(String author) {
+    return 'Müəllif: $author';
+  }
+
+  @override
+  String get adminStatsAvgAgeUpper => 'Orta yaş';
+
+  @override
+  String get adminStatsAvgReadPerUserUpper =>
+      'İstifadəçiyə görə ortalama oxuma vaxtı';
+
+  @override
+  String get adminStatsBannerSubtitle =>
+      '100% real firestore server məlumatları • gdpr/kvkk uyğun canlı toplama';
+
+  @override
+  String get adminStatsBannerTitle => 'Canlı platforma analitikası və ölçülər';
+
+  @override
+  String get adminStatsCalculating => 'Hesablama';
+
+  @override
+  String get adminStatsCategoryDistHeader =>
+      'STORY CATEGORY & GENRE DISTRIBUTION';
+
+  @override
+  String get adminStatsChapterViews => 'Fəsil / səhifə baxışları';
+
+  @override
+  String get adminStatsCityDistHeader => '️ Şəhər və Region Yayımları';
+
+  @override
+  String get adminStatsCodexUserFallback => 'Codex istifadəçisi';
+
+  @override
+  String get adminStatsCodysUpper => 'Cody\'s videoları';
+
+  @override
+  String adminStatsCommentsCountFmt(String count) {
+    return '${count}Comments';
+  }
+
+  @override
+  String get adminStatsCommentsUpper => 'Yorumlar və rəylər';
+
+  @override
+  String get adminStatsCommunityPosts => 'İctimaiyyət postları';
+
+  @override
+  String adminStatsCompletedOfTotalFmt(String done, String total) {
+    return '$done/ ${total}Completed';
+  }
+
+  @override
+  String get adminStatsDemoAvgSub => 'Demografik ortalama';
+
+  @override
+  String get adminStatsFemaleMaleSub => 'Qadın / kişi üzvləri';
+
+  @override
+  String adminStatsFollowersCountFmt(String count) {
+    return '${count}Followers';
+  }
+
+  @override
+  String get adminStatsFullProfileUpper => 'Full profile rate';
+
+  @override
+  String get adminStatsGenderDistHeader =>
+      'gender paylanması (anonim özünü bildirmək)';
+
+  @override
+  String get adminStatsLeadingCitySub => 'Öndər şəhər və region';
+
+  @override
+  String adminStatsLikesBooksFmt(String likes, String books) {
+    return '${likes}Likes • ${books}Books';
+  }
+
+  @override
+  String get adminStatsLoadingRealtime =>
+      'Real vaxt platforması analitiklərini yükləmək...';
+
+  @override
+  String adminStatsMinsPerUser(String minutes) {
+    return '${minutes}min / istifadəçi';
+  }
+
+  @override
+  String get adminStatsNewMemberFallback => 'Yeni üzv';
+
+  @override
+  String get adminStatsNoDataYet => 'Hələlik heç bir məlumat yoxdur.';
+
+  @override
+  String get adminStatsNoStoriesYet => 'Hələlik heç bir hekayə yoxdur.';
+
+  @override
+  String get adminStatsOpenStoryTooltip => 'Açıq hekayə';
+
+  @override
+  String get adminStatsPrivacy1Desc =>
+      'Şifrələr, şəxsiyyət qeydləri, ödəniş detalları və ya şəxsi mesajlar heç vaxt analitik masalarda və ya admin taxtalarında görünmür.';
+
+  @override
+  String get adminStatsPrivacy1Title => 'Hissəyimli şəxsi məlumatlar qorunur';
+
+  @override
+  String get adminStatsPrivacy2Desc =>
+      'Yaş, cinsiyyət, yer və dil kimi demografik statistikaya əsasən, ümumi və ümumi göstəricilər kimi əməliyyat edilir.';
+
+  @override
+  String get adminStatsPrivacy2Title => 'Anonim və toplanmış məlumat prinsipi';
+
+  @override
+  String get adminStatsPrivacy3Desc =>
+      'Rəqəmsal cədvəl və yazıçı siyahıları yalnız könüllü olaraq paylaşılan ictimai istifadəçi adı, nişanlar və yayımlanan hekayə statistikası nümayiş etdirir.';
+
+  @override
+  String get adminStatsPrivacy3Title =>
+      'Açıq razılıq və ictimai profil məlumatları';
+
+  @override
+  String get adminStatsPrivacy4Desc =>
+      'Bütün oxumaq, bəyənmək, şərh vermək və izləyicilərin sayının sıfır saxtakar bot məlumatı ilə həqiqi istifadəçi iştirakından verifikasiya olunmuş server tərəfindədir.';
+
+  @override
+  String get adminStatsPrivacy4Title => 'Zero fake / bot məlumat prinsipi';
+
+  @override
+  String get adminStatsPrivacyHeading =>
+      'Kvkk & gdpr məxfilik və məlumat təhlükəsizliyi';
+
+  @override
+  String get adminStatsPrivacySubheading =>
+      'Şəxsi məlumatların qorunması ilə bağlı müvafiqlik bəyanatı';
+
+  @override
+  String get adminStatsPublishedWorks => 'Nəşr edilmiş əsərlər';
+
+  @override
+  String get adminStatsReaderComments => 'Oxucunun şərhləri';
+
+  @override
+  String get adminStatsReaderReactions => 'Oxucunun reaksiyaları';
+
+  @override
+  String get adminStatsRecentMembersHeader => '✨ son vaxtlar qoşulmuş üzvlər';
+
+  @override
+  String get adminStatsRegisteredProfiles => 'qeydiyyatdan keçmiş profillər';
+
+  @override
+  String adminStatsStoriesPctFmt(String count, String pct) {
+    return '${count}hekayələri ($pct%)';
+  }
+
+  @override
+  String get adminStatsStoryChapters => 'Hekayə bölmələri';
+
+  @override
+  String get adminStatsTabGenresLangs => 'Genrlər və dillər';
+
+  @override
+  String get adminStatsTabLeaders => 'Top üzvləri və yazıçıları';
+
+  @override
+  String get adminStatsTabPopularStories => 'Populyar hekayələr';
+
+  @override
+  String get adminStatsThreadsUpper => 'Müzakirə nömrələri';
+
+  @override
+  String get adminStatsTopCommentedStoriesHeader =>
+      '✍️ ən çox şərh olunan hekayələr';
+
+  @override
+  String get adminStatsTopCommentedWritersHeader => 'most commented writers';
+
+  @override
+  String get adminStatsTopFollowedHeader => 'most followed writers';
+
+  @override
+  String get adminStatsTopLikedStoriesHeader => '💖 most liked stories';
+
+  @override
+  String get adminStatsTopLikedWritersHeader => '❤️ most liked writers';
+
+  @override
+  String get adminStatsTopLocationUpper => 'Əksər istifadəçilər';
+
+  @override
+  String get adminStatsTopReadStoriesHeader => '🔥 most read stories';
+
+  @override
+  String get adminStatsTopReadersHeader =>
+      'TOP oxucu və aktiv üzvlər (TIME & XP)';
+
+  @override
+  String get adminStatsTotalStoriesUpper => 'Ümumi hekayələr';
+
+  @override
+  String get adminStatsUserLangHeader => 'user language preferences';
+
+  @override
+  String adminStatsUsersPctFmt(String count, String pct) {
+    return '${count}istifadəçiləri ($pct%)';
+  }
+
+  @override
+  String get adminStatsVerticalPromos => 'Vertikal kitab promosları';
+
+  @override
+  String get adminStatsWrittenChaptersUpper => 'Yazılmış fəsillər';
+
+  @override
+  String adminStoreDeletePkgConfirm(String amount) {
+    return '$amount Codex Coin paketini mağazadan daimi çıxarmaq istəyirsənmi?';
+  }
+
+  @override
+  String get adminStoreDeletePkgTitle => 'Paketin silinməsi';
+
+  @override
+  String get adminStorePkgRemoved => 'Paket mağazadan çıxarılıb.';
+
+  @override
+  String adminStoriesLoadFailed(String error) {
+    return 'Yükləmə hekayələrində uğursuzluq: $error';
+  }
+
+  @override
+  String adminSystemRepairedCount(String count) {
+    return '✅ Sistem Tamir olunub: ${count}istifadəçiləri sabitləşdirilib.';
+  }
+
+  @override
+  String get adminTranslateAll60Btn => 'Hər şeyi 60 dildə tərcümə edin';
+
+  @override
+  String get adminTranslateAll60EmojiBtn =>
+      'All to 60 Languages-ə tərcümə edin';
+
+  @override
+  String get adminTranslatedLabel => 'Translated';
+
+  @override
+  String get adminTranslatedUpper => 'Tərcümə olunmuşdur';
+
+  @override
+  String adminTranslatingProgress(String progress) {
+    return 'Tərcümə ($progress) ...';
+  }
+
+  @override
+  String get adminUnnamedUpper => 'ADSIZ';
+
+  @override
+  String get adminUsersCalculatingRanks => 'Loading users & pioneer ranks...';
+
+  @override
+  String get adminUsersCannotDeleteAdmin => 'Admin hesabları silinə bilməz.';
+
+  @override
+  String adminUsersDeleteError(String error) {
+    return 'Xüsusiyyət: $error';
+  }
+
+  @override
+  String adminUsersDeleteUserConfirm(String name) {
+    return '$name-in hesabını verilənlər bazasından tamamilə silmək istəyirsinizmi?';
+  }
+
+  @override
+  String get adminUsersDeleteUserTitle => 'İstifadəçini sil';
+
+  @override
+  String adminUsersDeletedSuccess(String name) {
+    return '✅ ${name}hesabı silindi.';
+  }
+
+  @override
+  String get adminUsersEditPioneerTitle => 'Edit pioneer rank';
+
+  @override
+  String get adminUsersEditRankBtn => 'Edit rank';
+
+  @override
+  String get adminUsersEnterValidPositive =>
+      'Xahiş edirik, etibarlı müsbət rəqəm daxil edin.';
+
+  @override
+  String get adminUsersFilterAdmins => 'Admins';
+
+  @override
+  String get adminUsersFilterPinned => '📌 Sabitlənmiş';
+
+  @override
+  String get adminUsersFilterPioneers => 'Pionerlər (1-1000)';
+
+  @override
+  String get adminUsersHeaderDesc =>
+      'Qoşulma rütbəsi (joinIndex), Pioneer badjını (1-1000) və canlı istifadəçi profillərini idarə edin.';
+
+  @override
+  String get adminUsersHeaderUpper => 'İstifadəçilər & Pioneer badji';
+
+  @override
+  String get adminUsersJoinIndexColon => 'Join rank (joinindex):';
+
+  @override
+  String get adminUsersKpiAdminUpper => 'ADMIN';
+
+  @override
+  String get adminUsersKpiPinnedUpper => 'Pinned rank';
+
+  @override
+  String get adminUsersKpiPioneerUpper => 'PİONER (#1 - #1000)';
+
+  @override
+  String get adminUsersKpiTotalUpper => 'Ümumi üzvlər';
+
+  @override
+  String get adminUsersNoSearchMatch =>
+      'Axtarışınızla uyğun gələn heç bir istifadəçi tapılmadı.';
+
+  @override
+  String get adminUsersPinRankDesc =>
+      'Bu istifadəçinin sıralaması bulk sıralaması yenidən hesablandıqda dəyişməz qalır.';
+
+  @override
+  String get adminUsersPinRankTitle => 'Bu rütbəni pin / lock edin';
+
+  @override
+  String get adminUsersPinnedBadgeUpper => 'SABİTLƏNİB';
+
+  @override
+  String get adminUsersPioneerBadgeHelper =>
+      'İlk 1000 sıralarda olan istifadəçilər Pioneer badjını alacaqlar.';
+
+  @override
+  String get adminUsersRankExample => 'məs., 3';
+
+  @override
+  String adminUsersRankUpdatedMsg(String userName, String rank) {
+    return '✅ $userNameüçün Pioneer rütbəsi # $rank-ə yeniləndi.';
+  }
+
+  @override
+  String adminUsersRankedSuccess(String count) {
+    return '✅ ${count}istifadəçiləri xronoloji olaraq sıraladılar.';
+  }
+
+  @override
+  String adminUsersRankingError(String error) {
+    return 'Rankinq xəta: $error';
+  }
+
+  @override
+  String get adminUsersRepairAllBtn => 'Bütün profilləri təmir edin';
+
+  @override
+  String adminUsersRepairError(String error) {
+    return 'Tamir xəta: $error';
+  }
+
+  @override
+  String adminUsersRepairedSuccess(String count) {
+    return '✅ ${count}istifadəçi profilləri və qoşulma sıraları təmir olunub.';
+  }
+
+  @override
+  String get adminUsersSaveApplyBtn => 'Qoru & tətbiq edin';
+
+  @override
+  String get adminUsersSearchHint =>
+      'Axtarış adı, @username, e-poçt və ya rütbə (məsələn, #3, john)...';
+
+  @override
+  String get adminUsersSendPrivateNotifTooltip => 'Xüsusi bildiriş göndərin';
+
+  @override
+  String get adminUsersSmartChronoDesc =>
+      'Bu, bütün istifadəçilərin ilk qeydiyyat tarixlərini tarayır və Pioneer badjlarını (1-1000) təyin edir və sıralara dəqiq xronoloji sırada qoşulur.';
+
+  @override
+  String get adminUsersSmartChronoTitle => 'Ağıllı xronoloji sıralama';
+
+  @override
+  String get adminUsersStartRankingBtn => 'Start ranking';
+
+  @override
+  String get adminUsersUnranked => 'Sıralanmamış';
+
+  @override
+  String get adminWaitingLabel => 'Pending';
+
+  @override
+  String get adult => 'Yetkin';
+
+  @override
+  String get adultContentWarning => 'Yetkinlər üçün Məzmun Xəbərdarlığı (18+)';
+
+  @override
+  String get adultLabel => 'BÖYÜK (18+)';
+
+  @override
+  String get adultWarning => 'BÖYÜK (18+)';
+
+  @override
+  String get affederimHerkesHataYapar => 'Üzr istəyirəm, hamı səhv edir';
+
+  @override
+  String get agaclarinArasindanGelenTuhaf =>
+      'Ağaclardan gələn qəribə səslər sizi qorxutur.';
+
+  @override
+  String ageBadgeUpper(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String get ageGroups => 'Yaş Qrupları';
+
+  @override
+  String get ageRequiredForGoogle => 'Davam etmək üçün doğum tarixini seçin.';
 
   @override
   String get ageRestrictionError =>
       'Bu proqramdan istifadə etmək üçün ən azı 13 yaşınız olmalıdır.';
 
   @override
-  String get unknownError => 'Xəta baş verdi, yenidən cəhd edin.';
+  String get ahmetYilmaz => 'Ahmet yilmaz';
 
   @override
-  String get login => 'Daxil ol';
+  String aiConnectionError(String error) {
+    return 'AI bağlantı xəta: $error';
+  }
 
   @override
-  String get signup => 'Qeydiyyatdan keçin';
+  String get aiContinueDesc => 'Əvvəlki fəsilləri təhlil edir və davam edir.';
 
   @override
-  String get email => 'E-poçt';
+  String get aiDownloadFailedParen => '(Download failed)';
 
   @override
-  String get invalidEmail => 'Siz yanlış e-poçt ünvanı daxil etmisiniz.';
+  String get aiDraftDesc => 'Mövzu və personajları verin, səhnə yaradın.';
 
   @override
-  String get username => 'İstifadəçi adı';
+  String get aiEngineInitFailedParen => '(Engine initialization failed)';
 
   @override
-  String get usernameHint => 'Məsələn: kitab qurdu';
+  String get aiFixDesc => 'Cari mətni redaktə edir.';
 
   @override
-  String get usernameLengthError => 'Ən azı 4 simvol.';
+  String get aiGenerating => 'AI hekayənin girişini yazır... 🤖';
 
   @override
-  String get usernameSpaceError => 'Boşluq ehtiva edə bilməz.';
+  String get aiGpuRequired => '• OpenCL dəstəyi ilə GPU';
 
   @override
-  String get password => 'parol';
+  String aiInitError(String error) {
+    return 'Başlanğıcda səhv: $error';
+  }
 
   @override
-  String get passwordLengthError => 'Ən azı 6 simvol.';
+  String get aiIntroButton => 'AI ilə giriş yazın';
 
   @override
-  String get gender => 'Cins';
+  String get aiMinRam => '• Minimum 4GB RAM (6GB+ tövsiyə olunur)';
 
   @override
-  String get female => 'Qadın';
+  String get aiModelNoResponse => 'Model cavab vermədi.';
 
   @override
-  String get male => 'Kişi';
+  String get aiNoResponse => 'AI cavab verə bilmədi.';
 
   @override
-  String get preferNotToSay => 'Deməməyə üstünlük verin';
+  String get aiReadingHistory => 'Keçmiş fəsilləri oxuyub davam... 📖';
 
   @override
-  String get birthDate => 'Doğum tarixi';
+  String get aiRequirementBody =>
+      'Codex AI, hekayə personajları ilə real vaxtda qarşılıqlı əlaqəyə imkan verən yüksək performanslı zəkadır. Ən yaxşı təcrübə üçün aşağıdakı xüsusiyyətləri tövsiyə edirik:';
 
   @override
-  String get select => 'seçin';
+  String get aiRequirementTitle => '💡 Sistem Tələbləri';
 
   @override
-  String get or => 'və ya';
+  String get aiRequirementWarning =>
+      'Zəhmət olmasa, AI üçün Başlıq, Kateqoriya və ən azı bir Simvol daxil edin.';
 
   @override
-  String get google => 'Google';
+  String get aiResponseTimeout =>
+      'Cavab vaxtında çatıb.Xahiş edirəm yenidən cəhd edin.';
 
   @override
-  String get noAccountSignup => 'Hesabınız yoxdur? Qeydiyyatdan keçin';
+  String get aiResults => 'AI nəticələri';
 
   @override
-  String get haveAccountLogin => 'Artıq hesabınız var? Daxil ol';
+  String get aiThinking => 'AI düşünür... 🤖';
 
   @override
-  String get oneLastStep => 'Son bir addım! 🎉';
+  String get aiWarningRisk =>
+      '⚠️ Xəbərdarlıq: Aşağıdakı tələblərə cavab verən cihazlar gecikmə və ya gözlənilməz qəzalarla üzləşə bilər.';
 
   @override
-  String get completeInfoToContinue =>
-      'Davam etmək üçün məlumatınızı tamamlayın.';
+  String get aiWriterAssistant => '✨ AI Yazıçı Köməkçisi';
 
   @override
-  String get chooseUsername => 'İstifadəçi adını seçin';
+  String get akisKayip => 'Flow & loss';
 
   @override
-  String get completeRegistration => 'Qeydiyyatı tamamlayın';
+  String akisOnerisiOkurlarinCompletionrate(Object completionRate) {
+    return 'Axınlama tövsiyəsi: oxucuların % $completionRate-i kitabı sonuna qədər oxumuşdur.';
+  }
 
   @override
-  String get loginNeededTitle => 'Giriş Tələb olunur';
+  String get aksam => 'Gecə axşamı.';
 
   @override
-  String get loginNeededSubtitle =>
-      'Bu əməliyyatı yerinə yetirmək üçün daxil olmalısınız.';
+  String get aktifKullanicilarGorecek => 'Aktiv (İstifadəçilər görəcəklər)';
 
   @override
-  String get signInWithGoogle => 'Google ilə daxil olun';
+  String get aliciBulunamadi => 'Alıcı tapılmadı';
 
   @override
-  String get signInWithApple => 'Apple ilə daxil olun';
+  String get alinti => 'Sitat';
 
   @override
-  String get otherLoginOptions => 'Digər Giriş Seçimləri';
+  String get alintiBegeni => 'Quote / like';
 
   @override
-  String get writerPortal => 'YAZI PORTALI';
+  String get alintiTeaserMetni => '2. quote & teaser text';
 
   @override
-  String get continuingStories => 'DAVAM EDİR';
+  String get alintilandi => 'Sitat';
 
   @override
-  String get completedStories => 'TAMAMLANDI';
+  String get all => 'Hamısı';
 
   @override
-  String get saving => 'YAXŞIDA...';
-
-  @override
-  String get storyPublished => 'HEKAYƏ YAYILDI!';
-
-  @override
-  String get draftCreated => 'LAYİHƏ YARADILDI!';
-
-  @override
-  String get writeNewStory => 'YENİ HEKAYƏ YAZIN';
-
-  @override
-  String get noCompletedStories => 'Hələ tamamlanmış hekayələriniz yoxdur.';
-
-  @override
-  String get noStoriesYet => 'Hələ heç bir hekayəniz yoxdur.';
-
-  @override
-  String get untitled => 'ADLI';
-
-  @override
-  String get draft => 'LAYİHƏ';
-
-  @override
-  String get createNewStory => 'YENİ HEKAYƏ YARADIN';
-
-  @override
-  String get create => 'YARAT';
-
-  @override
-  String get selectCover => 'QAPIĞI SEÇİN';
-
-  @override
-  String get storyTitleLabel => 'HEKAYƏ BAŞLIĞI';
-
-  @override
-  String get categoriesLabel => 'KATEQORİYALAR (YALNIZ 1 SEÇİN)';
-
-  @override
-  String get selectCategory => 'KATEQORİYA SEÇİN';
-
-  @override
-  String get selectCategorySingle => 'KATEQORİYA SEÇİN (yalnız 1)';
-
-  @override
-  String get heroes => 'QƏHRƏMANLAR';
-
-  @override
-  String get addCharacterName => 'XARAKTER ADI ƏLAVƏ EDİN';
-
-  @override
-  String get targetAudience => 'Hədəf auditoriyası';
-
-  @override
-  String get adultLabel => 'BÖYÜK (18+)';
-
-  @override
-  String get descriptionIntro => 'TƏSVİR / GİRİŞ';
-
-  @override
-  String get writeIntroWithAI => 'AI ilə giriş yazın';
-
-  @override
-  String get summaryHint => 'Oxucuları cəlb edən giriş və ya xülasə yazın...';
-
-  @override
-  String get addTagHint => 'Etiket əlavə edin (Enter düyməsini basın)';
-
-  @override
-  String get copyrights => 'Müəllif HÜQUQLARI';
-
-  @override
-  String get copyrightType => 'MÜƏLLİF HÜQUQU NÖVÜ';
+  String get allPosts => 'Bütün Yazılar';
 
   @override
   String get allRightsReserved => 'Bütün hüquqlar qorunur';
@@ -462,5146 +1535,645 @@ class AppLocalizationsAz extends AppLocalizations {
       'Bu əsərin bütün hüquqları müəllifə məxsusdur. Onun heç bir hissəsi icazəsiz təkrar istehsal edilə bilməz.';
 
   @override
-  String get publicDomain => 'İctimai Domen';
-
-  @override
-  String get publicDomainDesc =>
-      'Bu iş müəllif hüququ məhdudiyyətlərindən azaddır. Hər kəs ondan istifadə edə, dəyişdirə və yaya bilər.';
-
-  @override
-  String get creativeCommonsAttribution => 'Creative Commons (Atribution)';
-
-  @override
-  String get creativeCommonsAttributionDesc =>
-      'Digərləri müəllifə müvafiq kredit vermək şərti ilə bu işi paylaşa və uyğunlaşdıra bilərlər.';
-
-  @override
-  String get creativeCommonsNonCommercial =>
-      'Creative Commons (Qeyri-kommersiya)';
-
-  @override
-  String get creativeCommonsNonCommercialDesc =>
-      'Digərləri bu işi yalnız qeyri-kommersiya məqsədləri üçün kreditlə paylaşa və uyğunlaşdıra bilər.';
-
-  @override
-  String get copyrightAccept =>
-      'Mən müəllif hüququ qaydalarını oxudum və hekayəmin orijinal olması ilə razıyam.';
-
-  @override
-  String get aiRequirementWarning =>
-      'Zəhmət olmasa, AI üçün Başlıq, Kateqoriya və ən azı bir Simvol daxil edin.';
-
-  @override
-  String get aiGenerating => 'AI hekayənin girişini yazır... 🤖';
-
-  @override
-  String get introCreated => 'Giriş yaradıldı! ✨';
-
-  @override
-  String get aiNoResponse => 'AI cavab verə bilmədi.';
-
-  @override
-  String get draftManagement => 'LAYİHƏ İDARƏETMƏSİ';
-
-  @override
-  String get published => 'NƏŞR EDİLDİ';
-
-  @override
-  String get completed => 'TAMAMLANDI';
-
-  @override
-  String get storyCompletedMsg =>
-      'Hekayə TAMAMLANDI kimi qeyd olunacaq.\nBu, hekayənin bitdiyini və yeni fəsillərin gəlməyəcəyini göstərir.\n\nHekayə \"Tamamlandı\" tabına keçəcək.';
-
-  @override
-  String get storyContinuingMsg =>
-      'Hekayə DAVAMLI olaraq qeyd olunacaq və \"Davam edən\" tabına köçürüləcək.';
-
-  @override
-  String get completeStoryQuestion => 'Hekayəni tamamlayın?';
-
-  @override
-  String get continueStoryQuestion => 'Hekayə davam edilsin?';
-
-  @override
-  String get storyCompletedSuccess => 'Hekayə tamamlandı! 🎉';
-
-  @override
-  String get storyReactivated => 'Hekayə yenidən aktivləşdirildi.';
-
-  @override
-  String get editStoryDetails => 'Hekayə təfərrüatlarını redaktə edin';
-
-  @override
-  String get isStoryPaidQuestion => 'Bu hekayə pullu olacaq?';
-
-  @override
-  String get publishing => 'Nəşr olunur...';
-
-  @override
-  String get storyPublishedSuccess => 'Hekayə dərc edildi!';
-
-  @override
-  String get chapterUpdated => 'Fəsil yeniləndi!';
-
-  @override
-  String get chapterAdded => 'Fəsil əlavə edildi';
-
-  @override
-  String get wordCountBonus => '🌟 1000+ söz! Qazanılan xallar.';
-
-  @override
-  String get chapterDeleted => 'Fəsil silindi.';
-
-  @override
-  String get deleteStoryQuestion => 'HEKAYƏ SİLİNSİN?';
-
-  @override
-  String get deleteStoryWarning =>
-      'Bu əməliyyat geri qaytarıla bilməz.\n\n- Hekayə verilənlər bazasından silinəcək.\n- Bütün fəsillər silinəcək.\n- Oxucuların kitabxanalarından silinəcək.\n\nəminsən?';
-
-  @override
-  String get yesDelete => 'Bəli, Sil';
-
-  @override
-  String get generalStats => 'ÜMUMİ Statistikalar';
-
-  @override
-  String get totalWords => 'ÜMUMİ SÖZ';
-
-  @override
-  String get totalComments => 'ÜMUMİ ŞƏRHLƏR';
-
-  @override
-  String get totalLikes => 'ÜMUMİ BƏYƏNMƏLƏR';
-
-  @override
-  String get readDuration => 'OXUMA MÜDDƏTİ';
-
-  @override
-  String get chapterInteractionAnalysis => 'FƏSİLƏ QARŞILIQ TƏHLİLİ';
-
-  @override
-  String get mostRatedChapter => 'ƏN REYTİNLİ FƏSİL';
-
-  @override
-  String get mostCommentedChapter => 'EN ÇOX ŞƏRH EDİLƏN FƏSİL';
-
-  @override
-  String get scopeAnalysis => 'ƏTRAFIN ANALİZİ';
-
-  @override
-  String get longestChapter => 'ƏN UZUN FƏSİL';
-
-  @override
-  String get shortestChapter => 'ƏN QISA FƏSİL';
-
-  @override
-  String get noData => 'Məlumat yoxdur';
-
-  @override
-  String get noChaptersAdded => 'HƏLƏ HEÇ BÖLÜM ƏLAVƏ EDİLMƏMİŞDİR.';
-
-  @override
-  String get scheduled => 'CƏDVƏLİ';
-
-  @override
-  String get publishToAddChapters =>
-      'BÖLÜMƏLƏR ƏLAVƏ ETMƏK ÜÇÜN İLK HEKAYƏYİ YAYIN.';
-
-  @override
-  String get writeNewChapter => 'YENİ FƏSİL YAZIN';
-
-  @override
-  String get untitledChapter => 'Başlıqsız Fəsil';
-
-  @override
-  String get editorLoadError => 'Redaktorun yüklənməsi xətası';
-
-  @override
-  String get chapterUpper => 'FƏSİL';
-
-  @override
-  String get aiWriterAssistant => '✨ AI Yazıçı Köməkçisi';
-
-  @override
-  String get continueStory => 'Hekayəni davam etdirin';
-
-  @override
-  String get aiContinueDesc => 'Əvvəlki fəsilləri təhlil edir və davam edir.';
-
-  @override
-  String get createDraftScene => 'Qaralama / Səhnə yaradın';
-
-  @override
-  String get aiDraftDesc => 'Mövzu və personajları verin, səhnə yaradın.';
-
-  @override
-  String get fixGrammar => 'Qrammatikanı və axını düzəldin';
-
-  @override
-  String get aiFixDesc => 'Cari mətni redaktə edir.';
-
-  @override
-  String get sceneCreator => 'Səhnə yaradıcısı';
-
-  @override
-  String get sceneTopic => 'Səhnə Mövzusu / Hadisə';
-
-  @override
-  String get sceneTopicHint => 'Məs: Əhməd köhnə sandıq tapır...';
-
-  @override
-  String get sceneCharacters => 'Səhnədəki personajlar';
-
-  @override
-  String get sceneCharactersHint => 'Məs: Əhməd, Ayşe...';
-
-  @override
-  String get aiReadingHistory => 'Keçmiş fəsilləri oxuyub davam... 📖';
-
-  @override
-  String get storyContinued => 'Hekayə davam etdi! ✨';
-
-  @override
-  String get turkish => 'türk';
-
-  @override
-  String get english => 'İngilis dili';
-
-  @override
-  String get russian => 'rus';
-
-  @override
-  String get german => 'alman';
-
-  @override
-  String get french => 'fransız';
-
-  @override
-  String get spanish => 'ispan dili';
-
-  @override
-  String get italian => 'italyan';
-
-  @override
-  String get aiThinking => 'AI düşünür... 🤖';
-
-  @override
-  String get added => 'Əlavə edilib';
-
-  @override
-  String get aiResults => 'AI nəticələri';
-
-  @override
-  String get publishingOptions => 'Nəşr Seçimləri';
-
-  @override
-  String get publishNow => 'İndi dərc et';
-
-  @override
-  String get publishNowDesc => 'Fəsil dərhal görünəcək.';
-
-  @override
-  String get schedulePublish => 'Nəşr cədvəli';
-
-  @override
-  String get schedulePublishDesc => 'Tarix və vaxtı seçmək üçün sürüşdürün.';
-
-  @override
-  String get selectDate => 'Tarixi seçin';
-
-  @override
-  String get deleteChapter => 'Bölməni silin';
-
-  @override
-  String get deleteChapterConfirm => 'Bu fəsli silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get draftSaved => 'Qaralama saxlanıldı.';
-
-  @override
-  String get editChapter => 'Fəsli redaktə edin';
-
-  @override
-  String get newChapter => 'Yeni Fəsil';
-
-  @override
-  String get chapterTitleLabel => 'Fəsil Başlığı';
-
-  @override
-  String wordCount(int count) {
-    return '$count Sözlər';
-  }
-
-  @override
-  String get attention => 'DİQQƏT!';
-
-  @override
-  String get seederWarning =>
-      'Bu, verilənlər bazasına 50 istifadəçi və yüzlərlə hekayə əlavə edəcək. Davam edilsin?';
-
-  @override
-  String get seederSuccess => 'Test məlumatları uğurla yaradıldı!';
-
-  @override
-  String get fixingData => 'Data düzəldilir... Lütfən, gözləyin.';
-
-  @override
-  String get dataFixed => 'Data uğurla düzəldildi! İndi axtara bilərsiniz.';
-
-  @override
-  String get logoUpdated => 'LOGO YENİLƏNİB!';
-
-  @override
-  String get logoReset => 'DEFAULT LOGOYA SIFIRLAYIN.';
-
-  @override
-  String get paymentSuccess => 'ÖDƏNİŞ Uğurlu.';
-
-  @override
-  String get requestRejected => 'SORĞU RƏDD EDİLDİ';
-
-  @override
-  String get userVerified => 'İSTİFADƏÇİ YOXLANIB! MAVİ Gənə VERİLİR.';
-
-  @override
-  String get featuredLimitError =>
-      'SİZ VİTRİNƏ YALNIZ 5 KİTAB ƏLAVƏ EDƏ BİLƏRSİNİZ.';
-
-  @override
-  String get addedToFeatured => 'KİTAB VİTRİNƏ ƏLAVƏ OLUNUB!';
-
-  @override
-  String get removedFromFeatured => 'KİTAB VİTRİNDƏN SİLİNDİ!';
-
-  @override
-  String get addNewPackage => 'YENİ PAKET ƏLAVƏ EDİN';
-
-  @override
-  String get editPackage => 'PAKETİ RƏDƏT EDİN';
-
-  @override
-  String get coinAmountHint => 'SİKKƏ MƏBLƏĞİ (MƏS: 100)';
-
-  @override
-  String get priceHint => 'QİYMƏT (TL) (MƏS: 39,99)';
-
-  @override
-  String get deleteConfirmation => 'Təsdiqi silin';
-
-  @override
-  String get packageDeleteWarning => 'BU PAKET MAĞAZADDAN SİLİNƏCƏK.';
-
-  @override
-  String get adminPanel => 'ADMIN PANEL';
-
-  @override
-  String get dashboard => 'DAŞPAŞA';
-
-  @override
-  String get sales => 'SATIŞ';
-
-  @override
-  String get payments => 'ÖDƏNİŞLƏR';
-
-  @override
-  String get approvals => 'TƏSDİQLƏR';
-
-  @override
-  String get store => 'MAĞAZA';
-
-  @override
-  String get showcase => 'VİTRİN';
-
-  @override
-  String get settings => 'AYARLAR';
-
-  @override
-  String get generalStatus => 'ÜMUMİ STATUS';
-
-  @override
-  String get totalRevenue => 'ÜMUMİ GƏLİR';
-
-  @override
-  String get totalExpense => 'ÜMUMİ XƏRC';
-
-  @override
-  String get netProfit => 'Xalis MƏNFƏT';
-
-  @override
-  String get totalSales => 'ÜMUMİ SATIŞ';
-
-  @override
-  String get paidRequests => 'ÖDƏNİLMİŞ SORAQLAR';
-
-  @override
-  String get databaseTools => 'MƏLUMAT BAZASI ALƏTLƏRİ';
-
-  @override
-  String get createTestData => 'TEST MƏLUMATLARI YARADIN (50 İSTİFADƏÇİ)';
-
-  @override
-  String get fixData => 'MÖVCUD MƏLUMATLARI DÜZƏLİN (Açar sözlər əlavə edin)';
-
-  @override
-  String get searchNameOrEmail => 'ADI VƏ YA E-MAİL AXTARIN';
-
-  @override
-  String get noRecordFound => 'HEÇ QEYD TAPILMADI.';
-
-  @override
-  String get noRequests => 'MÜRACİƏT YOXDUR.';
-
-  @override
-  String get noPendingRequests => 'GÖZLƏNƏN MÜRACİƏT YOXDUR.';
-
-  @override
-  String get noEmail => 'E-poçt YOXDUR';
-
-  @override
-  String get noPackagesAdd => 'PAKET YOXDUR. ƏLAVƏ (+)';
-
-  @override
-  String get codexCoin => 'CODEX COIN';
-
-  @override
-  String get searchBookTitle => 'KİTABIN ADINI AXTARIN...';
-
-  @override
-  String get bookNotFound => 'KİTAB TAPILMADI.';
-
-  @override
-  String showcaseNumber(int number) {
-    return 'Vitrin nömrəsi: $number';
-  }
-
-  @override
-  String get addToShowcase => 'VİTRİNƏ ƏLAVƏ EDİN';
-
-  @override
-  String get full5of5 => 'TAM (5/5)';
-
-  @override
-  String get appearanceLogo => 'GÖRÜNÜŞ VƏ LOGO';
-
-  @override
-  String get currentLogo => 'CARİ LOGO';
-
-  @override
-  String get uploadLogo => 'LOGO YÜKLƏ';
-
-  @override
-  String get resetToDefault => 'DEFULTA RESET EDİN';
-
-  @override
-  String logoSize(int size) {
-    return 'LOGO ÖLÇÜSÜ: ${size}px';
-  }
-
-  @override
-  String get themeColors => 'MÖVZUSUNDA RƏNGLƏR';
-
-  @override
-  String get primaryColor => 'Əsas Rəng';
-
-  @override
-  String get backgroundColor => 'FON RƏNGİ';
-
-  @override
-  String get pickColor => 'Rəng seçin';
-
-  @override
-  String get editorsChoice => 'REDAKTORUN SEÇİMİ';
-
-  @override
-  String get readNow => 'İNDİ OXUYUN';
-
-  @override
-  String get storiesOfTheDay => 'GÜNÜN HEKAYƏLƏRİ 📅';
-
-  @override
-  String get completedStoriesSection => 'TAMAMLANAN HEKAYƏLƏR ✅';
-
-  @override
-  String get codexPicks => 'KODEKS SEÇMƏLƏRİ ✨';
-
-  @override
-  String get immersiveStories => 'MÜDDƏTLİ HEKAYƏLƏR 😲';
-
-  @override
-  String get codexOriginals => 'CODEX ORİJİNALLARI';
-
-  @override
-  String get popularTrend => 'MƏŞHUR VƏ TRENDLİ';
-
-  @override
-  String get browseCategories => 'KATEQORİYALARI GÖZ EDİN';
-
-  @override
-  String get homeTab => 'Ev';
-
-  @override
-  String get exploreTab => 'KEŞFEDİN';
-
-  @override
-  String get writeTab => 'yaz';
-
-  @override
-  String get libraryTab => 'KİTABXANA';
-
-  @override
-  String get profileTab => 'PROFİL';
-
-  @override
-  String get codexAiEnabled => 'CODEX AI AKTİVDİR';
-
-  @override
-  String get aiRequirementTitle => '💡 Sistem Tələbləri';
-
-  @override
-  String get aiRequirementBody =>
-      'Codex AI, hekayə personajları ilə real vaxtda qarşılıqlı əlaqəyə imkan verən yüksək performanslı zəkadır. Ən yaxşı təcrübə üçün aşağıdakı xüsusiyyətləri tövsiyə edirik:';
-
-  @override
-  String get aiWarningRisk =>
-      '⚠️ Xəbərdarlıq: Aşağıdakı tələblərə cavab verən cihazlar gecikmə və ya gözlənilməz qəzalarla üzləşə bilər.';
-
-  @override
-  String get aiMinRam => '• Minimum 4GB RAM (6GB+ tövsiyə olunur)';
-
-  @override
-  String get aiGpuRequired => '• OpenCL dəstəyi ilə GPU';
-
-  @override
-  String get startAiChat => 'AI söhbətinə başlayın';
-
-  @override
-  String get writersOfWeek => 'HƏFTƏNİN YAZILARI';
-
-  @override
-  String get mostActive => 'ƏN AKTİV';
-
-  @override
-  String get continueReading => 'OXUMAYA DAVAM EDİN';
-
-  @override
-  String get whereYouLeftOff => 'Qaldığınız yer';
-
-  @override
-  String get noStories => 'Hələ hekayə yoxdur.';
-
-  @override
-  String get writersFlow => 'Yazıçılar axını';
-
-  @override
-  String get storyDownloading => 'Hekayə Endirilir...';
-
-  @override
-  String get downloadComplete => 'Yükləmə tamamlandı!';
-
-  @override
-  String get deleteConfirmationTitle => 'Silinsin?';
-
-  @override
-  String get deleteConfirmationBody => 'Bu hekayə cihazınızdan silinəcək.';
-
-  @override
-  String get downloadsDeleted => 'Yükləmələr Silindi.';
-
-  @override
-  String get addedToLibrary => 'Kitabxanaya əlavə edildi!';
-
-  @override
-  String get removedFromLibrary => 'Kitabxanadan silindi.';
-
-  @override
-  String get offlineWarning => 'İnternet və hekayə endirilmədi.';
-
-  @override
-  String get offlineSelectChapter => 'Oflayn Rejim: Zəhmət olmasa fəsil seçin.';
-
-  @override
-  String get noChapters => 'Hələ fəsil yoxdur.';
-
-  @override
-  String get chapter => 'Fəsil';
-
-  @override
-  String get chapters => 'Fəsillər';
-
-  @override
-  String get chapterNotDownloaded => 'Bu fəsil endirilməmişdir!';
-
-  @override
-  String get lockedChapter => 'Bağlı Fəsil';
-
-  @override
-  String get lockedContentWarning =>
-      'Bu Codex Original məzmunudur. Oxumaq üçün kilidi açmalısınız.';
-
-  @override
-  String get unlock => 'Kilidi aç';
-
-  @override
-  String get unlockCost => 'Qiymət: 5 qəpik';
-
-  @override
-  String get chapterUnlockedEnjoy => 'Fəsil Kilidi Açıldı! Zövq alın.';
-
-  @override
-  String get insufficientCoins => 'Kifayət qədər pul yoxdur';
-
-  @override
-  String get insufficientCoinsBody =>
-      'Kifayət qədər balansınız yoxdur. Mağazaya getmək?';
-
-  @override
-  String get goToStore => 'Mağazaya gedin';
-
-  @override
-  String get tipSent => 'Məsləhət göndərildi!';
-
-  @override
-  String get supportAuthor => 'Dəstək Müəllifi';
-
-  @override
-  String get supportAuthorBody =>
-      'Bu hekayəni bəyəndinizsə, müəllifə dəstək olmaq üçün Coins göndərə bilərsiniz.';
-
-  @override
-  String get likes => 'Bəyənir';
-
-  @override
-  String get comments => 'Şərhlər';
-
-  @override
-  String get views => 'baxışlar';
-
-  @override
-  String get readingTime => 'min oxu';
-
-  @override
-  String get offlineMode => 'Oflayn rejim';
-
-  @override
-  String get storyDownloadedOfflineMsg =>
-      'Bu hekayə endirilib. Oxumağa başlaya bilərsiniz.';
-
-  @override
-  String get deleteOfflineData => 'Hekayəni Sil (Oflayn Data)';
-
-  @override
-  String get noInternetOrStoryNotFound => 'İnternet və ya hekayə tapılmadı.';
-
-  @override
-  String get author => 'Müəllif';
-
-  @override
-  String get noSummary => 'Xülasə yoxdur.';
-
-  @override
-  String get summary => 'Xülasə';
-
-  @override
-  String get characters => 'Qəhrəmanlar';
-
-  @override
-  String get adultWarning => 'BÖYÜK (18+)';
-
-  @override
-  String get general => 'General';
-
-  @override
-  String get copyrightUnknown => 'Müəlliflik hüququ naməlumdur';
-
-  @override
-  String get startReading => 'Oxumağa başlayın';
-
-  @override
-  String get youMayAlsoLike => 'Siz də bəyənə bilərsiniz';
-
-  @override
-  String get cost5Coins => 'Qiymət: 5 qəpik';
-
-  @override
-  String get chapterUnlockedMsg => 'Fəsil Kilidi Açıldı! Zövq alın.';
-
-  @override
-  String get tipSentMsg => 'Məsləhət göndərildi!';
-
-  @override
-  String get downloadCompleteMsg => 'Yükləmə tamamlandı!';
-
-  @override
-  String get insufficientBalance => 'Qeyri-kafi BALANS';
-
-  @override
-  String get tipSentSuccess => 'TIP GÖNDƏRİLDİ! 🎉';
-
-  @override
-  String get chapterLockedTitle => 'Fəsil Kilidi';
-
-  @override
-  String get chapterLockedDesc =>
-      'Oxumaq üçün bu Codex Original fəslini açmalısınız.';
-
-  @override
-  String get unlockWith5Coins => '5 sikkə ilə kilidini açın';
-
-  @override
-  String get addInlineComment => 'Daxili Şərh əlavə edin';
-
-  @override
-  String get commentedText => 'Şərh edilmiş mətn:';
-
-  @override
-  String get yourComment => 'Şərhiniz:';
-
-  @override
-  String get writeYourOpinion => 'Fikirlərinizi yazın...';
-
-  @override
-  String get saveComment => 'Şərhi Saxla';
-
-  @override
-  String get inlineCommentSaved => 'Daxili şərh yadda saxlandı!';
-
-  @override
-  String get chapterComments => 'Fəsil şərhləri';
-
-  @override
-  String get inlineComments => 'Daxili Şərhlər';
-
-  @override
-  String get beFirstToComment => 'İlk şərh yazan siz olun!';
-
-  @override
-  String get noInlineComments =>
-      'Hələ daxili şərh yoxdur. Əlavə etmək üçün mətn seçin!';
-
-  @override
-  String get writeChapterComment => 'Şərhinizi yazın...';
-
-  @override
-  String get commentSent => 'Şərh göndərildi!';
-
-  @override
-  String get appearanceSettings => 'Görünüş Parametrləri';
-
-  @override
-  String get theme => 'Mövzu';
-
-  @override
-  String get dayTheme => 'gün';
-
-  @override
-  String get sepiaTheme => 'Sepiya';
-
-  @override
-  String get nightTheme => 'Gecə';
-
-  @override
-  String get fontSize => 'Şrift Ölçüsü';
-
-  @override
-  String get fontType => 'Şrift növü';
-
-  @override
-  String get defaultFont => 'Defolt';
-
-  @override
-  String get serifFont => 'Serif';
-
-  @override
-  String get monospaceFont => 'Tək fəza';
-
-  @override
-  String get supportWriterTitle => 'DƏSTƏK YAZICI 🎁';
-
-  @override
-  String get supportWriterDesc => 'Müəllifə təşəkkür etmək üçün pul göndərin.';
-
-  @override
-  String get editProfile => 'PROFİLİ EDİN';
-
-  @override
-  String get setProfilePic => 'Profil şəklini təyin edin';
-
-  @override
-  String get setCoverPic => 'Qapaq şəklini təyin edin';
-
-  @override
-  String get usernameError =>
-      'İstifadəçi adı ən azı 4 simvoldan ibarət olmalıdır və boşluq olmamalıdır.';
-
-  @override
-  String get basicInfo => 'ƏSAS MƏLUMAT';
-
-  @override
-  String get displayName => 'ADI GÖSTERİN';
-
-  @override
-  String get usernameLabel => 'USERNAME';
-
-  @override
-  String get bioLabel => 'BİO';
-
-  @override
-  String get details => 'ƏTRAFLI';
-
-  @override
-  String get location => 'YER';
-
-  @override
-  String get birthDateLabel => 'DOĞUM TARİXİ (GG-AA-YYYY)';
-
-  @override
-  String get writingStyle => 'Yazı tərzi';
-
-  @override
-  String get website => 'WEB SAYFASI';
-
-  @override
-  String get favGenre => 'Sevimli Janr';
-
-  @override
-  String get updateFullStory => 'Tam Hekayəni Yeniləyin';
-
-  @override
-  String get updated => 'Yenilənib!';
-
-  @override
-  String get writerWallet => 'Yazıçı Pulqabı 💰';
-
-  @override
-  String get pleaseLogin => 'Zəhmət olmasa daxil olun.';
-
-  @override
-  String get walletNotFound => 'Pul kisəsi datası tapılmadı.';
-
-  @override
-  String get activateWallet => 'Pulqabı aktivləşdirin';
-
-  @override
-  String get totalEarnings => 'Ümumi Qazanc';
-
-  @override
-  String get earned => 'Qazandı';
-
-  @override
-  String get commission => 'komissiya';
-
-  @override
-  String get net => 'xalis';
-
-  @override
-  String get withdrawMoney => 'Pul çıxarmaq';
-
-  @override
-  String get lastTransactions => 'Son əməliyyatlar';
-
-  @override
-  String get noTransactions => 'Hələ əməliyyat yoxdur.';
-
-  @override
-  String get boughtChapter => 'fəsil aldı';
-
-  @override
-  String get withdrawalRequest => 'Çıxarma sorğusu';
-
-  @override
-  String withdrawableAmount(double amount) {
-    return 'Çıxarılan: $amount ₺';
-  }
-
-  @override
-  String get fullName => 'Tam adı';
-
-  @override
-  String get iban => 'IBAN';
-
-  @override
-  String get amountTL => 'Məbləğ (TL)';
-
-  @override
-  String get submitRequest => 'Sorğu göndərin';
-
-  @override
-  String get requestReceived => 'Çıxarma sorğusu alındı!';
-
-  @override
-  String get newFollower => 'Yeni İzləyici 🎉';
-
-  @override
-  String get startedFollowingYou => 'səni izləməyə başladı!';
-
-  @override
-  String get unfollow => 'TAKİP EDİN';
-
-  @override
-  String get follow => 'İzləyin';
-
-  @override
-  String get weeklyRank => 'HƏFTƏLİK DƏRƏCƏ';
-
-  @override
-  String youAreRanked(int rank) {
-    return 'SİZ #$rank SIRADA OLUNUZ';
-  }
-
-  @override
-  String get readingStats => 'OXUMA Statistikası';
-
-  @override
-  String get words => 'SÖZLƏR';
-
-  @override
-  String get books => 'KİTABLAR';
-
-  @override
-  String get points => 'XALLAR';
-
-  @override
-  String get streak => 'İZLƏ';
-
-  @override
-  String get badgeCollection => 'NİŞAN KOLLEKSİYASI';
-
-  @override
-  String get favGenres => 'SEVDİYİM JANRLAR';
-
-  @override
-  String get viewTable => 'CƏDVƏLƏ BAXIN';
-
-  @override
-  String get stories => 'HEKAYƏLƏR';
-
-  @override
-  String get boards => 'LÖVLƏR';
-
-  @override
-  String get achievements => 'NAİLİLİKLƏR';
-
-  @override
-  String get about => 'HAQQINDA';
-
-  @override
-  String get addNewPhoto => 'YENİ FOTO ƏLAVƏ EDİN';
-
-  @override
-  String get uploading => 'Yüklənir...';
-
-  @override
-  String get boardEmpty => 'BOŞ';
-
-  @override
-  String get sharePhoto => 'FOTO PAYLAŞIN';
-
-  @override
-  String get writeDescription => 'Təsvir yazın...';
-
-  @override
-  String get fastUploadStarted => 'Sürətli yükləmə başladı...';
-
-  @override
-  String get success => 'UĞUR!';
-
-  @override
-  String get deletePhotoWarning => 'Bu foto lövhənizdən həmişəlik silinəcək.';
-
-  @override
-  String get photoDeleted => 'Foto silindi.';
-
-  @override
-  String get wordHunter => 'SÖZ OVÇU';
-
-  @override
-  String get chapterBeast => 'HƏYVAN FƏSİL';
-
-  @override
-  String get masterWriter => 'Usta Yazıçı';
-
-  @override
-  String get wordWizard => 'SÖZ SEHRANDASI';
-
-  @override
-  String get commentator => 'ŞƏRHÇİ';
-
-  @override
-  String get critic => 'TƏNQİDÇİ';
-
-  @override
-  String get phenomenon => 'FENOMEN';
-
-  @override
-  String get explorer => 'KƏŞFİYATÇI';
-
-  @override
-  String get streakCatcher => 'STRAK CATCHER';
-
-  @override
-  String get librarian => 'KİTABXANÇI';
-
-  @override
-  String noStoriesInCat(String category) {
-    return '\'$category\' içində hekayə yoxdur.';
-  }
-
-  @override
-  String get messages => 'Mesajlar';
-
-  @override
-  String get noMessagesYet => 'Hələ mesaj yoxdur.';
-
-  @override
-  String get searchUser => 'İstifadəçi axtar...';
-
-  @override
-  String get userNotFound => 'İstifadəçi tapılmadı';
-
-  @override
-  String get noChatHistory => 'Tarix yoxdur. Salam deyin! 👋';
-
-  @override
-  String get photoMessage => '📷 Şəkil';
-
-  @override
-  String get writeMessage => 'Mesaj yaz...';
-
-  @override
-  String get rooms => 'Otaqlar';
-
-  @override
-  String get pinnedMessages => 'Saxlanmış Mesajlar';
-
-  @override
-  String slowModeHint(int count) {
-    return 'Yavaş rejim aktivdir (${count}s)';
-  }
-
-  @override
-  String messageInRoomHint(String roomName) {
-    return 'Mesaj $roomName...';
-  }
-
-  @override
-  String get searchMessagesHint => 'Mesajlarda axtar...';
-
-  @override
-  String get channelType => 'Kanal Tipi';
-
-  @override
-  String get generalChannel => 'Ümumi (Hər kəs göndərə bilər)';
-
-  @override
-  String get announcementChannel => 'Elan Kanalı';
-
-  @override
-  String get onlyAdminsCanPost => 'Yalnız adminlər yaza bilər.';
-
-  @override
-  String get channelName => 'Kanal Adı';
-
-  @override
-  String get readingBuddy => 'Oxuyan Dost';
-
-  @override
-  String get matchModeClosed => 'Matç Rejimi Bağlıdır';
-
-  @override
-  String get matchModeDesc =>
-      'Sizinlə eyni kitabları oxuyan insanlarla tanış olmaq üçün uyğunluq sistemini aktivləşdirin.\n\nŞəkilləriniz və maraqlarınız kartınız kimi çıxış edəcək.';
-
-  @override
-  String get startMatching => 'Uyğunlaşmağa başlayın';
-
-  @override
-  String get whoAreYouLookingFor => 'Kimi axtarırsan?';
-
-  @override
-  String get everyone => 'Hər kəs';
-
-  @override
-  String get matchFound => '🔥 UYĞUN TAPILDI!';
-
-  @override
-  String matchedWith(String name) {
-    return 'Siz $name ilə uyğunlaşdınız!';
-  }
-
-  @override
-  String get startChattingDesc =>
-      'Siz Mesajlar ekranında söhbətə başlaya bilərsiniz.';
-
-  @override
-  String get keepSwiping => 'Sürüşməyə davam edin';
-
-  @override
-  String get writeMessageBtn => 'Mesaj Yaz';
-
-  @override
-  String get noOneLeft => 'Hələlik heç bir matç qalmayıb.';
-
-  @override
-  String noOneInCat(String category) {
-    return '$category-da heç kim tapılmadı.';
-  }
-
-  @override
-  String get resetHistoryRetry => 'Tarixçəni sıfırlayın və yenidən cəhd edin';
-
-  @override
-  String get sameBookReason => 'Eyni Kitabı Oxumaq 📖';
-
-  @override
-  String get commonInterestsReason => 'Ümumi Maraqlar 🎭';
-
-  @override
-  String get discoverNewReason => 'Yeni birini kəşf edin 👋';
-
-  @override
-  String get myLibrary => 'MƏNİM KİTABXANAM';
-
-  @override
-  String get downloads => 'YÜKLƏMƏLƏR';
-
-  @override
-  String get libraryEmpty =>
-      'Kitabxana boşdur.\nExplore-dan hekayələr əlavə edin!';
-
-  @override
-  String get downloadsEmpty =>
-      'Yükləmə yoxdur.\nHekayə təfərrüatlarından yükləyə bilərsiniz.';
-
-  @override
-  String get deletingAllNotifications => 'Bütün bildirişlər silinir...';
-
-  @override
-  String get noNotificationsToDelete => 'Silinəcək bildiriş yoxdur.';
-
-  @override
-  String notificationsDeletedSuccess(int count) {
-    return '$count bildirişləri silindi.';
-  }
-
-  @override
-  String deleteError(String error) {
-    return 'Silinmə xətası: $error';
-  }
-
-  @override
-  String get notifications => 'Bildirişlər';
-
-  @override
-  String get deleteAllConfirm => 'Hamısını Sil';
-
-  @override
-  String get deleteAllWarning => 'Bütün bildirişlər silinəcək. əminsən?';
-
-  @override
-  String get profileInfoMissing =>
-      'Profil məlumatı yoxdur. Bildiriş qeydiyyatı xətası.';
-
-  @override
-  String get noNotifications => 'Hələ bildiriş yoxdur.';
-
-  @override
-  String get newChapterPrefix => 'Yeni Fəsil:';
-
-  @override
-  String get newInlineCommentTitle => 'Yeni Daxil Şərh 💬';
-
-  @override
-  String commentedOnSelection(String name) {
-    return '$name seçiminizi şərh etdi.';
-  }
-
-  @override
-  String get deleteAccountWarning =>
-      '30 gün ərzində daxil olsanız, hesabınızı bərpa edə bilərsiniz.\n30 gündən sonra bütün məlumatlar həmişəlik silinəcək.';
-
-  @override
-  String get continueBtn => 'DAVAM EDİN';
-
-  @override
-  String get securityCheck => 'TƏHLÜKƏSİZLİK YOXLANIŞI';
-
-  @override
-  String get enterPasswordConfirm => 'Təsdiq etmək üçün parol daxil edin.';
-
-  @override
-  String get verificationRequest => 'DOĞRULAMA SORĞU';
-
-  @override
-  String get verificationRequestDesc =>
-      'Hesabınızın orijinal və diqqətəlayiq olduğunu təsdiq edirsiniz?\n\nİdarəetmə Panelində sorğu yaradılacaq.';
-
-  @override
-  String get submitApplication => 'ƏRİZƏNİ TƏQDİM EDİN';
-
-  @override
-  String get applicationSent => 'Ərizə uğurla göndərildi!';
-
-  @override
-  String get verifiedAccount => 'YOXLANMIŞ HESAB';
-
-  @override
-  String get applicationUnderReview => 'MÜRACİƏT BAXILIR';
-
-  @override
-  String get requestVerification => 'DOĞRULAMA TƏLƏB EDİN';
-
-  @override
-  String get account => 'HESAB';
-
-  @override
-  String get logout => 'ÇIXIŞ';
-
-  @override
-  String get codexStore => 'Codex Mağazası 💎';
-
-  @override
-  String get webPaymentNotSupported => 'Veb Ödənişi Dəstəklənmir';
-
-  @override
-  String get useMobileForCoins =>
-      'Sikkələr almaq və ya reklamlara baxmaq üçün mobil tətbiqimizdən istifadə edin.';
-
-  @override
-  String get paymentFailed => 'Ödəniş alınmadı.';
-
-  @override
-  String coinsLoadedSuccess(int amount) {
-    return 'Uğurlar! $amount Sikkələr yükləndi.';
-  }
-
-  @override
-  String get freeCoin => 'Pulsuz sikkə';
-
-  @override
-  String get watchAdEarnCoin => 'Reklama baxın, 1 qəpik qazanın!';
-
-  @override
-  String get watch => 'BAXIN';
-
-  @override
-  String get googlePlayPackages => 'Google Play Paketləri';
-
-  @override
-  String get appStorePackages => 'Tətbiq Mağazası Paketləri';
-
-  @override
-  String get productNotFound => 'Məhsul tapılmadı.';
-
-  @override
-  String get storeConnectionFailed => 'Mağaza bağlantısı uğursuz oldu.';
-
-  @override
-  String get leaderboard => 'Liderlər lövhəsi 🏆';
-
-  @override
-  String get metricWord => 'Söz';
-
-  @override
-  String get metricRating => 'Reytinq';
-
-  @override
-  String get metricFollower => 'İzləyici';
-
-  @override
-  String shareImageText(String url) {
-    return 'Bunu Codex proqramında yoxlayın: $url';
-  }
-
-  @override
-  String get ended => 'BİTİRİLDİ';
-
-  @override
-  String get continueReadingBtn => 'Oxumağa Davam et';
-
-  @override
-  String get newMatchGreeting => 'Bu Match var! Salam deyin 👋';
-
-  @override
-  String get ongoing => 'Davam edir';
-
-  @override
-  String get newStory => 'Yeni Hekayə';
-
-  @override
-  String get categorySelectLabel => 'Kateqoriya seçimi';
-
-  @override
-  String get youngAdult => 'Gənc Yetkin';
-
-  @override
-  String get newAdult => 'Yeni Yetkin';
-
-  @override
-  String get adult => 'Yetkin';
-
-  @override
-  String get createStoryTitle => 'Hekayə yaradın';
-
-  @override
-  String get createButton => 'Yaradın';
-
-  @override
-  String get coverSelect => 'Qapaq seçin';
-
-  @override
-  String get pickCategory => 'Kateqoriya seçin';
-
-  @override
-  String get addCharacterLabel => 'Xarakter əlavə edin';
-
-  @override
-  String get targetAudienceLabel => 'Hədəf Auditoriya';
-
-  @override
-  String get descriptionIntroLabel => 'Giriş / Təsvir';
-
-  @override
-  String get aiIntroButton => 'AI ilə giriş yazın';
-
-  @override
-  String get introHint => 'Hekayənizi qısaca təqdim edin...';
-
-  @override
-  String get addTagLabel => 'Tag əlavə edin';
-
-  @override
-  String get copyrightsLabel => 'Müəllif hüquqları';
-
-  @override
-  String get copyrightTypeLabel => 'Müəlliflik hüququ növü';
-
-  @override
-  String get copyrightAcceptLabel =>
-      'Müəllif hüquqları və qaydaları qəbul edirəm.';
-
-  @override
-  String get searchHint => 'Kitab, mövzu və ya etiket axtarın...';
-
-  @override
-  String categorySearchHint(String categoryName) {
-    return 'Axtar $categoryName...';
-  }
-
-  @override
-  String get works => 'işləyir';
-
-  @override
-  String get woman => 'qadın';
-
-  @override
-  String get man => 'Adam';
-
-  @override
-  String get startChatting => 'Söhbətə başlayın';
-
-  @override
-  String get matchScreenTitle => 'Uyğun Ekran';
-
-  @override
-  String get filter => 'Filtr';
-
-  @override
-  String get noMatchesLeft => 'Uyğunluq Qalmadı';
-
-  @override
-  String noMatchesFilter(String gender) {
-    return '$gender daxilində uyğunluq yoxdur';
-  }
-
-  @override
-  String get resetHistory => 'Tarixçəni sıfırlayın';
-
-  @override
-  String get notSpecified => 'Müəyyən edilməyib';
-
-  @override
-  String get catAction => 'Fəaliyyət';
-
-  @override
-  String get catSciFi => 'Elmi fantastika';
-
-  @override
-  String get catDystopia => 'Distopiya';
-
-  @override
-  String get catFantasy => 'Fantaziya';
-
-  @override
-  String get catTeen => 'Yeniyetmə fantastika';
-
-  @override
-  String get catChickLit => 'ChickLit';
-
-  @override
-  String get catThriller => 'Triller';
-
-  @override
-  String get catMystery => 'Sirr';
-
-  @override
-  String get catHorror => 'Dəhşət';
-
-  @override
-  String get catWerewolf => 'canavar';
-
-  @override
-  String get catNonFiction => 'Qeyri-bədii ədəbiyyat';
-
-  @override
-  String get catHumor => 'Yumor';
-
-  @override
-  String get catParanormal => 'paranormal';
-
-  @override
-  String get catRomance => 'Romantika';
-
-  @override
-  String get catSpiritual => 'Mənəvi';
-
-  @override
-  String get catPoetry => 'Şeir';
-
-  @override
-  String get catHistorical => 'Tarixi fantastika';
-
-  @override
-  String get catVampire => 'vampir';
-
-  @override
-  String get catLiterary => 'Ədəbi fantastika';
-
-  @override
-  String get catFanfic => 'Fanfik';
-
-  @override
-  String get catDrama => 'Dram';
-
-  @override
-  String get catFuturistic => 'Futuristik';
-
-  @override
-  String get catClassics => 'Klassiklər';
-
-  @override
-  String get catBiography => 'Bioqrafiya';
-
-  @override
-  String get catPhilosophy => 'Fəlsəfə';
-
-  @override
-  String get catNovella => 'novella';
-
-  @override
-  String get cantStopReading => 'Oxumağı dayandıra bilmirəm';
-
-  @override
-  String get home => 'Ev';
-
-  @override
-  String get explore => 'Araşdırın';
-
-  @override
-  String get write => 'yaz';
-
-  @override
-  String get library => 'Kitabxana';
-
-  @override
-  String get profile => 'Profil';
-
-  @override
-  String get writersOfTheWeek => 'Həftənin Yazıçıları';
-
-  @override
-  String get downloaded => 'Endirildi';
-
-  @override
-  String get emptyLibrary =>
-      'Kitabxana boşdur. Explore-dan yeni hekayələr əlavə edin.';
-
-  @override
-  String get emptyDownloads => 'Hələ heç bir hekayə endirilməmişdir.';
-
-  @override
-  String get sendTip => 'İpucu Göndər';
-
-  @override
-  String get profileTitle => 'Profil';
-
-  @override
-  String get followers => 'izləyici';
-
-  @override
-  String get following => 'İzləyir';
-
-  @override
-  String get readingLists => 'KOLLEKSİYALAR';
-
-  @override
-  String get aboutMe => 'Haqqımda';
-
-  @override
-  String get joined => 'Qoşuldu';
-
-  @override
-  String get logOut => 'ÇIXIŞ';
-
-  @override
-  String get deleteAccount => 'Hesabı Sil';
-
-  @override
-  String get noWorksYet => 'Hələ heç bir əsər paylaşılmayıb.';
-
-  @override
-  String get noReadingLists => 'Hələ oxu siyahıları yaradılmayıb.';
-
-  @override
-  String get editProfileTitle => 'Profili redaktə edin';
-
-  @override
-  String get changeProfilePhoto => 'Profil şəklini dəyişin';
-
-  @override
-  String get changeCoverPhoto => 'Qapaq şəklini dəyişdirin';
-
-  @override
-  String get enterUsername => 'İstifadəçi adını daxil edin';
-
-  @override
-  String get bioHint => 'Özünüzü qısaca təsvir edin...';
-
-  @override
-  String get websiteHint => 'Veb sayt və ya sosial media bağlantısı';
-
-  @override
-  String get locationHint => 'Şəhər, Ölkə';
-
-  @override
-  String get saveChanges => 'Dəyişiklikləri Saxla';
-
-  @override
-  String get profileUpdated => 'Profil uğurla yeniləndi!';
-
-  @override
-  String get uploadingImage => 'Şəkil yüklənir...';
-
-  @override
-  String get imageUploadError => 'Şəkil yüklənərkən xəta baş verdi.';
-
-  @override
-  String get enterValidUrl => 'Lütfən, etibarlı URL daxil edin.';
-
-  @override
-  String get createdBoards => 'Yaradılmış lövhələr';
-
-  @override
-  String get earnedBadges => 'Qazanılmış Nişanlar';
-
-  @override
-  String get totalPoints => 'Ümumi xallar';
-
-  @override
-  String get userBio => 'İstifadəçi Bio';
-
-  @override
-  String get noBadgesYet => 'Hələ heç bir nişan alınmayıb.';
-
-  @override
-  String get supportButton => 'Dəstək';
-
-  @override
-  String get sendGift => 'Hədiyyə Göndər';
-
-  @override
-  String get gift => 'Hədiyyə';
-
-  @override
-  String get supportConfirmTitle => 'Dəstək Yazıçısı';
-
-  @override
-  String get supportConfirmMsg =>
-      'Bu hekayəni dəstəkləmək üçün Coins göndərmək istərdinizmi?';
-
-  @override
-  String get giftSentThanks => 'Dəstəyiniz üçün təşəkkür edirik! 🎁';
-
-  @override
-  String get onlineStatus => 'Onlayn';
-
-  @override
-  String get offlineStatus => 'Oflayn';
-
-  @override
-  String get typingStatus => 'Yazılır...';
-
-  @override
-  String lastSeen(String time) {
-    return 'Son görünmə: $time';
-  }
-
-  @override
-  String get typeSomething => 'Nəsə yazın...';
-
-  @override
-  String get deleteChatTitle => 'Söhbəti silin';
-
-  @override
-  String get deleteChatConfirm => 'Bu söhbət həmişəlik silinəcək. əminsən?';
-
-  @override
-  String get blockUserTitle => 'İstifadəçini bloklayın';
-
-  @override
-  String get blockUserConfirm =>
-      'Bu istifadəçini bloklamaq istədiyinizə əminsiniz?';
-
-  @override
-  String get muteNotifications => 'Bildirişləri susdurun';
-
-  @override
-  String get unmuteNotifications => 'Bildirişlərin səsini aktivləşdirin';
-
-  @override
-  String get yesterday => 'Dünən';
-
-  @override
-  String get audioMessage => 'Audio Mesaj';
-
-  @override
-  String get videoMessage => 'video';
-
-  @override
-  String get fileMessage => 'Fayl';
-
-  @override
-  String get markAllRead => 'Hamısını oxunmuş kimi qeyd edin';
-
-  @override
-  String get clearAll => 'Hamısını Sil';
-
-  @override
-  String get notificationSettings => 'Bildiriş Parametrləri';
-
-  @override
-  String newFollowerNotif(String name) {
-    return '$name sizi izləməyə başladı.';
-  }
-
-  @override
-  String likedStoryNotif(String name, String storyTitle) {
-    return '$name hekayənizi bəyəndim: $name';
-  }
-
-  @override
-  String commentedNotif(String name) {
-    return '$name hekayənizi şərh etdi.';
-  }
-
-  @override
-  String newChapterNotif(String storyTitle) {
-    return 'Yeni Fəsil';
-  }
-
-  @override
-  String get systemMessage => 'Sistem Mesajı';
-
-  @override
-  String get earlier => 'Əvvəllər';
-
-  @override
-  String get newNotif => 'Yeni';
-
-  @override
-  String get monthlyRank => 'Aylıq Reytinq';
-
-  @override
   String get allTimeRank => 'Bütün zamanlar';
 
   @override
-  String get topWriters => 'Ən Yaxşı Yazıçılar';
+  String get altMenudeki => 'Alt menyuda';
 
   @override
-  String get topReaders => 'Ən çox oxuyanlar';
+  String get altin => 'Qızıl';
 
   @override
-  String get rankColumn => 'Rütbə';
-
-  @override
-  String get scoreColumn => 'Hesab';
-
-  @override
-  String get userColumn => 'İstifadəçi';
-
-  @override
-  String get retention => 'Saxlama';
-
-  @override
-  String get audience => 'Tamaşaçılar';
-
-  @override
-  String get avgReadingTime => 'Ort. Oxuma vaxtı';
-
-  @override
-  String get readerRetention => 'Oxucu Saxlanması';
-
-  @override
-  String get ageGroups => 'Yaş Qrupları';
-
-  @override
-  String get dailyReadsTitle => 'Gündəlik Oxumalar (Son 14 Gün)';
-
-  @override
-  String get noDailyData => 'Hələ gündəlik məlumat yoxdur.';
-
-  @override
-  String get dailyDataDesc =>
-      'Oxumalar başlayan kimi burada tarixə əsaslanan qrafiki görəcəksiniz.';
-
-  @override
-  String get noReadingData => 'Hələ oxuma məlumatları yoxdur.';
-
-  @override
-  String get readingDataDesc => 'Oxucular fəsilləri oxuduqca qrafik görünəcək.';
-
-  @override
-  String get realReadingStats => 'Fəsil üzrə real oxu statistikası';
-
-  @override
-  String get noAudienceData => 'Tamaşaçı məlumatları kifayət deyil.';
-
-  @override
-  String get audienceDataDesc => 'Məlumat auditoriya artdıqca görünəcək.';
-
-  @override
-  String get writerSubscription => 'Yazıçı Abunəliyi';
-
-  @override
-  String get subscribe => 'ABUNƏ OLUN';
-
-  @override
-  String get subscribed => 'Abunə oldu';
-
-  @override
-  String subscriptionInfo(int amount) {
-    return 'Abunəlik: $amount Coins / Ay';
-  }
-
-  @override
-  String get subscribeConfirm => 'Abunə olmaq istəyirsiniz?';
-
-  @override
-  String subscribeDesc(String name, int amount) {
-    return 'Aylıq abunə olmaqla müəllifə $name dəstək olun.\n\nQiymət: $name Sikkələr';
-  }
-
-  @override
-  String get insufficientCoinsSub => 'Qeyri-kafi balans. Mağazaya getmək?';
-
-  @override
-  String get subscriptionSuccess => 'Uğurla Abunə Olun!';
-
-  @override
-  String get subscriptionRevenue => 'Gəlir üstünlüyündən faydalanmaq';
-
-  @override
-  String get shareQuote => 'Sitat paylaşın';
-
-  @override
-  String get shareAsImage => 'Şəkil kimi paylaşın';
-
-  @override
-  String get shareOnInstagram => 'Paylaşın';
-
-  @override
-  String quoteFromStory(String storyTitle) {
-    return '$storyTitle-dən sitat...';
-  }
-
-  @override
-  String get codexOriginal => 'CODEX ORIGINAL';
-
-  @override
-  String get subscriptionApply => 'Abunəçi Müəllif Tətbiqi';
-
-  @override
-  String get subscriptionActive => 'Abunəlik Aktivdir';
-
-  @override
-  String get subscriptionPending => 'Abunə Müraciəti Gözlənir';
-
-  @override
-  String get subscriptionDialogTitle => 'ABUNƏ MÜRACİƏT';
-
-  @override
-  String get subscriptionRequirementMsg =>
-      'Gəlir qazanmaq və abunəlikləri açmaq üçün siz cavab verməlisiniz:';
-
-  @override
-  String get subscriptionRequirement1 => 'Ən azı 1 kitab nəşr edin';
-
-  @override
-  String get subscriptionRequirement2 => '10.000 ümumi oxunuş';
-
-  @override
-  String get verificationRequirement3 => '1000 İzləyici';
-
-  @override
-  String get verificationRequirementMsg =>
-      'Doğrulanmış Nişan (Mavi Gənə) üçün aşağıdakıları yerinə yetirməlisiniz:';
-
-  @override
-  String get verificationApply => 'Hesab Doğrulama Tətbiqi';
-
-  @override
-  String get verificationPending => 'Doğrulama Müraciəti Gözlənir';
-
-  @override
-  String get verificationActive => 'Doğrulanmış Hesab';
-
-  @override
-  String get sendApplication => 'ƏRİZƏNİ TƏQDİM EDİN';
-
-  @override
-  String get cleanupFeatured => 'Etibarsız GİRİŞLƏRİ TƏMİZ EDİN';
-
-  @override
-  String cleanupFeaturedSuccess(int count) {
-    return 'Təmizlənmiş $count etibarsız girişlər.';
-  }
-
-  @override
-  String subscribeAuthorTitle(String name) {
-    return '$name abunə olun!';
-  }
-
-  @override
-  String get subscribeBenefit =>
-      'Eksklüziv məzmuna daxil olun və müəllifinizi dəstəkləyin.';
-
-  @override
-  String get startSubscription => 'ABUNƏ OLMAYA BAŞLAYIN';
-
-  @override
-  String get searchPlaceholder => 'Kitab və ya müəllif axtarın...';
-
-  @override
-  String get noResultsFound => 'Heç bir nəticə tapılmadı';
-
-  @override
-  String get offlineSyncError => 'Oflayn data sinxronizasiyası alınmadı.';
-
-  @override
-  String get minWithdrawLimit => 'Minimum geri çəkilmə limiti';
-
-  @override
-  String get minWithdrawLimitShort => 'Min. geri çəkilmək';
-
-  @override
-  String get insufficientLimit => 'Qeyri-kafi Limit';
-
-  @override
-  String get giftAndSales => 'Hədiyyələr və Fəsil Satışı';
-
-  @override
-  String get subscriptionEarnings => 'Abunəlik qazancı';
-
-  @override
-  String get grossEarnings => 'Ümumi qazanc:';
-
-  @override
-  String get deductionRate => 'Çıxarma dərəcəsi:';
-
-  @override
-  String get netEarnings => 'Xalis mənfəət:';
-
-  @override
-  String get subscriptionIncome => 'Abunəlik gəliri';
-
-  @override
-  String get chapterSaleIncome => 'Fəsil Satışdan Gəlir';
-
-  @override
-  String get unknownReader => 'Naməlum Oxucu';
-
-  @override
-  String get globalPaymentInfo => 'Swift / Payoneer / Pulqabı ID';
-
-  @override
-  String get sponsoredAd => 'Sponsorlu reklam';
-
-  @override
-  String get adDescription => 'Premium əldə etməklə reklamları silin!';
-
-  @override
-  String get lookNow => 'İndi yoxlayın';
-
-  @override
-  String crossedPathMsg(String roadName) {
-    return '$roadName-da yollarınızı kəsdiniz';
-  }
-
-  @override
-  String get reportUser => 'İstifadəçini bildirin';
-
-  @override
-  String get reportReasonDesc => 'Səbəbinizi bildirin:';
-
-  @override
-  String get reason => 'Səbəb...';
-
-  @override
-  String get userUnblocked => 'İstifadəçi blokdan çıxarıldı.';
-
-  @override
-  String get youBlockedThisUser =>
-      'Siz bu istifadəçini blokladınız. Mesaj göndərmək mümkün deyil.';
-
-  @override
-  String get editMessage => 'Redaktə et';
-
-  @override
-  String get deleteMessage => 'Mesajı Sil';
-
-  @override
-  String get replyMessage => 'Cavab verin';
-
-  @override
-  String get messageDeleted => 'Bu mesaj silindi';
-
-  @override
-  String get messageEdited => '(redaktə edilmiş)';
-
-  @override
-  String get you => 'sən';
-
-  @override
-  String get privacyPolicyTitle => 'Məxfilik Siyasəti';
-
-  @override
-  String get termsOfUseTitle => 'İstifadə şərtləri';
-
-  @override
-  String get privacyPolicyContent =>
-      'MƏXFİLLİK SİYASƏTİ VƏ MƏLUMATLARIN QORUNMASI\nSon yeniləmə: 27 dekabr 2025-ci il\n\n1. GİRİŞ\nCodex (\"Tətbiq\", \"Biz\"), istifadəçilərimizin (\"İstifadəçi\", \"Siz\") məxfiliyini qorumağa sadiqdir. Bu Məxfilik Siyasəti mobil tətbiqimizdən istifadə etdiyiniz zaman şəxsi məlumatlarınızın necə toplandığını, emal edildiyini, saxlandığını və paylaşıldığını ətraflı izah edir.\n\n2. MƏLUMAT TOPLANIB\nXidmətlərimizi təmin etmək və təkmilləşdirmək üçün biz aşağıdakı məlumat növlərini toplayırıq:\n\nA. Təqdim etdiyiniz məlumat:\n• Hesab Məlumatı: E-poçt ünvanı, İstifadəçi adı, Parol (şifrələnmiş) və qeydiyyat zamanı təqdim olunan Profil Şəkili.\n• İstifadəçi Məzmunu (UGC): Yazılan hekayələr, kitablar, fəsil məzmunu, şərhlər, daxili şərhlər və yaradılmış oxu siyahıları.\n• Ünsiyyət: Dəstək komandamızla yazışmalar.\n\nB. Avtomatik Toplanan Məlumat:\n• Cihaz Məlumatı: Cihaz modeli, əməliyyat sistemi versiyası, unikal cihaz identifikatorları (Cihaz ID), IP ünvanı.\n• İstifadə Məlumatı: Oxuma müddəti, baxılan səhifələr, kliklər, qarşılıqlı əlaqə və proqramdaxili naviqasiya tarixçəsi.\n• Məkan Məlumatı: Ümumi yer məlumatları (ölkə/şəhər səviyyəsi) analitika üçün istifadə edilə bilər (dəqiq GPS izləmə yoxdur).\n\n3. MƏLUMATLARIN İSTİFADƏ MƏQSƏDİ\nToplanmış məlumatları aşağıdakı məqsədlər üçün istifadə edirik:\n• Xidmət Təminatı: Əsas funksiyaları təmin etmək (hekayələri oxumaq/yazmaq).\n• Fərdiləşdirmə: Maraqlarınıza uyğun kitabları tövsiyə etmək və müvafiq reklamları göstərmək üçün.\n• Təhlükəsizlik: Fırıldaqçılığın qarşısını almaq üçün spam məzmununu bloklayın və hesaba girişi təhlükəsiz edin.\n• Analitika: Tətbiq performansını ölçmək və səhvləri düzəltmək üçün.\n• Hüquqi öhdəliklər: Hüquqi sorğulara cavab vermək.\n\n4. ÜÇÜNCÜ TƏRƏF XİDMƏTLƏRİ VƏ PAYLAŞIM\nMəlumatlarınız tətbiqin işləməsi üçün aşağıdakı etibarlı üçüncü tərəf xidmət təminatçıları ilə paylaşıla bilər:\n\n• Google Firebase:\n  - Doğrulama: Təhlükəsiz şəxsiyyət identifikasiyası üçün.\n  - Firestore & Storage: Məlumatlarınızı və şəkillərinizi buludda saxlamaq üçün.\n  - Analitika: İstifadə statistikasını anonim şəkildə təhlil etmək.\n  - Crashlytics: Tətbiq qəzası hesabatlarını araşdırmaq üçün.\n\n• Google AdMob:\n  - Tətbiqdə fərdiləşdirilmiş reklamlara xidmət göstərmək üçün cihaz identifikatorlarından (Reklam ID) istifadə edir.\n\n5. MƏLUMATLARIN TƏHLÜKƏSİZLİYİ\nMəlumatlarınız sənaye standartı təhlükəsizlik protokolları (SSL/TLS şifrələməsi) ilə qorunur və təhlükəsiz Firebase serverlərində saxlanılır. Bununla belə, internet üzərindən heç bir ötürmə 100% təhlükəsizliyə zəmanət verə bilməz.\n\n6. UŞAQLARIN MƏXSİLİYİ\nTətbiqimiz 13 yaşından kiçik uşaqlar üçün nəzərdə tutulmayıb. 13 yaşından kiçik uşaqdan bilərəkdən şəxsi məlumat topladığımızı aşkar etsək, onu dərhal siləcəyik.\n\n7. MƏLUMATLARIN SİLİNMƏSİ (HESABIN SİLİNMƏSİ)\nİstifadəçilər istənilən vaxt Parametrlərdə \"Hesabı Sil\" seçimindən istifadə edərək öz hesablarını və bütün şəxsi məlumatlarını həmişəlik silə bilərlər. Silinmə prosesi geri dönməzdir və bütün məzmun (hekayələr, şərhlər) verilənlər bazasından silinir və ya anonimləşdirilir.\n\n8. BİZİMLE ƏLAQƏ EDİN\nBu siyasətlə bağlı suallarınız varsa, bizimlə əlaqə saxlayın:\nE-poçt: hello@codexstories.com';
-
-  @override
-  String get termsOfUseContent =>
-      'İSTİFADƏ ŞƏRTLƏRİ (EULA)\nSon yeniləmə: 27 dekabr 2025-ci il\n\n1. TARAFLAR VƏ QƏBUL\nBu İstifadə Şərtləri Codex tətbiqini (\"İstifadəçi\") və Codex (\"Şirkət\") yükləyən və istifadə edən hər kəs arasında məcburi müqavilədir. Tətbiqdən istifadə etməklə siz bu şərtlərlə razılaşırsınız.\n\n2. HESABIN TƏHLÜKƏSİZLİYİ\n• İstifadəçilər öz hesablarının təhlükəsizliyinə görə məsuliyyət daşıyırlar.\n• Parolun paylaşılması qəti qadağandır.\n• Başqalarının adından hesabların yaradılmasına və ya təqlid hesablarına icazə verilmir.\n\n3. MƏZMUN SİYASƏTİ VƏ İSTİFADƏÇİ DAVRANIŞI (UGC)\nCodex istifadəçilərə məzmun yaratmağa imkan verir. Aşağıdakı hərəkətlər QƏTİ QADAĞANDIR və hesabın daimi bağlanması (qadağa) ilə nəticələnəcək:\n\nA. Qadağan olunmuş Məzmun:\n• Nifrət Nitqi: İrqi, dini, cinsi, cinsi oriyentasiyası və ya etnik mənşəyinə görə ayrı-seçkilik və təhqir.\n• Zorakılıq və Zorbalıq: Təhdidlər, təqiblər, intihara təşviq və ya həddindən artıq zorakılıq ehtiva edən mətnlər.\n• Pornoqrafiya: Açıq cinsi materiallar və uşaq istismarı ilə bağlı hər hansı məzmun.\n• Qeyri-qanuni fəaliyyətlər: Narkotik ticarəti, silah satışı və ya cinayətə təhrik.\n\nB. Spam və Manipulyasiya:\n• Təkrarlanan şərhlər, saxta oxunma sayları və ya sistem manipulyasiyası.\n\n4. ƏQLİ MÜLKİYYƏT VƏ MÜƏLLİF HÜQUQU\n• Müəllif Hüquqları: Codex-də yazılmış hekayələrin və kitabların müəllif hüquqları 100% SİZƏ AİDDİR. Codex işinizə heç bir sahiblik iddia etmir.\n• Lisenziya Qrantı: Tətbiqə məzmun yükləməklə siz Codex-ə bu məzmunu proqram daxilində göstərmək, dərc etmək, təbliğ etmək və saxlamaq üçün dünya miqyasında, royaltisiz lisenziya verirsiniz.\n• Müəllif Hüquqlarının Pozulması: Başqasının işinin icazəsiz surətini çıxarmaq (plagiat) qadağandır. Hüququ pozan məzmun silinəcək və təkrar qanun pozucularının hesabları bağlanacaq.\n\n5. ABUNƏ VƏ VİRTUAL MƏHSULLAR (SİKKƏLƏR)\n• Sikkə Sistemi: Tətbiqdə satın alınan \"Sikkələr\" real valyuta deyil, virtual məhsullardır.\n• Pulun qaytarılması siyasəti: Rəqəmsal malların xarakterinə görə, sikkə alışları geri qaytarılmır.\n• Qazanc Modeli: Müəlliflər Kodeks tərəfindən müəyyən edilmiş qaydalar və həddlər çərçivəsində abunə sistemi vasitəsilə qazanılan ödənişləri tələb edə bilərlər.\n\n6. MƏNDDƏT\nTətbiq \"OLDUĞU KİMİ\" təqdim olunur. Codex fasiləsiz və ya səhvsiz işləməyə və ya məlumatların bütün itkilərdən qorunmasına zəmanət vermir. Codex istifadəçi tərəfindən paylaşılan məzmuna görə məsuliyyət daşımır.\n\n7. DƏYİŞİKLƏR\nCodex bu şərtləri istənilən vaxt yeniləmək hüququnu özündə saxlayır. Əsas dəyişikliklər ərizə daxilində bildiriləcək.';
-
-  @override
-  String get genreTraveler => 'Janr Səyyahı';
-
-  @override
-  String get marathonRunner => 'Marafon Qaçışçısı';
-
-  @override
-  String get speedReader => 'Sürətli oxuyucu';
-
-  @override
-  String get libraryWorm => 'Kitabxana qurdu';
-
-  @override
-  String get loyalReader => 'Sadiq Oxucu';
-
-  @override
-  String get consistencyKing => 'Davamlılıq Kralı';
-
-  @override
-  String get bestSeller => 'Best Seller';
-
-  @override
-  String get lordOfWords => 'Sözlərin Rəbbi';
-
-  @override
-  String get firstStep => 'İlk addım';
-
-  @override
-  String get sharer => 'Paylaşıcı';
-
-  @override
-  String get patron => 'Patron';
-
-  @override
-  String get founder => 'Qurucu üzvü';
-
-  @override
-  String get level => 'Səviyyə';
-
-  @override
-  String get locked => 'QİLİFLİ';
-
-  @override
-  String get writersOfTheDay => 'Günün yazıçıları';
-
-  @override
-  String get noCommentsYet => 'Hələ şərh yoxdur.';
-
-  @override
-  String get storyWorld => 'Hekayə Dünyası';
-
-  @override
-  String get exploreStoryWorld => 'Hekayə Dünyasını araşdırın';
-
-  @override
-  String get worldAndGlossary => 'Dünya və Sözlük';
-
-  @override
-  String get timeline => 'Zaman qrafiki';
-
-  @override
-  String get addCharacter => 'Xarakter əlavə edin';
-
-  @override
-  String get editCharacter => 'Xarakteri redaktə edin';
-
-  @override
-  String get charNameLabel => 'ad';
-
-  @override
-  String get charRoleLabel => 'Rol (Məs: Qəhrəman)';
-
-  @override
-  String get charDescLabel => 'Xüsusiyyətlər/Şəxsiyyət';
-
-  @override
-  String get noCharactersYet => 'Hələ heç bir simvol əlavə edilməyib.';
-
-  @override
-  String get unnamed => 'Adsız';
-
-  @override
-  String get newEntry => 'Yeni Giriş';
-
-  @override
-  String get termNameLabel => 'Termin adı';
-
-  @override
-  String get descriptionLabel => 'Təsvir';
-
-  @override
-  String get typeLocation => 'Məkan';
-
-  @override
-  String get typeTerm => 'Müddət';
-
-  @override
-  String get typeLocationLabel => 'Məkan';
-
-  @override
-  String get typeTermLabel => 'Müddət';
-
-  @override
-  String get typeItem => 'Maddə';
-
-  @override
-  String get typeMagic => 'Sehrli';
-
-  @override
-  String get noDescription => 'Təsvir yoxdur.';
-
-  @override
-  String get addEvent => 'Hadisə əlavə edin';
-
-  @override
-  String get eventHint => 'Hadisə İpucu';
-
-  @override
-  String get addToPlaylist => 'Siyahıya əlavə et';
-
-  @override
-  String get createPlaylist => 'Yeni Siyahı Yaradın';
-
-  @override
-  String get playlistNameHint => 'Siyahı Adı (Məs: Ən Yaxşı Qorxu Hekayələri)';
-
-  @override
-  String get noPlaylists => 'Siyahınız yoxdur.';
-
-  @override
-  String get noPublicPlaylists => 'Bu istifadəçi üçün açıq siyahı yoxdur.';
-
-  @override
-  String get addedToPlaylist => 'Siyahıya əlavə edildi';
-
-  @override
-  String get removedFromPlaylist => 'Siyahıdan silindi';
-
-  @override
-  String get deletePlaylistQuestion =>
-      'Bu siyahını silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get discussionTitle => 'Müzakirələr';
-
-  @override
-  String get discussionPlaceholder => 'Fikirlərinizi bölüşün...';
-
-  @override
-  String get globalFeed => 'Qlobal';
-
-  @override
-  String get followingFeed => 'İzləyir';
-
-  @override
-  String get repost => 'Repost';
-
-  @override
-  String get reply => 'Cavab verin';
-
-  @override
-  String get loadMore => 'Daha çox yüklə';
-
-  @override
-  String characterLimit(int count) {
-    return 'Qalan: $count';
-  }
-
-  @override
-  String get reposted => 'Yenidən yayımlandı';
-
-  @override
-  String get discussionDetailTitle => 'Müzakirə təfərrüatı';
-
-  @override
-  String get discussionDeleted => 'Bu müzakirə silindi.';
-
-  @override
-  String get commentsTitle => 'Şərhlər';
-
-  @override
-  String get noComments => 'Hələ şərh yoxdur.';
-
-  @override
-  String get writeComment => 'Şərh yazın...';
-
-  @override
-  String replyingTo(String userName) {
-    return '$userName cavabı';
-  }
-
-  @override
-  String get hintReply => 'Cavab yaz...';
-
-  @override
-  String get hintComment => 'Şərh yazın...';
-
-  @override
-  String get selectStory => 'Hekayə seçin';
-
-  @override
-  String get searchBook => 'Kitab axtar...';
-
-  @override
-  String get noResults => 'Nəticə yoxdur.';
-
-  @override
-  String get anonymous => 'Anonim';
-
-  @override
-  String get emptyFollowing => 'Aşağıdakı lent boşdur.';
-
-  @override
-  String get quoteShared => 'Sitat paylaşıldı!';
-
-  @override
-  String get quote => 'Sitat';
-
-  @override
-  String get quoteSubtitle => 'Şərhlə paylaşın';
-
-  @override
-  String get reportReason => 'Səbəbini bildir...';
-
-  @override
-  String get writeSomething => 'Bir şey yaz...';
-
-  @override
-  String get authorLabel => 'Müəllif';
-
-  @override
-  String get readButton => 'OXUYUN';
-
-  @override
-  String shareText(String content) {
-    return '$content \n\nCodex proqramında paylaşılıb.';
-  }
-
-  @override
-  String get timeJustNow => 'Sadəcə indi';
-
-  @override
-  String timeMinutes(int count) {
-    return '$count dəqiqə əvvəl';
-  }
-
-  @override
-  String timeHours(int count) {
-    return '$count saat əvvəl';
-  }
-
-  @override
-  String timeDays(int count) {
-    return '$count gün əvvəl';
-  }
-
-  @override
-  String get popularSearches => 'Populyar Axtarışlar';
-
-  @override
-  String get discussionsTab => 'Müzakirələr';
-
-  @override
-  String get booksTab => 'kitablar';
-
-  @override
-  String get noDiscussionFound => 'Uyğun müzakirə tapılmadı.';
-
-  @override
-  String get incomeSection => 'Gəlir';
-
-  @override
-  String get blockUser => 'Bloklanmış İstifadəçilər';
-
-  @override
-  String get noBlockedUsers => 'Bloklanmış istifadəçilər yoxdur.';
-
-  @override
-  String get unblockSuccess => 'İstifadəçi blokdan çıxarıldı.';
-
-  @override
-  String get userBlocked => 'İstifadəçi Bloklandı';
-
-  @override
-  String get reportSent => 'Hesabat göndərildi.';
-
-  @override
-  String get userBlockedDescription =>
-      'Bu istifadəçini blokladığınız üçün bu profilə baxa bilməzsiniz.';
-
-  @override
-  String get unblockUserCapital => 'BLOKANI AÇIN';
-
-  @override
-  String get addToList => 'Siyahıya əlavə et';
-
-  @override
-  String get createNewList => 'Yeni Siyahı Yaradın';
-
-  @override
-  String get listNameHint => 'Siyahı Adı (Məs: Kədərli Hekayələr)';
-
-  @override
-  String get noListsYet => 'Hələ siyahılarınız yoxdur.';
-
-  @override
-  String get untitledList => 'Başlıqsız Siyahı';
-
-  @override
-  String get seeAll => 'Hamısına Bax';
-
-  @override
-  String get noTrendingTags => 'Hələ trend teqləri yoxdur';
-
-  @override
-  String get quickSearch => 'Sürətli Axtarış';
-
-  @override
-  String get trendingTitle => 'Sizin üçün trend';
-
-  @override
-  String get confirmPassword => 'Yeni Şifrəni Təsdiqləyin';
-
-  @override
-  String get passwordsDoNotMatch => 'Parollar uyğun gəlmir.';
-
-  @override
-  String get usernameAlreadyExists =>
-      'İstifadəçi adı artıq götürülüb, lütfən, başqasına cəhd edin.';
-
-  @override
-  String get googleAccountRestored => 'Köhnə hesab uğurla bərpa edildi.';
-
-  @override
-  String get ageRequiredForGoogle => 'Davam etmək üçün doğum tarixini seçin.';
-
-  @override
-  String get emailAlreadyInUse => 'E-poçt artıq istifadə olunur.';
-
-  @override
-  String get weakPassword => 'Parol çox zəifdir.';
-
-  @override
-  String get passwordWrong => 'Yanlış parol';
-
-  @override
-  String get logoutConfirmation => 'Çıxmaq istədiyinizə əminsiniz?';
-
-  @override
-  String get pioneerBadge => 'Pioner';
-
-  @override
-  String get pioneerBadgeDesc => 'Codex-in erkən üzvü';
-
-  @override
-  String registrationRank(int rank) {
-    return 'Qeydiyyat dərəcəsi: $rank';
-  }
-
-  @override
-  String get verifiedBadge => 'Doğrulanıb';
-
-  @override
-  String get verifiedBadgeDesc => 'Doğrulanmış Yazıçı';
-
-  @override
-  String get wordHunterDesc => '10.000 söz tapıldı';
-
-  @override
-  String get chapterBeastDesc => '50 fəsil oxuyun';
-
-  @override
-  String get genreTravelerDesc => '5 fərqli janrda oxuyun';
-
-  @override
-  String get marathonRunnerDesc => '3 saat fasiləsiz oxuyun';
-
-  @override
-  String get speedReaderDesc => 'Bir gündə bir kitabı bitirdi';
-
-  @override
-  String get libraryWormDesc => 'Kitabxanaya 20 kitab əlavə edildi';
-
-  @override
-  String get loyalReaderDesc => 'Ardıcıl 7 gün daxil olub';
-
-  @override
-  String get consistencyKingDesc => 'Bir ay hər gün yazır';
-
-  @override
-  String get bestSellerDesc => '1000 oxucuya çatdı';
-
-  @override
-  String get lordOfWordsDesc => '100.000-dən çox söz yazdı';
-
-  @override
-  String get firstStepDesc => 'İlk hekayə nəşr olundu';
-
-  @override
-  String get sharerDesc => 'Dostları ilə 10 hekayə paylaşdı';
-
-  @override
-  String get patronDesc => 'Müəllifi sikkələrlə dəstəklədi';
-
-  @override
-  String get founderDesc => 'İlk 100 üzvdən biri';
-
-  @override
-  String get like => 'kimi';
-
-  @override
-  String get nope => 'Xeyr';
-
-  @override
-  String get superLike => 'Super Like';
-
-  @override
-  String get swipeLimitReached => 'Gündəlik sürüşmə limitinə çatdınız!';
-
-  @override
-  String get hour => 'saat';
-
-  @override
-  String get minute => 'min';
-
-  @override
-  String get second => 'san';
-
-  @override
-  String get charImageLabel => 'Xarakter Şəkli';
-
-  @override
-  String get editEntry => 'Girişi redaktə edin';
-
-  @override
-  String get type => 'Növ';
-
-  @override
-  String get noEntriesYet => 'Hələ giriş yoxdur.';
-
-  @override
-  String get editEvent => 'Tədbiri Redaktə et';
-
-  @override
-  String get noEventsYet => 'Hələ tədbir yoxdur.';
-
-  @override
-  String get search => 'Axtar';
-
-  @override
-  String get matureContentInfo =>
-      'Bu hekayədə yetkin məzmun (zorakılıq, jarqon və ya seksuallıq) varmı?';
-
-  @override
-  String get freeChaptersCount => 'Pulsuz fəsillərin sayı';
-
-  @override
-  String get storyTitleHint => 'Hekayəyə başlıq verin...';
-
-  @override
-  String get freeChaptersCountLabel => 'Pulsuz fəsillərin sayı';
-
-  @override
-  String get storySummaryHint =>
-      'Oxucuları cəlb etmək üçün qısa bir xülasə yazın.';
-
-  @override
-  String get trending => 'Trend';
-
-  @override
-  String get newLabel => 'YENİ';
-
-  @override
-  String get mostPopularWork => 'Ən Populyar İş';
-
-  @override
-  String get joinedAt => 'qoşuldu';
-
-  @override
-  String get socialMedia => 'Sosial Media';
-
-  @override
-  String get months => 'ay';
-
-  @override
-  String get paymentMethodInfo => 'Ödəniş metodu haqqında məlumat';
-
-  @override
-  String get paymentMethodHint => 'Ödəniş metodunu seçin və ya əlavə edin';
-
-  @override
-  String get systemDeduction => 'Sistemdən çıxma';
-
-  @override
-  String get popularFeed => 'Populyar Yem';
-
-  @override
-  String get discussionSearchHint => 'Kitab, mövzu və ya etiket axtarın...';
-
-  @override
-  String viewReplies(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cavabı göstər',
-      one: '1 cavabı göstər',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storiesInList(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Hekayə',
-      one: '1 Hekayə',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sharePlaylistMsg(String name, int count) {
-    return '\'$name\' siyahısına baxın! $name hekayələri ehtiva edir.';
-  }
-
-  @override
-  String get sharePost => 'Paylaşın';
-
-  @override
-  String get noDiscussions => 'Burada sakit. Səssizliyi poz!';
-
-  @override
-  String get social => 'Sosial';
-
-  @override
-  String get system => 'Sistem';
-
-  @override
-  String get notificationsTitle => 'Bildirişlər';
-
-  @override
-  String get unblockUser => 'Blokdan çıxarın';
-
-  @override
-  String get charactersLabel => 'Personajlar';
-
-  @override
-  String get today => 'Bu gün';
-
-  @override
-  String get startDiscussion => 'Müzakirəyə başlayın';
-
-  @override
-  String get reportPost => 'Hesabat';
-
-  @override
-  String get legalSection => 'Hüquqi';
-
-  @override
-  String get noTrending => 'Hələ trend yoxdur';
+  String get amerikaBirlesikDevletleri => 'Birləşmiş Ştatlar';
 
   @override
   String get amount => 'Məbləğ';
 
   @override
-  String get invalidFeaturedCleared => 'Yanlış seçilmiş girişlər təmizləndi.';
+  String get amountTL => 'Məbləğ (TL)';
 
   @override
-  String get blockConfirmation =>
-      'Bu istifadəçini bloklamaq istədiyinizə əminsiniz?';
+  String get anAuthor => 'Müəllif';
 
   @override
-  String get recommendationsForYou => 'Sizin üçün tövsiyələr';
+  String get anExclusiveBadgeAppears =>
+      'Profil və şərhlərinizə eksklüziv bir badj görünür.';
 
   @override
-  String get noRecommendations => 'Hələ tövsiyə yoxdur.';
+  String get anaKarakterler => 'Əsas personajlar';
 
   @override
-  String get noStoriesFound => 'Hekayə tapılmadı.';
+  String get anaKategori => 'Əsas kateqoriya';
 
   @override
-  String get users => 'İstifadəçilər';
+  String get anaSayfadaVeyaKesfet =>
+      'Baş səhifədə və ya \"Açın\" bölməsində bir hekayəni tıklayın.';
 
   @override
-  String get searchForUsers => 'İstifadəçiləri axtarmaq üçün yazın...';
+  String get anaSayfayaDon => 'Əsas səhifəyə qayıt';
 
   @override
-  String get noUsersFound => 'İstifadəçi tapılmadı.';
+  String get analysisTab => 'Təhlil';
 
   @override
-  String get requests => 'Sorğular';
+  String get analytics => 'Analitika';
 
   @override
-  String get matches => 'Matçlar';
-
-  @override
-  String get noMatchesYet => 'Hələ uyğunluq yoxdur.';
-
-  @override
-  String get selected => 'Seçildi';
-
-  @override
-  String get mostLikedChapter => 'Ən çox bəyənilən fəsil';
-
-  @override
-  String get cantMessage => 'Mesaj göndərmək mümkün deyil';
-
-  @override
-  String get copy => 'Kopyalayın';
-
-  @override
-  String get addSection => 'Bölmə əlavə edin';
-
-  @override
-  String get popularTags => 'Populyar Teqlər';
-
-  @override
-  String get writerStats => 'Yazıçı Statistikası';
-
-  @override
-  String get mustLogin => 'Daxil olmalısınız';
-
-  @override
-  String get readyToExploreWorld => 'Yeni dünyaları kəşf etməyə hazırsınız?';
-
-  @override
-  String get viewWorld => 'Dünyaya Baxın';
-
-  @override
-  String get resume => 'CV';
-
-  @override
-  String get finish => 'Bitir';
-
-  @override
-  String get tags => 'Teqlər';
-
-  @override
-  String get adultContentWarning => 'Yetkinlər üçün Məzmun Xəbərdarlığı (18+)';
-
-  @override
-  String get freeChapters => 'Pulsuz fəsillər';
-
-  @override
-  String get codexPremium => 'CODEX PREMIUM';
-
-  @override
-  String get proLabel => 'PRO';
-
-  @override
-  String get user => 'İstifadəçi';
-
-  @override
-  String get photoSent => '📸 Şəkil göndərildi';
-
-  @override
-  String get photoMessage2 => '📸 Şəkil';
-
-  @override
-  String get contentLoadError => 'Məzmunu yükləmə xətası.';
-
-  @override
-  String get paymentError => 'Ödəniş xətası';
-
-  @override
-  String get errorGeneric => 'Xəta';
-
-  @override
-  String get storyLanguage => 'Hekayə dili';
-
-  @override
-  String get contentLanguagePref => 'Məzmun dili üstünlükləri';
-
-  @override
-  String get contentLangDesc =>
-      'Kəşf et səhifəsində hansı dil məzmununu görmək istərdiniz?';
-
-  @override
-  String get contentSection => 'MƏZMUN';
-
-  @override
-  String get chinese => 'çinli';
-
-  @override
-  String get hindi => 'hind';
-
-  @override
-  String get portuguese => 'portuqal';
-
-  @override
-  String get japanese => 'yapon';
-
-  @override
-  String get arabic => 'ərəb';
-
-  @override
-  String get korean => 'koreyalı';
-
-  @override
-  String get sendFeedback => 'Əlaqə göndərin';
-
-  @override
-  String get feedbackPlaceholder => 'Səhv, təklif və ya şikayət yazın...';
-
-  @override
-  String get feedbackSent => 'Mesaj göndərildi!';
-
-  @override
-  String get noFeedback => 'Hələ mesaj yoxdur.';
-
-  @override
-  String get writeReply => 'Cavabınızı yazın...';
-
-  @override
-  String get replySent => 'Cavab göndərildi!';
-
-  @override
-  String get systemAndFeedback => 'Sistem';
-
-  @override
-  String get signature => 'İmza';
-
-  @override
-  String get codexTeam => 'CODEX Komandası';
-
-  @override
-  String get feedbackTitle => 'Əlaqə';
-
-  @override
-  String get feedbackSubtitle => 'Sizdən eşitmək istərdik!';
-
-  @override
-  String get feedbackHint => 'Rəyinizi bura yazın...';
-
-  @override
-  String get feedbackError =>
-      'Rəyi göndərmək mümkün olmadı. Daha sonra yenidən cəhd edin.';
-
-  @override
-  String get feedbackTypeLabel => 'Əlaqə növü';
-
-  @override
-  String get bugReport => 'Baq Hesabatı';
-
-  @override
-  String get featureRequest => 'Xüsusiyyət sorğusu';
-
-  @override
-  String get generalFeedback => 'Ümumi Əlaqə';
-
-  @override
-  String get selectFeedbackType => 'Əlaqə növünü seçin';
-
-  @override
-  String get feedbackTypeRequired => 'Əlaqə növü tələb olunur.';
-
-  @override
-  String get yourMessage => 'Mesajınız';
-
-  @override
-  String get adminReply => 'Admin Cavab';
-
-  @override
-  String get waitingForReply => 'Cavab gözlənilir...';
-
-  @override
-  String get updateAvailableTitle => 'Yeni Güncəlləmə Mövcuddur!';
-
-  @override
-  String get updateAvailableDesc =>
-      'Daha yaxşı təcrübə və yeni funksiyalar üçün yeniləməni endirin.';
-
-  @override
-  String get updateRequiredDesc =>
-      'Tətbiqdən istifadə etməyə davam etmək üçün bu yeniləməni quraşdırmalısınız.';
-
-  @override
-  String get updateNowButton => 'İndi Yeniləyin';
-
-  @override
-  String get updateLaterButton => 'Daha sonra';
-
-  @override
-  String get updateRequiredWarning => 'Bu yeniləmə tələb olunur';
-
-  @override
-  String get tutorialHomeWalletTitle => 'Pulqabı və Mağaza';
-
-  @override
-  String get tutorialHomeWalletDesc =>
-      'Codex Coin balansınıza baxın və mağazadan yeni sikkələr alın.';
-
-  @override
-  String get tutorialHomeNotificationsTitle => 'Bildirişlər';
-
-  @override
-  String get tutorialHomeNotificationsDesc =>
-      'Hekayələriniz və yeni izləyiciləriniz haqqında ani bildirişlər alın.';
-
-  @override
-  String get tutorialHomeChatTitle => 'Mesajlar';
-
-  @override
-  String get tutorialHomeChatDesc => 'Digər yazıçılar və oxucularla mesaj.';
-
-  @override
-  String get tutorialHomeForumTitle => 'Forum və Müzakirə';
-
-  @override
-  String get tutorialHomeForumDesc =>
-      'İcma ilə əlaqə saxlamaq və mövzuları müzakirə etmək üçün buradan istifadə edin.';
-
-  @override
-  String get tutorialHomeWriteTitle => 'Hekayə yaz';
-
-  @override
-  String get tutorialHomeWriteDesc =>
-      'Öz hekayənizi yaratmaq və onu dünyaya elan etmək üçün bu düyməni basın.';
-
-  @override
-  String get tutorialHomeProfileTitle => 'Profilim';
-
-  @override
-  String get tutorialHomeProfileDesc =>
-      'Hekayələrinizi və profil ayarlarınızı idarə etmək üçün bura daxil olun.';
-
-  @override
-  String get tutorialHomeMatchTitle => 'Yazıçı Match';
-
-  @override
-  String get tutorialHomeMatchDesc =>
-      'Yeni yazıçıları kəşf etmək və onlarla uyğunlaşmaq üçün bu düymədən istifadə edin! Gəlin cəhd edək.';
-
-  @override
-  String get tutorialChatNewMsgTitle => 'Yeni Mesaj';
-
-  @override
-  String get tutorialChatNewMsgDesc => 'Buradan yeni söhbətə başlayın.';
-
-  @override
-  String get tutorialChatSearchTitle => 'Axtar';
-
-  @override
-  String get tutorialChatSearchDesc => 'Mövcud söhbətlərinizdə axtarın.';
-
-  @override
-  String get tutorialProfileEditTitle => 'Profili redaktə edin';
-
-  @override
-  String get tutorialProfileEditDesc =>
-      'Bio, istifadəçi adı və profil şəkillərinizi burada yeniləyin.';
-
-  @override
-  String get tutorialProfileSettingsTitle => 'Parametrlər';
-
-  @override
-  String get tutorialProfileSettingsDesc =>
-      'Tətbiq tərcihlərini, məxfilik parametrlərini və mövzunu burada idarə edin.';
-
-  @override
-  String get tutorialSearchTitle => 'Hərtərəfli Axtarış';
-
-  @override
-  String get tutorialSearchDesc =>
-      'Hekayə adı, müəllif və ya açar sözlərlə axtarın.';
-
-  @override
-  String get tutorialSearchCategoriesTitle => 'Kateqoriyalar';
-
-  @override
-  String get tutorialSearchCategoriesDesc =>
-      'Maraqlandığınız janrları seçərək hekayələri süzün.';
-
-  @override
-  String get tutorialDiscussionTitle => 'Müzakirə Mövzuları';
-
-  @override
-  String get tutorialDiscussionDesc =>
-      'İcma ilə əlaqə saxlaya biləcəyiniz cari müzakirələrə baxın.';
-
-  @override
-  String get tutorialDiscussionAddTitle => 'Yeni Mövzu açın';
-
-  @override
-  String get tutorialDiscussionAddDesc =>
-      'Öz müzakirə mövzunuza başlamaq üçün bu düymədən istifadə edin.';
-
-  @override
-  String get tutorialCoinPackagesTitle => 'Codex Coin Paketləri';
-
-  @override
-  String get tutorialCoinPackagesDesc =>
-      'Orijinal hekayələrə daxil olmaq və yazıçıları dəstəkləmək üçün sikkələr əldə edin.';
-
-  @override
-  String get tutorialCoinFreeTitle => 'Pulsuz sikkə';
-
-  @override
-  String get tutorialCoinFreeDesc =>
-      'Reklamlara və ya gündəlik bonuslara baxaraq pulsuz sikkələr qazanın.';
-
-  @override
-  String get tutorialLeaderboardFiltersTitle => 'Reytinq Filtrləri';
-
-  @override
-  String get tutorialLeaderboardFiltersDesc =>
-      'Həftəlik, aylıq və ya bütün zamanların ən yaxşılarına baxın.';
-
-  @override
-  String get tutorialLeaderboardListTitle => 'Podium';
-
-  @override
-  String get tutorialLeaderboardListDesc =>
-      'Proqramın ən məşhur yazıçılarını və hekayələrini kəşf edin.';
-
-  @override
-  String get tutorialCreateStoryCoverTitle => 'Hekayə örtüyü';
-
-  @override
-  String get tutorialCreateStoryCoverDesc =>
-      'Oxucuları heyran etmək üçün təəccüblü bir örtük şəkli yükləyin.';
-
-  @override
-  String get tutorialCreateStoryDetailsTitle => 'Hekayə təfərrüatları';
-
-  @override
-  String get tutorialCreateStoryDetailsDesc =>
-      'Başlıq, xülasə və janrları təyin etməklə hekayənizi müəyyənləşdirin.';
-
-  @override
-  String get tutorialWriteStatsTitle => 'Yazıçı Statistikası';
-
-  @override
-  String get tutorialWriteStatsDesc =>
-      'Hekayələrinizin ümumi oxunmasını, bəyənmələrini və izləyicilərini buradan izləyin.';
-
-  @override
-  String get tutorialWriteCreateTitle => 'Yeni Hekayə Yaradın';
-
-  @override
-  String get tutorialWriteCreateDesc =>
-      'Təsəvvürünüzü sərbəst buraxın! Yeni hekayə yazmağa başlamaq üçün bu düymədən istifadə edin.';
-
-  @override
-  String get tutorialReadingSettingsTitle => 'Görünüş Parametrləri';
-
-  @override
-  String get tutorialReadingSettingsDesc =>
-      'Şriftin ölçüsünü, növünü və fon rəngini istədiyiniz kimi tənzimləyin.';
-
-  @override
-  String get tutorialReadingTtsTitle => 'Səsli Oxu';
-
-  @override
-  String get tutorialReadingTtsDesc =>
-      'Hekayəyə qulaq asmaq istəyirsiniz? Bu düymə ilə səsli oxumağa başlayın.';
-
-  @override
-  String get tutorialReadingLikeTitle => 'Bəyən və şərh yaz';
-
-  @override
-  String get tutorialReadingLikeDesc =>
-      'Müəllifi dəstəkləmək üçün hekayəni bəyənin və fikirlərini şərhlərdə paylaşın.';
-
-  @override
-  String get tutorialMatchCardTitle => 'Yazıçı Kartları';
-
-  @override
-  String get tutorialMatchCardDesc =>
-      'Yazıçı profillərinə və məşhur hekayələrə burada baxın.';
-
-  @override
-  String get tutorialMatchLikeTitle => 'kimi';
-
-  @override
-  String get tutorialMatchLikeDesc =>
-      'Yazıçını bəyənmək üçün sağa sürüşdürün və ya bu düyməni basın.';
-
-  @override
-  String get tutorialMatchDislikeTitle => 'keçir';
-
-  @override
-  String get tutorialMatchDislikeDesc =>
-      'Sola sürüşdürün və ya maraqlı deyilsə bu düyməni basın.';
-
-  @override
-  String get tutorialMatchSuperLikeTitle => 'Super Like';
-
-  @override
-  String get tutorialMatchSuperLikeDesc =>
-      'Çox bəyəndiniz? Super Diqqət çəkmək üçün bəyənin!';
-
-  @override
-  String get tutorialSkip => 'KEÇİN';
-
-  @override
-  String get tutorialContinueReadingTitle => 'Oxumağa Davam et';
-
-  @override
-  String get tutorialContinueReadingDesc =>
-      'Hekayələrinizə qaldığınız yerdən davam edin.';
-
-  @override
-  String get tutorialStoryCardsTitle => 'Hekayə Kartları';
-
-  @override
-  String get tutorialStoryCardsDesc =>
-      'Oxumağa başlamaq və ya təfərrüatlara baxmaq üçün toxunun.';
-
-  @override
-  String get tutorialLibraryTitle => 'Sizin Kitabxananız';
-
-  @override
-  String get tutorialLibraryDesc =>
-      'Saxlanmış hekayələrinizə, yükləmələrinizə və oxu siyahılarınıza buradan daxil olun.';
-
-  @override
-  String get tutorialMenuSettingsTitle => 'Menyu və Parametrlər';
-
-  @override
-  String get tutorialMenuSettingsDesc =>
-      'Bu menyuda parametrlər, mövzu seçimləri, liderlər lövhəsi və s. tapın.';
-
-  @override
-  String get tutorialWelcomeTitle => 'Codex-ə xoş gəlmisiniz!';
-
-  @override
-  String get tutorialWelcomeDesc =>
-      'Gəlin sizə proqramı təqdim edək. Tura davam etmək və ya keçmək üçün istənilən yerə toxunun.';
-
-  @override
-  String get totalLabel => 'cəmi';
-
-  @override
-  String get reactionsLabel => 'Reaksiyalar';
-
-  @override
-  String get voiceNotesLabel => 'Səs qeydləri';
-
-  @override
-  String get recordLabel => 'Qeyd';
-
-  @override
-  String get noVoiceNotes => 'Hələ səs qeydləri yoxdur';
-
-  @override
-  String get firstVoiceNotePrompt => 'İlk səs qeydini buraxın!';
-
-  @override
-  String get microphonePermissionRequired => 'Mikrofon icazəsi tələb olunur';
-
-  @override
-  String get saveVoiceNote => 'Səs Qeydini Saxla';
-
-  @override
-  String paragraphRecordingLabel(int index) {
-    return '$index paraqrafı üçün səs yazısı';
+  String analyticsConversionSummary(String rate, String price) {
+    return 'Konversiya nisbətiniz $rate%-dir.Burada hər fəsil qiymətlənməsinin (${price}Coins) performansını izləyə bilərsiniz.';
   }
 
   @override
-  String maxRecordingTime(String time) {
-    return 'Maks $time';
+  String analyticsFlowRecommendation(String rate) {
+    return 'Flow tövsiyəsi: Oxuculara aid olanların $rate% -i kitabını bitirmişdir. Daha çox auditoriyanı saxlamaq üçün ilk fəsillərdə daha güclü kliphanq əlavə etməyə çalışın.';
   }
 
   @override
-  String get startRecordingPrompt => 'Yazmağa başlamaq üçün düyməni vurun';
+  String get analyticsModeAudioNarrator => 'Audio hekayəçi';
 
   @override
-  String get voiceNoteUploadError => 'Səs qeydini yükləmək alınmadı';
+  String get analyticsModeTextReading => 'Mətn oxumaq';
 
   @override
-  String get report => 'Hesabat';
+  String get analyticsMoodAmazed => 'Təəccübləndim.';
 
   @override
-  String get podcastStudio => 'Podcast Studio';
+  String get analyticsMoodInLove => 'Sevgilisi ilə';
 
   @override
-  String get soundEffects => 'Səs effektləri';
+  String get analyticsMoodNeutral => 'Neytral';
 
   @override
-  String get startNarrationPrompt =>
-      'Fəsli izah etməyə başlamaq üçün qeyd düyməsini vurun';
+  String get analyticsNoAgeData => 'Hələlik yaş məlumatları yoxdur';
 
   @override
-  String get narrationUploading => 'Hekayə yüklənir...';
+  String get analyticsNoHourlyData =>
+      'Hələlik saatlıq bir bölüşmə qeydə alınmayıb.';
 
   @override
-  String get narrationUploadSuccess => 'Uğurla yükləndi!';
+  String get analyticsNoLocationData => 'Hələlik yer məlumatı yoxdur';
 
   @override
-  String get narrationUploadError => 'Yükləmə uğursuz oldu';
+  String get analyticsNoUnlockRevenue =>
+      'Hələlik heç bir fəsil açılış gəlirləri qeydə alınmayıb.Real gəlirlər burada oxucular tərəfindən ödənişli fəsillər açıldığı kimi görünəcək.';
 
   @override
-  String get selectNarration => 'Hekayə seçin';
-
-  @override
-  String narratorLabel(String name) {
-    return 'Səsləndirən: $name';
+  String analyticsPeakHourLabel(String peak) {
+    return 'Zirvə: $peak';
   }
 
   @override
-  String get noNarrations => 'Hələ heç bir rəvayət yoxdur';
+  String get analyticsSubtitle =>
+      'Hekayə performansınızı və auditoriyanızı kəşf edin.';
 
   @override
-  String get firstNarrationPrompt => 'İlk audiokitabı qeyd edin!';
+  String get analyticsTierBookworm => 'Kitab qurdu';
 
   @override
-  String get pendingNarrationsEmpty => 'Gözləyən rəvayətlər yoxdur';
+  String get analyticsTierScholar => 'Ədəbi alim';
+
+  @override
+  String get analyticsTimeAfternoon => 'Axşam saatı';
+
+  @override
+  String get analyticsTimeEvening => 'Gecələr';
+
+  @override
+  String get analyticsTimeMorning => 'Səhər səhərləri';
+
+  @override
+  String get ancestors => 'Əcdadlar';
+
+  @override
+  String get angelInvestorFailed =>
+      'Sponsorluq tamamlanmadı. Balans kifayət etməyə bilər.';
+
+  @override
+  String angelInvestorSuccess(String title) {
+    return 'Təbriklər! $title hekayəsinin rəsmi Mələk İnvestoru oldunuz!';
+  }
+
+  @override
+  String get anladim => 'ANLADIM';
+
+  @override
+  String get announcementChannel => 'Elan Kanalı';
+
+  @override
+  String get anonim => 'Anonim';
+
+  @override
+  String get anonymous => 'Anonim';
+
+  @override
+  String get anonymousLabel => 'Anonim';
+
+  @override
+  String get anonymousUser => 'Anonim';
+
+  @override
+  String get anonymousWriter => 'Bir yazıçı';
+
+  @override
+  String get appName => 'Codex';
+
+  @override
+  String get appStorePackages => 'Tətbiq Mağazası Paketləri';
+
+  @override
+  String get appStoreUzerinden => 'App Store vasitəsilə.';
+
+  @override
+  String get appearance => 'Görünüş';
+
+  @override
+  String get appearanceEyeComfortLabel => 'Göz rahatlığı (blue light filter)';
+
+  @override
+  String get appearanceHeader => 'BAXIN';
+
+  @override
+  String get appearanceLogo => 'GÖRÜNÜŞ VƏ LOGO';
+
+  @override
+  String get appearanceOffUpper => 'OFF';
+
+  @override
+  String get appearanceSettings => 'Görünüş Parametrləri';
+
+  @override
+  String get appearanceThemeBright => '☀️ İşıqlı';
+
+  @override
+  String get appearanceThemeLavender => 'Lavender';
+
+  @override
+  String get appearanceThemeMint => 'Mint';
+
+  @override
+  String get appearanceThemeSakura => '🌸 Sakura';
+
+  @override
+  String get appearanceThemeSepia => 'Sepia';
+
+  @override
+  String get appearanceVoiceLabel => 'SəsSəsSəsSəsSəsSəsSəsSəsSəsSəsS';
+
+  @override
+  String get appleAppStoreGuvenli =>
+      'Apple App Store təhlükəsiz ödəniş (storekit)';
+
+  @override
+  String get appleGirisHatasiE => 'Apple Giriş Xətası';
+
+  @override
+  String appleGirisHatasiE1(Object e) {
+    return 'Apple giriş səhvi: $e';
+  }
+
+  @override
+  String get appleSignInAdminSubtitle =>
+      'Veb və mobil istifadəçilər üçün Apple ilə giriş seçimini göstərin və ya gizlədin.';
+
+  @override
+  String get appleSignInAdminTitle => 'Apple ilə Giriş';
+
+  @override
+  String get applicationSent => 'Ərizə uğurla göndərildi!';
+
+  @override
+  String get applicationUnderReview => 'MÜRACİƏT BAXILIR';
+
+  @override
+  String
+      applocalizationsofcontextparagraphParagraphindex1Applocalizationsofcontextvoicenoteslabel(
+          Object AppLocalizations, Object paragraphIndex) {
+    return '$AppLocalizations.of(context)!.paragraph $paragraphIndex! + 1 - $AppLocalizations.of(context)!.voiceNotesLabel';
+  }
+
+  @override
+  String get apply => 'Müraciət edin';
+
+  @override
+  String get applyChanges => 'Dəyişiklikləri Tətbiq edin';
+
+  @override
+  String get approvals => 'TƏSDİQLƏR';
 
   @override
   String get approve => 'Təsdiq edin';
 
   @override
-  String get nowPlaying => 'İNDİ OYNAYIR';
+  String get ara => 'Axtarış...';
 
   @override
-  String get sleepTimer => 'Yuxu Taymeri';
+  String get arabic => 'ərəb';
 
   @override
-  String minutesLabel(int minutes) {
-    return '$minutes dəqiqə';
+  String get arabic1 => 'Arabic';
+
+  @override
+  String get arabulucuHerkesMutluOlsun => 'Mediator hamı xoşbəxt olsun';
+
+  @override
+  String get arapca => '🇸🇦 Arabic (العربية)';
+
+  @override
+  String arkaPlanMesajIsleyici(Object e) {
+    return 'Fon mesajı idarəedici xətası: $e';
   }
 
   @override
-  String get endOfChapter => 'Fəslin sonu';
-
-  @override
-  String stopAfterMinutes(int minutes) {
-    return '$minutes dəqiqədən sonra dayanın';
+  String arkaPlandaMesajAlindi(Object message) {
+    return 'Message received in background: $message.messageId';
   }
 
   @override
-  String get newAudioChapter => 'Yeni Audio Fəsil';
+  String get arkadaslarimlaVakitGeciririm => 'Dostlarımla vaxt keçirirəm.';
 
   @override
-  String get editAudioChapter => 'Fəsli redaktə edin';
+  String get ask => '#love';
 
   @override
-  String get recordingStatusLabel => 'Qeydə alınır...';
+  String get ask1 => 'Sevgi';
 
   @override
-  String get recordingCompleteLabel => 'Qeydiyyat tamamlandı';
+  String get askinBinbirTonu => 'Min rəngli sevgi var.';
 
   @override
-  String get rerecordLabel => 'Yenidən qeyd edin';
+  String get attention => 'DİQQƏT!';
 
   @override
-  String get readyToRecordLabel => 'Qeydə Hazırdır';
+  String get audience => 'Tamaşaçılar';
 
   @override
-  String get startRecordingActionLabel => 'Yazmağa başlamaq üçün düyməni vurun';
+  String get audienceDataDesc => 'Məlumat auditoriya artdıqca görünəcək.';
 
   @override
-  String get storyFormat => 'Hekayə Formatı';
+  String get audioBasicControls => 'Əsas nəzarətlər';
 
   @override
-  String get writtenStory => 'Yazılı Hekayə';
+  String get audioCommentAdded => 'Audio şərh əlavə edildi!';
 
   @override
-  String get writeText => 'Mətn kimi yazın';
+  String get audioComments => 'Audio Şərhlər';
+
+  @override
+  String get audioCommentsEmpty => 'Hələ audio şərh yoxdur. Birinci olun! 🎙️';
+
+  @override
+  String get audioCommentsRecord => 'Qeyd';
+
+  @override
+  String get audioCommentsStop => 'Dayan';
+
+  @override
+  String get audioCompression => 'Audio sıxılma';
+
+  @override
+  String get audioEditor => 'Audio redaktor';
+
+  @override
+  String get audioEffects => 'Audio effektlər';
+
+  @override
+  String get audioMessage => 'Audio Mesaj';
+
+  @override
+  String get audioNoiseFilterDesc =>
+      'Arxa plan otağı səs-küyünü aradan qaldırır';
+
+  @override
+  String get audioNote => 'Audio Qeyd';
+
+  @override
+  String get audioProEq => 'PRO ekvalayzer (3 zolaqlı)';
+
+  @override
+  String get audioReverbDesc => 'Dərinliyi və zənginliyi əlavə edir';
+
+  @override
+  String audioSetupHatasiE(Object e) {
+    return 'Audio quraşdırma səhvi: $e';
+  }
+
+  @override
+  String get audioStories => 'Audio hekayələr';
+
+  @override
+  String get audioStoriesAndNarrations => '🎙️ Audio Hekayələr və Hekayələr';
 
   @override
   String get audioStory => 'Audio Hekayə';
-
-  @override
-  String get recordAudio => 'Audio kimi qeyd edin';
 
   @override
   String get audioStoryInfo =>
       'Hekayənizi audio kimi qeyd edəcəksiniz. Mikrofonla hər fəsli oxuya bilərsiniz.';
 
   @override
-  String get effectRain => 'Yağış';
+  String get audioUpper => 'SƏSLİ';
 
   @override
-  String get effectThunder => 'ildırım';
-
-  @override
-  String get effectWind => 'Külək';
-
-  @override
-  String get effectFire => 'Yanğın';
-
-  @override
-  String get effectOcean => 'Okean Dalğaları';
-
-  @override
-  String get effectBirds => 'Quşlar';
-
-  @override
-  String get effectFootsteps => 'Ayaq səsləri';
-
-  @override
-  String get effectDoor => 'Qapının Açılması';
-
-  @override
-  String get effectKnock => 'Qapı döyülməsi';
-
-  @override
-  String get effectGlass => 'Şüşə Qırılması';
-
-  @override
-  String get effectSuspense => 'Gerilim';
-
-  @override
-  String get effectRomantic => 'Romantik';
-
-  @override
-  String get effectHappy => 'Xoşbəxt';
-
-  @override
-  String get effectSad => 'Kədərli';
-
-  @override
-  String get effectHorror => 'Dəhşət';
-
-  @override
-  String get effectCrowd => 'İzdiham';
-
-  @override
-  String get effectCity => 'Şəhər';
-
-  @override
-  String get effectForest => 'Meşə';
-
-  @override
-  String get anonymousLabel => 'Anonim';
-
-  @override
-  String get categoryNature => 'Təbiət';
-
-  @override
-  String get categoryAction => 'Fəaliyyət';
-
-  @override
-  String get categoryMusic => 'Musiqi';
-
-  @override
-  String get categoryAmbience => 'Atmosfer';
-
-  @override
-  String get pleaseEnterChapterTitle => 'Zəhmət olmasa fəsil adını daxil edin';
-
-  @override
-  String get pleaseRecordAudio => 'Zəhmət olmasa audio yazın';
-
-  @override
-  String get paragraph => 'Paraqraf';
-
-  @override
-  String get noPendingNarrations => 'Gözləyən rəvayətlər yoxdur';
-
-  @override
-  String effectsCount(int count) {
-    return '$count effektləri';
+  String audioplayerOlusturulamadiE(Object e) {
+    return 'AudioPlayer: $e-i yarada bilmədim';
   }
 
   @override
-  String get studioGain => 'Qazanc';
+  String get authAiVoiceFeature => 'AI səs oxumaq';
 
   @override
-  String get studioReverb => 'Reverb';
-
-  @override
-  String get studioNoiseReduction => 'Səs-küyün azaldılması';
-
-  @override
-  String get micSettings => 'Mikrofon Parametrləri';
-
-  @override
-  String get waveform => 'Dalğa forması';
-
-  @override
-  String get fromYourVoice => 'Sənin səsindən';
-
-  @override
-  String get listenNow => 'İndi qulaq asın';
-
-  @override
-  String get minutes => 'Dəqiqələr';
-
-  @override
-  String get effectPiano => 'Piano';
-
-  @override
-  String get speed => 'Sürət';
-
-  @override
-  String get likeVerb => 'kimi';
-
-  @override
-  String get studioRecording => 'Səsyazma';
-
-  @override
-  String get studioPaused => 'Fasilə verildi';
-
-  @override
-  String get studioResume => 'CV';
-
-  @override
-  String get studioStop => 'Dayan';
-
-  @override
-  String get studioTrimStart => 'Kəsmə başlanğıcı';
-
-  @override
-  String get studioTrimEnd => 'Kəsmə Sonunu';
-
-  @override
-  String get studioDeleteSegment => 'Seqmenti silin';
-
-  @override
-  String get studioNoiseRemoval => 'Səs-küyün aradan qaldırılması';
-
-  @override
-  String get studioAudioCleaning => 'Audio Təmizləmə';
-
-  @override
-  String get studioEffectsLibrary => 'Effektlər Kitabxanası';
-
-  @override
-  String get authorNote => 'Müəllif qeydi';
-
-  @override
-  String get listenAuthorNote => 'Müəllif qeydinə qulaq asın';
-
-  @override
-  String get addToCollection => 'Kolleksiyaya əlavə edin';
-
-  @override
-  String get createCollection => 'Kolleksiya yaradın';
-
-  @override
-  String get collectionName => 'Kolleksiya Adı';
-
-  @override
-  String get myCollections => 'Kolleksiyalarım';
-
-  @override
-  String get readyToRecord => 'Qeydə Hazırdır';
-
-  @override
-  String get script => 'Skript';
-
-  @override
-  String get autoScroll => 'Avtomatik sürüşdürmə';
-
-  @override
-  String get discardRecordingTitle => 'Qeydi ləğv edin';
-
-  @override
-  String get discardRecordingDesc => 'Qeydin təsvirini ləğv edin';
-
-  @override
-  String get uploadSuccess => 'Yükləmə Uğurlu';
-
-  @override
-  String uploadFailed(String error) {
-    return 'Yükləmə alınmadı';
+  String authDurumuKontrolHatasi(Object e) {
+    return 'Auth status check error: $e';
   }
 
   @override
-  String get narrationPublishedTitle => 'Hekayə nəşr olundu';
+  String get authFullNameExample => 'Məsələn, Alex Mercer.';
 
   @override
-  String get narrationPublishedDesc => 'Hekayənin dərc edilmiş təsviri';
+  String get authGoogleConfigError10 =>
+      'Google Sign-In konfigürasiya səhvini (ApiException: 10). Firebase Console > Android (com.codex.story.official) -də APK-ni imzalayaraq SHA-1 barmaq izi ilə uyğunlaşdırın.';
 
   @override
-  String get micPermissionRequired => 'Mikrofon icazəsi tələb olunur';
+  String get authGoogleIdTokenMissing => 'Google ID Token əldə edə bilmədim.';
 
   @override
-  String get giftLabel => 'Hədiyyə Etiketi';
+  String get authVerificationCancelled => 'Verifikasiya ləğv edildi.';
 
   @override
-  String get bookmark => 'Əlfəcin';
+  String get author => 'Müəllif';
 
   @override
-  String get bookmarkAdded => 'Əlfəcin əlavə edildi';
-
-  @override
-  String get bookmarkRemoved => 'Əlfəcin silindi';
-
-  @override
-  String get selectGift => 'Hədiyyə seçin';
-
-  @override
-  String giftSent(String name) {
-    return 'Hədiyyə göndərildi: $name';
-  }
-
-  @override
-  String get premiumListening => 'Premium Dinləmə';
-
-  @override
-  String get noCollectionsYet => 'Hələ kolleksiya yoxdur.';
-
-  @override
-  String get createFirstCollection => 'İlk kolleksiyanızı yaradın!';
-
-  @override
-  String storiesCount(int count) {
-    return '$count hekayələr';
-  }
-
-  @override
-  String get addedToCollection => 'Kolleksiyaya əlavə edildi';
-
-  @override
-  String get removedFromCollection => 'Kolleksiyadan silindi';
-
-  @override
-  String get reviewRecording => 'Qeydi nəzərdən keçirin';
-
-  @override
-  String get rerecord => 'Yenidən qeyd edin';
-
-  @override
-  String get exitRecordingTitle => 'Qeydiyyatdan çıxın';
-
-  @override
-  String get exitRecordingMessage => 'Mesaj qeydindən çıxın';
-
-  @override
-  String get effectAdded => 'Effekt əlavə edildi';
-
-  @override
-  String get cutRegions => 'Bölgələri kəsin';
-
-  @override
-  String get recording => 'Səsyazma';
-
-  @override
-  String get ready => 'Hazır';
-
-  @override
-  String get voiceNote => 'Səsli Qeyd';
-
-  @override
-  String get ecoCancellation => 'Eko Ləğv';
-
-  @override
-  String get audioCompression => 'Audio sıxılma';
-
-  @override
-  String get scriptReading => 'Oxumaq';
-
-  @override
-  String get scriptWriting => 'yazı';
-
-  @override
-  String get scriptWritingHint => 'Skript Yazma İpucu';
-
-  @override
-  String get enterScriptHint => 'Skript İpucu daxil edin';
-
-  @override
-  String get audioEditor => 'Audio redaktor';
-
-  @override
-  String get trimAudio => 'Audionu kəsin';
-
-  @override
-  String get audioEffects => 'Audio effektlər';
-
-  @override
-  String get fadeEffects => 'Solğun Effektlər';
-
-  @override
-  String get backgroundMusic => 'Fon Musiqisi';
-
-  @override
-  String get noiseReduction => 'Səs-küyün azaldılması';
-
-  @override
-  String get bassBoost => 'Bass gücləndirilməsi';
-
-  @override
-  String get reverb => 'Reverb';
-
-  @override
-  String get duration => 'Müddət';
-
-  @override
-  String get applyChanges => 'Dəyişiklikləri Tətbiq edin';
-
-  @override
-  String get bgMusicRain => 'Yağış';
-
-  @override
-  String get bgMusicForest => 'Meşə';
-
-  @override
-  String get bgMusicPiano => 'piano';
-
-  @override
-  String get bgMusicLofi => 'Lofi';
-
-  @override
-  String get bgMusicOcean => 'Okean';
-
-  @override
-  String get bgMusicCafe => 'Kafe';
-
-  @override
-  String get equalizer => 'Ekvalayzer';
-
-  @override
-  String get bass => 'Bas';
-
-  @override
-  String get treble => 'Üçqat';
-
-  @override
-  String get reset => 'Sıfırlayın';
-
-  @override
-  String get addBookmark => 'Əlfəcin əlavə edin';
-
-  @override
-  String get bookmarks => 'Əlfəcinlər';
-
-  @override
-  String get noBookmarks => 'Hələ əlfəcin yoxdur.';
-
-  @override
-  String get downloadForOffline => 'Oflayn yükləyin';
-
-  @override
-  String get downloading => 'Endirilir...';
-
-  @override
-  String get deleteDownload => 'Yükləməni silin';
-
-  @override
-  String get deleteDownloadConfirm => 'Sil Yükləməni təsdiqləyin';
-
-  @override
-  String get shareAtTime => 'Vaxtında Paylaşın';
-
-  @override
-  String get searchWord => 'Word axtar';
-
-  @override
-  String get chapterTitle => 'Fəsil Başlığı';
-
-  @override
-  String get apply => 'Müraciət edin';
-
-  @override
-  String get maxDistance => 'Maksimum Məsafə';
-
-  @override
-  String get defaultUserName => 'İstifadəçi';
-
-  @override
-  String get insufficientCoinsForSuperLike =>
-      'Redaktorun seçimi üçün kifayət qədər pul yoxdur!';
-
-  @override
-  String get km => 'km';
-
-  @override
-  String get storyNotFound => 'Hekayə tapılmadı';
-
-  @override
-  String get continueListening => 'Dinləməyə Davam Edin';
-
-  @override
-  String get continueReadingPrefix => 'Getdiyiniz yer:';
-
-  @override
-  String get startListening => 'DİNLƏMƏYƏ BAŞLAYIN';
-
-  @override
-  String get minutesAbbr => 'min';
-
-  @override
-  String get audioNote => 'Audio Qeyd';
-
-  @override
-  String get commentAction => 'Şərh';
-
-  @override
-  String get commentNotificationTitle => 'Hekayənizə Yeni Şərh! ✍️';
-
-  @override
-  String quoteCommentNotificationBody(String username, String comment) {
-    return '$username sitatı şərh etdi: \"$username\"';
-  }
-
-  @override
-  String get tokenError => 'Token məlumatı əlçatan deyil.';
-
-  @override
-  String get socialLikeNotifTitle => 'Yeni Like';
-
-  @override
-  String socialLikeNotifBody(String name, String postSnippet) {
-    return '$name postunuzu bəyəndi: \"$name\"';
-  }
-
-  @override
-  String get socialCommentNotifTitle => 'Yeni Cavab';
-
-  @override
-  String socialCommentNotifBody(String name, String commentText) {
-    return '$name yazınıza cavab verdi: \"$name\"';
-  }
-
-  @override
-  String get socialQuoteNotifTitle => 'Sitat';
-
-  @override
-  String socialQuoteNotifBody(String name, String quoteText) {
-    return '$name postunuzdan sitat gətirdi: \"$name\"';
-  }
-
-  @override
-  String get socialRepostNotifTitle => 'Yenidən yayımlandı';
-
-  @override
-  String socialRepostNotifBody(String name) {
-    return '$name postunuzu repost etdi.';
-  }
-
-  @override
-  String get codexCoinRateTR => '1 Codex Coin = 3.00 TL';
-
-  @override
-  String get codexCoinRateUSD => '1 Codex Coin = 0,20';
-
-  @override
-  String codexCoinLabel(int amount) {
-    return 'məbləği CODEX COIN';
-  }
-
-  @override
-  String get adminPanelSubtitle => 'İdarəetmə və parametrlər';
-
-  @override
-  String get loginRequired => 'Zəhmət olmasa daxil olun';
-
-  @override
-  String get noDrafts => 'Qaralama tapılmadı.';
-
-  @override
-  String get defaultShareText => 'Codex hekayələrindən sitat...';
-
-  @override
-  String get requiredField => 'Bu sahə tələb olunur';
-
-  @override
-  String get passwordMismatch => 'Parollar uyğun gəlmir';
-
-  @override
-  String get other => 'Digər';
-
-  @override
-  String get postUpdated => 'Post yeniləndi!';
-
-  @override
-  String get commentDeleted => 'Şərh silindi!';
-
-  @override
-  String get editComment => 'Şərhi redaktə edin';
-
-  @override
-  String get commentUpdated => 'Şərh yeniləndi!';
-
-  @override
-  String get userBlockedYou => 'Bu istifadəçi sizi blokladı';
-
-  @override
-  String get unblock => 'Blokdan çıxarın';
-
-  @override
-  String get premiumSubscription => 'Codex Premium';
-
-  @override
-  String get premiumActive => 'AKTİV';
-
-  @override
-  String get premiumFeatureNoAds => 'Reklamsız təcrübə';
-
-  @override
-  String get premiumFeatureMonthlyCoins => 'Hər ay 45 Codex Coins';
-
-  @override
-  String get premiumFeatureBadge => 'Eksklüziv premium nişan';
-
-  @override
-  String premiumExpiryDate(String date) {
-    return 'Bitmə vaxtı: $date';
-  }
-
-  @override
-  String get purchaseButton => 'Alın';
-
-  @override
-  String get restorePurchases => 'Satınalmaları bərpa edin';
-
-  @override
-  String get coinPackageSubtitle => 'Codex Coin Paketi';
-
-  @override
-  String get premiumActivated => 'Premium üzvlük aktivləşdirildi! 🎉';
-
-  @override
-  String get giftReceivedTitle => 'Hədiyyə alındı! 🎁';
-
-  @override
-  String giftReceivedBody(String senderName, String storyTitle, int amount) {
-    return '$senderName sizə \'$senderName\' üçün $senderName Sikkələr göndərdi!';
-  }
-
-  @override
-  String get giftSentTitle => 'Hədiyyə Göndərilib ✅';
-
-  @override
-  String giftSentBody(String authorName, int amount) {
-    return 'Siz $amount Sikkələri $amount müəllifinə göndərdiniz.';
-  }
-
-  @override
-  String get premiumActiveTitle => 'Premium Aktiv! 🌟';
-
-  @override
-  String get premiumActiveBody =>
-      'Codex Premium üzvlüyünüz uğurla aktivləşdirildi. Təşəkkürlər!';
-
-  @override
-  String get coinsLoadedTitle => 'Sikkələr Yükləndi 💰';
-
-  @override
-  String coinsLoadedBody(int amount) {
-    return '$amount Sikkələr hesabınıza əlavə edildi. Xoş oxu!';
-  }
-
-  @override
-  String get editorsChoiceDesc => 'Mütləq oxuyun, mütləq yoxlayın';
-
-  @override
-  String get channels => 'Kanallar';
-
-  @override
-  String get createChannel => 'Kanal Yaradın';
-
-  @override
-  String get channelDesc => 'Təsvir';
-
-  @override
-  String get channelNameHint => 'Məsələn: Kitab Klubu';
-
-  @override
-  String get joinChannel => 'Kanala Qoşulun';
-
-  @override
-  String get channelMembers => 'Üzvlər';
-
-  @override
-  String get noChannels => 'Hələ kanal yoxdur. Bir yaradın!';
-
-  @override
-  String get createChannelTitle => 'Kanal Yaradın';
-
-  @override
-  String get noPinnedMessages => 'Saxlanmış mesaj yoxdur.';
-
-  @override
-  String pinnedBy(String senderName) {
-    return '$senderName tərəfindən bərkidildi';
-  }
-
-  @override
-  String slowModeActive(int seconds) {
-    return 'Yavaş rejim aktivdir. Zəhmət olmasa ${seconds}s gözləyin.';
-  }
-
-  @override
-  String get uploadingMedia => 'Media yüklənir...';
-
-  @override
-  String get shareImage => 'Şəkil paylaş';
-
-  @override
-  String get shareVideo => 'Video Paylaşın';
-
-  @override
-  String get camera => 'Kamera';
-
-  @override
-  String get moderationSettings => 'Moderasiya Parametrləri';
-
-  @override
-  String get slowMode => 'Yavaş rejim';
-
-  @override
-  String slowModeCooldownDesc(int seconds) {
-    return '${seconds}s mesajlar arasında gözləmə müddəti';
-  }
-
-  @override
-  String get selectDuration => 'Müddəti seçin';
-
-  @override
-  String userMutedFor(String duration) {
-    return 'İstifadəçi $duration üçün səsi söndürüldü';
-  }
-
-  @override
-  String get myProfile => 'Profilim';
-
-  @override
-  String get promoteToAdmin => 'Adminliyə yüksəldin';
-
-  @override
-  String get demoteAdmin => 'Admini silin';
-
-  @override
-  String get muteUser => 'Səssiz';
-
-  @override
-  String get kick => 'Təpik';
-
-  @override
-  String get ban => 'Qadağa';
-
-  @override
-  String get unpinMessage => 'Mesajı çıxarın';
-
-  @override
-  String get pinMessage => 'Pin Mesajı';
-
-  @override
-  String welcomeToRoom(String roomName) {
-    return '# $roomName otağına xoş gəlmisiniz!';
-  }
-
-  @override
-  String get startConversation => 'Söhbətə başlayın.';
-
-  @override
-  String get typeToSearch => 'Axtarmaq üçün yazın';
-
-  @override
-  String noResultsFor(String query) {
-    return '\"$query\" üçün nəticə yoxdur';
-  }
-
-  @override
-  String get changePassword => 'Parolun dəyişdirilməsi';
-
-  @override
-  String get oldPassword => 'Köhnə Şifrə';
-
-  @override
-  String get newPassword => 'Yeni Parol';
-
-  @override
-  String get passwordRequired => 'Parol tələb olunur';
-
-  @override
-  String get incorrectPassword => 'Yanlış parol';
-
-  @override
-  String get passwordUpdated => 'Parol uğurla yeniləndi';
-
-  @override
-  String enterRoomPassword(String roomName) {
-    return '#$roomName üçün parol daxil edin';
-  }
-
-  @override
-  String get textChannels => 'MƏTN KANALLARI';
-
-  @override
-  String get createTextChannel => 'Mətn kanalı yaradın';
-
-  @override
-  String get textChannel => 'Mətn Kanalı';
-
-  @override
-  String get lockedChannel => 'Kilidli Kanal (Şifrəli)';
-
-  @override
-  String get editChannel => 'Kanalı redaktə edin';
-
-  @override
-  String get channelDescription => 'Kanal təsviri';
-
-  @override
-  String get members => 'ÜZVLƏR';
-
-  @override
-  String get online => 'ONLAYN';
-
-  @override
-  String get offline => 'Oflayn';
-
-  @override
-  String get owner => 'Sahibi';
-
-  @override
-  String get admin => 'Admin';
-
-  @override
-  String slowModeDesc(int seconds) {
-    return 'Üzvlər hər $seconds saniyədən bir mesaj göndərə bilər.';
-  }
-
-  @override
-  String get channelCreated => 'Kanal uğurla yaradıldı';
-
-  @override
-  String get channelDeleted => 'Kanal silindi';
-
-  @override
-  String get deleteChannelConfirm =>
-      'Bu kanalı silmək istədiyinizə əminsiniz? Geri qaytarmaq mümkün deyil.';
-
-  @override
-  String get leaveChannelConfirm =>
-      'Bu kanalı tərk etmək istədiyinizə əminsiniz?';
-
-  @override
-  String get messagePinned => 'Mesaj bərkidildi';
-
-  @override
-  String get messageUnpinned => 'Mesaj sancaqdan çıxarıldı';
-
-  @override
-  String get searchChannels => 'Kanalları axtarın';
-
-  @override
-  String get searchMembers => 'Üzvləri axtarın';
-
-  @override
-  String get noMembers => 'Üzv tapılmadı';
-
-  @override
-  String get gallery => 'Qalereya';
-
-  @override
-  String get copyText => 'Mətni Kopyalayın';
-
-  @override
-  String get readingListCreated => 'Oxu siyahısı yaradıldı';
-
-  @override
-  String get readingListDeleted => 'Oxu siyahısı silindi';
-
-  @override
-  String get addToReadingList => 'Oxu siyahısına əlavə edin';
-
-  @override
-  String get createReadingList => 'Oxu siyahısı yaradın';
-
-  @override
-  String get publicList => 'İctimai';
-
-  @override
-  String get privateList => 'Şəxsi Siyahı';
-
-  @override
-  String get emptyReadingList => 'Bu oxu siyahısı boşdur';
-
-  @override
-  String get join => 'Qoşulun';
-
-  @override
-  String get required => 'Tələb olunur';
-
-  @override
-  String get closeSearch => 'Axtarışı bağlayın';
-
-  @override
-  String readingListShareMessage(String listName, int count) {
-    return 'Codex-də hazırladığım \'$listName\' oxu siyahısına baxın! $listName möhtəşəm hekayələri ehtiva edir.';
-  }
-
-  @override
-  String readingListShareSubject(String listName) {
-    return 'Mənim Kodeks Oxu Siyahımız: $listName';
-  }
-
-  @override
-  String get noReadingListsCreated => 'Siz hələ heç bir siyahı yaratmamısınız.';
-
-  @override
-  String get noPublicReadingLists => 'Bu istifadəçi üçün açıq siyahı yoxdur.';
-
-  @override
-  String get untitledCollection => 'Başlıqsız Kolleksiya';
-
-  @override
-  String get shareList => 'Paylaş Siyahısı';
-
-  @override
-  String get addMembers => 'Üzvlər əlavə edin';
-
-  @override
-  String get broadcastChannel => 'Yayım Kanalı';
-
-  @override
-  String get broadcastRoom => 'Yayım otağı';
-
-  @override
-  String get onlyAdminsCanPostInRoom =>
-      'Bu otaqda yalnız adminlər paylaşım edə bilər.';
-
-  @override
-  String get roomCapacity => 'Otaq tutumu';
-
-  @override
-  String get unlimited => 'Limitsiz';
-
-  @override
-  String usersCount(int count) {
-    return '$count İstifadəçilər';
-  }
-
-  @override
-  String get roomFull => 'Otaq dolu';
-
-  @override
-  String get joinRoom => 'Otağa qoşulun';
-
-  @override
-  String chapterAge(String age) {
-    return 'Fəsil $age';
-  }
-
-  @override
-  String get synopsis => 'Konspekt';
-
-  @override
-  String get nextBook => 'Növbəti Kitab';
-
-  @override
-  String get currentlyReading => 'Hal-hazırda Oxuyur';
-
-  @override
-  String get editorsChoiceAction => 'Redaktor seçimi';
-
-  @override
-  String matchScore(int score) {
-    return '%$score Uyğunluq';
-  }
-
-  @override
-  String get nearby => 'Yaxınlıqda';
-
-  @override
-  String get editMatchProfile => 'Uyğunluq Profilini redaktə edin';
-
-  @override
-  String get photosMax5 => 'Şəkillər (Maks. 6)';
-
-  @override
-  String get booksReadCount => 'Oxunan Kitablar';
-
-  @override
-  String get favoriteBook => 'Sevimli Kitab';
-
-  @override
-  String get top10Books => 'Sevimli Kitablar';
-
-  @override
-  String get bookLabel => 'kitab';
-
-  @override
-  String get favGenresMax5 => 'Sevimli Janrlar';
-
-  @override
-  String get max5GenresError => 'Siz 5-ə qədər janr seçə bilərsiniz';
-
-  @override
-  String get matchBio => 'Bioqrafiya';
-
-  @override
-  String get matchBioHint => 'Uyğunluq profiliniz üçün qısa bio yazın...';
-
-  @override
-  String get uploadAtLeastOnePhoto => 'Ən azı 1 şəkil yükləməlisiniz';
-
-  @override
-  String get profileSavedSuccess => 'Profil uğurla yadda saxlanıldı';
-
-  @override
-  String get favoriteBooks => 'SEVDİYİM KİTABLAR';
-
-  @override
-  String get removeAdsDescription =>
-      'Reklamları silmək üçün Premium əldə edin!';
-
-  @override
-  String get premiumCTA => 'Yoxlayın';
-
-  @override
-  String get reasonSameFavBook => 'Eyni Sevimli Kitab! 📖';
-
-  @override
-  String reasonCommonBooks(String books) {
-    return 'Ümumi kitablar: $books';
-  }
-
-  @override
-  String reasonCommonGenres(String genres) {
-    return 'Ümumi Janrlar: $genres';
-  }
-
-  @override
-  String get reasonReadingSameBook => 'Eyni Kitabı Oxumaq 📖';
-
-  @override
-  String get reasonNewDiscovery => 'Yeni birini kəşf edin 👋';
-
-  @override
-  String matchScoreCommon(String common) {
-    return 'Ümumi: $common';
-  }
-
-  @override
-  String get initialMatchMessage => 'Bu Match var! Salam deyin 👋';
-
-  @override
-  String get legalDisclosureTitle => 'Hüquqi Məlumat və İmtina';
-
-  @override
-  String get legalHeaderWarning =>
-      'Codex platformasından istifadə etməzdən əvvəl bu hüquqi məlumatı diqqətlə oxuyun. Platformada pul qazanma, hədiyyə etmə, satın alma və abunə fəaliyyətləri ilə məşğul olmamışdan əvvəl bütün hüquq və öhdəliklərinizi başa düşdüyünüzə əmin olun.';
-
-  @override
-  String get legalTableOfContents => 'Mündəricat';
-
-  @override
-  String get legalEarningMechTitle => 'Qazanma mexanizmi';
-
-  @override
-  String get legalEarningMechContent =>
-      '1. MÜƏLLİFLƏR ÜÇÜN QAZANÇ MODELİ\n\nCodex platformasında müəllif olaraq aşağıdakı üsullarla gəlir əldə edə bilərsiniz:\n\n• Kilidli Fəsillər: Siz hekayənizin müəyyən fəsillərini premium məzmun kimi qeyd edə bilərsiniz. Oxucular bu fəsilləri oxumaq üçün Coins ödəyirlər.\n\n• Məsləhətlər/Hədiyyələr: Oxucular hekayənizdən zövq aldıqları təqdirdə sizə birbaşa pul göndərə bilərlər.\n\n• Abunəlikdən Gəlir: Codex Abunəçi müəllifləri xüsusi üstünlüklərdən istifadə edir və daha yüksək gəlir payı alırlar.\n\n2. Vacib XƏBƏRDARLIQLAR\n\n• Qazanclarınız platforma komissiyası çıxıldıqdan sonra hesablanır.\n• Minimum pul çıxarma məbləği var (parametrlər bölməsini yoxlayın).\n• Ödəniş sorğularına 7-14 iş günü ərzində baxılır.\n• Platformanın idarə edilməsinin təsdiqi tələb oluna bilər.\n\n3. HÜQUQİ MƏSULİYYƏT\n\n• Qazandığınız gəlirə görə məsuliyyət daşıyırsınız.\n• Vergi öhdəliklərinizi yerinə yetirməlisiniz.\n• Codex yalnız vasitəçi platforma kimi xidmət edir.';
-
-  @override
-  String get legalGiftSystemTitle => 'Hədiyyə və Tipping Sistemi';
-
-  @override
-  String get legalGiftSystemContent =>
-      '1. HƏDİYYƏ SİSTEMİ NECƏ İŞLƏYİR\n\nOxucular Coins göndərməklə sevimli müəlliflərinə dəstək ola bilərlər:\n\n• Minimum 1 Coin göndərilə bilər.\n• Maksimum hədiyyə limiti yoxdur.\n• Göndərilən hədiyyələr QAYDIRILMAZ.\n\n2. MÜƏLLİMLƏR ÜÇÜN\n\n• Aldığınız hədiyyələrdən 30% platforma komissiyası çıxılır.\n• Qalan məbləğ cüzdanınıza köçürülür.\n• Pul kisənizdən pul çıxarmağa başlaya bilərsiniz.\n\n3. OXUYUCULAR ÜÇÜN\n\n• Sikkələrin geri qaytarılması hədiyyə göndərildikdən sonra edilə bilməz.\n• Yanlış şəxsə hədiyyə göndərsəniz, platforma məsuliyyət daşımır.\n• Hədiyyə əməliyyatları dərhal emal edilir.\n\n4. PLATFORMA MƏSULİYYƏTİ\n\n• Codex istifadəçilər arasında hədiyyə əməliyyatlarında yalnız vasitəçi kimi çıxış edir.\n• Hədiyyə göndərdikdən sonra texniki xəta baş verərsə, dəstək komandası ilə əlaqə saxlayın.\n• Platforma heç bir halda hədiyyənin geri qaytarılmasına zəmanət vermir.';
-
-  @override
-  String get legalLockedContentTitle => 'Bağlı Məzmun və Satınalma Siyasəti';
-
-  @override
-  String get legalLockedContentContent =>
-      '1. QİLİFLİ MƏZMUN NƏDİR?\n\nMüəlliflər hekayələrinin müəyyən fəsillərini \"Codex Original\" olaraq qeyd edə bilərlər. Bu fəsillər:\n\n• Oxuculardan kilidini açmaq üçün pul ödəmələrini tələb edin.\n• Tipik olaraq hər fəsil üçün 5 sikkə başa gəlir (müəllif düzəldə bilər).\n• Kilidi açıldıqdan sonra daimi əlçatandır.\n\n2. SATIN ALMA QAYDALARI\n\n• Bağlı fəsillər satın alındıqdan sonra QAYTA VERİLMƏYİR.\n• Məzmuna məhdudiyyətsiz girişiniz var.\n• Əgər texniki problemlərlə üzləşsəniz, dəstək komandası ilə əlaqə saxlayın.\n\n3. SİKKƏNİN İSTİFADƏSİ\n\n• Satınalma əməliyyatı dərhal Coin balansınızdan çıxılır.\n• Balans kifayət deyilsə, əməliyyat tamamlanmayacaq.\n• Sikkələr almaq üçün Mağaza bölməsindən istifadə edə bilərsiniz.\n\n4. MƏZMUNUN KEYFİYYƏTİ VƏ MƏSULİYYƏT\n\n• Codex müəlliflər tərəfindən hazırlanmış məzmunun keyfiyyətinə görə MƏSULİYYƏT DEYİL.\n• Siz məzmun şikayətlərini dəstək komandasına bildirə bilərsiniz.\n• Platforma uyğun olmayan məzmunu silmək hüququnu özündə saxlayır.';
-
-  @override
-  String get legalSubscriptionTitle => 'Abunə və sikkə sistemi';
-
-  @override
-  String get legalSubscriptionContent =>
-      '1. CODEX COIN SİSTEMİ\n\nCoin Codex platformasının virtual valyutasıdır:\n\n• Real pulla alınıb.\n• Kilidlənmiş məzmunun kilidini açmaq üçün istifadə olunur.\n• Müəlliflərə məsləhətlər göndərmək üçün istifadə olunur.\n• Sikkə alışları QAYDIRILMAZ.\n\n2. SİKKƏLƏRİN ALINMASI\n\n• Google Play Store və ya App Store vasitəsilə alınıb.\n• Mobil ödəniş, kredit kartı və ya digər ödəniş üsullarından istifadə edilə bilər.\n• Satın alınan sikkələr dərhal hesabınıza yüklənir.\n\n3. ABUNƏ SİSTEMİ (MÜəlliflər üçün)\n\nMüəlliflər \'Kodex Abunəçi Müəllif\' olmaq üçün müraciət edə bilərlər:\n\n• Platformanın idarə edilməsinin təsdiqi tələb olunur.\n• Abunəçi müəlliflər daha aşağı komissiya dərəcələrindən faydalanırlar.\n• Xüsusi nişanlar və görünmə üstünlükləri təklif edir.\n\n4. Vacib XƏBƏRDARLIQLAR\n\n• Sikkələr real pula çevrilə bilməz (yalnız müəlliflərin qazancı götürülə bilər).\n• Hesabınızı silsəniz, istifadə olunmamış Sikkələr GERİ VERİLMƏYƏCƏK.\n• Coin balansınızın son istifadə tarixi yoxdur.';
-
-  @override
-  String get legalCommissionTitle => 'Platforma Komissiyası';
-
-  @override
-  String get legalCommissionContent =>
-      '1. KOMİSYON MƏCƏLƏLƏRİ\n\nCodex platforması aşağıdakı əməliyyatlardan komissiya alır:\n\n• Bağlı bölmə satışlarından: 30%\n• Məsləhətlərdən/hədiyyə gəlirindən: 30%\n• Bu tariflər dəyişə bilər (istifadəçilərə əvvəlcədən məlumat veriləcək).\n\n2. KOMİSSİYANIN HESABLANMASI\n\nMisal:\n• Oxucu ipucu olaraq 10 sikkə göndərir.\n• Platforma komissiyası: 3 sikkə (30%)\n• Müəllifin pul kisəsinə köçürülür: 7 sikkə\n\n3. NİYƏ KOMİSSİYA TUTAR?\n\n• Server xərcləri\n• Tətbiqlərin inkişafı və texniki xidmət\n• Ödənişin işlənməsi haqları\n• Müştəri dəstəyi və moderasiya\n• Təhlükəsizlik və məlumatların qorunması\n\n4. ABUNƏ FAYDALARI\n\nCodex Abunəçi Müəllifləri üçün komissiya dərəcələri daha aşağıdır:\n\n• Standart komissiya: 30%\n• Abunəçinin müəllif komissiyası: 20% (müraciətdən sonra müəyyən edilə bilər)\n\n5. ŞƏFFAFLIQ\n\n• Siz pul kisəsi ekranından komissiya təfərrüatlarına baxa bilərsiniz.\n• Hər bir əməliyyat üçün xalis mənfəət məbləği göstərilir.';
-
-  @override
-  String get legalDisclaimerTitle => 'İmtina';
-
-  @override
-  String get legalDisclaimerContent =>
-      '1. PLATFORMA MƏSULİYYƏTİ\n\nCodex platforması:\n\n• Yalnız istifadəçilər arasında VASİTƏÇİ platforma kimi fəaliyyət göstərir.\n• İstifadəçilər tərəfindən hazırlanmış məzmuna görə MƏSULİYYƏT DEYİL.\n• Yalnız istifadəçilər arasında maliyyə əməliyyatları üçün texniki infrastruktur təmin edir.\n\n2. MƏZMUN MƏSULİYYƏTİ\n\n• Müəlliflər istehsal etdikləri məzmunun müəllif hüquqlarına sahib olduqlarını bəyan edirlər.\n• Codex müəllif hüquqlarını pozan məzmuna görə MƏSULİYYƏT DEYİL.\n• Şikayət edilən məzmun nəzərdən keçirilir və zəruri hallarda silinir.\n\n3. ÖDƏNİŞ VƏ MALİYYƏ MƏSULİYYƏTİ\n\n• Platforma ödəniş əməliyyatları üçün üçüncü tərəf xidmətlərindən istifadə edir (Google Play, App Store).\n• Bu xidmətlərin şərtləri tətbiq edilir.\n• Codex ödəniş əməliyyatları zamanı texniki xətalara görə məsuliyyət daşımır (lakin dəstək verir).\n\n4. XİDMƏTİN KESİNTİLƏRİ\n\n• Təmir və ya fövqəladə hallar səbəbindən platforma müvəqqəti olaraq xidmətdən çıxa bilər.\n• Mümkün olduqda istifadəçilərə əvvəlcədən məlumat veriləcək.\n• Platforma xidmətin dayandırılması nəticəsində yaranan itkilərə görə məsuliyyət daşımır.\n\n5. İSTİFADƏÇİNİN MƏSULİYYƏTLƏRİ\n\n• Hesabınızın təhlükəsizliyinə SİZ cavabdehsiniz.\n• Parolunuzu heç kimlə paylaşmayın.\n• İcazəsiz giriş halında dərhal dəstək komandası ilə əlaqə saxlayın.\n\n6. HÜQUQİ XƏBƏRDARLIQLAR\n\n• Platformanın istifadəsi riski tamamilə istifadəçinin öz üzərinə düşür.\n• Codex heç bir zəmanət vermir (xidmət zəmanəti, qazanc zəmanəti və s.).\n• Platforma qanuni qaydaların tələb etdiyi kimi dəyişikliklər etmək hüququnu özündə saxlayır.';
-
-  @override
-  String get legalTaxTitle => 'Vergi Məsuliyyəti';
-
-  @override
-  String get legalTaxContent =>
-      '1. İSTİFADƏÇİLƏRİN VERGİ MƏSULİYYƏTİ\n\n⚠️ ƏHƏMİYYƏTLİ: Codex platforması vasitəsilə əldə etdiyiniz BÜTÜN GƏLİRLƏR üçün vergi məsuliyyəti SİZƏ məxsusdur.\n\n• Platforma sizin adınıza vergi bəyannamələri təqdim etmir.\n• Siz yerli vergi qanunvericiliyinə uyğun olaraq qazancınızı bəyan etməlisiniz.\n• Codex vergi konsaltinq xidmətlərini VERMİR.\n\n2. GƏLİR SƏNƏDLƏRİ\n\n• Siz pul kisəsi ekranından əməliyyat tarixçənizi endirə bilərsiniz.\n• Bu sənədlər vergi bəyannaməsi üçün istifadə edilə bilər.\n• Daha ətraflı sənəd sorğuları üçün dəstək komandası ilə əlaqə saxlayın.\n\n3. BEYNƏLXALQ İSTİFADƏÇİLƏR\n\n• Siz ölkənizin vergi qanunlarına əməl etməyə borclusunuz.\n• Codex beynəlxalq vergi qaydalarına görə MƏSULİYYƏT DEYİL.\n• Gəlir əldə etdiyiniz ölkənin qanunlarına uyğun olaraq vergi ödəməli ola bilərsiniz.\n\n4. VERGİ ÖDƏLİLİYİ\n\n• Müəyyən gəlir həddini keçdiyiniz zaman vergi ödəyicisi olmağınız lazım ola bilər.\n• Bu məsələ ilə bağlı yerli vergi idarənizlə və ya maliyyə məsləhətçisi ilə məsləhətləşməyi tövsiyə edirik.\n\n5. PLATFORMA QEYDLƏRİ\n\n• Qanuni tələb olunduqda Codex məlumatları vergi orqanları ilə paylaşa bilər.\n• Bütün əməliyyatlarınız qeydə alınır.\n• Şəffaf və qanuni əməliyyatlar şiddətlə tövsiyə olunur.\n\n6. TÖVSİYƏLƏR\n\n• Daimi gəlir-xərc qeydlərini aparın.\n• Ayrı bir hesabda qazancınızı izləyin.\n• Vergi məsələlərində peşəkar dəstək alın.\n• Qanuni öhdəliklərinizi vaxtında yerinə yetirin.';
-
-  @override
-  String get legalRefundTitle => 'Geri qaytarma siyasəti';
-
-  @override
-  String get legalRefundContent =>
-      '1. ÜMUMİ QAYTARMA SİYASƏTİ\n\n⚠️ ÇOX ƏHƏMİYYƏTLİ: Codex platformasında satın alınan sikkələr və rəqəmsal məzmunlar QAYTA VERİLMƏYİR.\n\nSəbəblər:\n• Rəqəmsal məzmunun dərhal çatdırılması\n• İstehlak edilmiş məzmun geri qaytarıla bilməz\n• Platformanın əməliyyat davamlılığı\n\n2. GERİ DÖNÜLMƏYƏN MƏHSULLAR\n\n• Sikkə paketləri alınmışdır\n• Kilidi açılmış hekayə fəsilləri\n• Göndərilən məsləhətlər/hədiyyələr\n• İstifadə olunmuş premium funksiyalar\n\n3. Müstəsna HALLAR\n\nSiz yalnız aşağıdakı hallarda pulun geri qaytarılmasını tələb edə bilərsiniz:\n\n• Texniki xəta səbəbindən ikiqat ödəniş edilibsə\n• Satınalma əməliyyatı tamamlanıb, lakin məzmun çatdırılmayıbsa\n• İcazəsiz giriş səbəbiylə hesabınızdan icazəsiz əməliyyat edilərsə\n\n4. GERİ ÖDƏNİLMƏSİ TALAB PROSESİ\n\nİstisna vəziyyətiniz varsa:\n\n• Dəstək komandası ilə əlaqə saxlayın\n• Əməliyyat təfərrüatlarını təqdim edin (tarix, məbləğ, əməliyyat ID)\n• Ekran görüntüləri və sübutlar göndərin\n• 7-14 iş günü ərzində cavab\n\n5. APP STORE / GOOGLE PLAY ÖDƏNİŞLƏRİNİN GERİ ÖDƏNİLMƏSİ\n\n• Coin alışları üçün geri qaytarma sorğuları müvafiq mağazaya (App Store və ya Google Play) edilməlidir.\n• Codex bu mağazaların geri qaytarma siyasətlərinə tabedir.\n• Mağaza siyasətləri fərqli ola bilər.\n\n6. XƏBƏRDARLIĞIMIZ\n\nSatın almadan əvvəl:\n• Nə aldığınızı diqqətlə yoxlayın\n• Sikkə məbləğini və qiymətini yoxlayın\n• Nəzərə alın ki, geri qaytarıla bilməz\n• Suallarınız varsa, əvvəlcə dəstək komandası ilə əlaqə saxlayın';
-
-  @override
-  String get legalUserRightsTitle =>
-      'İstifadəçi Hüquqları və Məlumat Məxfiliyi';
-
-  @override
-  String get legalUserRightsContent =>
-      '1. KVKK VƏ MƏLUMATLARIN MƏXFİLLİYİ\n\nCodex istifadəçi məlumatlarını KVKK (Şəxsi Məlumatların Mühafizəsi Qanunu) və GDPR (Avropa Ümumi Məlumat Mühafizəsi Qaydası) çərçivəsində qoruyur.\n\n• Sizin şəxsi məlumatlarınız şifrələnib\n• İcazəsiz üçüncü tərəflərlə paylaşılmır\n• Təhlükəsiz serverlərdə saxlanılır\n\n2. İSTİFADƏÇİ HÜQUQLARI\n\nİstifadəçi kimi hüquqlarınız:\n\n• Məlumatlarınıza daxil olmaq hüququ\n• Məlumatların korreksiyasını tələb etmək hüququ\n• Məlumatların silinməsini tələb etmək hüququ (\"Unudulmaq hüququ\")\n• Məlumatların daşınması hüququ\n• Avtomatlaşdırılmış qərar qəbul etmə proseslərinə etiraz etmək hüququ\n\n3. MƏLUMATLARIN TOPLANMASI VƏ İSTİFADƏSİ\n\nCodex aşağıdakı məlumatları toplayır:\n\n• Hesab məlumatları (e-poçt, istifadəçi adı)\n• Profil məlumatları (bioqrafiya, şəkil)\n• İstifadə məlumatları (oxu vərdişləri, bəyənmələr)\n• Əməliyyat tarixçəsi (satın almalar, qazanclar)\n\nBu məlumatlar üçün istifadə olunur:\n• Xidmətlərin göstərilməsi və təkmilləşdirilməsi\n• Fərdi tövsiyələr sistemi\n• Təhlükəsizlik və saxtakarlığın qarşısının alınması\n• Qanuni öhdəliklərin yerinə yetirilməsi\n\n4. KİŞİLER\n\n• Platforma istifadəçi təcrübəsini yaxşılaşdırmaq üçün kukilərdən istifadə edir\n• Əsas kukilər: Tətbiq funksionallığı üçün tələb olunur\n• Analitika kukiləri: İstifadə statistikası üçün istifadə olunur\n• Siz kuki seçimlərini parametrlərdən idarə edə bilərsiniz\n\n5. HESABIN SİLİNMƏSİ\n\nİstənilən vaxt hesabınızı silə bilərsiniz:\n\n• Parametrlər > Hesabı Sil seçimindən istifadə edin\n• 30 gün ərzində sağalma mümkündür\n• BÜTÜN məlumatlarınız 30 gündən sonra DAMALI olaraq silinir\n• İstifadə olunmamış Coin balansı QAYTA VERİLMİR\n\n6. MƏLUMATLARIN TƏHLÜKƏSİZLİYİ\n\nCodex məlumatlarınızı qoruyur:\n\n• SSL/TLS şifrələməsindən istifadə\n• Müntəzəm təhlükəsizlik auditlərinin aparılması\n• İcazəsiz girişin monitorinqi və bloklanması\n• Mütəmadi olaraq təhlükəsizlik yeniləmələrinin tətbiqi\n\n7. DƏSTƏK ÜÇÜN BİZİMLE ƏLAQƏ EDİN\n\nMəlumat məxfiliyi və ya istifadəçi hüquqları ilə bağlı suallarınız üçün:\n• Tətbiqdaxili dəstək sistemi\n• E-poçt: support@codexapp.com\n• Məxfilik Siyasəti üçün: Parametrlər > Məxfilik Siyasəti\n\n8. SİYASƏT DƏYİŞİKLİKLƏRİ\n\n• Codex bu hüquqi məlumatı yeniləmək hüququnu özündə saxlayır\n• İstifadəçilər əhəmiyyətli dəyişikliklər barədə məlumatlandırılacaqlar\n• Bu səhifənin müntəzəm nəzərdən keçirilməsi tövsiyə olunur';
-
-  @override
-  String get legalFooterText =>
-      'Bu hüquqi məlumat Codex platformasından istifadə edərkən sizin və platformanın hüquq və vəzifələrini izah edir. Hər hansı bir sualınız və ya narahatlığınız varsa, dəstək komandamızla əlaqə saxlayın.';
-
-  @override
-  String get legalLastUpdated => 'Son yeniləmə: Fevral 2026';
-
-  @override
-  String get legalAndDisclaimer => 'Hüquqi və İmtina';
-
-  @override
-  String get noBioYet => 'Hələ bioqrafiya əlavə edilməyib.';
-
-  @override
-  String get currentPassword => 'Cari Parol';
-
-  @override
-  String get wrongPassword => 'Cari parol səhvdir.';
-
-  @override
-  String get likedYourPost => 'yazınızı bəyəndim';
-
-  @override
-  String get commentedOnYourPost => 'yazınıza şərh yazdı';
-
-  @override
-  String get repliedToYourLine => 'xəttinizə cavab verdi';
-
-  @override
-  String get sentYouAGift => 'sənə hədiyyə göndərdi';
-
-  @override
-  String get repostedYourPost => 'yazınızı repost etdi';
-
-  @override
-  String get repliedToYourPost => 'yazınıza cavab verdi';
-
-  @override
-  String get mentionedYou => 'səni qeyd etdi';
-
-  @override
-  String get publishedANewStory => 'yeni bir hekayə dərc etdi';
-
-  @override
-  String get publishedANewChapter => 'yeni bir fəsil nəşr etdi';
-
-  @override
-  String get codexChatTitle => 'Codex ilə söhbət edin';
-
-  @override
-  String get codexChatSubtitle => 'Simvollarla söhbət edin';
-
-  @override
-  String get codexChatBadge => 'AI';
-
-  @override
-  String get codexPreparing => 'Codex hazırlanır...';
-
-  @override
-  String get codexActivate => 'Codex-i aktivləşdirin';
-
-  @override
-  String get codexLoadingInfo =>
-      'Codex mühərriki endirilir (~2,5 GB). Bu, tam oflayn istifadə üçün birdəfəlik prosesdir.';
-
-  @override
-  String get codexFirstTimeInfo =>
-      'Bu personajla söhbət etmək üçün telefonunuza Codex mühərrikini yükləməliyəm (~2,5 GB). Yükləndikdən sonra 100% oflayn işləyir.';
-
-  @override
-  String get stopDownload => 'Yükləməni dayandırın';
-
-  @override
-  String get codexOfflineSupport => 'Yüklədikdən sonra internet tələb olunmur';
-
-  @override
-  String get poweredByCodex => 'Codex ilə təchiz edilmişdir';
-
-  @override
-  String get aboutCodex => 'Codex haqqında';
-
-  @override
-  String get codexDescription =>
-      'Codex xüsusi olaraq Codex Story üçün hazırlanmış xüsusi süni intellekt mühərrikidir. Bütün emal birbaşa cihazınızda baş verir.';
-
-  @override
-  String get codexLabelEngine => '🚀 Mühərrik';
-
-  @override
-  String get codexLabelPrivacy => '🔒 Məxfilik';
-
-  @override
-  String get codexLabelInternet => '🌐 İnternet';
-
-  @override
-  String get codexLabelChat => '💬 Söhbət';
-
-  @override
-  String get codexStatusUnlimitedChat => 'Limitsiz mesajlaşma';
-
-  @override
-  String get codexStatusPrivacyInfo => 'Məlumat heç vaxt cihazı tərk etmir';
-
-  @override
-  String get codexStatusNoInternet => 'Tələb olunmur (Tamamilə oflayn)';
-
-  @override
-  String get codexStatusCheckingDevice => 'Cihaz yoxlanılır...';
-
-  @override
-  String get codexStatusCheckingModel => 'Model faylı yoxlanılır...';
-
-  @override
-  String get codexStatusLoadingContext =>
-      'Fəsillər və xarakter konteksti yüklənir...';
-
-  @override
-  String get codexStatusStartingSession => 'Xarakter seansı başlayır...';
-
-  @override
-  String get codexToChatWith => 'ilə söhbət etmək';
-
-  @override
-  String codexChatHint(String characterName) {
-    return '$characterName ilə danışın...';
-  }
-
-  @override
-  String get codexModelNotReady =>
-      'Model faylı tapılmadı. Zəhmət olmasa əvvəlcə yükləyin.';
-
-  @override
-  String get storyWorldTitle => 'Hekayə Dünyası';
-
-  @override
-  String get charactersTab => 'Personajlar';
-
-  @override
-  String get glossaryTab => 'Lüğət';
-
-  @override
-  String get timelineTab => 'Zaman qrafiki';
-
-  @override
-  String get factionsTab => 'Fraksiyalar';
-
-  @override
-  String get worldMapTab => 'Dünya xəritəsi';
-
-  @override
-  String get relationMapTab => 'Əlaqə xəritəsi';
-
-  @override
-  String get factionName => 'Fraksiyanın adı';
-
-  @override
-  String get factionMotto => 'şüarı';
-
-  @override
-  String get factionMottoHint => 'Məsələn: Birlik gücdür...';
-
-  @override
-  String get factionDescription => 'Təsvir';
-
-  @override
-  String get factionColor => 'Rəng';
-
-  @override
-  String get factionMembers => 'Üzvlər';
-
-  @override
-  String get addFaction => 'Fraksiya əlavə edin';
-
-  @override
-  String get editFaction => 'Fraksiyanı redaktə edin';
-
-  @override
-  String get noFactionsYet => 'Hələ heç bir fraksiya əlavə edilməyib.';
-
-  @override
-  String get selectMembers => 'Üzvləri seçin';
-
-  @override
-  String memberCount(int count) {
-    return '$count Üzvlər';
-  }
-
-  @override
-  String get addRelation => 'Əlaqə əlavə edin';
-
-  @override
-  String get editRelation => 'Əlaqəni redaktə edin';
-
-  @override
-  String get relationType => 'Növ';
-
-  @override
-  String get relationRomantic => '❤️ Romantik';
-
-  @override
-  String get relationEnemy => '⚔️ Düşmən';
-
-  @override
-  String get relationFamily => '👨‍👩‍👧 Ailə';
-
-  @override
-  String get relationAlly => '🤝 Müttəfiq';
-
-  @override
-  String get relationRival => '🔥 Rəqib';
-
-  @override
-  String get relationMentor => '🎓 Mentor';
-
-  @override
-  String get relationBetrayal => '💔 Xəyanət';
-
-  @override
-  String get relationServant => '🛡️ Xidmətçi';
-
-  @override
-  String get relationPolitical => '🏛️ Siyasi';
-
-  @override
-  String get relationMysterious => '❓ Sirli';
-
-  @override
-  String get relationDescription => 'Təsvir';
-
-  @override
-  String get relationStrength => 'Münasibət Gücü';
-
-  @override
-  String get relationDirection => 'İstiqamət';
-
-  @override
-  String get oneWay => 'Bir yol';
-
-  @override
-  String get twoWay => 'İki yol';
-
-  @override
-  String get showAll => 'Hamısı';
-
-  @override
-  String get connections => 'əlaqələri';
-
-  @override
-  String get noRelationsYet =>
-      'Hələ heç bir xarakter əlaqələri əlavə edilməyib.';
-
-  @override
-  String get selectCharacter => 'Xarakteri seçin';
-
-  @override
-  String get fromCharacter => 'From';
-
-  @override
-  String get toCharacter => 'Kimə';
-
-  @override
-  String get characterStatus => 'Vəziyyət';
-
-  @override
-  String get statusAlive => 'Canlı';
-
-  @override
-  String get statusDead => 'Ölü';
-
-  @override
-  String get statusMissing => 'İtkin';
-
-  @override
-  String get statusUnknown => 'Naməlum';
-
-  @override
-  String get firstAppearance => 'İlk Görünüş';
-
-  @override
-  String get firstAppearanceHint => 'Məsələn: Fəsil 3';
-
-  @override
-  String get personalityTraits => 'Şəxsiyyət xüsusiyyətləri';
-
-  @override
-  String get addTrait => 'Xüsusiyyət əlavə edin';
-
-  @override
-  String get traitName => 'Xüsusiyyət Adı';
-
-  @override
-  String get traitNameHint => 'Məsələn: Cəsarət';
-
-  @override
-  String get traitValue => 'Dəyər (1-10)';
-
-  @override
-  String get characterGallery => 'Xarakter Qalereyası';
-
-  @override
-  String get addImage => 'Şəkil əlavə edin';
-
-  @override
-  String get characterProfile => 'Xarakter Profili';
-
-  @override
-  String get worldMap => 'Dünya xəritəsi';
-
-  @override
-  String get uploadMap => 'Xəritəni yükləyin';
-
-  @override
-  String get addPin => 'Pin əlavə edin';
-
-  @override
-  String get editPin => 'Pinəni redaktə et';
-
-  @override
-  String get pinTitle => 'Məkan Adı';
-
-  @override
-  String get pinDescription => 'Məkan Təsviri';
-
-  @override
-  String get noPinsYet => 'Hələ heç bir sancaq əlavə edilməyib.';
-
-  @override
-  String get noMapYet => 'Hələ heç bir dünya xəritəsi yüklənməyib.';
-
-  @override
-  String get tapToAddPin => 'Sancaq əlavə etmək üçün xəritəyə toxunun';
+  String get authorCompatibility => 'Müəllif Uyğunluğu ✨';
 
   @override
   String get authorControls => 'Müəllif Nəzarətləri';
 
   @override
-  String get visibilitySettings => 'Görünüş Ayarları';
+  String get authorLabel => 'Müəllif';
 
   @override
-  String get hideItem => 'Gizlət';
+  String get authorNote => 'Müəllif qeydi';
 
   @override
-  String get showItem => 'Göstər';
-
-  @override
-  String get spoilerProtection => 'Spoiler Qoruma';
-
-  @override
-  String get visibleAfterChapter => 'Fəsildən sonra görünür';
-
-  @override
-  String get worldStats => 'Dünya Statistikaları';
-
-  @override
-  String get hiddenItems => 'Gizli Elementlər';
-
-  @override
-  String get visibleItems => 'Görünən maddələr';
-
-  @override
-  String get exploreWorld => 'Dünyanı kəşf edin';
-
-  @override
-  String get worldBuilding => 'Dünya Binası';
-
-  @override
-  String get noContentYet => 'Hələ heç bir məzmun əlavə edilməyib.';
-
-  @override
-  String get writeToCreateStory => 'Hekayə yaratmaq üçün yazın';
-
-  @override
-  String get recordToCreateStory => 'Hekayə yaratmaq üçün qeyd edin';
-
-  @override
-  String get voiceNoteManagementDesc =>
-      'Hekayənizə əlavə edilmiş səs qeydi var. Nə etmək istərdiniz?';
-
-  @override
-  String get draftAutoLoaded => 'Qaralama avtomatik yükləndi';
-
-  @override
-  String get draftFound => 'Qaralama tapıldı';
-
-  @override
-  String get draftRestoreQuestion =>
-      'Sizdə yadda saxlanılmamış qaralama var. Onu yükləmək istərdinizmi?';
-
-  @override
-  String get noDelete => 'Xeyr, Sil';
-
-  @override
-  String get yesLoad => 'Bəli, Yüklə';
-
-  @override
-  String get selectHint => 'Seçin...';
-
-  @override
-  String get currentMembers => 'Hazırkı Üzvlər';
-
-  @override
-  String get charactersCount => 'Simvolları saymaq';
-
-  @override
-  String get wordCountLabel => 'Sözləri saymaq';
-
-  @override
-  String get overview => 'Ümumi baxış';
-
-  @override
-  String get analytics => 'Analitika';
-
-  @override
-  String get quickLook => 'Sürətli Baxış';
-
-  @override
-  String get likesNoun => 'Bəyənir';
-
-  @override
-  String get commentsNoun => 'Şərhlər';
-
-  @override
-  String get libraryNoun => 'Kitabxana';
+  String get authorNoteOptional => '3. Müəllif Qeydi / Təsviri (İstəyə görə)';
 
   @override
   String get authorNoteTab => 'Müəllif qeydi';
 
   @override
-  String get storyTip => 'Hekayə İpucu';
+  String get authorispremium => 'authorIsPremium';
 
   @override
-  String get dashboardAuthorNoteDesc =>
-      'Qapaq şəklinizin yüksək keyfiyyətli olduğundan əmin olun. Oxucular 40% daha çox cəlbedici örtüklərə klikləyirlər.';
-
-  @override
-  String get formatInteractive => 'İnteraktiv Hekayə';
-
-  @override
-  String get formatStandard => 'Standart';
-
-  @override
-  String get interactiveStoryDesc =>
-      'Oxucu seçimləri əsasında budaqlanan yollar və müxtəlif sonluqlarla interaktiv fantastika yaradın.';
-
-  @override
-  String get standardStoryDesc =>
-      'Fəsil-fəsil yazılmış ənənəvi xətti oxu təcrübəsi.';
-
-  @override
-  String get nodes => 'Düyünlər';
-
-  @override
-  String get roadmap => 'Yol xəritəsi';
-
-  @override
-  String get howToWriteInteractive => 'İnteraktiv Hekayəni Necə Yazmaq olar?';
-
-  @override
-  String get howToWriteStep1Title => 'Başlanğıc qovşağı yaradın';
-
-  @override
-  String get howToWriteStep1Desc =>
-      'Əlavə etdiyiniz ilk qovşaq hekayənin giriş nöqtəsi olur.';
-
-  @override
-  String get howToWriteStep2Title => 'Hekayə mətni yazın';
-
-  @override
-  String get howToWriteStep2Desc =>
-      'Oxucunun qovşaqda görəcəyi paraqrafları yazın.';
-
-  @override
-  String get howToWriteStep3Title => 'Qərar Seçimləri əlavə edin';
-
-  @override
-  String get howToWriteStep3Desc =>
-      'Oxucu üçün \"Sola gedin\", \"Sağa gedin\" kimi düymələri əlavə edin.';
-
-  @override
-  String get howToWriteStep4Title => 'Düyünləri Birlikdə Bağlayın';
-
-  @override
-  String get howToWriteStep4Desc =>
-      'Hər bir qərarın hansı qovşağına gətirib çıxaracağını seçin.';
-
-  @override
-  String get howToWriteStep5Title => 'Son nöqtələri təyin edin';
-
-  @override
-  String get howToWriteStep5Desc =>
-      'Hekayənin bitdiyi qovşaqları \"Son nöqtə\" olaraq qeyd edin.';
-
-  @override
-  String get gotItClose => 'Anladım, yaxın';
-
-  @override
-  String get totalNodes => 'Ümumi qovşaqlar';
-
-  @override
-  String get endPoints => 'Son nöqtələr';
-
-  @override
-  String get noChoiceNodes => 'Seçim yoxdur';
-
-  @override
-  String get unlinkedOptions => 'Əlaqəsi kəsildi';
-
-  @override
-  String get fullyLinked => 'Tam Əlaqəli';
-
-  @override
-  String get missingLink => 'Çatışmayan Link';
-
-  @override
-  String get noOptions => 'Seçim yoxdur';
-
-  @override
-  String get endNode => 'Son Node';
-
-  @override
-  String get unlinked => 'Əlaqəsi kəsildi';
-
-  @override
-  String get notSet => 'Qurulmayıb';
-
-  @override
-  String nodeOptions(int count) {
-    return 'Seçimlər: $count';
+  String authornameTartismasiCodex(Object authorName) {
+    return '${authorName}müzakirəsi -Codex';
   }
 
   @override
-  String get deleteNodeWarning =>
-      'Bu nodu və onunla əlaqəli seçimləri silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get treeStartNode => 'Başlanğıc Node';
-
-  @override
-  String get treeNormalNode => 'Daimi Node';
-
-  @override
-  String get treeEndNode => 'Son Node';
-
-  @override
-  String get treeWarning => 'Çatışmayan/Xəta';
-
-  @override
-  String routeTo(String target) {
-    return 'Hədəf: $target';
+  String authornameYeniBirHikaye(Object authorName, Object storyTitle) {
+    return '${authorName}yeni bir hekayə dərc etdi: $storyTitle';
   }
 
   @override
-  String get nodeEditor => 'Node Redaktoru';
+  String get authorsCanConvertA =>
+      'Yazıçılar özünün qapatılmış bölmələrindən əldə etdiyi maddə gəlirlərinin bir hissəsini real pullara çevirə bilərlər.Cəməri ekranınızda ümumi qazancınızı, vergi azaldmalarınızı və xalis qazancınızı görə bilərsiniz.Minimum həddə çatdıqdan sonra pul çıxarma tələbini təqdim edə bilərsiniz.';
 
   @override
-  String get addNode => 'Yeni Node əlavə edin';
+  String get authorsNoteUpper => 'MÜƏLLİFİN QEYDİ';
 
   @override
-  String get editNode => 'Düyünü redaktə edin';
+  String get autoArrange => 'Avtomatik təşkil edin';
 
   @override
-  String get nodeTitle => 'Node Başlığı';
+  String get autoScroll => 'Avtomatik sürüşdürmə';
 
   @override
-  String get nodeContent => 'Hekayə məzmunu';
-
-  @override
-  String get nodeTitleHint => 'Məsələn: Qaranlıq Meşə';
-
-  @override
-  String get nodeContentHint =>
-      'Hekayənin bu hissəsində nə baş verir? Səhnəni təsvir edin...';
-
-  @override
-  String get nodeIsEnd => 'Bu SON nöqtədir?';
-
-  @override
-  String get nodeIsEndDesc =>
-      'Seçilərsə, heç bir seçim verilmir və hekayə burada bitir.';
-
-  @override
-  String get options => 'Seçimlər';
-
-  @override
-  String get addOption => 'Seçim əlavə edin';
-
-  @override
-  String get optionTextHint => 'Məsələn: Meşənin dərinliyinə gedin';
-
-  @override
-  String get targetNodeNotSet => 'Hədəf qovşağı təyin edilməyib';
-
-  @override
-  String targetNodeSet(String target) {
-    return 'Hədəf: $target';
+  String averagereadingtimeminutestostringasfixed1DakikaKullanici(
+      Object averageReadingTimeMinutes) {
+    return '$averageReadingTimeMinutes.toStringAsFixed(1) Minutes / User';
   }
 
   @override
-  String get selectTargetNode => 'Hədəf qovşağı seçin';
+  String get avgReadingTime => 'Ort. Oxuma vaxtı';
 
   @override
-  String get nodeStartStart => 'Yenidən başla';
+  String get ayarlar => 'Ayarlar';
 
   @override
-  String nodeTransitions(int count) {
-    return 'Addım $count';
-  }
+  String get ayarlarBasariylaKaydedildi =>
+      'Parametrlər uğurla yadda saxlanıldı!';
 
   @override
-  String get decisionRequired => 'Tələb olunan qərar:';
+  String get ayarlarCodex => 'Ayarlar -Codex';
 
   @override
-  String get noOptionForReader =>
-      'Burada oxucu üçün heç bir seçim əlavə edilməyib.';
+  String get ayarlarYakindaEklenecek => 'Parametrlər tezliklə əlavə olunacaq';
 
   @override
-  String get optionNotLinked =>
-      'Bu seçim hələ heç bir node ilə əlaqələndirilməyib!';
+  String get aylikAbonelik => 'aylıq abunə';
 
   @override
-  String get storyEnd => 'SON';
+  String get aylikAbonelikUcretiCodex => 'Aylıq abunə haqqı (Codex qadağası):';
 
   @override
-  String storyEndSteps(int count) {
-    return 'Siz $count addımlarla bu sona çatdınız!';
-  }
+  String get aylikOtomatikYenilenir => 'Hər ay avtomatik yenilənir';
 
   @override
-  String get storyEndChoices => 'Seçimləriniz sizi bu sona çatdırdı.';
+  String get aytugCan => 'Aytuğ Can';
 
   @override
-  String get playAgainDiff => 'Fərqli Seçimlərlə Yenidən Oynayın';
+  String get azOnce => 'İndiyə qədər.';
 
   @override
-  String get badgeInteractive => 'İNTERAKTİV';
+  String get azaz09cgiosucgiosu => '#[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+';
 
   @override
-  String get badgeDuet => 'DUET';
+  String get backgroundColor => 'FON RƏNGİ';
+
+  @override
+  String get backgroundMusic => 'Fon Musiqisi';
 
   @override
   String get badgeAudioBook => 'AUDİOKİTAB';
 
   @override
-  String get likeLoginRequired => 'Bəyənmək üçün daxil olmalısınız.';
+  String get badgeCollection => 'NİŞAN KOLLEKSİYASI';
 
   @override
-  String get giftLoginRequired => 'Hədiyyə göndərmək üçün daxil olmalısınız.';
+  String get badgeDuet => 'ÖZLƏRİ';
 
   @override
-  String giftSentSuccess(int amount) {
-    return '$amount Qəpiklər müəllifə göndərildi! Təşəkkür edirəm 🎉';
+  String get badgeInteractive => 'İNTERAKTİV';
+
+  @override
+  String get badgeOriginal => 'ORJINAL ORJINAL';
+
+  @override
+  String badgeResetHatasiE(Object e) {
+    return 'Badge reset səhvi: $e';
   }
 
   @override
-  String giftSentError(String error) {
-    return 'Hədiyyə göndərmək alınmadı: $error';
+  String get bagimsizCody => 'Müstəqil cody';
+
+  @override
+  String get bagimsizCodys => 'Müstəqil Cody\'s';
+
+  @override
+  String get baglanmadi => 'Qoşulmayıb!';
+
+  @override
+  String get baglantiPanoyaKopyalandi => 'Link buferə kopyalandı!';
+
+  @override
+  String get baglantiyiKopyala => 'Linki kopyalayın';
+
+  @override
+  String get bagliHikaye => 'Əlavə edilmiş Hekayə';
+
+  @override
+  String get bakiyeniziTakipEdinVe =>
+      'Tərəflərinizi izləyin və ödəniş tələblərinizi idarə edin.';
+
+  @override
+  String get ban => 'Qadağa';
+
+  @override
+  String get banaGercektenGuveniyorMusun => 'Həqiqətən mənə güvənirsənmi?';
+
+  @override
+  String get bannerAciklama => 'Banner Təsviri';
+
+  @override
+  String get bannerBaslik => 'Banner Başlığı';
+
+  @override
+  String get bannerGorselUrl => 'Banner Şəkli URL';
+
+  @override
+  String get bannerHedefBaglanti => 'Banner Hədəf Linki (URL)';
+
+  @override
+  String get barisGetirenBirLider => 'Sülh gətirən bir lider kimi';
+
+  @override
+  String get basarili => 'uğurlu';
+
+  @override
+  String get basicInfo => 'ƏSAS MƏLUMAT';
+
+  @override
+  String get baskaBirHikayedenIlham => 'Başqa bir hekayədən ilhamlanıb';
+
+  @override
+  String get baskalariniKorumayaCalisirim => 'Başqalarını qorumağa çalışıram';
+
+  @override
+  String get baslangic => 'Başlamaq';
+
+  @override
+  String get baslangicSecildiIlerletip => 'Start selected. advance';
+
+  @override
+  String baslatmaHatasiE(Object e) {
+    return 'Başlanğıcda səhv: $e';
   }
 
   @override
-  String errorOccurred(String error) {
-    return 'Xəta baş verdi: $error';
+  String get baslik => '*Şöhrət *';
+
+  @override
+  String get baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase =>
+      'Başlıq (kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
+
+  @override
+  String get baslikVeIcerikBos => 'Başlıq və məzmun boş ola bilməz!';
+
+  @override
+  String get baslikZorunlu => '*Şöhrət *';
+
+  @override
+  String get basliksiz => 'ÜNƏTLƏNMƏTLİ';
+
+  @override
+  String get bass => 'Bas';
+
+  @override
+  String get bassBoost => 'Bass gücləndirilməsi';
+
+  @override
+  String get beFirstToComment => 'İlk şərh yazan siz olun!';
+
+  @override
+  String get becomeAngelInvestor => 'Mələk investoru olun';
+
+  @override
+  String becomePatronWithCoins(int coins) {
+    return '$coins Codex Coin ilə Dəstəkçi Ol';
   }
 
   @override
-  String get targetNodeNotFound => 'Hədəf qovşağı tapılmadı.';
+  String get begen => 'Like kimi.';
 
   @override
-  String get noDataFound => 'Heç bir məlumat tapılmadı.';
+  String get begeni => 'Like kimi.';
 
   @override
-  String get goBack => 'Geri qayıt';
+  String get begeniOrani => 'Qiymət kimi qiymət';
 
   @override
-  String welcomeUser(String name) {
-    return 'Xoş gəldiniz, $name';
+  String get begeniStat => 'Bəyənmələr';
+
+  @override
+  String get bekleyenAbonelikBasvurusuYok =>
+      'GÖZLƏNMƏYƏN ABUNƏ MÜRACİƏTLƏRİ YOXDUR.';
+
+  @override
+  String get belcika => 'Belçika';
+
+  @override
+  String get belirtmekIstemiyorum => 'Deyilməməyi üstün tuturam';
+
+  @override
+  String benCharacterName(String name, String description) {
+    return 'Mən $name! $description';
   }
 
   @override
-  String get writeJourneyReady =>
-      'Bu gün müəlliflik səyahətinizdə nə edə bilərsiniz?';
+  String get benimBasliklarim => 'Mənim Başlıqlarım';
 
   @override
-  String get coAuthors => 'Həmmüəlliflər';
+  String get bestOfWeek => 'Həftənin Ən Yaxşısı';
 
   @override
-  String get addCoAuthor => 'Əlavə et';
+  String get bestOfWeekDesc => 'Ən çoxu bu həftə oxuyur';
 
   @override
-  String get noCoAuthorsYet => 'Hələ həmmüəllif yoxdur.';
+  String get bestSeller => 'Ən yaxşı satıcı';
 
   @override
-  String get searchUserHint => 'İstifadəçi adı ilə axtar...';
+  String get bestSellerDesc => '1000 oxucuya çatdı';
 
   @override
-  String get coAuthorInviteTitle => 'Birgə Müəllif Dəvəti';
+  String get besttigungsemailErneutGesendetBitte =>
+      'E-poçtunuza qəfillik təsdiqləyin.Xahiş edirik, poçt qutunuzu yoxlayın.';
 
   @override
-  String coAuthorInviteBody(String senderName, String storyTitle) {
-    return '$senderName sizi \'$senderName\' hekayəsinə həmmüəllif kimi əlavə etdi!';
+  String betaInviteBody(String storyTitle, String chapterTitle) {
+    return 'Siz dəvət edildik ki, \"$storyTitle\" nəşr edilməzdən əvvəl \"$chapterTitle\"ni oxuyun!';
   }
 
   @override
-  String get unnamedStory => 'Adsız Hekayə';
+  String get betaInviteTitle => '📝 Beta Oxu Dəvəti';
 
   @override
-  String get anonymousWriter => 'Bir yazıçı';
-
-  @override
-  String currentlyEditing(String name) {
-    return 'Hazırda redaktə olunur: $name';
-  }
-
-  @override
-  String get unnamedCoAuthor => 'Həmmüəllif';
-
-  @override
-  String get codexOriginalsFreeChaptersInfo =>
-      'Codex Originals üçün ən azı 3 fəsli pulsuz buraxmağı tövsiyə edirik. Oxucular ilk fəsillərdən zövq alırlarsa, hekayənin qalan hissəsini almaq istəyəcəklər.';
-
-  @override
-  String get swipeUpForNextCody => 'Növbəti Cody\'s üçün yuxarı sürüşdürün';
-
-  @override
-  String get featuresSection => 'XÜSUSİYYƏTLƏRİ';
-
-  @override
-  String get codexWrapped => 'Codex Sarılmış';
-
-  @override
-  String get codexWrappedDesc => 'İllik oxuma xülasəniz';
-
-  @override
-  String get readingChallenges => 'Oxu Çətinlikləri';
-
-  @override
-  String get readingChallengesDesc => 'Oxumaq məqsədlərinizi təyin edin';
-
-  @override
-  String get writingStreak => 'Yazı zolağı';
-
-  @override
-  String get writingStreakDesc => 'Gündəlik yazı vərdişinizi izləyin';
-
-  @override
-  String get bookClubs => 'Kitab klubları';
-
-  @override
-  String get bookClubsDesc => 'Birlikdə oxuyun və müzakirə edin';
-
-  @override
-  String get writingMarathon => 'Yazı Marafonu';
-
-  @override
-  String get writingMarathonDesc => 'NaNoWriMo tipli tədbirlər';
-
-  @override
-  String get wrappedLoading => 'İlinizi yekunlaşdırarkən...';
-
-  @override
-  String get wrappedNoData => 'Hələ kifayət qədər məlumat yoxdur';
-
-  @override
-  String get wrappedNoDataDesc =>
-      'Codex Wrapped-in kilidini açmaq üçün oxumağa və yazmağa davam edin!';
-
-  @override
-  String get wrappedSwipe => 'Sürüşdürün';
-
-  @override
-  String wrappedYourYear(int year) {
-    return '$year Sizin İlinizdi!';
-  }
-
-  @override
-  String get wrappedStoriesRead => 'hekayələr oxudu';
-
-  @override
-  String get wrappedTopGenre => 'Ən Yaxşı Janr';
-
-  @override
-  String get wrappedTopGenreDesc => 'Ürəyinizi oğurlayan janr';
-
-  @override
-  String get wrappedReadingTime => 'Ümumi Oxuma vaxtı';
-
-  @override
-  String get wrappedReadingTimeDesc => 'hekayələrə dalmağa sərf olunan saatlar';
-
-  @override
-  String get wrappedWordsRead => 'Söz marafonu';
-
-  @override
-  String get wrappedWordsReadDesc => 'sözlər oxunur';
-
-  @override
-  String get wrappedWriterSoul => 'Yazıçı Ruhu';
-
-  @override
-  String get wrappedWriterSoulDesc => 'sözlər yazılmışdır';
-
-  @override
-  String wrappedPercentile(int percentile) {
-    return 'Siz ilk $percentile%-dəsiniz!';
-  }
-
-  @override
-  String get wrappedPercentileDesc => 'Codex oxucuları arasında';
-
-  @override
-  String get wrappedLongestStreak => 'Ən uzun zolaq';
-
-  @override
-  String get wrappedLongestStreakDesc => 'ardıcıl yazı günləri - zəhmli!';
-
-  @override
-  String get quizTitle => 'Siz Hansı Xaraktersiniz?';
-
-  @override
-  String get quizDesc => 'Şəxsiyyət testindən keçin!';
-
-  @override
-  String get quizYouAre => 'sən...';
-
-  @override
-  String quizShareText(String name) {
-    return 'Mən $name aldım! Siz hansı personajsınız? #Kodeks';
-  }
-
-  @override
-  String get quizChatBtn => 'Söhbət';
-
-  @override
-  String get quoteStudioTitle => 'Sitat Kartı';
-
-  @override
-  String get quoteStudioShareBtn => 'Paylaşın';
-
-  @override
-  String get quoteCardTitle => 'Sitat Kartı';
-
-  @override
-  String get quoteShare => 'Paylaşın';
-
-  @override
-  String get challengesTitle => 'Oxu Çətinlikləri';
-
-  @override
-  String get challengesEmpty => 'Hələ qarşıya məqsəd qoyulmayıb';
-
-  @override
-  String get challengesEmptyDesc =>
-      'Motivasiyanızı artırmaq üçün oxu məqsədləri təyin edin!';
-
-  @override
-  String get challengesAddGoal => 'Məqsəd əlavə edin';
-
-  @override
-  String get challengesPickGoal => 'Məqsəd seçin';
-
-  @override
-  String get challengesSetTarget => 'Hədəfinizi təyin edin';
-
-  @override
-  String challengesGoalSet(int target) {
-    return 'Məqsəd dəsti: $target!';
-  }
-
-  @override
-  String challengeYearlyBooks(int year) {
-    return '$year Oxumaq məqsədi';
-  }
-
-  @override
-  String get challengeGenreExplorer => 'Janr Explorer';
-
-  @override
-  String get challengeNewAuthors => 'Yeni Müəllif kəşfi';
-
-  @override
-  String get challengeReadingMarathon => 'Oxu Marafonu';
-
-  @override
-  String get challengeChapterHunter => 'Ovçu fəsil';
-
-  @override
-  String get streakTitle => 'Yazı zolağı';
-
-  @override
-  String get streakDaysInRow => 'günlər ardıcıl olaraq';
-
-  @override
-  String streakLongest(int days) {
-    return 'Ən uzun: $days gün';
-  }
-
-  @override
-  String get streakCalendar => 'Təqvim yazmaq';
-
-  @override
-  String get streakDailyGoal => 'Gündəlik Məqsəd';
-
-  @override
-  String get streakRecordStreak => 'Rekord zolağı';
-
-  @override
-  String get streakFreezing => 'Streak dondurur!';
-
-  @override
-  String get streakFreezingDesc =>
-      'Bu gün yazmamısan. 10 sikkə üçün zolağınızı xilas edin!';
-
-  @override
-  String get streakRescue => 'Xilas';
-
-  @override
-  String get streakRescued => 'Streak xilas oldu! 🔥';
-
-  @override
-  String get streakNotEnoughCoins => 'Kifayət qədər pul yoxdur';
-
-  @override
-  String get streakLessLabel => 'Daha az';
-
-  @override
-  String get streakMoreLabel => 'Daha çox';
-
-  @override
-  String get streakWords => 'Sözlər';
-
-  @override
-  String get bookClubTitle => 'Kitab klubları';
-
-  @override
-  String get bookClubDiscover => 'kəşf edin';
-
-  @override
-  String get bookClubMine => 'Klublarım';
-
-  @override
-  String get bookClubCreate => 'Klub yaradın';
-
-  @override
-  String get bookClubJoin => 'Qoşulun';
-
-  @override
-  String get bookClubJoined => 'Kluba qoşuldu! 🎉';
-
-  @override
-  String get bookClubCreated => 'Klub yaradıldı! 🎉';
-
-  @override
-  String get bookClubNoClubs => 'Hələ klub yoxdur. Birincisini yaradın!';
-
-  @override
-  String get bookClubNoJoined => 'Hələ heç bir kluba qoşulmamısınız';
-
-  @override
-  String get bookClubName => 'Klubun adı';
-
-  @override
-  String get bookClubDescription => 'Təsvir';
-
-  @override
-  String get bookClubStoryId => 'Hekayə ID (isteğe bağlı)';
-
-  @override
-  String bookClubMembers(int count) {
-    return '$count üzvləri';
-  }
-
-  @override
-  String get liveReadingTitle => 'Canlı Oxu';
-
-  @override
-  String get liveLabel => 'CANLI';
-
-  @override
-  String get liveListeners => 'dinləyicilər';
-
-  @override
-  String get liveYouAreReading => 'Siz oxuyursunuz';
-
-  @override
-  String get liveYouAreListening => 'Dinləyirəm';
-
-  @override
-  String get liveReading => 'Siz oxuyursunuz';
-
-  @override
-  String get liveListening => 'Dinləyirəm';
-
-  @override
-  String get liveWriteMsg => 'Mesaj yazın...';
-
-  @override
-  String get liveChatHint => 'Mesaj yazın...';
-
-  @override
-  String get liveSessionEnded => 'Sessiya başa çatdı';
-
-  @override
-  String get betaReaderTitle => 'Beta Readers seçin';
+  String get betaLabel => 'BETA';
 
   @override
   String get betaReaderInfo =>
       'Seçilmiş oxucular fəsil dərc olunmazdan əvvəl oxuya və şərh verə bilərlər. 5 nəfərə qədər seçə bilərsiniz.';
+
+  @override
+  String get betaReaderNoFollowers => 'Heç bir izləyici tapılmadı';
 
   @override
   String betaReaderSend(int count) {
@@ -5614,573 +2186,708 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get betaReaderNoFollowers => 'Heç bir izləyici tapılmadı';
-
-  @override
-  String get betaInviteTitle => '📝 Beta Oxu Dəvəti';
-
-  @override
-  String betaInviteBody(String storyTitle, String chapterTitle) {
-    return 'Siz dərc edilməmişdən əvvəl \"$storyTitle\" — $storyTitle oxumağa dəvət olundunuz!';
-  }
-
-  @override
-  String get marathonTitle => 'Yazı Marafonu';
-
-  @override
-  String get marathonStyle => 'NaNoWriMo Style';
-
-  @override
-  String get marathonActiveEvents => 'Aktiv Hadisələr';
-
-  @override
-  String get marathonLeaderboard => '🏆 Liderlər lövhəsi';
-
-  @override
-  String get marathonNoEvents => 'Hazırda aktiv tədbir yoxdur';
-
-  @override
-  String get marathonComingSoon => 'Böyük marafon noyabrda başlayır!';
-
-  @override
-  String get marathonJoin => 'Qoşulun';
-
-  @override
-  String marathonTargetWords(int target) {
-    return 'Hədəf: $target sözlər';
-  }
-
-  @override
-  String get marathonJoined => 'Marafona qoşuldunuz! ✍️';
-
-  @override
-  String get marathonWords => 'sözlər';
-
-  @override
-  String marathonTarget(int count) {
-    return 'Hədəf: $count sözlər';
-  }
-
-  @override
-  String marathonWordCount(int count) {
-    return '$count sözlər';
-  }
-
-  @override
-  String get giftChapterTitle => '🎁 Epizod Hədiyyəsi!';
-
-  @override
-  String get giftChapterPrice => '5 qəpik üçün';
-
-  @override
-  String get giftSearchUser => 'İstifadəçi axtar...';
-
-  @override
-  String get giftSendBtn => 'Göndər 🎁';
-
-  @override
-  String get giftNotEnoughCoins => 'Kifayət qədər pul yoxdur';
-
-  @override
-  String get giftAlreadyOwned => 'Bu istifadəçi artıq bu fəslin sahibidir';
-
-  @override
-  String get giftNotifTitle => '🎁 Fəsil Hədiyyəsi!';
-
-  @override
-  String giftNotifBody(String sender, String chapter) {
-    return '$sender sizə \"$sender\" fəslini hədiyyə etdi!';
-  }
-
-  @override
-  String get audioComments => 'Audio Şərhlər';
-
-  @override
-  String get audioCommentsRecord => 'Qeyd';
-
-  @override
-  String get audioCommentsStop => 'Dayan';
-
-  @override
-  String get audioCommentsEmpty => 'Hələ audio şərh yoxdur. Birinci olun! 🎙️';
-
-  @override
-  String get audioCommentAdded => 'Audio şərh əlavə edildi!';
-
-  @override
-  String get spoilerLabel => '⚠️ Spoiler — Aşkar etmək üçün toxunun';
-
-  @override
-  String purchaseBuyAll(int price) {
-    return 'Hamısını al ($price sikkələr)';
-  }
-
-  @override
-  String get purchaseBuyAllDesc => 'Bütün fəsilləri bir anda açın';
-
-  @override
-  String get purchaseBuyAllTitle => 'Bütün Fəsilləri Alın';
-
-  @override
-  String purchaseBuyAllConfirm(int price) {
-    return '$price sikkələr üçün bütün fəsillərin kilidini açmaq? (20% endirim!)';
-  }
-
-  @override
-  String get purchaseBuyBtn => 'ALIN';
-
-  @override
-  String get purchaseSuccess => 'Bütün fəsillər açıldı! 🎉';
-
-  @override
-  String get pdfExportTitle => 'PDF olaraq yükləyin';
-
-  @override
-  String get pdfExportDesc => 'Hekayəni oflayn oxuyun';
-
-  @override
-  String get pdfGenerating => 'PDF yaradılır...';
-
-  @override
-  String get pdfGenerateError => 'PDF yaratmaq mümkün olmadı';
-
-  @override
-  String get voiceMappingTitle => 'Səs Xəritəçəkmə';
-
-  @override
-  String get voiceMappingSave => 'Saxla';
-
-  @override
-  String get voiceMappingInfo =>
-      'Hər bir xarakter üçün fərqli səs seçin. TTS oxunması zamanı dialoqlar xəritələnmiş səslə oxunacaq.';
-
-  @override
-  String get voiceMappingSaved => 'Səs xəritələri yadda saxlanıldı! 🎙️';
-
-  @override
-  String get voiceMappingNarrator => 'Təqdimatçı';
-
-  @override
-  String get fanficLabel => 'Fantastika';
-
-  @override
-  String get fanficOriginalStory => 'Orijinal Hekayə';
-
-  @override
-  String get fanficBadge => 'FAN FİKASASI';
-
-  @override
-  String get fanficCreateLabel => 'Bu fantastikadır?';
-
-  @override
-  String get fanficSelectOriginal => 'Orijinal hekayəni seçin';
-
-  @override
-  String get storyViews => 'Baxışlar';
-
-  @override
-  String get storyLikes => 'Bəyənir';
-
-  @override
-  String get storyStatus => 'Vəziyyət';
-
-  @override
-  String get storyCompleted => 'Tamamlandı';
-
-  @override
-  String get storyOngoing => 'Davam edir';
-
-  @override
-  String get storyCopyright => 'Müəllif hüququ';
-
-  @override
-  String get storyAllRightsReserved => 'Bütün hüquqlar qorunur';
-
-  @override
-  String get storyTargetAudience => 'Hədəf Auditoriya';
-
-  @override
-  String get storyGeneral => 'General';
-
-  @override
-  String storyChapter(int num) {
-    return 'Fəsil $num';
-  }
-
-  @override
-  String get settingsLibrary => 'Kitabxana';
-
-  @override
-  String get editorPicksManagement => 'Redaktorun Seçimlərinin İdarə Edilməsi';
-
-  @override
-  String get editorPicksAddList => 'Siyahı əlavə et';
-
-  @override
-  String get editorPicksCreateNew => 'Yeni yaradın';
-
-  @override
-  String get editorPicksShowOnHome => 'Əsas səhifədə göstərin';
-
-  @override
-  String get editorPicksShowOnHomeSubtitle =>
-      'Bu funksiya deaktiv olduqda, seçimlər əsas səhifədə görünməyəcək.';
-
-  @override
-  String get editorPicksNoneYet => 'Hələ redaktor seçimi yoxdur';
-
-  @override
-  String get editorPicksGetStarted =>
-      '\"Siyahı əlavə et\" və ya \"Yeni yaradın\" ilə başlayın';
-
-  @override
-  String get editorPicksUntitled => 'Başlıqsız';
-
-  @override
-  String get editorPicksUnknown => 'Naməlum';
-
-  @override
-  String editorPicksStoryCount(int count) {
-    return '$count hekayələr';
-  }
-
-  @override
-  String get editorPicksDeactivate => 'Deaktiv edin';
-
-  @override
-  String get editorPicksActivate => 'Aktivləşdirin';
-
-  @override
-  String get editorPicksChangePriority => 'Prioriteti dəyişdirin';
-
-  @override
-  String get editorPicksEdit => 'Redaktə et';
-
-  @override
-  String get editorPicksDeleteLabel => 'Sil';
-
-  @override
-  String get editorPicksPriorityHint => 'Prioritet (daha yüksək = yuxarı)';
-
-  @override
-  String get editorPicksCancel => 'LƏĞV EDİN';
-
-  @override
-  String get editorPicksSave => 'SAXLAYIN';
-
-  @override
-  String get editorPicksDeleteTitle => 'Seçimi silin';
-
-  @override
-  String editorPicksDeleteConfirm(String title) {
-    return '\"$title\" silinəcək. əminsən?';
-  }
-
-  @override
-  String get editorPicksDeleteButton => 'SİLİN';
-
-  @override
-  String get editorPicksImportPublicLists => 'İctimai Siyahıları idxal edin';
-
-  @override
-  String get editorPicksNoPublicLists => 'İctimai oxu siyahıları tapılmadı';
-
-  @override
-  String get editorPicksUnnamed => 'Adsız';
-
-  @override
-  String editorPicksCreatorSubtitle(String creator, int count) {
-    return '$creator • $creator hekayələr';
-  }
-
-  @override
-  String editorPicksAddedSuccess(String title) {
-    return '\"$title\" redaktorun seçimlərinə əlavə edildi!';
-  }
-
-  @override
-  String get editorPicksDefaultCurator => 'Codex Redaktorları';
-
-  @override
-  String get editorPicksNewPickTitle => 'Yeni Redaktorun Seçimi';
-
-  @override
-  String get editorPicksTitleLabel => 'Başlıq';
-
-  @override
-  String get editorPicksTitleHint => 'Yağışlı günlər üçün...';
-
-  @override
-  String get editorPicksCuratorLabel => 'Redaktorun adı';
-
-  @override
-  String get editorPicksCoverUrlLabel => 'Qapaq URL-i (isteğe bağlı)';
-
-  @override
-  String get editorPicksTagsLabel => 'Teqlər (vergüllə ayrılmış)';
-
-  @override
-  String get editorPicksTagsHint => 'romantik, macəra';
-
-  @override
-  String get editorPicksCreateButton => 'YARAT';
-
-  @override
-  String get editorPicksCreatedSuccess => 'Yeni seçim yaradıldı!';
-
-  @override
-  String get editorPicksEditTitle => 'Seçimi redaktə et';
-
-  @override
-  String get editorPicksCoverUrlShort => 'Qapaq URL';
-
-  @override
-  String get editorPicksTagsShortLabel => 'Teqlər (vergül)';
-
-  @override
-  String get editorPicksUpdateButton => 'YENİLƏNİB';
-
-  @override
-  String get editorPicksSectionTitle => 'Redaktorun Seçimləri';
-
-  @override
-  String get storyDnaTitle => 'Hekayəniz DNT';
-
-  @override
-  String get storyDnaSubtitle => 'Sizin oxu vərdişləriniz';
-
-  @override
-  String get writerStories => 'Hekayələr';
-
-  @override
-  String get writerReads => 'Oxuyur';
-
-  @override
-  String get writerFollowers => 'İzləyicilər';
-
-  @override
-  String get searchInStories => 'Hekayələrdə axtar...';
-
-  @override
-  String get collaboratorsTab => 'Əməkdaşlar';
-
-  @override
-  String get quickActions => 'Sürətli hərəkətlər';
-
-  @override
-  String get previewAction => 'Önizləmə';
-
-  @override
-  String get finishAction => 'Bitir';
-
-  @override
-  String get continueAction => 'Davam et';
-
-  @override
-  String get mapTab => 'Xəritə';
-
-  @override
-  String get relationsTab => 'Əlaqələr';
-
-  @override
-  String get detailedAnalysis => 'Ətraflı Təhlil';
-
-  @override
-  String get analyticsSubtitle =>
-      'Hekayə performansınızı və auditoriyanızı kəşf edin.';
-
-  @override
-  String get editMetadata => 'Metadatanı redaktə edin';
-
-  @override
-  String get markAsCompleted => 'Tamamlanmış kimi qeyd edin';
-
-  @override
-  String get markAsOngoing => 'Davam edən kimi qeyd edin';
-
-  @override
-  String get dangerZone => 'Təhlükəli zona';
-
-  @override
-  String get deleteStoryPermanently => 'Hekayəni həmişəlik silin';
-
-  @override
-  String get globalRanking => 'QLOBAL RƏTNİBƏ';
-
-  @override
-  String get newAudioChapterTitle => 'Yeni Audio Fəsil';
-
-  @override
-  String get untitledStory => 'Başlıqsız';
-
-  @override
-  String get anAuthor => 'Müəllif';
-
-  @override
-  String get tapToContinue => 'Davam etmək üçün toxunun';
-
-  @override
-  String get deleteDraft => 'Qaralamanı silin';
-
-  @override
-  String get deleteDraftConfirm =>
-      'Bu qaralamanı həmişəlik silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get deleteAction => 'Sil';
-
-  @override
-  String get analysisTab => 'Təhlil';
-
-  @override
-  String get notEnoughChaptersForAnalysis =>
-      'Təhlil üçün kifayət qədər fəsil yoxdur.';
-
-  @override
-  String get engagementScore => 'Nişan Hesabı';
-
-  @override
-  String get readingConsistency => 'Oxuma ardıcıllığı';
-
-  @override
-  String get chapterTransitionRate => 'Fəsil keçid dərəcəsi (%)';
-
-  @override
-  String chapterPrefixShort(int number) {
-    return 'Ch$number';
-  }
-
-  @override
-  String get manageSubscription => 'Abunəliyi idarə edin';
-
-  @override
-  String get mySubscribers => 'Abunəçilərim';
-
-  @override
-  String get mySubscribersDesc => 'Abunəçilərinizə baxın';
-
-  @override
-  String get appearance => 'Görünüş';
-
-  @override
-  String get mySubscriptionsTitle => 'Abunəliklərim';
-
-  @override
-  String get webVersionBeta => 'VEB VERSİYA (BETA)';
-
-  @override
-  String get webServer => 'Veb Server';
-
-  @override
-  String webServerRunning(String url) {
-    return 'Çalışır: $url';
-  }
-
-  @override
-  String get webServerDesc => 'Hekayələrinizi masaüstü brauzerinizdən yazın';
-
-  @override
-  String get addressCopied => 'Ünvan buferə kopyalandı!';
-
-  @override
-  String get webVersionTitle => 'Codex veb versiyası';
-
-  @override
-  String get betaLabel => 'BETA';
-
-  @override
-  String get webVersionDesc =>
-      'Codex veb versiyası hazırda beta və aktiv inkişaf mərhələsindədir. Bu funksiya yalnız proqramdan istifadə edən müəlliflər üçün əlçatandır.';
-
-  @override
-  String get whyWebVersion => 'Niyə Veb Versiya?';
-
-  @override
-  String get webFeature1 =>
-      'Böyük ekranda rahat yazın — hekayələrinizi daha səmərəli yazmaq üçün iş masanızın geniş ekranından və tam klaviaturasından istifadə edin.';
-
-  @override
-  String get webFeature2 =>
-      'Ani sinxronizasiya — telefonunuzda və ya internetdə yazdığınız hər şey dərhal digər platformada görünür.';
-
-  @override
-  String get webFeature3 =>
-      'Peşəkar yazı təcrübəsi — daha geniş redaktor, təkmil alətlər paneli və iş masasına uyğunlaşdırılmış interfeys ilə müəllif təcrübənizi növbəti səviyyəyə daşıyın.';
-
-  @override
-  String get connectionInfo => 'Əlaqə məlumatı';
-
-  @override
-  String get connectionDesc =>
-      'Yuxarıdakı ünvanı kompüterinizin brauzerində açın. Telefonunuz və kompüteriniz eyni Wi-Fi şəbəkəsində olmalıdır.';
+  String get betaReaderTitle => 'Beta Readers seçin';
 
   @override
   String get betaWarning =>
       'Bəzi funksiyalar beta zamanı məhdudlaşdırıla bilər və ya gözlənilməz xətalar baş verə bilər. O, 13 fərqli dili dəstəkləyir, lakin tərcümələr çatışmır. Rəyiniz bizim üçün çox dəyərlidir.';
 
   @override
-  String get okButton => 'OK';
+  String get bgMusicCafe => 'Kafe';
 
   @override
-  String get themeTitle => 'Mövzu';
+  String get bgMusicForest => 'Meşə';
 
   @override
-  String get themeLight => 'İşıq';
+  String get bgMusicLofi => 'Lofi';
 
   @override
-  String get themeDark => 'Qaranlıq';
+  String get bgMusicOcean => 'Okean';
 
   @override
-  String get themeSystem => 'Sistem';
+  String get bgMusicPiano => 'Piyano';
 
   @override
-  String get chooseTheme => 'Mövzu seçin';
+  String get bgMusicRain => 'Yağış';
 
   @override
-  String get followDeviceSetting => 'Cihaz parametrlərini izləyin';
+  String get bildirim => 'Xəbərdarlıq';
+
+  @override
+  String get bildirimBasligi => 'Bildiriş Başlığı';
+
+  @override
+  String get bildirimIcerigi => 'Bildiriş məzmunu';
+
+  @override
+  String get bildirimIzniVerildi => 'Xəbər verməyə icazə verildi!';
+
+  @override
+  String bildirimKaydetmeHatasiE(Object e) {
+    return 'Xəta saxlama bildirişi: $e';
+  }
+
+  @override
+  String bildirimServisiHatasiE(Object e) {
+    return 'Xidmət xəttinə görə xəbərdarlıq: $e';
+  }
+
+  @override
+  String get bildirimlerCodex => 'Xəbərlər -Codex';
+
+  @override
+  String get bildirimlerGonderiliyor => '🚀 Bildirişlər göndərilir...';
+
+  @override
+  String get bilgiler => 'Məlumatlar';
+
+  @override
+  String get bilinmeyenKullanici => 'Unknown user';
+
+  @override
+  String get bilinmeyenYazar => 'Unknown author';
+
+  @override
+  String get bilinmiyor => 'UNKNOWN';
+
+  @override
+  String get binlerceOzgunHikayeOku =>
+      'Minlərlə orijinal hekayəni oxuyun, öz dünyanızı yazın və böyük oxucu cəmiyyəti ilə ünsiyyət qurun.';
+
+  @override
+  String get bioHint => 'Özünüzü qısaca təsvir edin...';
+
+  @override
+  String get bioLabel => 'BİO';
+
+  @override
+  String get birArkadasinSeniHayal => 'Bir dostunuz sizi məyus etdi.';
+
+  @override
+  String get birDildeYazinTek =>
+      'Bir dildə yazın və bir kliklə avtomatik olaraq bütün dillərə tərcümə olunur.';
+
+  @override
+  String get birGruptaHangiRolu => 'Qrupda hansı rol oynayırsınız?';
+
+  @override
+  String get birHataOlustu => 'Xəta baş verdi';
+
+  @override
+  String get birHikayeninDetaySayfasinda => 'Bir hekayənin detal səhifəsində';
+
+  @override
+  String get birKanalSecin => 'Kanal seçin';
+
+  @override
+  String get birKullanici => 'Bir istifadəçi';
+
+  @override
+  String get birKullanici1 => 'İstifadəçi';
+
+  @override
+  String get birMesajYazinGondermek =>
+      'Mesaj yazın... (Göndərmək üçün daxil edin, yeni sətir üçün Shift+Enter)';
+
+  @override
+  String get birOkur => 'Bir oxucu';
+
+  @override
+  String get birSohbetSecin => 'Söhbət seçin';
+
+  @override
+  String get birTehlikeyleKarsilastigindaIlk =>
+      'Təhlükə ilə qarşılaşdığınız ilk reaksiyanız nədir?';
+
+  @override
+  String get birYereBaglanmadiSecmek =>
+      'HEÇ YERƏ BAĞLI DEYİL (Seçmək üçün toxunun)';
+
+  @override
+  String get birthDate => 'Doğum tarixi';
+
+  @override
+  String get birthDateLabel => 'DOĞUM TARİXİ (GG-AA-YYYY)';
+
+  @override
+  String birthdateprofiledata(Object profileData) {
+    return '- birthDate=$profileData![';
+  }
+
+  @override
+  String get bitisZamaniBaslangictanIleri =>
+      'Bitmə vaxtı başlanğıcdan qabaq olmalıdır!';
+
+  @override
+  String get biyografiHakkimda => 'Biografiya / mənim haqqımda';
+
+  @override
+  String get bizeUlasin => 'Bizimlə əlaqə saxlayın';
+
+  @override
+  String get blockConfirmation =>
+      'Bu istifadəçini bloklamaq istədiyinizə əminsiniz?';
+
+  @override
+  String get blockUser => 'Bloklanmış İstifadəçilər';
+
+  @override
+  String get blockUserConfirm =>
+      'Bu istifadəçini bloklamaq istədiyinizə əminsiniz?';
+
+  @override
+  String get blockUserTitle => 'İstifadəçini bloklayın';
+
+  @override
+  String get boardEmpty => 'BOŞ';
+
+  @override
+  String get boards => 'LÖVLƏR';
+
+  @override
+  String get bolumBasinaUcret => 'Hər epizodun qiyməti';
+
+  @override
+  String get bolumBasligi => 'Bölmə Başlığı...';
+
+  @override
+  String get bolumBasligiYazin => 'Bölmə Başlığını Yazın...';
+
+  @override
+  String get bolumBitirmeOrani => 'Fəsil başa çatma nisbəti';
+
+  @override
+  String bolumDocid(Object doc) {
+    return 'Section $doc.id';
+  }
+
+  @override
+  String get bolumHediyesi => '🎁 Bölmə hədiyyəsi!';
+
+  @override
+  String bolumHediyesiBody(String senderName, String chapterTitle) {
+    return '${senderName}sizə \"$chapterTitle\" fəslini hədiyyə etdi!';
+  }
+
+  @override
+  String bolumI1(Object i) {
+    return '${i}bölməsi +1';
+  }
+
+  @override
+  String bolumI11(Object i) {
+    return '$i+ 1 Bölmə';
+  }
+
+  @override
+  String get bolumKaydedildi => 'Epizod qeydə alınıb';
+
+  @override
+  String get bolumOkundu => 'fəsil oxundu';
+
+  @override
+  String bolumOptiontext(Object optionText) {
+    return 'Bölmə: $optionText';
+  }
+
+  @override
+  String bolumParam(Object number) {
+    return 'Bu barədə ${number}fəslinə baxın.';
+  }
+
+  @override
+  String get bolumSayisi => 'Bölmələrin sayı';
+
+  @override
+  String get bolumSilindi => 'Bölmə silindi';
+
+  @override
+  String get bolumSonunaOkuyucularinOy =>
+      'Oxuculara səs verə biləcək bir bölmənin sonunda bir sorğu əlavə edin.';
+
+  @override
+  String get bolumdekiDigerOkurlar => 'Bölmədəki digər oxucular';
+
+  @override
+  String bolumlerChapterslength(int count) {
+    return 'Chapters ($count.length)';
+  }
+
+  @override
+  String get bolumlerHalinde => 'bölmələrdə bölünür';
+
+  @override
+  String get bolumlerUpper => 'Fəsillər';
+
+  @override
+  String get bolumleriYonet => 'Bölmələri idarə edin';
+
+  @override
+  String get bolumleriniziDuzenliAraliklarlaYayinlamak =>
+      'Mütəmadi olaraq fəsillərinizi dərc etmək və oxucuların şərhlərinə cavab vermək hekayənizin aşkarlanma nisbətini 60%-ə qədər artırır.';
+
+  @override
+  String get bolumunuHediyeEtti => 'O, öz hissəsini hədiyyə etdi!';
+
+  @override
+  String get bookClubCreate => 'Klub yaradın';
+
+  @override
+  String get bookClubCreated => 'Klub yaradıldı! 🎉';
+
+  @override
+  String get bookClubDefaultName => 'Kitab klubu';
+
+  @override
+  String get bookClubDescription => 'Təsvir';
+
+  @override
+  String get bookClubDiscover => 'kəşf edin';
+
+  @override
+  String get bookClubJoin => 'Qoşulun';
+
+  @override
+  String get bookClubJoined => 'Kluba qoşuldu! 🎉';
+
+  @override
+  String bookClubMembers(int count) {
+    return '$count üzvləri';
+  }
+
+  @override
+  String get bookClubMine => 'Klublarım';
+
+  @override
+  String get bookClubName => 'Klubun adı';
+
+  @override
+  String get bookClubNoClubs => 'Hələ klub yoxdur. Birincisini yaradın!';
+
+  @override
+  String get bookClubNoJoined => 'Hələ heç bir kluba qoşulmamısınız';
+
+  @override
+  String get bookClubNotStarted => 'Hələ başlamadı';
+
+  @override
+  String get bookClubStoryId => 'Hekayə ID (isteğe bağlı)';
+
+  @override
+  String get bookClubTitle => 'Kitab klubları';
+
+  @override
+  String get bookClubWeek1 => 'Həftə 1';
+
+  @override
+  String get bookClubs => 'Kitab klubları';
+
+  @override
+  String get bookClubsDesc => 'Birlikdə oxuyun və müzakirə edin';
+
+  @override
+  String get bookClubsTitle => 'Oxu kitab klubları';
+
+  @override
+  String get bookCompletedMessage => 'Kitab tamamlandı! 🎉';
+
+  @override
+  String get bookLabel => 'kitab';
+
+  @override
+  String get bookNotFound => 'KİTAB TAPILMADI.';
+
+  @override
+  String get bookmark => 'Əlfəcin';
+
+  @override
+  String get bookmarkAdded => 'Əlfəcin əlavə edildi';
+
+  @override
+  String get bookmarkRemoved => 'Əlfəcin silindi';
+
+  @override
+  String get bookmarks => 'Əlfəcinlər';
+
+  @override
+  String get books => 'KİTABLAR';
+
+  @override
+  String get booksReadCount => 'Oxunan Kitablar';
+
+  @override
+  String get booksTab => 'kitablar';
+
+  @override
+  String get bosBolumEkle => 'Boş Bölmə əlavə edin';
+
+  @override
+  String get bosZamanlarindaNeYaparsin => 'Boş vaxtınızda nə edirsiniz?';
+
+  @override
+  String get boughtChapter => 'fəsil aldı';
 
   @override
   String get brightTheme => 'Parlaq mövzu';
 
   @override
-  String get darkThemeDesc => 'Qaranlıq mövzu';
+  String get broadcastChannel => 'Yayım Kanalı';
 
   @override
-  String get wrappedTotalReadTime => 'Ümumi oxuma vaxtı';
+  String get broadcastRoom => 'Yayım otağı';
 
   @override
-  String get wrappedReadHoursDesc => 'saatlar hekayələrə daldı';
+  String get browseCategories => 'KATEQORİYALARI GÖZ EDİN';
 
   @override
-  String get wrappedWordMarathon => 'Söz marafonu';
+  String get brutKazanc => 'Ümumi gəlirlər';
 
   @override
-  String get wrappedAuthorSoul => 'Müəllif Ruh';
+  String get buBolgeHakkindaHenuz =>
+      'Bu bölgəyə dair hələlik heç bir ətraflı xronika və ya izah yoxdur.';
 
   @override
-  String get wrappedWordsWrittenDesc => 'sözlər yazılmışdır';
+  String get buBolumSadeceYazarin =>
+      'Bu bölmə yalnız müəllifin abunəçilərinə aiddir.';
 
   @override
-  String wrappedTopPercentile(int percentile) {
-    return 'Üst $percentile%';
+  String get buBolumuSadeceAbonelerinize =>
+      'Bu bölməni yalnız abunəçiləriniz üçün edin.';
+
+  @override
+  String get buBolumuSilmekIstediginize =>
+      'Bu bölməni silmək istədiyinizə əminsiniz? Bu əməliyyat geri qaytarıla bilməz.';
+
+  @override
+  String get buEserUcretsizdirGelir =>
+      'İstifadə statistikasını görmək üçün parametrlər panelidan məhsulun mükafatını / ödənişini etməlisiniz.';
+
+  @override
+  String buHarikaInteraktifHikayeyi(Object storyTitle) {
+    return 'Bu əla interaktiv hekayəni Codex tətbiqində oxuyun: $storyTitle';
   }
 
   @override
-  String get wrappedAmongReaders => 'Codex oxucuları arasında';
+  String get buHikayeIcinHediye =>
+      'Hədiyyə göndərmə funksiyası bu hekayə üçün aktiv deyil.';
 
   @override
-  String wrappedStreakDays(int days) {
-    return '$days gün';
+  String get buHikayeYetiskinIcerik =>
+      'Bu hekayə böyüklər üçün məzmun ehtiva edir.';
+
+  @override
+  String get buHikayeYetiskinIcerikBarindirir =>
+      'Bu hekayədə yetkinlər üçün məzmun var.';
+
+  @override
+  String get buHikayeninTelifHaklari =>
+      'Bu hekayənin müəllif hüquqları mənə məxsusdur.';
+
+  @override
+  String get buHikayeninTelifHaklariBanaAittir =>
+      'Bu hekayənin müəllif hüquqları mənimdir.';
+
+  @override
+  String get buHikayeyeIlkYorumu => 'Bu hekayəyə ilk şərh yazan siz olun!';
+
+  @override
+  String get buHikayeyiVeDiger =>
+      'Bu hekayəni və digər bölmələri oxumaq üçün xahiş edirik, Codex hesabınıza daxil olun.';
+
+  @override
+  String get buKanalUygulamaIci =>
+      'Bu kanal tətbiq daxilində xəbərdarlıqlar üçün nəzərdə tutulmuşdur.';
+
+  @override
+  String get buKanalUygulamaIciUyarilarIcindir =>
+      'Bu kanal tətbiq daxilində xəbərdarlıqlar üçün nəzərdə tutulmuşdur.';
+
+  @override
+  String get buKullaniciylaEtkilesimeGecemezsiniz =>
+      'Bu istifadəçi ilə ünsiyyət qurmaq olmaz.';
+
+  @override
+  String get buMesajPlatformdakiIstisnasiz =>
+      'Bu mesaj istisna olmadan platformanın bütün istifadəçilərinə göndərilir.';
+
+  @override
+  String get buOzellikSuAn =>
+      'Bu xüsusiyyət hazırda administrator tərəfindən məhdudlaşdırılıb.';
+
+  @override
+  String get buPaneleErismekIcin =>
+      'Bu panelə daxil olmaq üçün daxil olmalısınız.';
+
+  @override
+  String get buYazaraAboneOlarak =>
+      'Bu müəllifə abunə olmaqla, eksklüziv epizodlara, səhnə arxasında məzmuna və müəllif icma imtiyazlarına giriş əldə edirsiniz.';
+
+  @override
+  String get buYazariDestekleyerekDaha =>
+      'Bu müəllifə daha yaxşı hekayələr yaratmağa və onu dəstəkləyərək yeni dünyalar yaratmağa kömək edin!';
+
+  @override
+  String get buYorumuSilmekIstediginize =>
+      'Bu şərhi silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get bugReport => 'Baq Hesabatı';
+
+  @override
+  String get bugunKatildi => 'Bu gün qoşuldu';
+
+  @override
+  String get bugunKatildin => 'Bu gün qoşuldunuz';
+
+  @override
+  String get bulkSystemMessage => 'Bulk system message';
+
+  @override
+  String get bunuOkuyanlarSunuDa => 'Bunu oxuyanlar bunu da oxuyurlar.';
+
+  @override
+  String get buradaHerSeyGorundugunden =>
+      'Burada hər şey görünənindən çox fərqlidir...';
+
+  @override
+  String get buradanBaslaUst => '1. buradan başlayın';
+
+  @override
+  String get burasiHenuzBaglanmadi => 'Bu yer hələ bağlı deyil!';
+
+  @override
+  String get butonunaBasarakOkumayaBaslayabilirsiniz =>
+      'Oxuşunuza düyməni basaraq başlaya bilərsiniz.Oxuyucu ekranda mətn ölçüsünü, yazı şablonu, xətt arasındakı boşluğu və oxuma mövzusunu (Yaxın, Qaran, Sepia, Kağız) dəyişdirə bilərsiniz.';
+
+  @override
+  String get butonunaTiklayarakHikayeyiKutuphanenize =>
+      'Kitabxanaya hekayəni düyməni basaraq əlavə edə bilərsiniz.Kitabxanınız iki hissədən ibarətdir: Oxuma Siyahısı (qoruyan hekayələr) və İndirmələr (offline oxuma üçün yüklədiyiniz hekayələr).';
+
+  @override
+  String get butonunaTiklayarakKullaniciAdinizi =>
+      'Tətbiqdəki düyməni vuraraq istifadəçi adınızı, həyat tərzini, profilinizi və qapalı fotoşəkilinizi yeniləyə bilərsiniz.';
+
+  @override
+  String get butonunaTiklayarakYeniBir =>
+      'Düğməni vuraraq yeni bir hekayə yarada bilərsiniz. hekayənizə başlıq, örtük şəkli, kateqoriya, etiket və xarakter məlumatları əlavə edin.';
+
+  @override
+  String get butonunaTiklayin => 'Düğməni basın.';
+
+  @override
+  String get butonunuKullanarakDilediginizYazari =>
+      'Düğmədən istifadə edərək istədiyiniz hər hansı bir müəllifi dəvət edə bilərsiniz.';
+
+  @override
+  String get butonunuKullanin => 'Düyməni istifadə edin.';
+
+  @override
+  String get butonuylaErisebilirsiniz => 'Düymə ilə daxil ola bilərsiniz.';
+
+  @override
+  String get buttonInTheBottom =>
+      'Yeni hekayə yaratmaq üçün aşağı menyudakı düymədə bir başlıq, örtük şəkli, kateqoriya, etiket və xarakter məlumatları əlavə edin.';
+
+  @override
+  String get butunKapilarKapandigindaPencerelerden =>
+      'Bütün qapılar bağlandıqdan sonra, pəncərələrdən ulduzlar parlamağa başladı.';
+
+  @override
+  String get buycoins => 'buyCoins';
+
+  @override
+  String get buyu => 'Magic magic';
+
+  @override
+  String get buyuBilgiGuctur => 'Magic bilik gücdür Magic';
+
+  @override
+  String get buyuMaceraOkulVe => 'Sehrli, macəra, məktəb və immersiv kainatlar';
+
+  @override
+  String get buyuMaceraOkulVeSurukleyiciEvrenler =>
+      'Sihir, macərarlıq, məktəb və immersiv kainatlar';
+
+  @override
+  String get buyukSavaslarVeZaferler => 'Böyük döyüşlər və qələbələr';
+
+  @override
+  String get buyuluKralliklarEjderhalarVe =>
+      'Sihirli krallıqlar, cəngavərlər və əfsanəvi səfərlər';
+
+  @override
+  String get buyut => 'böyütmək';
+
+  @override
+  String cacheClearallErrorE(Object e) {
+    return '❌ Cache clearAll error: $e';
   }
 
   @override
-  String get wrappedStreakDesc => 'ardıcıl yazdı - heyrətamiz!';
+  String calculatedpriceperchapterwithdiscountCoin(
+      Object calculatedPricePerChapterWithDiscount) {
+    return '${calculatedPricePerChapterWithDiscount}Coin ~';
+  }
 
   @override
-  String get wrappedKeepExploring => 'Kəşf etməyə davam edin!';
+  String calculatedpriceperchapterwithdiscountCoins(
+      Object calculatedPricePerChapterWithDiscount) {
+    return '~$calculatedPricePerChapterWithDiscount Coins';
+  }
 
   @override
-  String get challengeYearlyBooksDesc => 'Bu il neçə hekayə oxuyacaqsınız?';
+  String get camera => 'Kamera';
+
+  @override
+  String get cancel => 'Ləğv et';
+
+  @override
+  String get cantMessage => 'Mesaj göndərmək mümkün deyil';
+
+  @override
+  String get cantStopReading => 'Oxumağı dayandıra bilmirəm';
+
+  @override
+  String get catAction => 'Fəaliyyət';
+
+  @override
+  String get catBiography => 'Bioqrafiya';
+
+  @override
+  String get catChickLit => 'Qadın nəsri';
+
+  @override
+  String get catClassics => 'Klassiklər';
+
+  @override
+  String get catDrama => 'Dram';
+
+  @override
+  String get catDystopia => 'Distopiya';
+
+  @override
+  String get catFanfic => 'Fanfik';
+
+  @override
+  String get catFantasy => 'Fantaziya';
+
+  @override
+  String get catFuturistic => 'Futuristik';
+
+  @override
+  String get catHistorical => 'Tarixi fantastika';
+
+  @override
+  String get catHorror => 'Dəhşət';
+
+  @override
+  String get catHumor => 'Yumor';
+
+  @override
+  String get catLiterary => 'Ədəbi fantastika';
+
+  @override
+  String get catMystery => 'Sirr';
+
+  @override
+  String get catNonFiction => 'Qeyri-bədii ədəbiyyat';
+
+  @override
+  String get catNovella => 'Novella';
+
+  @override
+  String get catParanormal => 'Paranormal';
+
+  @override
+  String get catPhilosophy => 'Fəlsəfə';
+
+  @override
+  String get catPoetry => 'Şeir';
+
+  @override
+  String get catRomance => 'Romantika';
+
+  @override
+  String get catSciFi => 'Elmi fantastika';
+
+  @override
+  String get catSpiritual => 'Mənəvi';
+
+  @override
+  String get catTeen => 'Yeniyetmə fantastika';
+
+  @override
+  String get catThriller => 'Triller';
+
+  @override
+  String get catVampire => 'vampir';
+
+  @override
+  String get catWerewolf => 'canavar';
+
+  @override
+  String get categoriesLabel => 'KATEQORİYALAR (YALNIZ 1 SEÇİN)';
+
+  @override
+  String get category => 'Kateqoriya';
+
+  @override
+  String get categoryAction => 'Fəaliyyət';
+
+  @override
+  String get categoryAmbience => 'Atmosfer';
+
+  @override
+  String categoryKesfetCodex(Object category) {
+    return '$category- Explore -Codex';
+  }
+
+  @override
+  String get categoryMusic => 'Musiqi';
+
+  @override
+  String get categoryName => 'Kategoriya adı';
+
+  @override
+  String get categoryNature => 'Təbiət';
+
+  @override
+  String categorySearchHint(String categoryName) {
+    return 'Axtar $categoryName...';
+  }
+
+  @override
+  String get categorySelectLabel => 'Kateqoriya seçimi';
+
+  @override
+  String get caylak => 'Rookie rookie';
+
+  @override
+  String get ceviriHatasiE => 'Tərcümə xətası';
+
+  @override
+  String get cevriliyor => 'Tərcümə etmək...';
+
+  @override
+  String get cevrimici => ') • Onlayn';
+
+  @override
+  String get challengeChapterHunter => 'Ovçu fəsil';
+
+  @override
+  String get challengeChaptersRead => 'Ovçu fəsil';
+
+  @override
+  String get challengeChaptersReadDesc => 'Bu il neçə fəsil bitirəcəksiniz?';
+
+  @override
+  String get challengeDefault => 'çağırış';
+
+  @override
+  String get challengeDefaultDesc => '';
+
+  @override
+  String get challengeGenreExplorer => 'Janr Explorer';
 
   @override
   String get challengeMonthlyGenres => 'Janr Explorer';
@@ -6188,6 +2895,9 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get challengeMonthlyGenresDesc =>
       'Bu ay müxtəlif janrlarda hekayələr oxuyun';
+
+  @override
+  String get challengeNewAuthors => 'Yeni Müəllif kəşfi';
 
   @override
   String get challengeNewAuthorsDesc => 'Bu il yeni müəllifləri kəşf edin';
@@ -6199,25 +2909,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get challengeReadingHoursDesc => 'Bu il neçə saat oxuyacaqsınız?';
 
   @override
-  String get challengeChaptersRead => 'Ovçu fəsil';
-
-  @override
-  String get challengeChaptersReadDesc => 'Bu il neçə fəsil bitirəcəksiniz?';
-
-  @override
-  String get challengeTypeTitle1 => 'İllik Oxuma Məqsədi';
-
-  @override
-  String get challengeTypeTitle2 => 'Janr Explorer';
-
-  @override
-  String get challengeTypeTitle3 => 'Yeni Müəllif kəşfi';
-
-  @override
-  String get challengeTypeTitle4 => 'Oxu Marafonu';
-
-  @override
-  String get challengeTypeTitle5 => 'Ovçu fəsil';
+  String get challengeReadingMarathon => 'Oxu Marafonu';
 
   @override
   String get challengeTypeDesc1 => 'hekayələr oxumaq';
@@ -6235,26 +2927,292 @@ class AppLocalizationsAz extends AppLocalizations {
   String get challengeTypeDesc5 => 'fəsilləri bitirin';
 
   @override
-  String get bookClubNotStarted => 'Hələ başlamadı';
+  String get challengeTypeTitle1 => 'İllik Oxuma Məqsədi';
 
   @override
-  String get bookClubDefaultName => 'Kitab klubu';
+  String get challengeTypeTitle2 => 'Janr Explorer';
 
   @override
-  String get bookClubWeek1 => 'Həftə 1';
+  String get challengeTypeTitle3 => 'Yeni Müəllif kəşfi';
 
   @override
-  String get challengeDefault => 'çağırış';
+  String get challengeTypeTitle4 => 'Oxu Marafonu';
 
   @override
-  String get challengeDefaultDesc => '';
+  String get challengeTypeTitle5 => 'Ovçu fəsil';
 
   @override
-  String get typing => 'Yazılır...';
+  String challengeYearlyBooks(int year) {
+    return '$year Oxumaq məqsədi';
+  }
 
   @override
-  String get startChatConversation =>
-      'Söhbətə başlamaq üçün ilk mesajı göndərin.';
+  String get challengeYearlyBooksDesc => 'Bu il neçə hekayə oxuyacaqsınız?';
+
+  @override
+  String get challengesAddGoal => 'Məqsəd əlavə edin';
+
+  @override
+  String get challengesEmpty => 'Hələ qarşıya məqsəd qoyulmayıb';
+
+  @override
+  String get challengesEmptyDesc =>
+      'Motivasiyanızı artırmaq üçün oxu məqsədləri təyin edin!';
+
+  @override
+  String challengesGoalSet(int target) {
+    return 'Məqsəd dəsti: $target!';
+  }
+
+  @override
+  String get challengesPickGoal => 'Məqsəd seçin';
+
+  @override
+  String get challengesSetTarget => 'Hədəfinizi təyin edin';
+
+  @override
+  String get challengesTitle => 'Oxu Çətinlikləri';
+
+  @override
+  String get changeCoverPhoto => 'Qapaq şəklini dəyişdirin';
+
+  @override
+  String get changePassword => 'Parolun dəyişdirilməsi';
+
+  @override
+  String get changePassword1 => 'Şifrəni dəyişdirin';
+
+  @override
+  String get changeProfilePhoto => 'Profil şəklini dəyişin';
+
+  @override
+  String get channelCreated => 'Kanal uğurla yaradıldı';
+
+  @override
+  String get channelDeleted => 'Kanal silindi';
+
+  @override
+  String get channelDesc => 'Təsvir';
+
+  @override
+  String get channelDescription => 'Kanal təsviri';
+
+  @override
+  String get channelId => 'Kanal ID Channel ID';
+
+  @override
+  String get channelIdCopiedToClipboard =>
+      'Channel ID-ni klipborduna nüsxələndirib';
+
+  @override
+  String get channelMembers => 'Üzvlər';
+
+  @override
+  String get channelName => 'Kanal Adı';
+
+  @override
+  String get channelNameHint => 'Məsələn: Kitab Klubu';
+
+  @override
+  String get channelNameOnProfile => 'Profilindəki kanal adı';
+
+  @override
+  String get channelOwner => 'Kanal sahibi Channel sahibi';
+
+  @override
+  String get channelTitle => 'Kanal';
+
+  @override
+  String get channelType => 'Kanal Tipi';
+
+  @override
+  String get channels => 'Kanallar';
+
+  @override
+  String get chapter => 'Fəsil';
+
+  @override
+  String get chapterAdded => 'Fəsil əlavə edildi';
+
+  @override
+  String chapterAge(String age) {
+    return 'Fəsil $age';
+  }
+
+  @override
+  String get chapterBeast => 'HƏYVAN FƏSİL';
+
+  @override
+  String get chapterBeastDesc => '50 fəsil oxuyun';
+
+  @override
+  String get chapterComments => 'Fəsil şərhləri';
+
+  @override
+  String get chapterDecisionPoll => 'FƏSİL SONU QƏRAR SORĞUSU';
+
+  @override
+  String get chapterDeleted => 'Fəsil silindi.';
+
+  @override
+  String get chapterInteractionAnalysis => 'FƏSİLƏ QARŞILIQ TƏHLİLİ';
+
+  @override
+  String get chapterLockedDesc =>
+      'Oxumaq üçün bu Codex Original fəslini açmalısınız.';
+
+  @override
+  String get chapterLockedTitle => 'Fəsil Kilidi';
+
+  @override
+  String get chapterNotDownloaded => 'Bu fəsil endirilməmişdir!';
+
+  @override
+  String chapterNumber(String number) {
+    return 'Bu barədə ${number}fəslinə baxın.';
+  }
+
+  @override
+  String chapterPrefixShort(int number) {
+    return 'Ch $number';
+  }
+
+  @override
+  String get chapterSaleIncome => 'Fəsil Satışdan Gəlir';
+
+  @override
+  String get chapterSummaryAiTitle => 'Fəsil Xülasəsi (Codex AI)';
+
+  @override
+  String get chapterSummaryPreviousDefault => 'Əvvəlki fəsil';
+
+  @override
+  String get chapterSummaryTitle => 'Fəsil Xülasəsi';
+
+  @override
+  String get chapterTitle => 'Fəsil Başlığı';
+
+  @override
+  String get chapterTitleLabel => 'Fəsil Başlığı';
+
+  @override
+  String get chapterTransitionRate => 'Fəsil keçid dərəcəsi (%)';
+
+  @override
+  String get chapterUnlockedEnjoy => 'Fəsil Kilidi Açıldı! Zövq alın.';
+
+  @override
+  String get chapterUnlockedMsg => 'Fəsil Kilidi Açıldı! Zövq alın.';
+
+  @override
+  String get chapterUpdated => 'Fəsil yeniləndi!';
+
+  @override
+  String get chapterUpper => 'FƏSİL';
+
+  @override
+  String chapterWithNumber(int number) {
+    return 'Fəsil $number';
+  }
+
+  @override
+  String chaptercountBolum(Object chapterCount) {
+    return '$chapterCount Fəsil';
+  }
+
+  @override
+  String chapterpriceCoinBolum(Object chapterPrice) {
+    return '${chapterPrice}qadağa / fəsil';
+  }
+
+  @override
+  String chapterpriceCoinsChapter(Object chapterPrice) {
+    return '${chapterPrice}sikkələri / fəsil';
+  }
+
+  @override
+  String get chapters => 'Fəsillər';
+
+  @override
+  String get chaptersHeader => 'BÖLMƏLƏR';
+
+  @override
+  String get chaptersWithAudioNarration =>
+      'Audio hekayəsi ilə bölmələr karaoke üslubunda mətn izləmə, equalizer, kitablıq, sürət nəzarəti, yuxu vaxtlayıcı və yükləmə seçimləri ilə premium bir audio player açır.';
+
+  @override
+  String chaptertitleYayindaHemenOkumaya(Object chapterTitle) {
+    return '$chapterTitle canlıdır! İndi oxumağa başlayın.';
+  }
+
+  @override
+  String get charDescLabel => 'Xüsusiyyətlər/Şəxsiyyət';
+
+  @override
+  String get charImageLabel => 'Xarakter Şəkli';
+
+  @override
+  String get charNameLabel => 'ad';
+
+  @override
+  String get charRoleLabel => 'Rol (Məs: Qəhrəman)';
+
+  @override
+  String get character => 'Personaj';
+
+  @override
+  String characterExploreMoreHint(String charName) {
+    return '${charName}haqqında daha çox məlumat əldə etmək üçün Open Story World və ya AI Character Chat açın.';
+  }
+
+  @override
+  String get characterGallery => 'Xarakter Qalereyası';
+
+  @override
+  String characterLimit(int count) {
+    return 'Qalan: $count';
+  }
+
+  @override
+  String get characterProfile => 'Xarakter Profili';
+
+  @override
+  String get characterStatus => 'Vəziyyət';
+
+  @override
+  String get characterThoughts => 'Xarakter düşüncələri';
+
+  @override
+  String get characterThoughtsUpper => 'QƏHRƏMANIN DÜŞÜNCƏLƏRİ';
+
+  @override
+  String get characteranalysis => 'characterAnalysis';
+
+  @override
+  String get characterdescription => 'characterDescription';
+
+  @override
+  String get charactername => 'characterName';
+
+  @override
+  String get characters => 'Qəhrəmanlar';
+
+  @override
+  String get charactersCount => 'Simvolları saymaq';
+
+  @override
+  String charactersCountNoun(int count) {
+    return '$count personaj';
+  }
+
+  @override
+  String get charactersLabel => 'Personajlar';
+
+  @override
+  String get charactersTab => 'Personajlar';
+
+  @override
+  String get chatBubbleAnonymous => 'Anonim';
 
   @override
   String get chatBubblePost => 'Post';
@@ -6263,198 +3221,1129 @@ class AppLocalizationsAz extends AppLocalizations {
   String get chatBubblePostNotFound => 'Post tapılmadı';
 
   @override
-  String get chatBubbleAnonymous => 'Anonim';
+  String get chatBubbleRead => 'Oxuyun';
 
   @override
   String get chatBubbleStory => 'Hekayə';
 
   @override
-  String get chatBubbleRead => 'Oxuyun';
-
-  @override
-  String get errorLoadingContent => 'Məzmunu yükləmə xətası.';
-
-  @override
-  String get newLikeTitle => 'Yeni Like!';
-
-  @override
-  String chapterWithNumber(int number) {
-    return 'Fəsil $number';
+  String chatOlusturmaHatasiE(Object e) {
+    return 'Çat yaratma səhvi: $e';
   }
 
   @override
-  String get nextChapter => 'NÖVBƏTİ FƏSİL';
+  String get chatOlusturmaHatasiKullanici =>
+      'Çat yaratma səhvi: Heç bir istifadəçi məlumatı tapılmadı';
 
   @override
-  String get prevChapter => 'ƏVVƏLKİ FƏSİL';
+  String get chatRoomNoCategory => 'Heç bir kateqoriya yoxdur';
 
   @override
-  String get shareSelectedText => 'Seçilmiş mətni paylaşın';
+  String get chatRoomPasswordProtect => 'Password protect';
 
   @override
-  String get selectTextFirst => 'Əvvəlcə mətni seçin';
+  String get chatSentYouStoryBody => 'Sizə bir hekayə göndərdi.';
 
   @override
-  String get shareAsDiscussionDescription => 'Müzakirələrdə yazı kimi paylaşın';
+  String get chatSharedStoryLabel => 'Bir hekayə paylaşdı';
 
   @override
-  String get shareStoryToFriendDescription => 'Hekayəni mesaj olaraq göndərin';
+  String get chinese => 'çinli';
 
   @override
-  String get selectTextToShare => 'Paylaşmaq üçün mətn seçin';
+  String get chooseTheme => 'Mövzu seçin';
 
   @override
-  String get autoArrange => 'Avtomatik təşkil edin';
+  String get chooseUsername => 'İstifadəçi adını seçin';
 
   @override
-  String get factionPowerInfluence => 'Güc və Təsir Dəyərləri';
+  String get cikVeSil => 'Təsdiqlə və sil';
 
   @override
-  String get factionPower => 'Güc';
+  String get cikar => 'MARAQ';
 
   @override
-  String get factionInfluence => 'Təsir';
+  String get cikarsanizKaydinizSilinecekEmin =>
+      'Əgər siz gedirsəniz, qeydiyyatınız silinəcək.';
 
   @override
-  String get factionLeader => 'Fraksiya lideri';
-
-  @override
-  String get factionLeaderRole => 'Lider';
-
-  @override
-  String get factionNoLeaderSelected => 'Lider Seçilməyib';
-
-  @override
-  String get factionNoLeader => 'Lider yoxdur';
-
-  @override
-  String get factionNoMembers => 'Bu fraksiyada hələ heç bir üzv yoxdur.';
-
-  @override
-  String factionPowerPercent(String value) {
-    return 'Fraksiya Gücü: $value%';
+  String cikisHatasiE(Object e) {
+    return 'İstehsalat səhvi: $e';
   }
 
   @override
-  String factionInfluencePercent(String value) {
-    return 'Təsir: $value%';
+  String get cince => 'Çin (中文)';
+
+  @override
+  String get cinsiyetDagilimi => 'Gender paylanması';
+
+  @override
+  String get cinsiyetDagilimi1 => 'gender paylanması';
+
+  @override
+  String get cleanupFeatured => 'Etibarsız GİRİŞLƏRİ TƏMİZ EDİN';
+
+  @override
+  String cleanupFeaturedSuccess(int count) {
+    return 'Təmizlənmiş $count etibarsız girişlər.';
   }
 
   @override
-  String factionLeaderName(String name) {
-    return 'Rəhbər: $name';
+  String get clearAll => 'Hamısını Sil';
+
+  @override
+  String get close => 'Bağlayın';
+
+  @override
+  String get closeSearch => 'Axtarışı bağlayın';
+
+  @override
+  String coAuthorInviteBody(String senderName, String storyTitle) {
+    return '${senderName}sizi \"$storyTitle\" hekayəsinə həmyaşıq kimi əlavə etdi!';
   }
 
   @override
-  String get factionPowerLabel => 'Güc';
+  String get coAuthorInviteTitle => 'Birgə Müəllif Dəvəti';
 
   @override
-  String get factionInfluenceLabel => 'Təsir';
+  String get coAuthors => 'Həmmüəlliflər';
 
   @override
-  String get timelineDateLabel => 'Tarix / Saat';
+  String get codex => 'Codex ✨';
 
   @override
-  String get mapLoadError => 'Xəritəni yükləmək mümkün olmadı (CORS / Şəbəkə)';
+  String get codexActivate => 'Codex-i aktivləşdirin';
 
   @override
-  String get mapCartographyPanel => 'KARTOQRAFİYA PANOSU';
+  String get codexAiEnabled => 'CODEX AI AKTİVDİR';
 
   @override
-  String get mapAllLocations => 'Bütün Məkanlar';
+  String get codexAiHikayeKarakterleriyle =>
+      'Codex AI, süni intellektlə yaradılmış söhbətləri hekayə personajları ilə aparmağa imkan verir.Süni intellekt modeli birbaşa cihazınızda (Codex AI 2B) işləyir, internetə ehtiyac yoxdur və məlumatlarınız cihazınızı tərk etmir.Həkim söhbətinə hekayə detalları səhifəsindən daxil ola bilərsiniz.';
 
   @override
-  String get mapNoLocationsFound => 'Heç bir yer tapılmadı.';
+  String get codexAiLetsYou =>
+      'Codex AI süni intellektdən istifadə edərək hekayə personajları ilə söhbət etməyə imkan verir.İS modeli (Codex AI 2B) tamamilə cihazınızda işləyir, heç bir internet tələb etmir və məlumatlarınız heç vaxt telefonunuzu tərk etmir.Həkim söhbətinə hekayə detalları səhifəsindən daxil olun.';
 
   @override
-  String get mapPinLocationType => 'Məkan növü';
+  String get codexAuthor => 'Codex müəllifi Codex müəllifi Codex';
 
   @override
-  String get mapPinDefault => 'Standart nöqtə';
+  String get codexChatBadge => 'AI';
 
   @override
-  String get mapPinCastle => 'Qala / Qala';
-
-  @override
-  String get mapPinCity => 'Şəhər / Qəsəbə';
-
-  @override
-  String get mapPinForest => 'Meşə / Bölgə';
-
-  @override
-  String get mapPinDungeon => 'Zindan / Zirzəmi';
-
-  @override
-  String get mapPinTemple => 'Məbəd / Müqəddəs Ərazi';
-
-  @override
-  String get relationTreeView => 'Ailə ağacı';
-
-  @override
-  String get relationNetworkView => 'Əlaqələr Şəbəkəsi';
-
-  @override
-  String generationLevel(int level) {
-    return 'Nəsil $level';
+  String codexChatHint(String characterName) {
+    return '$characterName ilə danışın...';
   }
 
   @override
-  String get spouse => 'Həyat yoldaşı';
+  String get codexChatSubtitle => 'Simvollarla söhbət edin';
 
   @override
-  String get siblings => 'Qardaşlar';
+  String get codexChatTitle => 'Codex ilə söhbət edin';
 
   @override
-  String get descendants => 'Nəsillər';
+  String get codexCoin => 'CODEX qadağası';
 
   @override
-  String get ancestors => 'Əcdadlar';
+  String get codexCoin1 => '[ CODEX coin ]';
 
   @override
-  String get familyTreeTab => 'Ailə ağacı';
+  String codexCoinLabel(int amount) {
+    return '${amount}CODEX qadağası';
+  }
 
   @override
-  String get moreFamilyTrees => 'Daha çox';
+  String get codexCoinPackage => 'Codex sikkə paketi.';
+
+  @override
+  String get codexCoinRateTR => '1 Codex Coin = 3.00 TL';
+
+  @override
+  String get codexCoinRateUSD => '1 Codex Coin = 0,20';
+
+  @override
+  String get codexCoinUygulamaIci =>
+      'Codex Coin tətbiqdə olan virtual valyutadır və aşağıdakı yollarla qazana bilərsiniz:\\n\\n• Gündəlik giriş\\n• Hekayələri oxumaq\\n• Yorum vermək\\n• Əldə etmə badjeləri qazanmaq\\n• Lider cədvəlində yüksək səviyyədə yer almaq\\n\\nÇox Coin Store\\n';
+
+  @override
+  String get codexCoinsAreThe =>
+      'Codex Coin-lər tətbiqdə olan virtual valyutalardır.Onları:\\n\\n• Gündəlik giriş\\n• Hekayələri oxumaq\\n• Gəzinmək\\n• Məğlublıq badjeləri qazanmaq\\n• Leaderboardda yüksək səviyyədə olmaq\\n\\nSiz həmçinin Google Play vasitəsilə Coin Store-dan sikkələr satın ala bilərsiniz.';
+
+  @override
+  String get codexDescription =>
+      'Codex xüsusi olaraq Codex Story üçün hazırlanmış xüsusi süni intellekt mühərrikidir. Bütün emal birbaşa cihazınızda baş verir.';
+
+  @override
+  String get codexFirstTimeInfo =>
+      'Bu personajla söhbət etmək üçün telefonunuza Codex mühərrikini yükləməliyəm (~2,5 GB). Yükləndikdən sonra 100% oflayn işləyir.';
+
+  @override
+  String get codexIkiAnaHikaye =>
+      'Codex iki əsas hekayə formatını təklif edir: Normal Story: Kitab tərkibində fəsillər yazmaq.Chat Story: Mesajlaşma formatında hekayə danışmaq (WhatsApp tərkibində dialoq).Siz hər iki formatda fəsillər əlavə edə, redaktə edə və dərc edə bilərsiniz.';
+
+  @override
+  String codexIleOlusturuldu(String storyTitle) {
+    return '$storyTitle Codex ilə yaradılmış';
+  }
+
+  @override
+  String get codexKullanimKosullariVe =>
+      'Codex istifadə şərtləri və icma rəhbərlikləri.';
+
+  @override
+  String get codexLabelChat => '💬 Söhbət';
+
+  @override
+  String get codexLabelEngine => '🚀 Mühərrik';
+
+  @override
+  String get codexLabelInternet => '🌐 İnternet';
+
+  @override
+  String get codexLabelPrivacy => '🔒 Məxfilik';
+
+  @override
+  String get codexLoadingInfo =>
+      'Codex mühərriki endirilir (~2,5 GB). Bu, tam oflayn istifadə üçün birdəfəlik prosesdir.';
+
+  @override
+  String get codexModelNotReady =>
+      'Model faylı tapılmadı. Zəhmət olmasa əvvəlcə yükləyin.';
+
+  @override
+  String get codexOfflineSupport => 'Yüklədikdən sonra internet tələb olunmur';
+
+  @override
+  String get codexOriginal => 'Orijinal KODEX';
+
+  @override
+  String get codexOriginalBadge => 'CODEX ORİJİNAL';
+
+  @override
+  String get codexOriginals => 'CODEX ORİJİNALLARI';
+
+  @override
+  String get codexOriginals1 => 'Codex orijinalları';
+
+  @override
+  String get codexOriginalsFreeChaptersInfo =>
+      'Codex Originals üçün ən azı 3 fəsli pulsuz buraxmağı tövsiyə edirik. Oxucular ilk fəsillərdən zövq alırlarsa, hekayənin qalan hissəsini almaq istəyəcəklər.';
+
+  @override
+  String get codexOrijinal => 'Orijinal KODEX';
+
+  @override
+  String get codexPicks => 'KODEKS SEÇMƏLƏRİ ✨';
+
+  @override
+  String get codexPremium => 'CODEX premium';
+
+  @override
+  String get codexPremium1 => 'Codex premium';
+
+  @override
+  String get codexPremiumAylikAbonelik =>
+      'Codex Premium aylıq abunə ilə aşağıdakı üstünlükləri təmin edir:\\n\\n• Reklamsız təcrübə\\n• 45 Codex Coin hər ay\\n• Profilinizə və şərhlərinizə xüsusi mükafat badjı təqdim edir\\n\\nAbunə Google Play vasitəsilə idarə olunur .';
+
+  @override
+  String get codexPremiumMonthlySubscription =>
+      'Codex Premium aylıq abunə:\\n\\n• Adsız təcrübə\\n• 45 Codex Coin hər ay\\n• Google Play vasitəsilə abunəçi tərəfindən idarə olunur.';
+
+  @override
+  String get codexPreparing => 'Codex hazırlanır...';
+
+  @override
+  String get codexStatusCheckingDevice => 'Cihaz yoxlanılır...';
+
+  @override
+  String get codexStatusCheckingModel => 'Model faylı yoxlanılır...';
+
+  @override
+  String get codexStatusLoadingContext =>
+      'Fəsillər və xarakter konteksti yüklənir...';
+
+  @override
+  String get codexStatusNoInternet => 'Tələb olunmur (Tamamilə oflayn)';
+
+  @override
+  String get codexStatusPrivacyInfo => 'Məlumat heç vaxt cihazı tərk etmir';
+
+  @override
+  String get codexStatusStartingSession => 'Xarakter seansı başlayır...';
+
+  @override
+  String get codexStatusUnlimitedChat => 'Limitsiz mesajlaşma';
+
+  @override
+  String get codexStore => 'Codex mağazası Codex Store Codex Store';
+
+  @override
+  String get codexTarziYorumlar => 'Codex üslubunun şərhləri';
+
+  @override
+  String get codexTeam => 'CODEX Komandası';
+
+  @override
+  String get codexToChatWith => 'ilə söhbət etmək';
+
+  @override
+  String get codexUyesi => 'Codex Üzvü';
+
+  @override
+  String get codexWrapped => 'Codex Sarılmış';
+
+  @override
+  String get codexWrapped1 => 'Codex qovulmuş Codex';
+
+  @override
+  String get codexWrappedDesc => 'İllik oxuma xülasəniz';
+
+  @override
+  String codexWrappedYear(String year) {
+    return 'Codex Codex-i əhatə edilmiş $year';
+  }
+
+  @override
+  String codexWrappedYearEmoji(String year) {
+    return 'Codex əhatə edilmiş $year';
+  }
+
+  @override
+  String get codexYazari => 'Codex müəllifi Codex müəllifi Codex';
+
+  @override
+  String get codexYoneticiKonsolu => 'Codex Admin Konsolu';
+
+  @override
+  String get codexcoins => 'codexCoins';
+
+  @override
+  String get codyBaglantisiKopyalandi => 'Cody\'s linki kopyalandı!';
+
+  @override
+  String get codyEmpty => 'Hələ Codys yoxdur.';
+
+  @override
+  String codyShareText(String teaserText) {
+    return '$teaserText\n\nMən bu möhtəşəm Kodini Codex proqramında kəşf etdim! ✨\nİndi endirin: play.google.com/store/apps/details?id=com.codex.story.official';
+  }
+
+  @override
+  String get codySubtitle => 'Sürüşdürməklə yeni hekayələr tapın';
+
+  @override
+  String get codySuccess => 'Cody uğurla əlavə edildi! 🎉';
+
+  @override
+  String get codyTitle => 'Cody\'s';
+
+  @override
+  String get codysBasariylaYayinlandi => 'Cody\'s uğurla nəşr olunub!';
+
+  @override
+  String get codysOlusturCodex => 'Cody\'s-Codex yaradır.';
+
+  @override
+  String get codysPaylasmakIcinGirisYapmalisiniz =>
+      'Cody\'s-i paylamaq üçün daxil olmalısınız.';
+
+  @override
+  String get codysStudyo => 'Cody\'s studiyası';
+
+  @override
+  String get codysTeaseriniKesfetteYayinla =>
+      'Cody\'s teaser teaser explore nəşr edin';
+
+  @override
+  String get codysTeasersTitle => 'Codys teasers';
+
+  @override
+  String get codysYayinla => 'Cody\'s Publish';
+
+  @override
+  String get cografiKonum => 'Coğrafi yerləşmə';
+
+  @override
+  String get coin => 'Təkcə maddələr var.';
+
+  @override
+  String get coinAmountHint => 'SİKKƏ MƏBLƏĞİ (MƏS: 100)';
+
+  @override
+  String get coinGelir => 'Coin & income';
+
+  @override
+  String get coinMagazasiCodex => 'Coin Store -Codex Coin Store';
+
+  @override
+  String get coinMiktari => 'SİKKƏ MƏBLƏĞİ';
+
+  @override
+  String get coinMiktari1 => 'Sikkələrin miqdarı';
+
+  @override
+  String get coinPackageSubtitle => 'Codex sikkə paketi.';
+
+  @override
+  String get coinSales => 'Sikkələr və Satışlar';
+
+  @override
+  String get coinStore => 'Sikkə Dükanı';
+
+  @override
+  String get coinStoreAiCharChatFeature => 'Codex AI xarakterli söhbət';
+
+  @override
+  String get coinStoreAppleTrust =>
+      'Apple App Store tərəfindən təmin edilmişdir';
+
+  @override
+  String get coinStoreAutoRenewNote =>
+      'Aylıq Premium abunə (1 Ay) avtomatik yenilənir, əgər bu abunə cari dövrün sonundan ən azı 24 saat əvvəl ləğv edilməsə.';
+
+  @override
+  String get coinStoreBonus40Badge => '+40% bonus';
+
+  @override
+  String get coinStoreCheckingPurchases =>
+      'Aktiv alqı-satqılar üçün yoxlama...';
+
+  @override
+  String get coinStoreCurrentBalance => 'Hal-hazırdaki balans';
+
+  @override
+  String get coinStoreLoadingPrice => 'Yükləmə qiyməti...';
+
+  @override
+  String get coinStoreMonthlyPassUpper => 'Aylıq keçid';
+
+  @override
+  String get coinStoreOneTime => 'Bir dəfəlik';
+
+  @override
+  String get coinStorePlayTrust => 'Google Play tərəfindən təmin edilmişdir';
+
+  @override
+  String get coinStorePremiumSubtitle =>
+      'Xüsusi oxuma və süni intellekt təcrübəsi';
+
+  @override
+  String get coinStorePriceUnavailable => 'Qiymət mövcud deyil';
+
+  @override
+  String get coinStoreSecurityDesc =>
+      'Bütün ödənişlər Google Play / Apple Store vasitəsilə etibarlı şəkildə icra olunur.Qazanma zamanı pullar avtomatik olaraq hesabınıza kredit olunur.';
+
+  @override
+  String get coinStoreStarterBadge => 'BAŞLANĞIC';
+
+  @override
+  String get coinStoreUnitLabel => 'CODEX sikkələri';
+
+  @override
+  String get coinbalance => 'coinBalance';
+
+  @override
+  String coincostCoinIleKilidi(Object coinCost) {
+    return '${coinCost}qadağası ilə açın';
+  }
+
+  @override
+  String get coinprice => 'coinPrice';
+
+  @override
+  String coins(Object coins) {
+    return '$coins';
+  }
+
+  @override
+  String coinsCoin(Object coins) {
+    return '$coins';
+  }
+
+  @override
+  String coinsLoadedBody(int amount) {
+    return '$amount Sikkələr hesabınıza əlavə edildi. Xoş oxu!';
+  }
+
+  @override
+  String coinsLoadedSuccess(int amount) {
+    return 'Uğurlar! $amount Sikkələr yükləndi.';
+  }
+
+  @override
+  String get coinsLoadedTitle => 'Sikkələr Yükləndi 💰';
+
+  @override
+  String get cokDilliDuyuruGuncellendi => '✅ Çoxdilli elan yeniləndi!';
+
+  @override
+  String get cokDilliDuyuruSistemi => 'Çoxdilli elan sistemi';
+
+  @override
+  String get cokDilliPopupDuyuru =>
+      '✅ Çoxdilli pop-up elanı uğurla yayımlandı!';
+
+  @override
+  String get collaboratorsEmptyHint =>
+      'Hələ qoşulmamış həmyaşıd müəlliflər. \'Əlavə həmyaşıd müəllif\' düyməsini istifadə edərək istədiyiniz hər hansı bir müəllifi dəvət edin.';
+
+  @override
+  String get collaboratorsTab => 'Əməkdaşlar';
+
+  @override
+  String collectionCreatedStoryAdded(String name) {
+    return '\"$name\" yaradıldı və hekayə əlavə edildi!';
+  }
+
+  @override
+  String get collectionEpicWorldsSubtitle =>
+      'Sihirli krallıqlar, cəngavərlər və əfsanəvi səfərlər';
+
+  @override
+  String get collectionEpicWorldsTitle => 'Epic dünyaları';
+
+  @override
+  String get collectionHeartbeatSubtitle =>
+      'Cəsarətli romanlar, unudulmaz qarşılaşmalar və güclü duyğular.';
+
+  @override
+  String get collectionHeartbeatTitle => 'Heartbeat';
+
+  @override
+  String get collectionName => 'Kolleksiya Adı';
+
+  @override
+  String get collectionNightReadsSubtitle =>
+      'Yuxudan əvvəl həyəcan verici sirr və thriller hekayələri';
+
+  @override
+  String get collectionNightReadsTitle => 'Gecə oxuyur';
+
+  @override
+  String get comez => 'Yenilikçi';
+
+  @override
+  String get commentAction => 'Şərh';
+
+  @override
+  String commentCountYorum(int count) {
+    return '${count}Comments';
+  }
+
+  @override
+  String get commentDeleted => 'Şərh silindi!';
+
+  @override
+  String get commentLikesLabel => 'Şərh Bəyənir';
+
+  @override
+  String get commentNotificationTitle => 'Hekayənizə Yeni Şərh! ✍️';
+
+  @override
+  String get commentSent => 'Şərh göndərildi!';
+
+  @override
+  String get commentUpdated => 'Şərh yeniləndi!';
+
+  @override
+  String get commentator => 'ŞƏRHÇİ';
+
+  @override
+  String commentcountYorum(Object commentCount) {
+    return '${commentCount}Comment';
+  }
+
+  @override
+  String commentedNotif(String name) {
+    return '$name hekayənizi şərh etdi.';
+  }
+
+  @override
+  String commentedOnSelection(String name) {
+    return '$name seçiminizi şərh etdi.';
+  }
+
+  @override
+  String get commentedOnYourPost => 'yazınıza şərh yazdı';
+
+  @override
+  String get commentedText => 'Şərh edilmiş mətn:';
+
+  @override
+  String get comments => 'Şərhlər';
+
+  @override
+  String get commentsNoun => 'Şərhlər';
+
+  @override
+  String get commentsTitle => 'Şərhlər';
+
+  @override
+  String get commission => 'komissiya';
+
+  @override
+  String get commonInterestsReason => 'Ümumi Maraqlar 🎭';
+
+  @override
+  String get communityFeed => 'İcma Lenti';
+
+  @override
+  String communityFirstStoryPublished(String name, String title) {
+    return '$name ilk kitabını nəşr etdi: «$title» 📚';
+  }
+
+  @override
+  String get communityJustNow => 'Bayaq';
+
+  @override
+  String get communityLiveBadge => 'CANLI';
+
+  @override
+  String communityNewStoryPublished(String name, String title) {
+    return '$name yeni bir hekayə paylaşdı: «$title» ✨';
+  }
+
+  @override
+  String get communityNewsHeadline => 'İcma Nəbzi';
+
+  @override
+  String get communityRules => 'İctimai qaydalar';
+
+  @override
+  String get communityRulesContent =>
+      'CODEX İCMA TƏLİMATLARI VƏ MƏZMUN SİYASƏTLƏRİ\nSon yeniləmə: 2026\n\n1. HÖRMƏT VƏ TƏHLÜKƏSİZLİK\nCodex yaradıcı ifadə üçün qonaqpərvər bir cəmiyyətdir. Biz sıfır tolerantlığı qoruyuruq:\n- İrq, etnik mənsubiyyət, din, əlillik, gender və ya cinsi oriyentasiyanı hədəf alan təqib, təhqir, təhdid və ya nifrət nitqi.\n- Doxxing, şəxsi şəxsi məlumatların paylaşılması və ya digər şəxsləri və ya yaradıcıları təqlid etmək.\n\n2. ƏQLİ MÜLKİYYƏT & ORİJİNAL İŞ\n- Codex-də dərc edilmiş orijinal hekayələr üçün əqli mülkiyyət hüquqlarınızın 100%-ni özündə saxlayırsınız.\n- Plagiat, kopyalamaq, açıq icazə olmadan tərcümə etmək və ya müəllif hüquqları ilə qorunan əsərləri yükləmək qəti qadağandır.\n- Müəllif hüquqlarının təkrar pozulması hesabın daimi dayandırılması və məzmunun silinməsi ilə nəticələnir.\n\n3. YETKİN VƏ HƏSSAS MƏZMUN\n- Yetkin mövzuları (zorakılıq, açıq-aşkar romantika, psixoloji trillerlər) ehtiva edən hekayələr dərc edildikdən sonra 18+ Yetkin etiketi ilə düzgün işarələnməlidir.\n- Yetkinlik yaşına çatmayanlara zərər vuran etiketsiz açıq məzmun və ya məzmun dərhal həmişəlik silinəcək.\n\n4. ƏDALƏTLİ İSTİFADƏ VƏ İCMA DAVRANIŞI\n- Şərh bölmələrini, müzakirə lövhələrini və ya tanıtım linkləri və ya uyğun olmayan məzmunu olan oxu siyahılarını spam etməyin.\n- Oxu metriklərinin manipulyasiyası, səslərin süni şəkildə artırılması və ya hesabların botlanması qəti qadağandır.';
+
+  @override
+  String get communityRulesTitle => 'İcma Qaydaları və Məzmun Qaydaları';
+
+  @override
+  String communityStoryTrending(String title) {
+    return '«$title» indi trendlərdədir! 🔥';
+  }
+
+  @override
+  String communityUserJoined(String name) {
+    return '$name Codex-ə qoşuldu! Xoş gəldin! 🎉';
+  }
+
+  @override
+  String get communityViewAction => 'Bax';
+
+  @override
+  String get completeInfoToContinue =>
+      'Davam etmək üçün məlumatınızı tamamlayın.';
+
+  @override
+  String get completeRegistration => 'Qeydiyyatı tamamlayın';
+
+  @override
+  String get completeStoryQuestion => 'Hekayəni tamamlayın?';
+
+  @override
+  String get completed => 'TAMAMLANDI';
+
+  @override
+  String get completedStories => 'TAMAMLANDI';
+
+  @override
+  String get completedStoriesSection => 'TAMAMLANAN HEKAYƏLƏR ✅';
+
+  @override
+  String completeprofilescreenCheckRequirementsFailed(Object e) {
+    return '⏳ CompleteProfileScreen: check requirements failed or timed out: $e';
+  }
+
+  @override
+  String get comprehensiveSystemRepair => 'Kompleks Sistem Təmiri';
+
+  @override
+  String configDinlemeHatasiE(Object e) {
+    return 'Dinləmə səhvini qur: $e';
+  }
+
+  @override
+  String configYuklemeHatasiE(Object e) {
+    return 'Yükləmə səhvini qur: $e';
+  }
+
+  @override
+  String get confirmDeleteComment => 'Bu şərhini silmək istəyirsinizmi?';
+
+  @override
+  String get confirmPassword => 'Yeni Şifrəni Təsdiqləyin';
+
+  @override
+  String get confirmUpper => 'TƏSDİQLƏ';
+
+  @override
+  String get connectionDesc =>
+      'Yuxarıdakı ünvanı kompüterinizin brauzerində açın. Telefonunuz və kompüteriniz eyni Wi-Fi şəbəkəsində olmalıdır.';
+
+  @override
+  String get connectionInfo => 'Əlaqə məlumatı';
+
+  @override
+  String get connections => 'əlaqələri';
+
+  @override
+  String get consistencyKing => 'Davamlılıq Kralı';
+
+  @override
+  String get consistencyKingDesc => 'Bir ay hər gün yazır';
+
+  @override
+  String get contact => 'Əlaqə & Dəstək';
+
+  @override
+  String get contactCodexTeam => 'Codex Komandası ilə əlaqə saxlayın';
+
+  @override
+  String get contactCodexTeamDesc =>
+      'Rəyinizi, xüsusiyyət ideyalarınızı və ya texniki problemlərinizi bizimlə paylaşın.';
+
+  @override
+  String get contactUsContent =>
+      'KÖMƏYƏ EHTİYACINIZ VAR VƏ YA SUALINIZ VAR? BİZ SİZİN ÜÇÜN BURAYIQ\n\n1. RƏSMİ DƏSTƏK E-poçtu\nTexniki yardım, hesab sorğuları, ödəniş/pul kisəsi ilə bağlı suallar və ya ümumi rəy üçün:\n- E-poçt: hello@codexstories.com\n- Tipik cavab müddəti: 24-48 iş saatı ərzində.\n\n2. MÜƏLLİF VƏ DOĞRULAMA DƏSTƏK\nƏgər təsdiqlənmiş nişan statusu, abunə gəliri ortaqlığı və ya müqavilə sorğuları üçün müraciət edən yazıçısınızsa:\n- Mövzu sətirinin prefiksi: [Müəllif dəstəyi] və ya [Yoxlama sorğusu]\n- Göndərin: hello@codexstories.com\n\n3. MÜƏLLİF HÜQUQLARI VƏ DMCA İLƏ OLUNMASI BİLDİRİŞLƏRİ\nCodex-dəki məzmunun müəllif hüququnuzu pozduğuna inanırsınızsa, xahiş edirik:\n- Müəlliflik hüququ ilə qorunan işin müəyyən edilməsi.\n- Hüququ pozan materialın URL/Linki.\n- Mülkiyyətin sübutu və əlaqə məlumatları.\n- Mövzu ilə [DMCA Notice] hello@codexstories.com ünvanına göndərin.\n\n4. SOSİAL VƏ İCMA\nPlatforma yeniləmələri, yazı müsabiqələri və oxu problemləri üçün rəsmi kanallarımızı izləyin.';
+
+  @override
+  String get contactUsTitle => 'Əlaqə və Yardım Mərkəzi';
+
+  @override
+  String get contentLangDesc =>
+      'Kəşf et səhifəsində hansı dil məzmununu görmək istərdiniz?';
+
+  @override
+  String get contentLanguagePref => 'Məzmun dili üstünlükləri';
+
+  @override
+  String get contentLoadError => 'Məzmunu yükləmə xətası.';
+
+  @override
+  String get contentSection => 'MƏZMUN';
+
+  @override
+  String get continueAction => 'Davam et';
+
+  @override
+  String get continueBtn => 'DAVAM EDİN';
+
+  @override
+  String continueFromChapter(int chapter, int pct) {
+    return 'FƏSİL $chapter-DƏN DAVAM ET ($pct%)';
+  }
+
+  @override
+  String get continueListening => 'Dinləməyə Davam Edin';
+
+  @override
+  String get continueReading => 'OXUMAYA DAVAM EDİN';
+
+  @override
+  String get continueReadingBtn => 'Oxumağa Davam et';
+
+  @override
+  String get continueReadingPrefix => 'Getdiyiniz yer:';
+
+  @override
+  String get continueStory => 'Hekayəni davam etdirin';
+
+  @override
+  String get continueStoryQuestion => 'Hekayə davam edilsin?';
+
+  @override
+  String get continuingStories => 'DAVAM EDİR';
+
+  @override
+  String get copy => 'Kopyalayın';
+
+  @override
+  String get copySummary => 'Xülasəni Kopyala';
+
+  @override
+  String get copyText => 'Mətni Kopyalayın';
+
+  @override
+  String get copyright => 'Müəlliflik hüququ';
+
+  @override
+  String get copyrightAccept =>
+      'Mən müəllif hüququ qaydalarını oxudum və hekayəmin orijinal olması ilə razıyam.';
+
+  @override
+  String get copyrightAcceptLabel =>
+      'Müəllif hüquqları və qaydaları qəbul edirəm.';
+
+  @override
+  String get copyrightBelongsToMe =>
+      'Bu hekayənin müəllif hüquqları mənə məxsusdur.';
+
+  @override
+  String get copyrightLabel => 'Müəlliflik hüququ';
+
+  @override
+  String get copyrightType => 'MÜƏLLİF HÜQUQU NÖVÜ';
+
+  @override
+  String get copyrightTypeLabel => 'Müəlliflik hüququ növü';
+
+  @override
+  String get copyrightUnknown => 'Müəlliflik hüququ naməlumdur';
+
+  @override
+  String get copyrights => 'Müəllif HÜQUQLARI';
+
+  @override
+  String get copyrightsLabel => 'Müəllif hüquqları';
+
+  @override
+  String get cormorantGaramond => 'Cormorant Garamond';
+
+  @override
+  String get cost5Coins => 'Qiymət: 5 qəpik';
+
+  @override
+  String countKisi(int count) {
+    return '${count}insanlar';
+  }
+
+  @override
+  String countKullanici(int count, String pct) {
+    return '${count}istifadəçiləri (% $pct)';
+  }
+
+  @override
+  String get countKullaniciGuncellendiRepaired =>
+      '✅ yenilənmiş, itkin profili təmir edən istifadəçi sayı!';
+
+  @override
+  String countKullaniciPercentagetostringasfixed1(
+      Object count, Object percentage) {
+    return '$count users (%$percentage.toStringAsFixed(1))';
+  }
+
+  @override
+  String get countKullaniciyaBildirimGonderildi =>
+      '✅ İstifadəçini saymaq üçün bildiriş göndərildi!';
+
+  @override
+  String get coverPhotoDesc =>
+      'Profilinizin yuxarısında görünəcək böyük şəkil. Tövsiyə olunur: 1500x500px';
+
+  @override
+  String get coverPhotoLabel => 'Qapaq şəkli';
+
+  @override
+  String get coverSelect => 'Qapaq seçin';
+
+  @override
+  String get create => 'YARAT';
+
+  @override
+  String get createButton => 'Yaradın';
+
+  @override
+  String get createChannel => 'Kanal Yaradın';
+
+  @override
+  String get createChannelTitle => 'Kanal Yaradın';
+
+  @override
+  String get createCody => 'Cody yaradın';
+
+  @override
+  String get createCollection => 'Kolleksiya yaradın';
+
+  @override
+  String get createDraftScene => 'Qaralama / Səhnə yaradın';
 
   @override
   String get createFamilyTree => 'Ailə ağacı yaradın';
 
   @override
-  String get familyTreeName => 'Soyadı';
+  String get createFirstCollection => 'İlk kolleksiyanızı yaradın!';
 
   @override
-  String get familyTreeNameHint => 'məs. Crawley Ailəsi';
+  String get createNewList => 'Yeni Siyahı Yaradın';
 
   @override
-  String get addFamilyMember => 'Üzv əlavə edin';
+  String get createNewStory => 'YENİ HEKAYƏ YARADIN';
 
   @override
-  String get editFamilyMember => 'Üzvü redaktə edin';
+  String get createNovelOrStoryPlot => 'Bir roman və ya qısa hekayə yaradın';
 
   @override
-  String get memberName => 'ad';
+  String get createPlaylist => 'Yeni Siyahı Yaradın';
 
   @override
-  String get memberNameHint => 'Şəxsin adını daxil edin';
+  String get createReadingList => 'Oxu siyahısı yaradın';
 
   @override
-  String get relatedTo => 'ilə əlaqəli';
+  String get createStoryTitle => 'Hekayə yaradın';
 
   @override
-  String get relationLabelTitle => 'Münasibət';
+  String get createTestData => 'TEST MƏLUMATLARI YARADIN (50 İSTİFADƏÇİ)';
 
   @override
-  String get relationLabelHint => 'məs. Oğul, Qız, Həyat yoldaşı, Nəvə...';
+  String get createTextChannel => 'Mətn kanalı yaradın';
 
   @override
-  String get familyFounder => 'Ailə qurucusu';
+  String get createdBoards => 'Yaradılmış lövhələr';
 
   @override
-  String get noFamilyTreesYet => 'Hələ ailə ağacları yaradılmayıb.';
+  String get creativeCommons => '';
 
   @override
-  String get noMembersYet =>
-      'Bu ağacda hələ üzv yoxdur.\nTəsisçisini əlavə etməklə başlayın.';
+  String get creativeCommonsAttribution => 'Creative Commons (Atribution)';
+
+  @override
+  String get creativeCommonsAttributionDesc =>
+      'Digərləri müəllifə müvafiq kredit vermək şərti ilə bu işi paylaşa və uyğunlaşdıra bilərlər.';
+
+  @override
+  String get creativeCommonsNonCommercial =>
+      'Creative Commons (Qeyri-kommersiya)';
+
+  @override
+  String get creativeCommonsNonCommercialDesc =>
+      'Digərləri bu işi yalnız qeyri-kommersiya məqsədləri üçün kreditlə paylaşa və uyğunlaşdıra bilər.';
+
+  @override
+  String get critic => 'TƏNQİDÇİ';
+
+  @override
+  String crossedPathMsg(String roadName) {
+    return '$roadName-da yollarınızı kəsdiniz';
+  }
+
+  @override
+  String get ctrOrani => 'CTR dərəcəsi';
+
+  @override
+  String get curatedBadge => 'Seçilmiş';
+
+  @override
+  String get currentLogo => 'CARİ LOGO';
+
+  @override
+  String get currentMembers => 'Hazırkı Üzvlər';
+
+  @override
+  String get currentPassword => 'Cari Parol';
+
+  @override
+  String currentindex1Bolum(Object currentIndex) {
+    return '$currentIndex+ 1. CHAPTER';
+  }
+
+  @override
+  String currentlyEditing(String name) {
+    return 'Hazırda redaktə olunur: $name';
+  }
+
+  @override
+  String get currentlyReading => 'Hal-hazırda Oxuyur';
+
+  @override
+  String get cutRegions => 'Bölgələri kəsin';
+
+  @override
+  String get dahaFazlaGor => 'Ətraflı Baxın';
+
+  @override
+  String get dahaSonraTekrarGorusmek => 'Sonra görüşürük!';
+
+  @override
+  String get dailyDataDesc =>
+      'Oxumalar başlayan kimi burada tarixə əsaslanan qrafiki görəcəksiniz.';
+
+  @override
+  String dailyGoalProgress(int current, int target) {
+    return 'Bu gün $current/$target dəq oxundu • Əla gedirsən!';
+  }
+
+  @override
+  String get dailyQuoteTitle => 'GÜNÜN SİTATI';
+
+  @override
+  String dailyReadingStreak(int count) {
+    return '$count Günlük Oxuma Seriyası';
+  }
+
+  @override
+  String get dailyReadsTitle => 'Gündəlik Oxumalar (Son 14 Gün)';
+
+  @override
+  String dailySwipesRemaining(int count) {
+    return 'Gündəlik Sola Sürüşmə: $count';
+  }
+
+  @override
+  String get dakikaOnce => 'dəqiqə əvvəl';
+
+  @override
+  String get dakikaSuffix => 'Minutadan sonra.';
+
+  @override
+  String get danAlmakGerekebilirVeya =>
+      'Onu və ya sadəcə MainScreen-dən əldə etməli ola bilərsiniz';
+
+  @override
+  String get dangerZone => 'Təhlükəli zona';
+
+  @override
+  String get danismanPlanYaparim => 'Konsultant Planlar qururam';
+
+  @override
+  String get darkThemeDesc => 'Qaranlıq mövzu';
+
+  @override
+  String get dashboard => 'DAŞPAŞA';
+
+  @override
+  String get dashboardAuthorNoteDesc =>
+      'Qapaq şəklinizin yüksək keyfiyyətli olduğundan əmin olun. Oxucular 40% daha çox cəlbedici örtüklərə klikləyirlər.';
+
+  @override
+  String get dashboardAuthorTip1 =>
+      'Qapı şəkil keyfiyyəti oxucuların diqqətini cəlb edir.';
+
+  @override
+  String get dashboardAuthorTip2 =>
+      '1,500-dən 2,500 sözə qədər olan fəsillərdə oxuma səviyyəsi 35% artır.';
+
+  @override
+  String get dashboardAuthorTip3 =>
+      'Hekayənizi hekayə dünyası tabundan xarakter portretləri və münasibətlər xəritələrini əlavə edərək zənginləşdirin.';
+
+  @override
+  String get dashboardAuthorTip4 =>
+      'Düzdür, müntəzəm bir nəşr cədvəli (məsələn, həftədə iki dəfə) sadiq oxucuların izləməsini qurmağa kömək edir.';
+
+  @override
+  String get dashboardAuthorTip5 =>
+      'Bölmələrin sonunda qərar sorğularını əlavə edin ki, oxucular bundan sonra nə baş verəcəyinə dair səs verə bilsinlər.';
+
+  @override
+  String get dashboardAuthorTipUpper => 'Müəllif ipucu';
+
+  @override
+  String get dataFixed => 'Data uğurla düzəldildi! İndi axtara bilərsiniz.';
+
+  @override
+  String get databaseTools => 'MƏLUMAT BAZASI ALƏTLƏRİ';
+
+  @override
+  String get dayMode => 'Gün rejimi';
+
+  @override
+  String get dayTheme => 'gün';
+
+  @override
+  String daysSubscribedOther(String days) {
+    return '${days}g abunə';
+  }
+
+  @override
+  String daysSubscribedSelf(String days) {
+    return '${days}g abunə';
+  }
+
+  @override
+  String get decisionRequired => 'Tələb olunan qərar:';
+
+  @override
+  String get deductionRate => 'Çıxarma dərəcəsi:';
+
+  @override
+  String get defaultBioReader => 'Salam, mən yeni oxucuyam!';
+
+  @override
+  String get defaultBioWriter => 'Salam, mən yeni yazıçıyam!';
+
+  @override
+  String get defaultFont => 'Defolt';
+
+  @override
+  String get defaultShareText => 'Codex hekayələrindən sitat...';
+
+  @override
+  String get defaultUserName => 'İstifadəçi';
+
+  @override
+  String get degistir => 'Dəyişmək';
+
+  @override
+  String get degradeRengiSecin => 'gradient rəngini seçin';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get deleteAccount => 'Hesabı Sil';
+
+  @override
+  String get deleteAccountWarning =>
+      '30 gün ərzində daxil olsanız, hesabınızı bərpa edə bilərsiniz.\n30 gündən sonra bütün məlumatlar həmişəlik silinəcək.';
+
+  @override
+  String get deleteAction => 'Sil';
+
+  @override
+  String get deleteAllConfirm => 'Hamısını Sil';
+
+  @override
+  String get deleteAllWarning => 'Bütün bildirişlər silinəcək. əminsən?';
+
+  @override
+  String get deleteChannel => 'Kanalı silin';
+
+  @override
+  String get deleteChannel1 => 'Kanalı silmək?';
+
+  @override
+  String get deleteChannelConfirm =>
+      'Bu kanalı silmək istədiyinizə əminsiniz? Geri qaytarmaq mümkün deyil.';
+
+  @override
+  String get deleteChapter => 'Bölməni silin';
+
+  @override
+  String get deleteChapterConfirm => 'Bu fəsli silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get deleteChatConfirm => 'Bu söhbət həmişəlik silinəcək. əminsən?';
+
+  @override
+  String get deleteChatTitle => 'Söhbəti silin';
+
+  @override
+  String get deleteConfirmation => 'Təsdiqi silin';
+
+  @override
+  String get deleteConfirmationBody => 'Bu hekayə cihazınızdan silinəcək.';
+
+  @override
+  String get deleteConfirmationTitle => 'Silinsin?';
+
+  @override
+  String get deleteDownload => 'Yükləməni silin';
+
+  @override
+  String get deleteDownloadConfirm => 'Sil Yükləməni təsdiqləyin';
+
+  @override
+  String get deleteDraft => 'Qaralamanı silin';
+
+  @override
+  String get deleteDraftConfirm =>
+      'Bu qaralamanı həmişəlik silmək istədiyinizə əminsiniz?';
+
+  @override
+  String deleteError(String error) {
+    return 'Silinmə xətası: $error';
+  }
 
   @override
   String get deleteFamilyTree => 'Ailə ağacını silin';
@@ -6463,80 +4352,1403 @@ class AppLocalizationsAz extends AppLocalizations {
   String get deleteMember => 'Üzvü silin';
 
   @override
-  String get familyTreeDeleteConfirm =>
-      'Bu ailə ağacını və onun bütün üzvlərini silmək istədiyinizə əminsiniz?';
+  String get deleteMessage => 'Mesajı Sil';
 
   @override
-  String get memberDeleteConfirm => 'Bu üzvü silmək istədiyinizə əminsiniz?';
+  String get deleteNodeWarning =>
+      'Bu nodu və onunla əlaqəli seçimləri silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get deleteOfflineData => 'Hekayəni Sil (Oflayn Data)';
+
+  @override
+  String get deletePhotoWarning => 'Bu foto lövhənizdən həmişəlik silinəcək.';
+
+  @override
+  String get deletePlaylistQuestion =>
+      'Bu siyahını silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get deleteStoryPermanently => 'Hekayəni həmişəlik silin';
+
+  @override
+  String get deleteStoryPermanentlyDesc =>
+      'Bu əməliyyat geri qaytarıla bilməz. Hekayəniz, onun fəsilləri və personajları tamamilə silinir.';
+
+  @override
+  String get deleteStoryQuestion => 'HEKAYƏ SİLİNSİN?';
+
+  @override
+  String get deleteStoryWarning =>
+      'Bu əməliyyat geri qaytarıla bilməz.\n\n- Hekayə verilənlər bazasından silinəcək.\n- Bütün fəsillər silinəcək.\n- Oxucuların kitabxanalarından silinəcək.\n\nəminsən?';
+
+  @override
+  String get deletesGhostDataAndSyncsCounters =>
+      'Bütün xəyal məlumatlarını silir və sayğacları real məlumatlarla sinxronlaşdırır.';
+
+  @override
+  String get deletingAllNotifications => 'Bütün bildirişlər silinir...';
+
+  @override
+  String get demoteAdmin => 'Admini silin';
+
+  @override
+  String get dengeliAkis => 'balanslı axın';
+
+  @override
+  String get dengeliOkuma => 'Tərəfdaş oxuma';
+
+  @override
+  String get deniseFrancais => 'Denise (Français)';
+
+  @override
+  String get derinSulardaGecenBir => 'Dərin sularda yaşamaq uğrunda mübarizə.';
+
+  @override
+  String get descendants => 'Nəsillər';
+
+  @override
+  String get description => 'Təsviri';
+
+  @override
+  String get descriptionIntro => 'TƏSVİR / GİRİŞ';
+
+  @override
+  String get descriptionIntroLabel => 'Giriş / Təsvir';
+
+  @override
+  String get descriptionLabel => 'Təsvir';
+
+  @override
+  String get destekYaniti => 'Dəstək cavabı';
+
+  @override
+  String get detailedAnalysis => 'Ətraflı Təhlil';
+
+  @override
+  String get details => 'ƏTRAFLI';
+
+  @override
+  String get detayIcinTikla => 'Ətraflı məlumat üçün klikləyin';
+
+  @override
+  String get detayPaneli => 'Detay paneli';
+
+  @override
+  String get detaylar => 'Ayrıntılar';
+
+  @override
+  String get devamEtmekIcinRecord => 'Rekordun davam etdirilməsi.';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningAuthscreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning AuthScreen';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningCompleteprofilescreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning CompleteProfileScreen';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningLoading =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning Loading Scaffold';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningMainscreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning MainScreen!';
+
+  @override
+  String
+      diagnosticProfilecheckwrapperbuildUseruseruidisprofileloadedisprofileloaded(
+          Object isProfileLoaded, Object user) {
+    return '🎨 [DIAGNOSTIC] ProfileCheckWrapper.build: user=$user?.uid, _isProfileLoaded=$isProfileLoaded';
+  }
+
+  @override
+  String get differentExperiences => 'Fərqli Təcrübələr';
+
+  @override
+  String differingParagraphs(int count) {
+    return '${count}fərqli bəndlər';
+  }
+
+  @override
+  String diffindays30AyOnce(Object diff) {
+    return '$diff.inDays ~/ 30 months ago';
+  }
+
+  @override
+  String diffindays365YilOnce(Object diff) {
+    return '$diff.inDays ~/ 365 years ago';
+  }
+
+  @override
+  String diffindaysGunOnce(Object diff) {
+    return '$diff.inDays days ago';
+  }
+
+  @override
+  String diffindaysgOnce(Object diff) {
+    return '$diff.inDaysg ago';
+  }
+
+  @override
+  String diffinhoursSaatOnce(Object diff) {
+    return '$diff.inHours hours ago';
+  }
+
+  @override
+  String diffinhourssOnce(Object diff) {
+    return '$diff.inHourss ago';
+  }
+
+  @override
+  String diffinminutesDkOnce(Object diff) {
+    return '$diff.inMinutes minutes ago';
+  }
+
+  @override
+  String diffinminutesdkOnce(Object diff) {
+    return '$diff.inMinutesmin ago';
+  }
+
+  @override
+  String get digerBelirtilmemis => 'Digər / Müəyyən edilməmiş';
+
+  @override
+  String get dil => 'Dil *';
+
+  @override
+  String get dilLabel => 'Dil Language';
+
+  @override
+  String get dilLanguage => 'Dil Language';
+
+  @override
+  String get dilVeBolge => 'Dil və Region';
+
+  @override
+  String get dilZorunlu => 'Dil *';
+
+  @override
+  String get dileGoreBildirim => 'Dilinə görə bildiriş';
+
+  @override
+  String get dileGoreBildirimGonder => 'Dillərlə bildiriş göndərin';
+
+  @override
+  String get dileOzelBildirim => 'DİLƏ XÜSUSİ BİLDİRİŞ';
+
+  @override
+  String get dileOzelTopluBildirim => 'Dilə Xüsusi Toplu Bildiriş';
+
+  @override
+  String get diplomatikBirSekildeCozum =>
+      'Mən diplomatik yolla həll yolu tapacağam.';
+
+  @override
+  String get directMessages => 'Birbaşa Mesajlar';
+
+  @override
+  String get direktMesajlar => 'Birbaşa Mesajlar';
+
+  @override
+  String get discardActionShort => 'Ləğv et';
+
+  @override
+  String get discardChangesMessage =>
+      'Sağlamamış dəyişiklikləriniz var.Onları atmaq istədiyinizə əminsinizmi?';
+
+  @override
+  String get discardChangesTitle => 'Təmizləmə dəyişiklikləri?';
+
+  @override
+  String get discardRecordingDesc => 'Qeydin təsvirini ləğv edin';
+
+  @override
+  String get discardRecordingTitle => 'Qeydi ləğv edin';
+
+  @override
+  String discountTopluIndirim(Object discount) {
+    return '% ${discount}böyük endirim';
+  }
+
+  @override
+  String get discover => 'kəşf edin';
+
+  @override
+  String get discoverNewReason => 'Yeni birini kəşf edin 👋';
+
+  @override
+  String get discussionDeleted => 'Bu müzakirə silindi.';
+
+  @override
+  String get discussionDetailTitle => 'Müzakirə təfərrüatı';
+
+  @override
+  String discussionNotifCommentBody(String author, String comment) {
+    return '${author}postunuza şərh etdi: $comment';
+  }
+
+  @override
+  String discussionNotifCommentLikeBody(String name) {
+    return '$nameşərhinizi bəyəndi.';
+  }
+
+  @override
+  String discussionNotifLikeBody(String name) {
+    return '${name}postunuzu bəyəndi.';
+  }
+
+  @override
+  String discussionNotifQuoteBody(String author, String content) {
+    return '${author}your post quoted: $content';
+  }
+
+  @override
+  String discussionNotifReplyBody(String author, String content) {
+    return '$authorşərhinizə cavab verdi: $content';
+  }
+
+  @override
+  String discussionNotifRepostBody(String name) {
+    return '${name}postunuzu repost etdi.';
+  }
+
+  @override
+  String get discussionPlaceholder => 'Fikirlərinizi bölüşün...';
+
+  @override
+  String get discussionSearchHint => 'Kitab, mövzu və ya etiket axtarın...';
+
+  @override
+  String get discussionTitle => 'Müzakirələr';
+
+  @override
+  String get discussionTop5Badge => 'Top 5';
+
+  @override
+  String get discussions => 'Müzakirələr';
+
+  @override
+  String get discussionsTab => 'Müzakirələr';
+
+  @override
+  String get displayName => 'ADI GÖSTERİN';
+
+  @override
+  String get dogrulamaEpostasiTekrarGonder =>
+      'Verifikasiya e-poçtunu yenidən göndərin';
+
+  @override
+  String get dogrulamaEpostasiTekrarGonderildi =>
+      'Doğrulama e-poçtu yenidən göndərildi. Zəhmət olmasa, gələnlər qutusunu yoxlayın.';
+
+  @override
+  String get dogrulanmisYazarRozetiAlarak =>
+      'Əldə etdiyiniz təsdiqlənmiş müəllif nişanı əldə edərək etibarlılığınızı artırın.';
+
+  @override
+  String get donusumOrani => 'Konversiya dərəcəsi';
+
+  @override
+  String get downloadComplete => 'Yükləmə tamamlandı!';
+
+  @override
+  String get downloadCompleteMsg => 'Yükləmə tamamlandı!';
+
+  @override
+  String get downloadForOffline => 'Oflayn yükləyin';
+
+  @override
+  String get downloaded => 'Endirildi';
+
+  @override
+  String get downloading => 'Endirilir...';
+
+  @override
+  String get downloads => 'YÜKLƏMƏLƏR';
+
+  @override
+  String get downloadsDeleted => 'Yükləmələr Silindi.';
+
+  @override
+  String get downloadsEmpty =>
+      'Yükləmə yoxdur.\nHekayə təfərrüatlarından yükləyə bilərsiniz.';
+
+  @override
+  String get draft => 'LAYİHƏ';
+
+  @override
+  String get draftAutoLoaded => 'Qaralama avtomatik yükləndi';
+
+  @override
+  String get draftCreated => 'LAYİHƏ YARADILDI!';
+
+  @override
+  String get draftFound => 'Qaralama tapıldı';
+
+  @override
+  String get draftManagement => 'LAYİHƏ İDARƏETMƏSİ';
+
+  @override
+  String get draftRestoreQuestion =>
+      'Sizdə yadda saxlanılmamış qaralama var. Onu yükləmək istərdinizmi?';
+
+  @override
+  String get draftSaved => 'Qaralama saxlanıldı.';
+
+  @override
+  String get duetBadge => 'ÖZLƏRİ';
+
+  @override
+  String get duetStoriesBadge => 'Ortaq Yazı';
+
+  @override
+  String get duetStoriesSubtitle => 'İki müəllif, tək bir əfsanə';
+
+  @override
+  String get duetStoriesTitle => 'Duet Hekayələr';
+
+  @override
+  String get dugum => 'Node';
+
+  @override
+  String get dugumEkledikcenyolHaritasiOtomatik =>
+      'Siz qovşaqlar əlavə etdikcə yol xəritəsi avtomatik olaraq yaradılacaq.';
+
+  @override
+  String get dugumKaydedildi => 'Düyün saxlanılır.';
+
+  @override
+  String dugumSilindi(String title) {
+    return '\"$title\" silindi.';
+  }
+
+  @override
+  String dugumuSilmekIstediginizeEminMisiniz(String title) {
+    return '\"$title\" düyünü silmək istədiyindən əminsənmi?';
+  }
+
+  @override
+  String dunDateformathmformatdate(Object DateFormat) {
+    return 'Yesterday $DateFormat.Hm().format(date)';
+  }
+
+  @override
+  String get dunya => 'dünya world world';
+
+  @override
+  String get dunyayiDegistirenBirBulusla => 'Dünyayı dəyişən bir ixtira ilə';
+
+  @override
+  String get duration => 'Müddət';
+
+  @override
+  String durdurmaHatasiE(Object e) {
+    return 'Durdurucu səhv: $e';
+  }
+
+  @override
+  String get durumLabel => 'Status';
+
+  @override
+  String durumStatus(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get durumuAnalizEdipNeden =>
+      'Mən vəziyyəti təhlil edərək, bunun səbəbini anlamağa çalışıram.';
+
+  @override
+  String get durumuDiplomatikCozmeyeCalisirim =>
+      'Mən bu vəziyyəti diplomatik yolla həll etməyə çalışacağam.';
+
+  @override
+  String get dusunceleriniTopluluklaPaylas =>
+      'Fikirlərinizi, nəzəriyyələrinizi və ya suallarınızı cəmiyyətlə bölüşün...';
+
+  @override
+  String duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(
+      Object kLanguageNames) {
+    return 'Bəyanat Mətni ($kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
+  }
+
+  @override
+  String get duyuruSilindi => 'Elan silindi.';
+
+  @override
+  String get duyurular => 'ANNOUNCEMENTS';
+
+  @override
+  String get duyuruyuSil => 'Elanı silin';
+
+  @override
+  String get eBasin => 'Basın.';
+
+  @override
+  String get eYukselterekNetGelirinizi => 'Artan gəlirinizi 60% artırın.';
+
+  @override
+  String get earlier => 'Əvvəllər';
+
+  @override
+  String get earnFromWorksAndJoinEvents =>
+      'Əsərlərinizdən pul qazanın, müəllif statusunuzu artırın və tədbirlərdə iştirak edin.';
+
+  @override
+  String get earned => 'Qazandı';
+
+  @override
+  String get earnedBadges => 'Qazanılmış Nişanlar';
+
+  @override
+  String get earnedcoins => 'earnedCoins';
+
+  @override
+  String get ecoCancellation => 'Eko Ləğv';
+
+  @override
+  String get edebiEstetikYaziTipleri => 'Ədəbi & estetik fontlar';
+
+  @override
+  String get edebiyatinVeHayalGucunun =>
+      'Ədəbiyyat və xəyalın rəqəmsal dünyası';
+
+  @override
+  String get edit => 'Redaktə et';
+
+  @override
+  String get editAudioChapter => 'Fəsli redaktə edin';
+
+  @override
+  String get editChannel => 'Kanalı redaktə edin';
+
+  @override
+  String get editChannel1 => 'Kanalı redaktə edin';
+
+  @override
+  String get editChapter => 'Fəsli redaktə edin';
+
+  @override
+  String get editCharacter => 'Xarakteri redaktə edin';
+
+  @override
+  String get editComment => 'Şərhi redaktə edin';
+
+  @override
+  String get editEntry => 'Girişi redaktə edin';
+
+  @override
+  String get editEvent => 'Tədbiri Redaktə et';
+
+  @override
+  String get editFaction => 'Fraksiyanı redaktə edin';
+
+  @override
+  String get editFamilyMember => 'Üzvü redaktə edin';
+
+  @override
+  String get editMatchProfile => 'Uyğunluq Profilini redaktə edin';
+
+  @override
+  String get editMessage => 'Redaktə et';
+
+  @override
+  String get editMetadata => 'Metadatanı redaktə edin';
+
+  @override
+  String get editNode => 'Düyünü redaktə edin';
+
+  @override
+  String get editPackage => 'PAKETİ RƏDƏT EDİN';
+
+  @override
+  String get editPin => 'Pinəni redaktə et';
+
+  @override
+  String get editPopupAnnouncement => 'Elanı redaktə edin';
+
+  @override
+  String get editProfile => 'PROFİLİ EDİN';
+
+  @override
+  String get editProfileTitle => 'Profili redaktə edin';
+
+  @override
+  String get editRelation => 'Əlaqəni redaktə edin';
+
+  @override
+  String get editStoryAudienceStatus => 'İzləyicilər & status';
+
+  @override
+  String get editStoryCoverRecommended =>
+      'Təlimat: 600x900px (2:3 nisbəti) Cazibədar bir örtük oxucu sayını artırır.';
+
+  @override
+  String get editStoryDetails => 'Hekayə təfərrüatlarını redaktə edin';
+
+  @override
+  String get editStoryLanguageFormat => 'Dil və format';
+
+  @override
+  String get editStoryPopularTagsColon => 'Populyar etiketlər:';
+
+  @override
+  String get editStorySearchCategoryHint => 'Axtarış kateqoriyası...';
+
+  @override
+  String get editStorySelectedBadge => 'Seçilmiş';
+
+  @override
+  String get editStorySubtitleMeta => 'Qapı, ad, dil və metadatalar';
+
+  @override
+  String get editorLoadError => 'Redaktorun yüklənməsi xətası';
+
+  @override
+  String get editorPicksActivate => 'Aktivləşdirin';
+
+  @override
+  String get editorPicksAddList => 'Siyahı əlavə et';
+
+  @override
+  String editorPicksAddedSuccess(String title) {
+    return '\"$title\" redaktorun seçimlərinə əlavə edildi!';
+  }
+
+  @override
+  String get editorPicksCancel => 'LƏĞV EDİN';
+
+  @override
+  String get editorPicksChangePriority => 'Prioriteti dəyişdirin';
+
+  @override
+  String get editorPicksCoverUrlLabel => 'Qapaq URL-i (isteğe bağlı)';
+
+  @override
+  String get editorPicksCoverUrlShort => 'Qapaq URL';
+
+  @override
+  String get editorPicksCreateButton => 'YARAT';
+
+  @override
+  String get editorPicksCreateNew => 'Yeni yaradın';
+
+  @override
+  String get editorPicksCreatedSuccess => 'Yeni seçim yaradıldı!';
+
+  @override
+  String editorPicksCreatorSubtitle(String creator, int count) {
+    return '$creator• ${count}hekayələri';
+  }
+
+  @override
+  String get editorPicksCuratorLabel => 'Redaktorun adı';
+
+  @override
+  String get editorPicksDeactivate => 'Deaktiv edin';
+
+  @override
+  String get editorPicksDefaultCurator => 'Codex Redaktorları';
+
+  @override
+  String get editorPicksDeleteButton => 'SİLİN';
+
+  @override
+  String editorPicksDeleteConfirm(String title) {
+    return '\"$title\" silinəcək. əminsən?';
+  }
+
+  @override
+  String get editorPicksDeleteLabel => 'Sil';
+
+  @override
+  String get editorPicksDeleteTitle => 'Seçimi silin';
+
+  @override
+  String get editorPicksEdit => 'Redaktə et';
+
+  @override
+  String get editorPicksEditTitle => 'Seçimi redaktə et';
+
+  @override
+  String get editorPicksGetStarted =>
+      '\"Siyahı əlavə et\" və ya \"Yeni yaradın\" ilə başlayın';
+
+  @override
+  String get editorPicksImportPublicLists => 'İctimai Siyahıları idxal edin';
+
+  @override
+  String get editorPicksManagement => 'Redaktorun Seçimlərinin İdarə Edilməsi';
+
+  @override
+  String get editorPicksNewPickTitle => 'Yeni Redaktorun Seçimi';
+
+  @override
+  String get editorPicksNoPublicLists => 'İctimai oxu siyahıları tapılmadı';
+
+  @override
+  String get editorPicksNoneYet => 'Hələ redaktor seçimi yoxdur';
+
+  @override
+  String get editorPicksPriorityHint => 'Prioritet (daha yüksək = yuxarı)';
+
+  @override
+  String get editorPicksSave => 'SAXLAYIN';
+
+  @override
+  String get editorPicksSectionTitle => 'Redaktorun Seçimləri';
+
+  @override
+  String get editorPicksShowOnHome => 'Əsas səhifədə göstərin';
+
+  @override
+  String get editorPicksShowOnHomeSubtitle =>
+      'Bu funksiya deaktiv olduqda, seçimlər əsas səhifədə görünməyəcək.';
+
+  @override
+  String editorPicksStoryCount(int count) {
+    return '$count hekayələr';
+  }
+
+  @override
+  String get editorPicksTagsHint => 'romantik, macəra';
+
+  @override
+  String get editorPicksTagsLabel => 'Teqlər (vergüllə ayrılmış)';
+
+  @override
+  String get editorPicksTagsShortLabel => 'Teqlər (vergül)';
+
+  @override
+  String get editorPicksTitleHint => 'Yağışlı günlər üçün...';
+
+  @override
+  String get editorPicksTitleLabel => 'Başlıq';
+
+  @override
+  String get editorPicksUnknown => 'Naməlum';
+
+  @override
+  String get editorPicksUnnamed => 'Adsız';
+
+  @override
+  String get editorPicksUntitled => 'Başlıqsız';
+
+  @override
+  String get editorPicksUpdateButton => 'YENİLƏNİB';
+
+  @override
+  String editorYuklemeHatasiE(Object e) {
+    return 'Ədəbiyyat yükləməsində səhv: $e';
+  }
+
+  @override
+  String get editorsChoice => 'REDAKTORUN SEÇİMİ';
+
+  @override
+  String get editorsChoiceAction => 'Redaktor seçimi';
+
+  @override
+  String get editorsChoiceDesc => 'Mütləq oxuyun, mütləq yoxlayın';
+
+  @override
+  String get editorunSeckileri => 'Redaktorun seçimləri';
+
+  @override
+  String get editorunVitrini => 'Redaktorun nümayişi';
+
+  @override
+  String get efektlerUygulaniyor => 'Effektlər tətbiq olunur...';
+
+  @override
+  String get effectAdded => 'Effekt əlavə edildi';
+
+  @override
+  String get effectBirds => 'Quşlar';
+
+  @override
+  String get effectCity => 'Şəhər';
+
+  @override
+  String get effectCrowd => 'İzdiham';
+
+  @override
+  String get effectDoor => 'Qapının Açılması';
+
+  @override
+  String get effectFire => 'Yanğın';
+
+  @override
+  String get effectFootsteps => 'Ayaq səsləri';
+
+  @override
+  String get effectForest => 'Meşə';
+
+  @override
+  String get effectGlass => 'Şüşə Qırılması';
+
+  @override
+  String get effectHappy => 'Xoşbəxt';
+
+  @override
+  String get effectHorror => 'Dəhşət';
+
+  @override
+  String get effectKnock => 'Qapı döyülməsi';
+
+  @override
+  String get effectOcean => 'Okean Dalğaları';
+
+  @override
+  String get effectPiano => 'Piano';
+
+  @override
+  String get effectRain => 'Yağış';
+
+  @override
+  String get effectRomantic => 'Romantik';
+
+  @override
+  String get effectSad => 'Kədərli';
+
+  @override
+  String get effectSuspense => 'Gerilim';
+
+  @override
+  String get effectThunder => 'ildırım';
+
+  @override
+  String get effectWind => 'Külək';
+
+  @override
+  String effectsCount(int count) {
+    return '$count effektləri';
+  }
+
+  @override
+  String get efsaneOlarakHatirlananBir =>
+      'Əfsanə kimi yadda qalan qəhrəmanla birlikdə';
+
+  @override
+  String get egik => 'kursiv';
+
+  @override
+  String eklenenWidgetcurrenteffectslength(Object widget) {
+    return 'Added: $widget.currentEffects!.length';
+  }
+
+  @override
+  String get eksik => 'Yoxa çıxmış';
+
+  @override
+  String get elaraYilmaz => 'Elara Yılmaz';
+
+  @override
+  String get ellerSerbestAkilliKaydirma => 'Əllərsiz ağıllı sürüşmə';
+
+  @override
+  String get email => 'E-poçt';
+
+  @override
+  String get emailAdresineBirDogrulama =>
+      'E-poçtımıza bir təsdiqləmə bağlantısı göndərdik.Xahiş edirik, poçt qutunuzu (və spam) yoxlayın və bağlantıya tıklayın.';
+
+  @override
+  String get emailAlreadyInUse => 'E-poçt artıq istifadə olunur.';
+
+  @override
+  String get emailDeVerificacoReenviado =>
+      'Verifikasiya e-poçtunuza cavab verin.';
+
+  @override
+  String get emelKadin => 'Emel (Qadın)';
+
+  @override
+  String get emojiEkleHizliDokun => 'Emoji əlavə edin:';
+
+  @override
+  String get empatiVeSefkat => 'Empati və şəfqət';
+
+  @override
+  String get emptyDownloads => 'Hələ heç bir hekayə endirilməmişdir.';
+
+  @override
+  String get emptyFollowing => 'Aşağıdakı lent boşdur.';
+
+  @override
+  String get emptyLibrary =>
+      'Kitabxana boşdur. Explore-dan yeni hekayələr əlavə edin.';
+
+  @override
+  String get emptyReadingList => 'Bu oxu siyahısı boşdur';
+
+  @override
+  String get enAktifAksam => 'Ən aktiv: axşam';
+
+  @override
+  String get enAktifKullanicilarOkuma =>
+      '️ Ən aktiv istifadəçilər və oxuma vaxtı';
+
+  @override
+  String get enCokBegeniAlan => 'Ən çox bəyənilən müəlliflər';
+
+  @override
+  String get enCokBegenilen => 'Ən çox bəyənilən';
+
+  @override
+  String get enCokBegenilenler => 'Ən çox bəyənildi';
+
+  @override
+  String get enCokOkunan => 'Ən çox oxunan';
+
+  @override
+  String get enCokOkunan10 => 'Ən çox oxunan 10 hekayə';
+
+  @override
+  String get enCokOkunan10Hikaye => 'Ən çox oxunan 10 hekayənin ən yaxşısı';
+
+  @override
+  String get enCokOkunanlar => 'Ən çox oxunan';
+
+  @override
+  String get enCokTakipciliYazarlar => 'Əksəriyyət müəllifləri izlədi';
+
+  @override
+  String get enCokYorumAlan => 'Ən çox şərh verən müəlliflər';
+
+  @override
+  String get enCokYorumlananlar => 'Ən çox şərh olunanlar';
+
+  @override
+  String get enFazla2Secenek => 'Maksimum 2 seçim';
+
+  @override
+  String get enKaliteliGorunumIcin =>
+      'Ən keyfiyyətli görünüş üçün 1:1 nisbətində (Kvadrat) və ən azı 1080x1080px ölçüsündə şəkil seçməyi tövsiyə edirik.';
+
+  @override
+  String get enPopuler => 'Ən məşhur';
+
+  @override
+  String get enYeni => 'Ən yeni';
+
+  @override
+  String get endNode => 'Son Node';
+
+  @override
+  String get endOfChapter => 'Fəslin sonu';
+
+  @override
+  String get endOfChapterPollDesc =>
+      'Oxucular fəslin sonunda hekayənin gedişatına səs versin.';
+
+  @override
+  String get endOfChapterPollTitle => 'Fəsil Sonu Qərar / Təxmin Sorğusu';
+
+  @override
+  String get endPoints => 'Son nöqtələr';
+
+  @override
+  String get ended => 'BİTİRİLDİ';
+
+  @override
+  String get engagementScore => 'Nişan Hesabı';
+
+  @override
+  String get engellediginizKullanicilariListeleyinVe =>
+      'Əlaqə vermədiyiniz istifadəçilərin siyahısını və idarəetməsini.';
+
+  @override
+  String get engellemekIstediginizKullanicininProfil =>
+      'Yandırmaq istədiyiniz istifadəçinin profil səhifəsinə və menyudan gedin';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get enterListNameHint => 'Siyahı adını daxil edin...';
+
+  @override
+  String get enterPasswordConfirm => 'Təsdiq etmək üçün parol daxil edin.';
+
+  @override
+  String enterRoomPassword(String roomName) {
+    return '#$roomName üçün parol daxil edin';
+  }
+
+  @override
+  String get enterScriptHint => 'Skript İpucu daxil edin';
+
+  @override
+  String get enterUsername => 'İstifadəçi adını daxil edin';
+
+  @override
+  String get enterValidUrl => 'Lütfən, etibarlı URL daxil edin.';
+
+  @override
+  String get enviamosUmLinkDe =>
+      'E-poçtunuza bir yoxlama bağlantısı göndərdik.Gəlin sifariş qutunuzu (və spam qovudu) yoxlayın və bağlantıya tıklayın.';
+
+  @override
+  String get epikDunyalar => 'Epik dünyalar';
+
+  @override
+  String get episodesNarratedByMasters =>
+      'Usta səs aktyorlarından dinləyə biləcəyiniz epizodlar';
+
+  @override
+  String get epostaBasariylaDogrulandi => 'E-poçt uğurla təsdiqləndi!';
+
+  @override
+  String get epostaGonder => 'E-poçt göndərin';
+
+  @override
+  String get epostaHenuzDogrulanmamisLutfen =>
+      'E-poçt hələ təsdiqlənməyib.Xahiş edirik, poçt qutunuzdakı bağlantıya tıklayın.';
+
+  @override
+  String get epostamiDogruladim => 'Mən e-poçtumu yoxladım';
+
+  @override
+  String get epostaniziDogrulayin => 'E-poçtunuzu yoxlayın';
+
+  @override
+  String get epostayiGelenKutunuzdaGoremiyorsaniz =>
+      'E-poçtu gələnlər qutunuzda görmürsünüzsə, lütfən, **Spam** qovluğunuzu yoxlayın.';
+
+  @override
+  String get equalizer => 'Ekvalayzer';
+
+  @override
+  String get erisimi => 'İstifadəçilərə giriş';
+
+  @override
+  String error(String errorMessage) {
+    return 'Xəta: $errorMessage';
+  }
+
+  @override
+  String errorFetchingProfileE(Object e) {
+    return 'Profili əldə edərkən xəta oldu: $e';
+  }
+
+  @override
+  String get errorGeneric => 'Xəta';
+
+  @override
+  String get errorLoadingContent => 'Məzmunu yükləmə xətası.';
+
+  @override
+  String errorLoadingUserProfile(Object e) {
+    return 'Loading error user profile: $e';
+  }
+
+  @override
+  String errorOccurred(String error) {
+    return 'Xəta baş verdi: $error';
+  }
+
+  @override
+  String errorSavingCompleteProfile(Object e) {
+    return 'Tam profil saxlama səhvini: $e';
+  }
+
+  @override
+  String errorSyncingUserProfile(Object e) {
+    return 'Xüsusi sinxronlaşdırma istifadəçi profili: $e';
+  }
+
+  @override
+  String errorUserProfileE(Object e) {
+    return 'İstifadəçi profilində səhv: $e';
+  }
+
+  @override
+  String get eserUcretlendirmeAyarlari => 'İş qiymətləri parametrləri';
+
+  @override
+  String get eserUcretlendirmesi => 'İş Qiymətləndirməsi';
+
+  @override
+  String get eserlerinizdenKazancEldeEdin =>
+      'Əsərlərinizdən pul qazanın, müəllif statusunuzu artırın və tədbirlərdə iştirak edin.';
+
+  @override
+  String get eserlerinizdenKazancEldeEdinYazarStatunuzu =>
+      'Əsərlərinizdən qazanc əldə edin, müəllif statusunuzu yüksəldin və tədbirlərə qatılın.';
+
+  @override
+  String get esi => 'arvad';
+
+  @override
+  String get estetikOkumaTemalari => 'Estetik oxuma mövzuları';
+
+  @override
+  String get estetikOkumaTemalariPastel =>
+      'Estetik oxuma mövzuları və pastel rejimləri';
+
+  @override
+  String get esyazar => 'Co-Author';
+
+  @override
+  String get etiketEkleHint =>
+      'Teqlər əlavə edin (məsələn, #fantaziya, #simvollar)...';
+
+  @override
+  String get etiketYazipEnter => 'Bir etiket yazın və Enter yazın.';
+
+  @override
+  String get etiketYazipEnterBasin => 'Bir etiket yazın və Enter basın.';
+
+  @override
+  String get etiketler => 'TAGS';
+
+  @override
+  String get etkilesim => 'İnteraksiya.';
+
+  @override
+  String get eventHint => 'Hadisə İpucu';
+
+  @override
+  String get everyone => 'Hər kəs';
+
+  @override
+  String get evet => 'Bəli';
+
+  @override
+  String get evetOkumaEkraninda => 'Bəli! Oxu ekranında';
+
+  @override
+  String get evetYazarOlarakBolumlerinize =>
+      'Bəli, bir müəllif olaraq, siz öz fəsillərinizə səs notlarını əlavə edə bilərsiniz.Oxucular fəsil oxuyarkən müəllifin səs notlarını dinləyə bilərlər.Bu xüsusiyyət oxucu-yazıçı əlaqəsini gücləndirir.';
+
+  @override
+  String get evrenTasarimi => 'Dünya Quruculuğu';
+
+  @override
+  String get evreninSonKiyisindaDurdugumda =>
+      'Kainatın son kənarında durduğumda geriyə baxmaq üçün heç nə qalmadı.';
+
+  @override
+  String get evreninSonKiyisindaDurdugumda1 =>
+      'Kainatın son kənarında durduğumda geriyə baxmaq üçün heç nə qalmadı, sadəcə bir fısıltı və parlaq xatirə.';
+
+  @override
+  String get example1WeekEarly =>
+      'Məsələn: 1 həftə erkən fəsillərə giriş, xarakter adlandırma hüquqları...';
+
+  @override
+  String get exclusiveSeriesOnlyOnCodex =>
+      'Yalnız Codex-də oxuya biləcəyiniz eksklüziv seriyalar';
+
+  @override
+  String get exitRecordingMessage => 'Mesaj qeydindən çıxın';
+
+  @override
+  String get exitRecordingTitle => 'Qeydiyyatdan çıxın';
+
+  @override
+  String get expenseHeader => 'Xərclər';
+
+  @override
+  String get explore => 'Araşdırın';
+
+  @override
+  String get exploreStoryWorld => 'Hekayə Dünyasını araşdırın';
+
+  @override
+  String get exploreSubtitle =>
+      'Hekayələri, dünyaları və müəllifləri kəşf edin';
+
+  @override
+  String get exploreTab => 'KEŞFEDİN';
+
+  @override
+  String get exploreWorld => 'Dünyanı kəşf edin';
+
+  @override
+  String get explorer => 'KƏŞFİYATÇI';
+
+  @override
+  String get factionColor => 'Rəng';
+
+  @override
+  String get factionDescription => 'Təsvir';
+
+  @override
+  String get factionInfluence => 'Təsir';
+
+  @override
+  String get factionInfluenceLabel => 'Təsir';
+
+  @override
+  String factionInfluencePercent(String value) {
+    return 'Təsir: $value%';
+  }
+
+  @override
+  String get factionLeader => 'Fraksiya lideri';
+
+  @override
+  String factionLeaderName(String name) {
+    return 'Rəhbər: $name';
+  }
+
+  @override
+  String get factionLeaderRole => 'Lider';
+
+  @override
+  String get factionMembers => 'Üzvlər';
+
+  @override
+  String get factionMotto => 'şüarı';
+
+  @override
+  String get factionMottoHint => 'Məsələn: Birlik gücdür...';
+
+  @override
+  String get factionName => 'Fraksiyanın adı';
+
+  @override
+  String get factionNoLeader => 'Lider yoxdur';
+
+  @override
+  String get factionNoLeaderSelected => 'Lider Seçilməyib';
+
+  @override
+  String get factionNoMembers => 'Bu fraksiyada hələ heç bir üzv yoxdur.';
+
+  @override
+  String get factionPower => 'Güc';
+
+  @override
+  String get factionPowerInfluence => 'Güc və Təsir Dəyərləri';
+
+  @override
+  String get factionPowerLabel => 'Güc';
+
+  @override
+  String factionPowerPercent(String value) {
+    return 'Fraksiya Gücü: $value%';
+  }
+
+  @override
+  String get factionsTab => 'Fraksiyalar';
+
+  @override
+  String get fadeEffects => 'Solğun Effektlər';
+
+  @override
+  String failedToFetchUser(Object e) {
+    return 'CompleteProfileScreen-də istifadəçi hesabını əldə etməkdə uğursuzluq: $e';
+  }
+
+  @override
+  String failedToUpdateUser(Object e) {
+    return 'CompleteProfileScreen-də istifadəçi hesabını yeniləməkdə uğursuzluq: $e';
+  }
+
+  @override
+  String get familyFounder => 'Ailə qurucusu';
 
   @override
   String get familyTreeCreated => 'Ailə ağacı yaradıldı.';
 
   @override
-  String get selectNone => 'Heç biri (kök əcdadı)';
+  String get familyTreeDeleteConfirm =>
+      'Bu ailə ağacını və onun bütün üzvlərini silmək istədiyinizə əminsiniz?';
 
   @override
-  String get founderLabel => 'təsisçisi';
+  String get familyTreeName => 'Soyadı';
 
   @override
-  String get swipeUpDiscover => 'Kəşf etmək üçün yuxarı sürüşdürün';
+  String get familyTreeNameHint => 'məs. Crawley Ailəsi';
 
   @override
-  String get postSaved => 'Post saxlanıldı!';
+  String get familyTreeTab => 'Ailə ağacı';
 
   @override
-  String get postUnsaved => 'Post yadda saxlanılanlardan silindi.';
+  String get fanficBadge => 'FAN FİKASASI';
 
   @override
-  String dailySwipesRemaining(int count) {
-    return 'Gündəlik Sola Sürüşmə: $count';
+  String get fanficCreateLabel => 'Bu fantastikadır?';
+
+  @override
+  String get fanficLabel => 'Fantastika';
+
+  @override
+  String get fanficOriginalStory => 'Orijinal Hekayə';
+
+  @override
+  String get fanficSelectOriginal => 'Orijinal hekayəni seçin';
+
+  @override
+  String get farkliHesaplaGirisYap => 'Fərqli hesabla giriş/buşluq etmək';
+
+  @override
+  String get fastUploadStarted => 'Sürətli yükləmə başladı...';
+
+  @override
+  String get favGenre => 'Sevimli Janr';
+
+  @override
+  String get favGenres => 'SEVDİYİM JANRLAR';
+
+  @override
+  String get favGenresMax5 => 'Sevimli Janrlar';
+
+  @override
+  String get favoriRepligimOldu => 'Bu mənim ən sevdiyim xəttə çevrildi';
+
+  @override
+  String get favoriteBook => 'Sevimli Kitab';
+
+  @override
+  String get favoriteBooks => 'SEVDİYİM KİTABLAR';
+
+  @override
+  String fcmListenerHatasiE(Object e) {
+    return 'FCM dinləyicisi səhv: $e';
   }
 
   @override
-  String get matchEveryone => 'Hər kəs';
+  String get featureRequest => 'Xüsusiyyət sorğusu';
 
   @override
-  String sharedInterestWithEmoji(String genre, String emoji) {
-    return 'Paylaşılan Maraq: $genre $genre';
+  String get featuredCollections => 'Seçilmiş Kolleksiyalar';
+
+  @override
+  String get featuredLimitError =>
+      'SİZ VİTRİNƏ YALNIZ 5 KİTAB ƏLAVƏ EDƏ BİLƏRSİNİZ.';
+
+  @override
+  String get featuresSection => 'XÜSUSİYYƏTLƏRİ';
+
+  @override
+  String get feedForYouTab => 'Sizin üçün';
+
+  @override
+  String get feedbackError =>
+      'Rəyi göndərmək mümkün olmadı. Daha sonra yenidən cəhd edin.';
+
+  @override
+  String get feedbackHint => 'Rəyinizi bura yazın...';
+
+  @override
+  String get feedbackPlaceholder => 'Səhv, təklif və ya şikayət yazın...';
+
+  @override
+  String get feedbackSent => 'Mesaj göndərildi!';
+
+  @override
+  String get feedbackSentSuccess =>
+      'Rəyiniz uğurla göndərildi. Təşəkkür edirəm!';
+
+  @override
+  String get feedbackSubtitle => 'Sizdən eşitmək istərdik!';
+
+  @override
+  String get feedbackTitle => 'Əlaqə';
+
+  @override
+  String get feedbackTypeLabel => 'Əlaqə növü';
+
+  @override
+  String get feedbackTypeRequired => 'Əlaqə növü tələb olunur.';
+
+  @override
+  String get female => 'Qadın';
+
+  @override
+  String get fileMessage => 'Fayl';
+
+  @override
+  String get fillAllFields => 'Zəhmət olmasa bütün sahələri doldurun.';
+
+  @override
+  String get filter => 'Filtr';
+
+  @override
+  String get filters => 'FİLTRLƏR';
+
+  @override
+  String get finansMagaza => 'Maliyyə və mağaza';
+
+  @override
+  String get finansalGelirPipeline => 'Maliyyə gəlirlər boru kəməri';
+
+  @override
+  String get finish => 'Bitir';
+
+  @override
+  String get finishAction => 'Bitir';
+
+  @override
+  String get firebaseBaslatilamadiAuthAtlaniyor =>
+      'Firebase-ni initialize etməkdə uğursuzluq - auth-ni atlamaq';
+
+  @override
+  String get firstAppearance => 'İlk Görünüş';
+
+  @override
+  String get firstAppearanceHint => 'Məsələn: Fəsil 3';
+
+  @override
+  String get firstChapter => '1-ci fəsil';
+
+  @override
+  String get firstNarrationPrompt => 'İlk audiokitabı qeyd edin!';
+
+  @override
+  String get firstStep => 'İlk addım';
+
+  @override
+  String get firstStepDesc => 'İlk hekayə nəşr olundu';
+
+  @override
+  String get firstVoiceNotePrompt => 'İlk səs qeydini buraxın!';
+
+  @override
+  String get firstappearance => 'firstAppearance';
+
+  @override
+  String get firtinaHerSeyiYok =>
+      'Fırtına hər şeyi məhv etdi.Siz indi bu adanın yeni hakimiyyətçisiniz...';
+
+  @override
+  String get fixData => 'MÖVCUD MƏLUMATLARI DÜZƏLİN (Açar sözlər əlavə edin)';
+
+  @override
+  String get fixGrammar => 'Qrammatikanı və axını düzəldin';
+
+  @override
+  String get fixingData => 'Data düzəldilir... Lütfən, gözləyin.';
+
+  @override
+  String get fiyat => 'QİYMƏT (\\)';
+
+  @override
+  String get fiyatCurrencysym => 'PRICE (valyutaSym)';
+
+  @override
+  String fiyatCurrencysym1(String currencySym) {
+    return 'Qiymət ($currencySym)';
   }
 
   @override
-  String get sharedFictionTaste => 'Paylaşılan Bədii Dadı ✍️';
+  String get fiyatUsd => 'Qiymət (\$ USD)';
 
   @override
-  String get authorCompatibility => 'Müəllif Uyğunluğu ✨';
+  String get fiyatlandirmaAyarlariniDuzenlemekIcin =>
+      'Qiymətləndirmə parametrlərini redaktə etmək üçün əvvəlcə müəllif portalından ödənişli orijinal əsər dərc etməlisiniz.';
 
   @override
-  String get itsAMatch => 'BU MAÇDIR! 🎉';
+  String get fiyatlandirmaGuncellendi => 'Qiymətləndirmə uğurla yeniləndi! 🎉';
 
   @override
-  String get icebreakerPrompt =>
-      'Buzqıran: Onlardan soruş:\n– Yazarkən sizi ən çox nə ilhamlandırır? ✍️';
-
-  @override
-  String get addBook => 'Kitab əlavə et';
-
-  @override
-  String get matchProfilePreviewReason => 'Profilə baxış ✨';
-
-  @override
-  String get profileDefaultName => 'ad';
-
-  @override
-  String get genrePsychology => 'Psixologiya';
-
-  @override
-  String get genrePersonalGrowth => 'Şəxsi artım';
-
-  @override
-  String get focusModeTitle => 'Fokus rejimi (Pomodoro)';
-
-  @override
-  String get focusModeTooltip => 'Fokus rejimi (Pomodoro)';
-
-  @override
-  String get focusModeDescription =>
-      'Oxuma vaxtınızı təyin edin və diqqətinizi cəmləyin. Vaxt bitdikdə 25 XP qazanacaqsınız!';
+  String get focusModeClose => 'Bağlayın';
 
   @override
   String get focusModeComplete =>
@@ -6546,7 +5758,13 @@ class AppLocalizationsAz extends AppLocalizations {
   String get focusModeCongrats => 'Təbrik edirik!';
 
   @override
-  String get focusModeClose => 'Bağlayın';
+  String get focusModeDescription =>
+      'Oxuma vaxtınızı təyin edin və diqqətinizi cəmləyin. Vaxt bitdikdə 25 XP qazanacaqsınız!';
+
+  @override
+  String focusModeMinutes(int minutes) {
+    return '$minutes Dəq';
+  }
 
   @override
   String get focusModePause => 'Fasilə';
@@ -6561,3779 +5779,147 @@ class AppLocalizationsAz extends AppLocalizations {
   String get focusModeTestLabel => '10 San (Sınaq Rejimi)';
 
   @override
-  String focusModeMinutes(int minutes) {
-    return '$minutes Dəq';
+  String get focusModeTitle => 'Fokus rejimi (Pomodoro)';
+
+  @override
+  String get focusModeTooltip => 'Fokus rejimi (Pomodoro)';
+
+  @override
+  String get follow => 'İzləyin';
+
+  @override
+  String get followAction => 'İzlə';
+
+  @override
+  String get followDeviceSetting => 'Cihaz parametrlərini izləyin';
+
+  @override
+  String get followers => 'izləyici';
+
+  @override
+  String get following => 'İzləyir';
+
+  @override
+  String get followingFeed => 'İzləyir';
+
+  @override
+  String get followingStatus => 'İzlənilir';
+
+  @override
+  String get fontSize => 'Şrift Ölçüsü';
+
+  @override
+  String get fontType => 'Şrift növü';
+
+  @override
+  String get formatInteractive => 'İnteraktiv Hekayə';
+
+  @override
+  String get formatStandard => 'Standart';
+
+  @override
+  String formatcountlikesBegeni(Object formatCount) {
+    return '$formatCount(sevərlər) Təsəvvürlər';
   }
 
   @override
-  String get messagesTab => 'Mesajlar';
-
-  @override
-  String get newDiscussion => 'YENİ MÜZAKİRƏ';
-
-  @override
-  String get filters => 'FİLTRLƏR';
-
-  @override
-  String get allPosts => 'Bütün Yazılar';
-
-  @override
-  String get popularTopics => 'Populyar Mövzular';
-
-  @override
-  String get myPosts => 'Postlarım';
-
-  @override
-  String get communityFeed => 'İcma Lenti';
-
-  @override
-  String get searchDiscussionsHint => 'Müzakirələri axtarın...';
-
-  @override
-  String get popupAnnouncements => 'Popup elanları';
-
-  @override
-  String get popupAnnouncementsDesc =>
-      'Tətbiq və veb işə salındıqda istifadəçilərə göstərilən xüsusi elan popuplarını idarə edin.';
-
-  @override
-  String get newPopupAnnouncement => 'Yeni Popup Elanı';
-
-  @override
-  String get editPopupAnnouncement => 'Elanı redaktə edin';
-
-  @override
-  String get popupTitle => 'Elanın Başlığı';
-
-  @override
-  String get popupMessage => 'Elan Mesajı';
-
-  @override
-  String get popupImageUrl => 'Banner Şəkli URL (İstəyə görə)';
-
-  @override
-  String get popupButtonText => 'Düymə Mətni';
-
-  @override
-  String get popupActionUrl => 'Fəaliyyət Linki (URL - Könüllü)';
-
-  @override
-  String get popupActiveDays => 'Göstərilmə müddəti';
-
-  @override
-  String get popupPlatform => 'Hədəf Platforması';
-
-  @override
-  String get popupAllPlatforms => 'Bütün Platformalar';
-
-  @override
-  String get popupOnlyMobile => 'Yalnız Mobil';
-
-  @override
-  String get popupOnlyWeb => 'Yalnız Veb';
-
-  @override
-  String get popupPublishNow => 'İndi dərc et';
-
-  @override
-  String get popupAutoTranslateAll => 'Bütün Dillərə Tərcümə edin';
-
-  @override
-  String get popupAutoTranslateSuccess =>
-      '✨ 13 dilə uğurla avtomatik tərcümə edildi! Nəzərdən keçirmək üçün tabları yoxlayın.';
-
-  @override
-  String get popupPreview => 'Önizləmə';
-
-  @override
-  String get popupPreviewMode => 'Önizləmə Rejimi (Admin Testi)';
-
-  @override
-  String get popupStatistics => 'Statistika';
-
-  @override
-  String get popupViews => 'Baxışlar';
-
-  @override
-  String get popupClicks => 'Kliklər';
-
-  @override
-  String get popupCtr => 'Klikləmə dərəcəsi (CTR)';
-
-  @override
-  String get popupRemainingDays => 'Qalan Müddət';
-
-  @override
-  String get popupUnlimited => 'Limitsiz / Qeyri-müəyyən';
-
-  @override
-  String get popupResetStats => 'Statistikanı sıfırlayın';
-
-  @override
-  String get popupDeleteConfirm => 'Bu elanı silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get popupResetStatsConfirm =>
-      'Statistik sayğacları sıfırlamaq istədiyinizə əminsiniz?';
-
-  @override
-  String get popupNoAnnouncements =>
-      'Hələ heç bir pop-up elanı əlavə edilməyib.';
-
-  @override
-  String get popupInspectNow => 'İndi Yoxlayın';
-
-  @override
-  String get subscriptionMobileOnlyNotice =>
-      'Müəllifə abunə olmaq və premium məzmuna daxil olmaq üçün Codex mobil proqramından istifadə edin.';
-
-  @override
-  String get subscriptionRequiredNotice =>
-      'Abunə ərizəsi təsdiqlənməyib və ya aktiv deyil.';
-
-  @override
-  String get directMessages => 'Birbaşa Mesajlar';
-
-  @override
-  String get selectChatToStart =>
-      'Söhbətə başlamaq üçün siyahıdan söhbət seçin.';
-
-  @override
-  String get searchChats => 'Söhbətləri və ya istifadəçiləri axtarın...';
-
-  @override
-  String get typeYourMessage => 'Mesaj yazın...';
-
-  @override
-  String get onlineNow => 'Onlayn';
-
-  @override
-  String get adminPortal => 'Codex Admin Portalı';
-
-  @override
-  String get adminPortalSubtitle =>
-      'Tam sistem, məzmun və istifadəçi idarəetmə mərkəzi';
-
-  @override
-  String get creativeCommons => '';
-
-  @override
-  String get hikayeyiSil => 'Hekayəni silin';
-
-  @override
-  String get kullanicilarinCihazDilineGore =>
-      'O, istifadəçilərin cihaz dilinə uyğun olaraq gül emoji bildirişləri göndərir.';
-
-  @override
-  String get profilBasariylaTamamlandi => 'Profil uğurla tamamlandı!';
-
-  @override
-  String get yetkisizErisim => '⛔ İCAZƏSİZ GİRİŞ';
-
-  @override
-  String get yeniHikayeBaslat => 'Yeni Hekayə başlayın';
-
-  @override
-  String get profilinizinUstKismindaGorunecek =>
-      'Profilinizin yuxarısında görünəcək böyük şəkil. Tövsiyə olunur: 1500x500px';
-
-  @override
-  String get countKullaniciyaBildirimGonderildi =>
-      '✅ İstifadəçini saymaq üçün bildiriş göndərildi!';
-
-  @override
-  String get buHikayeYetiskinIcerik =>
-      'Bu hekayə böyüklər üçün məzmun ehtiva edir.';
-
-  @override
-  String get gider => 'XƏRC';
-
-  @override
-  String get dugumKaydedildi => 'Düyün saxlanılır.';
-
-  @override
-  String get str1Bolum => '1 epizod';
-
-  @override
-  String get yeniBolumYaz => 'Yeni Fəsil Yazın';
-
-  @override
-  String get hikayeYayinlansinMi => 'Hekayə dərc edilsin?';
-
-  @override
-  String get kanalBulunamadi => 'Kanal tapılmadı.';
-
-  @override
-  String get str7Gun1Hafta => '7 gün (1 həftə)';
-
-  @override
-  String get hataNexterror => 'Səhv: sonrakı.error';
-
-  @override
-  String get paraKazanmaSatinAlma => 'Pul qazanmaq, satınalma və öhdəliklər';
-
-  @override
-  String get istatistiklerSifirlandi => 'Statistika sıfırlandı.';
-
-  @override
-  String get henuzYorumYoknilkYorumu =>
-      'Hələ şərh yoxdur.\\nİlk şərh yazan siz olun!';
-
-  @override
-  String get ellerSerbestAkilliKaydirma => 'Hands-Free Smart Scrolling';
-
-  @override
-  String get bolumBasligiYazin => 'Bölmə Başlığını Yazın...';
-
-  @override
-  String get hikayeyiSil1 => 'HEKAYƏYİ SİLİN';
-
-  @override
-  String get bosBolumEkle => 'Boş Bölmə əlavə edin';
-
-  @override
-  String get kendiHikayenizeHediyeGonderemezsiniz =>
-      'Öz hekayənizə hədiyyə göndərə bilməzsiniz!';
-
-  @override
-  String get ortalamaOkumaSuresi => 'ORTA OXUMA VAXTI';
-
-  @override
-  String get kapakFotografiGuncellendi => 'Qapaq şəkli yeniləndi!';
-
-  @override
-  String get buHikayeIcinHediye =>
-      'Hədiyyə göndərmə funksiyası bu hekayə üçün aktiv deyil.';
-
-  @override
-  String get henuzTartismaBulunmuyor => 'Hələlik müzakirələr yoxdur.';
-
-  @override
-  String get girisYapmalisiniz => 'Siz daxil olmalısınız.';
-
-  @override
-  String get sihirbazMaceraniziHazirladi =>
-      'Sehrbaz sizin macəranızı hazırladı!';
-
-  @override
-  String get magazaUrunIdSku => 'Mağaza Məhsul ID-si (SKU)';
-
-  @override
-  String get tumKullanicilaraBildirimGonder =>
-      'BÜTÜN İSTİFADƏÇİLƏRƏ BİLDİRİŞ GÖNDƏRİN';
-
-  @override
-  String get bolumleriYonet => 'Bölmələri idarə edin';
-
-  @override
-  String get girisYapmanizGerekiyor => 'Siz daxil olmalısınız';
-
-  @override
-  String get dugumEkledikcenyolHaritasiOtomatik =>
-      'Siz qovşaqlar əlavə etdikcə yol xəritəsi avtomatik olaraq yaradılacaq.';
-
-  @override
-  String get islemYapiliyor => 'Əməliyyat davam edir...';
-
-  @override
-  String get ulkeDagilimi => '🌍 ÖLKƏ PAYLAŞIMI';
-
-  @override
-  String get tarihformatdatedata => 'TARİX: _formatTarix(data[';
-
-  @override
-  String get metinKopyalandi => 'Mətn kopyalandı';
-
-  @override
-  String get secenekI1Orn => 'Seçim i + 1 (Məs: Sola köçürün)';
-
-  @override
-  String get profilFotografi => 'Profil şəkli';
-
-  @override
-  String get sonGuncellenen => 'Son Yenilənib';
-
-  @override
-  String get sesDosyasiBasariylaYuklendi => 'Audio fayl uğurla yükləndi.';
-
-  @override
-  String get buyut => 'böyütmək';
-
-  @override
-  String get hikayeBasariylaSilindi => 'Hekayə uğurla silindi.';
-
-  @override
-  String get henuzKullaniciDilVerisi => 'Hələ istifadəçi dili məlumatı yoxdur.';
-
-  @override
-  String get codexYoneticiKonsolu => 'Codex Admin Konsolu';
-
-  @override
-  String get str30Gun1Ay => '30 Gün (1 Ay)';
-
-  @override
-  String get sesEsleme => 'Səs Uyğunluğu';
-
-  @override
-  String get pleaseSelectAChannel => 'Lütfən, kanal şəkli seçin';
-
-  @override
-  String get coinMiktari => 'SİKKƏ MƏBLƏĞİ';
-
-  @override
-  String get siralamayiGuncelle => 'Reytinqini yeniləyin';
-
-  @override
-  String get str2026CodexTumHaklari => '© 2026 Codex. Bütün hüquqlar qorunur.';
-
-  @override
-  String get oyunuzBasariylaKaydedildiHikayenin =>
-      'Səsiniz uğurla qeydə alındı! Hekayənin taleyi müəyyənləşdirilir.';
-
-  @override
-  String get gelir => 'GƏLİR';
-
-  @override
-  String get birMesajYazinGondermek =>
-      'Mesaj yazın... (Göndərmək üçün daxil edin, yeni sətir üçün Shift+Enter)';
-
-  @override
-  String get hesapGuvenligiVeKullanici =>
-      'Hesabınızın təhlükəsizliyini və istifadəçi seçimlərinizi idarə edin.';
-
-  @override
-  String get profilFotografiGuncellendi => 'Profil şəkli yeniləndi!';
-
-  @override
-  String get profiliGor => 'Profilə baxın';
-
-  @override
-  String get gelismisOzellikler => 'Qabaqcıl XÜSUSİYYƏTLƏR';
-
-  @override
-  String get sekmeBulunamadi => 'Tab tapılmadı';
-
-  @override
-  String get appleGirisHatasiE => 'Apple Giriş Xətası';
-
-  @override
-  String get profiliGoruntule => 'Profilə baxın';
-
-  @override
-  String get detayIcinTikla => 'Ətraflı məlumat üçün klikləyin';
-
-  @override
-  String get yapayZekaOzellikleriniTum =>
-      'Bütün istifadəçilər üçün AI xüsusiyyətlərini yandırın/söndürün.';
-
-  @override
-  String get str1BuradanBasla => '1. BURADAN BAŞLAYIN';
-
-  @override
-  String get hesabinizdanCikisYapmakIstediginize =>
-      'Hesabınızdan çıxmaq istədiyinizə əminsiniz?';
-
-  @override
-  String get ornekAlintiEkle => '🎲 Nümunə Sitat əlavə edin';
-
-  @override
-  String get str3Gun => '3 Gün';
-
-  @override
-  String get hikayeDallanmaHaritasi => 'Hekayə budaqlanma xəritəsi';
-
-  @override
-  String get enCokOkunan10 => 'Ən çox oxunan 10 hekayə';
-
-  @override
-  String get yazarVeyaKullaniciAra => 'Müəllif və ya istifadəçi axtarın...';
-
-  @override
-  String get buyuMaceraOkulVe => 'Sehrli, macəra, məktəb və immersiv kainatlar';
-
-  @override
-  String get ornCodex32Buyuk => 'Məsələn: Codex 3.2 Əsas Yeniləmə!';
-
-  @override
-  String get yeniBolumOlusturVe => 'Yeni Bölmə Yaradın və Bağlayın';
-
-  @override
-  String get otomatikTaslakOlusturur => 'Qaralamaları avtomatik yaradır';
-
-  @override
-  String get yorumunuzuYazin => 'Şərhinizi yazın...';
-
-  @override
-  String get lutfenBirHikayeSecin => 'Zəhmət olmasa hekayə seçin.';
-
-  @override
-  String get ucretliHikayeOlarakYayinlayin => 'Ödənişli hekayə kimi dərc edin';
-
-  @override
-  String get degistir => 'Dəyişmək';
-
-  @override
-  String get languagesselectedlanguageDilindekiCountKullaniciya =>
-      '✅ Dillərdə istifadəçi saymaq üçün bildiriş göndərildi[selectedLanguage]!';
-
-  @override
-  String get oynatilacakDosyaBulunamadi =>
-      'Oynamaq üçün heç bir fayl tapılmadı';
-
-  @override
-  String get yoneticiPaneliniAc => 'İdarəetmə Panelini açın';
-
-  @override
-  String get siralama => 'Aranjiman';
-
-  @override
-  String get henuzMesajinizYok => 'Hələ heç bir mesajınız yoxdur';
-
-  @override
-  String get str10801620Onerilir => '1080×1620 tövsiyə olunur';
-
-  @override
-  String get okumaHizi => 'Oxuma sürəti';
-
-  @override
-  String get lutfenEnAzBir =>
-      'Zəhmət olmasa başlığı və elan mətnini ən azı bir dildə doldurun.';
-
-  @override
-  String get yonlendirmeLinkiUrlTum =>
-      'İstinad Linki (URL - Bütün Dillər üçün Ümumi)';
-
-  @override
-  String get str14Gun2Hafta => '14 Gün (2 Həftə)';
-
-  @override
-  String get str10Bolum => '10 epizod';
-
-  @override
-  String get henuzCinsiyetVerisiBulunmuyor => 'Hələ cins məlumatı yoxdur.';
-
-  @override
-  String get platformKurallariKullanimKosullari =>
-      'Platforma qaydaları, istifadə şərtləri və məxfilik siyasəti.';
-
-  @override
-  String get hikayelerinizdeVeYorumlarinizdaGorunecek =>
-      'Hekayələrinizdə və şərhlərinizdə görünəcək dairəvi avatar.';
-
-  @override
-  String get sehirDagilimi => '🏙️ ŞƏHƏR PAYLAŞIMI';
-
-  @override
-  String get tumKullanicilaraBildirimGonderir =>
-      'Bütün istifadəçilərə bildiriş göndərir.';
-
-  @override
-  String get tumHayaletVerileriSiler =>
-      'Bütün xəyal məlumatlarını silir və sayğacları real məlumatlarla sinxronlaşdırır.';
-
-  @override
-  String get altin => 'Qızıl';
-
-  @override
-  String get enCokBegenilen => 'Ən çox bəyənilən';
-
-  @override
-  String get magazaUrunId => 'MAĞAZA MƏHSUL ID';
-
-  @override
-  String get enFazla2Secenek => 'Maksimum 2 seçim';
-
-  @override
-  String get kisaBirAltNot =>
-      'Siz qısa qeyd və ya kontekst əlavə edə bilərsiniz.';
-
-  @override
-  String get kapakResmiSec => 'Qapaq şəklini seçin';
-
-  @override
-  String get kullanicilaraGosterilecekDuyuruMetni =>
-      'İstifadəçilərə göstəriləcək elan mətni...';
-
-  @override
-  String get buBolumuSilmekIstediginize =>
-      'Bu bölməni silmək istədiyinizə əminsiniz? Bu əməliyyat geri qaytarıla bilməz.';
-
-  @override
-  String get nasilYapilir => 'Necə?';
-
-  @override
-  String get dileOzelBildirim => 'DİLƏ XÜSUSİ BİLDİRİŞ';
-
-  @override
-  String get fotografYuklenemediE => 'Fotonu yükləmək alınmadı';
-
-  @override
-  String get yeniBolumOlusturulduVe =>
-      'Yeni bölmə yaradıldı və əlaqələndirildi';
-
-  @override
-  String get kanalaHenuzMesajGonderilmemis =>
-      'Kanala hələ heç bir mesaj göndərilməyib.';
-
-  @override
-  String get ozelBirArkaPlan =>
-      'Fərdi fon şəklini yükləyin və ya rəng gradientlərini fərdiləşdirin.';
-
-  @override
-  String get yeniDuyuru => 'YENİ ELAN';
-
-  @override
-  String get str90Gun3Ay => '90 Gün (3 Ay)';
-
-  @override
-  String get duyuruSilindi => 'Elan silindi.';
-
-  @override
-  String get hataSnapshoterror => 'Xəta: snapshot.error';
-
-  @override
-  String get yorumGonderilemedi => 'Şərh göndərilə bilmədi.';
-
-  @override
-  String get duyuruyuSil => 'Elanı silin';
-
-  @override
-  String get buHikayeyeIlkYorumu => 'Bu hekayəyə ilk şərh yazan siz olun!';
-
-  @override
-  String get ilkBolumuYaz => 'Birinci fəsli yazın';
-
-  @override
-  String get gelismisDuzenleyici => 'Qabaqcıl redaktor';
-
-  @override
-  String get bildirimIcerigi => 'Bildiriş məzmunu';
-
-  @override
-  String get bolumBasligi => 'Bölmə Başlığı...';
-
-  @override
-  String get buHikayeninTelifHaklari =>
-      'Bu hekayənin müəllif hüquqları mənə məxsusdur.';
-
-  @override
-  String get coinMiktari1 => 'Sikkələrin miqdarı';
-
-  @override
-  String get sesEslemeleriKaydedildi => 'Səs uyğunluğu qeydə alınıb!';
-
-  @override
-  String get str3YazarNotuAciklama =>
-      '3. Müəllif Qeydi / Təsviri (İstəyə görə)';
-
-  @override
-  String get kirpBaslangic => 'Kəsmə başlanğıcı';
-
-  @override
-  String get eserlerinizdenKazancEldeEdin =>
-      'Əsərlərinizdən pul qazanın, müəllif statusunuzu artırın və tədbirlərdə iştirak edin.';
-
-  @override
-  String get enCokOkunan => 'Ən çox oxunan';
-
-  @override
-  String get cokDilliPopupDuyuru =>
-      '✅ Çoxdilli pop-up elanı uğurla yayımlandı!';
-
-  @override
-  String get sesliOkumaTts => 'Ucadan oxuyun (TTS)';
-
-  @override
-  String get fiyatCurrencysym => 'PRICE (valyutaSym)';
-
-  @override
-  String get onizleTest => 'Önizləmə (Sınaq)';
-
-  @override
-  String get ceviriHatasiE => 'Tərcümə xətası';
-
-  @override
-  String get hataE => 'Səhv';
-
-  @override
-  String get sesDosyasiSecilirkenHata => 'Audio faylı seçərkən xəta';
-
-  @override
-  String get konumAlinamadiE => 'Məkanı əldə etmək alınmadı';
-
-  @override
-  String get kayitSirasiVerileriniOnarir =>
-      'Təmir ardıcıllıq məlumatlarını saxlayır.';
-
-  @override
-  String get tumKullanicilaraBasariylaIletildi =>
-      '✅ Bütün istifadəçilərə uğurla çatdırıldı.';
-
-  @override
-  String get anaSayfayaDon => 'Əsas səhifəyə qayıt';
-
-  @override
-  String get yeniSohbetBaslat => 'Yeni Söhbətə başlayın';
-
-  @override
-  String get satis => 'SATIŞ';
-
-  @override
-  String get vazgec => 'Ləğv et';
-
-  @override
-  String get okuyucularinDikkatiniCekecekVurucu =>
-      'Oxucuların diqqətini cəlb edəcək bir cümlə və ya sitat yazın.';
-
-  @override
-  String get reklamsizDeneyimOzelBolumler =>
-      'Reklamsız təcrübə, eksklüziv epizodlar və s. üçün təkmilləşdirin.';
-
-  @override
-  String get koleksiyonAdi => 'Kolleksiya adı...';
-
-  @override
-  String get yeniYorum => 'Yeni Şərh';
-
-  @override
-  String get hikayenizOkuyucularaGorunurHale =>
-      'Hekayəniz oxuculara görünəcək. Davam etmək istəyirsiniz?';
-
-  @override
-  String get kucult => 'azaltmaq';
-
-  @override
-  String get sistemOnarildiResult => '✅ Sistem Təmir edildi: nəticə[';
-
-  @override
-  String get topluSistemMesaji => 'Toplu Sistem Mesajı';
-
-  @override
-  String get str365Gun1Yil => '365 gün (1 il)';
-
-  @override
-  String get burasiHenuzBaglanmadi => 'Bu yer hələ bağlı deyil!';
-
-  @override
-  String get dileOzelTopluBildirim => 'Dilə Xüsusi Toplu Bildiriş';
-
-  @override
-  String get mesajIcerigi => 'Mesaj məzmunu';
-
-  @override
-  String get ustaSeslendirmenlerdenDinleyebileceginizBolumler =>
-      'Usta səs aktyorlarından dinləyə biləcəyiniz epizodlar';
-
-  @override
-  String get ayarlarYakindaEklenecek => 'Parametrlər tezliklə əlavə olunacaq';
-
-  @override
-  String get simdiYukselt => 'İNDİ YÜKLƏDİRİN';
-
-  @override
-  String get yorumBegenisi => 'Şərh Bəyənir';
-
-  @override
-  String get oynatmaHatasiE => 'Oynatma xətası';
-
-  @override
-  String get gorselAfisUrlIstege => 'Şəkil / Banner URL (İstəyə görə - Ümumi)';
-
-  @override
-  String get hemenBaslayalim => 'İndi Başlayaq!';
-
-  @override
-  String get gecersizGorselUrl => '⚠️ Yanlış Şəkil URL-i';
-
-  @override
-  String get ileri => 'İrəli';
-
-  @override
-  String get gumus => 'Gümüş';
-
-  @override
-  String get yazarlar => 'Müəlliflər';
-
-  @override
-  String get siteyeDon => 'Sayta Qayıdın';
-
-  @override
-  String get destekYaniti => 'Dəstək cavabı';
-
-  @override
-  String get kesifAkisindaAlintiPaylasin => 'Sitatları kəşf lentində paylaşın';
-
-  @override
-  String get str1HikayeBaglantisiIstege => '1. Hekayə Linki (İstəyə görə)';
-
-  @override
-  String get usernameStreakGunSeri => '@username • 🔥 gün seriyası • ⭐ xp';
-
-  @override
-  String get aylikOtomatikYenilenir => 'Hər ay avtomatik yenilənir';
-
-  @override
-  String get ornIncele => 'Məsələn: Baxış';
-
-  @override
-  String get yetiskinIcerik18 => 'Böyüklər üçün Məzmun (18+)';
-
-  @override
-  String get yorumunuzGonderildi => 'Şərhiniz göndərildi!';
-
-  @override
-  String get baskaBirHikayedenIlham => 'Başqa bir hekayədən ilhamlanıb';
-
-  @override
-  String get baslikVeIcerikBos => 'Başlıq və məzmun boş ola bilməz!';
-
-  @override
-  String get lutfenOnceBirDilde =>
-      'Zəhmət olmasa əvvəlcə bir dildə başlıq və mesaj yazın, sonra avtomatik tərcümə edin.';
-
-  @override
-  String get herkeseGonder => 'HƏR KƏSƏ GÖNDƏRİN';
-
-  @override
-  String get kapakFotografi => 'Qapaq şəkli';
-
-  @override
-  String get cikar => 'MARAQ';
-
-  @override
-  String get henuzYasVerisiBulunmuyor => 'Hələlik yaş məlumatı yoxdur.';
-
-  @override
-  String get baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase =>
-      'Başlıq (kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
-
-  @override
-  String get lutfenBirAlintiVeya =>
-      'Zəhmət olmasa sitat və ya tizer mətni daxil edin.';
-
-  @override
-  String get mesajiniz => 'Mesajınız...';
-
-  @override
-  String get hataOlustuE => 'Səhv baş verdi';
-
-  @override
-  String get bildirimlerGonderiliyor => '🚀 Bildirişlər göndərilir...';
-
-  @override
-  String get yalnizcaCodex => 'Yalnız Codex';
-
-  @override
-  String get toplulugunEnCokOkudugu =>
-      'Cəmiyyətin ən çox oxuduğu və danışdığı hekayələr';
-
-  @override
-  String get ortakliktanCikar => 'Tərəfdaşlıqdan çıxın';
-
-  @override
-  String get bolumKaydedildi => 'Epizod qeydə alınıb';
-
-  @override
-  String get sistemYonetimiModerasyonFinans =>
-      'Sistem idarəetməsi, moderasiya, maliyyə və vitrin alətlərinə daxil olun.';
-
-  @override
-  String get alintilandi => 'Sitat';
-
-  @override
-  String get dahaFazlaGor => 'Ətraflı Baxın';
-
-  @override
-  String get sihirbazlaBaslaGiris2 => 'Sehrbazla başlayın (Giriş + 2 Sonluq)';
-
-  @override
-  String get str1Gun => '1 Gün';
-
-  @override
-  String get gorselGonder => 'Şəkil göndər';
-
-  @override
-  String get bekleyenAbonelikBasvurusuYok =>
-      'GÖZLƏNMƏYƏN ABUNƏ MÜRACİƏTLƏRİ YOXDUR.';
-
-  @override
-  String get sesliHikayelerAnlatilar => '🎙️ Audio Hekayələr və Hekayələr';
-
-  @override
-  String get bolumSilindi => 'Bölmə silindi';
-
-  @override
-  String get ornHarikaHaber => 'Məsələn: Əla xəbər! 🌸';
-
-  @override
-  String get hikayeniziDetaylandirinVeDunyayla =>
-      'Hekayənizi təfərrüatlandırın və dünya ilə paylaşın';
-
-  @override
-  String get hikayeleriniKesfetYazVe =>
-      'Hekayələrinizi kəşf edin, yazın və paylaşın.';
-
-  @override
-  String get hikayeyiGoruntule => 'Hekayəyə baxın';
-
-  @override
-  String get bildirimBasligi => 'Bildiriş Başlığı';
-
-  @override
-  String get ornYeniBolumYayinlandi =>
-      'Məsələn: Yeni bölüm yayımlandı, indi oxuyun! 📖✨';
-
-  @override
-  String get toplulugunYeniParlayanYazarlari =>
-      'Cəmiyyətin yeni parlaq yazıçıları';
-
-  @override
-  String get silinecek => 'Silinəcək';
-
-  @override
-  String get buPaneleErismekIcin =>
-      'Bu panelə daxil olmaq üçün daxil olmalısınız.';
-
-  @override
-  String get str2AlintiTeaserMetni => '2. Sitat və Teaser Mətni';
-
-  @override
-  String get henuzAktifOkurVerisi => 'Hələ aktiv oxucu məlumatı yoxdur.';
-
-  @override
-  String get tirnakIcineAl => '❝ Onu dırnaqlara daxil edin';
-
-  @override
-  String get ornBolum4 => 'Məsələn: 4-cü fəsil';
-
-  @override
-  String get cokDilliDuyuruGuncellendi => '✅ Çoxdilli elan yeniləndi!';
-
-  @override
-  String get countKullaniciGuncellendiRepaired =>
-      '✅ yenilənmiş, itkin profili təmir edən istifadəçi sayı!';
-
-  @override
-  String get yuksekPuanliKesfedilmeyiBekleyen =>
-      'Aşkarlanmağı gözləyən yüksək balları olan gizli mirvarilər';
-
-  @override
-  String get fiyat => 'QİYMƏT (\\)';
-
-  @override
-  String get kirpBitisSil => 'Kəsmə Sonu (Sil)';
-
-  @override
-  String get kapsamliSistemOnarimi => 'Kompleks Sistem Təmiri';
-
-  @override
-  String get romanVeyaOykuKurgusu => 'Bir roman və ya qısa hekayə yaradın';
-
-  @override
-  String get str4GorselDegradeTasarimi => '4. Vizual və Qradient Dizayn';
-
-  @override
-  String get henuzBolumEklenmemis => 'Hələ heç bir fəsil əlavə edilməyib.';
-
-  @override
-  String get lutfenBirAlintiVeya1 => 'Zəhmət olmasa bir sitat və ya söz yazın.';
-
-  @override
-  String get teaserPaylas => 'Tizer paylaşın';
-
-  @override
-  String get monetizationAndResponsibilities =>
-      'Pul qazanmaq, satınalma və öhdəliklər';
-
-  @override
-  String get voiceMappingsSaved => 'Səs uyğunluğu qeydə alınıb!';
-
-  @override
-  String get storyLinkOptional => '1. Hekayə Linki (İstəyə görə)';
-
-  @override
-  String get quoteTeaserTextTitle => '2. Sitat və Teaser Mətni';
-
-  @override
-  String get writeCatchySentenceOrQuote =>
-      'Oxucuların diqqətini cəlb edəcək bir cümlə və ya sitat yazın.';
-
-  @override
-  String get authorNoteOptional => '3. Müəllif Qeydi / Təsviri (İstəyə görə)';
-
-  @override
-  String get addShortNoteOrContext =>
-      'Siz qısa qeyd və ya kontekst əlavə edə bilərsiniz.';
-
-  @override
-  String get imageAndGradientDesign => '4. Vizual və Qradient Dizayn';
-
-  @override
-  String get uploadCustomBackgroundOrGradients =>
-      'Fərdi fon şəklini yükləyin və ya rəng gradientlərini fərdiləşdirin.';
-
-  @override
-  String get copyrightBelongsToMe =>
-      'Bu hekayənin müəllif hüquqları mənə məxsusdur.';
-
-  @override
-  String get matureContent18 => 'Böyüklər üçün Məzmun (18+)';
-
-  @override
-  String get storyContainsMatureContent =>
-      'Bu hekayə böyüklər üçün məzmun ehtiva edir.';
-
-  @override
-  String get exclusiveSeriesOnlyOnCodex =>
-      'Yalnız Codex-də oxuya biləcəyiniz eksklüziv seriyalar';
-
-  @override
-  String get mostReadAndDiscussedStories =>
-      'Cəmiyyətin ən çox oxuduğu və danışdığı hekayələr';
-
-  @override
-  String get top10ReadStories => 'Ən çox oxunan 10 hekayə';
-
-  @override
-  String get audioStoriesAndNarrations => '🎙️ Audio Hekayələr və Hekayələr';
-
-  @override
-  String get episodesNarratedByMasters =>
-      'Usta səs aktyorlarından dinləyə biləcəyiniz epizodlar';
-
-  @override
-  String get magicAdventureSchoolUniverses =>
-      'Sehrli, macəra, məktəb və immersiv kainatlar';
-
-  @override
-  String get newShiningAuthorsOfCommunity =>
-      'Cəmiyyətin yeni parlaq yazıçıları';
-
-  @override
-  String get hiddenGemsWaitingToBeDiscovered =>
-      'Aşkarlanmağı gözləyən yüksək balları olan gizli mirvarilər';
-
-  @override
-  String get manageAccountSecurityPreferences =>
-      'Hesabınızın təhlükəsizliyini və istifadəçi seçimlərinizi idarə edin.';
-
-  @override
-  String get earnFromWorksAndJoinEvents =>
-      'Əsərlərinizdən pul qazanın, müəllif statusunuzu artırın və tədbirlərdə iştirak edin.';
-
-  @override
-  String get platformRulesTermsPrivacy =>
-      'Platforma qaydaları, istifadə şərtləri və məxfilik siyasəti.';
-
-  @override
-  String get accessAdminToolsAndFinance =>
-      'Sistem idarəetməsi, moderasiya, maliyyə və vitrin alətlərinə daxil olun.';
-
-  @override
-  String get startNewStory => 'Yeni Hekayə başlayın';
-
-  @override
-  String get createNovelOrStoryPlot => 'Bir roman və ya qısa hekayə yaradın';
-
-  @override
-  String get shareQuoteInExploreFeed => 'Sitatları kəşf lentində paylaşın';
-
-  @override
-  String get supportReply => 'Dəstək cavabı';
-
-  @override
-  String get invalidImageUrlWarning => '⚠️ Yanlış Şəkil URL-i';
-
-  @override
-  String get incomeHeader => 'GƏLİR';
-
-  @override
-  String get expenseHeader => 'GEDİR';
-
-  @override
-  String get salesHeader => 'SATIŞ';
-
-  @override
-  String get bulkSystemMessage => 'Toplu Sistem Mesajı';
-
-  @override
-  String get sendsNotificationToAllUsers =>
-      'Bütün istifadəçilərə bildiriş göndərir.';
-
-  @override
-  String get languageSpecificBulkNotification => 'Dilə Xüsusi Toplu Bildiriş';
-
-  @override
-  String get sendsDecoratedNotificationsByLang =>
-      'O, istifadəçilərin cihaz dilinə uyğun olaraq gül emoji bildirişləri göndərir.';
-
-  @override
-  String get updateRankings => 'Reytinqini yeniləyin';
-
-  @override
-  String get repairsRecordOrderData =>
-      'Təmir ardıcıllıq məlumatlarını saxlayır.';
-
-  @override
-  String get comprehensiveSystemRepair => 'Kompleks Sistem Təmiri';
-
-  @override
-  String get deletesGhostDataAndSyncsCounters =>
-      'Bütün xəyal məlumatlarını silir və sayğacları real məlumatlarla sinxronlaşdırır.';
-
-  @override
-  String get coverPhotoLabel => 'Qapaq şəkli';
-
-  @override
-  String get coverPhotoDesc =>
-      'Profilinizin yuxarısında görünəcək böyük şəkil. Tövsiyə olunur: 1500x500px';
-
-  @override
-  String get profilePhotoLabel => 'Profil şəkli';
-
-  @override
-  String get profilePhotoDesc =>
-      'Hekayələrinizdə və şərhlərinizdə görünəcək dairəvi avatar.';
-
-  @override
-  String get silverTier => 'gümüş';
-
-  @override
-  String get goldTier => 'qızıl';
-
-  @override
-  String get payAction => 'ÖDƏ';
-
-  @override
-  String get deleteStoryPermanentlyDesc =>
-      'Bu əməliyyat geri qaytarıla bilməz. Hekayəniz, onun fəsilləri və personajları tamamilə silinir.';
-
-  @override
-  String get sendAction => 'GÖNDƏR';
-
-  @override
-  String get quotedLabel => 'Sitat';
-
-  @override
-  String get likesLabel => 'kimi';
-
-  @override
-  String get commentLikesLabel => 'Şərh Bəyənir';
-
-  @override
-  String get newReplyLabel => 'Yeni Cavab';
-
-  @override
-  String get chaptersHeader => 'BÖLMƏLƏR';
-
-  @override
-  String get appearanceHeader => 'BAXIN';
-
-  @override
-  String get libraryNav => 'kitabxana';
-
-  @override
-  String get evetOkumaEkraninda => 'Bəli! Oxu ekranında';
-
-  @override
-  String get epikDunyalar => 'Epik dünyalar';
-
-  @override
-  String get kaldiginYerdenDevamEt => 'Qaldığınız yerdən davam edin';
-
-  @override
-  String get zamanBirYanilsamaydiBiz =>
-      'Zaman illüziya idi; Biz o illüziyada itmiş iki ruh idik.';
-
-  @override
-  String get fiyatlandirmaAyarlariniDuzenlemekIcin =>
-      'Qiymətləndirmə parametrlərini redaktə etmək üçün əvvəlcə müəllif portalından ödənişli orijinal əsər dərc etməlisiniz.';
-
-  @override
-  String get danAlmakGerekebilirVeya =>
-      'Onu və ya sadəcə MainScreen-dən əldə etməli ola bilərsiniz';
-
-  @override
-  String get sifremiUnuttum => 'Parolumu unutmusunuz?';
-
-  @override
-  String get kalbimeDanisirim => 'Ürəyimlə məsləhətləşirəm';
-
-  @override
-  String get hikayeDunyasiBirHikayenin =>
-      'Hekayə Dünyası hekayənin kainatını təfərrüatlandırmağa imkan verən xüsusi bölmədir. Onun üç tabı var:\\n\\n• Personajlar: Hekayədəki personajların profilləri, xüsusiyyətləri və münasibətləri.\\n• Dünya və Lüğət: Hekayəyə xas terminlər, yerlər və anlayışlar.\\n• Taymlayn: Hekayədəki hadisələrin xronoloji ardıcıllığı.\\n\\nHekayə təfərrüatları səhifəsində.';
-
-  @override
-  String get tartismaCodex => 'Müzakirə - Codex';
-
-  @override
-  String chaptercountBolum(Object chapterCount) {
-    return '$chapterCount Fəsil';
+  String formatcountviewsOkunma(Object formatCount) {
+    return '$formatCount(müayinələr) Baxışlar';
   }
-
-  @override
-  String yazarlikRozetHatasiE(Object e) {
-    return 'Müəllif nişanı xətası: $e';
-  }
-
-  @override
-  String hivecacheservicekeypublicprofilewidgetuserid(
-      Object HiveCacheService, Object widget) {
-    return '$HiveCacheService.keyPublicProfile$HiveCacheService.userId';
-  }
-
-  @override
-  String get performansMetrikleri => 'PERFORMANS METRIKALARI';
-
-  @override
-  String get hikayeDiliniSecin => 'Hekayə dilini seçin';
-
-  @override
-  String get maceraVeKesif => 'Macəra və kəşfiyyat';
-
-  @override
-  String get baglanmadi => 'Qoşulmayıb!';
-
-  @override
-  String get islemIptalEdildi => 'Əməliyyat ləğv edilib.';
-
-  @override
-  String get googlePlayStoreGuvenli => 'Google Play Store Təhlükəsiz Ödəniş';
-
-  @override
-  String totallangsKayitliKullanici(Object totalLangs) {
-    return '$totalLangs Qeydiyyatdan Keçmiş İstifadəçi';
-  }
-
-  @override
-  String get bitisZamaniBaslangictanIleri =>
-      'Bitmə vaxtı başlanğıcdan qabaq olmalıdır!';
-
-  @override
-  String get kuslar => 'quşlar';
-
-  @override
-  String get ispanya => 'İspaniya';
-
-  @override
-  String get ctrOrani => 'CTR dərəcəsi';
-
-  @override
-  String get premium => 'Premium\\';
-
-  @override
-  String get hizliGecildi => 'TEZ OLDU';
-
-  @override
-  String unlockWithCoincostCoins(Object coinCost) {
-    return '$coinCost Coins ilə kilidini açın';
-  }
-
-  @override
-  String eklenenWidgetcurrenteffectslength(Object widget) {
-    return 'Əlavə edilib: $widget.currentEffects!.uzunluq';
-  }
-
-  @override
-  String arkaPlanMesajIsleyici(Object e) {
-    return 'Fon mesajı idarəedici xətası: $e';
-  }
-
-  @override
-  String get topluAlimIndirimiTum => 'Toplu Alışda Endirim (Bütün Kitab)';
-
-  @override
-  String get aytugCan => 'Aytuğ Can';
-
-  @override
-  String get empatiVeSefkat => 'Empati və şəfqət';
-
-  @override
-  String get yetersizBakiyeVeyaBir => 'Yetərsiz vəsait və ya xəta baş verdi.';
-
-  @override
-  String get buBolumuSadeceAbonelerinize =>
-      'Bu bölməni yalnız abunəçiləriniz üçün edin.';
-
-  @override
-  String get codexCoinPackage => 'Codex Coin Paketi';
-
-  @override
-  String get muzikZatenCaliyor => 'Musiqi artıq səslənir.';
-
-  @override
-  String profilecheckwrapperDebugUidcurrentuseruid(Object currentUser) {
-    return '🔍 ProfileCheckWrapper Debug: uid=$currentUser?.uid';
-  }
-
-  @override
-  String get satisRaporlari => 'Satış Hesabatları';
-
-  @override
-  String get subscriptionpricecoins => 'abunəPriceCoins';
-
-  @override
-  String get goToProfileSettings =>
-      'Türk, İngilis və digər dəstəklənən dillər arasında keçid etmək üçün Profil > Parametrlər > Dil bölməsinə keçin.';
-
-  @override
-  String get hakkimizda => 'Haqqımızda';
-
-  @override
-  String get kategori => 'Kateqoriya';
-
-  @override
-  String get guvendigimInsanlaraSorarim =>
-      'Etibar etdiyim insanlardan soruşuram';
-
-  @override
-  String get kalpCarpintisi => 'Ürək çarpıntıları';
-
-  @override
-  String get sistemTemaAyarlari => 'Sistem və Mövzu Parametrləri';
-
-  @override
-  String scrollspeedtostringasfixed1xHiz(Object scrollSpeed) {
-    return '$scrollSpeed.toStringAsFixed(1)x Sürət';
-  }
-
-  @override
-  String platformfeeCoins(
-      Object plataformaFee, Object plateformeFee, Object platformFee) {
-    return '-$platformFee Sikkələr';
-  }
-
-  @override
-  String get butonuylaErisebilirsiniz => 'Düymə ilə daxil ola bilərsiniz.';
-
-  @override
-  String get epostayiGelenKutunuzdaGoremiyorsaniz =>
-      'E-poçtu gələnlər qutunuzda görmürsünüzsə, lütfən, **Spam** qovluğunuzu yoxlayın.';
-
-  @override
-  String diffindaysgOnce(Object diff) {
-    return '$diff.inDaysg əvvəl';
-  }
-
-  @override
-  String get savastaHangiSilahiSecersin => 'Döyüşdə hansı silahı seçərdiniz?';
-
-  @override
-  String get insanSesiniOnPlana => 'İnsan səsini ön plana çıxarır';
-
-  @override
-  String get ilkHikayeniziOlusturmakIcin => 'İlk hekayənizi yaratmaq üçün';
-
-  @override
-  String get aylikAbonelik => 'aylıq abunə';
-
-  @override
-  String get gonderiniYenidenPaylasti => '] yazınızı yenidən paylaşdı.';
-
-  @override
-  String get elaraYilmaz => 'Elara Yılmaz';
-
-  @override
-  String populerAkisHatasiE(Object e) {
-    return 'Populyar Yayım xətası: $e';
-  }
-
-  @override
-  String get istatistiklerPerformans => 'Statistika və Performans';
-
-  @override
-  String get butonunuKullanin => 'Düyməni istifadə edin.';
-
-  @override
-  String get morRuya => 'Bənövşəyi yuxu';
-
-  @override
-  String get ruyalarindaNeGorursun => 'Yuxularınızda nə görürsünüz?';
-
-  @override
-  String get liderBenYonetirim => 'Lider - Mən rəhbərlik edirəm';
-
-  @override
-  String get studyoYankisi => 'Studio Echo';
-
-  @override
-  String get yazarinMelekYatirimcisiOl => 'Müəllifin Mələyi İnvestoru ol';
-
-  @override
-  String get str45CodexCoinsCredited =>
-      '45 Codex Coins hər ay avtomatik olaraq hesabınıza köçürülür.';
-
-  @override
-  String get ustCubuktakiZilIkonundan =>
-      'Bildirişlərinizə yuxarı paneldəki zəng işarəsindən daxil ola bilərsiniz. Yeni izləyicilər, epizod bəyənmələri, şərhlər və matçlar kimi hadisələr haqqında bildirişlər alacaqsınız.';
 
   @override
   String get formatindanBiriniSecerekBolumlerinizi =>
       'Formatlardan birini seçərək fəsillərinizi yazmağa başlayın. Siz təkmil zəngin mətn redaktoru ilə mətninizi formatlaya bilərsiniz.';
 
   @override
-  String get baskalariniKorumayaCalisirim => 'Başqalarını qorumağa çalışıram';
+  String get fotograf => 'Fotoşəkil';
 
   @override
-  String get hikayeninBuKisminiHenuz =>
-      'Hekayənin bu hissəsini hələ yazmamısınız...';
-
-  @override
-  String get digerBelirtilmemis => 'Digər / Müəyyən edilməmiş';
-
-  @override
-  String get hikayeTamamlandiMi => 'Hekayə Tamdır?';
-
-  @override
-  String errorFetchingProfileE(Object e) {
-    return 'Profili əldə edərkən xəta oldu: $e';
+  String fotografYuklemeHatasiE(Object e) {
+    return 'Foto yükləmə səhvi: $e';
   }
 
   @override
-  String get profilAyarlarHesapYonetimi =>
-      'Hesabınızı Profil > Parametrlər > Hesab İdarəetmə bölməsindən həmişəlik silə bilərsiniz. Silinmək üçün parolun yoxlanılması tələb olunur. Bu hərəkət geri dönməzdir və bütün hekayələriniz, şərhləriniz və məlumatlarınız həmişəlik silinəcək.';
+  String get fotografYuklenemediE => 'Fotonu yükləmək alınmadı';
 
   @override
-  String get abonelikBasarili => 'Abunəlik uğurlu oldu!';
+  String get founder => 'Qurucu üzvü';
 
   @override
-  String get esi => 'arvad';
+  String get founderDesc => 'İlk 100 üzvdən biri';
 
   @override
-  String get sirlar => 'sirləri';
+  String get founderLabel => 'təsisçisi';
 
   @override
-  String get enKaliteliGorunumIcin =>
-      'Ən keyfiyyətli görünüş üçün 1:1 nisbətində (Kvadrat) və ən azı 1080x1080px ölçüsündə şəkil seçməyi tövsiyə edirik.';
+  String get francais => 'Français';
 
   @override
-  String get rusca => '🇷🇺 Rus (Русский)';
+  String get francais1 => 'Français';
 
   @override
-  String get kisaAciklamaSinopsisBlurb => 'Qısa Təsvir (Sinopsis / Blurb)';
+  String get fransizcaFr => '(fr) Fransızca';
 
   @override
-  String get kalkisaSonOnSaniye =>
-      'Uçuşa on saniyə qalıb. Dünya aşağıda kiçik bir mavi nöqtə olana qədər arxaya baxmadım. Biz sağ qalan sonuncu insanlar idik.';
+  String get fransizcaFrancais => 'Fransızca (Français)';
 
   @override
-  String get ogle => 'günorta';
+  String get freeChapters => 'Pulsuz fəsillər';
 
   @override
-  String get eserUcretlendirmesi => 'İş Qiymətləndirməsi';
+  String get freeChaptersCount => 'Pulsuz fəsillərin sayı';
 
   @override
-  String itemremainingdaysGun(Object item) {
-    return '$item.qalan günlər';
-  }
+  String get freeChaptersCountLabel => 'Pulsuz fəsillərin sayı';
 
   @override
-  String get birYereBaglanmadiSecmek =>
-      'HEÇ YERƏ BAĞLI DEYİL (Seçmək üçün toxunun)';
+  String get freeCoin => 'Pulsuz sikkə';
 
   @override
-  String get hikayeninMelekYatirimcilariPatron =>
-      'Hekayənin Mələk İnvestorları (Boss Wall)';
+  String get french => 'fransız';
 
   @override
-  String get yonetimPaneli => 'İdarəetmə Paneli';
+  String get freshAuthors => 'Təzə Müəlliflər 🌟';
 
   @override
-  String get dogrulamaEpostasiTekrarGonderildi =>
-      'Doğrulama e-poçtu yenidən göndərildi. Zəhmət olmasa, gələnlər qutusunu yoxlayın.';
+  String get fromCharacter => 'From';
 
   @override
-  String get yeniProfilCercevenAktif => 'Yeni profil çərçivəniz aktivdir!';
+  String get fromYourVoice => 'Sənin səsindən';
 
   @override
-  String get karanlikOrmanaDogruKossun => 'Qaranlıq meşəyə doğru qaçsın';
+  String get full5of5 => 'TAM (5/5)';
 
   @override
-  String get yasSiniri => 'Yaş həddi';
+  String get fullName => 'Tam adı';
 
   @override
-  String get kategori1 => 'KATEQORİYA *';
+  String get fullyLinked => 'Tam Əlaqəli';
 
   @override
-  String get seftali => '🍑 Şaftalı';
+  String get galeriyiAc => 'Qalereyanı aç';
 
   @override
-  String coinsCoin(Object coins, Object moedas, Object monedas, Object monete) {
-    return '$coins';
-  }
+  String get gallery => 'Qalereya';
 
   @override
-  String get basarili => 'uğurlu';
+  String get geceOkumalari => 'Gecə oxumaları';
 
   @override
-  String get ispanyolcaEs => 'İspan (ES)';
+  String get gecersizDugum => 'Əlil bir düyün!';
 
   @override
-  String get tumReklamlarKaldirilirKesintisiz =>
-      'Bütün reklamlar silinir, fasiləsiz oxu təcrübəsi.';
+  String get gecersizGorselUrl => '⚠️ Yanlış Şəkil URL-i';
 
   @override
-  String get ortalamaOkunmaHikaye => 'ORTA OXUMALAR / HEKAYƏLƏR';
-
-  @override
-  String get derinSulardaGecenBir => 'Dərin sularda yaşamaq uğrunda mübarizə.';
-
-  @override
-  String get cevrimici => ') • Onlayn';
+  String get gecmisinGolgeleriPesimiziBirakmiyor =>
+      'Keçmişin kölgələri bizi izləyir...';
 
   @override
   String get gecmistenSil => 'Tarixçədən silin';
 
   @override
-  String get sosyalMedyaBaglantilar => 'Sosial Media və Linklər';
-
-  @override
-  String chaptertitleYayindaHemenOkumaya(Object chapterTitle) {
-    return '$chapterTitle canlıdır! İndi oxumağa başlayın.';
-  }
-
-  @override
-  String get userProfileSynced => '👤 İstifadəçi profili sinxronlaşdırıldı';
-
-  @override
-  String get kapakResmi => 'QAPAQ ŞƏKİLİ';
-
-  @override
-  String nameProfilCodex(Object name, Object nombre, Object nome) {
-    return '$name - Profil - Codex';
-  }
-
-  @override
-  String get yazili => 'written';
-
-  @override
-  String get tartismaKonusu => 'Müzakirə mövzusu';
-
-  @override
-  String get googlePlayUzerinden => 'Google Play vasitəsilə';
-
-  @override
-  String
-      widgetstorytitleWidgetchaptertitlenformatdurationpositionDakikasindanDinlenlink(
-          Object formatDuration, Object link, Object widget) {
-    return '$widget.storyTitle - $widget.chapterTitle-dən qulaq asın\\n$widget(_position):\\n$widget';
-  }
-
-  @override
-  String discountTopluIndirim(Object Rabatt, Object de, Object desconto,
-      Object descuento, Object discount, Object sconto) {
-    return '%$discount Bulk Discount';
-  }
-
-  @override
-  String paragraphsidxtotaldwell(Object idx) {
-    return 'paragraphs.$idx.totalDwell';
-  }
-
-  @override
-  String get hikayeBasligi => 'Story Title';
-
-  @override
-  String get hizSpeed => 'Speed';
-
-  @override
-  String get yeniMesajYaz => 'Write New Message';
-
-  @override
-  String get yildizTozuGunlukleri => 'Stardust Chronicles';
-
-  @override
-  String get affederimHerkesHataYapar => 'I\'m sorry, everyone makes mistakes';
-
-  @override
-  String get topluBildirimGonder => 'SEND MASS NOTIFICATION';
-
-  @override
-  String profilepicuserid(Object ID, Object userId) {
-    return 'profile_pic_$userId';
-  }
-
-  @override
-  String get gizemliAdaIlkAdim => 'Mysterious Island: First Step';
-
-  @override
-  String matchprofilesuseridfilenamejpg(Object fileName, Object userId) {
-    return 'match_profiles/$userId/$userId.jpg';
-  }
-
-  @override
-  String get bildirimIzniVerildi => 'Notification permission granted!';
-
-  @override
-  String get magarayaSaklan => 'hide in the cave';
-
-  @override
-  String get arabic1 => 'Arabic';
-
-  @override
-  String get kitapOkurArastirmaYaparim => 'I read books and do research.';
-
-  @override
-  String chapterpriceCoinsChapter(Object chapterPrecio, Object chapterPrezzo,
-      Object chapterPrice, Object chapterPrix) {
-    return '$chapterPrice Coins / Chapter';
-  }
-
-  @override
-  String formatcountviewsOkunma(Object formatCount) {
-    return '$formatCount(views) Views';
-  }
-
-  @override
-  String get earnedcoins => 'earnedCoins';
-
-  @override
-  String get birHikayeninDetaySayfasinda => 'On the detail page of a story';
-
-  @override
-  String get arkadaslarimlaVakitGeciririm => 'I spend time with my friends';
-
-  @override
-  String get geriBildirimlerIletisim => 'Feedback & Contact';
-
-  @override
-  String get aylikAbonelikUcretiCodex =>
-      'Monthly Subscription Fee (Codex Coin):';
-
-  @override
-  String topluBildirimSilmeHatasi(Object e) {
-    return 'Bulk notification deletion error (some may have already been deleted): \\$e';
-  }
-
-  @override
-  String get butonunaTiklayarakYeniBir =>
-      'You can create a new story by clicking the button. Add title, cover image, category, tags and character information to your story. Then';
-
-  @override
-  String get satinAlmalarGeriYukleniyor => 'Restoring purchases...';
-
-  @override
-  String get bolumlerHalinde => 'in sections';
-
-  @override
-  String get okumaEkranininAltKismindaki =>
-      'You can comment on the episode by clicking on the comment icon at the bottom of the reading screen. You can also select a paragraph in the text and leave an inline comment directly to that section.';
-
-  @override
-  String errorSyncingUserProfile(Object e) {
-    return '❌ Error syncing user profile: $e';
-  }
-
-  @override
-  String silentSyncStatsError(Object e) {
-    return 'Silent sync stats error: $e';
-  }
-
-  @override
-  String get haftalikLiderlikTablosu => 'Weekly Leaderboard';
-
-  @override
-  String get toplamBegeni => 'Total Likes';
-
-  @override
-  String get okuyucuSeviyeGruplariRpg => 'READER LEVEL GROUPS (RPG)';
-
-  @override
-  String get ingilizceEn => 'English (EN)';
-
-  @override
-  String get dunyayiDegistirenBirBulusla =>
-      'With an invention that changed the world';
-
-  @override
-  String get mutluDonus => 'Happy Return';
-
-  @override
-  String get terkSayisi => 'Number of Dropouts';
-
-  @override
-  String get karanlikSular => 'Dark Waters';
-
-  @override
-  String get studyoMikseri => 'Studio Mixer';
-
-  @override
-  String get golgeSehir => 'Shadow City';
-
-  @override
-  String get hikayeBasariylaYayinlandi => 'Story published successfully!';
-
-  @override
-  String get zirveOdakClimax => 'SUMMIT FOCUS (CLIMAX)';
-
-  @override
-  String get okumayaHazirMisin => 'Are You Ready to Read?';
-
-  @override
-  String get hikayeniziBirlikteYazabileceginizVeya =>
-      'Add co-authors with whom you can write or edit your story.';
-
-  @override
-  String kullaniciAdiDegisikligiKisitli(
-      Object days, Object giorni, Object jours) {
-    return 'Username changes are restricted. After $days you can choose a new name.';
-  }
-
-  @override
-  String get oldumSenHangiKaraktersin =>
-      'I became ]! Which character are you? #Codex';
-
-  @override
-  String get evreninSonKiyisindaDurdugumda =>
-      'When I stood on the last edge of the universe, there was nothing left to look back on.';
-
-  @override
-  String get kitaplar => 'BOOKS';
-
-  @override
-  String userProfileCachedCacheduserusername(Object cachedUser) {
-    return '👤 User profile cached: $cachedUser.username';
-  }
-
-  @override
-  String get codexCoinUygulamaIci =>
-      'Codex Coin is an in-app virtual currency. You can earn in the following ways:\\n\\n• Daily login\\n• Reading stories\\n• Commenting\\n• Earning achievement badges\\n• Ranking high on the leaderboard\\n\\nAlso Coin Store\\n';
-
-  @override
-  String get ikonunaTiklayarakYazaraCoin =>
-      'You can send a coin tip to the author by clicking the icon. It\'s a great way to support the author.';
-
-  @override
-  String get tumVerileriToplarim => 'I collect all data';
-
-  @override
-  String get matchBenzerOkumaZevklerine =>
-      'Match is a social feature that lets you match with other readers with similar reading tastes. You can like or pass other users with the Tinder-like swipe interface. If there is a mutual like, you will be matched and you can start a chat directly. You can specify your preferred genre and language criteria with filter settings.';
-
-  @override
-  String get populer => 'POPULAR';
-
-  @override
-  String get dunya => 'world';
-
-  @override
-  String get henuzOkurKarariEklemediniznen =>
-      'You have not added a reader decision yet.\\nYou can add a maximum of 2 different ways.';
-
-  @override
-  String audioplayerOlusturulamadiE(Object e) {
-    return 'Could not create AudioPlayer: $e';
-  }
-
-  @override
-  String get abonelikGooglePlayUzerinden =>
-      'Subscription is managed through Google Play. It will automatically renew unless canceled at least 24 hours before the expiration date.';
-
-  @override
-  String get buyu => 'magic';
-
-  @override
-  String get yuksekOnemliBildirimler => 'High Important Notifications';
-
-  @override
-  String get isimsiz => 'Untitled';
-
-  @override
-  String get belcika => 'Belgium';
-
-  @override
-  String get ucretlendirmeBasariylaGuncellendi =>
-      'Pricing updated successfully! 🎉';
-
-  @override
-  String get wirHabenEinenBesttigungslink =>
-      'Wir haben einen Bestätigungslink an email gesendet. Bitte überprüfen Sie Ihren Posteingang (und Spam-Ordner) und klicken Sie auf den Link.';
-
-  @override
-  String get degradeRengiSecin => 'Choose Gradient Color';
-
-  @override
-  String get yazardanOzel => '📖 Special from the author';
-
-  @override
-  String get ozelLinkUrlHttps => 'Custom Link URL (https://...)';
-
-  @override
-  String get etiketler => 'TAGS';
-
-  @override
-  String sistemOnarildiResult1(
-      Object result, Object resultado, Object risultato) {
-    return '✅ System Repaired: $result[';
-  }
-
-  @override
-  String get hemenHareketeGecerim => 'I will take action immediately';
-
-  @override
-  String hikayeAramaHatasiE(Object e) {
-    return 'Story Search Error: $e';
-  }
-
-  @override
-  String get bildirim => 'notification';
-
-  @override
-  String get hayattaEnOnemliDegerin =>
-      'What is your most important value in life?';
-
-  @override
-  String get buBolumSadeceYazarin =>
-      'This section is exclusive to the author\'s subscribers only. You must subscribe to the author to read it.';
-
-  @override
-  String yorumunaYanitVerdiContent(Object content) {
-    return '] replied to the comment: $content';
-  }
-
-  @override
-  String hivecacheservicekeyuserprofilecurrentuserid(
-      Object HiveCacheService, Object currentUserId) {
-    return '$HiveCacheService.keyUserProfile$HiveCacheService';
-  }
-
-  @override
-  String get iconInTheReading =>
-      'icon in the reading screen to send a coin tip to the author. It\\';
-
-  @override
-  String get epostaHenuzDogrulanmamisLutfen =>
-      'The email has not been verified yet. Please click the link in your inbox.';
-
-  @override
-  String get engellediginizKullanicilariListeleyinVe =>
-      'List and manage users you have blocked.';
-
-  @override
-  String get gozlerimiOndanAlamiyordumYagmur =>
-      'I couldn\'t take my eyes off him. It was just the two of us in the rain and it was like time had stopped.';
-
-  @override
-  String get podcastStudyosuHikayeniziSesli =>
-      'Podcast Studio is a professional tool that allows you to record your story with audio. You can record audio, pause it, add markers, adjust the speed and edit your recording. Recorded sounds can be added to parts of your story as voice narration.';
-
-  @override
-  String get sifirlamaMailiGonderilemedi => 'Failed to send reset email:';
-
-  @override
-  String hataLogsnfailstacktrace(
-      Object failStackTrace, Object logs, Object registros) {
-    return 'Error: $logs\\n$logs';
-  }
-
-  @override
-  String get tamamlandi => 'Done!';
-
-  @override
-  String get instagramKullaniciAdi => 'Instagram Username';
-
-  @override
-  String get reenviarEmailDeVerificaco => 'Reenviar e-mail also verificação';
-
-  @override
-  String arkaPlandaMesajAlindi(Object message) {
-    return 'Message received in background: $message.messageId';
-  }
-
-  @override
-  String get chatOlusturmaHatasiKullanici =>
-      'Chat creation error: No user data found';
-
-  @override
-  String birthdateprofiledata(Object profileData) {
-    return '- birthDate=$profileData![';
-  }
-
-  @override
-  String justAudioPluginBulunamadi(Object e) {
-    return 'Just Audio plugin not found: $e';
-  }
-
-  @override
-  String get profildekiKanalAdi => 'Channel Name in Profile';
-
-  @override
-  String get yonet => 'Manage';
-
-  @override
-  String get yazarAdiVeyaKullanici => 'Enter author name or username';
-
-  @override
-  String get hikayeAyarlariMetaVerileri => 'Story Settings & Metadata';
-
-  @override
-  String get toplulukGundemi => 'Community Agenda';
-
-  @override
-  String get userProfileSynced1 => '✅ User profile synced';
-
-  @override
-  String munakasaAramaHatasiE(Object e) {
-    return 'Argument Search Error: $e';
-  }
-
-  @override
-  String get hikayenizTamamlandiysaBuSecenegi =>
-      'If your story is complete, turn this option on.';
-
-  @override
-  String countKullanici(int count, String pct) {
-    return '$count users (%$count)';
-  }
-
-  @override
-  String get caylak => 'rookie';
-
-  @override
-  String get baslangicSecildiIlerletip => 'Start selected. advance';
-
-  @override
-  String get onayladiginizdaBelirtilenMiktarCuzdaninizdan =>
-      'Once you confirm, the specified amount will be deducted from your wallet. Your support reaches the author directly!';
-
-  @override
-  String get muzikServisiKullanilamiyorAtlaniyor =>
-      'Music service unavailable - skipped.';
-
-  @override
-  String girdiDosyasiBulunamadiInputpath(Object inputPath) {
-    return 'Input file not found: $inputPath';
-  }
-
-  @override
-  String get zatenBirKanalinizVar =>
-      'You already have a channel. You can only create one channel.';
-
-  @override
-  String get enAktifKullanicilarOkuma => '⏱️ MOST ACTIVE USERS & READING TIME';
-
-  @override
-  String get toplamBolum => 'TOTAL SECTION';
-
-  @override
-  String get emailAdresineBirDogrulama =>
-      'We have sent a verification link to email. Please check your inbox (and spam) and click on the link.';
-
-  @override
-  String get isiHaritasi => 'Heatmap';
-
-  @override
-  String get interaktifHikayelerdeOkurlarYaptiklari =>
-      'In interactive stories, readers determine the course of the story with the choices they make.';
-
-  @override
-  String get yazarlarKilitliBolumlerindenElde =>
-      'Authors can convert some of the coin income from their locked sections into real money. You can see your gross earnings, tax deductions, and net earnings on your wallet screen. You can create a withdrawal request when you reach the minimum amount.';
-
-  @override
-  String get favoriRepligimOldu => 'It became my favorite line';
-
-  @override
-  String duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(
-      Object kLanguageNames) {
-    return 'Announcement Text ($kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
-  }
-
-  @override
-  String localpriceCoins(Object localPrice) {
-    return '$localPrice Coins';
-  }
-
-  @override
-  String get binlerceOzgunHikayeOku =>
-      'Read thousands of original stories, write your own world, and interact with a large community of readers.';
-
-  @override
-  String diffinminutesdkOnce(Object diff) {
-    return '$diff.inMinutesmin ago';
-  }
-
-  @override
-  String errorUserProfileE(Object e) {
-    return 'Error user profile: $e';
-  }
-
-  @override
-  String get birTehlikeyleKarsilastigindaIlk =>
-      'What is your first reaction when you encounter a danger?';
-
-  @override
-  String get maincharacters => 'mainCharacters';
-
-  @override
-  String get sehirVeUlkeDagilimi => '🏙️ CITY AND COUNTRY DISTRIBUTION';
-
-  @override
-  String get deniseFrancais => 'Denise (Français)';
-
-  @override
-  String get istatistiklerSatislarParaCekme =>
-      'Access all administrative tools including statistics, sales, withdrawal requests, author confirmations, storefront and system settings.';
-
-  @override
-  String get kelimelerDiplomasiEnIyi => 'Words — diplomacy is the best weapon';
-
-  @override
-  String get barisGetirenBirLider => 'As a leader who brings peace';
-
-  @override
-  String get abonelikBasvurulari => 'Subscription Applications';
-
-  @override
-  String get icerikBos => 'Content is empty...';
-
-  @override
-  String get silver => 'SILVER';
-
-  @override
-  String userprofileuserid(Object ID_usuario, Object IDutente, Object userId) {
-    return 'user_profile_$userId';
-  }
-
-  @override
-  String get finansalGelirPipeline => 'FINANCIAL INCOME PIPELINE';
-
-  @override
-  String get emojiEkleHizliDokun => 'Add Emoji (Quick Tap):';
-
-  @override
-  String get ortalamaBegeniHikaye => 'AVERAGE LIKES / STORIES';
-
-  @override
-  String get murdum => '🌙 Plum';
-
-  @override
-  String get epostamiDogruladim => 'I Verified My Email';
-
-  @override
-  String get buEserUcretsizdirGelir =>
-      'This work is free. In order to see revenue statistics, you must make the product premium / paid from the settings panel.';
-
-  @override
-  String unlockAllChaptersFor(Object price) {
-    return 'Unlock all chapters for $price coins? (20% discount!)';
-  }
-
-  @override
-  String failedToFetchUser(Object e) {
-    return 'Failed to fetch user counter in CompleteProfileScreen: $e';
-  }
-
-  @override
-  String get inceleniyor => 'UNDER REVIEW';
-
-  @override
-  String get premiumUyeliginizAktif => 'Your premium membership is active!';
-
-  @override
-  String get enPopuler => 'Most Popular';
-
-  @override
-  String get ispremium => 'isPremium';
-
-  @override
-  String get bizeUlasin => 'Contact Us';
-
-  @override
-  String get sesiTakipEt => 'follow the voice';
-
-  @override
-  String get startingCharacterSession => '🤖 Starting Character Session...';
-
-  @override
-  String localpriceCoin(
-      Object localPrice, Object localPriceCoin, Object localPrixCoin) {
-    return '$localPriceCoin';
-  }
-
-  @override
-  String profilYuklemeHatasiE(Object e) {
-    return 'Profile loading error: $e';
-  }
-
-  @override
-  String get uygulamaIciMesajlasmaIle =>
-      'You can chat one-on-one with other users via in-app messaging. You can also participate in group chats by joining community channels. Channels are organized around specific topics.';
-
-  @override
-  String get yeniKesifler => '✨ New Discoveries';
-
-  @override
-  String get okumaAlaniGenisligi => 'Reading Area Width';
-
-  @override
-  String kesfetHatasiE(Object e) {
-    return 'Discover Error: $e';
-  }
-
-  @override
-  String get liderlikTablosuYazarlariCesitli =>
-      'The Leaderboard ranks authors according to various metrics:\\n\\n• Word count\\n• Number of works\\n• Number of readings\\n• Number of chapters\\n• Review score\\n• Number of comments\\n• Number of followers\\n\\nYou can filter by selecting different metrics. The top 3 users are specially featured on the podium.';
-
-  @override
-  String get bolumBasinaUcret => 'Price per Episode';
-
-  @override
-  String diffindaysGunOnce(Object diff) {
-    return '$diff.inDays days ago';
-  }
-
-  @override
-  String gettiercoinsselectedtierCodexCoinIle(Object getTierCoins) {
-    return '$getTierCoins(_selectedTier) Become a Supporter with Codex Coin';
-  }
-
-  @override
-  String get codexTarziYorumlar => 'Codex Style Comments';
-
-  @override
-  String get uyariDallananHikayelerYazmak =>
-      'Warning: Writing branching stories takes serious focus and planning. It is a very difficult species. Recommended only for experienced writers.';
-
-  @override
-  String get okumaEkranindaAracCubugundaki =>
-      'You can turn on the Reading Aloud mode by clicking the speaker icon in the toolbar on the reading screen. The app reads the section out loud to you. You can adjust the reading speed and volume. Your progress is automatically saved.';
-
-  @override
-  String get kategoriOlustur => 'Create Category';
-
-  @override
-  String get premiumexpirydate => 'premiumExpiryDate';
-
-  @override
-  String get premiumSubscriptionProductNot =>
-      'Premium subscription product not found';
-
-  @override
-  String get buOzellikSuAn =>
-      'This feature is currently disabled by the administrator.';
-
-  @override
-  String get premiumBenefits => 'Premium Benefits';
-
-  @override
-  String get katiliSimdiAnladim => 'I understand the killer now';
-
-  @override
-  String get gemiSeniFarkEtti =>
-      'The ship noticed you! You reunited with your family and home safely.';
-
-  @override
-  String get onceki => 'Previous';
-
-  @override
-  String get satirAraligi => 'Line Spacing';
-
-  @override
-  String get str0Bolum => '] ?? 0 Section';
-
-  @override
-  String get butonunaTiklayarakKullaniciAdinizi =>
-      'You can update your username, biography, profile and cover photo by clicking the button.';
-
-  @override
-  String baslatmaHatasiE(Object e) {
-    return 'Initialization error: $e';
-  }
-
-  @override
-  String satinAlmalarGeriYuklenemedi(Object e) {
-    return 'Purchases could not be restored: $e';
-  }
-
-  @override
-  String get guncellendi => 'Updated';
-
-  @override
-  String get ozetBlurb => 'SUMMARY / BLURB';
-
-  @override
-  String get henuzAktifVeyaKayitli =>
-      'There are no active or registered announcements yet';
-
-  @override
-  String get codexAiHikayeKarakterleriyle =>
-      'Codex AI allows you to have AI-powered chat with story characters. The AI ​​model works directly on your device (Codex AI 2B), does not require internet and your data does not leave your device. You can access the character chat from the story detail page.';
-
-  @override
-  String get gencKizEdebiyati => 'Young Girls Literature';
-
-  @override
-  String get coinbalance => 'coinBalance';
-
-  @override
-  String sesliBolumtitlecontrollertextformattedtime(
-      Object formattedTime, Object titleController) {
-    return 'Audio Section: $titleController.text ($titleController)';
-  }
-
-  @override
-  String get tumunuGor => 'See All >';
-
-  @override
-  String get bilgiler => 'INFORMATION';
-
-  @override
-  String get aksam => 'evening';
-
-  @override
-  String get sifreSifirlamaBaglantisiAlmak =>
-      'Enter your email address to receive a password reset link.';
-
-  @override
-  String bolumlerChapterslength(int count) {
-    return 'Chapters ($count.length)';
-  }
-
-  @override
-  String get bilinmiyor => 'UNKNOWN';
-
-  @override
-  String get okuyucuKitleniziEtkilesimleriVe =>
-      'Examine your readership, interactions, and your story\'s growth chart.';
-
-  @override
-  String get kaydirarakHikayeKesfet => 'Discover Stories by Swiping';
-
-  @override
-  String get dil => 'LANGUAGE *';
-
-  @override
-  String audioSetupHatasiE(Object e) {
-    return 'Audio setup error: $e';
-  }
-
-  @override
-  String get estetikOkumaTemalari => 'Aesthetic Reading Themes';
-
-  @override
-  String paylasiminaYorumYaptiCommenttext(Object commentText) {
-    return '] commented on his post: $commentText';
-  }
-
-  @override
-  String get edebiyatinVeHayalGucunun =>
-      'The Digital World of Literature and Imagination';
-
-  @override
-  String get vitrinIcerik => 'SHOWCASE & CONTENT';
-
-  @override
-  String sesliBolumChaptertitle(Object chapterTitle) {
-    return 'Audio Episode: $chapterTitle ??';
-  }
-
-  @override
-  String get yonetimMenusu => 'MANAGEMENT MENU';
-
-  @override
-  String get ozelKoleksiyonlar => 'Special Collections';
-
-  @override
-  String isprofilesetupdoneprofiledata(Object profileData) {
-    return '- isProfileSetupDone=$profileData![';
-  }
-
-  @override
-  String get etiketYazipEnter => 'Type a tag and Enter';
-
-  @override
-  String badgeResetHatasiE(Object e) {
-    return 'Badge reset error: $e';
-  }
-
-  @override
-  String storytitleYeniBolum(Object storyTitle) {
-    return '$storyTitle - New Chapter!';
-  }
-
-  @override
-  String get characterThoughts => 'CHARACTER THOUGHTS';
-
-  @override
-  String get userprofilepic => 'userProfilePic';
-
-  @override
-  String currentindex1Bolum(Object currentIndex) {
-    return '$currentIndex + 1. CHAPTER';
-  }
-
-  @override
-  String hataOlustu(String error) {
-    return 'An error occurred: $error';
-  }
-
-  @override
-  String authornameTartismasiCodex(Object authorName) {
-    return '$authorName Discussion - Codex';
-  }
-
-  @override
-  String get fiyatUsd => 'Price (\$ USD)';
-
-  @override
-  String get gunBatimi => 'sunset';
-
-  @override
-  String get netKazanc => 'Net Earnings';
-
-  @override
-  String get onceAnalizEderim => 'I analyze first';
-
-  @override
-  String get kapiCalma => 'Door Knocking';
-
-  @override
-  String get butunKapilarKapandigindaPencerelerden =>
-      'When all the doors were closed, stars began to shine through the windows.';
-
-  @override
-  String get besttigungsemailErneutGesendetBitte =>
-      'Bestätigungs-E-Mail erneut gesendet. Bitte überprüfen Sie Ihren Posteingang.';
-
-  @override
-  String get str45Yas => 'Age 45+';
-
-  @override
-  String get bakiyeniziTakipEdinVe =>
-      'Track your balance and manage your payment requests.';
-
-  @override
-  String get kapagiDegistir => 'Replace Cover';
-
-  @override
-  String appleGirisHatasiE1(Object e) {
-    return 'Apple Login Error: $e';
-  }
-
-  @override
-  String errorSavingCompleteProfile(Object e) {
-    return 'Error saving complete profile: $e';
-  }
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningAuthscreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning AuthScreen';
-
-  @override
-  String get abonelereOzelAvantajlar => 'Special Advantages for Subscribers:';
-
-  @override
-  String get cinsiyetDagilimi => 'GENDER DISTRIBUTION';
-
-  @override
-  String get yorumlardaVeProfildeParlayan =>
-      '💎 Special Boss Badge that shines in comments and profile';
-
-  @override
-  String playerDisposeHatasiE(Object e) {
-    return 'Player dispose error: $e';
-  }
-
-  @override
-  String get youCanCreateReading =>
-      'You can create reading lists from your profile or the Explore section. Build themed collections to share with other users (e.g.,';
-
-  @override
-  String editorYuklemeHatasiE(Object e) {
-    return 'Editor loading error: $e';
-  }
-
-  @override
-  String get yazarStudyosu => 'Writer Studio';
-
-  @override
-  String get verilerinizinNasilIslendigiHakkinda =>
-      'Learn about how your data is processed.';
-
-  @override
-  String get yoneticiPaneliCodex => 'Admin Panel - Codex';
-
-  @override
-  String get aliciBulunamadi => 'Buyer not found';
-
-  @override
-  String get buHikayeyiVeDiger =>
-      'To read this story and other chapters, please log in to your Codex account.';
-
-  @override
-  String get hikayeSayfasindaki => '👑 On the story page';
-
-  @override
-  String get epostaniziDogrulayin => 'Verify Your Email';
-
-  @override
-  String get yanitAlinamadi => 'No response received.';
-
-  @override
-  String paylasimHatasiE(Object e) {
-    return 'Sharing error: $e';
-  }
-
-  @override
-  String get abonelikAyarlariniYonet => 'Manage Subscription Settings';
-
-  @override
-  String bolumI1(Object i) {
-    return 'Section $i+1';
-  }
-
-  @override
-  String get sohbetMotoruBaslatilamadiLutfen =>
-      'The chat engine failed to start. Please try again by closing and opening the application.';
-
-  @override
-  String
-      profilecheckwrapperDebugProviderdatacurrentuserproviderdatamappPprovideridtolist(
-          Object currentUser) {
-    return '🔍 ProfileCheckWrapper Debug: providerData=$currentUser?.providerData.map((p) => p.providerId).toList()';
-  }
-
-  @override
-  String get codexPremiumAylikAbonelik =>
-      'Codex Premium provides the following benefits with a monthly subscription:\\n\\n• Ad-free experience\\n• 45 Codex Coins every month\\n• Special premium badge on your profile and comments\\n\\nSubscription is managed through Google Play.';
-
-  @override
-  String get emailDeVerificacoReenviado =>
-      'Verificação reenviado e-mail. Verifique sua caixa de entrada.';
-
-  @override
-  String get francais => 'frençais';
-
-  @override
-  String get yetersizCodexCoinBakiyesi => 'Insufficient Codex Coin balance.';
-
-  @override
-  String get bolumdekiDigerOkurlar => 'Other Readers in the Section';
-
-  @override
-  String get kategorisiz => 'Uncategorized';
-
-  @override
-  String get yasGruplari => 'AGE GROUPS';
-
-  @override
-  String get monthlySubscriptionFeeCodex =>
-      'Monthly Subscription Fee (Codex Coin):';
-
-  @override
-  String get isaret => 'sign';
-
-  @override
-  String get parazitFiltresi => 'Noise Filter';
-
-  @override
-  String paragrafIndex1(int index) {
-    return 'Paragraph #$index';
-  }
-
-  @override
-  String get wennSieDieEmail =>
-      'Wenn Sie die E-Mail nicht in Ihrem Posteingang sehen, überprüfen Sie bitte Ihren **Spam/Junk-Ordner**.';
-
-  @override
-  String get dengeliAkis => '🟢 Balanced Flow';
-
-  @override
-  String get okumaEkranindaBirMetin =>
-      'On the reading screen, select a piece of text by long-pressing it, then';
-
-  @override
-  String get hikayeDetaySayfasindakiIndirme =>
-      'You can save the story to your device by clicking the download button on the story detail page. Downloaded stories can be read without an internet connection. You can access all the stories you have downloaded from the Library > Downloads tab.';
-
-  @override
-  String takipAkisiHatasiE(Object e) {
-    return 'Follow Stream Error: $e';
-  }
-
-  @override
-  String get durumuAnalizEdipNeden =>
-      'I analyze the situation and try to understand why';
-
-  @override
-  String get ilkYorumuSenYaz => 'Be the first to comment! ✨';
-
-  @override
-  String get erisimi => 'access';
-
-  @override
-  String get codexcoins => 'codexCoins';
-
-  @override
-  String authDurumuKontrolHatasi(Object e) {
-    return 'Auth status check error: $e';
-  }
-
-  @override
-  String get eBasin => 'Press .';
-
-  @override
-  String get kaydetVeUygula => 'SAVE AND APPLY';
-
-  @override
-  String commentcountYorum(Object comentarioContar, Object commentCount) {
-    return '$commentCount Comment';
-  }
-
-  @override
-  String get biyografiHakkimda => 'Biography / About Me';
-
-  @override
-  String get kararlilikVeGuc => 'Determination and strength';
-
-  @override
-  String get hikayeyiErkenAsamadaDestekle =>
-      'Support the story at an early stage and get special privileges!';
-
-  @override
-  String get characteranalysis => 'characterAnalysis';
-
-  @override
-  String get edebiEstetikYaziTipleri => 'Literary & Aesthetic Fonts';
-
-  @override
-  String paragraphsidxviews(Object idx) {
-    return 'paragraphs.$idx.views';
-  }
-
-  @override
-  String averagereadingtimeminutestostringasfixed1DakikaKullanici(
-      Object averageReadingTimeMinutes) {
-    return '$averageReadingTimeMinutes.toStringAsFixed(1) Minutes / User';
-  }
-
-  @override
-  String get ispanyolcaEspaol => '🇪🇸 Spanish (Español)';
-
-  @override
-  String get pasif => 'PASSIVE';
-
-  @override
-  String get studyodanCik => 'Leave the Studio?';
-
-  @override
-  String get hedefKitleyiSecin => 'Choose target audience';
-
-  @override
-  String get yuzlesirimDogrudanKonusurum => 'I confront, I speak directly';
-
-  @override
-  String selectedcategorystorieslengthSonuc(
-      Object selectedCategory, Object stories) {
-    return '$selectedCategory ($selectedCategory.length Result)';
-  }
-
-  @override
-  String get takipEdiliyor => 'BEING FOLLOWED';
-
-  @override
-  String get premiumAvantajlari => 'Premium Benefits';
-
-  @override
-  String get isaretledigimizYerlereDokunarakHemen =>
-      'You can start writing immediately by touching the places we marked!';
-
-  @override
-  String get isminiSuAnGeri => 'You can get your name back right now.';
-
-  @override
-  String formatcountlikesBegeni(Object formatCount) {
-    return '$formatCount(likes) Likes';
-  }
-
-  @override
-  String get henuzYeniBirAktivite => 'There are no new activities yet.';
-
-  @override
-  String get str3544Yas => '35 - 44 Years';
-
-  @override
-  String get francais1 => '🇫🇷Français';
-
-  @override
-  String get bolumleriniziDuzenliAraliklarlaYayinlamak =>
-      'Publishing your chapters regularly and responding to your readers\' comments increases your story\'s discovery rate by 60%.';
-
-  @override
-  String get gecersizDugum => 'Invalid Node!';
-
-  @override
-  String get okuyucuSayfasi => 'Reader Page';
-
-  @override
-  String cacheClearallErrorE(Object e) {
-    return '❌ Cache clearAll error: $e';
-  }
-
-  @override
-  String get isprofilesetupdone => 'isProfileSetupDone';
-
-  @override
-  String get kategoriyiYenidenAdlandir => 'Rename Category';
-
-  @override
-  String get dogrulamaEpostasiTekrarGonder => 'Resend Verification Email';
-
-  @override
-  String get authorispremium => 'authorIsPremium';
-
-  @override
-  String get llBeDirectedTo => 'll be directed to the Coin Store.';
-
-  @override
-  String get yoneticiPaneliYalnizcaSistem =>
-      'The admin panel is only available to system administrators. You do not have permission to access this page.';
-
-  @override
-  String kullaniciPostlariGetirmeHatasi(Object e) {
-    return 'Error Fetching User Posts: $e';
-  }
-
-  @override
-  String diffindays365YilOnce(Object diff) {
-    return '$diff.inDays ~/ 365 years ago';
-  }
-
-  @override
-  String get paragraphindex => 'paragraphIndex';
-
-  @override
-  String get yeniPaketEkle => 'Add New Package';
-
-  @override
-  String get coin => 'Coin';
-
-  @override
-  String get hikayelerinEnCarpiciAlintilarini =>
-      'Watch & listen to the most striking quotes and audio trailers of the stories in reels format.';
-
-  @override
-  String authornameYeniBirHikaye(Object authorName, Object storyTitle) {
-    return '$authorName published a new story: $authorName';
-  }
-
-  @override
-  String get buycoins => 'buyCoins';
-
-  @override
-  String get henriFrancais => 'Henri (Français)';
-
-  @override
-  String get sistemYonetimDenetlemeIstasyonu =>
-      'System Management & Control Station';
-
-  @override
-  String get hikayeBulunamadi => 'No story found.';
-
-  @override
-  String get italyancaIt => 'Italian (IT)';
-
-  @override
-  String revenueTipYourConversion(Object conversionRate) {
-    return 'Revenue Tip: Your conversion rate is $conversionRate.toStringAsFixed(1)%! Consider adjusting chapter pricing from 5 to 8 Coins to boost net income by nearly 60%.';
-  }
-
-  @override
-  String get karakterAdiYazipEnter => 'Type character name and Enter';
-
-  @override
-  String get arapca => '🇸🇦 Arabic (العربية)';
-
-  @override
-  String tumBolumleriPriceCoin(Object price) {
-    return 'Do you want to unlock all chapters with $price coins? (20% off!)';
-  }
-
-  @override
-  String get yazarlikStudyosuCodex => 'Writing Studio - Codex';
-
-  @override
-  String sifreOlusturulamadiE(Object e) {
-    return 'Could not create password: $e';
-  }
-
-  @override
-  String chapterpriceCoinBolum(Object chapterPrecio, Object chapterPrezzo,
-      Object chapterPrice, Object chapterPrix) {
-    return '$chapterPrice Coin / Chapter';
-  }
-
-  @override
-  String get bildirimlerCodex => 'Notifications - Codex';
-
-  @override
-  String get okumaModuTercihi => 'READING MODE PREFERENCE';
-
-  @override
-  String get ilkBolumeTiklaVe =>
-      'Click on the first chapter and start telling your story.';
-
-  @override
-  String get istatistik => 'STATISTICS';
-
-  @override
-  String get suresiDoldu => 'EXPIRED';
-
-  @override
-  String get epostaGonder => 'Send Email';
-
-  @override
-  String get newProfileFrameUnlocked => 'New profile frame unlocked!';
-
-  @override
-  String get coinMagazasiCodex => 'Coin Store - Codex';
-
-  @override
-  String selectedcollectionslengthKoleksiyonaEklendi(
-      Object selectedCollections) {
-    return '$selectedCollections.length added to collection';
-  }
-
-  @override
-  String get sistemDuyurusu => 'System Announcement';
-
-  @override
-  String get hikayeOzeti => 'STORY SUMMARY';
-
-  @override
-  String get spirituel => 'spiritual';
-
-  @override
-  String get herAyHesabinizaOtomatik =>
-      '45 Codex Coins are automatically added to your account every month.';
-
-  @override
-  String get henuzCody => 'Cody yet';
-
-  @override
-  String get sagUstMenudekiCekmece =>
-      'From the drawer menu in the top right menu';
-
-  @override
-  String get oGeceSokakLambalari =>
-      'The street lights never went out that night. But the darkness was sharper than ever. I didn\'t know what was waiting for me...';
-
-  @override
-  String get ingilizceEnglish => '🇬🇧 English';
-
-  @override
-  String get goToProfileSettings1 =>
-      'Go to Profile > Settings > Account Management to permanently delete your account. Password verification is required. This action cannot be undone and will permanently remove all your stories, comments, and data.';
-
-  @override
-  String get birDildeYazinTek =>
-      'Write in one language and it will be automatically translated into all languages with one click.';
-
-  @override
-  String get yourPremiumMembershipIs => 'Your premium membership is active!';
-
-  @override
-  String
-      diagnosticProfilecheckwrapperbuildUseruseruidisprofileloadedisprofileloaded(
-          Object isProfileLoaded, Object user, Object usuario, Object utente) {
-    return '🎨 [DIAGNOSTIC] ProfileCheckWrapper.build: user=$user?.uid, _isProfileLoaded=$user';
-  }
-
-  @override
-  String profilResmiSecmeHatasi(Object e) {
-    return 'Profile picture selection error: $e';
-  }
-
-  @override
-  String get editorunSeckileri => 'Editor\'s Picks';
-
-  @override
-  String get begeniOrani => 'Like Rate';
-
-  @override
-  String get someChaptersInOriginal =>
-      'Some chapters in Original series stories may be locked. You can unlock them by spending coins. When you tap a locked chapter, the required coin amount is displayed. If you don\\\'t';
-
-  @override
-  String get kaderiniSec => 'CHOOSE YOUR DESTINY';
-
-  @override
-  String bildirimKaydetmeHatasiE(Object e) {
-    return 'Notification save error: $e';
-  }
-
-  @override
-  String get yazarBulunamadi => 'Author not found.';
-
-  @override
-  String get diplomatikBirSekildeCozum =>
-      'I will find a solution diplomatically';
-
-  @override
-  String userProfileSyncError(Object e) {
-    return '❌ User profile sync error: $e';
-  }
-
-  @override
-  String get hizliEmojiEkle => 'Add Quick Emoji:';
-
-  @override
-  String get latestversion => 'latestVersion';
-
-  @override
-  String get buKanalUygulamaIci => 'This channel is for in-app alerts.';
-
-  @override
-  String get kilicDogrudanVeGuclu => 'Sword — direct and powerful';
-
-  @override
-  String errorLoadingUserProfile(Object e) {
-    return '❌ Error loading user profile: $e';
-  }
-
-  @override
-  String get suresiz => 'Indefinitely';
-
-  @override
-  String get duyurular => 'ANNOUNCEMENTS';
-
-  @override
-  String get bilinmeyenYazar => 'Unknown Author';
-
-  @override
-  String get profilSayfanizdanVeyaKesfet =>
-      'You can create reading lists from your profile page or the Explore section. You can prepare thematic lists and share them with other users (e.g.';
-
-  @override
-  String get gizliSehir => 'Secret City';
-
-  @override
-  String get toUpdateYourUsername =>
-      'to update your username, bio, profile photo, and cover image.';
-
-  @override
-  String calculatedpriceperchapterwithdiscountCoin(
-      Object Precio,
-      Object Prezzo,
-      Object calculadoPricePerChapterWithDiscount,
-      Object calculatedPricePerChapterWithDiscount) {
-    return '~$calculatedPricePerChapterWithDiscount Coin';
-  }
-
-  @override
-  String get agaclarinArasindanGelenTuhaf =>
-      'Strange sounds coming from the trees scare you. What will you do?';
-
-  @override
-  String get kesfetCodex => 'Discover - Codex';
-
-  @override
-  String get cevriliyor => 'Translating...';
-
-  @override
-  String rawcoinsearnedCoins(Object rawCoins, Object rawCoinsEarned,
-      Object rawCoinsMoedas, Object rawCoinsVerdiente) {
-    return '$rawCoinsEarned Coins';
-  }
-
-  @override
-  String fiyatCurrencysym1(String currencySym) {
-    return 'Price ($currencySym)';
-  }
-
-  @override
-  String get grossCoins => 'gross coins';
-
-  @override
-  String get linkDeRedefinicoEnviado =>
-      'Link de redefinição enviado para email. Verifique o spam.';
-
-  @override
-  String get sevdikleriyleHuzurluBirYasamla =>
-      'A peaceful life with loved ones';
-
-  @override
-  String get immersifKaydirma => 'Immersive Shift';
-
-  @override
-  String get platformPayi30 => 'Platform Share (30%)';
-
-  @override
-  String vcurrentversionVlatestversion(
-      String currentVersion, String latestVersion) {
-    return 'v$currentVersion → v$currentVersion';
-  }
-
-  @override
-  String l10nfirstappearanceFirstappearance(
-      Object firstAppearance, Object l10n) {
-    return '$l10n.firstAppearance: $l10n';
-  }
-
-  @override
-  String get issizSahil => 'Deserted Shore';
-
-  @override
-  String profilepiccurrentuserid(Object currentUserId) {
-    return 'profile_pic_$currentUserId';
-  }
-
-  @override
-  String get kagit => '📄 Paper';
-
-  @override
-  String get ozetHizliAksiyon => 'Summary & Fast Action';
-
-  @override
-  String get profilEkraninizda => 'On your profile screen';
-
-  @override
-  String get enCokBegeniAlan => 'MOST LIKED AUTHORS';
-
-  @override
-  String hivecacheservicekeyprofilecurrentuserid(
-      Object HiveCacheService, Object currentUserId) {
-    return '$HiveCacheService.keyProfile$HiveCacheService';
-  }
-
-  @override
-  String get topluMesaj => 'Bulk Message';
-
-  @override
-  String get ask => '#love';
-
-  @override
-  String titleYonetCodex(Object title, Object titolo) {
-    return '$title - Manage - Codex';
-  }
-
-  @override
-  String get silindi => ']!) (Deleted)';
-
-  @override
-  String get etkilesim => 'INTERACTION';
-
-  @override
-  String valtrimKesfetCodex(Object val) {
-    return '$val.trim() - Discover - Codex';
-  }
-
-  @override
-  String get matchprofile => 'matchProfile';
-
-  @override
-  String get yayinlanmisBirHikayenizBulunmuyor =>
-      'You do not have a published story. Cody also independently';
-
-  @override
-  String get butonunuKullanarakDilediginizYazari =>
-      'You can invite any author you want by using the button.';
-
-  @override
-  String get platformOzeti => 'PLATFORM SUMMARY';
-
-  @override
-  String get sessizOkumaOdasiSilent => 'Silent Reading Room (Silent Lounge)';
-
-  @override
-  String merhabaBenCharacternameBu(Object characterName) {
-    return 'Hello, I\'m $characterName. This is my voice.';
-  }
-
-  @override
-  String get profilAyarlarDilBolumunden =>
-      'You can change the application language between Turkish, English or other supported languages in the Profile > Settings > Language section.';
-
-  @override
-  String get kesifAkisi => 'Discovery Stream';
-
-  @override
-  String get str14GunlukOkumaGrafigi => '14 Day Reading Chart';
-
-  @override
-  String get marsGunlukleri => 'Mars Chronicles';
-
-  @override
-  String get ruscaRu => 'Russian (RU)';
-
-  @override
-  String get str2534Yas => '25 - 34 Years';
-
-  @override
-  String get sikSorulanSorular => 'Frequently Asked Questions';
-
-  @override
-  String get sicakKumlarVeUcsuz =>
-      'Warm sands and endless sea... There is a silhouette on the horizon.';
-
-  @override
-  String get toplamOkunma => 'Total Reads';
-
-  @override
-  String genderprofiledata(Object profileData) {
-    return '- gender=$profileData![';
-  }
-
-  @override
-  String get yazaraAboneOlabilmekIcin =>
-      'To subscribe to the author, please subscribe via the Codex mobile application.';
-
-  @override
-  String get tiktokKullaniciAdi => 'TikTok Username';
-
-  @override
-  String get kapali => 'Closed';
-
-  @override
-  String get kapakResmiIcin169 =>
-      'For the cover image, it is recommended that you choose a high resolution image with a 16:9 ratio (Widescreen) (Ex: 1920x1080px).';
-
-  @override
-  String get emelKadin => 'Emel (Female)';
-
-  @override
-  String get esyazar => 'Co-Author';
-
-  @override
-  String get profilepic => 'profilePic';
-
-  @override
-  String failedToUpdateUser(Object e) {
-    return 'Failed to update user counter in CompleteProfileScreen: $e';
-  }
-
-  @override
-  String get onYourProfileScreen => 'On your profile screen, tap';
-
-  @override
-  String akisOnerisiOkurlarinCompletionrate(
-      Object completion,
-      Object completionPercentuale,
-      Object completionRate,
-      Object completionTasa,
-      Object completionTaux,
-      Object completionTaxa) {
-    return 'Streaming Recommendation: %$completionRate of readers read the book to the end. You can strengthen the cliffhanger (curiosity element) rates in the first chapters.';
-  }
-
-  @override
-  String get yeniEklenenler => 'Newly Added';
-
-  @override
-  String get insiraSeuEmailPara =>
-      'Insira seu e-mail para receber um link de redefinição.';
-
-  @override
-  String get authorsCanConvertA =>
-      'Authors can convert a share of coin revenue from their locked chapters into real money. In your Wallet screen, you can see your gross earnings, tax deductions, and net earnings. Once you reach the minimum threshold, you can submit a withdrawal request.';
-
-  @override
-  String get enCokYorumAlan => 'AUTHORS WITH THE MOST COMMENTS';
-
-  @override
-  String get abonelik => 'SUBSCRIPTION';
-
-  @override
-  String get tekrarGonderSecondss => 'Resend (secondss)';
-
-  @override
-  String get appleAppStoreGuvenli =>
-      'Apple App Store Secure Payment (StoreKit)';
-
-  @override
-  String get cince => '🇨🇳 Chinese (中文)';
-
-  @override
-  String tebriklerWidgetstorytitleHikayesininResmi(Object widget) {
-    return 'Congratulations! You have become the official Angel Investor of $widget.storyTitle!';
-  }
-
-  @override
-  String get okumakIcinGirisYapin => 'Login to Read';
-
-  @override
-  String get yayindanAl => 'Retrieve';
-
-  @override
-  String get oglu => 'son';
-
-  @override
-  String get stratejikOyunlarOynarim => 'I play strategic games';
-
-  @override
-  String tokenHatasiE(Object e) {
-    return 'Token error: $e';
-  }
-
-  @override
-  String coins(Object coins, Object moedas, Object monedas, Object monete) {
-    return '$coins';
-  }
-
-  @override
-  String get herKarakterIcinFarkli =>
-      'Choose a different voice for each character. During TTS reading, dialogues will be automatically read with the paired voice.';
-
-  @override
-  String get kizi => 'daughter';
-
-  @override
-  String get hazirDegradeTemalari => 'Ready Gradient Themes';
-
-  @override
-  String paragraphslengthParagraf(Object paragraphs) {
-    return '$paragraphs.length paragraph';
-  }
-
-  @override
-  String kutuphaneIslemiHatasiE(Object e) {
-    return 'Library operation error: $e';
-  }
-
-  @override
-  String get ayarlarCodex => 'Settings - Codex';
-
-  @override
-  String get eYukselterekNetGelirinizi =>
-      'Increase your net income by 60% by increasing';
-
-  @override
-  String get telifSecin => 'Select copyright';
-
-  @override
-  String get anaKategori => 'Main Category';
-
-  @override
-  String l10nmarathonwords(Object l10n) {
-    return '$l10n.marathonWords';
-  }
-
-  @override
-  String get ornekYeniBolumlere1 =>
-      'Example: 1 week early access to new episodes, the right to name the character...';
-
-  @override
-  String kurCekmeHatasiE(Object e) {
-    return 'Exchange rate withdrawal error: $e';
-  }
-
-  @override
-  String platformHatasiMuzikE(Object e) {
-    return 'Platform error (music): $e';
-  }
-
-  @override
-  String get profilecheckwrapperInitializationTimedOut =>
-      '⏳ ProfileCheckWrapper: initialization timed out after 15s';
-
-  @override
-  String get seceneginiKullaninEngellediginizKullanicilar =>
-      'Use the option. The users you have blocked can be managed in Settings > Blocked Users.';
-
-  @override
-  String get okunmaOrani => 'Read Rate';
-
-  @override
-  String get brutKazanc => 'Gross Earnings';
-
-  @override
-  String get amerikaBirlesikDevletleri => 'United States';
-
-  @override
-  String get kullaniciAdinizi2Haftada =>
-      'You can change your username every 2 weeks. You can get your old name back within 2 weeks.';
-
-  @override
-  String get cormorantGaramond => 'Cormorant Garamond';
-
-  @override
-  String bildirimServisiHatasiE(Object e) {
-    return 'Notification service error: $e';
-  }
-
-  @override
-  String get epostaBasariylaDogrulandi => 'Email verified successfully!';
-
-  @override
-  String get kufur2 => 'swearing2';
-
-  @override
-  String get telifHakki => 'COPYRIGHT';
-
-  @override
-  String get konumSehir => 'Location / City';
-
-  @override
-  String get gorselYuklenemedi => 'Image Failed to Load';
-
-  @override
-  String get henuzYayinlanmisVeyaKayitli =>
-      'No episodes released or recorded yet';
-
-  @override
-  String completeprofilescreenCheckRequirementsFailed(Object e) {
-    return '⏳ CompleteProfileScreen: check requirements failed or timed out: $e';
-  }
-
-  @override
-  String get tartismalarCodex => 'Discussions - Codex';
-
-  @override
-  String get yazarlikAraclari => 'WRITING TOOLS';
-
-  @override
-  String get kapi => 'door';
-
-  @override
-  String get birArkadasinSeniHayal =>
-      'A friend disappointed you. Whatever you do?';
-
-  @override
-  String get okurunSecimineGoreVaracagi =>
-      'Write 2 different endings depending on the reader\'s choice.';
-
-  @override
-  String get coinSales => 'Coin & Sales';
-
-  @override
-  String get ucretsizEser => 'Free Work';
-
-  @override
-  String hataOlustuE1(Object e) {
-    return 'Error occurred: $e';
-  }
-
-  @override
-  String get dahaSonraTekrarGorusmek => 'See you again later! 👋';
-
-  @override
-  String get iletisim => 'Contact';
-
-  @override
-  String fotografYuklemeHatasiE(Object e) {
-    return 'Photo upload error: $e';
-  }
-
-  @override
-  String get telifHakkiLisansi => 'Copyright License';
-
-  @override
-  String get muzikBittiVeDurdu => 'The music ended and stopped.';
-
-  @override
-  String get altMenudeki => 'In the submenu';
-
-  @override
-  String heropremiumstoryid(Object historia, Object storia, Object story) {
-    return 'hero_premium_$story.id';
-  }
-
-  @override
-  String get linkZumZurucksetzenAn =>
-      'Link zum Zurücksetzen an email gesendet. Bitte Spam-Ordner prüfen.';
-
-  @override
-  String get bilinmeyenKullanici => 'Unknown User';
-
-  @override
-  String get seninleEtkilesimeGecti => 'interacted with you';
-
-  @override
-  String tarihformatdatedata1(Object formatDate) {
-    return 'DATE: $formatDate(data[';
-  }
-
-  @override
-  String get str1317Yas => '13 - 17 Years';
-
-  @override
-  String get butonunaTiklayarakHikayeyiKutuphanenize =>
-      'You can add the story to your library by clicking the button. Your library consists of two parts: Reading List (stories you\'ve saved) and Downloads (stories you\'ve downloaded for offline reading).';
-
-  @override
-  String get paraCekmeTalepleri => 'Withdrawal Requests';
-
-  @override
-  String get silver1 => 'Silver';
-
-  @override
-  String get basliksiz => 'UNTITLED';
-
-  @override
-  String get enCokBegenilenler => 'MOST LIKED';
-
-  @override
-  String magazaHatasiResponseerror(Object response) {
-    return 'Store error: $response.error';
-  }
-
-  @override
-  String get tanitimlar => '🎬 Promotions';
-
-  @override
-  String get ortakYazarAraEkle => 'Search & Add Co-Authors';
-
-  @override
-  String get yazarlikStudyosu => 'Writing Studio';
-
-  @override
-  String get durumuDiplomatikCozmeyeCalisirim =>
-      'I will try to resolve the situation diplomatically.';
-
-  @override
-  String get ozelLinkBasligi => 'Custom Link Title';
-
-  @override
-  String get okuyucuReaksiyonlariDuygu => 'READER REACTIONS (EMOTION)';
-
-  @override
-  String profileInitErrorE(Object e) {
-    return 'Profile init error: $e';
-  }
-
-  @override
-  String get sponsorlukIslemiTamamlanamadiYetersiz =>
-      'The sponsorship process could not be completed. There may be insufficient funds.';
-
-  @override
-  String get hikayeyiYayinla => 'Publish the Story';
-
-  @override
-  String durdurmaHatasiE(Object e) {
-    return 'Stop error: $e';
-  }
-
-  @override
-  String get yazarTavsiyesi => 'Author Recommendation';
-
-  @override
-  String get henuzBirOrtakYazar => 'No co-authors have been added yet.';
-
-  @override
-  String get abonelikAppStoreUzerinden =>
-      'Subscription is managed through the App Store. It will automatically renew unless canceled at least 24 hours before the expiration date.';
-
-  @override
-  String get maraton => 'marathon';
-
-  @override
-  String get characterdescription => 'characterDescription';
-
-  @override
-  String get karakterEskiSatoyaGirmeli =>
-      'Should the character enter the old castle or escape into the forest?';
-
-  @override
-  String get ilkMesajiGondererekSohbeti =>
-      'Start the conversation by sending the first message!';
-
-  @override
-  String get uykudanOnceSurukleyiciGizem =>
-      'Immersive mystery & thriller stories before sleep';
-
-  @override
-  String get yayinlananHikayeler => 'Published Stories';
-
-  @override
-  String get newprofileimage => 'newProfileImage';
-
-  @override
-  String adimcurrentstep13(Object currentStep) {
-    return 'Step $currentStep + 1 / 3';
-  }
-
-  @override
-  String get seceneginiKullaninAlintinizHikaye =>
-      'Use the option. Your quote will be created as a stylish visual with the story cover and you can share it on social media.';
-
-  @override
-  String get cokDilliDuyuruSistemi => 'Multilingual Announcement System';
-
-  @override
-  String get okumaDeneyiminiziBirUst =>
-      'Take your reading experience to the next level';
-
-  @override
-  String storiesHikayefmtfollowersTakipci(Object fmt, Object stories) {
-    return '$stories Story • $stories(followers) Followers';
-  }
-
-  @override
-  String get hizliAtlanan => '⚡ Quick Skip';
-
-  @override
-  String get profilCodex => 'Profile - Codex';
-
-  @override
-  String get estetikOkumaTemalariPastel =>
-      'Aesthetic Reading Themes & Pastel Modes';
-
-  @override
-  String usernameprofiledata(Object profileData) {
-    return '- username=$profileData![';
-  }
-
-  @override
-  String get eserUcretlendirmeAyarlari => 'Work Pricing Settings';
-
-  @override
-  String get askinBinbirTonu => 'A Thousand Shades of Love';
-
-  @override
-  String get fransizcaFr => 'French (FR)';
-
-  @override
-  String get kaldir => 'Remove';
-
-  @override
-  String selectedlanguageVitrindekiKitapSayisi(String lang, int count) {
-    return '[$lang] Showcase: $lang / 5';
-  }
-
-  @override
-  String get premiumprovider => 'premiumProvider';
-
-  @override
-  String get secenekA => 'Option A';
-
-  @override
-  String get incele => 'Review';
-
-  @override
-  String get enviamosUmLinkDe =>
-      'Enviamos um link de verificação para email. Verifique sua caixa de entrada (e pasta de spam) e clique no link.';
-
-  @override
-  String get tartismalarToplulukUyelerininHikayeler =>
-      'Discussions are a forum area where community members can post about stories or general topics. You can create posts, comment, like and join others\' posts.';
-
-  @override
-  String get haftaninEnIyileri => 'BEST OF THE WEEK';
-
-  @override
-  String get acikTema => 'Open Theme';
-
-  @override
-  String get turkiye => 'Turkey';
-
-  @override
-  String get sesli => 'LOUD';
-
-  @override
-  String get tuzagaDustugunuSanmistinAma =>
-      'You thought you were trapped, but you found yourself in an advanced underground city...';
-
-  @override
-  String get ispremiumonly => 'isPremiumOnly';
-
-  @override
-  String get enAktifAksam => 'Most Active: Evening';
-
-  @override
-  String get gezinmekIcinYonTuslari => 'Arrow Keys / Spacebar to Navigate';
-
-  @override
-  String get narrationBasariylaYuklendi => 'Narration successfully uploaded!';
-
-  @override
-  String userprofilescurrentuseriddatetimenowmillisecondssinceepochjpg(
-      Object DateTime, Object currentUserId_) {
-    return 'user_profiles/$currentUserId_$currentUserId_.now().millisecondsSinceEpoch.jpg';
-  }
-
-  @override
-  String gorselSecmeHatasiE(Object e) {
-    return 'Image selection error: $e';
-  }
-
-  @override
-  String get topluSistemMesaji1 => 'BULK SYSTEM MESSAGE';
-
-  @override
-  String paragraphslastactiveparagraphdropoffs(Object lastActiveParagraph) {
-    return 'paragraphs.$lastActiveParagraph.dropOffs';
-  }
-
-  @override
-  String get zamanyolculugu => 'TimeTravel';
-
-  @override
-  String configDinlemeHatasiE(Object e) {
-    return 'Config listening error: $e';
-  }
-
-  @override
-  String markerEklendiformattimerecordingseconds(Object formatTime) {
-    return 'Marker added: $formatTime(_recordingSeconds)';
-  }
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningLoading =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning Loading Scaffold';
-
-  @override
-  String get kullaniciDilDagilimi => '🌐 USER LANGUAGE DISTRIBUTION';
-
-  @override
-  String get hikayeninBirSonrakiBolumunde => 'What happens next in the story?';
-
-  @override
-  String get yazarAbonelikSistemineKatilip =>
-      'You can join the author subscription system and submit your application to get support from your readers. Your application will be reviewed by administrators.';
-
-  @override
-  String get bagimsizCody => 'Independent Cody';
-
-  @override
-  String konumHatasiE(Object e) {
-    return 'Location error: $e';
-  }
-
-  @override
-  String get isiHaritasiIcinHenuz =>
-      'There is no section published for the heat map yet.';
-
-  @override
-  String get sifreSifirlamaBaglantisiEmail =>
-      'The password reset link has been sent to email. Check your inbox and spam folder.';
-
-  @override
-  String get yazmayaDevamEtmekIcin => 'Click to continue writing';
-
-  @override
-  String get yorumunuBegendi => ' liked your comment.';
-
-  @override
-  String get studyoAraclari => 'Studio Tools';
-
-  @override
-  String get karanlikYaklasiyorHazirlikliOlmalisin =>
-      'Darkness is coming, you must be prepared.';
-
-  @override
-  String get turkce => '🇹🇷 Turkish';
-
-  @override
-  String get yeniKoleksiyonOlustur => 'Create New Collection';
-
-  @override
-  String get tebriklerOrmaninDerinliklerindeKayip =>
-      'Congratulations! You found the lost treasure deep in the forest and became rich.';
-
-  @override
-  String get yazarAbonesi => 'AUTHOR SUBSCRIBER';
-
-  @override
-  String get engellemekIstediginizKullanicininProfil =>
-      'Go to the profile page of the user you want to block and from the menu';
-
-  @override
-  String get ozelLinkUrl => 'Custom Link URL';
-
-  @override
-  String kutuphaneKontrolHatasiE(Object e) {
-    return 'Library check error: $e';
-  }
-
-  @override
-  String get str1Bolum1 => 'Part 1';
-
-  @override
-  String get firebaseBaslatilamadiAuthAtlaniyor =>
-      'Failed to initialize Firebase - Skipping Auth';
-
-  @override
-  String gonderiniAlintiladiContent(Object content) {
-    return '] quoted your post: $content';
-  }
-
-  @override
-  String get arabulucuHerkesMutluOlsun => 'Mediator — may everyone be happy';
-
-  @override
-  String get turkceAhmetemel => 'Turkish (Ahmet/Emel)';
-
-  @override
-  String get codexKullanimKosullariVe =>
-      'Codex terms of use and community guidelines.';
-
-  @override
-  String get coinGelir => 'Coin & Income';
-
-  @override
-  String get devamEtmekIcinRecord => 'Record\\to continue.';
-
-  @override
-  String get hazirlaniyor => 'Getting ready...';
-
-  @override
-  String get moderasyonBasvuru => 'MODERATION & APPLICATION';
-
-  @override
-  String get codexAiLetsYou =>
-      'Codex AI lets you chat with story characters using artificial intelligence. The AI ​​model (Codex AI 2B) runs entirely on your device, requires no internet, and your data never leaves your phone. Access character chat from the story detail page.';
-
-  @override
-  String get iniKesfet => 'Discover';
-
-  @override
-  String get platformIstatistikleri => 'Platform Statistics';
-
-  @override
-  String get charactername => 'characterName';
-
-  @override
-  String get hesabiniziKaliciOlarakSilin =>
-      'Permanently delete your account. This action cannot be undone.';
-
-  @override
-  String get sadeceAbonelerIcin => 'For Subscribers Only';
-
-  @override
-  String get buyuBilgiGuctur => 'Magic — knowledge is power';
-
-  @override
-  String get originalSerisiHikayelerindeBazi =>
-      'Some chapters in the Original series stories may be locked. You can open these sections by spending coins. When you click on a locked section, the required amount of coins is shown. If you don\'t have enough funds, visit Coin Store\\';
-
-  @override
-  String get ilgiAlanlariTurler => 'Interests & Genres';
-
-  @override
-  String get ozelAbonelikSistemiIle =>
-      'Start earning income with a special subscription system.';
-
-  @override
-  String storytitleCodexIleOlusturuldu(Object storyTitle) {
-    return '📖 $storyTitle — Created with Codex';
-  }
-
-  @override
-  String toplamSortedentrieslengthFarkliDil(Object sortedEntries) {
-    return 'Total $sortedEntries.length Different Language';
-  }
-
-  @override
-  String get firstappearance => 'firstAppearance';
-
-  @override
-  String get kalabaliklaraIlhamVerdigini => 'Inspiring the crowds';
-
-  @override
-  String get toplamOkunma1 => 'TOTAL READS';
-
-  @override
-  String get secenekEklenmemisYolKesik => 'No Options Added (Dead End)';
-
-  @override
-  String get oGeceSokakLambalari1 =>
-      'The street lights never went out that night. But the darkness was sharper than ever.';
-
-  @override
-  String get ask1 => 'love';
-
-  @override
-  String get hikayenizeCarpiciBirIsim => 'Give your story a striking name';
-
-  @override
-  String usernameIcinOzelMesaj(Object userName) {
-    return 'SPECIAL MESSAGE FOR $userName';
-  }
-
-  @override
-  String get henuzBirBolumYok => 'There are no chapters yet';
-
-  @override
-  String l10narabic(Object l10n) {
-    return '🇸🇦 $l10n.arabic';
-  }
-
-  @override
-  String get mesajlarCodex => 'Messages - Codex';
-
-  @override
-  String get kullaniciAdiHandle => 'Username (@handle)';
-
-  @override
-  String get appStoreUzerinden => 'via App Store';
-
-  @override
-  String get anaKarakterler => 'MAIN CHARACTERS';
-
-  @override
-  String selectedgiftcostCoin(Object selectedGift) {
-    return '$selectedGift!.cost Coin';
-  }
-
-  @override
-  String get baslik => 'TITLE *';
-
-  @override
-  String yazarSonrakiBolumuEn(Object poll) {
-    return 'The author will write the next chapter according to the option with the most votes! ($poll.totalVotes votes cast)';
-  }
-
-  @override
-  String get efektlerUygulaniyor => 'Effects are applied...';
-
-  @override
-  String get muzikManuelOlarakDurduruldu => 'The music was stopped manually.';
-
-  @override
-  String get okuyuculariCezbedecekKisaBir =>
-      'Write a short description that will attract readers. This is the showcase text for your story...';
-
-  @override
-  String get hikayeTaslagaAlindi => 'Story drafted';
-
-  @override
-  String hataEmessage(Object e) {
-    return 'Error: $e.message';
-  }
-
-  @override
-  String get motorBaslatilamadi => '(Engine failed to start)';
-
-  @override
-  String get icgudumeGuvenirim => 'I trust my instinct';
-
-  @override
-  String coincostCoinIleKilidi(Object coinCost) {
-    return 'Unlock with $coinCost Coin';
-  }
-
-  @override
-  String get kahramaninZihninden => 'FROM THE MIND OF THE HERO';
-
-  @override
-  String get enCokOkunanlar => 'MOST READ';
-
-  @override
-  String get birKullanici => 'a user';
-
-  @override
-  String get evetYazarOlarakBolumlerinize =>
-      'Yes! As an author, you can add voice notes to your chapters. Readers can listen to the author\'s voice note while reading the chapter. This feature strengthens the reader-writer bond.';
-
-  @override
-  String get fransizcaFrancais => '🇫🇷 French (Français)';
-
-  @override
-  String configYuklemeHatasiE(Object e) {
-    return 'Config load error: $e';
-  }
-
-  @override
-  String get populerYazarlar => 'Popular Authors';
-
-  @override
-  String get yeniKurgulariniYazBolumlerini =>
-      'Write new fiction, direct chapters, and grow your readership.';
-
-  @override
-  String yorumHatasiE(Object e) {
-    return 'Comment error: $e';
-  }
-
-  @override
-  String get tutkuluAsklarUnutulmazKarsilasmalar =>
-      'Passionate loves, unforgettable encounters and intense emotions';
-
-  @override
-  String get premiumOnly => 'Premium Only';
-
-  @override
-  String get seniEnIyiTanimlayan => 'Which feature defines you best?';
-
-  @override
-  String get uyeliginizAktif => 'Your Membership is Active';
-
-  @override
-  String get cografiKonum => 'GEOGRAPHICAL LOCATION';
-
-  @override
-  String get kararNoktasi => 'DECISION POINT';
-
-  @override
-  String get example1WeekEarly =>
-      'Example: 1 week early access to chapters, character naming rights...';
-
-  @override
-  String get mesajlasmayaBaslamakVeyaYeni =>
-      'Use the left panel to start messaging or open a new conversation.';
-
-  @override
-  String get editorunVitrini => 'EDITOR\'S SHOWCASE';
-
-  @override
-  String get paylastiginBirSeyiBegendi => 'liked something you shared';
-
-  @override
-  String get buKullaniciylaEtkilesimeGecemezsiniz =>
-      'You cannot interact with this user.';
-
-  @override
-  String get str0Coin => '] ?? 0 COIN';
-
-  @override
-  String countKullaniciPercentagetostringasfixed1(
-      Object conta, Object contar, Object count, Object percentage) {
-    return '$count users (%$count.toStringAsFixed(1))';
-  }
-
-  @override
-  String get yardimCagir => 'call for help';
-
-  @override
-  String get buyuluKralliklarEjderhalarVe =>
-      'Magical kingdoms, dragons and legendary journeys';
-
-  @override
-  String get bolumBitirmeOrani => 'Department Completion Rate';
-
-  @override
-  String get yetersiz => 'INSUFFICIENT';
-
-  @override
-  String get alintiBegeni => 'Quote / Like';
-
-  @override
-  String get sonAktiviteler => 'LATEST ACTIVITIES';
-
-  @override
-  String get codexOrijinal => 'CODEX ORIGINAL';
-
-  @override
-  String get ingiltere => 'england';
-
-  @override
-  String get dogrulanmisYazarRozetiAlarak =>
-      'Increase your credibility by getting a verified author badge.';
-
-  @override
-  String get gunlukOkuma => 'Daily Reading';
-
-  @override
-  String get kullanicilariUygulamayaCekmekIcin =>
-      'Send engaging notifications with emojis to attract users to the app.';
-
-  @override
-  String get bolumSonunaOkuyucularinOy =>
-      'Add a poll at the end of the section where readers can vote.';
-
-  @override
-  String metinCikarmaHatasiE(Object e) {
-    return 'Text extraction error: $e';
-  }
-
-  @override
-  String cikisHatasiE(Object e) {
-    return 'Output error: $e';
-  }
-
-  @override
-  String get yasDagilimi => '🎂 AGE DISTRIBUTION';
+  String get gelir => 'GƏLİR';
 
   @override
   String gelirOnerisiDonusumOraniniz(Object conversionRate) {
@@ -10341,1356 +5927,1911 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String premiumStatusCheckFailed(Object e) {
-    return 'Premium status check failed: $e';
+  String get gelismisDuzenleyici => 'Qabaqcıl redaktor';
+
+  @override
+  String get gelismisOzellikler => 'Qabaqcıl XÜSUSİYYƏTLƏR';
+
+  @override
+  String get gemiSeniFarkEtti =>
+      'Gəmi sizi diqqətə çatdırdı!Ailəniz və evinizlə təhlükəsiz birləşdiniz.';
+
+  @override
+  String get gencKizEdebiyati => 'Gənc qızlar ədəbiyyatı';
+
+  @override
+  String get gender => 'Cins';
+
+  @override
+  String genderprofiledata(Object profileData) {
+    return '- gender=$profileData![';
   }
 
   @override
-  String get cinsiyetDagilimi1 => '👥 GENDER DISTRIBUTION';
+  String get genel => 'General General General';
 
   @override
-  String get birKullanici1 => 'A User';
+  String get genelBakis => 'ÜSTÜNƏK';
 
   @override
-  String get henuzBirMesajlasmaGecmisi => 'There is no messaging history yet.';
+  String get general => 'General General General';
 
   @override
-  String fcmListenerHatasiE(Object e) {
-    return 'FCM listener error: $e';
+  String get generalChannel => 'Ümumi (Hər kəs göndərə bilər)';
+
+  @override
+  String generalError(String message) {
+    return 'Ümumi xəta: $message';
   }
 
   @override
-  String get normalBolumUcreti => 'Normal Section Fee';
+  String get generalFeedback => 'Ümumi Əlaqə';
 
   @override
-  String get hikayeAciklamasiHenuzEklenmemis =>
-      'Story description has not been added yet.';
+  String get generalStats => 'ÜMUMİ Statistikalar';
 
   @override
-  String get sesNetlestirme => 'Voice Clarification';
+  String get generalStatus => 'ÜMUMİ STATUS';
 
   @override
-  String kapakResmiSecmeHatasi(Object e) {
-    return 'Cover image selection error: $e';
+  String generationLevel(int level) {
+    return 'Nəsil $level';
   }
 
   @override
-  String selectedcollectionslengthKoleksiyonaEkle(Object selectedCollections) {
-    return '$selectedCollections.length Add to Collection';
+  String get genrePersonalGrowth => 'Şəxsi artım';
+
+  @override
+  String get genrePsychology => 'Psixologiya';
+
+  @override
+  String get genreTraveler => 'Janr Səyyahı';
+
+  @override
+  String get genreTravelerDesc => '5 fərqli janrda oxuyun';
+
+  @override
+  String get genresCountSuffix => 'Janr';
+
+  @override
+  String get geri => 'Geri qayıt';
+
+  @override
+  String get geriBildirimlerIletisim => 'Qayda və əlaqə';
+
+  @override
+  String get german => 'alman';
+
+  @override
+  String gettiercoinsselectedtierCodexCoinIle(Object getTierCoins) {
+    return '$getTierCoins(_selectedTier) Codex qadağası ilə tərəfdar olur';
   }
 
   @override
-  String widgetgiftnameGonderildi(Object widget) {
-    return '$widget.gift.name Sent!';
+  String get gezinmekIcinYonTuslari =>
+      'Növbəti navigasiya üçün ox açarları / kosmos çubuğu';
+
+  @override
+  String get gider => 'XƏRC';
+
+  @override
+  String get gift => 'Hədiyyə';
+
+  @override
+  String get giftAlreadyOwned => 'Bu istifadəçi artıq bu fəslin sahibidir';
+
+  @override
+  String get giftAndSales => 'Hədiyyələr və Fəsil Satışı';
+
+  @override
+  String giftChapterNotifBody(String sender, String chapterTitle) {
+    return '${sender}sizə \"$chapterTitle\" fəslini hədiyyə etdi!';
   }
 
   @override
-  String get seviyeAtladin => 'YOU LEVELED UP! 🎉';
+  String get giftChapterPrice => '5 qəpik üçün';
 
   @override
-  String get birGruptaHangiRolu => 'What role do you play in a group?';
+  String get giftChapterTitle => '🎁 Epizod Hədiyyəsi!';
 
   @override
-  String get finansMagaza => 'FINANCE & STORE';
+  String get giftItemCoffee => 'Qəhvə';
 
   @override
-  String get sagUstMenudekiCekmece1 =>
-      'You can switch between Night Mode and Day Mode using the theme toggle switch from the drawer menu in the top right menu.';
+  String get giftItemCrown => 'Tacı Tacı';
 
   @override
-  String get enCokTakipciliYazarlar => 'MOST FOLLOWED AUTHORS';
+  String get giftItemDiamond => 'Diamond';
 
   @override
-  String
-      applocalizationsofcontextparagraphParagraphindex1Applocalizationsofcontextvoicenoteslabel(
-          Object AppLocalizations, Object paragraphIndex) {
-    return '$AppLocalizations.of(context)!.paragraph $AppLocalizations! + 1 - $AppLocalizations.of(context)!.voiceNotesLabel';
+  String get giftItemHeart => 'Ürək';
+
+  @override
+  String get giftItemRocket => 'Raket';
+
+  @override
+  String giftItemSentOverlay(String giftName) {
+    return '${giftName}Göndərildi!';
   }
 
   @override
-  String get bolumunuHediyeEtti => 'He gifted his part!';
+  String get giftItemStar => 'Ulduz';
 
   @override
-  String get firtinaHerSeyiYok =>
-      'The storm destroyed everything. You are now the new ruler of this island...';
+  String get giftItemTreasure => 'Xəzinə';
 
   @override
-  String buHarikaInteraktifHikayeyi(Object storyTitle) {
-    return 'Read this great interactive story in the Codex app: $storyTitle';
+  String get giftItemUnicorn => 'Yunikorn';
+
+  @override
+  String get giftLabel => 'Hədiyyə Etiketi';
+
+  @override
+  String get giftLoginRequired => 'Hədiyyə göndərmək üçün daxil olmalısınız.';
+
+  @override
+  String get giftNotEnoughCoins => 'Kifayət qədər pul yoxdur';
+
+  @override
+  String giftNotifBody(String sender, String chapter) {
+    return '${sender}sizə \"$chapter\" fəslini hədiyyə etdi!';
   }
 
   @override
-  String get akisKayip => 'Flow & Loss';
+  String get giftNotifTitle => '🎁 Fəsil Hədiyyəsi!';
 
   @override
-  String trendGetirmeHatasiE(Object e) {
-    return 'Trend Fetch Error: $e';
+  String giftReceivedBody(String senderName, String storyTitle, int amount) {
+    return '${senderName}sizə $amount\' $storyTitle\' üçün pul göndərdi!';
   }
 
   @override
-  String get henuzBirBiyografiEklenmemis => 'No biography has been added yet.';
+  String get giftReceivedTitle => 'Hədiyyə alındı! 🎁';
 
   @override
-  String get coinprice => 'coinPrice';
+  String get giftSearchUser => 'İstifadəçi axtar...';
 
   @override
-  String get sonYildizGemisi => 'The Last Starship';
+  String get giftSendBtn => 'Göndər 🎁';
 
   @override
-  String get iyiBirBaslikVe =>
-      'A good title and summary attracts your reader 60% more. Write short and engaging.';
-
-  @override
-  String get profileimg => 'profileImg';
-
-  @override
-  String get ozgurluk => 'freedom';
-
-  @override
-  String get cikarsanizKaydinizSilinecekEmin =>
-      'If you leave, your registration will be deleted. Are you sure?';
-
-  @override
-  String get profilinizdeVeYorumlarinizdaOzel =>
-      'Special premium badge appears on your profile and comments.';
-
-  @override
-  String get isvicre => 'Switzerland';
-
-  @override
-  String bolumDocid(Object doc) {
-    return 'Section $doc.id';
+  String giftSent(String name) {
+    return 'Hədiyyə göndərildi: $name';
   }
 
   @override
-  String get enCokYorumlananlar => 'MOST COMMENTED';
-
-  @override
-  String get kizilGezegendeYasaminIlk =>
-      'The first steps of life on the red planet.';
-
-  @override
-  String get azaz09cgiosucgiosu => '#[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+';
-
-  @override
-  String chatOlusturmaHatasiE(Object e) {
-    return 'Chat creation error: $e';
+  String giftSentBody(String authorName, int amount) {
+    return '${amount}Coins-i müəllif $authorName-ə göndərdiniz.';
   }
 
   @override
-  String get buBolgeHakkindaHenuz =>
-      'There is no detailed chronicle or explanation about this region yet.';
-
-  @override
-  String get yukle => 'Upload';
-
-  @override
-  String get efsaneOlarakHatirlananBir => 'With a hero remembered as a legend';
-
-  @override
-  String get hataOlustu1 => 'Error occurred:';
-
-  @override
-  String get sifirdanBaslayabilirVeyaHazir =>
-      'You can start from scratch or set up your story in seconds using our ready-made template.';
-
-  @override
-  String get girisYapKayitOl => 'Login / Sign Up';
-
-  @override
-  String onPlandaMesajAlindi(Object message) {
-    return 'Message received in foreground: $message.notification?.title';
+  String giftSentError(String error) {
+    return 'Hədiyyə göndərmək alınmadı: $error';
   }
 
   @override
-  String get odayiYenidenAdlandir => 'Rename Room';
-
-  @override
-  String get onemliBilgilendirme => '⚠️ IMPORTANT INFORMATION';
-
-  @override
-  String get isimsizDugum => 'Untitled Node';
-
-  @override
-  String diffindays30AyOnce(Object diff) {
-    return '$diff.inDays ~/ 30 months ago';
+  String giftSentSuccess(int amount) {
+    return '$amount Qəpiklər müəllifə göndərildi! Təşəkkür edirəm 🎉';
   }
 
   @override
-  String get hesapSifreniziGuvenliBir =>
-      'Update your account password securely.';
+  String get giftSentThanks => 'Dəstəyiniz üçün təşəkkür edirik! 🎁';
 
   @override
-  String get henuzOkumaGecmisinizYoknbir =>
-      'You don\'t have any reading history yet.\\nStart reading a story!';
+  String get giftSentTitle => 'Hədiyyə Göndərilib ✅';
 
   @override
-  String bolumI11(Object i) {
-    return 'Section $i + 1';
+  String girdiDosyasiBulunamadiInputpath(Object inputPath) {
+    return 'Giriş faylı tapılmadı: $inputPath';
   }
 
   @override
-  String get riskliTerkNoktasi => 'RISKY ABANDONMENT POINT';
+  String get girisYapKayitOl => 'Login / sign up';
 
   @override
-  String get gizliGucSessizceHallederim => 'Hidden power - I handle it quietly';
+  String get girisYapmalisiniz => 'Siz daxil olmalısınız.';
 
   @override
-  String get gozleriniActigindaKendiniTanimadigin =>
-      'When you opened your eyes, you found yourself on an unfamiliar island. There are two paths before you...';
+  String get girisYapmanizGerekiyor => 'Siz daxil olmalısınız';
 
   @override
-  String hosGeldinUsername(String userName) {
-    return 'Welcome, $userName';
+  String get gizemliAdaIlkAdim => 'Sirli ada: ilk addım';
+
+  @override
+  String get gizliGucSessizceHallederim =>
+      'Gizli güc - Mən onu sakitcə idarə edirəm';
+
+  @override
+  String get gizliSehir => 'Gizli şəhər';
+
+  @override
+  String get globalFeed => 'Qlobal';
+
+  @override
+  String get globalPaymentInfo => 'Swift / Payoneer / Wallet ID';
+
+  @override
+  String get globalRanking => 'QLOBAL RƏTNİBƏ';
+
+  @override
+  String get glossaryTab => 'Lüğət';
+
+  @override
+  String get goBack => 'Geri qayıt';
+
+  @override
+  String get goToProfileSettings =>
+      'Türk, İngilis və digər dəstəklənən dillər arasında keçid etmək üçün Profil > Parametrlər > Dil bölməsinə keçin.';
+
+  @override
+  String get goToProfileSettings1 =>
+      'Profil > Ayarlar > Hesab İdarəsinə gedin hesabınızı daimi silmək üçün.Söz sözünün doğrulanması tələb olunur.Bu hərəkət ləğv edilə bilməz və bütün hekayələrinizi, şərhlərinizi və məlumatlarınızı daimi olaraq siləcəkdir.';
+
+  @override
+  String get goToStore => 'Mağazaya gedin';
+
+  @override
+  String get goldTier => 'qızıl';
+
+  @override
+  String get golgeSehir => 'Gölgə şəhəri';
+
+  @override
+  String gonderiniAlintiladiContent(Object content) {
+    return '[ quoted your post: $content';
   }
+
+  @override
+  String get gonderiniYenidenPaylasti => '] yazınızı yenidən paylaşdı.';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get googleAccountRestored => 'Köhnə hesab uğurla bərpa edildi.';
 
   @override
   String googleGirisHatasiE(Object e) {
-    return 'Google Login Error: $e';
+    return 'Google giriş səhvi: $e';
   }
 
   @override
-  String get cikVeSil => 'Quit and Delete';
+  String get googlePlayPackages => 'Google Play Paketləri';
 
   @override
-  String get codexIkiAnaHikaye =>
-      'Codex offers two main story formats:\\n\\n• Normal Story: Writing chapters in traditional book style.\\n• Chat Story: Storytelling in messaging format (WhatsApp-style dialogue).\\n\\nYou can add, edit and publish chapters in both formats.';
+  String get googlePlayStoreGuvenli => 'Google Play Store Təhlükəsiz Ödəniş';
 
   @override
-  String get codexPremiumMonthlySubscription =>
-      'Codex Premium monthly subscription provides:\\n\\n• Ad-free experience\\n• 45 Codex Coins every month\\n• Exclusive premium badge on your profile and comments\\n\\nSubscription is managed through Google Play.';
+  String get googlePlayUzerinden => 'Google Play vasitəsilə';
 
   @override
-  String get twitterXKullaniciAdi => 'Twitter/X Username';
+  String get googleUser => 'Google İstifadəçisi';
 
   @override
-  String get bolumSayisi => 'Number of Episodes';
+  String get gorsel => 'Şəkil';
 
   @override
-  String get kitaplikta => 'in the library';
+  String get gorselAfisUrlIstege => 'Şəkil / Banner URL (İstəyə görə - Ümumi)';
 
   @override
-  String get okurunYapabilecegi2Farkli =>
-      'List 2 different decisions the reader can make.';
+  String get gorselDegradeTasarimi => '4. vizual və gradient dizaynı';
 
   @override
-  String get yazarOnaylariMaviTik => 'Author Approval (Blue Tick)';
+  String get gorselEkle => 'Şəkil əlavə edin';
 
   @override
-  String get yayinlananHikaye => 'PUBLISHED STORY';
+  String get gorselGonder => 'Şəkil göndər';
 
   @override
-  String get uygulamayiAcanKullanicilaraOzel =>
-      'Click above to show a special announcement to users who open the application.';
+  String get gorselIipucu => 'Şəkil məsləhəti';
 
   @override
-  String get yayinlaniyor => 'Publishing...';
-
-  @override
-  String priceCoinay(Object precio, Object preis, Object prezzo, Object price) {
-    return '$price Coin/month';
+  String gorselSecmeHatasiE(Object e) {
+    return 'Şəkil seçimi səhvi: $e';
   }
 
   @override
-  String get farkliHesaplaGirisYap => 'Log In/Log Out With Different Account';
+  String get gorselYuklenemedi => 'Şəkil yüklənmədi';
 
   @override
-  String get buMesajPlatformdakiIstisnasiz =>
-      'This message will be sent to all users on the platform without exception. Please use carefully.';
+  String get goruntulenmeStat => 'Ümumi baxışlar';
 
   @override
-  String get zamanDaraliyorGercegiBulabilecek =>
-      'Time is running out. Will we find the truth?';
+  String get gotItClose => 'Anladım, yaxın';
 
   @override
-  String get yazarStudyosu1 => 'WRITER STUDIO';
+  String get gozDinlendirmeMaviIsik => '👁 göz istirahəti (blue light filter)';
 
   @override
-  String get secki => 'SELECTION';
+  String get gozlerimiOndanAlamiyordumYagmur =>
+      'Gözlərimi ondan uzaqlaşdırmaq mümkün deyildi, yağışda yalnız ikimiz idik və sanki vaxt dayandı.';
 
   @override
-  String get danismanPlanYaparim => 'Consultant — I make plans';
-
-  @override
-  String get evreninSonKiyisindaDurdugumda1 =>
-      'When I stood on the last edge of the universe, there was nothing left to look back on. Just a whisper and a shining memory.';
-
-  @override
-  String sesliNotYuklemeHatasi(Object e) {
-    return 'Voice memo upload error: $e';
-  }
-
-  @override
-  String get herTurluSoruVe => 'For any questions and suggestions';
-
-  @override
-  String get sessizOdadakiOkurlarlaSenkronize =>
-      'Light rain & lofi rhythm in sync with readers in quiet room';
-
-  @override
-  String get profilCodex1 => ' - Profile - Codex';
-
-  @override
-  String muzikCalmaHatasiE(Object e) {
-    return 'Music playback error: $e';
-  }
-
-  @override
-  String get tapTheCommentIcon =>
-      'Tap the comment icon at the bottom of the reading screen to write a comment about the chapter. You can also select a paragraph to leave an inline comment directly on that specific section.';
-
-  @override
-  String dunDateformathmformatdate(Object DateFormat) {
-    return 'Yesterday $DateFormat.Hm().format(date)';
-  }
-
-  @override
-  String get gozDinlendirmeMaviIsik => '👁 Eye Rest (Blue Light Filter)';
-
-  @override
-  String get podcastTarzi => 'podcast style';
-
-  @override
-  String get tumHikayeler => 'All Stories';
-
-  @override
-  String get baslangic => 'Start';
-
-  @override
-  String get kararAnketiEkle => 'Add Decision Survey';
-
-  @override
-  String get buttonInTheBottom =>
-      'button in the bottom menu to create a new story. Add a title, cover image, category, tags, and character info. Then choose between';
-
-  @override
-  String get dileGoreBildirimGonder => 'SEND NOTIFICATION BY LANGUAGE';
-
-  @override
-  String get anaSayfadaVeyaKesfet =>
-      'Click a story on the home page or in the Explore section. On the story detail page';
-
-  @override
-  String get oGeceSokakLambalari2 =>
-      'The street lights never went out that night. But the darkness was sharper than ever...';
-
-  @override
-  String get interaktif => 'interactive';
-
-  @override
-  String get codexYazari => 'Codex Author';
-
-  @override
-  String matchserviceSwipesOkumaHatasi(Object e) {
-    return 'MatchService: Error reading Swipes (Check Rules): $e';
-  }
-
-  @override
-  String get buYazaraAboneOlarak =>
-      'By subscribing to this author, you get access to exclusive episodes, behind-the-scenes content, and author community privileges.';
-
-  @override
-  String diffinhourssOnce(Object diff) {
-    return '$diff.inHourss ago';
-  }
-
-  @override
-  String get comez => 'novice';
-
-  @override
-  String get introduceTuCorreoPara =>
-      'Introduce tu correo para recibir un enlace de restablecimiento.';
-
-  @override
-  String get dileGoreBildirim => 'Notification by Language';
-
-  @override
-  String get topluAlimdaBolumUcreti => 'Section Fee for Bulk Purchase';
-
-  @override
-  String get fotograf => 'photo';
-
-  @override
-  String get donusumOrani => 'Conversion Rate';
-
-  @override
-  String get kategoriSecin => 'Select category';
-
-  @override
-  String get netGelirYazaraKalan => 'Net Income (Remainder to Author)';
-
-  @override
-  String get sesliAnlatimaSahipBolumlerde =>
-      'In chapters with audio narration, a premium audio player opens. It offers features such as karaoke-style text tracking, equalizer, bookmarking, speed control, sleep timer and downloads.';
-
-  @override
-  String get geceOkumalari => 'Night Readings';
-
-  @override
-  String get ahmetYilmaz => 'Ahmet Yilmaz';
-
-  @override
-  String get anExclusiveBadgeAppears =>
-      'An exclusive badge appears on your profile and comments.';
-
-  @override
-  String get profileimageurl => 'profileImageUrl';
-
-  @override
-  String get thisStoryIsFree =>
-      'This story is free. Change pricing options in settings to start earning coins.';
-
-  @override
-  String get kullaniciDuzeltildi => '] user corrected.';
-
-  @override
-  String get buradaHerSeyGorundugunden =>
-      'Everything here is much different than it seems...';
-
-  @override
-  String get genelBakis => 'OVERVIEW';
-
-  @override
-  String countKisi(int count) {
-    return '$count people';
-  }
-
-  @override
-  String hataE1(Object e) {
-    return 'Error: $e';
-  }
-
-  @override
-  String get secenekB => 'Option B';
-
-  @override
-  String get sdedidiyesordubagirdifisildadisoyledisw =>
-      '»]\\s*(?:said|he asked|shouted|whispered|said)\\s+(\\w+)';
-
-  @override
-  String get codexCoin1 => '] CODEX COIN';
-
-  @override
-  String get codexCoinsAreThe =>
-      'Codex Coins are the in-app virtual currency. You can earn them by:\\n\\n• Daily login\\n• Reading stories\\n• Leaving\\n• Earning achievement badges\\n• Ranking high on the Leaderboard\\n\\nYou can also purchase coins from the Coin Store via Google Play.';
-
-  @override
-  String get yonetDuzenle => 'Manage & Edit';
-
-  @override
-  String get sonSoruSeninHikyen => 'Last question: How should your story end?';
-
-  @override
-  String get butonunaBasarakOkumayaBaslayabilirsiniz =>
-      'You can start reading by pressing the button. You can change the text size, font, line spacing and reading theme (Light, Dark, Sepia, Paper) on the reading screen.';
-
-  @override
-  String get tamamlandi1 => 'completed';
-
-  @override
-  String get takipciler => 'followers';
-
-  @override
-  String get dugum => 'Node';
-
-  @override
-  String get kendiHikayeniYazmakToplulukla =>
-      'Join us to write your own story, discuss with the community and more.';
-
-  @override
-  String get premiumEserinizBulunmuyor => 'You Don\'t Have a Premium Work';
-
-  @override
-  String get huzun => '#sadness';
-
-  @override
-  String get buyukSavaslarVeZaferler => 'Great battles and victories';
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningCompleteprofilescreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning CompleteProfileScreen';
-
-  @override
-  String get takipEt => 'FOLLOW';
-
-  @override
-  String get noPremiumStoriesYet => 'No Premium Stories Yet';
-
-  @override
-  String get turkceTr => 'Turkish (TR)';
-
-  @override
-  String get islemler => 'Transactions';
-
-  @override
-  String get dengeliOkuma => 'BALANCED READING';
-
-  @override
-  String get gecmisinGolgeleriPesimiziBirakmiyor =>
-      'The shadows of the past follow us...';
-
-  @override
-  String get ortKalmaSuresi => 'Avg. Length of Stay';
-
-  @override
-  String get kufur1 => 'swearing1';
-
-  @override
-  String bolumOptiontext(
-      Object optionText, Object optionTexte, Object opzioneTesto) {
-    return 'Section: $optionText';
-  }
-
-  @override
-  String get buYazariDestekleyerekDaha =>
-      'Help this author produce better stories and create new worlds by supporting him! 🌟';
-
-  @override
-  String get iniziYayinlanmisBirHikayenizle =>
-      'Link yours to a published story of yours.';
-
-  @override
-  String get aktifKullanicilarGorecek => 'Active (Users will see)';
-
-  @override
-  String activereadersOkurBuBolumde(Object activeReaders) {
-    return '$activeReaders reads in this section';
-  }
-
-  @override
-  String queryKesfetCodex(Object query) {
-    return '$query - Discover - Codex';
-  }
-
-  @override
-  String get butonunaTiklayin => 'Click the button.';
-
-  @override
-  String get sanaAnlatmamGerekenBuyuk =>
-      'I have a big secret to tell you... 🤫';
-
-  @override
-  String suAndaSeninleBirlikte(Object widget) {
-    return '$widget.readerCount people are currently reading this story with you';
-  }
-
-  @override
-  String titleTartismalarCodex(Object title) {
-    return '$title - Discussions - Codex';
-  }
-
-  @override
-  String get channelNameOnProfile => 'Channel Name on Profile';
-
-  @override
-  String initialMessageHatasiE(Object e) {
-    return 'Initial message error: $e';
-  }
-
-  @override
-  String get gununAktifOkumaSaatleri => 'ACTIVE READING HOURS OF THE DAY';
-
-  @override
-  String get profilimCodex => 'My Profile - Codex';
-
-  @override
-  String get secenegineTiklayarakOkudugunuzTum =>
-      'By clicking , you can see all the stories you have read, the last episode you left off and your reading time.';
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningMainscreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning MainScreen!';
-
-  @override
-  String get bunuOkuyanlarSunuDa => 'People Who Read This Also Read This';
-
-  @override
-  String get kullanicilarUygulamayiVeyaWeb =>
-      'Manage the announcements that appear when users open the application or website, their duration and view/click rates here.';
-
-  @override
-  String get banaGercektenGuveniyorMusun => 'Do you really trust me?';
-
-  @override
-  String get yazaski => 'SummerLove';
-
-  @override
-  String get kagit1 => 'paper';
-
-  @override
-  String get chaptersWithAudioNarration =>
-      'Chapters with audio narration open a premium audio player featuring karaoke-style text tracking, an equalizer, bookmarking, speed control, sleep timer, and download options.';
-
-  @override
-  String get isimsizEser => 'Untitled Work';
-
-  @override
-  String get henuzHikayeBulunamadi => 'No stories found yet';
-
-  @override
-  String categoryKesfetCodex(Object categoria, Object category) {
-    return '$category - Explore - Codex';
-  }
+  String get gozleriniActigindaKendiniTanimadigin =>
+      'Gözlərinizi açarkən özünüzü tanımadığınız bir ada üzərində tapdınız.';
 
   @override
   String get gozleriniKapattigindaDuydugunSes =>
-      'The sound you hear when you close your eyes is actually the silent scream of the past.';
+      'Gözlərinizi yumduğunuz zaman eşidə biləcəyiniz səs əslində keçmişin sakit qışqırmasıdır.';
 
   @override
-  String get kullaniciYok => 'No users!';
+  String get gradientPresets => 'Gradient Əvvəlcədən Ayarları';
 
   @override
-  String get str1824Yas => '18 - 24 Years';
+  String get grossCoins => 'Qrutt sikkələr';
 
   @override
-  String get yorumOrani => 'Comment Rate';
+  String get grossEarnings => 'Ümumi qazanc:';
 
   @override
-  String get isimsizKitap => 'Untitled Book';
+  String get gumus => 'Gümüş';
 
   @override
-  String get muzikJustaudioIleBaslatildi => 'Music started with just_audio.';
+  String get gunBatimi => 'Günəş batması';
 
   @override
-  String get terkNoktasi => '🔴 Abandonment Point';
+  String get guncellendi => 'Updated';
 
   @override
-  String get italya => 'Italy';
+  String get gundemdekiKonular => 'Trend Mövzular';
 
   @override
-  String calculatedpriceperchapterwithdiscountCoins(
-      Object Precio,
-      Object Prezzo,
-      Object calculadoPricePerChapterWithDiscount,
-      Object calculatedPricePerChapterWithDiscount) {
-    return '~$calculatedPricePerChapterWithDiscount Coins';
+  String get gunlukOkuma => 'Gündəlik oxuma';
+
+  @override
+  String get gununAktifOkumaSaatleri => 'Günün aktiv oxuma saatları';
+
+  @override
+  String get guvendigimInsanlaraSorarim =>
+      'Etibar etdiyim insanlardan soruşuram';
+
+  @override
+  String get haftalikLiderlikTablosu => 'Həftəlik liderlər cədvəli';
+
+  @override
+  String get haftaninEnIyileri => 'Həftənin ən yaxşısı';
+
+  @override
+  String get haftaninYazarlari => 'Həftənin Yazıçıları';
+
+  @override
+  String get hakkimizda => 'Haqqımızda';
+
+  @override
+  String get harikaBirHikayeYaz => 'Yaxşı bir hekayə yaz!';
+
+  @override
+  String get harikaExclamation => 'Əla!';
+
+  @override
+  String get hataE => 'Səhv';
+
+  @override
+  String hataE1(Object e) {
+    return 'Xəta: $e';
   }
 
   @override
-  String get sistemYapilandirma => 'SYSTEM & CONFIGURATION';
-
-  @override
-  String diffinminutesDkOnce(Object diff) {
-    return '$diff.inMinutes minutes ago';
+  String hataEmessage(Object e) {
+    return 'Error: $e.message';
   }
 
   @override
-  String get bosZamanlarindaNeYaparsin => 'What do you do in your spare time?';
-
-  @override
-  String get ara => 'Search...';
-
-  @override
-  String diffinhoursSaatOnce(Object diff) {
-    return '$diff.inHours hours ago';
+  String hataLogsnfailstacktrace(Object failStackTrace, Object logs) {
+    return 'Xəta: $logs\\n $failStackTrace';
   }
 
   @override
-  String netearnedCoins(Object netEarned, Object netMoedas) {
-    return '$netEarned Coins';
+  String get hataNexterror => 'Səhv: sonrakı.error';
+
+  @override
+  String hataOlustu(String error) {
+    return 'Xüsusiyyət yaranıb: $error';
   }
 
   @override
-  String get acilisPopupDuyurulari => 'Opening Pop-up Announcements';
+  String get hataOlustu1 => 'Xəta baş verdi:';
 
   @override
-  String get zorBirKararVermek =>
-      'You have to make a difficult decision. Whatever you do?';
+  String get hataOlustuE => 'Səhv baş verdi';
 
   @override
-  String get paylastiginBirSeyiBegendi1 => '] liked something you shared.';
+  String hataOlustuE1(Object e) {
+    return 'Xəta baş verdi: $e';
+  }
 
   @override
-  String get profilepicurl => 'profilePicUrl';
+  String get hataSnapshoterror => 'Xəta: snapshot.error';
 
   @override
-  String get satodakiGizliKapiyiAcsin =>
-      'Let him open the secret door in the castle';
+  String get haveAccountLogin => 'Artıq hesabınız var? Daxil ol';
 
   @override
-  String get sistemMesaji => 'System Message';
+  String get hayattaEnOnemliDegerin => 'Həyatda ən vacib dəyəriniz nədir?';
 
   @override
-  String get codex => 'Codex ✨';
+  String get hayir => 'Yox, yox, yox.';
 
   @override
-  String get hedefDil => 'Target Language';
+  String get hazirDegradeTemalari => 'Hazır gradient mövzuları';
 
   @override
-  String get ozet => 'SUMMARY';
+  String get hazirlaniyor => 'Hazırlaşmaq...';
 
   @override
-  String get satislar => 'SALES';
+  String get heatmapAvgDurationShort => 'Avg. time';
 
   @override
-  String get odemeler => 'PAYMENTS';
+  String get heatmapClimaxLegend => '✨ climax / peak';
 
   @override
-  String get magaza => 'STORE';
+  String get heatmapDropOffShort => 'Ayrılmalar';
 
   @override
-  String get belirtmekIstemiyorum => 'Prefer Not to Say';
+  String get heatmapNoData =>
+      'Hələ bu fəsil üçün qeydə alınmış heç bir bənd oxuma analitikası yoxdur';
 
   @override
-  String get sohbetEt => 'Chat';
+  String get hedefDil => 'Hədəf dili';
 
   @override
-  String get begeni => 'Like';
+  String get hedefDil1 => 'Hedef dil:';
 
   @override
-  String get yeniYanit => 'New Reply';
+  String get hedefKitle => 'Hədəf auditoriyası';
 
   @override
-  String get konumIzniReddedildi => 'Location permission denied';
+  String get hedefKitleLabel => 'Hədəf auditoriyası';
 
   @override
-  String get harikaBirHikayeYaz => 'Write a Great Story!';
+  String get hedefKitleyiSecin => 'Hədəf auditoriyasını seçin';
 
   @override
-  String get paylas => 'Share';
+  String get hediye => 'Hədiyyə';
 
   @override
-  String get yolunSonuBelirsiz => 'The end of the path is uncertain...';
+  String helpEmailBodyGreeting(String version) {
+    return 'Salam, App versiyası: $version';
+  }
 
   @override
-  String get paraKazanmaSatinAlmaVeSorumluluklar =>
-      'Earning, purchasing and responsibilities';
+  String get helpEmailSubject => 'Codex App - dəstək istəyi';
 
   @override
-  String get codexWrapped1 => 'Codex Wrapped';
+  String get helpFaq01A =>
+      'Ev və ya AÇIQLAMA səhifəsindən istənilən hekayəni vurun. hekayə detalları səhifəsində oxumağa başlamaq üçün \"Oxu\"ya vurun. Oxuma ekranında yazı tipini, yazı tipini, xətt aralasını və oxuma mövzusunu özelleştire bilərsiniz (Yaxın, Qaran, Sepia, Kağız).';
 
   @override
-  String get memberAddedSuccessfully => 'Member added successfully!';
+  String get helpFaq01Q => 'Bir hekayəni necə oxuya bilərəm?';
 
   @override
-  String get addMember => 'Add Member';
+  String get helpFaq02A =>
+      'Oxuma ekranında, vasitə zolağında səsləndirici simvoluna basaraq Mətn-düşüncə rejimini aktivləşdirin.Tədvül sizə fəslin səs-küyünü oxuyacaq.Oxucu sürətini və səsini tənzimləyə bilərsiniz.Öz irəliləyişiniz avtomatik olaraq saxlanılır.';
 
   @override
-  String get searchByUsername => 'Search by username...';
+  String get helpFaq02Q => 'Mətn-dövlət (TTS) necə işləyir?';
 
   @override
-  String get shareChannel => 'Share Channel';
+  String get helpFaq03A =>
+      'Fəsil haqqında şərh yazmaq üçün oxuma ekranının altındakı şərh simgesinə vurun.O cümlədən, bir bənd seçə bilərsiniz ki, birbaşa həmin bölmədə bir şərh buraxın.';
 
   @override
-  String get addMembers1 => 'Add Members';
+  String get helpFaq03Q => 'Bir fəsil haqqında necə şərh yazmalıyam?';
 
   @override
-  String get editChannel1 => 'Edit Channel';
+  String get helpFaq04A =>
+      'Oxuma ekranında bir mətn məqamını seçmək üçün uzun basın, sonra \"Qatırlama paylaşın\" seçin.Qatırlamanız hekayənin qapısı ilə gözəl şəkildə təqdim olunur və sosial şəbəkələrdə paylaşıla bilər.';
 
   @override
-  String get deleteChannel => 'Delete Channel';
+  String get helpFaq04Q => 'Mən necə bir sitat paylaşım?';
 
   @override
-  String get thisActionCannotBeUndone => 'This action cannot be undone';
+  String get helpFaq05A =>
+      'Yeni bir hekayə yaratmaq üçün alt menyudakı \"Yazı\" düyməsinə vurun. Bir başlıq, örtük şəkli, kateqoriya, etiketlər və xarakter məlumatları əlavə edin. Sonra \"Ədalətli hekayə\" və ya \"Çat hekayəsi\" formatı arasında seçim edin və fəsillərinizi yazmağa başlayın.';
 
   @override
-  String get deleteChannel1 => 'Delete Channel?';
+  String get helpFaq05Q => 'Bir hekayə necə yazmalıyam?';
 
   @override
-  String get leaveChannel => 'Leave Channel';
+  String get helpFaq06A =>
+      'Codex iki əsas hekayə formatını təklif edir:\n\n• Normal Story: Kitab tərkibində fəsillər yazın.\n• Chat Story: Your story in messaging format (WhatsApp-style dialogue) -da danışın.';
 
   @override
-  String get youWillNoLongerReceiveMessages =>
-      'You will no longer receive messages';
+  String get helpFaq06Q => 'Hansı hekayə formatları mövcuddur?';
 
   @override
-  String get leaveChannel1 => 'Leave Channel?';
+  String get helpFaq07A =>
+      'Bəli, bir müəllif olaraq siz öz fəsillərinizə səs notlarını əlavə edə bilərsiniz.Oxucular oxuyarkən müəllifin səs notlarını dinləyə bilərlər.Bu xüsusiyyət oxucu-təxribat əlaqəsini gücləndirir.';
 
   @override
-  String get inviteOthersToJoin => 'Invite others to join';
+  String get helpFaq07Q => 'Hekayəmə səsli qeydlər əlavə edə bilərəmmi?';
 
   @override
-  String get channelId => 'Channel ID';
+  String get helpFaq08A =>
+      'Dünya hekayənin kainatını ətraflı izah etməyə imkan verən xüsusi bir bölmədir. Üç tabdan ibarətdir:\n\n• Characters: Character profiles, traits, and relationships.\n• World & Glossary: Story-specific terms, locations, and concepts.\n• Timeline: Chronological ordering of events.\n\nStory Details səhifəsində \"Explore Story World\" düyməsinə daxil olmaqla.';
 
   @override
-  String get channelIdCopiedToClipboard => 'Channel ID copied to clipboard';
+  String get helpFaq08Q => 'Hekayə dünyası nədir?';
 
   @override
-  String get channelOwner => 'CHANNEL OWNER';
+  String helpFaq09A(String store) {
+    return 'Codex Coin-lər tətbiqdə olan virtual valyutalardır.Onları aşağıdakı vasitələrlə qazana bilərsiniz:\n\n• Gündəlik giriş\n•\nhekayələrini oxumaq •\nşərhləri buraxmaq •\nqazanc badjeləri qazanmaq •\nLeaderboard\n\nyüksək səviyyədədir.Sən də Coin Store-dan ${store}vasitəsilə sikkələr satın ala bilərsiniz.';
+  }
 
   @override
-  String get roomManagement => 'ROOM MANAGEMENT';
+  String get helpFaq09Q => 'Codex Coin-lər nədir və mən onları necə qazanıram?';
 
   @override
-  String get changePassword1 => 'Change Password';
+  String get helpFaq10A =>
+      'Əsas seriya hekayələrinin bəzi fəsillərinin kilidli olması mümkündür.Sən onları pul xərcləyərək açmaq olar.Kəpəzləmiş bir fəsilə toxunduqdan sonra tələb olunan pul miqdarı göstərilir.Əgər kifayət qədər yoxdursa, Sənə Coin Store-a yönəltilir.';
 
   @override
-  String get detayPaneli => 'Detail Panel';
+  String get helpFaq10Q => 'Qapalı bölmələri necə açaram?';
 
   @override
-  String get dilLanguage => 'Language';
+  String get helpFaq11A =>
+      'Yazıçılar özünün qapatılmış bölmələrindən əldə etdiyi maddə gəlirlərinin bir hissəsini real pullara çevirə bilərlər.Cəməri ekranınızda ümumi qazancınızı, vergi azaldmalarınızı və xalis qazancınızı görə bilərsiniz.Minimum həddə çatdıqdan sonra pul çıxarma tələbini təqdim edə bilərsiniz.';
 
   @override
-  String get hedefDil1 => 'Hedef Dil:';
+  String get helpFaq11Q => 'Müəlliflər necə pul qazanırlar?';
 
   @override
-  String get sistemiOnar => 'Repair System';
+  String get helpFaq12A =>
+      'Bəli, oxu ekranında \"Hediye\" simgesinə basaraq müəllifə pul bahisini göndərmək.';
 
   @override
-  String get okuyucularinDikkatiniCekecekVurucuBirCumle =>
-      'Write a striking sentence or quote to attract readers.';
+  String get helpFaq12Q => 'Müəllifə tövsiyə verə bilərəmmi?';
 
   @override
-  String get kisaBirAltNotVeyaBaglam =>
-      'You can add a short subtitle or context.';
+  String get helpFaq13A =>
+      'Kitabxanınızda iki bölmə var: Oxuma Siyahısı (qoruyan hekayələr) və İndirmələr (offline oxumağa saxlanan hekayələr).';
 
   @override
-  String get ozelBirArkaPlanFotografiYukleyin =>
-      'Upload a custom background photo or customize color gradients.';
+  String get helpFaq13Q => 'Kitabxanama hekayə necə əlavə edə bilərəm?';
 
   @override
-  String get hikayenizeCarpiciBirIsimVerin => 'Give your story a striking name';
+  String get helpFaq14A =>
+      'Hekayə detalları səhifəsindəki yükləmə düyməsinə vurun və onu cihazınıza saxlayın.Yükləndirilmiş hekayələr internet bağlantısı olmadan oxunula bilər.Kütləviyyə > İndirmələr zolağından bütün yükləmələrinizə daxil olun.';
 
   @override
-  String get buHikayeninTelifHaklariBanaAittir =>
-      'I own the copyright of this story.';
+  String get helpFaq14Q => 'Offline oxumaq necə işləyir?';
 
   @override
-  String get buHikayeYetiskinIcerikBarindirir =>
-      'This story contains adult content.';
+  String get helpFaq15A =>
+      'Qovşaqda yerləşən menyunu açın (yuxarı sağ) və oxuduğunuz bütün hekayələri, sonuncu fəslini və nə vaxt oxuduğunuzu görmək üçün \"Oxuş tarixi\"yə vurun.';
 
   @override
-  String get codexOriginals1 => 'Codex Originals';
+  String get helpFaq15Q => 'Oxuma tariximi harada görə bilərəm?';
 
   @override
-  String get toplulugunEnCokOkuduguVeKonustugu =>
-      'Most read and discussed stories by the community';
+  String get helpFaq16A =>
+      'Podcast Studio, hekayələriniz üçün audio hekayə yazma imkanı verən peşəkar bir vasitədir.Qazanılmış audio hekayə başlarına hekayə kimi əlavə edilə bilər.';
 
   @override
-  String get enCokOkunan10Hikaye => 'Top 10 Most Read Stories';
+  String get helpFaq16Q => 'Podcast studiyası nədir?';
 
   @override
-  String get buyuMaceraOkulVeSurukleyiciEvrenler =>
-      'Magic, adventure, school and immersive universes';
+  String get helpFaq17A =>
+      'Audio hekayəsi ilə bölmələr karaoke üslubunda mətn izləmə, equalizer, kitablıq, sürət nəzarəti, yuxu vaxtlayıcı və yükləmə seçimləri ilə premium bir audio player açır.';
 
   @override
-  String get yuksekPuanliKesfedilmeyiBekleyenGizliInciler =>
-      'High-rated, hidden gems waiting to be discovered';
+  String get helpFaq17Q => 'Audio hekayələrini necə dinləyə bilərəm?';
+
+  @override
+  String get helpFaq18A =>
+      'Match, oxuma zövqləri oxşar oxucularla əlaqələndirən sosial xüsusiyyətdir.Tinder kimi sürtüşmə interfeysindən istifadə edərək digər istifadəçiləri bəyənə və ya qaçıra bilərsiniz.İki istifadəçi bir-birini bəyənəndə, uyğunlaşır və söhbətə başlaya bilərsiniz.Pəxri janr və dil meyarlarınızı müəyyənləşdirmək üçün filtr parametrlərindən istifadə edin.';
+
+  @override
+  String get helpFaq18Q => 'Match sistemi nədir?';
+
+  @override
+  String get helpFaq19A =>
+      '\"Diskussions\" - üzvlərin hekayələr və ya ümumi mövzular haqqında yazıla biləcəyi bir icma forumu.';
+
+  @override
+  String get helpFaq19Q => 'Müzakirə bölməsi nədir?';
+
+  @override
+  String get helpFaq20A =>
+      'Profilinizdən və ya \"Açın\" bölməsindən oxuma siyahıları yarada bilərsiniz.Temalı kolleksiyalar qurun ki, digər istifadəçilərlə bölüşün (məsələn, \"Ən yaxşı fantaziya hekayələri\").';
+
+  @override
+  String get helpFaq20Q => 'Oxuma siyahıları necə işləyir?';
+
+  @override
+  String get helpFaq21A =>
+      'Tətbiqdəki mesajlaşma xüsusiyyətindən istifadə edərək digər istifadəçilərlə bir-bir söhbət edə bilərsiniz.';
+
+  @override
+  String get helpFaq21Q => 'Çat / mesajlaşma necə işləyir?';
+
+  @override
+  String get helpFaq22A =>
+      'The Leaderboard müəllifləri müxtəlif ölçülər üzrə sıralayır:\n\n• Word count\n• Works number\n• Read count\n• Chapter count\n• Rating score\n• Comment count\n• Follower count\n\nYou can filter by different metrics.The top 3 users are featured on a special podium.';
+
+  @override
+  String get helpFaq22Q => 'Rəssamlıq cədvəli necə işləyir?';
+
+  @override
+  String get helpFaq23A =>
+      'Codex AI süni intellektdən istifadə edərək hekayə personajları ilə söhbət etməyə imkan verir.İS modeli (Codex AI) tamamilə cihazınızda işləyir, heç bir internet tələb etmir və məlumatlarınız heç vaxt telefonunuzu tərk etmir.Həkim söhbətinə hekayə detalları səhifəsindən daxil olun.';
+
+  @override
+  String get helpFaq23Q => 'Codex AI nədir ?';
+
+  @override
+  String helpFaq24A(String store) {
+    return 'Codex Premium aylıq abunə:\n\n• Adsız təcrübə\n• 45 Codex Coin hər ay\n•\n\nProfil və şərhlərinizə eksklüziv mükafat badji\n\n\nabunə ${store}vasitəsilə idarə olunur.';
+  }
+
+  @override
+  String get helpFaq24Q => 'Premium üzvlüyün hansı faydaları var?';
+
+  @override
+  String get helpFaq25A =>
+      'Profil ekranınızda istifadəçi adınızı, bio, profil foto və örtük şəkillərinizi yeniləmək üçün \"Profil redaktə edin\" səhifəsini vurun.';
+
+  @override
+  String get helpFaq25Q => 'Profilimi necə düzəldim?';
+
+  @override
+  String get helpFaq26A =>
+      'Profil > Ayarlar > Dilə gedin və türk, ingilis və digər dəstəkləyən dillər arasında keçin.';
+
+  @override
+  String get helpFaq26Q => 'Tətbiq dilini necə dəyişdirim?';
+
+  @override
+  String get helpFaq27A =>
+      'Qaranlıq və işıq rejimləri arasında keçid etmək üçün çəkiliş menyusunda mövzu dəyişdirmə keçidindən istifadə edin (üstdə sağ) .';
+
+  @override
+  String get helpFaq27Q => 'Qaranlıq və işıq rejimləri arasında necə keçim?';
+
+  @override
+  String get helpFaq28A =>
+      'Xəbərləmələrinizə daxil olmaq üçün yuxarı çubuğdakı çan simgisinə basın.Yeni izləyicilər, fəsil bəyənmələri, şərhlər və qarşılaşmalar barədə məlumatlar alacaqsınız.';
+
+  @override
+  String get helpFaq28Q => 'Xəbərləmələri necə idarə edirəm?';
+
+  @override
+  String get helpFaq29A =>
+      'İstifadəçinin profilinə gedin və menyudan \"Blok\" seçin.Bloklaşdırılmış istifadəçiləri Ayarlar > Blocked Users-dən idarə edə bilərsiniz.';
+
+  @override
+  String get helpFaq29Q => 'Bir istifadəçini necə bloklaya bilərəm?';
+
+  @override
+  String get helpFaq30A =>
+      'Profil > Ayarlar > Hesab İdarəsinə gedin hesabınızı daimi silmək üçün.Söz sözünün doğrulanması tələb olunur.Bu hərəkət ləğv edilə bilməz və bütün hekayələrinizi, şərhlərinizi və məlumatlarınızı daimi olaraq siləcəkdir.';
+
+  @override
+  String get helpFaq30Q => 'Hesabımı necə silə bilərəm?';
+
+  @override
+  String get helpSupport => 'Yardım və Dəstək';
+
+  @override
+  String get hemenBaslayalim => 'İndi Başlayaq!';
+
+  @override
+  String get hemenHareketeGecerim => 'Mən dərhal tədbir görəcəyəm';
+
+  @override
+  String get henriFrancais => 'Henri (Français)';
+
+  @override
+  String get henuzAbonenizBulunmuyor => 'Hələ abunəçiniz yoxdur.';
+
+  @override
+  String get henuzAktifOkurVerisi => 'Hələ aktiv oxucu məlumatı yoxdur.';
+
+  @override
+  String get henuzAktifVeyaKayitli =>
+      'Hələlik aktiv və ya qeydiyyatdan keçmiş elanlar yoxdur';
+
+  @override
+  String get henuzBirBiyografiEklenmemis =>
+      'Hələlik heç bir həyat tərzi əlavə edilməyib.';
+
+  @override
+  String get henuzBirBolumYok => 'Hələlik heç bir fəsil yoxdur';
+
+  @override
+  String get henuzBirMesajlasmaGecmisi =>
+      'Hələlik mesajlaşma tarixçəsi yoxdur.';
+
+  @override
+  String get henuzBirOrtakYazar => 'Hələlik heç bir müəllif əlavə edilməyib.';
+
+  @override
+  String get henuzBolumEklenmemis => 'Hələ heç bir fəsil əlavə edilməyib.';
+
+  @override
+  String get henuzCinsiyetVerisiBulunmuyor => 'Hələ cins məlumatı yoxdur.';
+
+  @override
+  String get henuzCody => 'Cody hələ də';
+
+  @override
+  String get henuzHicbirYazaraAboneDegilsiniz =>
+      'Hələ heç bir müəllifə abunə deyilsiniz.';
+
+  @override
+  String get henuzHikayeBulunamadi => 'Hələlik heç bir hekayə tapılmadı';
+
+  @override
+  String get henuzKullaniciDilVerisi => 'Hələ istifadəçi dili məlumatı yoxdur.';
+
+  @override
+  String get henuzMesajinizYok => 'Hələ heç bir mesajınız yoxdur';
+
+  @override
+  String get henuzOkumaGecmisinizYoknbir =>
+      'Hələ heç bir oxuma tarixiniz yoxdur.Qəzet oxumağa başlayın!';
+
+  @override
+  String get henuzOkurKarariEklemediniznen =>
+      'Hələ oxucu qərarı əlavə etməmisiniz.\\nƏksinə 2 fərqli yol əlavə edə bilərsiniz.';
+
+  @override
+  String get henuzTartismaBulunmuyor => 'Hələlik müzakirələr yoxdur.';
+
+  @override
+  String get henuzYasVerisiBulunmuyor => 'Hələlik yaş məlumatı yoxdur.';
+
+  @override
+  String get henuzYayinlanmisVeyaKayitli =>
+      'Hələlik heç bir epizod buraxılmayıb və ya qeydə alınmayıb';
+
+  @override
+  String get henuzYeniBirAktivite => 'Hələ yeni fəaliyyətlər yoxdur.';
+
+  @override
+  String get henuzYorumYoknilkYorumu =>
+      'Hələ şərh yoxdur.\\nİlk şərh yazan siz olun!';
+
+  @override
+  String get herAyHesabinizaOtomatik =>
+      '45 Codex Coin hər ay avtomatik olaraq hesabınıza əlavə edilir.';
+
+  @override
+  String get herKarakterIcinFarkli =>
+      'TTS oxuma zamanı dialoqlar avtomatik olaraq cütləşmiş səslə oxunur.';
+
+  @override
+  String get herTurluSoruVe => 'Hər hansı bir sual və təklif üçün';
+
+  @override
+  String get herkeseGonder => 'HƏR KƏSƏ GÖNDƏRİN';
+
+  @override
+  String get heroes => 'QƏHRƏMANLAR';
+
+  @override
+  String heropremiumstoryid(Object story) {
+    return 'hero_premium_$story.id';
+  }
+
+  @override
+  String get hesabinizdanCikisYapmakIstediginize =>
+      'Hesabınızdan çıxmaq istədiyinizə əminsiniz?';
+
+  @override
+  String get hesabiniziKaliciOlarakSilin =>
+      'Hesabınızı daimi olaraq silin.Bu hərəkət ləğv edilə bilməz.';
+
+  @override
+  String get hesapGuvenligiVeKullanici =>
+      'Hesabınızın təhlükəsizliyini və istifadəçi seçimlərinizi idarə edin.';
 
   @override
   String get hesapGuvenligiVeKullaniciTercihleriniziYonetin =>
-      'Manage your account security and user preferences.';
+      'Hesabınızın təhlükəsizliyini və istifadəçi seçimlərini idarə edin.';
 
   @override
-  String get eserlerinizdenKazancEldeEdinYazarStatunuzu =>
-      'Earn from your works, upgrade your author status and join events.';
+  String get hesapSifreniziGuvenliBir =>
+      'Hesabınızdakı şifrənizi təhlükəsiz şəkildə yeniləyin.';
 
   @override
-  String get toplulukEtkinlikler => 'Community & Events';
+  String get hiddenGems => 'Gizli Daşlar';
 
   @override
-  String get platformKurallariKullanimKosullariVeGizlilik =>
-      'Platform rules, terms of use and privacy policies.';
+  String get hiddenGemsDesc => 'Kəşf olunmağı gözləyir';
 
   @override
-  String get sistemYonetimiModerasyonFinansVeVitrin =>
-      'Access system management, moderation, finance and showcase tools.';
+  String get hiddenGemsWaitingToBeDiscovered =>
+      'Aşkarlanmağı gözləyən yüksək balları olan gizli mirvarilər';
 
   @override
-  String get kutuphane => 'Library';
+  String get hiddenItems => 'Gizli Elementlər';
 
   @override
-  String get romanVeyaOykuKurgusuOlusturun => 'Create a novel or story fiction';
+  String get hideItem => 'Gizlət';
 
   @override
-  String get bolumHediyesi => '🎁 Bölüm Hediyesi!';
+  String get hikayeAciklamasiHenuzEklenmemis =>
+      'Hikayə təsviri hələ əlavə edilməyib.';
 
   @override
-  String get buKanalUygulamaIciUyarilarIcindir =>
-      'This channel is for in-app alerts.';
+  String get hikayeAraHint => 'Hekayə başlığını və ya müəllifi axtarın...';
 
   @override
-  String get codexPremium1 => 'Codex Premium';
+  String hikayeAramaHatasiE(Object e) {
+    return 'Hekayə axtarışında səhv: $e';
+  }
 
   @override
-  String get kullanicilarinCihazDilineGoreEmojiliCicekli =>
-      'Sends emoji notifications based on device language.';
+  String get hikayeAyarlariMetaVerileri => 'Hekayə parametrləri və metadatalar';
 
   @override
-  String get addPeopleToRoom => 'Add People to Room';
+  String get hikayeBagla => 'Hekayə əlavə edin';
 
   @override
-  String get searchMembers1 => 'Search members';
+  String get hikayeBaglantisiIstegeBagli =>
+      '1. hekayə bağlantısı (müəyyən edilməməlidir)';
 
   @override
-  String get noAccessibleMembersFound => 'No accessible members found.';
+  String get hikayeBaglantisiSubtitle =>
+      'Cody\'s teaserinizi nəşr olunan hekayələrinizdən birinə bağlayın.';
 
   @override
-  String get roomName => 'Room Name';
+  String get hikayeBasariylaSilindi => 'Hekayə uğurla silindi.';
 
   @override
-  String get categoryName => 'Category Name';
+  String get hikayeBasariylaYayinlandi => 'Hekayə uğurla nəşr olunub!';
 
   @override
-  String get voiceRoomFree => 'Voice Room (Free)';
+  String get hikayeBasligi => 'Hekayə başlığı';
+
+  @override
+  String get hikayeBulunamadi => 'Heç bir hekayə tapılmadı.';
+
+  @override
+  String get hikayeDallanmaHaritasi => 'Hekayə budaqlanma xəritəsi';
+
+  @override
+  String get hikayeDetaySayfasindakiIndirme =>
+      'hekayəni hekayə detalları səhifəsindəki yükləmə düyməsini vuraraq qurğuna saxlaya bilərsiniz. yüklədiyiniz hekayələr internet bağlantısı olmadan oxunula bilər. İndirdiyiniz bütün hekayələrə Kitabxana> İndirmələr tabundan daxil ola bilərsiniz.';
+
+  @override
+  String get hikayeDiliniSecin => 'Hekayə dilini seçin';
+
+  @override
+  String get hikayeDunyasiBirHikayenin =>
+      'Hekayə Dünyası hekayənin kainatını təfərrüatlandırmağa imkan verən xüsusi bölmədir. Onun üç tabı var:\\n\\n• Personajlar: Hekayədəki personajların profilləri, xüsusiyyətləri və münasibətləri.\\n• Dünya və Lüğət: Hekayəyə xas terminlər, yerlər və anlayışlar.\\n• Taymlayn: Hekayədəki hadisələrin xronoloji ardıcıllığı.\\n\\nHekayə təfərrüatları səhifəsində.';
+
+  @override
+  String get hikayeHakkinda => 'Hekayə haqqında';
+
+  @override
+  String get hikayeOzeti => 'Hekayə qısacası';
+
+  @override
+  String get hikayeSayfasindaki => 'Hekayə səhifəsində';
+
+  @override
+  String get hikayeSec => 'Hekayə seçin';
+
+  @override
+  String get hikayeSonuUst => 'Hekayənin sonu';
+
+  @override
+  String get hikayeTamamlandiMi => 'Hekayə Tamdır?';
+
+  @override
+  String get hikayeTaslagaAlindi => 'Hekayə tərtib edilmişdir';
+
+  @override
+  String get hikayeYayinlansinMi => 'Hekayə dərc edilsin?';
+
+  @override
+  String get hikayelerinEnCarpiciAlintilarini =>
+      'Hekayələrin ən parlaq sitatlarını və audio-trailerlərini rul formatında izləyin və dinləyin.';
+
+  @override
+  String get hikayeleriniKesfetYazVe =>
+      'Hekayələrinizi kəşf edin, yazın və paylaşın.';
+
+  @override
+  String get hikayelerinizdeVeYorumlarinizdaGorunecek =>
+      'Hekayələrinizdə və şərhlərinizdə görünəcək dairəvi avatar.';
+
+  @override
+  String get hikayeninBirSonrakiBolumunde =>
+      'Hekayənin növbəti hissəsi nə olacaq?';
+
+  @override
+  String get hikayeninBuKisminiHenuz =>
+      'Hekayənin bu hissəsini hələ yazmamısınız...';
+
+  @override
+  String get hikayeninMelekYatirimcilariPatron =>
+      'Hekayənin Mələk İnvestorları (Boss Wall)';
+
+  @override
+  String get hikayenizOkuyucularaGorunurHale =>
+      'Hekayəniz oxuculara görünəcək. Davam etmək istəyirsiniz?';
+
+  @override
+  String get hikayenizTamamlandiysaBuSecenegi =>
+      'hekayənizin tamamlanıbsa, bu seçimi aktivləşdirin.';
+
+  @override
+  String get hikayenizeCarpiciBirIsim =>
+      'hekayənizə diqqəti cəlb edən bir ad verin';
+
+  @override
+  String get hikayenizeCarpiciBirIsimVerin =>
+      'hekayənizə diqqəti cəlb edən bir ad verin';
+
+  @override
+  String get hikayeniziBirlikteYazabileceginizVeya =>
+      'Hekayənizi yaza və ya redaktə edə biləcəyiniz həmyaşıq müəlliflər əlavə edin.';
+
+  @override
+  String get hikayeniziDetaylandirinVeDunyayla =>
+      'Hekayənizi təfərrüatlandırın və dünya ilə paylaşın';
+
+  @override
+  String get hikayenizinTemelBilgileriniBelirleyin =>
+      'Hekayənizin əsas məlumatlarını müəyyənləşdirin';
+
+  @override
+  String get hikayeyiErkenAsamadaDestekle =>
+      'Hikayəni erkən mərhələdə dəstəkləyin və xüsusi imtiyazlar əldə edin!';
+
+  @override
+  String get hikayeyiGoruntule => 'Hekayəyə baxın';
+
+  @override
+  String get hikayeyiSil => 'Hekayəni silin';
+
+  @override
+  String get hikayeyiSil1 => 'HEKAYƏYİ SİLİN';
+
+  @override
+  String get hikayeyiYayinla => 'hekayəni yayımlayın';
+
+  @override
+  String get hindi => 'hind';
+
+  @override
+  String get hintComment => 'Şərh yazın...';
+
+  @override
+  String get hintReply => 'Cavab yaz...';
+
+  @override
+  String hivecacheservicekeyprofilecurrentuserid(
+      Object HiveCacheService, Object currentUserId) {
+    return '$HiveCacheService.keyProfile$currentUserId';
+  }
+
+  @override
+  String hivecacheservicekeypublicprofilewidgetuserid(
+      Object HiveCacheService, Object widget) {
+    return '$HiveCacheService.keyPublicProfile$widget.userId';
+  }
+
+  @override
+  String hivecacheservicekeyuserprofilecurrentuserid(
+      Object HiveCacheService, Object currentUserId) {
+    return '$HiveCacheService.keyUserProfile$currentUserId';
+  }
+
+  @override
+  String get hizSpeed => 'Sürət';
+
+  @override
+  String get hizliAtlanan => 'quick skip';
+
+  @override
+  String get hizliEmojiEkle => 'Tez emoji əlavə edin:';
+
+  @override
+  String get hizliGecildi => 'Sürətli skimmed';
+
+  @override
+  String get home => 'Ev';
+
+  @override
+  String homeEditorialChapterSuffix(String chapters) {
+    return '${chapters}Ch';
+  }
+
+  @override
+  String get homeGenreFiction => 'Bədii ədəbiyyat';
+
+  @override
+  String get homeTab => 'Ev';
+
+  @override
+  String get homeViewFictionAndText => 'Fiksiya və mətn';
+
+  @override
+  String hosGeldinUsername(String userName) {
+    return 'Xoş gəlmisiniz, $userName';
+  }
+
+  @override
+  String get hour => 'saat';
+
+  @override
+  String get howToWriteInteractive => 'İnteraktiv Hekayəni Necə Yazmaq olar?';
+
+  @override
+  String get howToWriteStep1Desc =>
+      'Əlavə etdiyiniz ilk qovşaq hekayənin giriş nöqtəsi olur.';
+
+  @override
+  String get howToWriteStep1Title => 'Başlanğıc qovşağı yaradın';
+
+  @override
+  String get howToWriteStep2Desc =>
+      'Oxucunun qovşaqda görəcəyi paraqrafları yazın.';
+
+  @override
+  String get howToWriteStep2Title => 'Hekayə mətni yazın';
+
+  @override
+  String get howToWriteStep3Desc =>
+      'Oxucu üçün \"Sola gedin\", \"Sağa gedin\" kimi düymələri əlavə edin.';
+
+  @override
+  String get howToWriteStep3Title => 'Qərar Seçimləri əlavə edin';
+
+  @override
+  String get howToWriteStep4Desc =>
+      'Hər bir qərarın hansı qovşağına gətirib çıxaracağını seçin.';
+
+  @override
+  String get howToWriteStep4Title => 'Düyünləri Birlikdə Bağlayın';
+
+  @override
+  String get howToWriteStep5Desc =>
+      'Hekayənin bitdiyi qovşaqları \"Son nöqtə\" olaraq qeyd edin.';
+
+  @override
+  String get howToWriteStep5Title => 'Son nöqtələri təyin edin';
+
+  @override
+  String get huzun => '# kədər';
+
+  @override
+  String get iban => 'IBAN';
+
+  @override
+  String get icebreakerPrompt =>
+      'Buzqıran: Onlardan soruş:\n– Yazarkən sizi ən çox nə ilhamlandırır? ✍️';
+
+  @override
+  String get icerikBos => 'Məzmun boşdur...';
+
+  @override
+  String get icgudumeGuvenirim => 'Mən instinktimə güvənirəm.';
+
+  @override
+  String get iconInTheReading =>
+      'Oxu ekranında simvolun bir hissəsini müəllifə göndərmək üçün simvolun simvoluna baxın.';
+
+  @override
+  String get ikonunaTiklayarakYazaraCoin =>
+      'İkonu vuraraq müəllifə bir pul bahisini göndərə bilərsiniz.Bu, müəllifə dəstək vermək üçün əla bir yoldur.';
+
+  @override
+  String get ileri => 'İrəli';
+
+  @override
+  String get iletisim => 'Əlaqə Əlaqə Əlaqə';
+
+  @override
+  String get ilgiAlanlariTurler => 'Maraqlar və janrlar';
+
+  @override
+  String get ilkBolumeTiklaVe =>
+      'İlk fəsilə tıklayaraq hekayənizi danışmağa başlayın.';
+
+  @override
+  String get ilkBolumuYaz => 'Birinci fəsli yazın';
+
+  @override
+  String get ilkHikayeniziOlusturmakIcin => 'İlk hekayənizi yaratmaq üçün';
+
+  @override
+  String get ilkMesajiGondererekSohbeti =>
+      'Söhbətə ilk mesaj göndərərək başlayın!';
+
+  @override
+  String get ilkTartismayiSenBaslat =>
+      'Burada hələ heç bir mövzu açılmayıb. Müzakirəyə ilk başlayan siz olun!';
+
+  @override
+  String get ilkYorumuSenYaz => 'İlk şərh edən ol! ✨';
+
+  @override
+  String get imageAndGradientDesign => '4. Vizual və Qradient Dizayn';
+
+  @override
+  String get imageUploadError => 'Şəkil yüklənərkən xəta baş verdi.';
 
   @override
   String get imageUrlOptional => 'Image URL (Optional)';
 
   @override
-  String get perdePitch => 'Pitch';
+  String get immersifKaydirma => 'Avtomatik sürüşmə';
 
   @override
-  String get syncStats => 'Sync Stats';
+  String get immersiveStories => 'MÜDDƏTLİ HEKAYƏLƏR 😲';
 
   @override
-  String get shareToChannel => 'Share to Channel';
+  String get inLibrary => 'Kitabxanada';
 
   @override
-  String commentCountYorum(int count) {
-    return '$count Comments';
+  String get incele => 'Tədqiqat Tədqiqat Tədqiqat';
+
+  @override
+  String get inceleAction => 'Bax';
+
+  @override
+  String get inceleDetay => 'Araşdırın';
+
+  @override
+  String get inceleniyor => 'Müayinə altındadır';
+
+  @override
+  String get incomeHeader => 'GƏLİR';
+
+  @override
+  String get incomeSection => 'Gəlir';
+
+  @override
+  String get incorrectPassword => 'Yanlış parol';
+
+  @override
+  String get independentPost => 'Müstəqil Post';
+
+  @override
+  String get ingilizceEn => 'İngilis dili';
+
+  @override
+  String get ingilizceEnglish => 'İngilis dili';
+
+  @override
+  String get ingiltere => 'İngiltərə';
+
+  @override
+  String get iniKesfet => 'Discover';
+
+  @override
+  String get initialMatchMessage => 'Bu Match var! Salam deyin 👋';
+
+  @override
+  String initialMessageHatasiE(Object e) {
+    return 'İlkin mesaj səhvi: $e';
   }
 
   @override
-  String storiesHikayeTakipci(String stories, String followers) {
-    return '$stories Stories • $stories Followers';
-  }
+  String get iniziYayinlanmisBirHikayenizle =>
+      'Sizinki ilə sizinki ilə bağlı bir məqalə ilə əlaqə saxlayın.';
 
   @override
-  String codexIleOlusturuldu(String storyTitle) {
-    return '📖 $storyTitle — Created with Codex';
-  }
+  String get inlineCommentSaved => 'Daxili şərh yadda saxlandı!';
 
   @override
-  String priceCoinAy(String price) {
-    return '$price Coins/month';
-  }
+  String get inlineComments => 'Daxili Şərhlər';
 
   @override
-  String sleepTimerDk(int minutes) {
-    return '$minutes min';
-  }
+  String get insanSesiniOnPlana => 'İnsan səsini ön plana çıxarır';
 
   @override
-  String wordCountKelime(int count) {
-    return '$count Words';
-  }
+  String get insiraSeuEmailPara =>
+      'Yenidən qurma bağlantısını almaq üçün e-poçtunuzu daxil edin.';
 
   @override
-  String durumStatus(String status) {
-    return 'STATUS: $status';
-  }
+  String get instagramKullaniciAdi => 'Instagram istifadəçi adı';
 
   @override
-  String logoBoyutu(int size) {
-    return 'LOGO SIZE: ${size}px';
-  }
+  String get insufficientBalance => 'Qeyri-kafi BALANS';
 
   @override
-  String tarihFormatted(String date) {
-    return 'DATE: $date';
-  }
+  String get insufficientCoins => 'Kifayət qədər pul yoxdur';
 
   @override
-  String get etiketYazipEnterBasin => 'Type a tag and press Enter';
+  String get insufficientCoinsBody =>
+      'Kifayət qədər balansınız yoxdur. Mağazaya getmək?';
 
   @override
-  String get karakterAdiYazipEnterBasin =>
-      'Type a character name and press Enter';
+  String get insufficientCoinsForSuperLike =>
+      'Redaktorun seçimi üçün kifayət qədər pul yoxdur!';
 
   @override
-  String get yalnizaCodexteOkuyabilecaginizSeriler =>
-      'Exclusive series you can only read on Codex';
+  String get insufficientCoinsSub => 'Qeyri-kafi balans. Mağazaya getmək?';
 
   @override
-  String codexWrappedYear(String year) {
-    return 'Codex Wrapped $year';
-  }
+  String get insufficientLimit => 'Qeyri-kafi Limit';
 
   @override
-  String codexWrappedYearEmoji(String year) {
-    return '🎉 Codex Wrapped $year';
-  }
+  String get interactiveRootLabel => 'ROOT';
 
   @override
-  String storyTitleAuthorName(String storyTitle, String authorName) {
-    return '📖 $storyTitle — $storyTitle';
-  }
+  String get interactiveStoriesBadge => 'Seçim Sənindir';
 
   @override
-  String markerIndex(int index) {
-    return 'Marker $index';
-  }
+  String get interactiveStoriesSubtitle =>
+      'Qərarlarınla sonluğu sən müəyyən et';
 
   @override
-  String benCharacterName(String name, String description) {
-    return 'I\'m $name! $name';
-  }
+  String get interactiveStoriesTitle => 'İnteraktiv Hekayələr';
 
   @override
-  String sistemOnarildi(String result) {
-    return '✅ System Repaired: $result';
-  }
+  String get interactiveStoryDesc =>
+      'Oxucu seçimləri əsasında budaqlanan yollar və müxtəlif sonluqlarla interaktiv fantastika yaradın.';
 
   @override
-  String get varsayilan => 'DEFAULT';
+  String get interactiveStudioSubtitle => 'Branching graph studiyası';
 
   @override
-  String get ornBolum4tenDiyalog =>
-      'E.g., An unforgettable dialogue from Chapter 4...';
+  String get interactiveTplEnd1Title => 'Əfsanəvi xəzinə';
 
   @override
-  String get profilFotografiSubtitle =>
-      'Circular avatar that will appear in your stories and comments.';
+  String get interactiveTplEnd4Title => 'Adada əsir düşmüşdür';
 
   @override
-  String get kapakFotografiSubtitle =>
-      'Wide visual to appear at the top of your profile. Recommended: 1500x500px';
+  String get interactiveTplOptEnterForest => 'Ormana daxil olun';
 
   @override
-  String bolumHediyesiBody(String senderName, String chapterTitle) {
-    return '$senderName gifted you the chapter \"$senderName\"!';
-  }
+  String get interactiveTplOptFollowSound => 'Səsləri izləyin';
 
   @override
-  String get birOkur => 'A Reader';
+  String get interactiveTplOptGoBeach => 'Çimərliyə doğru gedin';
 
   @override
-  String get codysStudyo => 'CODY\'S STUDIO';
+  String get interactiveTplOptTakeBoat => 'Gəmini götürün.';
 
   @override
-  String get yeniCodysTeaserOlustur => 'Create New Cody\'s Teaser';
+  String get interactiveTplPath1Title => 'Dərin meşə.';
 
   @override
-  String get codysYayinla => 'Publish Cody\'s';
+  String get interactiveTutorialStep1Title => 'Buradan başlayın';
 
   @override
-  String get codysTeaseriniKesfetteYayinla =>
-      'Publish Cody\'s Teaser on Explore';
+  String get interactiveTutorialStep2Title => 'Seçimlər yazın';
 
   @override
-  String get hikayeBaglantisiIstegeBagli => '1. Story Connection (Optional)';
+  String get interactiveTutorialStep3Title => 'Set endings';
 
   @override
-  String get hikayeBaglantisiSubtitle =>
-      'Link your Cody\'s teaser to one of your published stories.';
-
-  @override
-  String get alintiTeaserMetni => '2. Quote & Teaser Text';
-
-  @override
-  String get yazarNotuAciklama => '3. Author Note / Description (Optional)';
-
-  @override
-  String get gorselDegradeTasarimi => '4. Visual & Gradient Design';
-
-  @override
-  String get bagimsizCodys => 'Independent Cody\'s';
-
-  @override
-  String get yayinlanmisHikayeYokBagimsiz =>
-      'You don\'t have any published stories. You can also publish Cody\'s independently.';
-
-  @override
-  String get codysPaylasmakIcinGirisYapmalisiniz =>
-      'You must log in to share a Cody\'s.';
-
-  @override
-  String get codysBasariylaYayinlandi => 'Cody\'s published successfully! 🎉';
-
-  @override
-  String get codysOlusturCodex => 'Create Cody\'s - Codex';
-
-  @override
-  String dugumuSilmekIstediginizeEminMisiniz(String title) {
-    return 'Are you sure you want to delete node \"$title\"?';
-  }
-
-  @override
-  String dugumSilindi(String title) {
-    return '\"$title\" deleted.';
-  }
+  String get interaktif => 'interaktiv interaktiv interaktiv';
 
   @override
   String interaktifHikayePaylasMetni(String storyTitle) {
-    return 'Read this amazing interactive story on Codex app: $storyTitle';
+    return 'Codex tətbiqetməsində bu inanılmaz interaktiv hekayəni oxuyun: $storyTitle';
   }
 
   @override
-  String get okuyuculariCezbedecekKisaBirAciklamaYazin =>
-      'Write a short description to captivate readers. This is the showcase text for your story...';
+  String get interaktifHikayelerdeOkurlarYaptiklari =>
+      'İnteraktiv hekayələrdə oxucular özləri seçdikləri seçimlərlə hekayənin gedişini müəyyən edirlər.';
 
   @override
-  String sifreOlusturulamadi(String error) {
-    return 'Password could not be created: $error';
+  String get interaktifUpper => 'İnteraktiv';
+
+  @override
+  String get introCreated => 'Giriş yaradıldı! ✨';
+
+  @override
+  String get introHint => 'Hekayənizi qısaca təqdim edin...';
+
+  @override
+  String get introduceTuCorreoPara =>
+      'Yenidən qurma bağlantısını almaq üçün e-poçt ünvanınızı daxil edin.';
+
+  @override
+  String get invalidEmail => 'Siz yanlış e-poçt ünvanı daxil etmisiniz.';
+
+  @override
+  String get invalidFeaturedCleared => 'Yanlış seçilmiş girişlər təmizləndi.';
+
+  @override
+  String get invalidImageFileError => 'Seçilmiş etibarlı şəkil faylı yoxdur.';
+
+  @override
+  String get invalidImageUrlWarning => '⚠️ Yanlış Şəkil URL-i';
+
+  @override
+  String get inviteOthersToJoin => 'Başqalarını da qoşulmağa dəvət edin.';
+
+  @override
+  String get iptal => 'Ləğv et';
+
+  @override
+  String get isStoryPaidQuestion => 'Bu hekayə pullu olacaq?';
+
+  @override
+  String get isaret => 'əlamət';
+
+  @override
+  String get isaretledigimizYerlereDokunarakHemen =>
+      'Qeyd etdiyimiz yerlərə toxunaraq dərhal yazmağa başlaya bilərsiniz!';
+
+  @override
+  String get isiHaritasi => 'İstilik xəritəsi';
+
+  @override
+  String get isiHaritasiIcinHenuz =>
+      'Hələlik istilik xəritəsi üçün bir bölmə dərc edilməyib.';
+
+  @override
+  String get isimsiz => 'Untitled';
+
+  @override
+  String get isimsizDugum => 'Adsız node';
+
+  @override
+  String get isimsizEser => 'Adsız əsər';
+
+  @override
+  String get isimsizHikaye => 'Adsız hekayə';
+
+  @override
+  String get isimsizKitap => 'Adsız kitab';
+
+  @override
+  String get islemIptalEdildi => 'Əməliyyat ləğv edilib.';
+
+  @override
+  String get islemYapiliyor => 'Əməliyyat davam edir...';
+
+  @override
+  String get islemler => 'Transactions';
+
+  @override
+  String get isminiSuAnGeri => 'Adınızı indi geri ala bilərsiniz.';
+
+  @override
+  String get ispanya => 'İspaniya';
+
+  @override
+  String get ispanyolcaEs => 'İspan (ES)';
+
+  @override
+  String get ispanyolcaEspaol => '🇪 İspaniyada (İspanyolca)';
+
+  @override
+  String get ispremium => 'isPremium';
+
+  @override
+  String get ispremiumonly => 'isPremiumOnly';
+
+  @override
+  String get isprofilesetupdone => 'isProfileSetupDone';
+
+  @override
+  String isprofilesetupdoneprofiledata(Object profileData) {
+    return '- isProfileSetupDone=$profileData![';
   }
 
   @override
-  String get buradanBaslaUst => '1. START HERE';
+  String get issizSahil => 'Çöl sahillərində';
 
   @override
-  String get hikayeSonuUst => 'STORY END';
+  String get istatistik => 'STATISTİKLƏR';
 
   @override
-  String get kararNoktasiUst => 'DECISION POINT';
+  String get istatistiklerPerformans => 'Statistika və Performans';
 
   @override
-  String get son => 'End';
+  String get istatistiklerSatislarParaCekme =>
+      'Statistik, satış, pul atma müraciətləri, müəllif təsdiqləri, mağazanın önündə və sistem parametrləri daxil olmaqla bütün idarəetmə vasitələrinə daxil olun.';
 
   @override
-  String get eksik => 'Missing';
+  String get istatistiklerSifirlandi => 'Statistika sıfırlandı.';
 
   @override
-  String get baslikZorunlu => 'TITLE *';
+  String get isvicre => 'İsveçrə';
 
   @override
-  String get kategoriZorunlu => 'CATEGORY *';
+  String get italian => 'italyan';
 
   @override
-  String get dilZorunlu => 'LANGUAGE *';
+  String get italya => 'İtaliya';
 
   @override
-  String get hedefKitle => 'TARGET AUDIENCE';
+  String get italyancaIt => 'İtaliya (it) İtaliya';
 
   @override
-  String get kapakResmiUst => 'COVER IMAGE';
-
-  @override
-  String get orijinal => 'Original';
-
-  @override
-  String get isimsizHikaye => 'Untitled Story';
-
-  @override
-  String get azOnce => 'Just now';
-
-  @override
-  String get begen => 'Like';
-
-  @override
-  String get yorum => 'Comment';
-
-  @override
-  String get hediye => 'Gift';
-
-  @override
-  String get geri => 'Back';
-
-  @override
-  String get yetiskin => 'Mature';
-
-  @override
-  String get karakterler => 'Characters';
-
-  @override
-  String get evet => 'Yes';
-
-  @override
-  String get hayir => 'No';
-
-  @override
-  String get genel => 'General';
-
-  @override
-  String get detaylar => 'Details';
-
-  @override
-  String get ayarlar => 'Settings';
-
-  @override
-  String get yeniHikayeOlustur => 'Create New Story';
-
-  @override
-  String get hikayenizinTemelBilgileriniBelirleyin =>
-      'Define the basic information of your story';
-
-  @override
-  String get anonim => 'Anonymous';
-
-  @override
-  String get bolumlerUpper => 'CHAPTERS';
-
-  @override
-  String get yazarUpper => 'AUTHOR';
-
-  @override
-  String get yorumlarUpper => 'COMMENTS';
-
-  @override
-  String get duetBadge => 'DUET';
-
-  @override
-  String get interaktifUpper => 'INTERACTIVE';
-
-  @override
-  String get goruntulenmeStat => 'Views';
-
-  @override
-  String get begeniStat => 'Likes';
-
-  @override
-  String get yorumStat => 'Comments';
-
-  @override
-  String get kelimeStat => 'Words';
-
-  @override
-  String get okumaStat => 'Read Time';
-
-  @override
-  String get yayinTarihiLabel => 'Published Date';
-
-  @override
-  String get durumLabel => 'Status';
-
-  @override
-  String get dilLabel => 'Language';
-
-  @override
-  String get telifLabel => 'Copyright';
-
-  @override
-  String get hedefKitleLabel => 'Target Audience';
-
-  @override
-  String get kelimeSuffix => 'words';
-
-  @override
-  String get dakikaSuffix => 'min';
-
-  @override
-  String get saatSuffix => 'h';
-
-  @override
-  String bolumParam(Object number) {
-    return 'Chapter $number';
+  String itemremainingdaysGun(Object item) {
+    return '$item.remainingDays days';
   }
 
   @override
-  String get badgeOriginal => 'ORIGINAL';
+  String get itsAMatch => 'BU MAÇDIR! 🎉';
 
   @override
-  String get readsCountSuffix => 'Reads';
+  String get iyiBirBaslikVe =>
+      'Yaxşı başlıq və ümumiləşdirmə oxucularınızı 60% daha çox cəlb edir.';
 
   @override
-  String get likesCountSuffix => 'Likes';
+  String get japanese => 'yapon';
 
   @override
-  String get collectionNightReadsTitle => 'Night Reads';
+  String get jetonPaketleri => 'Sikkə paketləri';
 
   @override
-  String get collectionNightReadsSubtitle =>
-      'Immersive mystery & thriller stories before sleep';
+  String get join => 'Qoşulun';
 
   @override
-  String get collectionEpicWorldsTitle => 'Epic Worlds';
+  String get joinChannel => 'Kanala Qoşulun';
 
   @override
-  String get collectionEpicWorldsSubtitle =>
-      'Magical kingdoms, dragons, and legendary journeys';
+  String get joinRoom => 'Otağa qoşulun';
 
   @override
-  String get collectionHeartbeatTitle => 'Heartbeat';
+  String get joined => 'Qoşuldu';
 
   @override
-  String get collectionHeartbeatSubtitle =>
-      'Passionate romances, unforgettable encounters, and intense emotions';
+  String get joinedAt => 'qoşuldu';
 
   @override
-  String get tagTrailers => '🎬 Trailers';
+  String justAudioPluginBulunamadi(Object e) {
+    return 'Just Audio plugin not found: $e';
+  }
 
   @override
-  String get tagAudio => '🎙️ Audio';
+  String get kaderiniSec => 'Qərarınızı seçin';
 
   @override
-  String get tagNewDiscoveries => '✨ New Discoveries';
+  String get kagit => 'Kağız';
 
   @override
-  String get startCodysFeed => 'Start Cody\'s Feed';
+  String get kagit1 => 'Kağız kağızı';
 
   @override
-  String get firstChapter => 'Chapter 1';
+  String get kahramaninZihninden => 'Qəhrəmanın ağlından.';
 
   @override
-  String get untitledBook => 'Untitled Book';
+  String get kalabaliklaraIlhamVerdigini => 'Qruplara ilham vermək';
 
   @override
-  String get tagGlobal => 'Global';
+  String get kalbimeDanisirim => 'Ürəyimlə məsləhətləşirəm';
 
   @override
-  String get enYeni => 'Newest';
+  String get kaldiginYerdenDevamEt => 'Qaldığınız yerdən davam edin';
 
   @override
-  String get sonuc => 'Results';
+  String get kaldir => 'Remove';
 
   @override
-  String get aboutUs => 'Haqqımızda';
+  String get kalin => 'Qalın';
 
   @override
-  String get rules => 'İcma Qaydaları';
+  String get kalkisaSonOnSaniye =>
+      'Uçuşa on saniyə qalıb. Dünya aşağıda kiçik bir mavi nöqtə olana qədər arxaya baxmadım. Biz sağ qalan sonuncu insanlar idik.';
 
   @override
-  String get contact => 'Əlaqə & Dəstək';
+  String get kalpCarpintisi => 'Ürək çarpıntıları';
 
   @override
-  String get legalNotice => 'Hüquqi Bildiriş';
+  String get kanalBulunamadi => 'Kanal tapılmadı.';
 
   @override
-  String get aboutUsTitle => 'Codex haqqında';
+  String get kanalaHenuzMesajGonderilmemis =>
+      'Kanala hələ heç bir mesaj göndərilməyib.';
 
   @override
-  String get aboutUsContent =>
-      'CODEX - DİJİTAL HEKAYƏLƏRİN GƏLƏCƏYİNƏ XOŞ GƏLİRSİNİZ\n\n1. BİZ KİMİZ\nCodex bütün dünya üzrə oxucular və müəlliflər üçün nəzərdə tutulmuş yeni nəsil interaktiv hekayə oxu və yaradıcı yazı platformasıdır. Biz immersiv vizual dizaynı, bölmə əsaslı hekayə seçimi mexanikasını, icma müzakirələrini və yaradıcıların monetizasiyasını Veb, iOS və Android-də mövcud olan qüsursuz cross-platform təcrübəsinə birləşdiririk.\n\n2. İNTERAKTİV OXU TƏCRÜBƏSİ\n- Oxucu Seçimləri: Əsas birləşmə nöqtələrində hekayə xəttini formalaşdırın və alternativ sonluqları araşdırın.\n- Cody Qısa Sitatlar: Xüsusi gradient kartları ilə hazırlanmış valehedici hekayə anlarını, sitatları və tizerləri kəşf edin.\n- Audio və Hekayə: Zəngin rəvayət səsi və immersiv soundtrack səsləndirilməsi ilə hekayələrə qulaq asın.\n- Canlı Müzakirələr və In-Line Şərhlər: Fəsil paraqrafları daxilində yoldaş oxucularla əlaqə qurun.\n\n3. YAZICILAR VƏ YARADICILAR ÜÇÜN\n- Yaradıcıların Monetizasiyası: Mükəmməl fəsil kilidləri, oxucu məsləhətləri və eksklüziv müəllif abunələri vasitəsilə hekayələrinizdən gəlir əldə edin.\n- Yaradıcı Studiya: Hekayələr hazırlayın, xarakter vərəqlərini idarə edin, filial qovşaqlarını təyin edin, analitikləri izləyin və bölmənin kilidini açma qiymətlərini fərdiləşdirin.\n- Təsdiqlənmiş Müəllif Nişanları: Reputasiya yaradın, trenddə olan reklam lövhələrində aşkar olun və qazancınızı birbaşa bank hesabınıza köçürün.\n\n4. QLOBAL MÜRACİƏT\nCodex ani tərcümə və həssas veb dizaynı ilə 60 qlobal dildə lokallaşdırılıb və hər qitədə hekayəçilərə və oxuculara imkan yaradır.\n\nMissiya: Hər bir səsə öz hekayəsini söyləmək və oxuculara sonsuz immersiv dünyalar təqdim etmək üçün güc vermək.';
+  String get kanallar => 'Kanallar';
 
   @override
-  String get communityRulesTitle => 'İcma Qaydaları və Məzmun Qaydaları';
+  String get kanallardaAra => 'Kanallarda axtar...';
 
   @override
-  String get communityRulesContent =>
-      'CODEX İCMA TƏLİMATLARI VƏ MƏZMUN SİYASƏTLƏRİ\nSon yeniləmə: 2026\n\n1. HÖRMƏT VƏ TƏHLÜKƏSİZLİK\nCodex yaradıcı ifadə üçün qonaqpərvər bir cəmiyyətdir. Biz sıfır tolerantlığı qoruyuruq:\n- İrq, etnik mənsubiyyət, din, əlillik, gender və ya cinsi oriyentasiyanı hədəf alan təqib, təhqir, təhdid və ya nifrət nitqi.\n- Doxxing, şəxsi şəxsi məlumatların paylaşılması və ya digər şəxsləri və ya yaradıcıları təqlid etmək.\n\n2. ƏQLİ MÜLKİYYƏT & ORİJİNAL İŞ\n- Codex-də dərc edilmiş orijinal hekayələr üçün əqli mülkiyyət hüquqlarınızın 100%-ni özündə saxlayırsınız.\n- Plagiat, kopyalamaq, açıq icazə olmadan tərcümə etmək və ya müəllif hüquqları ilə qorunan əsərləri yükləmək qəti qadağandır.\n- Müəllif hüquqlarının təkrar pozulması hesabın daimi dayandırılması və məzmunun silinməsi ilə nəticələnir.\n\n3. YETKİN VƏ HƏSSAS MƏZMUN\n- Yetkin mövzuları (zorakılıq, açıq-aşkar romantika, psixoloji trillerlər) ehtiva edən hekayələr dərc edildikdən sonra 18+ Yetkin etiketi ilə düzgün işarələnməlidir.\n- Yetkinlik yaşına çatmayanlara zərər vuran etiketsiz açıq məzmun və ya məzmun dərhal həmişəlik silinəcək.\n\n4. ƏDALƏTLİ İSTİFADƏ VƏ İCMA DAVRANIŞI\n- Şərh bölmələrini, müzakirə lövhələrini və ya tanıtım linkləri və ya uyğun olmayan məzmunu olan oxu siyahılarını spam etməyin.\n- Oxu metriklərinin manipulyasiyası, səslərin süni şəkildə artırılması və ya hesabların botlanması qəti qadağandır.';
+  String get kapagiDegistir => 'Qapağı əvəz edin';
 
   @override
-  String get contactUsTitle => 'Əlaqə və Yardım Mərkəzi';
+  String get kapakFotografi => 'Qapaq şəkli';
 
   @override
-  String get contactUsContent =>
-      'KÖMƏYƏ EHTİYACINIZ VAR VƏ YA SUALINIZ VAR? BİZ SİZİN ÜÇÜN BURAYIQ\n\n1. RƏSMİ DƏSTƏK E-poçtu\nTexniki yardım, hesab sorğuları, ödəniş/pul kisəsi ilə bağlı suallar və ya ümumi rəy üçün:\n- E-poçt: hello@codexstories.com\n- Tipik cavab müddəti: 24-48 iş saatı ərzində.\n\n2. MÜƏLLİF VƏ DOĞRULAMA DƏSTƏK\nƏgər təsdiqlənmiş nişan statusu, abunə gəliri ortaqlığı və ya müqavilə sorğuları üçün müraciət edən yazıçısınızsa:\n- Mövzu sətirinin prefiksi: [Müəllif dəstəyi] və ya [Yoxlama sorğusu]\n- Göndərin: hello@codexstories.com\n\n3. MÜƏLLİF HÜQUQLARI VƏ DMCA İLƏ OLUNMASI BİLDİRİŞLƏRİ\nCodex-dəki məzmunun müəllif hüququnuzu pozduğuna inanırsınızsa, xahiş edirik:\n- Müəlliflik hüququ ilə qorunan işin müəyyən edilməsi.\n- Hüququ pozan materialın URL/Linki.\n- Mülkiyyətin sübutu və əlaqə məlumatları.\n- Mövzu ilə [DMCA Notice] hello@codexstories.com ünvanına göndərin.\n\n4. SOSİAL VƏ İCMA\nPlatforma yeniləmələri, yazı müsabiqələri və oxu problemləri üçün rəsmi kanallarımızı izləyin.';
+  String get kapakFotografiGuncellendi => 'Qapaq şəkli yeniləndi!';
 
   @override
-  String get legalDisclosureFullContent =>
-      'HÜQUQİ MƏLUMAT, MONETİZASYON SİYASƏTİ VƏ MƏDDƏN EDİLMƏSİ\nSon yeniləmə: 2026\n\n1. DİJİTAL SİKKƏ İQTİSADİYYAT\n- Codex daxilində satın alınan sikkələr yalnız premium fəsillərin, məsləhət müəlliflərinin kilidini açmaq və eksklüziv məzmuna daxil olmaq üçün istifadə edilən virtual tətbiqdaxili mallardır.\n- Virtual sikkələrdə pul ekvivalenti yoxdur və geri qaytarıla və ya platformadan kənara köçürülə bilməz.\n\n2. YAZIÇININ QAZANÇLARI & ÇIXARILMASI\n- Kilidlənmiş bölmələr, abunəçi biletləri və məsləhətlər vasitəsilə pul qazanan təsdiqlənmiş yazıçılar Yazıçı Pulqabı vasitəsilə fiat ödənişləri tələb edə bilər.\n- Ödəniş sorğuları minimum pul götürmə hədləri, standart emal yoxlaması və regional vergi qaydalarına tabedir.\n\n3. PLATFORM HAQQI VƏ ƏMƏLİYYAT XƏRCLƏRİ\n- Codex server infrastrukturu, bulud məlumatlarının saxlanması, ödəniş prosessoru komissiyaları və davamlı xüsusiyyətlərə texniki xidmət göstərmək üçün standart platforma haqqını özündə saxlayır.\n\n4. MƏSULİYYƏTDƏN İMDAR EDİLMƏSİ\n- İstifadəçi tərəfindən yaradılan bütün hekayələr, şərhlər və müzakirələr yalnız öz müəlliflərinin fikirlərini əks etdirir.\n- Codex xidmətin fasiləsiz və ya səhvsiz olacağına zəmanət vermir, lakin maksimum etibarlılıq və məlumatların bütövlüyünə çalışır.';
+  String get kapakFotografiSubtitle =>
+      'Profilinizin yuxarı hissəsində görünən geniş vizual.';
 
   @override
-  String get webGuestBannerText =>
-      'Codex-də hekayələri və fəsilləri oxumaq üçün daxil olun.';
+  String get kapakResmi => 'QAPAQ ŞƏKİLİ';
 
   @override
-  String get storyPricingSettings => 'Hekayə Qiymətləndirmə Parametrləri';
+  String get kapakResmiIcin169 =>
+      'Səhnə görüntüsü üçün 16:9 nisbətində (Widescreen) yüksək qətnamə şəkil seçməyiniz tövsiyə olunur (Ex: 1920x1080px).';
 
   @override
-  String get manageStory => 'İdarə et';
+  String get kapakResmiSec => 'Qapaq şəklini seçin';
 
   @override
-  String get notificationsSeoDesc => 'Codex Bildirişlər və Əlaqə Mərkəzi.';
+  String kapakResmiSecmeHatasi(Object e) {
+    return 'Şəkil seçimi səhvini örtün: $e';
+  }
 
   @override
-  String get notificationsSubtitle =>
-      'Hekayələriniz, oxunan qarşılıqlı əlaqələr və icma elanları üzrə fəaliyyət';
+  String get kapakResmiUst => 'Cover image';
 
   @override
-  String get markAllReadSuccess =>
-      'Bütün bildirişlər oxunmuş kimi qeyd edildi.';
+  String get kapali => 'Qapalı';
 
   @override
-  String get supportAndFeedback => 'Dəstək və Əlaqə';
+  String get kapi => 'qapı';
 
   @override
-  String get noNotificationsYet => 'Hələ bildiriş yoxdur.';
+  String get kapiCalma => 'Qapının qapanması';
 
   @override
-  String get contactCodexTeam => 'Codex Komandası ilə əlaqə saxlayın';
+  String get kapsamliSistemOnarimi => 'Kompleks Sistem Təmiri';
 
   @override
-  String get contactCodexTeamDesc =>
-      'Rəyinizi, xüsusiyyət ideyalarınızı və ya texniki problemlərinizi bizimlə paylaşın.';
+  String get karakterAdiYazipEnter => 'Xarakterin adını yazın və Enter yazın.';
 
   @override
-  String get feedbackSentSuccess =>
-      'Rəyiniz uğurla göndərildi. Təşəkkür edirəm!';
+  String get karakterAdiYazipEnterBasin =>
+      'Bir xarakter adı yazın və Enter basın.';
 
   @override
-  String get loginToViewNotifications =>
-      'Bildirişlərinizə baxmaq üçün daxil olun';
+  String get karakterAnalizi => 'Xarakter Analizi';
+
+  @override
+  String get karakterEskiSatoyaGirmeli =>
+      'Xarakter köhnə qalaya girməlidirmi və ya meşəyə qaçmalıdır?';
+
+  @override
+  String get karakterler => 'Xarakterlər';
+
+  @override
+  String get karanlikOrmanaDogruKossun => 'Qaranlıq meşəyə doğru qaçsın';
+
+  @override
+  String get karanlikSular => 'Qaranlıq sular';
+
+  @override
+  String get karanlikYaklasiyorHazirlikliOlmalisin =>
+      'Qaranlıq yaxınlaşır, hazır olmalısınız.';
+
+  @override
+  String get kararAnketiEkle => 'Add decision survey';
+
+  @override
+  String get kararNoktasi => 'Qərar nöqtəsi';
+
+  @override
+  String get kararNoktasiUst => 'Qərar nöqtəsi';
+
+  @override
+  String get kararSorusu => 'Qərar sualı';
+
+  @override
+  String get kararSorusuOrnek => 'Məs: Sara qapını açmalıdırmı?';
+
+  @override
+  String get kararlilikVeGuc => 'Qərar və güc';
+
+  @override
+  String get kategori => 'Kateqoriya';
+
+  @override
+  String get kategori1 => 'KATEQORİYA *';
+
+  @override
+  String get kategoriOlustur => 'kateqoriya Create Create';
+
+  @override
+  String get kategoriSecin => 'Kategoriyanı seçin';
+
+  @override
+  String get kategoriZorunlu => '*Kategoriya';
+
+  @override
+  String get kategorilerVeKanallar => 'Kateqoriyalar və Kanallar';
+
+  @override
+  String get kategorisiz => 'Kateqoriyasız';
+
+  @override
+  String get kategoriyiYenidenAdlandir => 'Kategoriyanın adını dəyişdirin';
+
+  @override
+  String get katiliSimdiAnladim => 'İndi qatilin kim olduğunu başa düşürəm.';
+
+  @override
+  String get kaydetVeUygula => 'Saxlayın və tətbiq edin';
+
+  @override
+  String get kaydirarakHikayeKesfet => 'Swipinglə hekayələri kəşf edin';
+
+  @override
+  String get kayitSirasiVerileriniOnarir =>
+      'Təmir ardıcıllıq məlumatlarını saxlayır.';
+
+  @override
+  String get kayitliKitaplar => 'Saxlanmış hekayələr';
+
+  @override
+  String get keepSharingStoriesCta =>
+      'Hekayələrinizi bölüşməyə davam edin və daha çox oxucuya çatın!';
+
+  @override
+  String get keepSwiping => 'Sürüşməyə davam edin';
+
+  @override
+  String get kelimeStat => 'Sözlər';
+
+  @override
+  String get kelimeSuffix => 'sözlər';
+
+  @override
+  String get kelimelerDiplomasiEnIyi => 'Sözlər Diplomasiya ən yaxşı silahdır';
+
+  @override
+  String get kendiHikayeniYazmakToplulukla =>
+      'Öz hekayənizi yazmaq, cəmiyyətlə müzakirə etmək və daha çox şey üçün bizə qoşulun.';
+
+  @override
+  String get kendiHikayenizeHediyeGonderemezsiniz =>
+      'Öz hekayənizə hədiyyə göndərə bilməzsiniz!';
+
+  @override
+  String get kesfet => 'Araşdırın';
+
+  @override
+  String get kesfetCodex => 'Discover -Codex';
+
+  @override
+  String kesfetHatasiE(Object e) {
+    return 'Discover error: $e';
+  }
+
+  @override
+  String get kesifAkisi => 'Discovery axını';
+
+  @override
+  String get kesifAkisindaAlintiPaylasin => 'Sitatları kəşf lentində paylaşın';
+
+  @override
+  String get kick => 'Təpik';
+
+  @override
+  String get kilicDogrudanVeGuclu => 'Qılınc birbaşa və güclüdür';
+
+  @override
+  String get kirpBaslangic => 'Kəsmə başlanğıcı';
+
+  @override
+  String get kirpBitisSil => 'Kəsmə Sonu (Sil)';
+
+  @override
+  String get kisaAciklamaSinopsisBlurb => 'Qısa Təsvir (Sinopsis / Blurb)';
+
+  @override
+  String get kisaBirAltNot =>
+      'Siz qısa qeyd və ya kontekst əlavə edə bilərsiniz.';
+
+  @override
+  String get kisaBirAltNotVeyaBaglam =>
+      'Qısa bir altyazma və ya kontekst əlavə edə bilərsiniz.';
+
+  @override
+  String get kitapKulubu => 'Kitab Klubu';
+
+  @override
+  String get kitapOkurArastirmaYaparim =>
+      'Kitab oxuyuram və araşdırma aparıram.';
+
+  @override
+  String get kitaplar => 'KİTABlar';
+
+  @override
+  String get kitaplikta => 'kitabxanada';
+
+  @override
+  String get kizi => 'Qızı';
+
+  @override
+  String get kizilGezegendeYasaminIlk =>
+      'Qırmızı planetdə həyatın ilk addımları.';
+
+  @override
+  String get km => 'km km km';
+
+  @override
+  String get kod => 'Kod';
+
+  @override
+  String get koleksiyonAdi => 'Kolleksiya adı...';
+
+  @override
+  String get koleksiyonOlusturuldu => 'Kolleksiya yaradıldı!';
+
+  @override
+  String get konumAlinamadiE => 'Məkanı əldə etmək alınmadı';
+
+  @override
+  String konumHatasiE(Object e) {
+    return 'Yerləşmə səhvi: $e';
+  }
+
+  @override
+  String get konumIzniReddedildi => 'Yerləşmə icazəsi rədd edildi';
+
+  @override
+  String get konumSehir => 'Yer / şəhər';
+
+  @override
+  String get korean => 'koreyalı';
+
+  @override
+  String get kucult => 'azaltmaq';
+
+  @override
+  String get kufur1 => 'and içmək1';
+
+  @override
+  String get kufur2 => 'and içmək2';
+
+  @override
+  String kullaniciAdiDegisikligiKisitli(Object days) {
+    return '$days-dən sonra yeni bir ad seçə bilərsiniz.';
+  }
+
+  @override
+  String get kullaniciAdiHandle => 'İstifadəçi adı (@handle)';
+
+  @override
+  String get kullaniciAdinizi2Haftada =>
+      'Hər iki həftədən bir istifadəçi adınızı dəyişdirə bilərsiniz və iki həftə ərzində köhnə adınızı geri ala bilərsiniz.';
+
+  @override
+  String get kullaniciDilDagilimi => 'İstifadəçi dilinin paylanması';
+
+  @override
+  String get kullaniciDuzeltildi => 'user corrected. ]';
+
+  @override
+  String kullaniciPostlariGetirmeHatasi(Object e) {
+    return 'İstifadəçi postlarını əldə etməkdə səhv: $e';
+  }
+
+  @override
+  String get kullaniciYok => 'Heç bir istifadəçi yoxdur!';
+
+  @override
+  String get kullanicilarUygulamayiVeyaWeb =>
+      'İstifadəçilər tətbiq və ya veb saytı açarkən görünən elanları, onların müddəti və baxış/qızdırma dərəcələrini burada idarə edin.';
+
+  @override
+  String get kullanicilaraGosterilecekDuyuruMetni =>
+      'İstifadəçilərə göstəriləcək elan mətni...';
+
+  @override
+  String get kullanicilariUygulamayaCekmekIcin =>
+      'İstifadəçiləri tətbiqə cəlb etmək üçün emoji ilə cəlbedici bildirişlər göndərin.';
+
+  @override
+  String get kullanicilarinCihazDilineGore =>
+      'O, istifadəçilərin cihaz dilinə uyğun olaraq gül emoji bildirişləri göndərir.';
+
+  @override
+  String get kullanicilarinCihazDilineGoreEmojiliCicekli =>
+      'Cihaz dilinə əsasən emoji bildirişləri göndərir.';
+
+  @override
+  String kurCekmeHatasiE(Object e) {
+    return 'Dəyişiklik dərəcəsi çıxarılma səhvini: $e';
+  }
+
+  @override
+  String get kuslar => 'quşlar';
+
+  @override
+  String get kutuphane => 'Kitabxana Library';
+
+  @override
+  String kutuphaneIslemiHatasiE(Object e) {
+    return 'Kitabxana əməliyyatı səhv: $e';
+  }
+
+  @override
+  String kutuphaneKontrolHatasiE(Object e) {
+    return 'Kitabxana yoxlama səhvi: $e';
+  }
+
+  @override
+  String get kutuphanemdeAraHint => 'Kitabxanada axtar (başlıq, müəllif)...';
+
+  @override
+  String l10narabic(Object l10n) {
+    return '$l10n.arabic';
+  }
+
+  @override
+  String l10nfirstappearanceFirstappearance(
+      Object firstAppearance, Object l10n) {
+    return '$l10n.firstAppearance: $firstAppearance';
+  }
+
+  @override
+  String l10nmarathonwords(Object l10n) {
+    return '$l10n.marathonWords';
+  }
+
+  @override
+  String get langNameArabicCode => '🇸🇦 Arabic (ar)';
+
+  @override
+  String get langNameAzerbaijaniCode => 'Azərbaycan dili (az)';
+
+  @override
+  String get langNameChineseCode => 'Çin (zh)';
+
+  @override
+  String get langNameEnglishCode => 'İngilis dili';
+
+  @override
+  String get langNameFrenchCode => 'Fransızca (fr)';
+
+  @override
+  String get langNameGermanCode => '🇪 Alman (de)';
+
+  @override
+  String get langNameHindiCode => 'Hind (hi)';
+
+  @override
+  String get langNameItalianCode => 'İtaliya (it)';
+
+  @override
+  String get langNameJapaneseCode => 'Yaponiyalı (ja)';
+
+  @override
+  String get langNameKazakhCode => 'Qazax (ə)';
+
+  @override
+  String get langNameKoreanCode => 'Koreya (ko)';
+
+  @override
+  String get langNamePortugueseCode => 'Portuqaliya (pt)';
+
+  @override
+  String get langNameRussianCode => 'Rus (ru)';
+
+  @override
+  String get langNameSpanishCode => '🇪 İspaniya (es)';
+
+  @override
+  String get langNameTurkishCode => 'Türk (tr)';
+
+  @override
+  String get langNameUzbekCode => 'Özbəkistan (uz)';
+
+  @override
+  String get languageLabel => 'Dil Language';
+
+  @override
+  String get languageSpecificBulkNotification => 'Dilə Xüsusi Toplu Bildiriş';
+
+  @override
+  String get languagesselectedlanguageDilindekiCountKullaniciya =>
+      '✅ Dillərdə istifadəçi saymaq üçün bildiriş göndərildi[selectedLanguage]!';
+
+  @override
+  String lastSeen(String time) {
+    return 'Son görünmə: $time';
+  }
+
+  @override
+  String get lastTransactions => 'Son əməliyyatlar';
+
+  @override
+  String get latestversion => 'latestVersion';
+
+  @override
+  String get leaderboard => 'Liderlər lövhəsi 🏆';
 
   @override
   String get leaderboardSeoDesc =>
@@ -11701,535 +7842,768 @@ class AppLocalizationsAz extends AppLocalizations {
       'Top reytinqli yazıçılar, trend əsərlər və Codex-də ən aktiv oxucular';
 
   @override
-  String get metricReads => 'Oxuyur';
+  String get leaveChannel => 'Leave channel';
+
+  @override
+  String get leaveChannel1 => 'Leave kanalı?';
+
+  @override
+  String get leaveChannelConfirm =>
+      'Bu kanalı tərk etmək istədiyinizə əminsiniz?';
+
+  @override
+  String get legalAndDisclaimer => 'Hüquqi və İmtina';
+
+  @override
+  String get legalCommissionContent =>
+      '1. KOMİSYON MƏCƏLƏLƏRİ\n\nCodex platforması aşağıdakı əməliyyatlardan komissiya alır:\n\n• Bağlı bölmə satışlarından: 30%\n• Məsləhətlərdən/hədiyyə gəlirindən: 30%\n• Bu tariflər dəyişə bilər (istifadəçilərə əvvəlcədən məlumat veriləcək).\n\n2. KOMİSSİYANIN HESABLANMASI\n\nMisal:\n• Oxucu ipucu olaraq 10 sikkə göndərir.\n• Platforma komissiyası: 3 sikkə (30%)\n• Müəllifin pul kisəsinə köçürülür: 7 sikkə\n\n3. NİYƏ KOMİSSİYA TUTAR?\n\n• Server xərcləri\n• Tətbiqlərin inkişafı və texniki xidmət\n• Ödənişin işlənməsi haqları\n• Müştəri dəstəyi və moderasiya\n• Təhlükəsizlik və məlumatların qorunması\n\n4. ABUNƏ FAYDALARI\n\nCodex Abunəçi Müəllifləri üçün komissiya dərəcələri daha aşağıdır:\n\n• Standart komissiya: 30%\n• Abunəçinin müəllif komissiyası: 20% (müraciətdən sonra müəyyən edilə bilər)\n\n5. ŞƏFFAFLIQ\n\n• Siz pul kisəsi ekranından komissiya təfərrüatlarına baxa bilərsiniz.\n• Hər bir əməliyyat üçün xalis mənfəət məbləği göstərilir.';
+
+  @override
+  String get legalCommissionTitle => 'Platforma Komissiyası';
+
+  @override
+  String get legalDisclaimerContent =>
+      '1. PLATFORMA MƏSULİYYƏTİ\n\nCodex platforması:\n\n• Yalnız istifadəçilər arasında VASİTƏÇİ platforma kimi fəaliyyət göstərir.\n• İstifadəçilər tərəfindən hazırlanmış məzmuna görə MƏSULİYYƏT DEYİL.\n• Yalnız istifadəçilər arasında maliyyə əməliyyatları üçün texniki infrastruktur təmin edir.\n\n2. MƏZMUN MƏSULİYYƏTİ\n\n• Müəlliflər istehsal etdikləri məzmunun müəllif hüquqlarına sahib olduqlarını bəyan edirlər.\n• Codex müəllif hüquqlarını pozan məzmuna görə MƏSULİYYƏT DEYİL.\n• Şikayət edilən məzmun nəzərdən keçirilir və zəruri hallarda silinir.\n\n3. ÖDƏNİŞ VƏ MALİYYƏ MƏSULİYYƏTİ\n\n• Platforma ödəniş əməliyyatları üçün üçüncü tərəf xidmətlərindən istifadə edir (Google Play, App Store).\n• Bu xidmətlərin şərtləri tətbiq edilir.\n• Codex ödəniş əməliyyatları zamanı texniki xətalara görə məsuliyyət daşımır (lakin dəstək verir).\n\n4. XİDMƏTİN KESİNTİLƏRİ\n\n• Təmir və ya fövqəladə hallar səbəbindən platforma müvəqqəti olaraq xidmətdən çıxa bilər.\n• Mümkün olduqda istifadəçilərə əvvəlcədən məlumat veriləcək.\n• Platforma xidmətin dayandırılması nəticəsində yaranan itkilərə görə məsuliyyət daşımır.\n\n5. İSTİFADƏÇİNİN MƏSULİYYƏTLƏRİ\n\n• Hesabınızın təhlükəsizliyinə SİZ cavabdehsiniz.\n• Parolunuzu heç kimlə paylaşmayın.\n• İcazəsiz giriş halında dərhal dəstək komandası ilə əlaqə saxlayın.\n\n6. HÜQUQİ XƏBƏRDARLIQLAR\n\n• Platformanın istifadəsi riski tamamilə istifadəçinin öz üzərinə düşür.\n• Codex heç bir zəmanət vermir (xidmət zəmanəti, qazanc zəmanəti və s.).\n• Platforma qanuni qaydaların tələb etdiyi kimi dəyişikliklər etmək hüququnu özündə saxlayır.';
+
+  @override
+  String get legalDisclaimerTitle => 'Məsuliyyətdən imtina';
+
+  @override
+  String get legalDisclosure => 'Hüquqi bildiriş və Müəllif hüquqları / DMCA';
+
+  @override
+  String get legalDisclosureFullContent =>
+      'HÜQUQİ MƏLUMAT, MONETİZASYON SİYASƏTİ VƏ MƏDDƏN EDİLMƏSİ\nSon yeniləmə: 2026\n\n1. DİJİTAL SİKKƏ İQTİSADİYYAT\n- Codex daxilində satın alınan sikkələr yalnız premium fəsillərin, məsləhət müəlliflərinin kilidini açmaq və eksklüziv məzmuna daxil olmaq üçün istifadə edilən virtual tətbiqdaxili mallardır.\n- Virtual sikkələrdə pul ekvivalenti yoxdur və geri qaytarıla və ya platformadan kənara köçürülə bilməz.\n\n2. YAZIÇININ QAZANÇLARI & ÇIXARILMASI\n- Kilidlənmiş bölmələr, abunəçi biletləri və məsləhətlər vasitəsilə pul qazanan təsdiqlənmiş yazıçılar Yazıçı Pulqabı vasitəsilə fiat ödənişləri tələb edə bilər.\n- Ödəniş sorğuları minimum pul götürmə hədləri, standart emal yoxlaması və regional vergi qaydalarına tabedir.\n\n3. PLATFORM HAQQI VƏ ƏMƏLİYYAT XƏRCLƏRİ\n- Codex server infrastrukturu, bulud məlumatlarının saxlanması, ödəniş prosessoru komissiyaları və davamlı xüsusiyyətlərə texniki xidmət göstərmək üçün standart platforma haqqını özündə saxlayır.\n\n4. MƏSULİYYƏTDƏN İMDAR EDİLMƏSİ\n- İstifadəçi tərəfindən yaradılan bütün hekayələr, şərhlər və müzakirələr yalnız öz müəlliflərinin fikirlərini əks etdirir.\n- Codex xidmətin fasiləsiz və ya səhvsiz olacağına zəmanət vermir, lakin maksimum etibarlılıq və məlumatların bütövlüyünə çalışır.';
+
+  @override
+  String get legalDisclosureTitle => 'Hüquqi Məlumat və İmtina';
+
+  @override
+  String get legalEarningMechContent =>
+      '1. MÜƏLLİFLƏR ÜÇÜN QAZANÇ MODELİ\n\nCodex platformasında müəllif olaraq aşağıdakı üsullarla gəlir əldə edə bilərsiniz:\n\n• Kilidli Fəsillər: Siz hekayənizin müəyyən fəsillərini premium məzmun kimi qeyd edə bilərsiniz. Oxucular bu fəsilləri oxumaq üçün Coins ödəyirlər.\n\n• Məsləhətlər/Hədiyyələr: Oxucular hekayənizdən zövq aldıqları təqdirdə sizə birbaşa pul göndərə bilərlər.\n\n• Abunəlikdən Gəlir: Codex Abunəçi müəllifləri xüsusi üstünlüklərdən istifadə edir və daha yüksək gəlir payı alırlar.\n\n2. Vacib XƏBƏRDARLIQLAR\n\n• Qazanclarınız platforma komissiyası çıxıldıqdan sonra hesablanır.\n• Minimum pul çıxarma məbləği var (parametrlər bölməsini yoxlayın).\n• Ödəniş sorğularına 7-14 iş günü ərzində baxılır.\n• Platformanın idarə edilməsinin təsdiqi tələb oluna bilər.\n\n3. HÜQUQİ MƏSULİYYƏT\n\n• Qazandığınız gəlirə görə məsuliyyət daşıyırsınız.\n• Vergi öhdəliklərinizi yerinə yetirməlisiniz.\n• Codex yalnız vasitəçi platforma kimi xidmət edir.';
+
+  @override
+  String get legalEarningMechTitle => 'Qazanma mexanizmi';
+
+  @override
+  String get legalFooterText =>
+      'Bu hüquqi məlumat Codex platformasından istifadə edərkən sizin və platformanın hüquq və vəzifələrini izah edir. Hər hansı bir sualınız və ya narahatlığınız varsa, dəstək komandamızla əlaqə saxlayın.';
+
+  @override
+  String get legalGiftSystemContent =>
+      '1. HƏDİYYƏ SİSTEMİ NECƏ İŞLƏYİR\n\nOxucular Coins göndərməklə sevimli müəlliflərinə dəstək ola bilərlər:\n\n• Minimum 1 Coin göndərilə bilər.\n• Maksimum hədiyyə limiti yoxdur.\n• Göndərilən hədiyyələr QAYDIRILMAZ.\n\n2. MÜƏLLİMLƏR ÜÇÜN\n\n• Aldığınız hədiyyələrdən 30% platforma komissiyası çıxılır.\n• Qalan məbləğ cüzdanınıza köçürülür.\n• Pul kisənizdən pul çıxarmağa başlaya bilərsiniz.\n\n3. OXUYUCULAR ÜÇÜN\n\n• Sikkələrin geri qaytarılması hədiyyə göndərildikdən sonra edilə bilməz.\n• Yanlış şəxsə hədiyyə göndərsəniz, platforma məsuliyyət daşımır.\n• Hədiyyə əməliyyatları dərhal emal edilir.\n\n4. PLATFORMA MƏSULİYYƏTİ\n\n• Codex istifadəçilər arasında hədiyyə əməliyyatlarında yalnız vasitəçi kimi çıxış edir.\n• Hədiyyə göndərdikdən sonra texniki xəta baş verərsə, dəstək komandası ilə əlaqə saxlayın.\n• Platforma heç bir halda hədiyyənin geri qaytarılmasına zəmanət vermir.';
+
+  @override
+  String get legalGiftSystemTitle => 'Hədiyyə və Tipping Sistemi';
+
+  @override
+  String get legalHeaderWarning =>
+      'Codex platformasından istifadə etməzdən əvvəl bu hüquqi məlumatı diqqətlə oxuyun. Platformada pul qazanma, hədiyyə etmə, satın alma və abunə fəaliyyətləri ilə məşğul olmamışdan əvvəl bütün hüquq və öhdəliklərinizi başa düşdüyünüzə əmin olun.';
+
+  @override
+  String get legalLastUpdated => 'Son yenilənmə: Dekabr 2026';
+
+  @override
+  String get legalLockedContentContent =>
+      '1. QİLİFLİ MƏZMUN NƏDİR?\n\nMüəlliflər hekayələrinin müəyyən fəsillərini \"Codex Original\" olaraq qeyd edə bilərlər. Bu fəsillər:\n\n• Oxuculardan kilidini açmaq üçün pul ödəmələrini tələb edin.\n• Tipik olaraq hər fəsil üçün 5 sikkə başa gəlir (müəllif düzəldə bilər).\n• Kilidi açıldıqdan sonra daimi əlçatandır.\n\n2. SATIN ALMA QAYDALARI\n\n• Bağlı fəsillər satın alındıqdan sonra QAYTA VERİLMƏYİR.\n• Məzmuna məhdudiyyətsiz girişiniz var.\n• Əgər texniki problemlərlə üzləşsəniz, dəstək komandası ilə əlaqə saxlayın.\n\n3. SİKKƏNİN İSTİFADƏSİ\n\n• Satınalma əməliyyatı dərhal Coin balansınızdan çıxılır.\n• Balans kifayət deyilsə, əməliyyat tamamlanmayacaq.\n• Sikkələr almaq üçün Mağaza bölməsindən istifadə edə bilərsiniz.\n\n4. MƏZMUNUN KEYFİYYƏTİ VƏ MƏSULİYYƏT\n\n• Codex müəlliflər tərəfindən hazırlanmış məzmunun keyfiyyətinə görə MƏSULİYYƏT DEYİL.\n• Siz məzmun şikayətlərini dəstək komandasına bildirə bilərsiniz.\n• Platforma uyğun olmayan məzmunu silmək hüququnu özündə saxlayır.';
+
+  @override
+  String get legalLockedContentTitle => 'Bağlı Məzmun və Satınalma Siyasəti';
+
+  @override
+  String get legalNotice => 'Hüquqi Bildiriş';
+
+  @override
+  String get legalRefundContent =>
+      '1. ÜMUMİ QAYTARMA SİYASƏTİ\n\n⚠️ ÇOX ƏHƏMİYYƏTLİ: Codex platformasında satın alınan sikkələr və rəqəmsal məzmunlar QAYTA VERİLMƏYİR.\n\nSəbəblər:\n• Rəqəmsal məzmunun dərhal çatdırılması\n• İstehlak edilmiş məzmun geri qaytarıla bilməz\n• Platformanın əməliyyat davamlılığı\n\n2. GERİ DÖNÜLMƏYƏN MƏHSULLAR\n\n• Sikkə paketləri alınmışdır\n• Kilidi açılmış hekayə fəsilləri\n• Göndərilən məsləhətlər/hədiyyələr\n• İstifadə olunmuş premium funksiyalar\n\n3. Müstəsna HALLAR\n\nSiz yalnız aşağıdakı hallarda pulun geri qaytarılmasını tələb edə bilərsiniz:\n\n• Texniki xəta səbəbindən ikiqat ödəniş edilibsə\n• Satınalma əməliyyatı tamamlanıb, lakin məzmun çatdırılmayıbsa\n• İcazəsiz giriş səbəbiylə hesabınızdan icazəsiz əməliyyat edilərsə\n\n4. GERİ ÖDƏNİLMƏSİ TALAB PROSESİ\n\nİstisna vəziyyətiniz varsa:\n\n• Dəstək komandası ilə əlaqə saxlayın\n• Əməliyyat təfərrüatlarını təqdim edin (tarix, məbləğ, əməliyyat ID)\n• Ekran görüntüləri və sübutlar göndərin\n• 7-14 iş günü ərzində cavab\n\n5. APP STORE / GOOGLE PLAY ÖDƏNİŞLƏRİNİN GERİ ÖDƏNİLMƏSİ\n\n• Coin alışları üçün geri qaytarma sorğuları müvafiq mağazaya (App Store və ya Google Play) edilməlidir.\n• Codex bu mağazaların geri qaytarma siyasətlərinə tabedir.\n• Mağaza siyasətləri fərqli ola bilər.\n\n6. XƏBƏRDARLIĞIMIZ\n\nSatın almadan əvvəl:\n• Nə aldığınızı diqqətlə yoxlayın\n• Sikkə məbləğini və qiymətini yoxlayın\n• Nəzərə alın ki, geri qaytarıla bilməz\n• Suallarınız varsa, əvvəlcə dəstək komandası ilə əlaqə saxlayın';
+
+  @override
+  String get legalRefundTitle => 'Geri qaytarma siyasəti';
+
+  @override
+  String get legalSection => 'Hüquqi';
+
+  @override
+  String get legalSubscriptionContent =>
+      '1. CODEX COIN SİSTEMİ\n\nCoin Codex platformasının virtual valyutasıdır:\n\n• Real pulla alınıb.\n• Kilidlənmiş məzmunun kilidini açmaq üçün istifadə olunur.\n• Müəlliflərə məsləhətlər göndərmək üçün istifadə olunur.\n• Sikkə alışları QAYDIRILMAZ.\n\n2. SİKKƏLƏRİN ALINMASI\n\n• Google Play Store və ya App Store vasitəsilə alınıb.\n• Mobil ödəniş, kredit kartı və ya digər ödəniş üsullarından istifadə edilə bilər.\n• Satın alınan sikkələr dərhal hesabınıza yüklənir.\n\n3. ABUNƏ SİSTEMİ (MÜəlliflər üçün)\n\nMüəlliflər \'Kodex Abunəçi Müəllif\' olmaq üçün müraciət edə bilərlər:\n\n• Platformanın idarə edilməsinin təsdiqi tələb olunur.\n• Abunəçi müəlliflər daha aşağı komissiya dərəcələrindən faydalanırlar.\n• Xüsusi nişanlar və görünmə üstünlükləri təklif edir.\n\n4. Vacib XƏBƏRDARLIQLAR\n\n• Sikkələr real pula çevrilə bilməz (yalnız müəlliflərin qazancı götürülə bilər).\n• Hesabınızı silsəniz, istifadə olunmamış Sikkələr GERİ VERİLMƏYƏCƏK.\n• Coin balansınızın son istifadə tarixi yoxdur.';
+
+  @override
+  String get legalSubscriptionTitle => 'Abunə və sikkə sistemi';
+
+  @override
+  String get legalTableOfContents => 'Mündəricat';
+
+  @override
+  String get legalTaxContent =>
+      '1. İSTİFADƏÇİLƏRİN VERGİ MƏSULİYYƏTİ\n\n⚠️ ƏHƏMİYYƏTLİ: Codex platforması vasitəsilə əldə etdiyiniz BÜTÜN GƏLİRLƏR üçün vergi məsuliyyəti SİZƏ məxsusdur.\n\n• Platforma sizin adınıza vergi bəyannamələri təqdim etmir.\n• Siz yerli vergi qanunvericiliyinə uyğun olaraq qazancınızı bəyan etməlisiniz.\n• Codex vergi konsaltinq xidmətlərini VERMİR.\n\n2. GƏLİR SƏNƏDLƏRİ\n\n• Siz pul kisəsi ekranından əməliyyat tarixçənizi endirə bilərsiniz.\n• Bu sənədlər vergi bəyannaməsi üçün istifadə edilə bilər.\n• Daha ətraflı sənəd sorğuları üçün dəstək komandası ilə əlaqə saxlayın.\n\n3. BEYNƏLXALQ İSTİFADƏÇİLƏR\n\n• Siz ölkənizin vergi qanunlarına əməl etməyə borclusunuz.\n• Codex beynəlxalq vergi qaydalarına görə MƏSULİYYƏT DEYİL.\n• Gəlir əldə etdiyiniz ölkənin qanunlarına uyğun olaraq vergi ödəməli ola bilərsiniz.\n\n4. VERGİ ÖDƏLİLİYİ\n\n• Müəyyən gəlir həddini keçdiyiniz zaman vergi ödəyicisi olmağınız lazım ola bilər.\n• Bu məsələ ilə bağlı yerli vergi idarənizlə və ya maliyyə məsləhətçisi ilə məsləhətləşməyi tövsiyə edirik.\n\n5. PLATFORMA QEYDLƏRİ\n\n• Qanuni tələb olunduqda Codex məlumatları vergi orqanları ilə paylaşa bilər.\n• Bütün əməliyyatlarınız qeydə alınır.\n• Şəffaf və qanuni əməliyyatlar şiddətlə tövsiyə olunur.\n\n6. TÖVSİYƏLƏR\n\n• Daimi gəlir-xərc qeydlərini aparın.\n• Ayrı bir hesabda qazancınızı izləyin.\n• Vergi məsələlərində peşəkar dəstək alın.\n• Qanuni öhdəliklərinizi vaxtında yerinə yetirin.';
+
+  @override
+  String get legalTaxTitle => 'Vergi Məsuliyyəti';
+
+  @override
+  String get legalUserRightsContent =>
+      '1. KVKK VƏ MƏLUMATLARIN MƏXFİLLİYİ\n\nCodex istifadəçi məlumatlarını KVKK (Şəxsi Məlumatların Mühafizəsi Qanunu) və GDPR (Avropa Ümumi Məlumat Mühafizəsi Qaydası) çərçivəsində qoruyur.\n\n• Sizin şəxsi məlumatlarınız şifrələnib\n• İcazəsiz üçüncü tərəflərlə paylaşılmır\n• Təhlükəsiz serverlərdə saxlanılır\n\n2. İSTİFADƏÇİ HÜQUQLARI\n\nİstifadəçi kimi hüquqlarınız:\n\n• Məlumatlarınıza daxil olmaq hüququ\n• Məlumatların korreksiyasını tələb etmək hüququ\n• Məlumatların silinməsini tələb etmək hüququ (\"Unudulmaq hüququ\")\n• Məlumatların daşınması hüququ\n• Avtomatlaşdırılmış qərar qəbul etmə proseslərinə etiraz etmək hüququ\n\n3. MƏLUMATLARIN TOPLANMASI VƏ İSTİFADƏSİ\n\nCodex aşağıdakı məlumatları toplayır:\n\n• Hesab məlumatları (e-poçt, istifadəçi adı)\n• Profil məlumatları (bioqrafiya, şəkil)\n• İstifadə məlumatları (oxu vərdişləri, bəyənmələr)\n• Əməliyyat tarixçəsi (satın almalar, qazanclar)\n\nBu məlumatlar üçün istifadə olunur:\n• Xidmətlərin göstərilməsi və təkmilləşdirilməsi\n• Fərdi tövsiyələr sistemi\n• Təhlükəsizlik və saxtakarlığın qarşısının alınması\n• Qanuni öhdəliklərin yerinə yetirilməsi\n\n4. KİŞİLER\n\n• Platforma istifadəçi təcrübəsini yaxşılaşdırmaq üçün kukilərdən istifadə edir\n• Əsas kukilər: Tətbiq funksionallığı üçün tələb olunur\n• Analitika kukiləri: İstifadə statistikası üçün istifadə olunur\n• Siz kuki seçimlərini parametrlərdən idarə edə bilərsiniz\n\n5. HESABIN SİLİNMƏSİ\n\nİstənilən vaxt hesabınızı silə bilərsiniz:\n\n• Parametrlər > Hesabı Sil seçimindən istifadə edin\n• 30 gün ərzində sağalma mümkündür\n• BÜTÜN məlumatlarınız 30 gündən sonra DAMALI olaraq silinir\n• İstifadə olunmamış Coin balansı QAYTA VERİLMİR\n\n6. MƏLUMATLARIN TƏHLÜKƏSİZLİYİ\n\nCodex məlumatlarınızı qoruyur:\n\n• SSL/TLS şifrələməsindən istifadə\n• Müntəzəm təhlükəsizlik auditlərinin aparılması\n• İcazəsiz girişin monitorinqi və bloklanması\n• Mütəmadi olaraq təhlükəsizlik yeniləmələrinin tətbiqi\n\n7. DƏSTƏK ÜÇÜN BİZİMLE ƏLAQƏ EDİN\n\nMəlumat məxfiliyi və ya istifadəçi hüquqları ilə bağlı suallarınız üçün:\n• Tətbiqdaxili dəstək sistemi\n• E-poçt: support@codexapp.com\n• Məxfilik Siyasəti üçün: Parametrlər > Məxfilik Siyasəti\n\n8. SİYASƏT DƏYİŞİKLİKLƏRİ\n\n• Codex bu hüquqi məlumatı yeniləmək hüququnu özündə saxlayır\n• İstifadəçilər əhəmiyyətli dəyişikliklər barədə məlumatlandırılacaqlar\n• Bu səhifənin müntəzəm nəzərdən keçirilməsi tövsiyə olunur';
+
+  @override
+  String get legalUserRightsTitle =>
+      'İstifadəçi Hüquqları və Məlumat Məxfiliyi';
+
+  @override
+  String get level => 'Səviyyə';
+
+  @override
+  String get librarian => 'KİTABXANÇI';
+
+  @override
+  String get library => 'Kitabxana';
+
+  @override
+  String get libraryChapterShortPrefix => 'Ç.';
+
+  @override
+  String get libraryDeleteAllOfflineConfirm =>
+      'Bütün offline yüklədiyiniz bölmələri silmək?';
+
+  @override
+  String libraryDownloadedSummary(String count, String size) {
+    return '${count}yüklənib • $size';
+  }
+
+  @override
+  String get libraryEmpty =>
+      'Kitabxana boşdur.\nExplore-dan hekayələr əlavə edin!';
+
+  @override
+  String get libraryNav => 'kitabxana';
+
+  @override
+  String get libraryNoHistoryShort => 'Hələ heç bir oxuma tarixi yoxdur.';
+
+  @override
+  String get libraryNoun => 'Kitabxana';
+
+  @override
+  String get libraryTab => 'KİTABXANA';
+
+  @override
+  String get libraryWorm => 'Kitabxana qurdu';
+
+  @override
+  String get libraryWormDesc => 'Kitabxanaya 20 kitab əlavə edildi';
+
+  @override
+  String get liderBenYonetirim => 'Lider - Mən rəhbərlik edirəm';
+
+  @override
+  String get liderlikTablosuYazarlariCesitli =>
+      'The Leaderboard müxtəlif ölçülər əsasında müəllifləri sıralayır:\\n\\n• Word count\\n• Works\\n• Number of readings\\n• Number of chapters\\n• Review score\\n• Number of comments\\n• Number of followers\\n\\nSiz müxtəlif ölçülər seçərək filtr edə bilərsiniz.Top 3 istifadəçi xüsusi olaraq podiumda yer alıb.';
+
+  @override
+  String get like => 'kimi';
+
+  @override
+  String get likeLoginRequired => 'Bəyənmək üçün daxil olmalısınız.';
+
+  @override
+  String get likeVerb => 'kimi';
+
+  @override
+  String likedStoryNotif(String name, String storyTitle) {
+    return '${name}hekayənizi bəyəndi: $storyTitle';
+  }
+
+  @override
+  String get likedYourPost => 'yazınızı bəyəndim';
+
+  @override
+  String get likes => 'Bəyənir';
+
+  @override
+  String get likesCountSuffix => 'Bəyənmələr';
+
+  @override
+  String get likesLabel => 'kimi';
+
+  @override
+  String get likesNoun => 'Bəyənir';
+
+  @override
+  String get linkCopied => 'Link buferə kopyalandı';
+
+  @override
+  String get linkDeRedefinicoEnviado =>
+      'E-poçtuna göndərilən bağlantıyı yenidən qur.Spam qovluğunuzu yoxlayın.';
+
+  @override
+  String get linkZumZurucksetzenAn =>
+      'E-poçtuna göndərilən bağlantı yenidən qurun.Xahiş edirik spam qovluğunuzu yoxlayın.';
+
+  @override
+  String get listNameHint => 'Siyahı Adı (Məs: Kədərli Hekayələr)';
 
   @override
   String get liste => 'Siyahı';
 
   @override
-  String get alinti => 'Sitat';
+  String get listeSilindi => 'Siyahı silindi.';
 
   @override
-  String get kategorilerVeKanallar => 'Kateqoriyalar və Kanallar';
+  String get listenAuthorNote => 'Müəllif qeydinə qulaq asın';
 
   @override
-  String get tartismaBaslatAciklama =>
-      'Fikirlərinizi cəmiyyətlə bölüşün, suallar verin və ya nəzəriyyələri müzakirə edin.';
+  String get listenNow => 'İndi qulaq asın';
 
   @override
-  String get reklamKoduHtmlScript =>
-      'Reklam Kodu (HTML / Skript / Google AdSense)';
+  String get listeyiSil => 'Siyahını sil';
 
   @override
-  String get yayinlaKisaYol => 'tez dərc etmək';
+  String get liveChatHint => 'Mesaj yazın...';
 
   @override
-  String get gundemdekiKonular => 'Trend Mövzular';
+  String get liveLabel => 'CANLI';
 
   @override
-  String get ilkTartismayiSenBaslat =>
-      'Burada hələ heç bir mövzu açılmayıb. Müzakirəyə ilk başlayan siz olun!';
+  String get liveListeners => 'dinləyicilər';
 
   @override
-  String get etiketEkleHint =>
-      'Teqlər əlavə edin (məsələn, #fantaziya, #simvollar)...';
+  String get liveListening => 'Dinləyirəm';
 
   @override
-  String get tartismaIcerigi => 'Müzakirə məzmunu';
+  String get livePreview => 'CANLI ÖNİZLƏMƏ';
 
   @override
-  String get hikayeBagla => 'Hekayə əlavə edin';
+  String get liveReading => 'Siz oxuyursunuz';
 
   @override
-  String get reklamKoduHint =>
-      '<script>...</script> və ya <ins class=\'adsbygoogle\'>...</ins> kodunuzu bura yapışdırın';
+  String get liveReadingTitle => 'Canlı Oxu';
 
   @override
-  String get inceleDetay => 'Araşdırın';
+  String get liveSessionEnded => 'Sessiya başa çatdı';
 
   @override
-  String get sohbetlerdeAra => 'Çatlarda axtar...';
+  String get liveWriteMsg => 'Mesaj yazın...';
 
   @override
-  String get bannerBaslik => 'Banner Başlığı';
+  String get liveYouAreListening => 'Dinləyirəm';
 
   @override
-  String get reklamlariEtkinlestirAciklama =>
-      'Vebsaytda yerli və skript reklam yerləşdirmələrini aktivləşdirir.';
+  String get liveYouAreReading => 'Siz oxuyursunuz';
 
   @override
-  String get saatOnce => 'saat əvvəl';
+  String get llBeDirectedTo => 'Bu, Coin Store-a yönəltiləcəkdir.';
+
+  @override
+  String get loadMore => 'Daha çox yüklə';
+
+  @override
+  String get loading => 'Yüklənir...';
+
+  @override
+  String get localAiAnalyzing =>
+      'Cihazda olan süni intellekt modeli analiz edir...';
+
+  @override
+  String localpriceCoin(String localPrice) {
+    return '$localPrice';
+  }
+
+  @override
+  String localpriceCoins(Object localPrice) {
+    return '${localPrice}Coins';
+  }
+
+  @override
+  String get location => 'YER';
+
+  @override
+  String get locationHint => 'Şəhər, Ölkə';
+
+  @override
+  String get locked => 'QİLİFLİ';
+
+  @override
+  String get lockedChannel => 'Kilidli Kanal (Şifrəli)';
+
+  @override
+  String get lockedChapter => 'Bağlı Fəsil';
+
+  @override
+  String get lockedContentWarning =>
+      'Bu Codex Original məzmunudur. Oxumaq üçün kilidi açmalısınız.';
+
+  @override
+  String get logOut => 'ÇIXIŞ';
+
+  @override
+  String get login => 'Daxil ol';
+
+  @override
+  String loginFailed(String error) {
+    return 'Giriş uğursuz oldu: $error';
+  }
+
+  @override
+  String get loginNeededSubtitle =>
+      'Bu əməliyyatı yerinə yetirmək üçün daxil olmalısınız.';
+
+  @override
+  String get loginNeededTitle => 'Giriş Tələb olunur';
+
+  @override
+  String get loginRequired => 'Zəhmət olmasa daxil olun';
+
+  @override
+  String get loginToViewNotifications =>
+      'Bildirişlərinizə baxmaq üçün daxil olun';
+
+  @override
+  String logoBoyutu(int size) {
+    return 'Logo ölçüsü: ${size}px';
+  }
+
+  @override
+  String get logoReset => 'DEFAULT LOGOYA SIFIRLAYIN.';
+
+  @override
+  String logoSize(int size) {
+    return 'LOGO ÖLÇÜSÜ: ${size}px';
+  }
+
+  @override
+  String get logoUpdated => 'LOGO YENİLƏNİB!';
+
+  @override
+  String get logout => 'ÇIXIŞ';
+
+  @override
+  String get logoutConfirmation => 'Çıxmaq istədiyinizə əminsiniz?';
+
+  @override
+  String get longestChapter => 'ƏN UZUN FƏSİL';
+
+  @override
+  String get lookNow => 'İndi yoxlayın';
+
+  @override
+  String get lordOfWords => 'Sözlərin Rəbbi';
+
+  @override
+  String get lordOfWordsDesc => '100.000-dən çox söz yazdı';
+
+  @override
+  String get loyalReader => 'Sadiq Oxucu';
+
+  @override
+  String get loyalReaderDesc => 'Ardıcıl 7 gün daxil olub';
+
+  @override
+  String get lutfenBirAlintiVeya =>
+      'Zəhmət olmasa sitat və ya tizer mətni daxil edin.';
+
+  @override
+  String get lutfenBirAlintiVeya1 => 'Zəhmət olmasa bir sitat və ya söz yazın.';
 
   @override
   String get lutfenBirBaslikGirin => 'Başlıq daxil edin';
 
   @override
-  String get sponsorlu => 'Sponsorlu';
-
-  @override
-  String get sponsorluIcerik => 'Sponsorlu Məzmun';
-
-  @override
-  String get gorsel => 'Şəkil';
-
-  @override
-  String get kanallardaAra => 'Kanallarda axtar...';
-
-  @override
-  String get sen => 'sən';
-
-  @override
-  String get tartismaBasariylaOlusturuldu => 'Müzakirə uğurla dərc edildi!';
-
-  @override
-  String get oku => 'Oxuyun';
-
-  @override
-  String get tartismaIcerikHint =>
-      'Fikirləriniz nədir? Detalları bura yazın...';
-
-  @override
-  String get hikayeSec => 'Hekayə seçin';
-
-  @override
-  String get tartismaBasligiHint =>
-      'Əsas mövzunu ümumiləşdirən cəlbedici bir başlıq yazın...';
-
-  @override
-  String get sponsorluIcerikAciklama =>
-      'İcmamız üçün seçilmiş tövsiyələr və naşir elanları.';
-
-  @override
-  String get baglantiPanoyaKopyalandi => 'Link buferə kopyalandı!';
-
-  @override
-  String get haftaninYazarlari => 'Həftənin Yazıçıları';
-
-  @override
-  String get egik => 'kursiv';
-
-  @override
-  String get birHataOlustu => 'Xəta baş verdi';
-
-  @override
-  String get teoriVeInceleme => 'Nəzəriyyə və İcmal';
-
-  @override
-  String get yenile => 'Yeniləyin';
-
-  @override
-  String get gorselEkle => 'Şəkil əlavə edin';
-
-  @override
-  String get ayarlarBasariylaKaydedildi =>
-      'Parametrlər uğurla yadda saxlanıldı!';
+  String get lutfenBirHikayeSecin => 'Zəhmət olmasa hekayə seçin.';
 
   @override
   String get lutfenBirIcerikGirin =>
       'Zəhmət olmasa müzakirə məzmununu daxil edin';
 
   @override
-  String get yazarlarYukleniyor => 'Yazıçılar yüklənir...';
+  String get lutfenEnAzBir =>
+      'Zəhmət olmasa başlığı və elan mətnini ən azı bir dildə doldurun.';
 
   @override
-  String get ozelSponsorBannerAyarlari =>
-      'Xüsusi Sponsor / Tanıtım Banner Ayarları';
+  String get lutfenOnceBirDilde =>
+      'Zəhmət olmasa əvvəlcə bir dildə başlıq və mesaj yazın, sonra avtomatik tərcümə edin.';
 
   @override
-  String get sonucBulunamadi => 'Heç bir nəticə tapılmadı';
+  String get maceraVeKesif => 'Macəra və kəşfiyyat';
 
   @override
-  String get ornekBannerAciklama =>
-      'məsələn: Yeni fantaziya seriyamızı indi kəşf edin!';
+  String get magarayaSaklan => 'mağarada gizlənin';
 
   @override
-  String get yeniBirTartismaBaslat => 'Yeni Müzakirə Başlayın';
+  String get magaza => 'MAKAMA';
 
   @override
-  String get iptal => 'Ləğv et';
+  String magazaHatasiResponseerror(Object response) {
+    return 'Store error: $response.error';
+  }
 
   @override
-  String get dakikaOnce => 'dəqiqə əvvəl';
+  String get magazaUrunId => 'MAĞAZA MƏHSUL ID';
+
+  @override
+  String get magazaUrunIdSku => 'Mağaza Məhsul ID-si (SKU)';
+
+  @override
+  String get magicAdventureSchoolUniverses =>
+      'Sehrli, macəra, məktəb və immersiv kainatlar';
+
+  @override
+  String get maincharacters => 'mainCharacters';
+
+  @override
+  String get male => 'Kişi';
+
+  @override
+  String get man => 'Adam';
+
+  @override
+  String get manageAccountSecurityPreferences =>
+      'Hesabınızın təhlükəsizliyini və istifadəçi seçimlərinizi idarə edin.';
+
+  @override
+  String get manageStory => 'İdarə et';
+
+  @override
+  String get manageSubscription => 'Abunəliyi idarə edin';
+
+  @override
+  String get mapAllLocations => 'Bütün Məkanlar';
+
+  @override
+  String get mapCartographyPanel => 'KARTOQRAFİYA PANOSU';
+
+  @override
+  String get mapLoadError => 'Xəritəni yükləmək mümkün olmadı (CORS / Şəbəkə)';
+
+  @override
+  String get mapNoLocationsFound => 'Heç bir yer tapılmadı.';
+
+  @override
+  String get mapPinCastle => 'Qala / Qala';
+
+  @override
+  String get mapPinCity => 'Şəhər / Qəsəbə';
+
+  @override
+  String get mapPinDefault => 'Standart nöqtə';
+
+  @override
+  String get mapPinDungeon => 'Zindan / Zirzəmi';
+
+  @override
+  String get mapPinForest => 'Meşə / Bölgə';
+
+  @override
+  String get mapPinLocationType => 'Məkan növü';
+
+  @override
+  String get mapPinTemple => 'Məbəd / Müqəddəs Ərazi';
+
+  @override
+  String get mapTab => 'Xəritə';
+
+  @override
+  String get marathonActiveEvents => 'Aktiv Hadisələr';
+
+  @override
+  String get marathonComingSoon => 'Böyük marafon noyabrda başlayır!';
+
+  @override
+  String get marathonJoin => 'Qoşulun';
+
+  @override
+  String get marathonJoined => 'Marafona qoşuldunuz! ✍️';
+
+  @override
+  String get marathonLeaderboard => '🏆 Liderlər lövhəsi';
+
+  @override
+  String get marathonNoEvents => 'Hazırda aktiv tədbir yoxdur';
+
+  @override
+  String get marathonRunner => 'Marafon Qaçışçısı';
+
+  @override
+  String get marathonRunnerDesc => '3 saat fasiləsiz oxuyun';
+
+  @override
+  String get marathonStyle => 'Nanowrimo üslubu';
+
+  @override
+  String marathonTarget(int count) {
+    return 'Hədəf: $count sözlər';
+  }
+
+  @override
+  String marathonTargetWords(int target) {
+    return 'Hədəf: $target sözlər';
+  }
+
+  @override
+  String get marathonTitle => 'Yazı Marafonu';
+
+  @override
+  String marathonWordCount(int count) {
+    return '$count sözlər';
+  }
+
+  @override
+  String get marathonWords => 'sözlər';
+
+  @override
+  String get maraton => 'Maraton maratonunu keçirmək.';
+
+  @override
+  String get markAllRead => 'Hamısını oxunmuş kimi qeyd edin';
+
+  @override
+  String get markAllReadSuccess =>
+      'Bütün bildirişlər oxunmuş kimi qeyd edildi.';
+
+  @override
+  String get markAsCompleted => 'Tamamlanmış kimi qeyd edin';
+
+  @override
+  String get markAsOngoing => 'Davam edən kimi qeyd edin';
+
+  @override
+  String markerEklendiformattimerecordingseconds(Object formatTime) {
+    return 'Qeyd etdiyimiz işarə: $formatTime(_recordingSeconds)';
+  }
+
+  @override
+  String markerIndex(int index) {
+    return '${index}marker';
+  }
+
+  @override
+  String get marsGunlukleri => 'Mars xronikaları';
+
+  @override
+  String get masterWriter => 'Usta Yazıçı';
+
+  @override
+  String get matchBenzerOkumaZevklerine =>
+      'Match, oxuma zövqləri oxşar olan digər oxucularla uyğunlaşmağa imkan verən sosial xüsusiyyətdir.Tinder-ə bənzər sürüşmə interfeysi ilə digər istifadəçiləri bəyənə və ya keçə bilərsiniz.Bir qarşılıqlı bəyənmə varsa, uyğunlaşırsınız və birbaşa söhbətə başlaya bilərsiniz.Səfəqədətinizin cinsi və dil kriteriyini filtr parametrləri ilə təyin edə bilərsiniz.';
+
+  @override
+  String get matchBio => 'Bioqrafiya';
+
+  @override
+  String get matchBioHint => 'Uyğunluq profiliniz üçün qısa bio yazın...';
+
+  @override
+  String get matchEveryone => 'Hər kəs';
+
+  @override
+  String get matchFound => '🔥 UYĞUN TAPILDI!';
+
+  @override
+  String get matchModeClosed => 'Matç Rejimi Bağlıdır';
+
+  @override
+  String get matchModeDesc =>
+      'Sizinlə eyni kitabları oxuyan insanlarla tanış olmaq üçün uyğunluq sistemini aktivləşdirin.\n\nŞəkilləriniz və maraqlarınız kartınız kimi çıxış edəcək.';
+
+  @override
+  String get matchProfilePreviewReason => 'Profilə baxış ✨';
+
+  @override
+  String matchScore(int score) {
+    return '%$score Uyğunluq';
+  }
+
+  @override
+  String matchScoreCommon(String common) {
+    return 'Ümumi: $common';
+  }
+
+  @override
+  String get matchScreenTitle => 'Uyğun Ekran';
+
+  @override
+  String matchedWith(String name) {
+    return 'Siz $name ilə uyğunlaşdınız!';
+  }
+
+  @override
+  String get matches => 'Matçlar';
+
+  @override
+  String get matchprofile => 'matchProfile';
+
+  @override
+  String matchprofilesuseridfilenamejpg(Object fileName, Object userId) {
+    return 'match_profiles/$userId/$fileName.jpg';
+  }
+
+  @override
+  String matchserviceSwipesOkumaHatasi(Object e) {
+    return 'Matchservice: error reading swipes (check rules): $e';
+  }
+
+  @override
+  String get matureContent18 => 'Böyüklər üçün Məzmun (18+)';
+
+  @override
+  String get matureContentInfo =>
+      'Bu hekayədə yetkin məzmun (zorakılıq, jarqon və ya seksuallıq) varmı?';
+
+  @override
+  String get max5GenresError => 'Siz 5-ə qədər janr seçə bilərsiniz';
+
+  @override
+  String get maxDistance => 'Maksimum Məsafə';
+
+  @override
+  String maxRecordingTime(String time) {
+    return 'Max $time';
+  }
+
+  @override
+  String get memberAddedSuccessfully => 'Üzv uğurla əlavə edildi!';
+
+  @override
+  String memberCount(int count) {
+    return '$count Üzvlər';
+  }
+
+  @override
+  String get memberDeleteConfirm => 'Bu üzvü silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get memberName => 'ad';
+
+  @override
+  String get memberNameHint => 'Şəxsin adını daxil edin';
+
+  @override
+  String get members => 'ÜZVLƏR';
+
+  @override
+  String get mentionedYou => 'səni qeyd etdi';
+
+  @override
+  String merhabaBenCharacternameBu(Object characterName) {
+    return 'Salam, mən $characterName-dirəm, bu mənim səsimdir.';
+  }
+
+  @override
+  String get mesajIcerigi => 'Mesaj məzmunu';
+
+  @override
+  String get mesajiniz => 'Mesajınız...';
 
   @override
   String get mesajlar => 'Mesajlar';
 
   @override
-  String get toplulukKurallariKisa =>
-      'Hörmətli dildən istifadə edin, spoylerlər barədə xəbərdarlıq edin və müəllif hüquqlarına hörmət edin.';
+  String get mesajlarCodex => 'Mesajlar -Codex';
 
   @override
-  String get ornekBannerBaslik => 'məs.: Həftənin Seçilmiş Kitabı';
+  String get mesajlasmayaBaslamakVeyaYeni =>
+      'Sol paneldən mesajlaşma başlamaq və ya yeni söhbət açmaq üçün istifadə edin.';
 
   @override
-  String get birKanalSecin => 'Kanal seçin';
+  String get message => 'Mesaj';
 
   @override
-  String get reklamAyarlariniKaydet => 'Reklam Ayarlarını yadda saxlayın';
+  String get messageDeleted => 'Bu mesaj silindi';
 
   @override
-  String get bannerHedefBaglanti => 'Banner Hədəf Linki (URL)';
+  String get messageEdited => '(redaktə edilmiş)';
 
   @override
-  String get kanallar => 'Kanallar';
-
-  @override
-  String get reklamlariEtkinlestir => 'Reklamları aktivləşdirin';
-
-  @override
-  String get tartismaBasligi => 'Müzakirə Başlığı';
-
-  @override
-  String get kalin => 'Qalın';
-
-  @override
-  String get hikayeAraHint => 'Hekayə başlığını və ya müəllifi axtarın...';
-
-  @override
-  String get bagliHikaye => 'Əlavə edilmiş Hekayə';
-
-  @override
-  String get yeniBirSohbetBaslatin =>
-      'Oxucu və ya yazıçı ilə söhbətə başlamaq üçün yeni mesaj düyməsini axtarın və ya istifadə edin.';
-
-  @override
-  String get tartismayiYayinla => 'Müzakirəni dərc edin';
-
-  @override
-  String get profil => 'Profil';
-
-  @override
-  String get yazarlikTavsiyesi => 'Yazı Məsləhəti';
-
-  @override
-  String get kod => 'Kod';
-
-  @override
-  String get reklamYonetimi => 'Reklam İdarəetmə';
-
-  @override
-  String get dusunceleriniTopluluklaPaylas =>
-      'Fikirlərinizi, nəzəriyyələrinizi və ya suallarınızı cəmiyyətlə bölüşün...';
-
-  @override
-  String get reklamYonetimiAciklama =>
-      'Veb saytdakı reklam və sponsor yerlərini konfiqurasiya edin.';
-
-  @override
-  String get toplulukKurallari => 'İcma Qaydaları';
-
-  @override
-  String get hikayeHakkinda => 'Hekayə haqqında';
-
-  @override
-  String get bannerAciklama => 'Banner Təsviri';
-
-  @override
-  String get bannerGorselUrl => 'Banner Şəkli URL';
-
-  @override
-  String get direktMesajlar => 'Birbaşa Mesajlar';
-
-  @override
-  String get kesfet => 'Araşdırın';
-
-  @override
-  String get birSohbetSecin => 'Söhbət seçin';
-
-  @override
-  String get pulseSixtyLanguagesLiterature => '60 Dildə Ədəbiyyat';
-
-  @override
-  String get pulseAudioStoriesAndNarration => 'Səsli Hekayə və Nəql';
-
-  @override
-  String get pulseInteractiveAndCoAuthored => 'İnteraktiv və Çoxmüəllifli';
-
-  @override
-  String get pulseWriterAndReaderClubs => 'Yazıçı və Oxucu Klubları';
-
-  @override
-  String get appleSignInAdminTitle => 'Apple ilə Giriş';
-
-  @override
-  String get appleSignInAdminSubtitle =>
-      'Veb və mobil istifadəçilər üçün Apple ilə giriş seçimini göstərin və ya gizlədin.';
-
-  @override
-  String get secureAuthNote =>
-      'Təhlükəsiz və şifrəli giriş • Məxfiliyiniz qorunur';
-
-  @override
-  String get kitapKulubu => 'Kitab Klubu';
-
-  @override
-  String get yazarlikTavsiyeleri => 'Yazıçılıq Məsləhətləri';
-
-  @override
-  String get karakterAnalizi => 'Xarakter Analizi';
-
-  @override
-  String get evrenTasarimi => 'Dünya Quruculuğu';
-
-  @override
-  String get sesliHikayeler => 'Səsli Hekayələr';
-
-  @override
-  String get codexUyesi => 'Codex Üzvü';
-
-  @override
-  String get tartisma => 'Müzakirə';
-
-  @override
-  String get tumAkis => 'Bütün Axın';
-
-  @override
-  String get populerVeTrend => 'Populyar və Trend';
-
-  @override
-  String get benimBasliklarim => 'Mənim Başlıqlarım';
-
-  @override
-  String get okur => 'Oxucu';
-
-  @override
-  String get anladim => 'ANLADIM';
-
-  @override
-  String get baglantiyiKopyala => 'Linki kopyalayın';
-
-  @override
-  String get tartisBaglantiKopyalandi => 'Müzakirə linki kopyalandı!';
-
-  @override
-  String get buYorumuSilmekIstediginize =>
-      'Bu şərhi silmək istədiyinizə əminsiniz?';
-
-  @override
-  String get yorumuSil => 'Şərhi sil';
-
-  @override
-  String get userProfileNotFoundDesc =>
-      'Axtardığınız istifadəçi profili mövcud deyil və ya silinib.';
-
-  @override
-  String get accountDeleted => 'Hesab silinib';
-
-  @override
-  String get accountDeletedDesc =>
-      'Bu istifadəçi hesabını silib və ya hesab artıq aktiv deyil.';
-
-  @override
-  String get yazaraAboneOl => 'Müəllifə abunə olun';
-
-  @override
-  String get jetonPaketleri => 'Sikkə paketləri';
-
-  @override
-  String get codyBaglantisiKopyalandi => 'Cody\'s linki kopyalandı!';
-
-  @override
-  String get seckinIcerik => 'Premium məzmun';
-
-  @override
-  String get yazarProfilineGit => 'PROFİLƏ GET';
-
-  @override
-  String get kayitliKitaplar => 'Saxlanmış hekayələr';
-
-  @override
-  String get kutuphanemdeAraHint => 'Kitabxanada axtar (başlıq, müəllif)...';
-
-  @override
-  String get sonEklenenler => 'Son əlavə olunanlar';
-
-  @override
-  String get sonOkunanlar => 'Son oxunanlar';
-
-  @override
-  String get dilVeBolge => 'Dil və Region';
-
-  @override
-  String get gorselIipucu => 'Şəkil məsləhəti';
-
-  @override
-  String get galeriyiAc => 'Qalereyanı aç';
-
-  @override
-  String get versiyon => 'Versiya';
-
-  @override
-  String get bugunKatildin => 'Bu gün qoşuldunuz';
-
-  @override
-  String get bugunKatildi => 'Bu gün qoşuldu';
-
-  @override
-  String get henuzHicbirYazaraAboneDegilsiniz =>
-      'Hələ heç bir müəllifə abunə deyilsiniz.';
-
-  @override
-  String get sevdiginizYazarlariDesteklemekIcin =>
-      'Sevdiyiniz müəllifləri dəstəkləmək üçün onlara abunə ola bilərsiniz.';
-
-  @override
-  String get toplamAbonelik => 'Ümumi abunəliklər';
-
-  @override
-  String get sizeOzelAvantajlar => 'Sizə xüsusi üstünlüklər:';
-
-  @override
-  String get bolumOkundu => 'fəsil oxundu';
-
-  @override
-  String get kararSorusu => 'Qərar sualı';
-
-  @override
-  String get kararSorusuOrnek => 'Məs: Sara qapını açmalıdırmı?';
-
-  @override
-  String get henuzAbonenizBulunmuyor => 'Hələ abunəçiniz yoxdur.';
-
-  @override
-  String get satinAlAction => 'SATIN AL';
-
-  @override
-  String get tumunuSatinAl => 'Bütün fəsilləri satın al';
-
-  @override
-  String get tumBolumleriTekSeferdeAc => 'Bütün fəsilləri birdəfəlik açın';
-
-  @override
-  String get tumBolumlerAcildi => 'Bütün fəsillər açıldı! 🎉';
-
-  @override
-  String get fiyatlandirmaGuncellendi => 'Qiymətləndirmə uğurla yeniləndi! 🎉';
-
-  @override
-  String get premiumBolumlerUcretDuzenle =>
-      'Fəsillər və toplu kilid açma qiymətlərini təyin edin';
-
-  @override
-  String get yetersizBakiyeHata =>
-      'Kifayət qədər balans yoxdur və ya xəta baş verdi.';
-
-  @override
-  String get readAction => 'Oxu';
-
-  @override
-  String get inceleAction => 'Bax';
-
-  @override
-  String get yeniListeOlustur => 'Yeni siyahı yaradın';
-
-  @override
-  String get koleksiyonOlusturuldu => 'Kolleksiya yaradıldı!';
-
-  @override
-  String get listeyiSil => 'Siyahını sil';
-
-  @override
-  String get listeSilindi => 'Siyahı silindi.';
-
-  @override
-  String get inLibrary => 'Kitabxanada';
-
-  @override
-  String get addToLibrary => 'Kitabxanaya əlavə et';
-
-  @override
-  String get harikaExclamation => 'Əla!';
-
-  @override
-  String get abonelereSunulanAvantajlar => 'Abunəçilər üçün üstünlüklər:';
-
-  @override
-  String get toplamAbone => 'Ümumi abunəçilər';
-
-  @override
-  String get communityNewsHeadline => 'İcma Nəbzi';
-
-  @override
-  String get communityLiveBadge => 'CANLI';
-
-  @override
-  String communityUserJoined(String name) {
-    return '$name Codex-ə qoşuldu! Xoş gəldin! 🎉';
+  String messageInRoomHint(String roomName) {
+    return 'Mesaj $roomName...';
   }
 
   @override
-  String communityFirstStoryPublished(String name, String title) {
-    return '$name ilk kitabını nəşr etdi: «$title» 📚';
+  String get messagePinned => 'Mesaj bərkidildi';
+
+  @override
+  String get messageUnpinned => 'Mesaj sancaqdan çıxarıldı';
+
+  @override
+  String get messages => 'Mesajlar';
+
+  @override
+  String get messagesTab => 'Mesajlar';
+
+  @override
+  String metinCikarmaHatasiE(Object e) {
+    return 'Mətn çıxarışında səhv: $e';
   }
 
   @override
-  String communityNewStoryPublished(String name, String title) {
-    return '$name yeni bir hekayə paylaşdı: «$title» ✨';
+  String get metinKopyalandi => 'Mətn kopyalandı';
+
+  @override
+  String get metricFollower => 'İzləyici';
+
+  @override
+  String get metricRating => 'Reytinq';
+
+  @override
+  String get metricReads => 'Oxuyur';
+
+  @override
+  String get metricWord => 'Söz';
+
+  @override
+  String get micPermissionRequired => 'Mikrofon icazəsi tələb olunur';
+
+  @override
+  String get micSettings => 'Mikrofon Parametrləri';
+
+  @override
+  String get microphonePermissionRequired => 'Mikrofon icazəsi tələb olunur';
+
+  @override
+  String get minWithdrawLimit => 'Minimum geri çəkilmə limiti';
+
+  @override
+  String get minWithdrawLimitShort => 'Min. geri çəkilmək';
+
+  @override
+  String get minute => 'Minutadan sonra.';
+
+  @override
+  String get minutes => 'Dəqiqələr';
+
+  @override
+  String get minutesAbbr => 'Minutadan sonra.';
+
+  @override
+  String minutesLabel(int minutes) {
+    return '$minutes dəqiqə';
   }
 
   @override
-  String communityStoryTrending(String title) {
-    return '«$title» indi trendlərdədir! 🔥';
+  String missingFieldsListMsg(String fields) {
+    return 'Yoxuyan sahələr: $fields';
   }
 
   @override
-  String get communityJustNow => 'Bayaq';
+  String get missingLink => 'Çatışmayan Link';
 
   @override
-  String get communityViewAction => 'Bax';
+  String get moderasyonBasvuru => 'Moderasiya və tətbiq';
 
   @override
-  String get differentExperiences => 'Fərqli Təcrübələr';
+  String get moderationSettings => 'Moderasiya Parametrləri';
 
   @override
-  String get interactiveStoriesTitle => 'İnteraktiv Hekayələr';
+  String get monetizationAndResponsibilities =>
+      'Pul qazanmaq, satınalma və öhdəliklər';
 
   @override
-  String get interactiveStoriesSubtitle =>
-      'Qərarlarınla sonluğu sən müəyyən et';
+  String get monospaceFont => 'Tək fəza';
 
   @override
-  String get interactiveStoriesBadge => 'Seçim Sənindir';
+  String get monthlyRank => 'Aylıq Reytinq';
 
   @override
-  String get duetStoriesTitle => 'Duet Hekayələr';
-
-  @override
-  String get duetStoriesSubtitle => 'İki müəllif, tək bir əfsanə';
-
-  @override
-  String get duetStoriesBadge => 'Ortaq Yazı';
-
-  @override
-  String dailyReadingStreak(int count) {
-    return '$count Günlük Oxuma Seriyası';
-  }
-
-  @override
-  String dailyGoalProgress(int current, int target) {
-    return 'Bu gün $current/$target dəq oxundu • Əla gedirsən!';
-  }
-
-  @override
-  String get dailyQuoteTitle => 'GÜNÜN SİTATI';
-
-  @override
-  String get quoteSampleText =>
-      '“Sözlər göydəki ulduzlar kimidir; təkcə parıldayır, lakin bir araya gəldikdə kainat yaradırlar.”';
-
-  @override
-  String get quoteAuthor => 'Codex Ədəbiyyat Klubu';
-
-  @override
-  String get quoteStory => 'Ulduzların Pıçıltısı';
-
-  @override
-  String shareProfileMessage(String name, String username, String url) {
-    return '$name (@$username) profilini Codex-də nəzərdən keçirin:\n$url';
-  }
-
-  @override
-  String get channelTitle => 'Kanal';
+  String get monthlySubscriptionFeeCodex =>
+      'Aylıq abunə haqqı (Codex qadağası):';
 
   @override
   String monthlySupportCoins(int price) {
@@ -12237,157 +8611,1176 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get confirmUpper => 'TƏSDİQ ET';
+  String get months => 'ay';
+
+  @override
+  String monthsSubscribedOther(String months) {
+    return '${months}a abunə';
+  }
+
+  @override
+  String monthsSubscribedSelf(String months) {
+    return '${months}a abunə';
+  }
+
+  @override
+  String get moodExciting => 'Həyəcanlı';
+
+  @override
+  String get moodFunny => 'Gülməli';
+
+  @override
+  String get moodMysterious => 'Sirli';
+
+  @override
+  String get moodRelaxing => 'Sakitləşdirici';
+
+  @override
+  String get moodRomantic => 'Romantik';
+
+  @override
+  String get moodSad => 'Kədərli';
+
+  @override
+  String get moodScary => 'Qorxulu';
+
+  @override
+  String get moodTagAction => '#action';
+
+  @override
+  String get moodTagCalm => '#calm';
+
+  @override
+  String get moodTagComedy => '#komediya';
+
+  @override
+  String get moodTagHorror => '#horror';
+
+  @override
+  String get moodTagMystery => '#mystery';
+
+  @override
+  String get moodTagRomance => '#romance';
+
+  @override
+  String get moodTagSad => '#sad';
+
+  @override
+  String get morRuya => 'Bənövşəyi yuxu';
+
+  @override
+  String get moreFamilyTrees => 'Daha çox';
+
+  @override
+  String get mostActive => 'ƏN AKTİV';
+
+  @override
+  String get mostCommentedChapter => 'EN ÇOX ŞƏRH EDİLƏN FƏSİL';
+
+  @override
+  String get mostLikedChapter => 'Ən çox bəyənilən fəsil';
+
+  @override
+  String get mostPopularWork => 'Ən Populyar İş';
+
+  @override
+  String get mostRatedChapter => 'ƏN REYTİNLİ FƏSİL';
+
+  @override
+  String get mostReadAndDiscussedStories =>
+      'Cəmiyyətin ən çox oxuduğu və danışdığı hekayələr';
+
+  @override
+  String get motorBaslatilamadi => '(Mühərrik başlamadı)';
+
+  @override
+  String munakasaAramaHatasiE(Object e) {
+    return 'Argument axtarışında səhv: $e';
+  }
+
+  @override
+  String get murdum => 'Plum';
+
+  @override
+  String get mustLogin => 'Daxil olmalısınız';
+
+  @override
+  String get muteNotifications => 'Bildirişləri susdurun';
+
+  @override
+  String get muteUser => 'Səssiz';
+
+  @override
+  String get mutluDonus => 'Xoşbəxt qayıdış';
+
+  @override
+  String get muzikBittiVeDurdu => 'Musiqi bitdi və dayandı.';
+
+  @override
+  String muzikCalmaHatasiE(Object e) {
+    return 'Musiqi oynatma səhvi: $e';
+  }
+
+  @override
+  String get muzikJustaudioIleBaslatildi => 'Musiqi just_audio ilə başladı.';
+
+  @override
+  String get muzikManuelOlarakDurduruldu => 'Musiqi əl ilə dayandırıldı.';
+
+  @override
+  String get muzikServisiKullanilamiyorAtlaniyor =>
+      'Musiqi xidməti mövcud deyil - atlayıldı.';
+
+  @override
+  String get muzikZatenCaliyor => 'Musiqi artıq səslənir.';
+
+  @override
+  String get myCollections => 'Kolleksiyalarım';
+
+  @override
+  String get myLibrary => 'MƏNİM KİTABXANAM';
+
+  @override
+  String get myPosts => 'Postlarım';
+
+  @override
+  String get myProfile => 'Profilim';
+
+  @override
+  String get mySubscribers => 'Abunəçilərim';
+
+  @override
+  String get mySubscribersDesc => 'Abunəçilərinizə baxın';
+
+  @override
+  String get mySubscriptionsTitle => 'Abunəliklərim';
+
+  @override
+  String nameProfilCodex(Object name) {
+    return '$name- Profil -Codex';
+  }
+
+  @override
+  String get narrationBasariylaYuklendi => 'Narrasiya uğurla yüklənib!';
+
+  @override
+  String get narrationPublishedDesc => 'Hekayənin dərc edilmiş təsviri';
+
+  @override
+  String get narrationPublishedTitle => 'Hekayə nəşr olundu';
+
+  @override
+  String narrationShareAtPosition(
+      String storyTitle, String chapterTitle, String position, String link) {
+    return '$storyTitle-$chapterTitle\n$position-dən dinləyin:\n$link';
+  }
+
+  @override
+  String get narrationUploadError => 'Yükləmə uğursuz oldu';
+
+  @override
+  String get narrationUploadSuccess => 'Uğurla yükləndi!';
+
+  @override
+  String get narrationUploading => 'Hekayə yüklənir...';
+
+  @override
+  String narratorLabel(String name) {
+    return 'Səsləndirən: $name';
+  }
+
+  @override
+  String get nasilYapilir => 'Necə?';
+
+  @override
+  String get nearby => 'Yaxınlıqda';
+
+  @override
+  String get net => 'xalis';
+
+  @override
+  String get netEarnings => 'Xalis mənfəət:';
+
+  @override
+  String get netGelirYazaraKalan => 'Təmiz gəlir (müəllifə qalan)';
+
+  @override
+  String get netKazanc => 'Təmiz qazanclar';
+
+  @override
+  String get netProfit => 'Xalis MƏNFƏT';
+
+  @override
+  String netearnedCoins(Object netEarned) {
+    return '${netEarned}Coins';
+  }
+
+  @override
+  String get newAdult => 'Yeni Yetkin';
+
+  @override
+  String get newAudioChapter => 'Yeni Audio Fəsil';
+
+  @override
+  String get newAudioChapterTitle => 'Yeni Audio Fəsil';
+
+  @override
+  String get newBadge => 'YENİ';
+
+  @override
+  String get newChapter => 'Yeni Fəsil';
+
+  @override
+  String newChapterNotif(String storyTitle) {
+    return 'Yeni Fəsil';
+  }
+
+  @override
+  String get newChapterPrefix => 'Yeni Fəsil:';
+
+  @override
+  String get newDiscussion => 'YENİ MÜZAKİRƏ';
+
+  @override
+  String get newEntry => 'Yeni Giriş';
+
+  @override
+  String get newFollower => 'Yeni İzləyici 🎉';
+
+  @override
+  String newFollowerNotif(String name) {
+    return '$name sizi izləməyə başladı.';
+  }
+
+  @override
+  String get newInlineCommentTitle => 'Yeni Daxil Şərh 💬';
+
+  @override
+  String get newLabel => 'YENİ';
+
+  @override
+  String get newLikeTitle => 'Yeni Like!';
+
+  @override
+  String get newMatchGreeting => 'Bu Match var! Salam deyin 👋';
+
+  @override
+  String get newNotif => 'Yeni';
+
+  @override
+  String get newPassword => 'Yeni Parol';
+
+  @override
+  String get newPopupAnnouncement => 'Yeni Popup Elanı';
+
+  @override
+  String get newProfileFrameUnlocked => 'Yeni profil çərçivəsi açıldı!';
 
   @override
   String get newReadingListTitle => 'Yeni Oxuma Siyahısı';
 
   @override
-  String get enterListNameHint => 'Siyahı adını daxil edin...';
+  String get newReleases => 'Yeni Əlavələr';
 
   @override
-  String get addFirstBoardPhoto => 'İlk Şəklini / Lövhəni Əlavə Et';
+  String get newReplyLabel => 'Yeni Cavab';
 
   @override
-  String get codysTeasersTitle => 'CODYS TANITIMLARI';
+  String get newShiningAuthorsOfCommunity =>
+      'Cəmiyyətin yeni parlaq yazıçıları';
 
   @override
-  String get followingStatus => 'İzlənilir';
+  String get newStory => 'Yeni Hekayə';
 
   @override
-  String get followAction => 'İzlə';
+  String get newprofileimage => 'newProfileImage';
 
   @override
-  String get ratingUpper => 'XAL';
+  String get nextBook => 'Növbəti Kitab';
 
   @override
-  String get savedUpper => 'YADDAŞDA';
-
-  @override
-  String get authorsNoteUpper => 'MÜƏLLİFİN QEYDİ';
-
-  @override
-  String get showLess => 'Daha Az';
-
-  @override
-  String get readMore => 'Davamını Oxu';
-
-  @override
-  String charactersCountNoun(int count) {
-    return '$count personaj';
-  }
-
-  @override
-  String get vibeDarkAtmosphere => 'Qaranlıq Atmosfer';
-
-  @override
-  String get vibeTimeTravel => 'Zaman Səyahəti';
-
-  @override
-  String get vibeEmotionalDepth => 'Duyğusal Dərinlik';
-
-  @override
-  String get vibeMysteryIntrigue => 'Sirr & Maraq';
-
-  @override
-  String get vibeFastPaced => 'Sürətli Temp';
-
-  @override
-  String get vibeEpicMagic => 'Epik Sehr';
-
-  @override
-  String get vibeImmersiveStory => 'Sürükleyici Nəql';
-
-  @override
-  String get vibeUniqueWorld => 'Özgün Kainat';
-
-  @override
-  String get storyVibesUpper => 'OXU ATMOSFERİ';
-
-  @override
-  String get characterThoughtsUpper => 'QƏHRƏMANIN DÜŞÜNCƏLƏRİ';
-
-  @override
-  String get tableOfContentsUpper => 'MÜNDƏRİCAT';
-
-  @override
-  String get searchChaptersTooltip => 'Fəsillərdə Axtar';
-
-  @override
-  String get sortNewestFirst => 'Yenidən Köhnəyə';
-
-  @override
-  String get sortOldestFirst => 'Köhnədən Yeniyə';
-
-  @override
-  String get searchChapterHint => 'Fəsil adı və ya nömrəsi axtar...';
-
-  @override
-  String get noMatchingChapters => 'Uyğun fəsil tapılmadı';
-
-  @override
-  String get audioUpper => 'SƏSLİ';
+  String get nextChapter => 'NÖVBƏTİ FƏSİL';
 
   @override
   String get nextUpper => 'NÖVBƏTİ';
 
   @override
-  String readingTimeRemaining(int minutes) {
-    return '$minutes dəq oxu qaldı';
+  String get nightMode => 'Gecə rejimi';
+
+  @override
+  String get nightTheme => 'Gecə';
+
+  @override
+  String get no => 'yox';
+
+  @override
+  String get noAccessibleMembersFound => 'Heç bir daxilolma üzvü tapılmadı.';
+
+  @override
+  String get noAccountSignup => 'Hesabınız yoxdur? Qeydiyyatdan keçin';
+
+  @override
+  String get noAudienceData => 'Tamaşaçı məlumatları kifayət deyil.';
+
+  @override
+  String get noBadgesYet => 'Hələ heç bir nişan alınmayıb.';
+
+  @override
+  String get noBioYet => 'Hələ bioqrafiya əlavə edilməyib.';
+
+  @override
+  String get noBlockedUsers => 'Bloklanmış istifadəçilər yoxdur.';
+
+  @override
+  String get noBookmarks => 'Hələ əlfəcin yoxdur.';
+
+  @override
+  String get noChannels => 'Hələ kanal yoxdur. Bir yaradın!';
+
+  @override
+  String get noChapters => 'Hələ fəsil yoxdur.';
+
+  @override
+  String get noChaptersAdded => 'HƏLƏ HEÇ BÖLÜM ƏLAVƏ EDİLMƏMİŞDİR.';
+
+  @override
+  String get noCharactersYet => 'Hələ heç bir simvol əlavə edilməyib.';
+
+  @override
+  String get noChatHistory => 'Tarix yoxdur. Salam deyin! 👋';
+
+  @override
+  String get noChoiceNodes => 'Seçim yoxdur';
+
+  @override
+  String get noCoAuthorsYet => 'Hələ həmmüəllif yoxdur.';
+
+  @override
+  String get noCollectionsYet => 'Hələ kolleksiya yoxdur.';
+
+  @override
+  String get noComments => 'Hələ şərh yoxdur.';
+
+  @override
+  String get noCommentsYet => 'Hələ şərh yoxdur.';
+
+  @override
+  String get noCompletedStories => 'Hələ tamamlanmış hekayələriniz yoxdur.';
+
+  @override
+  String get noContentYet => 'Hələ heç bir məzmun əlavə edilməyib.';
+
+  @override
+  String get noDailyData => 'Hələ gündəlik məlumat yoxdur.';
+
+  @override
+  String get noData => 'Məlumat yoxdur';
+
+  @override
+  String get noDataFound => 'Heç bir məlumat tapılmadı.';
+
+  @override
+  String get noDelete => 'Xeyr, Sil';
+
+  @override
+  String get noDescription => 'Təsvir yoxdur.';
+
+  @override
+  String get noDiscoverContent => 'Hələ kəşf ediləcək məzmun yoxdur.';
+
+  @override
+  String get noDiscussionFound => 'Uyğun müzakirə tapılmadı.';
+
+  @override
+  String get noDiscussions => 'Burada sakit. Səssizliyi poz!';
+
+  @override
+  String get noDrafts => 'Qaralama tapılmadı.';
+
+  @override
+  String get noEmail => 'E-poçt YOXDUR';
+
+  @override
+  String get noEntriesYet => 'Hələ giriş yoxdur.';
+
+  @override
+  String get noEventsYet => 'Hələ tədbir yoxdur.';
+
+  @override
+  String get noFactionsYet => 'Hələ heç bir fraksiya əlavə edilməyib.';
+
+  @override
+  String get noFamilyTreesYet => 'Hələ ailə ağacları yaradılmayıb.';
+
+  @override
+  String get noFeedback => 'Hələ mesaj yoxdur.';
+
+  @override
+  String get noInlineComments =>
+      'Hələ daxili şərh yoxdur. Əlavə etmək üçün mətn seçin!';
+
+  @override
+  String get noInternetOrStoryNotFound => 'İnternet və ya hekayə tapılmadı.';
+
+  @override
+  String get noListsYet => 'Hələ siyahılarınız yoxdur.';
+
+  @override
+  String get noMapYet => 'Hələ heç bir dünya xəritəsi yüklənməyib.';
+
+  @override
+  String noMatchesFilter(String gender) {
+    return '$gender daxilində uyğunluq yoxdur';
   }
 
   @override
-  String get bookCompletedMessage => 'Kitab tamamlandı! 🎉';
+  String get noMatchesLeft => 'Uyğunluq Qalmadı';
 
   @override
-  String get readingProgressUpper => 'OXU PROQRESİ';
+  String get noMatchesYet => 'Hələ uyğunluq yoxdur.';
 
   @override
-  String reviewsCount(int count) {
-    return '$count rəy';
+  String get noMatchingChapters => 'Uyğun fəsil tapılmadı';
+
+  @override
+  String get noMembers => 'Üzv tapılmadı';
+
+  @override
+  String get noMembersYet =>
+      'Bu ağacda hələ üzv yoxdur.\nTəsisçisini əlavə etməklə başlayın.';
+
+  @override
+  String get noMessagesYet => 'Hələ mesaj yoxdur.';
+
+  @override
+  String get noNarrations => 'Hələ heç bir rəvayət yoxdur';
+
+  @override
+  String get noNotifications => 'Hələ bildiriş yoxdur.';
+
+  @override
+  String get noNotificationsToDelete => 'Silinəcək bildiriş yoxdur.';
+
+  @override
+  String get noNotificationsYet => 'Hələ bildiriş yoxdur.';
+
+  @override
+  String noOneInCat(String category) {
+    return '$category-da heç kim tapılmadı.';
   }
 
   @override
-  String get rateAndReview => 'Hekayəni Qiymətləndir';
+  String get noOneLeft => 'Hələlik heç bir matç qalmayıb.';
 
   @override
-  String get rateAndReviewUpper => 'QİYMƏTLƏNDİR';
+  String get noOptionForReader =>
+      'Burada oxucu üçün heç bir seçim əlavə edilməyib.';
 
   @override
-  String get rateAndReviewDesc =>
-      'Hekayə haqqındakı fikirlərini oxucularla bölüş.';
+  String get noOptions => 'Seçim yoxdur';
 
   @override
-  String get writeReviewHint => 'Rəyini buraya yaz...';
+  String get noPackagesAdd => 'PAKET YOXDUR. ƏLAVƏ (+)';
 
   @override
-  String get reviewSharedSuccess => 'Rəyiniz paylaşıldı!';
+  String get noPendingNarrations => 'Gözləyən rəvayətlər yoxdur';
 
   @override
-  String get submitReviewUpper => 'RƏYİ GÖNDƏR';
+  String get noPendingRequests => 'GÖZLƏNƏN MÜRACİƏT YOXDUR.';
 
   @override
-  String get reReadUpper => 'YENİDƏN OXU';
+  String get noPinnedMessages => 'Saxlanmış mesaj yoxdur.';
 
   @override
-  String continueFromChapter(int chapter, int pct) {
-    return 'FƏSİL $chapter-DƏN DAVAM ET ($pct%)';
+  String get noPinsYet => 'Hələ heç bir sancaq əlavə edilməyib.';
+
+  @override
+  String get noPlaylists => 'Siyahınız yoxdur.';
+
+  @override
+  String get noPremiumStoriesYet => 'Hələ premium hekayələr yoxdur';
+
+  @override
+  String get noPublicPlaylists => 'Bu istifadəçi üçün açıq siyahı yoxdur.';
+
+  @override
+  String get noPublicReadingLists => 'Bu istifadəçi üçün açıq siyahı yoxdur.';
+
+  @override
+  String get noReadingData => 'Hələ oxuma məlumatları yoxdur.';
+
+  @override
+  String get noReadingLists => 'Hələ oxu siyahıları yaradılmayıb.';
+
+  @override
+  String get noReadingListsCreated => 'Siz hələ heç bir siyahı yaratmamısınız.';
+
+  @override
+  String get noRecommendations => 'Hələ tövsiyə yoxdur.';
+
+  @override
+  String get noRecordFound => 'HEÇ QEYD TAPILMADI.';
+
+  @override
+  String get noRelationsYet =>
+      'Hələ heç bir xarakter əlaqələri əlavə edilməyib.';
+
+  @override
+  String get noRequests => 'MÜRACİƏT YOXDUR.';
+
+  @override
+  String get noResults => 'Nəticə yoxdur.';
+
+  @override
+  String noResultsFor(String query) {
+    return '\"$query\" üçün nəticə yoxdur';
   }
 
   @override
-  String get readersAlsoRead => 'Bunu Oxuyanlar Bunu da Oxudu';
+  String get noResultsFound => 'Heç bir nəticə tapılmadı';
 
   @override
-  String angelInvestorSuccess(String title) {
-    return 'Təbriklər! $title hekayəsinin rəsmi Mələk İnvestoru oldunuz!';
+  String get noSavedTeasers => 'Siz hələ heç bir yazı saxlamamısınız.';
+
+  @override
+  String get noStories => 'Hələ hekayə yoxdur.';
+
+  @override
+  String get noStoriesFound => 'Hekayə tapılmadı.';
+
+  @override
+  String noStoriesInCat(String category) {
+    return '\'$category\' içində hekayə yoxdur.';
   }
 
   @override
-  String get angelInvestorFailed =>
-      'Sponsorluq tamamlanmadı. Balans kifayət etməyə bilər.';
+  String get noStoriesYet => 'Hələ heç bir hekayəniz yoxdur.';
 
   @override
-  String get tierGold => 'Qızıl';
+  String get noStoryNeeded =>
+      'Yazınızı hekayə ilə əlaqələndirməyə ehtiyac yoxdur.';
+
+  @override
+  String get noSummary => 'Xülasə yoxdur.';
+
+  @override
+  String get noTransactions => 'Hələ əməliyyat yoxdur.';
+
+  @override
+  String get noTrending => 'Hələ trend yoxdur';
+
+  @override
+  String get noTrendingTags => 'Hələ trend teqləri yoxdur';
+
+  @override
+  String get noUsersFound => 'İstifadəçi tapılmadı.';
+
+  @override
+  String get noVoiceNotes => 'Hələ səs qeydləri yoxdur';
+
+  @override
+  String get noWorksYet => 'Hələ heç bir əsər paylaşılmayıb.';
+
+  @override
+  String get nodeContent => 'Hekayə məzmunu';
+
+  @override
+  String get nodeContentHint =>
+      'Hekayənin bu hissəsində nə baş verir? Səhnəni təsvir edin...';
+
+  @override
+  String get nodeEditor => 'Node Redaktoru';
+
+  @override
+  String get nodeIsEnd => 'Bu SON nöqtədir?';
+
+  @override
+  String get nodeIsEndDesc =>
+      'Seçilərsə, heç bir seçim verilmir və hekayə burada bitir.';
+
+  @override
+  String nodeOptions(int count) {
+    return 'Seçimlər: $count';
+  }
+
+  @override
+  String get nodeStartStart => 'Yenidən başla';
+
+  @override
+  String get nodeTitle => 'Node Başlığı';
+
+  @override
+  String get nodeTitleHint => 'Məsələn: Qaranlıq Meşə';
+
+  @override
+  String nodeTransitions(int count) {
+    return 'Addım $count';
+  }
+
+  @override
+  String get nodes => 'Düyünlər';
+
+  @override
+  String get noiseReduction => 'Səs-küyün azaldılması';
+
+  @override
+  String get nope => 'Xeyr';
+
+  @override
+  String get normalBolumUcreti => 'Normal hissə haqqı';
+
+  @override
+  String get notEnoughChaptersForAnalysis =>
+      'Təhlil üçün kifayət qədər fəsil yoxdur.';
+
+  @override
+  String get notSet => 'Qurulmayıb';
+
+  @override
+  String get notSignedInError => 'Qeyd olunmamışdır';
+
+  @override
+  String get notSpecified => 'Müəyyən edilməyib';
+
+  @override
+  String get notifChannelMessagesDesc =>
+      'Yeni şəxsi mesaj xəbərdarlıqları üçün yüksək prioritetli kanal.';
+
+  @override
+  String get notifChannelMessagesTitle => 'Mesaj xəbərdarlıqları';
+
+  @override
+  String get notifMentionedTitle => 'Səni qeyd etdilər';
+
+  @override
+  String notifNewChapterBody(String chapterTitle) {
+    return '${chapterTitle}artıq çıxıb!';
+  }
+
+  @override
+  String notifNewChapterTitle(String storyTitle) {
+    return '$storyTitle- yeni bir fəsil!';
+  }
+
+  @override
+  String notifNewStoryBody(String author, String storyTitle) {
+    return '${author}yeni bir hekayə dərc etdi: $storyTitle';
+  }
+
+  @override
+  String notifNewStoryTitle(String storyTitle) {
+    return 'Yeni hekayə: $storyTitle';
+  }
+
+  @override
+  String get notificationSettings => 'Bildiriş Parametrləri';
+
+  @override
+  String get notifications => 'Bildirişlər';
+
+  @override
+  String notificationsDeletedSuccess(int count) {
+    return '$count bildirişləri silindi.';
+  }
+
+  @override
+  String get notificationsSeoDesc => 'Codex Bildirişlər və Əlaqə Mərkəzi.';
+
+  @override
+  String get notificationsSubtitle =>
+      'Hekayələriniz, oxunan qarşılıqlı əlaqələr və icma elanları üzrə fəaliyyət';
+
+  @override
+  String get notificationsTitle => 'Bildirişlər';
+
+  @override
+  String get nowPlaying => 'İNDİ OYNAYIR';
+
+  @override
+  String get oGeceSokakLambalari =>
+      'Həmin gecə küçə işıqları söndürülmədi, amma qaranlıq hər zamankindən daha kəskin idi.';
+
+  @override
+  String get oGeceSokakLambalari1 =>
+      'Həmin gecə küçə işıqları söndürülmədi, lakin qaranlıq hər zamankindən daha kəskin idi.';
+
+  @override
+  String get oGeceSokakLambalari2 =>
+      'Həmin gecə küçə işıqları söndürülmədi, lakin qaranlıq hər zamankindən daha kəskin idi.';
+
+  @override
+  String get odayiYenidenAdlandir => 'Otağın adının dəyişdirilməsi';
+
+  @override
+  String get odemeler => 'Ödənişlər';
+
+  @override
+  String get offline => 'Oflayn';
+
+  @override
+  String get offlineMode => 'Oflayn rejim';
+
+  @override
+  String get offlineSelectChapter => 'Oflayn Rejim: Zəhmət olmasa fəsil seçin.';
+
+  @override
+  String get offlineStatus => 'Oflayn';
+
+  @override
+  String get offlineSyncError => 'Oflayn data sinxronizasiyası alınmadı.';
+
+  @override
+  String get offlineWarning => 'İnternet və hekayə endirilmədi.';
+
+  @override
+  String get ogle => 'Axşam saatı';
+
+  @override
+  String get oglu => 'Oğlan Oğlan';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
+  String get oku => 'Oxuyun';
+
+  @override
+  String get okumaAlaniGenisligi => 'Oxuma sahəsinin eni';
+
+  @override
+  String get okumaDeneyiminiziBirUst =>
+      'Oxuma təcrübənizi növbəti səviyyəyə qaldırın';
+
+  @override
+  String get okumaEkranindaAracCubugundaki =>
+      'Oxuma ekranının vasitə zolağında olan səsli səsləyici simvoluna tıklayaraq oxu rejimini açmaq olar.Tədbir sizə bölməni səslə oxuyur.Oxu sürətini və səs həddini tənzimləyə bilərsiniz.Öz irəliləyişiniz avtomatik olaraq saxlanılır.';
+
+  @override
+  String get okumaEkranindaBirMetin =>
+      'Oxuma ekranında uzun basaraq bir mətn seçin, sonra';
+
+  @override
+  String get okumaEkranininAltKismindaki =>
+      'Oxu ekranının altındakı şərh simgesinə tıklayaraq epizodla bağlı şərh verə bilərsiniz.Mətndən bir bənd seçə və birbaşa həmin bölmədə bir şərh buraxın.';
+
+  @override
+  String get okumaHizi => 'Oxuma sürəti';
+
+  @override
+  String get okumaModuTercihi => 'Oxuma rejimi üstünlük';
+
+  @override
+  String get okumaStat => 'Oxumaq vaxtı';
+
+  @override
+  String get okumakIcinGirisYapin => 'Oxumaq üçün daxil olun';
+
+  @override
+  String get okumayaHazirMisin => 'Oxumağa hazırsınızmı?';
+
+  @override
+  String get okunmaOrani => 'Oxuma dərəcəsi';
+
+  @override
+  String get okur => 'Oxucu';
+
+  @override
+  String get okurunSecimineGoreVaracagi =>
+      'Oxucunun seçimindən asılı olaraq 2 fərqli son yazın.';
+
+  @override
+  String get okurunYapabilecegi2Farkli =>
+      'Oxucunun edə biləcəyi 2 fərqli qərarı siyahıya alın.';
+
+  @override
+  String get okuyucuKitleniziEtkilesimleriVe =>
+      'Oxuculara, qarşılıqlı əlaqələrinizə və hekayənizin böyümə xəritəsinə baxın.';
+
+  @override
+  String get okuyucuReaksiyonlariDuygu => 'Oxucunun reaksiyaları (hisslər)';
+
+  @override
+  String get okuyucuSayfasi => 'Reader səhifə';
+
+  @override
+  String get okuyucuSeviyeGruplariRpg => 'Oxucu səviyyəsi qrupları (rpg)';
+
+  @override
+  String get okuyuculariCezbedecekKisaBir =>
+      'Oxuculara təsir edəcək qısa bir təsvir yazın.Bu hekayənizin nümunəvi mətnidir...';
+
+  @override
+  String get okuyuculariCezbedecekKisaBirAciklamaYazin =>
+      'Oxuculara təsir etmək üçün qısa bir təsvir yazın.Bu hekayənizin nümunəvi mətnidir...';
+
+  @override
+  String get okuyucularinDikkatiniCekecekVurucu =>
+      'Oxucuların diqqətini cəlb edəcək bir cümlə və ya sitat yazın.';
+
+  @override
+  String get okuyucularinDikkatiniCekecekVurucuBirCumle =>
+      'Oxuculara cəlb etmək üçün diqqəti cəlb edən bir cümlə və ya sitat yazın.';
+
+  @override
+  String get oldPassword => 'Köhnə Şifrə';
+
+  @override
+  String get oldumSenHangiKaraktersin => 'Hansı bir personajsan? # Codex';
+
+  @override
+  String get onDeviceAiSummary => '🤖 Cihaz Daxili AI Xülasəsi';
+
+  @override
+  String onPlandaMesajAlindi(Object message) {
+    return 'Message received in foreground: $message.notification?.title';
+  }
+
+  @override
+  String get onYourProfileScreen => 'Profil ekranınızda vurun.';
+
+  @override
+  String get onayladiginizdaBelirtilenMiktarCuzdaninizdan =>
+      'təsdiqlədikdən sonra müəyyən edilmiş məbləğ cüzdanınızdan çıxarılacaq və dəstəkiniz birbaşa müəllifə çatır!';
+
+  @override
+  String get onceAnalizEderim => 'İlk olaraq təhlil edirəm';
+
+  @override
+  String get onceki => 'Əvvəlki məqam';
+
+  @override
+  String get oneLastStep => 'Son bir addım! 🎉';
+
+  @override
+  String get oneWay => 'Bir yol';
+
+  @override
+  String get onemliBilgilendirme => '️ mühüm informasiya';
+
+  @override
+  String get ongoing => 'Davam edir';
+
+  @override
+  String get onizleTest => 'Önizləmə (Sınaq)';
+
+  @override
+  String get online => 'ONLAYN';
+
+  @override
+  String get onlineNow => 'Onlayn';
+
+  @override
+  String get onlineStatus => 'Onlayn';
+
+  @override
+  String get onlyAdminsCanPost => 'Yalnız adminlər yaza bilər.';
+
+  @override
+  String get onlyAdminsCanPostInRoom =>
+      'Bu otaqda yalnız adminlər paylaşım edə bilər.';
+
+  @override
+  String get openAction => 'Açıq';
+
+  @override
+  String get optionNotLinked =>
+      'Bu seçim hələ heç bir node ilə əlaqələndirilməyib!';
+
+  @override
+  String get optionTextHint => 'Məsələn: Meşənin dərinliyinə gedin';
+
+  @override
+  String get options => 'Seçimlər';
+
+  @override
+  String get or => 'və ya';
+
+  @override
+  String get originalSerisiHikayelerindeBazi =>
+      'Əsas seriya hekayələrinin bəzi fəsillərinin kilidli olması mümkündür.Bu hissələri sikkələr xərcləyərək aça bilərsiniz.Kilidli bir hissəyə vurduğunuzda, tələb olunan sikkələrin miqdarı göstərilir.Əgər kifayət qədər vəsaitiniz yoxdursa, Coin Store-a gedin.';
+
+  @override
+  String get orijinal => 'Əsl';
+
+  @override
+  String get ornBolum4 => 'Məsələn: 4-cü fəsil';
+
+  @override
+  String get ornBolum4tenDiyalog =>
+      'Məsələn, 4-cü fəsildən unudulmaz bir dialoq...';
+
+  @override
+  String get ornCodex32Buyuk => 'Məsələn: Codex 3.2 Əsas Yeniləmə!';
+
+  @override
+  String get ornHarikaHaber => 'Məsələn: Əla xəbər! 🌸';
+
+  @override
+  String get ornIncele => 'Məsələn: Baxış';
+
+  @override
+  String get ornYeniBolumYayinlandi =>
+      'Məsələn: Yeni bölüm yayımlandı, indi oxuyun! 📖✨';
+
+  @override
+  String get ornekAlintiEkle => '🎲 Nümunə Sitat əlavə edin';
+
+  @override
+  String get ornekBannerAciklama =>
+      'məsələn: Yeni fantaziya seriyamızı indi kəşf edin!';
+
+  @override
+  String get ornekBannerBaslik => 'məs.: Həftənin Seçilmiş Kitabı';
+
+  @override
+  String get ornekYeniBolumlere1 =>
+      'Məsələn: yeni epizodlara 1 həftə erkən giriş, xarakterin adını çəkmək hüququ...';
+
+  @override
+  String get ortKalmaSuresi => 'Avg. dwell time';
+
+  @override
+  String get ortakYazarAraEkle => 'Search & add co-authors';
+
+  @override
+  String get ortakliktanCikar => 'Tərəfdaşlıqdan çıxın';
+
+  @override
+  String get ortalamaBegeniHikaye => 'Orta bəyənmələr / hekayələr';
+
+  @override
+  String get ortalamaOkumaSuresi => 'ORTA OXUMA VAXTI';
+
+  @override
+  String get ortalamaOkunmaHikaye => 'ORTA OXUMALAR / HEKAYƏLƏR';
+
+  @override
+  String get other => 'Digər';
+
+  @override
+  String get otherLoginOptions => 'Digər Giriş Seçimləri';
+
+  @override
+  String get otomatikTaslakOlusturur => 'Qaralamaları avtomatik yaradır';
+
+  @override
+  String get overview => 'Ümumi baxış';
+
+  @override
+  String get owner => 'Sahibi';
+
+  @override
+  String get oynatilacakDosyaBulunamadi =>
+      'Oynamaq üçün heç bir fayl tapılmadı';
+
+  @override
+  String get oynatmaHatasiE => 'Oynatma xətası';
+
+  @override
+  String get oyunuzBasariylaKaydedildiHikayenin =>
+      'Səsiniz uğurla qeydə alındı! Hekayənin taleyi müəyyənləşdirilir.';
+
+  @override
+  String get ozelAbonelikSistemiIle =>
+      'Xüsusi abunə sistemi ilə gəlir əldə etməyə başlayın.';
+
+  @override
+  String get ozelBirArkaPlan =>
+      'Fərdi fon şəklini yükləyin və ya rəng gradientlərini fərdiləşdirin.';
+
+  @override
+  String get ozelBirArkaPlanFotografiYukleyin =>
+      'Özəl bir fon foto yükləyin və ya rəng gradiyentlərini özelleştirin.';
+
+  @override
+  String get ozelKoleksiyonlar => 'Xüsusi kolleksiyalar';
+
+  @override
+  String get ozelLinkBasligi => 'Adətənki bağlantı adı';
+
+  @override
+  String get ozelLinkUrl => 'Adətəndaş bağlantısı URL-i';
+
+  @override
+  String get ozelLinkUrlHttps => 'Adətəndaş bağlantısı URL (https://...)';
+
+  @override
+  String get ozelSponsorBannerAyarlari =>
+      'Xüsusi Sponsor / Tanıtım Banner Ayarları';
+
+  @override
+  String get ozet => 'SÜZƏMƏT';
+
+  @override
+  String get ozetBlurb => 'Summary / blurb';
+
+  @override
+  String get ozetHizliAksiyon => 'Summary & fast action';
+
+  @override
+  String get ozgurluk =>
+      'azadlıq azadlıq azadlıq azadlıq azadlıq azadlıq azadlıq azadlıq azadlıq azadlıq azad';
+
+  @override
+  String get packageDeleteWarning => 'BU PAKET MAĞAZADDAN SİLİNƏCƏK.';
+
+  @override
+  String get paidRequests => 'ÖDƏNİLMİŞ SORAQLAR';
+
+  @override
+  String get paraCekmeTalepleri => 'Çıxış tələbləri';
+
+  @override
+  String get paraKazanmaSatinAlma => 'Pul qazanmaq, satınalma və öhdəliklər';
+
+  @override
+  String get paraKazanmaSatinAlmaVeSorumluluklar =>
+      'Əmək, alqı-satqılar və məsuliyyətlər';
+
+  @override
+  String paragrafIndex1(int index) {
+    return 'Paragraf # $index';
+  }
+
+  @override
+  String get paragraph => 'Paraqraf';
+
+  @override
+  String paragraphRecordingLabel(int index) {
+    return '$index paraqrafı üçün səs yazısı';
+  }
+
+  @override
+  String get paragraphindex => 'paragraphIndex';
+
+  @override
+  String paragraphsidxtotaldwell(Object idx) {
+    return 'paragraphs.$idx.totalDwell';
+  }
+
+  @override
+  String paragraphsidxviews(Object idx) {
+    return 'paragraphs.$idx.views';
+  }
+
+  @override
+  String paragraphslastactiveparagraphdropoffs(Object lastActiveParagraph) {
+    return 'paragraphs.$lastActiveParagraph.dropOffs';
+  }
+
+  @override
+  String paragraphslengthParagraf(Object paragraphs) {
+    return '$paragraphs.length paragraph';
+  }
+
+  @override
+  String get parazitFiltresi => 'Bu səs-küy filter';
+
+  @override
+  String get pasif => 'PASSİV';
+
+  @override
+  String get password => 'parol';
+
+  @override
+  String get passwordLengthError => 'Ən azı 6 simvol.';
+
+  @override
+  String get passwordMismatch => 'Parollar uyğun gəlmir';
+
+  @override
+  String get passwordRequired => 'Parol tələb olunur';
+
+  @override
+  String get passwordUpdated => 'Parol uğurla yeniləndi';
+
+  @override
+  String get passwordWrong => 'Yanlış parol';
+
+  @override
+  String get passwordsDoNotMatch => 'Parollar uyğun gəlmir.';
+
+  @override
+  String get patron => 'Patron';
+
+  @override
+  String get patronDesc => 'Müəllifi sikkələrlə dəstəklədi';
+
+  @override
+  String get pay => 'Ödəmək';
+
+  @override
+  String get payAction => 'ÖDƏ';
+
+  @override
+  String get paylas => 'Paylaşmaq';
+
+  @override
+  String paylasimHatasiE(Object e) {
+    return 'Paylaşma səhvi: $e';
+  }
+
+  @override
+  String paylasiminaYorumYaptiCommenttext(Object commentText) {
+    return '$commentText';
+  }
+
+  @override
+  String get paylastiginBirSeyiBegendi => 'Paylaşdığınız bir şey bəyəndi';
+
+  @override
+  String get paylastiginBirSeyiBegendi1 => 'Paylaşdığınız bir şeyi bəyəndim. ]';
+
+  @override
+  String get paymentError => 'Ödəniş xətası';
+
+  @override
+  String get paymentFailed => 'Ödəniş alınmadı.';
+
+  @override
+  String get paymentMethodHint => 'Ödəniş metodunu seçin və ya əlavə edin';
+
+  @override
+  String get paymentMethodInfo => 'Ödəniş metodu haqqında məlumat';
+
+  @override
+  String get paymentSuccess => 'ÖDƏNİŞ Uğurlu.';
+
+  @override
+  String get payments => 'ÖDƏNİŞLƏR';
+
+  @override
+  String get pdfExportDesc => 'Hekayəni oflayn oxuyun';
+
+  @override
+  String get pdfExportTitle => 'PDF olaraq yükləyin';
+
+  @override
+  String get pdfGenerateError => 'PDF yaratmaq mümkün olmadı';
+
+  @override
+  String get pdfGenerating => 'PDF yaradılır...';
+
+  @override
+  String get pendingNarrationsEmpty => 'Gözləyən rəvayətlər yoxdur';
+
+  @override
+  String percentValueLabel(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get perdePitch => 'Pitch';
+
+  @override
+  String get performansMetrikleri => 'PERFORMANS METRIKALARI';
+
+  @override
+  String get perkPatronBadge =>
+      'Rəylərdə və profildə parıldayan xüsusi Patron Nişanı';
 
   @override
   String get perkPatronWall =>
@@ -12398,56 +9791,157 @@ class AppLocalizationsAz extends AppLocalizations {
       'Müəllifdən xüsusi \'Gizli Epiloq / Pərdəarxası\' girişi';
 
   @override
-  String get perkPatronBadge =>
-      'Rəylərdə və profildə parıldayan xüsusi Patron Nişanı';
+  String get personalityTraits => 'Şəxsiyyət xüsusiyyətləri';
 
   @override
-  String becomePatronWithCoins(int coins) {
-    return '$coins Codex Coin ilə Dəstəkçi Ol';
+  String get phenomenon => 'FENOMEN';
+
+  @override
+  String get photoDeleted => 'Foto silindi.';
+
+  @override
+  String get photoMessage => '📷 Şəkil';
+
+  @override
+  String get photoMessage2 => '📸 Şəkil';
+
+  @override
+  String get photoSent => '📸 Şəkil göndərildi';
+
+  @override
+  String photoUploadError(String error) {
+    return 'Foto yükləmə səhvi: $error';
   }
 
   @override
-  String get exploreSubtitle =>
-      'Hekayələri, dünyaları və müəllifləri kəşf edin';
+  String get photosMax5 => 'Şəkillər (Maks. 6)';
 
   @override
-  String get popularGenres => 'Məşhur Janrlar';
+  String get pickCategory => 'Kateqoriya seçin';
 
   @override
-  String get genresCountSuffix => 'Janr';
+  String get pickClubStoryOptional => 'Pick klub hekayəsi (opsional)';
 
   @override
-  String get curatedBadge => 'Seçilmiş';
+  String get pickColor => 'Rəng seçin';
 
   @override
-  String get topTenBadge => 'TOP 10';
+  String get pinDescription => 'Məkan Təsviri';
 
   @override
-  String get trendingRankBadge => 'TREND';
+  String get pinMessage => 'Pin Mesajı';
 
   @override
-  String get storyCountUnit => 'əsər';
+  String get pinTitle => 'Məkan Adı';
 
   @override
-  String get codexOriginalBadge => 'CODEX ORİJİNAL';
+  String pinnedBy(String senderName) {
+    return '$senderName tərəfindən bərkidildi';
+  }
 
   @override
-  String get newReleases => 'Yeni Əlavələr';
+  String get pinnedMessages => 'Saxlanmış Mesajlar';
 
   @override
-  String get popularAuthors => 'Məşhur Müəlliflər';
+  String get pioneerBadge => 'Pioner';
 
   @override
-  String get anonymousUser => 'Anonim';
+  String get pioneerBadgeDesc => 'Codex-in erkən üzvü';
 
   @override
-  String get newBadge => 'YENİ';
+  String platformHatasiMuzikE(Object e) {
+    return 'Platform səhv (müğənni): $e';
+  }
 
   @override
-  String get chapterDecisionPoll => 'FƏSİL SONU QƏRAR SORĞUSU';
+  String get platformIstatistikleri => 'Platform statistikası';
+
+  @override
+  String get platformKurallariKullanimKosullari =>
+      'Platforma qaydaları, istifadə şərtləri və məxfilik siyasəti.';
+
+  @override
+  String get platformKurallariKullanimKosullariVeGizlilik =>
+      'Platformanın qaydaları, istifadə şərtləri və məxfilik siyasəti.';
+
+  @override
+  String get platformOzeti => 'Platform summary';
+
+  @override
+  String get platformPayi30 => 'Platform payı (30%)';
+
+  @override
+  String get platformRulesTermsPrivacy =>
+      'Platforma qaydaları, istifadə şərtləri və məxfilik siyasəti.';
+
+  @override
+  String platformfeeCoins(Object platformFee) {
+    return '-$platformFee Sikkələr';
+  }
+
+  @override
+  String get playAgainDiff => 'Fərqli Seçimlərlə Yenidən Oynayın';
+
+  @override
+  String playerDisposeHatasiE(Object e) {
+    return 'Player dispose error: $e';
+  }
+
+  @override
+  String get playlistNameHint => 'Siyahı Adı (Məs: Ən Yaxşı Qorxu Hekayələri)';
+
+  @override
+  String get pleaseEnterChapterTitle => 'Zəhmət olmasa fəsil adını daxil edin';
+
+  @override
+  String get pleaseLogin => 'Zəhmət olmasa daxil olun.';
+
+  @override
+  String get pleaseRecordAudio => 'Zəhmət olmasa audio yazın';
+
+  @override
+  String get pleaseSelectAChannel => 'Lütfən, kanal şəkli seçin';
+
+  @override
+  String get podcastAudioStudioHeader => 'Audio studiyası // rec';
+
+  @override
+  String podcastDefaultAudioTitle(String title) {
+    return 'Audio fəsli: $title';
+  }
+
+  @override
+  String get podcastDefaultRecordingName => 'Audio qeydə alınması';
+
+  @override
+  String get podcastPauseAction => 'Pause';
+
+  @override
+  String get podcastRecBadge => 'REC';
+
+  @override
+  String get podcastStudio => 'Podcast studiyası';
+
+  @override
+  String get podcastStudyosuHikayeniziSesli =>
+      'Podcast Studio, hekayənizi audio ilə qeyd etməyə imkan verən peşəkar bir vasitədir.Audio qeyd edə, pozula, işarə qoya, sürətini tənzimləyə və qeydini redaktə edə bilərsiniz.Qızıqlanmış səslər hekayənin hissələrinə səs narratiyası kimi əlavə edilə bilər.';
+
+  @override
+  String get podcastTarzi => 'podcast üslubu';
+
+  @override
+  String get points => 'XALLAR';
+
+  @override
+  String get pollBadge => 'Sorğulu';
 
   @override
   String get pollClosed => 'Başa çatdı';
+
+  @override
+  String pollOptionNumbered(String number) {
+    return '${number}seçimi';
+  }
 
   @override
   String pollSubtitleDesc(int count) {
@@ -12460,37 +9954,4051 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get endOfChapterPollTitle => 'Fəsil Sonu Qərar / Təxmin Sorğusu';
+  String get popularAuthors => 'Məşhur Müəlliflər';
 
   @override
-  String get addEndOfChapterPoll => 'Fəsil Sonu Sorğusu Əlavə Et';
+  String get popularFeed => 'Populyar Yem';
 
   @override
-  String get endOfChapterPollDesc =>
-      'Oxucular fəslin sonunda hekayənin gedişatına səs versin.';
+  String get popularGenres => 'Məşhur Janrlar';
+
+  @override
+  String get popularSearches => 'Populyar Axtarışlar';
+
+  @override
+  String get popularTags => 'Populyar Teqlər';
+
+  @override
+  String get popularTopics => 'Populyar Mövzular';
+
+  @override
+  String get popularTrend => 'MƏŞHUR VƏ TRENDLİ';
+
+  @override
+  String get populer => 'HƏBƏRLƏR';
+
+  @override
+  String populerAkisHatasiE(Object e) {
+    return 'Populyar Yayım xətası: $e';
+  }
+
+  @override
+  String get populerVeTrend => 'Populyar və Trend';
+
+  @override
+  String get populerYazarlar => 'Populyar müəlliflər';
+
+  @override
+  String get popupActionUrl => 'Fəaliyyət Linki (URL - Könüllü)';
+
+  @override
+  String get popupActiveDays => 'Göstərilmə müddəti';
+
+  @override
+  String get popupAllPlatforms => 'Bütün Platformalar';
+
+  @override
+  String get popupAnnouncements => 'Popup elanları';
+
+  @override
+  String get popupAnnouncementsDesc =>
+      'Tətbiq və veb işə salındıqda istifadəçilərə göstərilən xüsusi elan popuplarını idarə edin.';
+
+  @override
+  String get popupAutoTranslateAll => 'Bütün Dillərə Tərcümə edin';
+
+  @override
+  String get popupAutoTranslateSuccess =>
+      '✨ 13 dilə uğurla avtomatik tərcümə edildi! Nəzərdən keçirmək üçün tabları yoxlayın.';
+
+  @override
+  String get popupButtonText => 'Düymə Mətni';
+
+  @override
+  String get popupClicks => 'Kliklər';
+
+  @override
+  String get popupCtr => 'Klikləmə dərəcəsi (CTR)';
+
+  @override
+  String get popupDeleteConfirm => 'Bu elanı silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get popupImageUrl => 'Banner Şəkli URL (İstəyə görə)';
+
+  @override
+  String get popupInspectNow => 'İndi Yoxlayın';
+
+  @override
+  String get popupMessage => 'Elan Mesajı';
+
+  @override
+  String get popupNewUpdateUpper => 'Yeni yeniləmə';
+
+  @override
+  String popupNewUpdateWithVersion(String version) {
+    return 'Yeni UPDATE · v $version';
+  }
+
+  @override
+  String get popupNoAnnouncements =>
+      'Hələ heç bir pop-up elanı əlavə edilməyib.';
+
+  @override
+  String get popupOnlyMobile => 'Yalnız Mobil';
+
+  @override
+  String get popupOnlyWeb => 'Yalnız Veb';
+
+  @override
+  String get popupPlatform => 'Hədəf Platforması';
+
+  @override
+  String get popupPreview => 'Önizləmə';
+
+  @override
+  String get popupPreviewMode => 'Önizləmə Rejimi (Admin Testi)';
+
+  @override
+  String get popupPublishNow => 'İndi dərc et';
+
+  @override
+  String get popupRemainingDays => 'Qalan Müddət';
+
+  @override
+  String get popupResetStats => 'Statistikanı sıfırlayın';
+
+  @override
+  String get popupResetStatsConfirm =>
+      'Statistik sayğacları sıfırlamaq istədiyinizə əminsiniz?';
+
+  @override
+  String get popupStatistics => 'Statistika';
+
+  @override
+  String get popupStoreTestLabel => 'Mağazanın sınağı:';
+
+  @override
+  String get popupTitle => 'Elanın Başlığı';
+
+  @override
+  String get popupUnlimited => 'Limitsiz / Qeyri-müəyyən';
+
+  @override
+  String get popupViews => 'Baxışlar';
+
+  @override
+  String get portuguese => 'portuqal';
+
+  @override
+  String get postSaved => 'Post saxlanıldı!';
+
+  @override
+  String get postUnsaved => 'Post yadda saxlanılanlardan silindi.';
+
+  @override
+  String get postUpdated => 'Post yeniləndi!';
+
+  @override
+  String get poweredByCodex => 'Codex ilə təchiz edilmişdir';
+
+  @override
+  String get preferNotToSay => 'Deməməyə üstünlük verin';
+
+  @override
+  String get premium => 'Əlavə qiymət.';
+
+  @override
+  String get premiumActivated => 'Premium üzvlük aktivləşdirildi! 🎉';
+
+  @override
+  String get premiumActive => 'AKTİV';
+
+  @override
+  String get premiumActiveBody =>
+      'Codex Premium üzvlüyünüz uğurla aktivləşdirildi. Təşəkkürlər!';
+
+  @override
+  String get premiumActiveTitle => 'Premium Aktiv! 🌟';
+
+  @override
+  String get premiumAvantajlari => 'Premium faydalar';
+
+  @override
+  String get premiumBenefit => 'Limitsiz oxumaq və yazmaq';
+
+  @override
+  String get premiumBenefits => 'Premium faydalar';
+
+  @override
+  String get premiumBolumlerUcretDuzenle =>
+      'Fəsillər və toplu kilid açma qiymətlərini təyin edin';
+
+  @override
+  String get premiumCTA => 'Yoxlayın';
+
+  @override
+  String get premiumEserinizBulunmuyor => 'Sizdə mükafatlı iş yoxdur';
+
+  @override
+  String premiumExpiryDate(String date) {
+    return 'Bitmə vaxtı: $date';
+  }
+
+  @override
+  String get premiumFeatureBadge => 'Eksklüziv premium nişan';
+
+  @override
+  String get premiumFeatureMonthlyCoins => 'Hər ay 45 Codex Coins';
+
+  @override
+  String get premiumFeatureNoAds => 'Reklamsız təcrübə';
+
+  @override
+  String get premiumListening => 'Premium Dinləmə';
+
+  @override
+  String get premiumMembership => 'Premium Üzvlük';
+
+  @override
+  String get premiumOnly => 'Yalnız Premium';
+
+  @override
+  String premiumStatusCheckFailed(Object e) {
+    return 'Premium status yoxlaması uğursuz oldu: $e';
+  }
+
+  @override
+  String get premiumSubscription => 'Codex premium';
+
+  @override
+  String get premiumSubscriptionProductNot =>
+      'Premium abunə məhsulunu tapmadıq';
+
+  @override
+  String get premiumUyeliginizAktif => 'Premium üzvlüyünüz aktivdir!';
+
+  @override
+  String get premiumexpirydate => 'premiumExpiryDate';
+
+  @override
+  String get premiumprovider => 'premiumProvider';
+
+  @override
+  String get prevChapter => 'ƏVVƏLKİ FƏSİL';
+
+  @override
+  String get previewAction => 'Önizləmə';
+
+  @override
+  String get price => 'Qiymət';
+
+  @override
+  String priceCoinAy(String price) {
+    return '${price}Qazıntılar/ay';
+  }
+
+  @override
+  String priceCoinay(Object price) {
+    return '${price}Coin/month';
+  }
+
+  @override
+  String get priceHint => 'QİYMƏT (TL) (MƏS: 39,99)';
+
+  @override
+  String pricingApproxDiscountCoins(String price) {
+    return '~$price Coins';
+  }
+
+  @override
+  String pricingBulkDiscountBadge(String discount) {
+    return '$discount% bulk';
+  }
+
+  @override
+  String pricingCoinsLower(String price) {
+    return '${price}Coins';
+  }
+
+  @override
+  String pricingCoinsPerChapterBadge(String price) {
+    return '${price}COINS / CH';
+  }
+
+  @override
+  String pricingCoinsUpper(String price) {
+    return '${price}sikkələri';
+  }
+
+  @override
+  String get pricingOriginalCatalog => 'Original katalog';
+
+  @override
+  String get primaryColor => 'Əsas Rəng';
+
+  @override
+  String get privacyPolicy => 'Məxfilik siyasəti';
+
+  @override
+  String get privacyPolicyContent =>
+      'MƏXFİLLİK SİYASƏTİ VƏ MƏLUMATLARIN QORUNMASI\nSon yeniləmə: 27 dekabr 2026-ci il\n\n1. GİRİŞ\nCodex (\"Tətbiq\", \"Biz\"), istifadəçilərimizin (\"İstifadəçi\", \"Siz\") məxfiliyini qorumağa sadiqdir. Bu Məxfilik Siyasəti mobil tətbiqimizdən istifadə etdiyiniz zaman şəxsi məlumatlarınızın necə toplandığını, emal edildiyini, saxlandığını və paylaşıldığını ətraflı izah edir.\n\n2. MƏLUMAT TOPLANIB\nXidmətlərimizi təmin etmək və təkmilləşdirmək üçün biz aşağıdakı məlumat növlərini toplayırıq:\n\nA. Təqdim etdiyiniz məlumat:\n• Hesab Məlumatı: E-poçt ünvanı, İstifadəçi adı, Parol (şifrələnmiş) və qeydiyyat zamanı təqdim olunan Profil Şəkili.\n• İstifadəçi Məzmunu (UGC): Yazılan hekayələr, kitablar, fəsil məzmunu, şərhlər, daxili şərhlər və yaradılmış oxu siyahıları.\n• Ünsiyyət: Dəstək komandamızla yazışmalar.\n\nB. Avtomatik Toplanan Məlumat:\n• Cihaz Məlumatı: Cihaz modeli, əməliyyat sistemi versiyası, unikal cihaz identifikatorları (Cihaz ID), IP ünvanı.\n• İstifadə Məlumatı: Oxuma müddəti, baxılan səhifələr, kliklər, qarşılıqlı əlaqə və proqramdaxili naviqasiya tarixçəsi.\n• Məkan Məlumatı: Ümumi yer məlumatları (ölkə/şəhər səviyyəsi) analitika üçün istifadə edilə bilər (dəqiq GPS izləmə yoxdur).\n\n3. MƏLUMATLARIN İSTİFADƏ MƏQSƏDİ\nToplanmış məlumatları aşağıdakı məqsədlər üçün istifadə edirik:\n• Xidmət Təminatı: Əsas funksiyaları təmin etmək (hekayələri oxumaq/yazmaq).\n• Fərdiləşdirmə: Maraqlarınıza uyğun kitabları tövsiyə etmək və müvafiq reklamları göstərmək üçün.\n• Təhlükəsizlik: Fırıldaqçılığın qarşısını almaq üçün spam məzmununu bloklayın və hesaba girişi təhlükəsiz edin.\n• Analitika: Tətbiq performansını ölçmək və səhvləri düzəltmək üçün.\n• Hüquqi öhdəliklər: Hüquqi sorğulara cavab vermək.\n\n4. ÜÇÜNCÜ TƏRƏF XİDMƏTLƏRİ VƏ PAYLAŞIM\nMəlumatlarınız tətbiqin işləməsi üçün aşağıdakı etibarlı üçüncü tərəf xidmət təminatçıları ilə paylaşıla bilər:\n\n• Google Firebase:\n  - Doğrulama: Təhlükəsiz şəxsiyyət identifikasiyası üçün.\n  - Firestore & Storage: Məlumatlarınızı və şəkillərinizi buludda saxlamaq üçün.\n  - Analitika: İstifadə statistikasını anonim şəkildə təhlil etmək.\n  - Crashlytics: Tətbiq qəzası hesabatlarını araşdırmaq üçün.\n\n• Google AdMob:\n  - Tətbiqdə fərdiləşdirilmiş reklamlara xidmət göstərmək üçün cihaz identifikatorlarından (Reklam ID) istifadə edir.\n\n5. MƏLUMATLARIN TƏHLÜKƏSİZLİYİ\nMəlumatlarınız sənaye standartı təhlükəsizlik protokolları (SSL/TLS şifrələməsi) ilə qorunur və təhlükəsiz Firebase serverlərində saxlanılır. Bununla belə, internet üzərindən heç bir ötürmə 100% təhlükəsizliyə zəmanət verə bilməz.\n\n6. UŞAQLARIN MƏXSİLİYİ\nTətbiqimiz 13 yaşından kiçik uşaqlar üçün nəzərdə tutulmayıb. 13 yaşından kiçik uşaqdan bilərəkdən şəxsi məlumat topladığımızı aşkar etsək, onu dərhal siləcəyik.\n\n7. MƏLUMATLARIN SİLİNMƏSİ (HESABIN SİLİNMƏSİ)\nİstifadəçilər istənilən vaxt Parametrlərdə \"Hesabı Sil\" seçimindən istifadə edərək öz hesablarını və bütün şəxsi məlumatlarını həmişəlik silə bilərlər. Silinmə prosesi geri dönməzdir və bütün məzmun (hekayələr, şərhlər) verilənlər bazasından silinir və ya anonimləşdirilir.\n\n8. BİZİMLE ƏLAQƏ EDİN\nBu siyasətlə bağlı suallarınız varsa, bizimlə əlaqə saxlayın:\nE-poçt: hello@codexstories.com';
+
+  @override
+  String get privacyPolicyTitle => 'Məxfilik Siyasəti';
+
+  @override
+  String get privateList => 'Şəxsi Siyahı';
+
+  @override
+  String get proLabel => 'PRO';
+
+  @override
+  String get processing => 'Emal edilir...';
+
+  @override
+  String get productNotFound => 'Məhsul tapılmadı.';
+
+  @override
+  String get profil => 'Profil';
+
+  @override
+  String get profilAyarlarDilBolumunden =>
+      'Profil > Ayarlar > Dil bölməsində türk, ingilis və ya digər dəstəkləyən dillər arasında tətbiq dilini dəyişdirə bilərsiniz.';
+
+  @override
+  String get profilAyarlarHesapYonetimi =>
+      'Hesabınızı Profil > Parametrlər > Hesab İdarəetmə bölməsindən həmişəlik silə bilərsiniz. Silinmək üçün parolun yoxlanılması tələb olunur. Bu hərəkət geri dönməzdir və bütün hekayələriniz, şərhləriniz və məlumatlarınız həmişəlik silinəcək.';
+
+  @override
+  String get profilBasariylaTamamlandi => 'Profil uğurla tamamlandı!';
+
+  @override
+  String get profilCodex => 'Profil -Codex';
+
+  @override
+  String get profilCodex1 => 'Profil -Codex- profil';
+
+  @override
+  String get profilEkraninizda => 'Profil ekranınızda';
+
+  @override
+  String get profilFotografi => 'Profil şəkli';
+
+  @override
+  String get profilFotografiGuncellendi => 'Profil şəkli yeniləndi!';
+
+  @override
+  String get profilFotografiSubtitle =>
+      'Hekayələrinizdə və şərhlərinizə daxil olan dairəvi avatar.';
+
+  @override
+  String profilResmiSecmeHatasi(Object e) {
+    return 'Profil şəkli seçimi səhv: $e';
+  }
+
+  @override
+  String get profilSayfanizdanVeyaKesfet =>
+      'Profil səhifənizdən və ya \"Açın\" bölməsindən oxuma siyahıları yarada bilərsiniz.Tematik siyahılar hazırlaya və digər istifadəçilərlə paylaşa bilərsiniz (məsələn,';
+
+  @override
+  String profilYuklemeHatasiE(Object e) {
+    return 'Profil yükləmə xəta: $e';
+  }
+
+  @override
+  String get profildekiKanalAdi => 'Profildəki kanal adı';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get profileDefaultName => 'ad';
+
+  @override
+  String get profileInfoMissing =>
+      'Profil məlumatı yoxdur. Bildiriş qeydiyyatı xətası.';
+
+  @override
+  String profileInitErrorE(Object e) {
+    return 'Profil init səhv: $e';
+  }
+
+  @override
+  String get profilePhotoDesc =>
+      'Hekayələrinizdə və şərhlərinizdə görünəcək dairəvi avatar.';
+
+  @override
+  String get profilePhotoLabel => 'Profil şəkli';
+
+  @override
+  String get profileSavedSuccess => 'Profil uğurla yadda saxlanıldı';
+
+  @override
+  String get profileTab => 'PROFİL';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get profileUpdated => 'Profil uğurla yeniləndi!';
+
+  @override
+  String
+      profilecheckwrapperDebugProviderdatacurrentuserproviderdatamappPprovideridtolist(
+          Object currentUser) {
+    return '🔍 ProfileCheckWrapper Debug: providerData=$currentUser?.providerData.map((p) => p.providerId).toList()';
+  }
+
+  @override
+  String profilecheckwrapperDebugUidcurrentuseruid(Object currentUser) {
+    return '🔍 ProfileCheckWrapper Debug: uid=$currentUser?.uid';
+  }
+
+  @override
+  String get profilecheckwrapperInitializationTimedOut =>
+      '⏳ ProfileCheckWrapper: initialization timed out after 15s';
+
+  @override
+  String get profileimageurl => 'profileImageUrl';
+
+  @override
+  String get profileimg => 'profileImg';
+
+  @override
+  String get profilepic => 'profilePic';
+
+  @override
+  String profilepiccurrentuserid(Object currentUserId) {
+    return 'profile_pic_$currentUserId';
+  }
+
+  @override
+  String get profilepicurl => 'profilePicUrl';
+
+  @override
+  String profilepicuserid(Object userId) {
+    return 'profile_pic_$userId';
+  }
+
+  @override
+  String get profiliGor => 'Profilə baxın';
+
+  @override
+  String get profiliGoruntule => 'Profilə baxın';
+
+  @override
+  String get profilimCodex => 'Profilim -Codex';
+
+  @override
+  String get profilinizdeVeYorumlarinizdaOzel =>
+      'Profil və şərhlərinizə xüsusi mükafat badji görünür.';
+
+  @override
+  String get profilinizinUstKismindaGorunecek =>
+      'Profilinizin yuxarısında görünəcək böyük şəkil. Tövsiyə olunur: 1500x500px';
+
+  @override
+  String get promoteToAdmin => 'Adminliyə yüksəldin';
+
+  @override
+  String get providerTipFailed => 'Xəbər göndərə bilmədim.';
+
+  @override
+  String get publicDomain => 'İctimai Domen';
+
+  @override
+  String get publicDomainDesc =>
+      'Bu iş müəllif hüququ məhdudiyyətlərindən azaddır. Hər kəs ondan istifadə edə, dəyişdirə və yaya bilər.';
+
+  @override
+  String get publicList => 'İctimai';
+
+  @override
+  String get publish => 'dərc et';
+
+  @override
+  String get publishNow => 'İndi dərc et';
+
+  @override
+  String get publishNowDesc => 'Fəsil dərhal görünəcək.';
+
+  @override
+  String get publishToAddChapters =>
+      'BÖLÜMƏLƏR ƏLAVƏ ETMƏK ÜÇÜN İLK HEKAYƏYİ YAYIN.';
+
+  @override
+  String get published => 'NƏŞR EDİLDİ';
+
+  @override
+  String get publishedANewChapter => 'yeni bir fəsil nəşr etdi';
+
+  @override
+  String get publishedANewStory => 'yeni bir hekayə dərc etdi';
+
+  @override
+  String get publishing => 'Nəşr olunur...';
+
+  @override
+  String get publishingOptions => 'Nəşr Seçimləri';
+
+  @override
+  String get pulseAudioStoriesAndNarration => 'Səsli Hekayə və Nəql';
+
+  @override
+  String get pulseInteractiveAndCoAuthored => 'İnteraktiv və Çoxmüəllifli';
+
+  @override
+  String get pulseSixtyLanguagesLiterature => '60 Dildə Ədəbiyyat';
+
+  @override
+  String get pulseWriterAndReaderClubs => 'Yazıçı və Oxucu Klubları';
+
+  @override
+  String get purchaseButton => 'Alın';
+
+  @override
+  String purchaseBuyAll(int price) {
+    return 'Hamısını al ($price sikkələr)';
+  }
+
+  @override
+  String purchaseBuyAllConfirm(int price) {
+    return '$price sikkələr üçün bütün fəsillərin kilidini açmaq? (20% endirim!)';
+  }
+
+  @override
+  String get purchaseBuyAllDesc => 'Bütün fəsilləri bir anda açın';
+
+  @override
+  String get purchaseBuyAllTitle => 'Bütün Fəsilləri Alın';
+
+  @override
+  String get purchaseBuyBtn => 'ALIN';
+
+  @override
+  String get purchaseSuccess => 'Bütün fəsillər açıldı! 🎉';
+
+  @override
+  String queryKesfetCodex(Object query) {
+    return '$query- Discover -Codex';
+  }
+
+  @override
+  String get quickActions => 'Sürətli hərəkətlər';
+
+  @override
+  String get quickLook => 'Sürətli Baxış';
+
+  @override
+  String get quickSearch => 'Sürətli Axtarış';
+
+  @override
+  String get quizAddCharsPrompt =>
+      'Kvist nəticələri üçün ən azı 2 simvol əlavə edin.';
+
+  @override
+  String get quizAddPlusBtn => '+ Add';
+
+  @override
+  String get quizAddQuestionPlusBtn => '+ add question';
+
+  @override
+  String get quizAnswerOptionHint => 'Cavab seçimi...';
+
+  @override
+  String get quizCharPersonalityHint =>
+      'Qısa şəxsiyyət nəticəsi oxucuya göstərildi...';
+
+  @override
+  String get quizCharRoleHint => 'Rolu / arketip (məsələn, qorxusuz lider)';
+
+  @override
+  String quizCharacterNumbered(String number) {
+    return 'Personaj $number';
+  }
+
+  @override
+  String get quizCharactersSectionTitle => 'Quiz xarakterləri';
+
+  @override
+  String get quizChatBtn => 'Söhbət';
+
+  @override
+  String get quizDesc => 'Şəxsiyyət testindən keçin!';
+
+  @override
+  String get quizHiddenFromReaders => 'Oxuculardan gizlənmiş';
+
+  @override
+  String get quizInvalidQuestionError =>
+      'Hər bir sualın mətni və ən azı 2 doldurulmuş seçimə ehtiyacı var.';
+
+  @override
+  String quizMatchCharPrefix(String name) {
+    return 'Oyun: $name';
+  }
+
+  @override
+  String get quizNeedMin1QuestionError =>
+      'Kvistin oxucuya açılmasından əvvəl ən azı 1 sual əlavə edin.';
+
+  @override
+  String get quizNeedMin2CharsError =>
+      'Kvistin oxucuya açılmasından əvvəl ən azı 2 simvol əlavə edin.';
+
+  @override
+  String get quizNewCharacterTitle => 'Yeni bir xarakterli quiz.';
+
+  @override
+  String get quizNotOpenYet =>
+      'Müəllif hələ bu hekayə üçün bir personaj quizini yaratmayıb və açmayıb.';
+
+  @override
+  String get quizOpenToReaders => 'Oxuculara açıqdır';
+
+  @override
+  String quizOptionLetter(String letter) {
+    return '${letter}seçimi';
+  }
+
+  @override
+  String quizQuestionNumbered(String number) {
+    return 'Sual $number';
+  }
+
+  @override
+  String get quizQuestionsSectionTitle => 'Quiz sualları';
+
+  @override
+  String get quizResultBioHint => 'Nəticə bio uyğun oxuculara göstərildi...';
+
+  @override
+  String quizSaveError(String error) {
+    return 'Saxlama xətası: $error';
+  }
+
+  @override
+  String get quizSavedDraftMsg => 'Xarakter kvizi layihə kimi xilas edilib.';
+
+  @override
+  String get quizSavedOpenMsg =>
+      'Qoy, xarakter kvizi saxlanılsın və oxucuların gözü açılsın!';
+
+  @override
+  String get quizSavingBtn => 'Qoruyuş...';
+
+  @override
+  String quizShareText(String name) {
+    return 'Mən $name aldım! Siz hansı personajsınız? #Kodeks';
+  }
+
+  @override
+  String get quizTitle => 'Siz Hansı Xaraktersiniz?';
+
+  @override
+  String get quizVisibilityHint =>
+      'Bu suallar yaratana və bu keçidə imkan verənə qədər quiz hekayə səhifəsində gizlənir.';
+
+  @override
+  String get quizWriteQuestionHint => 'Oxuculara sual yazın...';
+
+  @override
+  String get quizYouAre => 'sən...';
+
+  @override
+  String get quote => 'Sitat';
+
+  @override
+  String get quoteAuthor => 'Codex Ədəbiyyat Klubu';
+
+  @override
+  String get quoteCardTitle => 'Sitat Kartı';
+
+  @override
+  String quoteCommentNotificationBody(String username, String comment) {
+    return '${username}bir sitat üzərində şərh etdi: \"$comment\"';
+  }
+
+  @override
+  String quoteFromStory(String storyTitle) {
+    return '$storyTitle-dən sitat...';
+  }
+
+  @override
+  String get quoteHint => 'Buraya təəccüblü bir sitat yazın...';
+
+  @override
+  String get quoteSampleText =>
+      '“Sözlər göydəki ulduzlar kimidir; təkcə parıldayır, lakin bir araya gəldikdə kainat yaradırlar.”';
+
+  @override
+  String get quoteShare => 'Paylaşın';
+
+  @override
+  String get quoteShared => 'Sitat paylaşıldı!';
+
+  @override
+  String get quoteStory => 'Ulduzların Pıçıltısı';
+
+  @override
+  String get quoteStudioShareBtn => 'Paylaşın';
+
+  @override
+  String get quoteStudioTitle => 'Sitat Studiyası';
+
+  @override
+  String get quoteSubtitle => 'Şərhlə paylaşın';
+
+  @override
+  String get quoteTeaserTextTitle => '2. Sitat və Teaser Mətni';
+
+  @override
+  String get quoteTemplateDustyRose => 'Dusty rose';
+
+  @override
+  String get quoteTemplateParchment => 'Kağız pergamentı';
+
+  @override
+  String get quotedLabel => 'Sitat';
+
+  @override
+  String get rankColumn => 'Rütbə';
+
+  @override
+  String get rateAndReview => 'Hekayəni Qiymətləndir';
+
+  @override
+  String get rateAndReviewDesc =>
+      'Hekayə haqqındakı fikirlərini oxucularla bölüş.';
+
+  @override
+  String get rateAndReviewUpper => 'QİYMƏTLƏNDİR';
+
+  @override
+  String get ratingUpper => 'REYTİNQ';
+
+  @override
+  String rawcoinsearnedCoins(Object rawCoinsEarned) {
+    return '${rawCoinsEarned}Coins';
+  }
+
+  @override
+  String get reReadUpper => 'YENİDƏN OXU';
+
+  @override
+  String get reactionsLabel => 'Reaksiyalar';
+
+  @override
+  String get readAction => 'Oxu';
+
+  @override
+  String get readButton => 'OXUYUN';
+
+  @override
+  String get readDuration => 'OXUMA MÜDDƏTİ';
+
+  @override
+  String get readMore => 'Davamını Oxu';
+
+  @override
+  String get readNow => 'İNDİ OXUYUN';
+
+  @override
+  String get readerLevelBookworm => 'Kitab qurdu';
+
+  @override
+  String get readerLevelDiamond => 'Diamond';
+
+  @override
+  String get readerLevelGold =>
+      'Qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qız';
+
+  @override
+  String get readerLevelLegend => 'Oxuma əfsanəsi';
+
+  @override
+  String get readerLevelMythic => 'Mythic rütbəsi';
+
+  @override
+  String readerLevelNextXp(String level, String xp) {
+    return 'Sonrakı: $level(${xp}XP)';
+  }
+
+  @override
+  String get readerLevelNovice => 'Yeni başlayan yenilikçi';
+
+  @override
+  String get readerLevelPlatinum => 'Platinum səviyyəsi';
+
+  @override
+  String get readerLevelReader => 'Avid oxucu';
+
+  @override
+  String get readerLevelScholar => 'Ədəbi alim';
+
+  @override
+  String get readerLevelSilver => 'Gümüş səviyyəsi';
+
+  @override
+  String get readerRetention => 'Oxucu Saxlanması';
+
+  @override
+  String get readersAlsoRead => 'Bunu Oxuyanlar Bunu da Oxudu';
+
+  @override
+  String get readingBuddy => 'Oxuyan Dost';
+
+  @override
+  String get readingChallenges => 'Oxu Çətinlikləri';
+
+  @override
+  String get readingChallengesDesc => 'Oxumaq məqsədlərinizi təyin edin';
+
+  @override
+  String get readingConsistency => 'Oxuma ardıcıllığı';
+
+  @override
+  String get readingDataDesc => 'Oxucular fəsilləri oxuduqca qrafik görünəcək.';
+
+  @override
+  String get readingHistory => 'Tarix oxumaq';
+
+  @override
+  String get readingList => 'OXU SİYAHISI';
+
+  @override
+  String get readingListCreated => 'Oxu siyahısı yaradıldı';
+
+  @override
+  String get readingListDeleted => 'Oxu siyahısı silindi';
+
+  @override
+  String readingListShareMessage(String listName, int count) {
+    return 'Codex-də yaratdığım \'$listName\' oxu siyahısına baxın! $count əla hekayə var.';
+  }
+
+  @override
+  String readingListShareSubject(String listName) {
+    return 'Mənim Kodeks Oxu Siyahımız: $listName';
+  }
+
+  @override
+  String get readingLists => 'KOLLEKSİYALAR';
+
+  @override
+  String get readingLoginRequired =>
+      'Codex-dəki hekayələr və fəsillərini oxumaq üçün daxil olun .';
+
+  @override
+  String get readingProgressUpper => 'OXU PROQRESİ';
+
+  @override
+  String get readingStats => 'OXUMA Statistikası';
+
+  @override
+  String get readingTime => 'min oxu';
+
+  @override
+  String readingTimeRemaining(int minutes) {
+    return '$minutes dəq oxu qaldı';
+  }
+
+  @override
+  String get readingTtsNotLoaded => 'Fəsil mətni hələ yüklənir.';
+
+  @override
+  String get readsCountSuffix => 'Total reads';
+
+  @override
+  String get ready => 'Hazır';
+
+  @override
+  String get readyToExploreWorld => 'Yeni dünyaları kəşf etməyə hazırsınız?';
+
+  @override
+  String get readyToRecord => 'Qeydə Hazırdır';
+
+  @override
+  String get readyToRecordLabel => 'Qeydə Hazırdır';
+
+  @override
+  String get realReadingStats => 'Fəsil üzrə real oxu statistikası';
+
+  @override
+  String get reason => 'Səbəb...';
+
+  @override
+  String reasonCommonBooks(String books) {
+    return 'Ümumi kitablar: $books';
+  }
+
+  @override
+  String reasonCommonGenres(String genres) {
+    return 'Ümumi Janrlar: $genres';
+  }
+
+  @override
+  String get reasonNewDiscovery => 'Yeni birini kəşf edin 👋';
+
+  @override
+  String get reasonReadingSameBook => 'Eyni Kitabı Oxumaq 📖';
+
+  @override
+  String get reasonSameFavBook => 'Eyni Sevimli Kitab! 📖';
+
+  @override
+  String get recapUnderstood => 'Anladım, xatırlayıram';
+
+  @override
+  String get recommendationsForYou => 'Sizin üçün tövsiyələr';
+
+  @override
+  String get recordAudio => 'Audio kimi qeyd edin';
+
+  @override
+  String get recordLabel => 'Qeyd';
+
+  @override
+  String get recordToCreateStory => 'Hekayə yaratmaq üçün qeyd edin';
+
+  @override
+  String get recording => 'Səsyazma';
+
+  @override
+  String get recordingCompleteLabel => 'Qeydiyyat tamamlandı';
+
+  @override
+  String get recordingStatusLabel => 'Qeydə alınır...';
+
+  @override
+  String get reenviarEmailDeVerificaco =>
+      'Verifikasiya e-poçtunu yenidən göndərin';
+
+  @override
+  String registrationRank(int rank) {
+    return 'Qeydiyyat dərəcəsi: $rank';
+  }
+
+  @override
+  String get reject => 'Rədd edin';
+
+  @override
+  String get reklamAyarlariniKaydet => 'Reklam Ayarlarını yadda saxlayın';
+
+  @override
+  String get reklamKoduHint =>
+      '<script>...</script> və ya <ins class=\'adsbygoogle\'>...</ins> kodunuzu bura yapışdırın';
+
+  @override
+  String get reklamKoduHtmlScript =>
+      'Reklam Kodu (HTML / Skript / Google AdSense)';
+
+  @override
+  String get reklamYonetimi => 'Reklam İdarəetmə';
+
+  @override
+  String get reklamYonetimiAciklama =>
+      'Veb saytdakı reklam və sponsor yerlərini konfiqurasiya edin.';
+
+  @override
+  String get reklamlariEtkinlestir => 'Reklamları aktivləşdirin';
+
+  @override
+  String get reklamlariEtkinlestirAciklama =>
+      'Vebsaytda yerli və skript reklam yerləşdirmələrini aktivləşdirir.';
+
+  @override
+  String get reklamsizDeneyimOzelBolumler =>
+      'Reklamsız təcrübə, eksklüziv epizodlar və s. üçün təkmilləşdirin.';
+
+  @override
+  String get relatedTo => 'ilə əlaqəli';
+
+  @override
+  String get relationAlly => '🤝 Müttəfiq';
+
+  @override
+  String get relationBetrayal => '💔 Xəyanət';
+
+  @override
+  String get relationDescription => 'Təsvir';
+
+  @override
+  String get relationDirection => 'İstiqamət';
+
+  @override
+  String get relationEnemy => '⚔️ Düşmən';
+
+  @override
+  String get relationFamily => '👨‍👩‍👧 Ailə';
+
+  @override
+  String get relationLabelHint => 'məs. Oğul, Qız, Həyat yoldaşı, Nəvə...';
+
+  @override
+  String get relationLabelTitle => 'Münasibət';
+
+  @override
+  String get relationMapTab => 'Əlaqə xəritəsi';
+
+  @override
+  String get relationMentor => 'Mentor';
+
+  @override
+  String get relationMysterious => '❓ Sirli';
+
+  @override
+  String get relationNetworkView => 'Əlaqələr Şəbəkəsi';
+
+  @override
+  String get relationPolitical => '🏛️ Siyasi';
+
+  @override
+  String get relationRival => '🔥 Rəqib';
+
+  @override
+  String get relationRomantic => '❤️ Romantik';
+
+  @override
+  String get relationServant => '🛡️ Xidmətçi';
+
+  @override
+  String get relationStrength => 'Münasibət Gücü';
+
+  @override
+  String get relationTreeView => 'Ailə ağacı';
+
+  @override
+  String get relationType => 'Növ';
+
+  @override
+  String get relationsTab => 'Əlaqələr';
+
+  @override
+  String get remove => 'Sil';
+
+  @override
+  String get removeAdsDescription =>
+      'Reklamları silmək üçün Premium əldə edin!';
+
+  @override
+  String get removedFromCollection => 'Kolleksiyadan silindi';
+
+  @override
+  String get removedFromFeatured => 'KİTAB VİTRİNDƏN SİLİNDİ!';
+
+  @override
+  String get removedFromLibrary => 'Kitabxanadan silindi.';
+
+  @override
+  String get removedFromPlaylist => 'Siyahıdan silindi';
+
+  @override
+  String get repairsRecordOrderData =>
+      'Təmir ardıcıllıq məlumatlarını saxlayır.';
+
+  @override
+  String get repliedToYourLine => 'xəttinizə cavab verdi';
+
+  @override
+  String get repliedToYourPost => 'yazınıza cavab verdi';
+
+  @override
+  String get reply => 'Cavab verin';
+
+  @override
+  String get replyMessage => 'Cavab verin';
+
+  @override
+  String get replySent => 'Cavab göndərildi!';
+
+  @override
+  String replyingTo(String userName) {
+    return '$userName cavabı';
+  }
+
+  @override
+  String get report => 'Hesabat';
+
+  @override
+  String get reportPost => 'Hesabat';
+
+  @override
+  String get reportReason => 'Səbəbini bildir...';
+
+  @override
+  String get reportReasonDesc => 'Səbəbinizi bildirin:';
+
+  @override
+  String get reportSent => 'Hesabat göndərildi.';
+
+  @override
+  String get reportUser => 'İstifadəçini bildirin';
+
+  @override
+  String get repost => 'Repost';
+
+  @override
+  String get reposted => 'Yenidən yayımlandı';
+
+  @override
+  String get repostedYourPost => 'paylaşımını yenidən paylaşdı';
+
+  @override
+  String get requestReceived => 'Çıxarma sorğusu alındı!';
+
+  @override
+  String get requestRejected => 'SORĞU RƏDD EDİLDİ';
+
+  @override
+  String get requestVerification => 'DOĞRULAMA TƏLƏB EDİN';
+
+  @override
+  String get requests => 'Sorğular';
+
+  @override
+  String get required => 'Tələb olunur';
+
+  @override
+  String get requiredField => 'Bu sahə tələb olunur';
+
+  @override
+  String get rerecord => 'Yenidən qeyd edin';
+
+  @override
+  String get rerecordLabel => 'Yenidən qeyd edin';
+
+  @override
+  String reservedUsernameReclaimNote(String username) {
+    return 'Qeyd: Hələ də \' $username\' i geri ala bilərsiniz.';
+  }
+
+  @override
+  String get reset => 'Sıfırlayın';
+
+  @override
+  String get resetHistory => 'Tarixçəni sıfırlayın';
+
+  @override
+  String get resetHistoryRetry => 'Tarixçəni sıfırlayın və yenidən cəhd edin';
+
+  @override
+  String get resetToDefault => 'DEFULTA RESET EDİN';
+
+  @override
+  String get restorePurchases => 'Satınalmaları bərpa edin';
+
+  @override
+  String restorePurchasesFailed(String error) {
+    return 'Alışları bərpa etməkdə uğursuzluq: $error';
+  }
+
+  @override
+  String get restoreThisVersion => 'Bu Versiyaya Qayıt';
+
+  @override
+  String get restoreVersionDialogDesc =>
+      'Redaktor mətni bu versiya ilə əvəz olunacaq.Bu versiya nəşr edilmir; hazır olduğunuzda saxlayın.Bu dəyişiklik yeni versiya kimi saxlanılır ki, onu ləğv etmək olar.';
+
+  @override
+  String get restoreVersionDialogTitle => 'Bu versiyaya qayıdılsın?';
+
+  @override
+  String get resume => 'CV';
+
+  @override
+  String get retention => 'Saxlama';
+
+  @override
+  String revenueTipYourConversion(Object conversionRate) {
+    return 'Revenue Tip: Your conversion rate is $conversionRate.toStringAsFixed(1)%! Consider adjusting chapter pricing from 5 to 8 Coins to boost net income by nearly 60%.';
+  }
+
+  @override
+  String get reverb => 'Reverb';
+
+  @override
+  String get reviewRecording => 'Qeydi nəzərdən keçirin';
+
+  @override
+  String get reviewSharedSuccess => 'Rəyiniz paylaşıldı!';
+
+  @override
+  String reviewsCount(int count) {
+    return '$count rəy';
+  }
+
+  @override
+  String get riskliTerkNoktasi => 'Riskli tərk etmək nöqtəsi';
+
+  @override
+  String get roadmap => 'Yol xəritəsi';
+
+  @override
+  String get romanVeyaOykuKurgusu => 'Bir roman və ya qısa hekayə yaradın';
+
+  @override
+  String get romanVeyaOykuKurgusuOlusturun =>
+      'Roman və ya hekayə hekayəsi yaratın';
+
+  @override
+  String get roomCapacity => 'Otaq tutumu';
+
+  @override
+  String get roomFull => 'Otaq dolu';
+
+  @override
+  String get roomManagement => 'Otağın idarə olunması';
+
+  @override
+  String get roomName => 'Otağın adı';
+
+  @override
+  String get rooms => 'Otaqlar';
+
+  @override
+  String routeTo(String target) {
+    return 'Hədəf: $target';
+  }
+
+  @override
+  String get rules => 'İcma Qaydaları';
+
+  @override
+  String get rusca => '🇷🇺 Rus (Русский)';
+
+  @override
+  String get ruscaRu => '(ru) rus';
+
+  @override
+  String get russian => 'rus';
+
+  @override
+  String get ruyalarindaNeGorursun => 'Yuxularınızda nə görürsünüz?';
+
+  @override
+  String get saatOnce => 'saat əvvəl';
+
+  @override
+  String get saatSuffix => 'h';
+
+  @override
+  String get sadeceAbonelerIcin => 'Yalnız abunəçilər üçün';
+
+  @override
+  String get sagUstMenudekiCekmece => 'Yuxarı sağdakı pəncərə menyusundan';
+
+  @override
+  String get sagUstMenudekiCekmece1 =>
+      'Yuxu və gündüz rejimləri arasında mövzu dəyişdirmə keçidini yuxarı sağdakı pəncərədən menyu ilə keçə bilərsiniz.';
+
+  @override
+  String get sales => 'SATIŞ';
+
+  @override
+  String get salesHeader => 'SATIŞ';
+
+  @override
+  String get sameBookReason => 'Eyni Kitabı Oxumaq 📖';
+
+  @override
+  String get sanaAnlatmamGerekenBuyuk => 'Sizə bir böyük sirr deyim...';
+
+  @override
+  String get satinAlAction => 'SATIN AL';
+
+  @override
+  String satinAlmalarGeriYuklenemedi(Object e) {
+    return 'Satınalmalar bərpa edilə bilmədi: $e';
+  }
+
+  @override
+  String get satinAlmalarGeriYukleniyor => 'Restorasiya alış-verişləri...';
+
+  @override
+  String get satirAraligi => 'Xətti məsafəsi';
+
+  @override
+  String get satis => 'SATIŞ';
+
+  @override
+  String get satisRaporlari => 'Satış Hesabatları';
+
+  @override
+  String get satislar => 'Satışlar';
+
+  @override
+  String get satodakiGizliKapiyiAcsin => 'Qala gizli qapını açsın.';
+
+  @override
+  String get savastaHangiSilahiSecersin => 'Döyüşdə hansı silahı seçərdiniz?';
+
+  @override
+  String get save => 'Saxla';
+
+  @override
+  String get saveChanges => 'Dəyişiklikləri Saxla';
+
+  @override
+  String get saveComment => 'Şərhi Saxla';
+
+  @override
+  String get saveVoiceNote => 'Səs Qeydini Saxla';
+
+  @override
+  String get saved => 'Saxlandı';
+
+  @override
+  String get savedTeasersSubtitle => 'Saxlanmış yazılarınız';
+
+  @override
+  String get savedUpper => 'YADDAŞDA';
+
+  @override
+  String get saving => 'YAXŞIDA...';
+
+  @override
+  String get sceneCharacters => 'Səhnədəki personajlar';
+
+  @override
+  String get sceneCharactersHint => 'Məs: Əhməd, Ayşe...';
+
+  @override
+  String get sceneCreator => 'Səhnə yaradıcısı';
+
+  @override
+  String get sceneTopic => 'Səhnə Mövzusu / Hadisə';
+
+  @override
+  String get sceneTopicHint => 'Məs: Əhməd köhnə sandıq tapır...';
+
+  @override
+  String get schedulePublish => 'Nəşr cədvəli';
+
+  @override
+  String get schedulePublishDesc => 'Tarix və vaxtı seçmək üçün sürüşdürün.';
+
+  @override
+  String get scheduled => 'CƏDVƏLİ';
+
+  @override
+  String get scopeAnalysis => 'ƏTRAFIN ANALİZİ';
+
+  @override
+  String get scoreColumn => 'Hesab';
+
+  @override
+  String get script => 'Skript';
+
+  @override
+  String get scriptReading => 'Oxumaq';
+
+  @override
+  String get scriptWriting => 'yazı';
+
+  @override
+  String get scriptWritingHint => 'Skript Yazma İpucu';
+
+  @override
+  String scrollspeedtostringasfixed1xHiz(Object scrollSpeed) {
+    return '$scrollSpeed.toStringAsFixed(1)x Speed';
+  }
+
+  @override
+  String get sdedidiyesordubagirdifisildadisoyledisw =>
+      'O, \"Bəzi nələr var ki, siz də onu tapmaq istəyirsiniz?\" deyə soruşdu.';
+
+  @override
+  String get search => 'Axtar';
+
+  @override
+  String get searchBook => 'Kitab axtar...';
+
+  @override
+  String get searchBookTitle => 'KİTABIN ADINI AXTARIN...';
+
+  @override
+  String get searchByUsername => 'İstifadəçi adı ilə axtarış...';
+
+  @override
+  String get searchChannels => 'Kanalları axtarın';
+
+  @override
+  String get searchChapterHint => 'Fəsil adı və ya nömrəsi axtar...';
+
+  @override
+  String get searchChaptersTooltip => 'Fəsillərdə Axtar';
+
+  @override
+  String get searchChats => 'Söhbətləri və ya istifadəçiləri axtarın...';
+
+  @override
+  String get searchDiscussionsHint => 'Müzakirələri axtarın...';
+
+  @override
+  String get searchForUsers => 'İstifadəçiləri axtarmaq üçün yazın...';
+
+  @override
+  String get searchFormatTextLabel => 'Mətn';
+
+  @override
+  String get searchFriend => 'Dostları axtarın...';
+
+  @override
+  String get searchHint => 'Kitab, mövzu və ya etiket axtarın...';
+
+  @override
+  String get searchInStories => 'Hekayələrdə axtar...';
+
+  @override
+  String get searchMembers => 'Üzvləri axtarın';
+
+  @override
+  String get searchMembers1 => 'Axtarış üzvləri';
+
+  @override
+  String get searchMessagesHint => 'Mesajlarda axtar...';
+
+  @override
+  String get searchNameOrEmail => 'ADI VƏ YA E-MAİL AXTARIN';
+
+  @override
+  String get searchPlaceholder => 'Kitab və ya müəllif axtarın...';
+
+  @override
+  String get searchUser => 'İstifadəçi axtar...';
+
+  @override
+  String get searchUserHint => 'İstifadəçi adı ilə axtar...';
+
+  @override
+  String get searchWord => 'Word axtar';
+
+  @override
+  String get secenegineTiklayarakOkudugunuzTum =>
+      'Tıklayaraq oxuduğunuz bütün hekayələri, son buraxdığınız epizod və oxuma vaxtınızı görə bilərsiniz.';
+
+  @override
+  String get seceneginiKullaninAlintinizHikaye =>
+      'Obyektiniz hekayənin əhatəsi ilə şık bir vizual olaraq yaradılacaq və onu sosial şəbəkələrdə paylaşa bilərsiniz.';
+
+  @override
+  String get seceneginiKullaninEngellediginizKullanicilar =>
+      'Əlaqənizdə olan istifadəçilərin idarə edilməsi üçün Seçimlər > Əlaqələrin qarşısını alınmış istifadəçilərdən istifadə edin.';
+
+  @override
+  String get secenekA => 'A seçimi';
+
+  @override
+  String get secenekB => 'B variantı';
+
+  @override
+  String get secenekEklenmemisYolKesik =>
+      'Heç bir seçim əlavə edilməyib (ölüm son)';
+
+  @override
+  String get secenekI1Orn => 'Seçim i + 1 (Məs: Sola köçürün)';
+
+  @override
+  String get secki => 'SELECTION';
+
+  @override
+  String get seckinIcerik => 'Premium məzmun';
+
+  @override
+  String get second => 'san';
+
+  @override
+  String get secretReaderFallback => 'Gizli oxucu';
+
+  @override
+  String get secureAuthNote =>
+      'Təhlükəsiz və şifrəli giriş • Məxfiliyiniz qorunur';
+
+  @override
+  String get securityCheck => 'TƏHLÜKƏSİZLİK YOXLANIŞI';
+
+  @override
+  String get seeAll => 'Hamısına Bax';
+
+  @override
+  String get seederSuccess => 'Test məlumatları uğurla yaradıldı!';
+
+  @override
+  String get seederWarning =>
+      'Bu, verilənlər bazasına 50 istifadəçi və yüzlərlə hekayə əlavə edəcək. Davam edilsin?';
+
+  @override
+  String get seftali => '🍑 Şaftalı';
+
+  @override
+  String get sehirDagilimi => '🏙️ ŞƏHƏR PAYLAŞIMI';
+
+  @override
+  String get sehirVeUlkeDagilimi => '️ şəhər və ölkə paylanması';
+
+  @override
+  String get sekmeBulunamadi => 'Tab tapılmadı';
+
+  @override
+  String get select => 'seçin';
+
+  @override
+  String get selectCategory => 'KATEQORİYA SEÇİN';
+
+  @override
+  String get selectCategorySingle => 'KATEQORİYA SEÇİN (yalnız 1)';
+
+  @override
+  String get selectCharacter => 'Xarakteri seçin';
+
+  @override
+  String get selectChatToStart =>
+      'Söhbətə başlamaq üçün siyahıdan söhbət seçin.';
+
+  @override
+  String get selectColor => 'Rəng seçin';
+
+  @override
+  String get selectCover => 'QAPIĞI SEÇİN';
+
+  @override
+  String get selectDate => 'Tarixi seçin';
+
+  @override
+  String get selectDuration => 'Müddəti seçin';
+
+  @override
+  String get selectFeedbackType => 'Əlaqə növünü seçin';
+
+  @override
+  String get selectGift => 'Hədiyyə seçin';
+
+  @override
+  String get selectHint => 'Seçin...';
+
+  @override
+  String get selectMembers => 'Üzvləri seçin';
+
+  @override
+  String get selectNarration => 'Hekayə seçin';
+
+  @override
+  String get selectNone => 'Heç biri (kök əcdadı)';
+
+  @override
+  String get selectStory => 'Hekayə seçin';
+
+  @override
+  String get selectStoryOptional => '1. Hekayə seçin (İstəyə görə)';
+
+  @override
+  String get selectTargetNode => 'Hədəf qovşağı seçin';
+
+  @override
+  String get selectTextFirst => 'Əvvəlcə mətni seçin';
+
+  @override
+  String get selectTextToShare => 'Paylaşmaq üçün mətn seçin';
+
+  @override
+  String get selected => 'Seçildi';
+
+  @override
+  String selectedcategorystorieslengthSonuc(
+      Object selectedCategory, Object stories) {
+    return '$selectedCategory ($stories.length Result)';
+  }
+
+  @override
+  String selectedcollectionslengthKoleksiyonaEkle(Object selectedCollections) {
+    return '$selectedCollections.length Add to Collection';
+  }
+
+  @override
+  String selectedcollectionslengthKoleksiyonaEklendi(
+      Object selectedCollections) {
+    return '$selectedCollections.length added to collection';
+  }
+
+  @override
+  String selectedgiftcostCoin(Object selectedGift) {
+    return '$selectedGift!.cost Coin';
+  }
+
+  @override
+  String selectedlanguageVitrindekiKitapSayisi(String lang, int count) {
+    return '$lang Göstərmə: $count/ 5';
+  }
+
+  @override
+  String get sen => 'sən';
+
+  @override
+  String get send => 'Göndər';
+
+  @override
+  String get sendAction => 'GÖNDƏR';
+
+  @override
+  String get sendApplication => 'ƏRİZƏNİ TƏQDİM EDİN';
+
+  @override
+  String get sendFeedback => 'Əlaqə göndərin';
+
+  @override
+  String get sendGift => 'Hədiyyə Göndər';
+
+  @override
+  String get sendMessage => 'Mesaj olaraq göndərin';
+
+  @override
+  String get sendTip => 'İpucu Göndər';
+
+  @override
+  String get sendToFriend => 'Dostuna göndər';
+
+  @override
+  String get sending => 'Göndərmək...';
+
+  @override
+  String get sendsDecoratedNotificationsByLang =>
+      'O, istifadəçilərin cihaz dilinə uyğun olaraq gül emoji bildirişləri göndərir.';
+
+  @override
+  String get sendsNotificationToAllUsers =>
+      'Bütün istifadəçilərə bildiriş göndərir.';
+
+  @override
+  String get seniEnIyiTanimlayan =>
+      'Sizi ən yaxşı şəkildə hansı xüsusiyyət təyin edir?';
+
+  @override
+  String get seninleEtkilesimeGecti => 'Sizinlə ünsiyyət qurdu';
+
+  @override
+  String sentTo(String name) {
+    return '$name ünvanına göndərildi';
+  }
+
+  @override
+  String get sentYouAGift => 'sənə hədiyyə göndərdi';
+
+  @override
+  String get sepiaTheme => 'Sepia';
+
+  @override
+  String get serifFont => 'Serif';
+
+  @override
+  String get sesDosyasiBasariylaYuklendi => 'Audio fayl uğurla yükləndi.';
+
+  @override
+  String get sesDosyasiSecilirkenHata => 'Audio faylı seçərkən xəta';
+
+  @override
+  String get sesEsleme => 'Səs Uyğunluğu';
+
+  @override
+  String get sesEslemeleriKaydedildi => 'Səs uyğunluğu qeydə alınıb!';
+
+  @override
+  String get sesNetlestirme => 'Səs açıqlaması';
+
+  @override
+  String get sesiTakipEt => 'Səsni izləyin';
+
+  @override
+  String get sesli => 'DÜŞÜN';
+
+  @override
+  String get sesliAnlatimaSahipBolumlerde =>
+      'Audio hekayəsi olan fəsillərdə premium audio player açılır və karaoke üslubunda mətn izləməsi, equalizer, kitablıq, sürət nəzarəti, yuxu təmsilçisi və yükləmələr kimi xüsusiyyətlər təklif edir.';
+
+  @override
+  String sesliBolumChaptertitle(Object chapterTitle) {
+    return 'Audio epizod: $chapterTitle?? ?? ??';
+  }
+
+  @override
+  String sesliBolumtitlecontrollertextformattedtime(
+      Object formattedTime, Object titleController) {
+    return 'Audio Section: $titleController.text ($formattedTime)';
+  }
+
+  @override
+  String get sesliHikayeler => 'Səsli Hekayələr';
+
+  @override
+  String get sesliHikayelerAnlatilar => '🎙️ Audio Hekayələr və Hekayələr';
+
+  @override
+  String sesliNotYuklemeHatasi(Object e) {
+    return 'Səs memo yükləmə səhvini: $e';
+  }
+
+  @override
+  String get sesliOkumaTts => 'Ucadan oxuyun (TTS)';
+
+  @override
+  String get sessizOdadakiOkurlarlaSenkronize =>
+      'Yüngül yağış və lofi ritmi sakit otaqda oxucularla sinxronlaşır';
+
+  @override
+  String get sessizOkumaOdasiSilent => 'Sükutlu oxu otağı (silent lounge)';
+
+  @override
+  String get setCoverPic => 'Qapaq şəklini təyin edin';
+
+  @override
+  String get setProfilePic => 'Profil şəklini təyin edin';
+
+  @override
+  String get settings => 'AYARLAR';
+
+  @override
+  String get settingsDeleteReauthApple =>
+      'Hesabınızı daimi silmək üçün Apple ID-nizi yoxlayın.';
+
+  @override
+  String get settingsDeleteReauthGoogle =>
+      'Hesabınızı daimi silmək üçün Google hesabınızı yoxlayın.';
+
+  @override
+  String get settingsDeleteStoreNote =>
+      'Qeyd: Əgər aktiv App Store və ya Google Play abunəniz varsa, hesabınızı silmək onu avtomatik olaraq ləğv etmir.';
+
+  @override
+  String get settingsLibrary => 'Kitabxana';
+
+  @override
+  String settingsVerificationDeleteFailed(String error) {
+    return 'Verifikasiya və ya silmə uğursuz oldu: $error';
+  }
+
+  @override
+  String get sevdiginizYazarlariDesteklemekIcin =>
+      'Sevdiyiniz müəllifləri dəstəkləmək üçün onlara abunə ola bilərsiniz.';
+
+  @override
+  String get sevdikleriyleHuzurluBirYasamla =>
+      'Sevdikləri ilə sülh içində yaşamaq.';
+
+  @override
+  String get seviyeAtladin => 'Siz səviyyəyə qalxdınız!';
+
+  @override
+  String get share => 'Paylaşın';
+
+  @override
+  String get shareApp => 'Proqramı paylaşın';
+
+  @override
+  String get shareAppText =>
+      'Codex-də 60 dildə hekayələr, romanlar, interaktiv və audio əsərlər kəşf edin! https://codexstories.com ünvanında oxuyun və yazın';
+
+  @override
+  String get shareAsDiscussionDescription => 'Müzakirələrdə yazı kimi paylaşın';
+
+  @override
+  String get shareAsImage => 'Şəkil kimi paylaşın';
+
+  @override
+  String get shareAtTime => 'Vaxtında Paylaşın';
+
+  @override
+  String get shareChannel => 'Share channel';
+
+  @override
+  String get shareImage => 'Şəkil paylaş';
+
+  @override
+  String shareImageText(String url) {
+    return 'Bunu Codex proqramında yoxlayın: $url';
+  }
+
+  @override
+  String get shareList => 'Paylaş Siyahısı';
+
+  @override
+  String get shareOnInstagram => 'Paylaşın';
+
+  @override
+  String get sharePhoto => 'FOTO PAYLAŞIN';
+
+  @override
+  String sharePlaylistMsg(String name, int count) {
+    return '\"$name\" siyahısına baxın! ${count}hekayələrini ehtiva edir.';
+  }
+
+  @override
+  String get sharePost => 'Paylaşın';
+
+  @override
+  String shareProfileMessage(String name, String username, String url) {
+    return '$name (@$username) profilini Codex-də nəzərdən keçirin:\n$url';
+  }
+
+  @override
+  String get shareQuote => 'Sitat paylaşın';
+
+  @override
+  String get shareQuoteInExploreFeed => 'Sitatları kəşf lentində paylaşın';
+
+  @override
+  String get shareSelectedText => 'Seçilmiş mətni paylaşın';
+
+  @override
+  String get shareStoryToFriendDescription => 'Hekayəni mesaj olaraq göndərin';
+
+  @override
+  String shareText(String content) {
+    return '$content \n\nCodex proqramında paylaşılıb.';
+  }
+
+  @override
+  String get shareToChannel => 'Share to channel';
+
+  @override
+  String get shareVideo => 'Video Paylaşın';
+
+  @override
+  String get sharedFictionTaste => 'Paylaşılan Bədii Dadı ✍️';
+
+  @override
+  String sharedInterestWithEmoji(String genre, String emoji) {
+    return 'Paylaşılan maraq: $genre $emoji';
+  }
+
+  @override
+  String sharedTeaser(String title) {
+    return 'Kodi paylaşdı: $title';
+  }
+
+  @override
+  String get sharer => 'Paylaşıcı';
+
+  @override
+  String get sharerDesc => 'Dostları ilə 10 hekayə paylaşdı';
+
+  @override
+  String get shortAndSweet => 'Qısa və Şirin';
+
+  @override
+  String get shortAndSweetDesc => 'Bir oturuşda bitirə biləcəyiniz hekayələr';
+
+  @override
+  String get shortestChapter => 'ƏN QISA FƏSİL';
+
+  @override
+  String get showAll => 'Hamısı';
+
+  @override
+  String get showItem => 'Göstər';
+
+  @override
+  String get showLess => 'Daha Az';
+
+  @override
+  String get showcase => 'VİTRİN';
+
+  @override
+  String showcaseNumber(int number) {
+    return 'Vitrin nömrəsi: $number';
+  }
+
+  @override
+  String get siblings => 'Qardaşlar';
+
+  @override
+  String get sicakKumlarVeUcsuz =>
+      'İsti qumlar və sonsuz dəniz... Yüngüldə silhuet var.';
+
+  @override
+  String get sifirdanBaslayabilirVeyaHazir =>
+      'Siz sıfırdan başlaya və ya hazır şablonumuzu istifadə edərək saniyələr ərzində hekayənizi qurula bilərsiniz.';
+
+  @override
+  String get sifirlamaMailiGonderilemedi =>
+      'Yeniləmə e-poçtunu göndərməkdə uğursuzluq:';
+
+  @override
+  String sifreOlusturulamadi(String error) {
+    return 'Şifrə yarana bilmədi: $error';
+  }
+
+  @override
+  String sifreOlusturulamadiE(Object e) {
+    return 'Şəxsiyyətini yarada bilmədim: $e';
+  }
+
+  @override
+  String get sifreSifirlamaBaglantisiAlmak =>
+      'Şifrə yenidən qurma bağlantısını almaq üçün e-poçt ünvanınızı daxil edin.';
+
+  @override
+  String get sifreSifirlamaBaglantisiEmail =>
+      'Şifrə yenidən qurma bağlantısı e-poçtuna göndərildi.Gəlinbəkəni və spam qovluğunuzu yoxlayın.';
+
+  @override
+  String get sifremiUnuttum => 'Parolumu unutmusunuz?';
+
+  @override
+  String get signInWithApple => 'Apple ilə daxil olun';
+
+  @override
+  String get signInWithGoogle => 'Google ilə daxil olun';
+
+  @override
+  String get signature => 'İmza';
+
+  @override
+  String get signup => 'Qeydiyyatdan keçin';
+
+  @override
+  String get sihirbazMaceraniziHazirladi =>
+      'Sehrbaz sizin macəranızı hazırladı!';
+
+  @override
+  String get sihirbazlaBaslaGiris2 => 'Sehrbazla başlayın (Giriş + 2 Sonluq)';
+
+  @override
+  String get sikSorulanSorular => 'Tez-tez verilən suallar';
+
+  @override
+  String silentSyncStatsError(Object e) {
+    return 'Sükutlu sinxronlama statistikası səhv: $e';
+  }
+
+  @override
+  String get silindi => '!) (Tərəfdən silinmiş) ]';
+
+  @override
+  String get silinecek => 'Silinəcək';
+
+  @override
+  String get silver => 'Gümüş səviyyəsi';
+
+  @override
+  String get silver1 => 'Gümüş səviyyəsi';
+
+  @override
+  String get silverTier => 'gümüş';
+
+  @override
+  String get simdiYukselt => 'İNDİ YÜKLƏDİRİN';
+
+  @override
+  String get siralama => 'Aranjiman';
+
+  @override
+  String get siralamayiGuncelle => 'Reytinqini yeniləyin';
+
+  @override
+  String get sirlar => 'sirləri';
+
+  @override
+  String get sistemDuyurusu => 'Sistem elanı';
+
+  @override
+  String get sistemMesaji => 'Sistem mesajı';
+
+  @override
+  String sistemOnarildi(String result) {
+    return '✅ Sistem təmir olunub: $result';
+  }
+
+  @override
+  String get sistemOnarildiResult => '✅ Sistem Təmir edildi: nəticə[';
+
+  @override
+  String sistemOnarildiResult1(Object result) {
+    return '✅ Sistem təmir olunub: $result[]';
+  }
+
+  @override
+  String get sistemTemaAyarlari => 'Sistem və Mövzu Parametrləri';
+
+  @override
+  String get sistemYapilandirma => 'Sistem & quruluş';
+
+  @override
+  String get sistemYonetimDenetlemeIstasyonu =>
+      'Sistem idarəetmə və nəzarət stansiyası';
+
+  @override
+  String get sistemYonetimiModerasyonFinans =>
+      'Sistem idarəetməsi, moderasiya, maliyyə və vitrin alətlərinə daxil olun.';
+
+  @override
+  String get sistemYonetimiModerasyonFinansVeVitrin =>
+      'Giriş sisteminin idarə edilməsi, moderasiya, maliyyə və nümayiş nağılları vasitələri.';
+
+  @override
+  String get sistemiOnar => 'Tamir sistemi';
+
+  @override
+  String get siteyeDon => 'Sayta Qayıdın';
+
+  @override
+  String get sizeOzelAvantajlar => 'Sizə xüsusi üstünlüklər:';
+
+  @override
+  String get sleepTimer => 'Yuxu Taymeri';
+
+  @override
+  String sleepTimerDk(int minutes) {
+    return '${minutes}min';
+  }
+
+  @override
+  String get slowMode => 'Yavaş rejim';
+
+  @override
+  String slowModeActive(int seconds) {
+    return 'Yavaş rejim aktivdir. Zəhmət olmasa ${seconds}s gözləyin.';
+  }
+
+  @override
+  String slowModeCooldownDesc(int seconds) {
+    return '${seconds}s mesajlar arasında gözləmə müddəti';
+  }
+
+  @override
+  String slowModeDesc(int seconds) {
+    return 'Üzvlər hər $seconds saniyədən bir mesaj göndərə bilər.';
+  }
+
+  @override
+  String slowModeHint(int count) {
+    return 'Yavaş rejim aktivdir (${count}s)';
+  }
+
+  @override
+  String get smartRecapReminder => '📖 Xülasə Xatırlatması';
+
+  @override
+  String get smartRetentionChannelDesc =>
+      'Gündəlik oxuma xətləri, bitməmiş hekayələr və maraqlı ədəbi qapaqlar.';
+
+  @override
+  String get smartRetentionChannelName =>
+      'Codex oxuma xatırlatmaları və seçmələri';
+
+  @override
+  String get smartRetentionStreakExpiringBody =>
+      'Bu gün hekayənizi canlı saxlamaq üçün 5 dəqiqəlik istirahət edin.';
+
+  @override
+  String get smartRetentionStreakExpiringTitle =>
+      '🔥 Oxumaq sətiriniz bitmək üzrədir!';
+
+  @override
+  String get social => 'Sosial';
+
+  @override
+  String socialCommentNotifBody(String name, String commentText) {
+    return '${name}postunuza cavab verdi: \"$commentText\"';
+  }
+
+  @override
+  String get socialCommentNotifTitle => 'Yeni Cavab';
+
+  @override
+  String socialLikeNotifBody(String name, String postSnippet) {
+    return '${name}postunuzu bəyəndi: \"$postSnippet\"';
+  }
+
+  @override
+  String get socialLikeNotifTitle => 'Yeni Like';
+
+  @override
+  String get socialMedia => 'Sosial Media';
+
+  @override
+  String socialQuoteNotifBody(String name, String quoteText) {
+    return '${name}postunuzu sitat etdi: \"$quoteText\"';
+  }
+
+  @override
+  String get socialQuoteNotifTitle => 'Sitat';
+
+  @override
+  String socialRepostNotifBody(String name) {
+    return '$name postunuzu repost etdi.';
+  }
+
+  @override
+  String get socialRepostNotifTitle => 'Yenidən yayımlandı';
+
+  @override
+  String get sohbetEt => 'Chat';
+
+  @override
+  String get sohbetMotoruBaslatilamadiLutfen =>
+      'Çat motorunun açılması baş tutmadı.Xahiş edirik, tətbiqini bağlayaraq və açaraq yenidən cəhd edin.';
+
+  @override
+  String get sohbetlerdeAra => 'Çatlarda axtar...';
+
+  @override
+  String get someChaptersInOriginal =>
+      'Əsl seriya hekayələrinin bəzi fəsillərinin kilidli olması mümkündür.Sən onları pul xərcləyərək açmaq olar.Kəpəzləmiş bir fəsilə toxunduqdan sonra tələb olunan pul miqdarı göstərilir.Əgər belə etməsəniz';
+
+  @override
+  String get son => 'Son';
+
+  @override
+  String get sonAktiviteler => 'Ən son fəaliyyətlər';
+
+  @override
+  String get sonEklenenler => 'Son əlavə olunanlar';
+
+  @override
+  String get sonGuncellenen => 'Son Yenilənib';
+
+  @override
+  String get sonOkunanlar => 'Son oxunanlar';
+
+  @override
+  String get sonSoruSeninHikyen => 'Son sual: hekayənizin sonu necə olmalıdır?';
+
+  @override
+  String get sonYildizGemisi => 'Sonuncu ulduz gəmi';
+
+  @override
+  String get sonuc => 'Nəticələr';
+
+  @override
+  String get sonucBulunamadi => 'Heç bir nəticə tapılmadı';
+
+  @override
+  String get sortNewestFirst => 'Yenidən Köhnəyə';
+
+  @override
+  String get sortOldestFirst => 'Köhnədən Yeniyə';
+
+  @override
+  String get sosyalMedyaBaglantilar => 'Sosial Media və Linklər';
+
+  @override
+  String get soundEffects => 'Səs effektləri';
+
+  @override
+  String get spanish => 'ispan dili';
+
+  @override
+  String get speed => 'Sürət';
+
+  @override
+  String get speedReader => 'Sürətli oxuyucu';
+
+  @override
+  String get speedReaderDesc => 'Bir gündə bir kitabı bitirdi';
+
+  @override
+  String get spirituel => 'Ruhani ruhi';
+
+  @override
+  String get spoilerLabel => '⚠️ Spoiler — Aşkar etmək üçün toxunun';
+
+  @override
+  String get spoilerProtection => 'Spoiler Qoruma';
+
+  @override
+  String get sponsoredAd => 'Sponsorlu reklam';
+
+  @override
+  String get sponsorlu => 'Sponsorlu';
+
+  @override
+  String get sponsorluIcerik => 'Sponsorlu Məzmun';
+
+  @override
+  String get sponsorluIcerikAciklama =>
+      'İcmamız üçün seçilmiş tövsiyələr və naşir elanları.';
+
+  @override
+  String get sponsorlukIslemiTamamlanamadiYetersiz =>
+      'Sponsorluq prosesinin başa çatması mümkün olmayıb, yığcamlı vəsaitlər ola bilər.';
+
+  @override
+  String get spotlightAudioSubtitle => 'Dərdli audio hekayələr dinləyin';
+
+  @override
+  String get spotlightCompletedSubtitle => 'Tam bitmiş hekayələri oxuyun';
+
+  @override
+  String get spotlightHiddenGemsSubtitle =>
+      'Oxuculara gözləyən yüksələn incilər';
+
+  @override
+  String get spotlightWeeklyBestBadge => 'ən yaxşı Həftəlik';
+
+  @override
+  String get spotlightWeeklyBestSubtitle =>
+      'Bu həftə ən çox oxunan və sevənlər var.';
+
+  @override
+  String get spouse => 'Həyat yoldaşı';
+
+  @override
+  String get standardStoryDesc =>
+      'Fəsil-fəsil yazılmış ənənəvi xətti oxu təcrübəsi.';
+
+  @override
+  String get startAiChat => 'AI söhbətinə başlayın';
+
+  @override
+  String get startChatConversation =>
+      'Söhbətə başlamaq üçün ilk mesajı göndərin.';
+
+  @override
+  String get startChatting => 'Söhbətə başlayın';
+
+  @override
+  String get startChattingDesc =>
+      'Siz Mesajlar ekranında söhbətə başlaya bilərsiniz.';
+
+  @override
+  String get startCodysFeed => 'Cody\'s qidalanmasını başlat';
+
+  @override
+  String get startConversation => 'Söhbətə başlayın.';
+
+  @override
+  String get startDiscussion => 'Müzakirəyə başlayın';
+
+  @override
+  String get startListening => 'DİNLƏMƏYƏ BAŞLAYIN';
+
+  @override
+  String get startMatching => 'Uyğunlaşmağa başlayın';
+
+  @override
+  String get startNarrationPrompt =>
+      'Fəsli izah etməyə başlamaq üçün qeyd düyməsini vurun';
+
+  @override
+  String get startNewStory => 'Yeni Hekayə başlayın';
+
+  @override
+  String get startReading => 'Oxumağa başlayın';
+
+  @override
+  String get startRecordingActionLabel => 'Yazmağa başlamaq üçün düyməni vurun';
+
+  @override
+  String get startRecordingPrompt => 'Yazmağa başlamaq üçün düyməni vurun';
+
+  @override
+  String get startSubscription => 'ABUNƏ OLMAYA BAŞLAYIN';
+
+  @override
+  String get startedFollowingYou => 'səni izləməyə başladı!';
+
+  @override
+  String get startingCharacterSession => 'start karakter seansı...';
+
+  @override
+  String get status => 'Vəziyyət';
+
+  @override
+  String get statusAlive => 'Canlı';
+
+  @override
+  String get statusDead => 'Ölü';
+
+  @override
+  String get statusMissing => 'İtkin';
+
+  @override
+  String get statusUnknown => 'Naməlum';
+
+  @override
+  String stopAfterMinutes(int minutes) {
+    return '$minutes dəqiqədən sonra dayanın';
+  }
+
+  @override
+  String get stopDownload => 'Yükləməni dayandırın';
+
+  @override
+  String get store => 'MAĞAZA';
+
+  @override
+  String get storeConnectionFailed => 'Mağaza bağlantısı uğursuz oldu.';
+
+  @override
+  String get stories => 'HEKAYƏLƏR';
+
+  @override
+  String storiesCount(int count) {
+    return '$count hekayələr';
+  }
+
+  @override
+  String storiesHikayeTakipci(String stories, String followers) {
+    return '${stories}Hekayələr • $followersİzləyiciləri';
+  }
+
+  @override
+  String storiesHikayefmtfollowersTakipci(Object fmt, Object stories) {
+    return '${stories}hekayəsi • $fmt(əmanətçilər) İzləyicilər';
+  }
+
+  @override
+  String storiesInList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hekayə',
+      one: '1 Hekayə',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storiesOfTheDay => 'GÜNÜN HEKAYƏLƏRİ 📅';
+
+  @override
+  String get story => 'Hekayə';
+
+  @override
+  String get storyAddCategoryLabel => 'Add category';
+
+  @override
+  String get storyAllRightsReserved => 'Bütün hüquqlar qorunur';
+
+  @override
+  String get storyAudienceAdult18 => '+18 Böyüklər';
+
+  @override
+  String get storyAudienceAllAges => 'Bütün yaşlar üçün.';
+
+  @override
+  String storyChapter(int num) {
+    return 'Fəsil $num';
+  }
+
+  @override
+  String get storyCompleted => 'Tamamlandı';
+
+  @override
+  String get storyCompletedMsg =>
+      'Hekayə TAMAMLANDI kimi qeyd olunacaq.\nBu, hekayənin bitdiyini və yeni fəsillərin gəlməyəcəyini göstərir.\n\nHekayə \"Tamamlandı\" tabına keçəcək.';
+
+  @override
+  String get storyCompletedSuccess => 'Hekayə tamamlandı! 🎉';
+
+  @override
+  String get storyContainsMatureContent =>
+      'Bu hekayə böyüklər üçün məzmun ehtiva edir.';
+
+  @override
+  String get storyContinued => 'Hekayə davam etdi! ✨';
+
+  @override
+  String get storyContinuingMsg =>
+      'Hekayə DAVAMLI olaraq qeyd olunacaq və \"Davam edən\" tabına köçürüləcək.';
+
+  @override
+  String get storyCopyright => 'Müəllif hüququ';
+
+  @override
+  String get storyCountUnit => 'əsər';
+
+  @override
+  String get storyDnaSubtitle => 'Sizin oxu vərdişləriniz';
+
+  @override
+  String get storyDnaTitle => 'Hekayəniz DNT';
+
+  @override
+  String get storyDownloadedOfflineMsg =>
+      'Bu hekayə endirilib. Oxumağa başlaya bilərsiniz.';
+
+  @override
+  String get storyDownloading => 'Hekayə Endirilir...';
+
+  @override
+  String get storyEditorExitZen => 'Exit zen';
+
+  @override
+  String get storyEnd => 'SON';
+
+  @override
+  String get storyEndChoices => 'Seçimləriniz sizi bu sona çatdırdı.';
+
+  @override
+  String storyEndSteps(int count) {
+    return 'Siz $count addımlarla bu sona çatdınız!';
+  }
+
+  @override
+  String get storyFormat => 'Hekayə Formatı';
+
+  @override
+  String get storyFormatLabel => 'Format';
+
+  @override
+  String get storyFormatTextNovel => 'Mətn / roman';
+
+  @override
+  String get storyGeneral => 'General General General';
+
+  @override
+  String get storyIntroMax500 =>
+      'hekayə girişinin 500 əlamətdən çox olması məhduddur.';
+
+  @override
+  String get storyLanguage => 'Hekayə dili';
+
+  @override
+  String get storyLikes => 'Bəyənir';
+
+  @override
+  String get storyLinkOptional => '1. Hekayə Linki (İstəyə görə)';
+
+  @override
+  String get storyNotFound => 'Hekayə tapılmadı';
+
+  @override
+  String get storyOngoing => 'Davam edir';
+
+  @override
+  String get storyPatronageSupporters => 'Patronluq və tərəfdarlar';
+
+  @override
+  String get storyPricingSettings => 'Hekayə Qiymətləndirmə Parametrləri';
+
+  @override
+  String get storyPublished => 'HEKAYƏ YAYILDI!';
+
+  @override
+  String get storyPublishedSuccess => 'Hekayə dərc edildi!';
+
+  @override
+  String get storyReactivated => 'Hekayə yenidən aktivləşdirildi.';
+
+  @override
+  String get storyReviewSubmitHeader => 'Review // submit';
+
+  @override
+  String get storySendGiftToAuthor => 'Müəllifə hədiyyə göndərin';
+
+  @override
+  String get storySpecsHeading => 'Hekayə xüsusiyyətləri';
+
+  @override
+  String get storyStatus => 'Vəziyyət';
+
+  @override
+  String get storySummaryHint =>
+      'Oxucuları cəlb etmək üçün qısa bir xülasə yazın.';
+
+  @override
+  String get storySupport => 'Hekayə dəstəyi';
+
+  @override
+  String get storyTargetAudience => 'Hədəf Auditoriya';
+
+  @override
+  String get storyTip => 'Hekayə İpucu';
+
+  @override
+  String storyTitleAuthorName(String storyTitle, String authorName) {
+    return '📖 $storyTitle — $authorName';
+  }
+
+  @override
+  String get storyTitleHint => 'Hekayəyə başlıq verin...';
+
+  @override
+  String get storyTitleLabel => 'HEKAYƏ BAŞLIĞI';
+
+  @override
+  String get storyVibesUpper => 'OXU ATMOSFERİ';
+
+  @override
+  String get storyViews => 'Baxışlar';
+
+  @override
+  String get storyWorld => 'Hekayə Dünyası';
+
+  @override
+  String get storyWorldTitle => 'Hekayə Dünyası';
+
+  @override
+  String storytitleCodexIleOlusturuldu(Object storyTitle) {
+    return '$storyTitle Codex ilə yaradılmış';
+  }
+
+  @override
+  String storytitleYeniBolum(Object storyTitle) {
+    return '$storyTitle- yeni bir fəsil!';
+  }
+
+  @override
+  String get str0Bolum => '?? 0 Bölmə ]';
+
+  @override
+  String get str0Coin => '?? 0 QÇIN ]';
+
+  @override
+  String get str10801620Onerilir => '1080×1620 tövsiyə olunur';
+
+  @override
+  String get str10Bolum => '10 epizod';
+
+  @override
+  String get str1317Yas => '13 - 17 yaş';
+
+  @override
+  String get str14Gun2Hafta => '14 Gün (2 Həftə)';
+
+  @override
+  String get str14GunlukOkumaGrafigi => '14 günlük oxuma cədvəli';
+
+  @override
+  String get str1824Yas => '18 - 24 yaşlar';
+
+  @override
+  String get str1Bolum => '1 epizod';
+
+  @override
+  String get str1Bolum1 => '1-ci hissə';
+
+  @override
+  String get str1BuradanBasla => '1. BURADAN BAŞLAYIN';
+
+  @override
+  String get str1Gun => '1 Gün';
+
+  @override
+  String get str1HikayeBaglantisiIstege => '1. Hekayə Linki (İstəyə görə)';
+
+  @override
+  String get str2026CodexTumHaklari => '© 2026 Codex. Bütün hüquqlar qorunur.';
+
+  @override
+  String get str2534Yas => '25 - 34 Yaşındakılar';
+
+  @override
+  String get str2AlintiTeaserMetni => '2. Sitat və Teaser Mətni';
+
+  @override
+  String get str30Gun1Ay => '30 Gün (1 Ay)';
+
+  @override
+  String get str3544Yas => '35 - 44 yaşlılar';
+
+  @override
+  String get str365Gun1Yil => '365 gün (1 il)';
+
+  @override
+  String get str3Gun => '3 Gün';
+
+  @override
+  String get str3YazarNotuAciklama =>
+      '3. Müəllif Qeydi / Təsviri (İstəyə görə)';
+
+  @override
+  String get str45CodexCoinsCredited =>
+      '45 Codex Coins hər ay avtomatik olaraq hesabınıza köçürülür.';
+
+  @override
+  String get str45Yas => '45 yaşdan yuxarı';
+
+  @override
+  String get str4GorselDegradeTasarimi => '4. Vizual və Qradient Dizayn';
+
+  @override
+  String get str7Gun1Hafta => '7 gün (1 həftə)';
+
+  @override
+  String get str90Gun3Ay => '90 Gün (3 Ay)';
+
+  @override
+  String get stratejikOyunlarOynarim => 'Mən strateji oyunlar oynayıram.';
+
+  @override
+  String get streak => 'İZLƏ';
+
+  @override
+  String get streakCalendar => 'Təqvim yazmaq';
+
+  @override
+  String get streakCatcher => 'STRAK CATCHER';
+
+  @override
+  String get streakDailyGoal => 'Gündəlik Məqsəd';
+
+  @override
+  String streakDayShort(String count) {
+    return '${count}G';
+  }
+
+  @override
+  String get streakDaysInRow => 'günlər ardıcıl olaraq';
+
+  @override
+  String get streakFreezing => 'Streak dondurur!';
+
+  @override
+  String get streakFreezingDesc =>
+      'Bu gün yazmamısan. 10 sikkə üçün zolağınızı xilas edin!';
+
+  @override
+  String get streakLessLabel => 'Daha az';
+
+  @override
+  String streakLongest(int days) {
+    return 'Ən uzun: $days gün';
+  }
+
+  @override
+  String get streakMoreLabel => 'Daha çox';
+
+  @override
+  String get streakNotEnoughCoins => 'Kifayət qədər pul yoxdur';
+
+  @override
+  String get streakRecordStreak => 'Rekord zolağı';
+
+  @override
+  String get streakRescue => 'Xilas';
+
+  @override
+  String get streakRescued => 'Streak xilas oldu! 🔥';
+
+  @override
+  String get streakStatusResting => 'Istirahət etmək';
+
+  @override
+  String get streakTitle => 'Yazı zolağı';
+
+  @override
+  String get streakWords => 'Sözlər';
+
+  @override
+  String get studioAudioCleaning => 'Audio Təmizləmə';
+
+  @override
+  String get studioDeleteSegment => 'Seqmenti silin';
+
+  @override
+  String get studioEffectsLibrary => 'Effektlər Kitabxanası';
+
+  @override
+  String get studioGain => 'Qazanc';
+
+  @override
+  String get studioNoiseReduction => 'Səs-küyün azaldılması';
+
+  @override
+  String get studioNoiseRemoval => 'Səs-küyün aradan qaldırılması';
+
+  @override
+  String get studioPaused => 'Fasilə verildi';
+
+  @override
+  String get studioRecording => 'Səsyazma';
+
+  @override
+  String get studioResume => 'CV';
+
+  @override
+  String get studioReverb => 'Reverb';
+
+  @override
+  String get studioStop => 'Dayan';
+
+  @override
+  String get studioTrimEnd => 'Kəsmə Sonunu';
+
+  @override
+  String get studioTrimStart => 'Kəsmə başlanğıcı';
+
+  @override
+  String get studyoAraclari => 'Studio alətləri';
+
+  @override
+  String get studyoMikseri => 'Studio qarışdırıcısı';
+
+  @override
+  String get studyoYankisi => 'echo Studio Studio';
+
+  @override
+  String get studyodanCik => 'Studiyanı tərk etmək?';
+
+  @override
+  String suAndaSeninleBirlikte(Object widget) {
+    return '$widget.readerCount people are currently reading this story with you';
+  }
+
+  @override
+  String get submitApplication => 'ƏRİZƏNİ TƏQDİM EDİN';
+
+  @override
+  String get submitRequest => 'Sorğu göndərin';
+
+  @override
+  String get submitReviewUpper => 'RƏYİ GÖNDƏR';
+
+  @override
+  String get subscribe => 'ABUNƏ OLUN';
+
+  @override
+  String subscribeAuthorTitle(String name) {
+    return '$name abunə olun!';
+  }
+
+  @override
+  String get subscribeBenefit =>
+      'Eksklüziv məzmuna daxil olun və müəllifinizi dəstəkləyin.';
+
+  @override
+  String get subscribeConfirm => 'Abunə olmaq istəyirsiniz?';
+
+  @override
+  String subscribeDesc(String name, int amount) {
+    return 'Support author $name by subscribing monthly.\n\nCost: $amount Coins';
+  }
+
+  @override
+  String get subscribed => 'Abunə oldu';
+
+  @override
+  String get subscriptionActive => 'Abunəlik Aktivdir';
+
+  @override
+  String get subscriptionApply => 'Abunəçi Müəllif Tətbiqi';
+
+  @override
+  String get subscriptionDialogTitle => 'ABUNƏ MÜRACİƏT';
+
+  @override
+  String get subscriptionEarnings => 'Abunəlik qazancı';
+
+  @override
+  String get subscriptionIncome => 'Abunəlik gəliri';
+
+  @override
+  String subscriptionInfo(int amount) {
+    return 'Abunəlik: $amount Coins / Ay';
+  }
+
+  @override
+  String get subscriptionMobileOnlyNotice =>
+      'Müəllifə abunə olmaq və premium məzmuna daxil olmaq üçün Codex mobil proqramından istifadə edin.';
+
+  @override
+  String get subscriptionPending => 'Abunə Müraciəti Gözlənir';
+
+  @override
+  String get subscriptionRequiredNotice =>
+      'Abunə ərizəsi təsdiqlənməyib və ya aktiv deyil.';
+
+  @override
+  String get subscriptionRequirement1 => 'Ən azı 1 kitab nəşr edin';
+
+  @override
+  String get subscriptionRequirement2 => '10.000 ümumi oxunuş';
+
+  @override
+  String get subscriptionRequirementMsg =>
+      'Gəlir qazanmaq və abunəlikləri açmaq üçün siz cavab verməlisiniz:';
+
+  @override
+  String get subscriptionRevenue => 'Gəlir üstünlüyündən faydalanmaq';
+
+  @override
+  String get subscriptionSuccess => 'Uğurla Abunə Olun!';
+
+  @override
+  String get subscriptionpricecoins => 'subscriptionPriceCoins';
+
+  @override
+  String get success => 'UĞUR!';
+
+  @override
+  String get summarizeAction => 'Xülasə et';
+
+  @override
+  String get summarizingChapter => 'Fəsil xülasə edilir...';
+
+  @override
+  String get summary => 'Xülasə';
+
+  @override
+  String get summaryCopied => 'Xülasə kopyalandı!';
+
+  @override
+  String get summaryFailed => 'Qısacasını yaratmaq mümkün olmayıb.';
+
+  @override
+  String get summaryHint => 'Oxucuları cəlb edən giriş və ya xülasə yazın...';
+
+  @override
+  String get superLike => 'Super like';
+
+  @override
+  String get supportAndFeedback => 'Dəstək və Əlaqə';
+
+  @override
+  String get supportAuthor => 'Dəstək Müəllifi';
+
+  @override
+  String get supportAuthorBody =>
+      'Bu hekayəni bəyəndinizsə, müəllifə dəstək olmaq üçün Coins göndərə bilərsiniz.';
+
+  @override
+  String get supportButton => 'Dəstək';
+
+  @override
+  String get supportConfirmMsg =>
+      'Bu hekayəni dəstəkləmək üçün Coins göndərmək istərdinizmi?';
+
+  @override
+  String get supportConfirmTitle => 'Dəstək Yazıçısı';
+
+  @override
+  String get supportReply => 'Dəstək cavabı';
+
+  @override
+  String get supportWriterDesc => 'Müəllifə təşəkkür etmək üçün pul göndərin.';
+
+  @override
+  String get supportWriterTitle => 'DƏSTƏK YAZICI 🎁';
+
+  @override
+  String get supporter => 'Dəstəkçi';
+
+  @override
+  String get suresiDoldu => 'İSTİQATdan keçmiş';
+
+  @override
+  String get suresiz => 'Qeyri-müəyyənliklə';
+
+  @override
+  String get swipeLimitReached => 'Gündəlik sürüşmə limitinə çatdınız!';
+
+  @override
+  String get swipeUpDiscover => 'Kəşf etmək üçün yuxarı sürüşdürün';
+
+  @override
+  String get swipeUpForNextCody => 'Növbəti Cody\'s üçün yuxarı sürüşdürün';
+
+  @override
+  String get syncStats => 'Sync statistikası';
+
+  @override
+  String get synopsis => 'Konspekt';
+
+  @override
+  String get system => 'Sistem';
+
+  @override
+  String get systemAndFeedback => 'Sistem';
+
+  @override
+  String get systemDeduction => 'Sistemdən çıxma';
+
+  @override
+  String get systemMessage => 'Sistem Mesajı';
+
+  @override
+  String get tableOfContentsUpper => 'MÜNDƏRİCAT';
+
+  @override
+  String get tagAudio => '️ Audio';
+
+  @override
+  String get tagGlobal => 'Qlobal Global';
+
+  @override
+  String get tagNewDiscoveries => '✨ yeni kəşflər';
+
+  @override
+  String get tagTrailers => '🎬 Trailers';
+
+  @override
+  String get tags => 'Teqlər';
+
+  @override
+  String takipAkisiHatasiE(Object e) {
+    return 'Follow stream error: $e';
+  }
+
+  @override
+  String get takipEdiliyor => 'Ardından izlənilir';
+
+  @override
+  String get takipEt => 'FOLLOW FOLLOW';
+
+  @override
+  String get takipciler => 'İzləyicilər izləyicilər';
+
+  @override
+  String get tamamlandi => 'İş bitdi!';
+
+  @override
+  String get tamamlandi1 => 'completed';
+
+  @override
+  String get tanitimlar => '🎬 Promotions';
+
+  @override
+  String get tapTheCommentIcon =>
+      'Fəsil haqqında şərh yazmaq üçün oxuma ekranının altındakı şərh simgesinə vurun.O cümlədən, bir bənd seçə bilərsiniz ki, birbaşa həmin bölmədə bir şərh buraxın.';
+
+  @override
+  String get tapToAddPin => 'Sancaq əlavə etmək üçün xəritəyə toxunun';
+
+  @override
+  String get tapToContinue => 'Davam etmək üçün toxunun';
+
+  @override
+  String get targetAudience => 'Hədəf auditoriyası';
+
+  @override
+  String get targetAudienceLabel => 'Hədəf Auditoriya';
+
+  @override
+  String get targetNodeNotFound => 'Hədəf qovşağı tapılmadı.';
+
+  @override
+  String get targetNodeNotSet => 'Hədəf qovşağı təyin edilməyib';
+
+  @override
+  String targetNodeSet(String target) {
+    return 'Hədəf: $target';
+  }
+
+  @override
+  String tarihFormatted(String date) {
+    return 'Tarix: $date';
+  }
+
+  @override
+  String get tarihformatdatedata => 'TARİX: _formatTarix(data[';
+
+  @override
+  String tarihformatdatedata1(Object formatDate) {
+    return 'Tarix: $formatDate(məlumatlar[]';
+  }
+
+  @override
+  String get tartisBaglantiKopyalandi => 'Müzakirə linki kopyalandı!';
+
+  @override
+  String get tartisma => 'Müzakirə';
+
+  @override
+  String get tartismaBasariylaOlusturuldu => 'Müzakirə uğurla dərc edildi!';
+
+  @override
+  String get tartismaBaslatAciklama =>
+      'Fikirlərinizi cəmiyyətlə bölüşün, suallar verin və ya nəzəriyyələri müzakirə edin.';
+
+  @override
+  String get tartismaBasligi => 'Müzakirə Başlığı';
+
+  @override
+  String get tartismaBasligiHint =>
+      'Əsas mövzunu ümumiləşdirən cəlbedici bir başlıq yazın...';
+
+  @override
+  String get tartismaCodex => 'Müzakirə - Codex';
+
+  @override
+  String get tartismaIcerigi => 'Müzakirə məzmunu';
+
+  @override
+  String get tartismaIcerikHint =>
+      'Fikirləriniz nədir? Detalları bura yazın...';
+
+  @override
+  String get tartismaKonusu => 'Müzakirə mövzusu';
+
+  @override
+  String get tartismalarCodex => 'Müzakirələr -Codex';
+
+  @override
+  String get tartismalarToplulukUyelerininHikayeler =>
+      'Müzakirələr, icma üzvlərinin hekayələr və ya ümumi mövzular haqqında yazı yaza biləcəyi forum sahəsidir.';
+
+  @override
+  String get tartismayiYayinla => 'Müzakirəni dərc edin';
+
+  @override
+  String get teaserPaylas => 'Tizer paylaşın';
+
+  @override
+  String get tebriklerOrmaninDerinliklerindeKayip =>
+      'Təbriklər, dərin meşədə itirilmiş hazinəni tapıb zənginləşmisən.';
+
+  @override
+  String tebriklerWidgetstorytitleHikayesininResmi(Object widget) {
+    return 'Congratulations! You have become the official Angel Investor of $widget.storyTitle!';
+  }
+
+  @override
+  String get tekrarGonderSecondss => 'Resend (secondss)';
+
+  @override
+  String get telifHakki => 'Müəlliflik hüququ';
+
+  @override
+  String get telifHakkiLisansi => 'Müəlliflik hüquqi lisenziyası';
+
+  @override
+  String get telifLabel => 'Müəlliflik hüququ';
+
+  @override
+  String get telifSecin => 'Müəlliflik hüququ seçin';
+
+  @override
+  String get teoriVeInceleme => 'Nəzəriyyə və İcmal';
+
+  @override
+  String get terkNoktasi => '🔴 abandonment point';
+
+  @override
+  String get terkSayisi => 'Drop-off count';
+
+  @override
+  String get termNameLabel => 'Termin adı';
+
+  @override
+  String get termsOfUseContent =>
+      'İSTİFADƏ ŞƏRTLƏRİ (EULA)\nSon yeniləmə: 27 dekabr 2026-ci il\n\n1. TARAFLAR VƏ QƏBUL\nBu İstifadə Şərtləri Codex tətbiqini (\"İstifadəçi\") və Codex (\"Şirkət\") yükləyən və istifadə edən hər kəs arasında məcburi müqavilədir. Tətbiqdən istifadə etməklə siz bu şərtlərlə razılaşırsınız.\n\n2. HESABIN TƏHLÜKƏSİZLİYİ\n• İstifadəçilər öz hesablarının təhlükəsizliyinə görə məsuliyyət daşıyırlar.\n• Parolun paylaşılması qəti qadağandır.\n• Başqalarının adından hesabların yaradılmasına və ya təqlid hesablarına icazə verilmir.\n\n3. MƏZMUN SİYASƏTİ VƏ İSTİFADƏÇİ DAVRANIŞI (UGC)\nCodex istifadəçilərə məzmun yaratmağa imkan verir. Aşağıdakı hərəkətlər QƏTİ QADAĞANDIR və hesabın daimi bağlanması (qadağa) ilə nəticələnəcək:\n\nA. Qadağan olunmuş Məzmun:\n• Nifrət Nitqi: İrqi, dini, cinsi, cinsi oriyentasiyası və ya etnik mənşəyinə görə ayrı-seçkilik və təhqir.\n• Zorakılıq və Zorbalıq: Təhdidlər, təqiblər, intihara təşviq və ya həddindən artıq zorakılıq ehtiva edən mətnlər.\n• Pornoqrafiya: Açıq cinsi materiallar və uşaq istismarı ilə bağlı hər hansı məzmun.\n• Qeyri-qanuni fəaliyyətlər: Narkotik ticarəti, silah satışı və ya cinayətə təhrik.\n\nB. Spam və Manipulyasiya:\n• Təkrarlanan şərhlər, saxta oxunma sayları və ya sistem manipulyasiyası.\n\n4. ƏQLİ MÜLKİYYƏT VƏ MÜƏLLİF HÜQUQU\n• Müəllif Hüquqları: Codex-də yazılmış hekayələrin və kitabların müəllif hüquqları 100% SİZƏ AİDDİR. Codex işinizə heç bir sahiblik iddia etmir.\n• Lisenziya Qrantı: Tətbiqə məzmun yükləməklə siz Codex-ə bu məzmunu proqram daxilində göstərmək, dərc etmək, təbliğ etmək və saxlamaq üçün dünya miqyasında, royaltisiz lisenziya verirsiniz.\n• Müəllif Hüquqlarının Pozulması: Başqasının işinin icazəsiz surətini çıxarmaq (plagiat) qadağandır. Hüququ pozan məzmun silinəcək və təkrar qanun pozucularının hesabları bağlanacaq.\n\n5. ABUNƏ VƏ VİRTUAL MƏHSULLAR (SİKKƏLƏR)\n• Sikkə Sistemi: Tətbiqdə satın alınan \"Sikkələr\" real valyuta deyil, virtual məhsullardır.\n• Pulun qaytarılması siyasəti: Rəqəmsal malların xarakterinə görə, sikkə alışları geri qaytarılmır.\n• Qazanc Modeli: Müəlliflər Kodeks tərəfindən müəyyən edilmiş qaydalar və həddlər çərçivəsində abunə sistemi vasitəsilə qazanılan ödənişləri tələb edə bilərlər.\n\n6. MƏNDDƏT\nTətbiq \"OLDUĞU KİMİ\" təqdim olunur. Codex fasiləsiz və ya səhvsiz işləməyə və ya məlumatların bütün itkilərdən qorunmasına zəmanət vermir. Codex istifadəçi tərəfindən paylaşılan məzmuna görə məsuliyyət daşımır.\n\n7. DƏYİŞİKLƏR\nCodex bu şərtləri istənilən vaxt yeniləmək hüququnu özündə saxlayır. Əsas dəyişikliklər ərizə daxilində bildiriləcək.';
+
+  @override
+  String get termsOfUseTitle => 'İstifadə şərtləri';
+
+  @override
+  String get textChannel => 'Mətn Kanalı';
+
+  @override
+  String get textChannels => 'MƏTN KANALLARI';
+
+  @override
+  String get theme => 'Mövzu';
+
+  @override
+  String get themeColors => 'MÖVZUSUNDA RƏNGLƏR';
+
+  @override
+  String get themeDark => 'Qaranlıq';
+
+  @override
+  String get themeLight => 'İşıq';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeTitle => 'Mövzu';
+
+  @override
+  String get thisActionCannotBeUndone => 'Bu hərəkəti ləğv etmək mümkün deyil';
+
+  @override
+  String get thisStoryIsFree =>
+      'Bu hekayə pulsuzdur.Qazanlıq pullarını qazanmağa başlamaq üçün parametrlərdə qiymət seçimlərini dəyişdirin.';
+
+  @override
+  String get tierDiamond => 'Diamond';
+
+  @override
+  String get tierGold => 'Qızıl';
+
+  @override
+  String get tiktokKullaniciAdi => 'Tiktok istifadəçi adı';
+
+  @override
+  String timeDays(int count) {
+    return '$count gün əvvəl';
+  }
+
+  @override
+  String timeHours(int count) {
+    return '$count saat əvvəl';
+  }
+
+  @override
+  String get timeJustNow => 'Sadəcə indi';
+
+  @override
+  String timeMinutes(int count) {
+    return '$count dəqiqə əvvəl';
+  }
+
+  @override
+  String get timeline => 'Zaman qrafiki';
+
+  @override
+  String get timelineDateLabel => 'Tarix / Saat';
+
+  @override
+  String get timelineTab => 'Zaman qrafiki';
+
+  @override
+  String get tipFailed => 'Tip göndərilə bilmədi.';
+
+  @override
+  String get tipSent => 'Məsləhət göndərildi!';
+
+  @override
+  String get tipSentMsg => 'Məsləhət göndərildi!';
+
+  @override
+  String get tipSentSuccess => 'TIP GÖNDƏRİLDİ! 🎉';
+
+  @override
+  String get tirnakIcineAl => '❝ Onu dırnaqlara daxil edin';
+
+  @override
+  String titleTartismalarCodex(Object title) {
+    return '$title- Müzakirələr -Codex';
+  }
+
+  @override
+  String titleYonetCodex(Object title) {
+    return '$title- İdarə -Codex';
+  }
+
+  @override
+  String get toCharacter => 'Kimə';
+
+  @override
+  String get toUpdateYourUsername =>
+      'istifadəçi adınızı, bio-biotomu, profil fotoşəkilinizi və örtük şəkillərinizi yeniləmək üçün.';
+
+  @override
+  String get today => 'Bu gün';
+
+  @override
+  String get tokenError => 'Token məlumatı əlçatan deyil.';
+
+  @override
+  String tokenHatasiE(Object e) {
+    return 'Nömrəli səhv: $e';
+  }
+
+  @override
+  String get top10Books => 'Sevimli Kitablar';
+
+  @override
+  String get top10ReadStories => 'Ən çox oxunan 10 hekayə';
+
+  @override
+  String get topReaders => 'Ən çox oxuyanlar';
+
+  @override
+  String get topTenBadge => 'Top 10';
+
+  @override
+  String get topWriters => 'Ən Yaxşı Yazıçılar';
+
+  @override
+  String get toplamAbone => 'Ümumi abunəçilər';
+
+  @override
+  String get toplamAbonelik => 'Ümumi abunəliklər';
+
+  @override
+  String get toplamBegeni => 'Ümumi bəyənmələr';
+
+  @override
+  String get toplamBolum => 'Ümumi hissə';
+
+  @override
+  String get toplamOkunma => 'Total reads';
+
+  @override
+  String get toplamOkunma1 => 'Total reads';
+
+  @override
+  String toplamSortedentrieslengthFarkliDil(Object sortedEntries) {
+    return 'Total $sortedEntries.length Different Language';
+  }
+
+  @override
+  String get topluAlimIndirimiTum => 'Toplu Alışda Endirim (Bütün Kitab)';
+
+  @override
+  String get topluAlimdaBolumUcreti => 'Bulk alqı-satqısı üçün bölmə haqqı';
+
+  @override
+  String get topluBildirimGonder => 'Böyük kütləvi bildiriş göndərin';
+
+  @override
+  String topluBildirimSilmeHatasi(Object e) {
+    return 'Bulk notification deletion error (some may have already been deleted): \\\\ $e';
+  }
+
+  @override
+  String get topluMesaj => 'Bulk message';
+
+  @override
+  String get topluSistemMesaji => 'Bulk system message';
+
+  @override
+  String get topluSistemMesaji1 => 'Bulk system message';
+
+  @override
+  String get toplulugunEnCokOkudugu =>
+      'Cəmiyyətin ən çox oxuduğu və danışdığı hekayələr';
+
+  @override
+  String get toplulugunEnCokOkuduguVeKonustugu =>
+      'Ən çox oxuyan və müzakirə edilən məqamlar cəmiyyət tərəfindən yayılmışdır.';
+
+  @override
+  String get toplulugunYeniParlayanYazarlari =>
+      'Cəmiyyətin yeni parlaq yazıçıları';
+
+  @override
+  String get toplulukEtkinlikler => 'İctimaiyyət & tədbirlər';
+
+  @override
+  String get toplulukGundemi => 'İctimai cəmiyyətin gündəliyi';
+
+  @override
+  String get toplulukKurallari => 'İcma Qaydaları';
+
+  @override
+  String get toplulukKurallariKisa =>
+      'Hörmətli dildən istifadə edin, spoylerlər barədə xəbərdarlıq edin və müəllif hüquqlarına hörmət edin.';
+
+  @override
+  String get totalComments => 'ÜMUMİ ŞƏRHLƏR';
+
+  @override
+  String get totalEarnings => 'Ümumi Qazanc';
+
+  @override
+  String get totalExpense => 'ÜMUMİ XƏRC';
+
+  @override
+  String get totalLabel => 'cəmi';
+
+  @override
+  String get totalLikes => 'ÜMUMİ BƏYƏNMƏLƏR';
+
+  @override
+  String get totalNodes => 'Ümumi qovşaqlar';
+
+  @override
+  String get totalPoints => 'Ümumi xallar';
+
+  @override
+  String get totalRevenue => 'ÜMUMİ GƏLİR';
+
+  @override
+  String get totalSales => 'ÜMUMİ SATIŞ';
+
+  @override
+  String get totalWords => 'ÜMUMİ SÖZ';
+
+  @override
+  String totallangsKayitliKullanici(Object totalLangs) {
+    return '$totalLangs Qeydiyyatdan Keçmiş İstifadəçi';
+  }
+
+  @override
+  String get traitName => 'Xüsusiyyət Adı';
+
+  @override
+  String get traitNameHint => 'Məsələn: Cəsarət';
+
+  @override
+  String get traitValue => 'Dəyər (1-10)';
+
+  @override
+  String get treble => 'Üçqat';
+
+  @override
+  String get treeEndNode => 'Son Node';
+
+  @override
+  String get treeNormalNode => 'Daimi Node';
+
+  @override
+  String get treeStartNode => 'Başlanğıc Node';
+
+  @override
+  String get treeWarning => 'Çatışmayan/Xəta';
+
+  @override
+  String trendGetirmeHatasiE(Object e) {
+    return 'Trend fetch error: $e';
+  }
+
+  @override
+  String get trending => 'Trend';
+
+  @override
+  String get trendingRankBadge => 'TREND';
+
+  @override
+  String get trendingStories => 'Populyar Hekayələr 🔥';
+
+  @override
+  String get trendingTitle => 'Sizin üçün trend';
+
+  @override
+  String get trimAudio => 'Audionu kəsin';
+
+  @override
+  String get tumAkis => 'Bütün Axın';
+
+  @override
+  String get tumBolumlerAcildi => 'Bütün fəsillər açıldı! 🎉';
+
+  @override
+  String tumBolumleriPriceCoin(Object price) {
+    return 'Bütün bölmələri ${price}sikkələri ilə açmaq istəyirsinizmi? (20% endirim!)';
+  }
+
+  @override
+  String get tumBolumleriTekSeferdeAc => 'Bütün fəsilləri birdəfəlik açın';
+
+  @override
+  String get tumHayaletVerileriSiler =>
+      'Bütün xəyal məlumatlarını silir və sayğacları real məlumatlarla sinxronlaşdırır.';
+
+  @override
+  String get tumHikayeler => 'Bütün hekayələr';
+
+  @override
+  String get tumKullanicilaraBasariylaIletildi =>
+      '✅ Bütün istifadəçilərə uğurla çatdırıldı.';
+
+  @override
+  String get tumKullanicilaraBildirimGonder =>
+      'BÜTÜN İSTİFADƏÇİLƏRƏ BİLDİRİŞ GÖNDƏRİN';
+
+  @override
+  String get tumKullanicilaraBildirimGonderir =>
+      'Bütün istifadəçilərə bildiriş göndərir.';
+
+  @override
+  String get tumReklamlarKaldirilirKesintisiz =>
+      'Bütün reklamlar silinir, fasiləsiz oxu təcrübəsi.';
+
+  @override
+  String get tumVerileriToplarim => 'Mən bütün məlumatları toplayıram.';
+
+  @override
+  String get tumunuGor => 'Hamısını görmək >';
+
+  @override
+  String get tumunuSatinAl => 'Bütün fəsilləri satın al';
+
+  @override
+  String get turkce => 'Türk';
+
+  @override
+  String get turkceAhmetemel => 'Türkcə (Ahmet/Emel)';
+
+  @override
+  String get turkceTr => 'Türk (tr)';
+
+  @override
+  String get turkish => 'türk';
+
+  @override
+  String get turkiye => 'Türkiyə';
+
+  @override
+  String get tutkuluAsklarUnutulmazKarsilasmalar =>
+      'Cəsarətli sevgilər, unudulmaz qarşılaşmalar və güclü duyğular.';
+
+  @override
+  String get tutorialChatNewMsgDesc => 'Buradan yeni söhbətə başlayın.';
+
+  @override
+  String get tutorialChatNewMsgTitle => 'Yeni Mesaj';
+
+  @override
+  String get tutorialChatSearchDesc => 'Mövcud söhbətlərinizdə axtarın.';
+
+  @override
+  String get tutorialChatSearchTitle => 'Axtar';
+
+  @override
+  String get tutorialCoinFreeDesc =>
+      'Reklamlara və ya gündəlik bonuslara baxaraq pulsuz sikkələr qazanın.';
+
+  @override
+  String get tutorialCoinFreeTitle => 'Pulsuz sikkə';
+
+  @override
+  String get tutorialCoinPackagesDesc =>
+      'Orijinal hekayələrə daxil olmaq və yazıçıları dəstəkləmək üçün sikkələr əldə edin.';
+
+  @override
+  String get tutorialCoinPackagesTitle => 'Codex Coin Paketləri';
+
+  @override
+  String get tutorialContinueReadingDesc =>
+      'Hekayələrinizə qaldığınız yerdən davam edin.';
+
+  @override
+  String get tutorialContinueReadingTitle => 'Oxumağa Davam et';
+
+  @override
+  String get tutorialCreateStoryCoverDesc =>
+      'Oxucuları heyran etmək üçün təəccüblü bir örtük şəkli yükləyin.';
+
+  @override
+  String get tutorialCreateStoryCoverTitle => 'Hekayə örtüyü';
+
+  @override
+  String get tutorialCreateStoryDetailsDesc =>
+      'Başlıq, xülasə və janrları təyin etməklə hekayənizi müəyyənləşdirin.';
+
+  @override
+  String get tutorialCreateStoryDetailsTitle => 'Hekayə təfərrüatları';
+
+  @override
+  String get tutorialDiscussionAddDesc =>
+      'Öz müzakirə mövzunuza başlamaq üçün bu düymədən istifadə edin.';
+
+  @override
+  String get tutorialDiscussionAddTitle => 'Yeni Mövzu açın';
+
+  @override
+  String get tutorialDiscussionDesc =>
+      'İcma ilə əlaqə saxlaya biləcəyiniz cari müzakirələrə baxın.';
+
+  @override
+  String get tutorialDiscussionTitle => 'Müzakirə Mövzuları';
+
+  @override
+  String get tutorialHomeChatDesc => 'Digər yazıçılar və oxucularla mesaj.';
+
+  @override
+  String get tutorialHomeChatTitle => 'Mesajlar';
+
+  @override
+  String get tutorialHomeForumDesc =>
+      'İcma ilə əlaqə saxlamaq və mövzuları müzakirə etmək üçün buradan istifadə edin.';
+
+  @override
+  String get tutorialHomeForumTitle => 'Forum və Müzakirə';
+
+  @override
+  String get tutorialHomeMatchDesc =>
+      'Yeni yazıçıları kəşf etmək və onlarla uyğunlaşmaq üçün bu düymədən istifadə edin! Gəlin cəhd edək.';
+
+  @override
+  String get tutorialHomeMatchTitle => 'Yazıçı Match';
+
+  @override
+  String get tutorialHomeNotificationsDesc =>
+      'Hekayələriniz və yeni izləyiciləriniz haqqında ani bildirişlər alın.';
+
+  @override
+  String get tutorialHomeNotificationsTitle => 'Bildirişlər';
+
+  @override
+  String get tutorialHomeProfileDesc =>
+      'Hekayələrinizi və profil ayarlarınızı idarə etmək üçün bura daxil olun.';
+
+  @override
+  String get tutorialHomeProfileTitle => 'Profilim';
+
+  @override
+  String get tutorialHomeWalletDesc =>
+      'Codex Coin balansınıza baxın və mağazadan yeni sikkələr alın.';
+
+  @override
+  String get tutorialHomeWalletTitle => 'Pulqabı və Mağaza';
+
+  @override
+  String get tutorialHomeWriteDesc =>
+      'Öz hekayənizi yaratmaq və onu dünyaya elan etmək üçün bu düyməni basın.';
+
+  @override
+  String get tutorialHomeWriteTitle => 'Hekayə yaz';
+
+  @override
+  String get tutorialLeaderboardFiltersDesc =>
+      'Həftəlik, aylıq və ya bütün zamanların ən yaxşılarına baxın.';
+
+  @override
+  String get tutorialLeaderboardFiltersTitle => 'Reytinq Filtrləri';
+
+  @override
+  String get tutorialLeaderboardListDesc =>
+      'Proqramın ən məşhur yazıçılarını və hekayələrini kəşf edin.';
+
+  @override
+  String get tutorialLeaderboardListTitle => 'Podium';
+
+  @override
+  String get tutorialLibraryDesc =>
+      'Saxlanmış hekayələrinizə, yükləmələrinizə və oxu siyahılarınıza buradan daxil olun.';
+
+  @override
+  String get tutorialLibraryTitle => 'Sizin Kitabxananız';
+
+  @override
+  String get tutorialMatchCardDesc =>
+      'Yazıçı profillərinə və məşhur hekayələrə burada baxın.';
+
+  @override
+  String get tutorialMatchCardTitle => 'Yazıçı Kartları';
+
+  @override
+  String get tutorialMatchDislikeDesc =>
+      'Sola sürüşdürün və ya maraqlı deyilsə bu düyməni basın.';
+
+  @override
+  String get tutorialMatchDislikeTitle => 'keçir';
+
+  @override
+  String get tutorialMatchLikeDesc =>
+      'Yazıçını bəyənmək üçün sağa sürüşdürün və ya bu düyməni basın.';
+
+  @override
+  String get tutorialMatchLikeTitle => 'kimi';
+
+  @override
+  String get tutorialMatchSuperLikeDesc =>
+      'Çox bəyəndiniz? Super Diqqət çəkmək üçün bəyənin!';
+
+  @override
+  String get tutorialMatchSuperLikeTitle => 'Super like';
+
+  @override
+  String get tutorialMenuSettingsDesc =>
+      'Bu menyuda parametrlər, mövzu seçimləri, liderlər lövhəsi və s. tapın.';
+
+  @override
+  String get tutorialMenuSettingsTitle => 'Menyu və Parametrlər';
+
+  @override
+  String get tutorialProfileEditDesc =>
+      'Bio, istifadəçi adı və profil şəkillərinizi burada yeniləyin.';
+
+  @override
+  String get tutorialProfileEditTitle => 'Profili redaktə edin';
+
+  @override
+  String get tutorialProfileSettingsDesc =>
+      'Tətbiq tərcihlərini, məxfilik parametrlərini və mövzunu burada idarə edin.';
+
+  @override
+  String get tutorialProfileSettingsTitle => 'Parametrlər';
+
+  @override
+  String get tutorialReadingLikeDesc =>
+      'Müəllifi dəstəkləmək üçün hekayəni bəyənin və fikirlərini şərhlərdə paylaşın.';
+
+  @override
+  String get tutorialReadingLikeTitle => 'Bəyən və şərh yaz';
+
+  @override
+  String get tutorialReadingSettingsDesc =>
+      'Şriftin ölçüsünü, növünü və fon rəngini istədiyiniz kimi tənzimləyin.';
+
+  @override
+  String get tutorialReadingSettingsTitle => 'Görünüş Parametrləri';
+
+  @override
+  String get tutorialReadingTtsDesc =>
+      'Hekayəyə qulaq asmaq istəyirsiniz? Bu düymə ilə səsli oxumağa başlayın.';
+
+  @override
+  String get tutorialReadingTtsTitle => 'Səsli Oxu';
+
+  @override
+  String get tutorialSearchCategoriesDesc =>
+      'Maraqlandığınız janrları seçərək hekayələri süzün.';
+
+  @override
+  String get tutorialSearchCategoriesTitle => 'Kateqoriyalar';
+
+  @override
+  String get tutorialSearchDesc =>
+      'Hekayə adı, müəllif və ya açar sözlərlə axtarın.';
+
+  @override
+  String get tutorialSearchTitle => 'Hərtərəfli Axtarış';
+
+  @override
+  String get tutorialSkip => 'KEÇİN';
+
+  @override
+  String get tutorialStoryCardsDesc =>
+      'Oxumağa başlamaq və ya təfərrüatlara baxmaq üçün toxunun.';
+
+  @override
+  String get tutorialStoryCardsTitle => 'Hekayə Kartları';
+
+  @override
+  String get tutorialWelcomeDesc =>
+      'Gəlin sizə proqramı təqdim edək. Tura davam etmək və ya keçmək üçün istənilən yerə toxunun.';
+
+  @override
+  String get tutorialWelcomeTitle => 'Codex-ə xoş gəlmisiniz!';
+
+  @override
+  String get tutorialWriteCreateDesc =>
+      'Təsəvvürünüzü sərbəst buraxın! Yeni hekayə yazmağa başlamaq üçün bu düymədən istifadə edin.';
+
+  @override
+  String get tutorialWriteCreateTitle => 'Yeni Hekayə Yaradın';
+
+  @override
+  String get tutorialWriteStatsDesc =>
+      'Hekayələrinizin ümumi oxunmasını, bəyənmələrini və izləyicilərini buradan izləyin.';
+
+  @override
+  String get tutorialWriteStatsTitle => 'Yazıçı Statistikası';
+
+  @override
+  String get tuzagaDustugunuSanmistinAma =>
+      'Sən özünü əsir düşmüş hesab edirsən, amma özünü qabaqcıl yeraltı şəhərdə tapdın...';
+
+  @override
+  String get twitterXKullaniciAdi => 'Twitter/x istifadəçi adı';
+
+  @override
+  String get twoWay => 'İki yol';
+
+  @override
+  String get type => 'Növ';
+
+  @override
+  String get typeItem => 'Maddə';
+
+  @override
+  String get typeLocation => 'Məkan';
+
+  @override
+  String get typeLocationLabel => 'Məkan';
+
+  @override
+  String get typeMagic => 'Sehrli';
+
+  @override
+  String get typeSomething => 'Nəsə yazın...';
+
+  @override
+  String get typeTerm => 'Müddət';
+
+  @override
+  String get typeTermLabel => 'Müddət';
+
+  @override
+  String get typeToSearch => 'Axtarmaq üçün yazın';
+
+  @override
+  String get typeYourMessage => 'Mesaj yazın...';
+
+  @override
+  String get typing => 'Yazılır...';
+
+  @override
+  String get typingStatus => 'Yazılır...';
+
+  @override
+  String get ucretlendirmeBasariylaGuncellendi =>
+      'Qiymətləri uğurla yeniləndi!';
+
+  @override
+  String get ucretliHikayeOlarakYayinlayin => 'Ödənişli hekayə kimi dərc edin';
+
+  @override
+  String get ucretsizEser => 'Pulsuz iş';
+
+  @override
+  String get ulkeDagilimi => '🌍 ÖLKƏ PAYLAŞIMI';
+
+  @override
+  String get unblock => 'Blokdan çıxarın';
+
+  @override
+  String get unblockSuccess => 'İstifadəçi blokdan çıxarıldı.';
+
+  @override
+  String get unblockUser => 'Blokdan çıxarın';
+
+  @override
+  String get unblockUserCapital => 'BLOKANI AÇIN';
+
+  @override
+  String get unfollow => 'TAKİP EDİN';
+
+  @override
+  String get unknown => 'Naməlum';
+
+  @override
+  String get unknownError => 'Xəta baş verdi, yenidən cəhd edin.';
+
+  @override
+  String get unknownReader => 'Naməlum Oxucu';
+
+  @override
+  String get unlimited => 'Limitsiz';
+
+  @override
+  String get unlinked => 'Əlaqəsi kəsildi';
+
+  @override
+  String get unlinkedOptions => 'Əlaqəsi kəsildi';
+
+  @override
+  String get unlock => 'Kilidi aç';
+
+  @override
+  String unlockAllChaptersFor(Object price) {
+    return '${price}sikkələri üçün bütün bölmələri açın? (20% endirim!)';
+  }
+
+  @override
+  String get unlockCost => 'Qiymət: 5 qəpik';
+
+  @override
+  String get unlockWith5Coins => '5 sikkə ilə kilidini açın';
+
+  @override
+  String unlockWithCoincostCoins(Object coinCost) {
+    return '$coinCost Coins ilə kilidini açın';
+  }
+
+  @override
+  String get unmuteNotifications => 'Bildirişlərin səsini aktivləşdirin';
+
+  @override
+  String get unnamed => 'Adsız';
+
+  @override
+  String get unnamedCoAuthor => 'Həmmüəllif';
+
+  @override
+  String get unnamedStory => 'Adsız Hekayə';
+
+  @override
+  String get unpinMessage => 'Mesajı çıxarın';
+
+  @override
+  String get untitled => 'ADLI';
+
+  @override
+  String get untitledBook => 'Adsız kitab';
+
+  @override
+  String get untitledChapter => 'Başlıqsız Fəsil';
+
+  @override
+  String get untitledCollection => 'Başlıqsız Kolleksiya';
+
+  @override
+  String get untitledList => 'Başlıqsız Siyahı';
+
+  @override
+  String get untitledStory => 'Başlıqsız';
+
+  @override
+  String get update => 'Yeniləyin';
+
+  @override
+  String get updateAvailableDesc =>
+      'Daha yaxşı təcrübə və yeni funksiyalar üçün yeniləməni endirin.';
+
+  @override
+  String get updateAvailableTitle => 'Yeni Güncəlləmə Mövcuddur!';
 
   @override
   String get updateChapterAndPollDesc =>
       'Dəyişiklikləri və sorğu parametrlərini yeniləyin.';
 
   @override
-  String get pollBadge => 'Sorğulu';
+  String get updateFullStory => 'Tam Hekayəni Yeniləyin';
+
+  @override
+  String get updateLaterButton => 'Daha sonra';
+
+  @override
+  String get updateNowButton => 'İndi Yeniləyin';
+
+  @override
+  String get updateRankings => 'Reytinqini yeniləyin';
+
+  @override
+  String get updateRequiredDesc =>
+      'Tətbiqdən istifadə etməyə davam etmək üçün bu yeniləməni quraşdırmalısınız.';
+
+  @override
+  String get updateRequiredWarning => 'Bu yeniləmə tələb olunur';
+
+  @override
+  String get updated => 'Yenilənib!';
+
+  @override
+  String get uploadAtLeastOnePhoto => 'Ən azı 1 şəkil yükləməlisiniz';
+
+  @override
+  String get uploadCustomBackgroundOrGradients =>
+      'Fərdi fon şəklini yükləyin və ya rəng gradientlərini fərdiləşdirin.';
+
+  @override
+  String uploadFailed(String error) {
+    return 'Yükləmə uğursuz oldu: $error';
+  }
+
+  @override
+  String get uploadLogo => 'LOGO YÜKLƏ';
+
+  @override
+  String get uploadMap => 'Xəritəni yükləyin';
+
+  @override
+  String get uploadSuccess => 'Yükləmə Uğurlu';
+
+  @override
+  String get uploading => 'Yüklənir...';
+
+  @override
+  String get uploadingImage => 'Şəkil yüklənir...';
+
+  @override
+  String get uploadingMedia => 'Media yüklənir...';
+
+  @override
+  String get useMobileForCoins =>
+      'Sikkələr almaq və ya reklamlara baxmaq üçün mobil tətbiqimizdən istifadə edin.';
+
+  @override
+  String get user => 'İstifadəçi';
+
+  @override
+  String get userBio => 'İstifadəçi Bio';
+
+  @override
+  String get userBlocked => 'İstifadəçi Bloklandı';
+
+  @override
+  String get userBlockedDescription =>
+      'Bu istifadəçini blokladığınız üçün bu profilə baxa bilməzsiniz.';
+
+  @override
+  String get userBlockedYou => 'Bu istifadəçi sizi blokladı';
+
+  @override
+  String get userColumn => 'İstifadəçi';
+
+  @override
+  String get userEmailNotFoundError => 'İstifadəçi e-poçt tapılmadı.';
+
+  @override
+  String userMutedFor(String duration) {
+    return 'İstifadəçi $duration üçün səsi söndürüldü';
+  }
+
+  @override
+  String get userNotFound => 'İstifadəçi tapılmadı';
+
+  @override
+  String userProfileCachedCacheduserusername(Object cachedUser) {
+    return '👤 User profile cached: $cachedUser.username';
+  }
+
+  @override
+  String get userProfileNotFoundDesc =>
+      'Axtardığınız istifadəçi profili mövcud deyil və ya silinib.';
+
+  @override
+  String userProfileSyncError(Object e) {
+    return 'İstifadəçi profili sinxronlaşdırma səhvi: $e';
+  }
+
+  @override
+  String get userProfileSynced => '👤 İstifadəçi profili sinxronlaşdırıldı';
+
+  @override
+  String get userProfileSynced1 => '✅ İstifadəçi profili sinxronlaşdırılmışdır';
+
+  @override
+  String get userUnblocked => 'İstifadəçi blokdan çıxarıldı.';
+
+  @override
+  String get userVerified => 'İSTİFADƏÇİ YOXLANIB! MAVİ Gənə VERİLİR.';
+
+  @override
+  String get username => 'İstifadəçi adı';
+
+  @override
+  String get usernameAlreadyExists =>
+      'İstifadəçi adı artıq götürülüb, lütfən, başqasına cəhd edin.';
+
+  @override
+  String usernameChangeRestrictedDays(String days) {
+    return '${days}günlərində yeni bir ad seçə bilərsiniz.';
+  }
+
+  @override
+  String get usernameError =>
+      'İstifadəçi adı ən azı 4 simvoldan ibarət olmalıdır və boşluq olmamalıdır.';
+
+  @override
+  String get usernameHint => 'Məsələn: kitab qurdu';
+
+  @override
+  String usernameIcinOzelMesaj(Object userName) {
+    return '$userNameüçün xüsusi mesaj';
+  }
+
+  @override
+  String get usernameLabel => 'İstifadəçi adı';
+
+  @override
+  String get usernameLengthError => 'Ən azı 4 simvol.';
+
+  @override
+  String get usernameSpaceError => 'Boşluq ehtiva edə bilməz.';
+
+  @override
+  String get usernameStreakGunSeri => '@username • 🔥 gün seriyası • ⭐ xp';
+
+  @override
+  String usernameprofiledata(Object profileData) {
+    return '- username=$profileData![';
+  }
+
+  @override
+  String get userprofilepic => 'userProfilePic';
+
+  @override
+  String userprofilescurrentuseriddatetimenowmillisecondssinceepochjpg(
+      Object DateTime, Object currentUserId_) {
+    return 'user_profiles/$currentUserId_$DateTime.now().millisecondsSinceEpoch.jpg';
+  }
+
+  @override
+  String userprofileuserid(Object userId) {
+    return 'user_profile_$userId';
+  }
+
+  @override
+  String get users => 'İstifadəçilər';
+
+  @override
+  String usersCount(int count) {
+    return '$count İstifadəçilər';
+  }
+
+  @override
+  String get ustCubuktakiZilIkonundan =>
+      'Bildirişlərinizə yuxarı paneldəki zəng işarəsindən daxil ola bilərsiniz. Yeni izləyicilər, epizod bəyənmələri, şərhlər və matçlar kimi hadisələr haqqında bildirişlər alacaqsınız.';
+
+  @override
+  String get ustaSeslendirmenlerdenDinleyebileceginizBolumler =>
+      'Usta səs aktyorlarından dinləyə biləcəyiniz epizodlar';
+
+  @override
+  String get uyariDallananHikayelerYazmak =>
+      'Qeyd: Şaxta hekayələrini yazmaq ciddi diqqət və planlaşdırma tələb edir.Bu çox çətin bir növdür.Sadece təcrübəli yazıçılara tövsiyə olunur.';
+
+  @override
+  String get uyeliginizAktif => 'Üzvlüyünüz aktivdir';
+
+  @override
+  String get uygulamaIciMesajlasmaIle =>
+      'Tətbiqdəki mesajlaşma vasitəsilə digər istifadəçilərlə bir-bir söhbət edə bilərsiniz. Həmçinin ictimaiyyət kanallarına qoşularaq qrup söhbətlərində iştirak edə bilərsiniz.Kanallar müəyyən mövzular ətrafında təşkil olunur.';
+
+  @override
+  String get uygulamayiAcanKullanicilaraOzel =>
+      'Tətbiqini açan istifadəçilərə xüsusi bir bildiriş göstərmək üçün yuxarıda vurun.';
+
+  @override
+  String get uykudanOnceSurukleyiciGizem =>
+      'Yuxudan əvvəl həyəcan verici sirr və thriller hekayələri';
+
+  @override
+  String valtrimKesfetCodex(Object val) {
+    return '$val.trim() - Discover - Codex';
+  }
+
+  @override
+  String get varsayilan => 'Default Default';
+
+  @override
+  String get vazgec => 'Ləğv et';
+
+  @override
+  String vcurrentversionVlatestversion(
+      String currentVersion, String latestVersion) {
+    return 'v$currentVersion → v$latestVersion';
+  }
+
+  @override
+  String get verificationActive => 'Doğrulanmış Hesab';
+
+  @override
+  String get verificationApply => 'Hesab Doğrulama Tətbiqi';
+
+  @override
+  String get verificationPending => 'Doğrulama Müraciəti Gözlənir';
+
+  @override
+  String get verificationRequest => 'DOĞRULAMA SORĞU';
+
+  @override
+  String get verificationRequestDesc =>
+      'Hesabınızın orijinal və diqqətəlayiq olduğunu təsdiq edirsiniz?\n\nİdarəetmə Panelində sorğu yaradılacaq.';
+
+  @override
+  String get verificationRequirement3 => '1000 İzləyici';
+
+  @override
+  String get verificationRequirementMsg =>
+      'Doğrulanmış Nişan (Mavi Gənə) üçün aşağıdakıları yerinə yetirməlisiniz:';
+
+  @override
+  String get verifiedAccount => 'YOXLANMIŞ HESAB';
+
+  @override
+  String get verifiedBadge => 'Doğrulanıb';
+
+  @override
+  String get verifiedBadgeDesc => 'Doğrulanmış Yazıçı';
+
+  @override
+  String get verilerinizinNasilIslendigiHakkinda =>
+      'Məlumatlarınızın necə işləndiyi barədə məlumat əldə edin.';
 
   @override
   String get versionHistory => 'Versiya Tarixçəsi';
 
   @override
+  String get versionLatest => 'Ən son';
+
+  @override
+  String get versionLoadFailed => 'Versiyaları yükləyə bilmədim.';
+
+  @override
+  String get versionNoHistory =>
+      'Hələlik heç bir versiya yoxdur.Sevdiyin hər dəfə burada görünürlər.';
+
+  @override
+  String get versionNoText => 'Bu versiyada mətn yoxdur.';
+
+  @override
   String get versionPreview => 'Versiyaya Baxış';
 
   @override
-  String get restoreThisVersion => 'Bu Versiyaya Qayıt';
-
-  @override
-  String get restoreVersionDialogTitle => 'Bu versiyaya qayıdılsın?';
-
-  @override
-  String get restoreVersionDialogDesc =>
-      'Editördeki metin bu sürümle değiştirilecek. Yayınlanmaz; kaydedene kadar mevcut bölüm olduğu gibi kalır. Değişiklikler geri alınabilmesi için yeni bir sürüm olarak kaydedilir.';
+  String get versionRestoredSnackbar =>
+      'Sərgi bərpa olunub.Sərgisini saxladıqda yeni bir versiya kimi əlavə ediləcəkdir.';
 
   @override
   String get versionSourceInitial => 'İlkin halı';
@@ -12502,66 +14010,6174 @@ class AppLocalizationsAz extends AppLocalizations {
   String get versionSourceSave => 'Yadda saxlanıldı';
 
   @override
-  String get versionLatest => 'Ən son';
+  String get versiyon => 'Versiya';
 
   @override
-  String get versionNoText => 'Bu sürümde metin yok.';
+  String get vibeDarkAtmosphere => 'Qaranlıq Atmosfer';
 
   @override
-  String get versionNoHistory =>
-      'Henüz sürüm yok. Bölümü kaydettiğinde burada görünür.';
+  String get vibeEmotionalDepth => 'Duyğusal Dərinlik';
 
   @override
-  String get versionLoadFailed => 'Sürümler yüklenemedi.';
+  String get vibeEpicMagic => 'Epik Sehr';
 
   @override
-  String get versionRestoredSnackbar =>
-      'Sürüm geri yüklendi. Kaydettiğinde yeni sürüm olarak eklenir.';
+  String get vibeFastPaced => 'Sürətli Temp';
 
   @override
-  String get wordsUnit => 'söz';
+  String get vibeImmersiveStory => 'Sürükleyici Nəql';
 
   @override
-  String get vsCurrentText => 'şu anki metne göre';
+  String get vibeMysteryIntrigue => 'Sirr & Maraq';
 
   @override
-  String differingParagraphs(int count) {
-    return '$count farklı paragraf';
+  String get vibeTimeTravel => 'Zaman Səyahəti';
+
+  @override
+  String get vibeUniqueWorld => 'Özgün Kainat';
+
+  @override
+  String videoInputFileMissing(String path) {
+    return 'Giriş faylı tapılmadı: $path';
   }
+
+  @override
+  String get videoMessage => 'Videolar videolar';
+
+  @override
+  String get viewProfile => 'Profilə baxın';
+
+  @override
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cavabı göstər',
+      one: '1 cavabı göstər',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewTable => 'CƏDVƏLƏ BAXIN';
+
+  @override
+  String get viewWorld => 'Dünyaya Baxın';
+
+  @override
+  String get views => 'baxışlar';
+
+  @override
+  String get visibilitySettings => 'Görünüş Ayarları';
+
+  @override
+  String get visibleAfterChapter => 'Fəsildən sonra görünür';
+
+  @override
+  String get visibleItems => 'Görünən maddələr';
+
+  @override
+  String get vitrinIcerik => 'Göstərmə və məzmun';
+
+  @override
+  String get voiceMappingInfo =>
+      'Hər bir xarakter üçün fərqli səs seçin. TTS oxunması zamanı dialoqlar xəritələnmiş səslə oxunacaq.';
+
+  @override
+  String get voiceMappingNarrator => 'Təqdimatçı';
+
+  @override
+  String get voiceMappingSave => 'Saxla';
+
+  @override
+  String get voiceMappingSaved => 'Səs xəritələri yadda saxlanıldı! 🎙️';
+
+  @override
+  String get voiceMappingTitle => 'Səs Xəritəçəkmə';
+
+  @override
+  String get voiceMappingsSaved => 'Səs uyğunluğu qeydə alınıb!';
+
+  @override
+  String get voiceNote => 'Səsli Qeyd';
+
+  @override
+  String get voiceNoteManagementDesc =>
+      'Hekayənizə əlavə edilmiş səs qeydi var. Nə etmək istərdiniz?';
+
+  @override
+  String get voiceNoteUploadError => 'Səs qeydini yükləmək alınmadı';
+
+  @override
+  String get voiceNotesLabel => 'Səs qeydləri';
+
+  @override
+  String get voiceRoomFree => 'Səs otağı (pulsuz)';
+
+  @override
+  String get vsCurrentText => 'Mövcud mətnlə müqayisədə.';
+
+  @override
+  String get waitingForReply => 'Cavab gözlənilir...';
+
+  @override
+  String get waitingToBeDiscovered => 'KƏŞF EDİLMƏYİ GÖZLƏYİRƏK 💎';
+
+  @override
+  String walletAngelPatronLine(String supporter, String storyTitle) {
+    return '$supporter· Angel Supporter ($storyTitle)';
+  }
+
+  @override
+  String get walletInvalidTrIban =>
+      'TR ilə başlayan etibarlı 26 xarakterli IBAN daxil edin.';
+
+  @override
+  String get walletNotFound => 'Pul kisəsi datası tapılmadı.';
+
+  @override
+  String get walletWithdrawableShort => 'Çıxa bilən';
+
+  @override
+  String get watch => 'BAXIN';
+
+  @override
+  String get watchAdEarnCoin => 'Reklama baxın, 1 qəpik qazanın!';
+
+  @override
+  String get waveform => 'Dalğa forması';
+
+  @override
+  String get weakPassword => 'Parol çox zəifdir.';
+
+  @override
+  String get webAReader => 'Bir oxucu';
+
+  @override
+  String get webAbout => 'About haqqında';
+
+  @override
+  String get webAboutBadge => 'CODEX platforması';
+
+  @override
+  String get webAboutCard1Body =>
+      'Limestone, Sepia və Obsidian mövzuları ilə hər kitab və fəsil birbaşa paylaşıla bilən URL-lər vasitəsilə tez oxunula bilər.';
+
+  @override
+  String get webAboutCard1Title => 'Məqsədli oxuma otağı';
+
+  @override
+  String get webAboutCard2Body =>
+      'Yazıçılar əsərlər dərc edə, fəsillər idarə edə və hekayə dünyaları və xarakter qeydləri yarada bilərlər.';
+
+  @override
+  String get webAboutCard3Body =>
+      'Tətbiqi brauzer dilini avtomatik olaraq aşkar edir və saniyələr ərzində bütün interfeysə keçid edir.';
+
+  @override
+  String get webAboutCard3Title => '60 dildə əldə edilə bilər';
+
+  @override
+  String get webAboutCard4Body =>
+      'Kitab klubları, müzakirə mövzuları, mesajlaşma kanalları və həftəlik liderlər arasında ünsiyyət qurmağa davam edin.';
+
+  @override
+  String get webAboutCard4Title => 'Canlı icma';
+
+  @override
+  String get webAboutHeadline =>
+      'Oxuculara və yazıçılara əlaqə yaratmaq üçün növbəti nəsil ədəbi məkanı yaratmaq';
+
+  @override
+  String get webAboutIntro =>
+      'Codex- 60 dildə romanları, hekayələri, audio hekayələri və oxucu-yazıçı müzakirələrini birləşdirən müstəqil hekayə platformasıdır.Web və mobil (iOS və Android) tətbiqləri eyni infrastrukturda real vaxtda işləyir.';
+
+  @override
+  String get webAboutMetaDesc =>
+      'Codex hekayə oxumağı, roman yazmağı və ədəbi icma haqqında.';
+
+  @override
+  String get webAcceptCopyrightRules =>
+      'Mən müəllif hüquqlarının şərtlərini və qaydalarını qəbul edirəm.';
+
+  @override
+  String get webAccountHolderPlaceholder => 'Hesab sahibinin tam adı';
+
+  @override
+  String get webActiveEvents => 'Aktiv hadisələr';
+
+  @override
+  String get webActiveMarathonUpper => 'Aktiv maraton.';
+
+  @override
+  String webActiveSubscribersCount(String count) {
+    return '${count}aktiv abunəçilər';
+  }
+
+  @override
+  String get webActivityBadge => 'FİALƏT';
+
+  @override
+  String get webAdArea => 'Reklam sahəsi';
+
+  @override
+  String get webAdSponsoredUpper => 'REKLAM / SPONSURLU';
+
+  @override
+  String get webAddCharacterNamePlaceholder => 'Xarakterin adını əlavə edin...';
+
+  @override
+  String get webAddChoiceBtn => 'Add choice';
+
+  @override
+  String get webAddCommentHint => 'Add comment...';
+
+  @override
+  String get webAddDiscussionOpinion =>
+      'Bu müzakirəyə fikirlərinizi əlavə edin...';
+
+  @override
+  String get webAddImage => 'Add image';
+
+  @override
+  String get webAddNewChapterBtn => 'Yeni bir fəsil əlavə edin';
+
+  @override
+  String get webAddQuestionBtn => 'Add question';
+
+  @override
+  String get webAddQuizQuestionPlaceholder =>
+      'Yeni bir sual əlavə edin (məsələn, təhlükədə olan ilk reaksiyanız nədir?)';
+
+  @override
+  String get webAddTagPlaceholder =>
+      'Etiket əlavə edin (məsələn, fantaziya, macərarət)...';
+
+  @override
+  String get webAdminAccessRequiredDesc =>
+      'Yalnız admin icazələri olan hesablar bu səhifəyə daxil ola bilər.';
+
+  @override
+  String get webAdminAccessRequiredTitle => 'Admin giriş tələb olunur';
+
+  @override
+  String get webAdminActivateBtn => 'Aktivləşdirin';
+
+  @override
+  String get webAdminActivePopupsQuotesUpper => 'Aktiv pop-uplar / sitatlar';
+
+  @override
+  String get webAdminAddPickBtn => 'Add pick';
+
+  @override
+  String get webAdminAddRemoveCoinsTitle => 'Add / remove coins';
+
+  @override
+  String get webAdminAddRemovePickStories => 'Add / remove stories';
+
+  @override
+  String get webAdminAddToShowcaseBtn => 'Add to showcase';
+
+  @override
+  String get webAdminAllHomeSectionsHidden =>
+      'Bütün ana səhifə bölmələri gizləndi.';
+
+  @override
+  String get webAdminAllHomeSectionsShown =>
+      'Bütün səhifə bölmələri aktivləşdirilmişdir.';
+
+  @override
+  String get webAdminApproveVerifyBtn => 'Verifikasiyanı təsdiqləyin';
+
+  @override
+  String get webAdminBadgeRequestsUpper => 'Badj tələbləri';
+
+  @override
+  String get webAdminBannedUpper => 'QƏRƏBLİDİLƏN';
+
+  @override
+  String get webAdminBulkMsgPlaceholder =>
+      'Bütün hədəf istifadəçilərinə çatdırılması üçün bildiriş mesajı...';
+
+  @override
+  String get webAdminBulkSystemNotifHeading =>
+      'Bulk sistem bildirişlərini göndərin';
+
+  @override
+  String get webAdminCoinActionLabel => 'Qazanın tənzimlənməsi';
+
+  @override
+  String get webAdminConfigAdsEnabled => 'Reklam yuvaları aktivdir';
+
+  @override
+  String get webAdminConfigAiEnabled =>
+      'Codex AI aktiv Codex AI xüsusiyyətlərinə malikdir.';
+
+  @override
+  String get webAdminConfigGuestAccess => 'Qonaq oxuma girişləri aktiv';
+
+  @override
+  String get webAdminConfigMaintenanceMode =>
+      'Dəstəyin rejimində (arkı girişini məhdudlaşdırın)';
+
+  @override
+  String get webAdminConsoleBadge => 'Admin konsolu';
+
+  @override
+  String get webAdminConsoleSummary =>
+      'İstifadəçi moderasiyasını, maliyyə hesabatlarını, pul çıxartma təsdiqlərini, badjelərini, xüsusi hekayələri, elanları, gündəlik qiymətləri və bildirişləri idarə edin.';
+
+  @override
+  String get webAdminContentLanguageDistTitle => 'Məzmun dilinin paylanması';
+
+  @override
+  String get webAdminDailyQuotesTitle => 'Günün ən yaxşı sitatları';
+
+  @override
+  String get webAdminDeactivateBtn => 'Deaktivləşdirin';
+
+  @override
+  String get webAdminDeleteUserConfirm =>
+      'İstifadəçi məlumatlarını daimi olaraq silmək?';
+
+  @override
+  String get webAdminDeleteUserTitle => 'İstifadəçini sil';
+
+  @override
+  String get webAdminEditorPicksTitle => 'Redaktorun seçmə kolleksiyaları';
+
+  @override
+  String get webAdminEnableAllBtn => 'Bütün imkanları təmin edin';
+
+  @override
+  String get webAdminFeaturedShowcaseDesc =>
+      'Dil üzrə hekayələrə baxışlar aparın';
+
+  @override
+  String webAdminFeaturedShowcaseHeading(String lang, String count) {
+    return 'Xüsusi nümayiş ($lang· ${count}işləri)';
+  }
+
+  @override
+  String get webAdminFeaturedShowcaseTitle => 'Xüsusi nümayiş mərkəzi';
+
+  @override
+  String get webAdminFilterAdmins => 'Adminlər';
+
+  @override
+  String get webAdminFilterPinned => 'Sabitlənmiş';
+
+  @override
+  String get webAdminFilterPioneers => 'Pionerlər (#1-1000)';
+
+  @override
+  String get webAdminFilterUsersPlaceholder =>
+      'Ad, istifadəçi adı, e-poçt və ya UID ilə filtrləyin...';
+
+  @override
+  String get webAdminFilterVerified => 'Verifikasiya edilmişdir';
+
+  @override
+  String get webAdminHideAllBtn => 'Hamısını gizlədəyin';
+
+  @override
+  String get webAdminHomeSectionsTitle => 'Homepage showcase sections';
+
+  @override
+  String get webAdminInShowcaseRemoveBtn => 'Seçilmiş (Sil)';
+
+  @override
+  String get webAdminJoinIndexHelpLabel =>
+      'Siyahı sıralaması (İndixə qoşulun ilk 1000 Pioneer badjını alın)';
+
+  @override
+  String get webAdminLangCodePlaceholder => 'Dil (tr, en, all...)';
+
+  @override
+  String get webAdminLoadError =>
+      'Bəzi admin kolleksiyalarını oxuduqda səhv baş verib.';
+
+  @override
+  String get webAdminMaintenanceConfigDesc =>
+      'Ev bölmələri və sistem keçidləri';
+
+  @override
+  String get webAdminMaintenanceConfigTitle =>
+      'Dəstəyin rejimini və platforma parametrlərini saxlayın';
+
+  @override
+  String get webAdminMaintenanceMsgPlaceholder => 'Təminat rejimində mesaj...';
+
+  @override
+  String get webAdminMaintenanceMsgSaved => 'Təminat mesajı saxlanıldı.';
+
+  @override
+  String get webAdminMakeActiveBtn => 'Aktivə qoyun';
+
+  @override
+  String get webAdminMakeAdminBtn => 'Admin yaratın';
+
+  @override
+  String get webAdminMakeInactiveBtn => 'Sığortalanmayan qalsın';
+
+  @override
+  String get webAdminManageStoriesBtn => 'Hekayələri idarə edin';
+
+  @override
+  String get webAdminMessageBtn => 'Mesaj';
+
+  @override
+  String get webAdminMessageDefaultTitle => 'Codex admin message';
+
+  @override
+  String get webAdminMod97VerifiedUpper => 'Mod-97 təsdiqləndi';
+
+  @override
+  String get webAdminMostFollowedWriters => 'Əksəriyyət yazıçıları izlədi';
+
+  @override
+  String get webAdminMovePaidToVaultBtn =>
+      'Ödənişli bölmələri mağaraya köçürün';
+
+  @override
+  String get webAdminNoFeedbackMessages => 'Heç bir cavab mesajı yoxdur.';
+
+  @override
+  String get webAdminNoPendingApps => 'Heç bir müraciət gözlənilir.';
+
+  @override
+  String get webAdminNoWithdrawalsForFilter =>
+      'Bu filtr üçün heç bir geri çəkilmə tələbləri yoxdur.';
+
+  @override
+  String get webAdminNotifTitlePlaceholder => 'Xəbərdarlıq adı';
+
+  @override
+  String get webAdminNotifyShortBtn => 'Bildir';
+
+  @override
+  String get webAdminPendingWithdrawalsUpper => 'GÖZLƏYƏN ÇIXARIŞLAR';
+
+  @override
+  String get webAdminPinBtn => 'Üstünə Pin';
+
+  @override
+  String get webAdminPinQuoteTooltip =>
+      'Baş səhifə kimi pin Qeydiyyat gününün məqaləsi';
+
+  @override
+  String get webAdminPinRankCheckbox =>
+      'Pin Rank (bulk yeniləmələr zamanı dəyişmədi)';
+
+  @override
+  String get webAdminPioneerRankLabel => 'Pioneer rütbəsi';
+
+  @override
+  String get webAdminPioneerRankTitle => 'Pioneer rütbəsi (joinindex)';
+
+  @override
+  String get webAdminPlatformGeneralSettings =>
+      'Platformanın ümumi parametrləri';
+
+  @override
+  String get webAdminPlaylistTitlePlaceholder => 'Kolleksiyanın adı';
+
+  @override
+  String get webAdminPopularGenresTitle => 'Ən məşhur janrlar';
+
+  @override
+  String get webAdminPopupMessagePlaceholder => 'Bildirmə mesajı';
+
+  @override
+  String get webAdminPopupsHeading => 'Platform elanları və pop-uplar';
+
+  @override
+  String get webAdminPublishAnnouncementBtn => 'Nəşr elanını yayımlayın';
+
+  @override
+  String get webAdminPublishedStoriesUpper => 'Nəşr olunan hekayələr';
+
+  @override
+  String get webAdminQuickActionsTitle => 'Admin Quick actions';
+
+  @override
+  String get webAdminQuoteAuthorPlaceholder => 'Müəllif / mənbə...';
+
+  @override
+  String get webAdminQuoteTextPlaceholder => 'Mətni sitat...';
+
+  @override
+  String get webAdminRankBtn => 'Rank Rank';
+
+  @override
+  String get webAdminRefreshDataBtn => 'Məlumatları yeniləyin';
+
+  @override
+  String get webAdminRefreshDiscoveryBtn => 'Refresh discover feed';
+
+  @override
+  String get webAdminRegisteredUsersSampleUpper =>
+      'qeydiyyatdan keçmiş istifadəçilər (ilk 300)';
+
+  @override
+  String get webAdminRemoveAdminBtn => 'İdarəetməni aradan qaldır';
+
+  @override
+  String get webAdminRemoveVerifyBtn => 'Təsdiqi sil';
+
+  @override
+  String get webAdminRepairLinksDataBtn => 'Link & data repair';
+
+  @override
+  String get webAdminReplyGivenPrefix => 'Göndərilən cavabı cavablandırın.';
+
+  @override
+  String get webAdminSalesRecordsTitle => 'Satış qeydləri';
+
+  @override
+  String get webAdminSaveMaintenanceMsgBtn => 'Təminat mesajını qoruyun';
+
+  @override
+  String get webAdminSearchBuyerPlaceholder =>
+      'Alıcının adını və ya e-poçtunu axtarın...';
+
+  @override
+  String get webAdminSearchStoryTitlePlaceholder => 'Hekayə başlığı axtar...';
+
+  @override
+  String get webAdminSearchTitleOrAuthorPlaceholder =>
+      'Axtarış hekayə adını və ya müəllifi...';
+
+  @override
+  String get webAdminSendBulkBtn => 'Bulk bildiriş göndərin';
+
+  @override
+  String get webAdminSendBulkNotifCardDesc =>
+      'Oxucu və ya yazıçılara dərhal sistem elanları çatdırın';
+
+  @override
+  String get webAdminSendBulkNotifCardTitle =>
+      'Böyük / yerli bildiriş göndərin';
+
+  @override
+  String get webAdminSendNotificationBtn => 'Xəbərdarlıq göndərin';
+
+  @override
+  String get webAdminSenderName => 'Codex idarəetmə';
+
+  @override
+  String get webAdminStatsGenreLangDist => 'Genr & dil dağılımı';
+
+  @override
+  String get webAdminStatsOverview => 'Ümumi baxış';
+
+  @override
+  String get webAdminStatsPopularStories => 'Populyar hekayələr';
+
+  @override
+  String get webAdminStatsTopWriters => 'Əsas yazıçılar';
+
+  @override
+  String get webAdminSubAppsTitle => 'Yazıçı abunənamə tətbiqləri';
+
+  @override
+  String get webAdminSupportMessagesUpper => 'Dəstək mesajları';
+
+  @override
+  String get webAdminSuspendAccountTitle => 'Hesabı dayandırın';
+
+  @override
+  String get webAdminSyncFeedsDesc =>
+      'Bütün hekayələri yenidən indeksləyin və saxlama qaşını yeniləyin';
+
+  @override
+  String get webAdminSyncFeedsTitle => 'Sync discover feed & usernames';
+
+  @override
+  String get webAdminTabAnnouncements => 'Bildirmələr və pop-uplar';
+
+  @override
+  String get webAdminTabDailyQuote => 'Günün ən yaxşı sitatı';
+
+  @override
+  String get webAdminTabEditorPicks => 'Editor picks';
+
+  @override
+  String get webAdminTabFeatured => 'Seçilmiş';
+
+  @override
+  String get webAdminTabFeedbackSupport => 'Xatırlatmalar və dəstək';
+
+  @override
+  String get webAdminTabSales => 'Satışlar';
+
+  @override
+  String get webAdminTabStats => 'Analytics & breakdown Analytics';
+
+  @override
+  String get webAdminTabSystemConfig => 'System & sections';
+
+  @override
+  String get webAdminTabUsers => 'İstifadəçilər';
+
+  @override
+  String get webAdminTabVerifications => 'Verifikasiya';
+
+  @override
+  String get webAdminTabWithdrawals => 'Çıxışlar';
+
+  @override
+  String get webAdminTargetLabel => 'Məqsəd: Məqsəd';
+
+  @override
+  String get webAdminTotalCommentsUpper => 'Ümumi şərhlər';
+
+  @override
+  String get webAdminTotalLikesUpper => 'Ümumi bəyənmələr';
+
+  @override
+  String get webAdminTotalReadsUpper => 'Total reads';
+
+  @override
+  String get webAdminTotalSalesUpper => 'Ümumi satışlar';
+
+  @override
+  String get webAdminUnbanUserTitle => 'Lift qadağası';
+
+  @override
+  String get webAdminUserFeedbackTitle => 'İstifadəçi rəyi';
+
+  @override
+  String get webAdminUserMessagePlaceholder => 'İstifadəçiyə mesaj...';
+
+  @override
+  String get webAdminVerifiedAppsTitle => 'Verified writer applications';
+
+  @override
+  String get webAdminVerifyBadgeBtn => 'Verify';
+
+  @override
+  String get webAdminWithdrawalRequestsTitle => 'Çıxış tələbləri';
+
+  @override
+  String get webAdultCategoryAutoMatureNote =>
+      'Yetkinlər kateqoriyası seçilib: +18 işarəsi avtomatik olaraq aktivləşdirilmişdir.';
+
+  @override
+  String get webAdultContentEnabledMsg =>
+      '+18 böyük məzmunu nümayiş etdiriləcək.';
+
+  @override
+  String get webAdultFilterEnabledMsg =>
+      '+18 məzmun filtrləri aktivləşdirilmişdir.';
+
+  @override
+  String webAgeYears(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String get webAllCount26 => 'Bütün (26+)';
+
+  @override
+  String get webAllLanguagesOption => 'Bütün dillər';
+
+  @override
+  String get webAnalyticsTab => 'Analitika';
+
+  @override
+  String get webAnnouncementDefaultTitle => 'Codex elanı';
+
+  @override
+  String get webApplicationSendFailed => 'Ərizə təqdim edilə bilmədi.';
+
+  @override
+  String get webApplicationSentBadge => 'Ərizə göndərilib';
+
+  @override
+  String get webApplyBtn => 'Tətbiq edin';
+
+  @override
+  String webAskCharacterPlaceholder(String name) {
+    return '$name-dən soruşun ...';
+  }
+
+  @override
+  String get webAudioBadge => 'AUDIO';
+
+  @override
+  String get webAudioFormatHint =>
+      'Audio Story rejimində hər bir fəsil üçün öz səsi ilə səsləndirə bilərsiniz.';
+
+  @override
+  String get webAudioNarrationUploaded => 'Audio fəsil hekayəsi yüklənib!';
+
+  @override
+  String get webAudioStoriesFeature => 'Audio hekayələr';
+
+  @override
+  String get webAuthAppleDisabled =>
+      'Apple Sign-In firebase autentifikasiya parametrlərində hələ aktivləşməyib.';
+
+  @override
+  String get webAuthApplePopupClosed => 'Apple qeydiyyatı pəncərəsi bağlandı.';
+
+  @override
+  String get webAuthDifferentCredential =>
+      'Bu e-poçtla artıq fərqli bir giriş üsulu istifadə edən bir hesab var.';
+
+  @override
+  String get webAuthGooglePopupClosed => 'Google\'ın giriş pəncərəsi bağlandı.';
+
+  @override
+  String get webAuthMethodDisabled =>
+      'Bu giriş üsulu Firebase Console-də aktivləşməyib.';
+
+  @override
+  String get webAuthNetworkError =>
+      'Şəbəkə əlaqəsi pozulub. Xahiş edirik internet bağlantınızı yoxlayın.';
+
+  @override
+  String get webAuthPopupBlocked =>
+      'Tələbəniz tərəfindən açılan açılış açılışları bloklanıb.';
+
+  @override
+  String get webAuthPopupCancelled =>
+      'Əvvəlki giriş açılışları ləğv edildi, xahiş edirəm yenidən vurun.';
+
+  @override
+  String webAuthUnauthorizedDomain(String host) {
+    return '\"$host\" domeni Firebase Authentication Authorized Domains-də deyil, Firebase Console-də əlavə edin və ya canlı domen üzərində sınaqdan keçirin.';
+  }
+
+  @override
+  String get webAuthorNameLabel => 'Müəllif adı';
+
+  @override
+  String webAuthorProfileMeta(String name, String count) {
+    return '$name ${count}hekayələri və Codex profili.';
+  }
+
+  @override
+  String get webAutoCompressionFormatsUpper => 'Avtomatik təzyiq · jpg/png';
+
+  @override
+  String get webAvatarAlt => 'Avatar';
+
+  @override
+  String get webAvatarUploadedSuccess => 'Profil fotoşəkli sıxılıb yüklənib!';
+
+  @override
+  String get webBackToAllDiscussions => 'Bütün müzakirələrə qayıdaq';
+
+  @override
+  String get webBackToExplore => 'Tədqiqat üçün geri qayıtmaq';
+
+  @override
+  String get webBackToHome => 'Ana səhifəyə qayıt';
+
+  @override
+  String get webBackToListBtn => 'Siyahıya qayıt';
+
+  @override
+  String get webBackToStory => 'Hekayəyə qayıt';
+
+  @override
+  String get webBackgroundImage => 'Arxa plan şəkli';
+
+  @override
+  String get webBadgeBestSellerDesc =>
+      'Ödənişli fəsil və ya abunə satışlarınız';
+
+  @override
+  String get webBadgeCompletedUpper => 'BİRİLƏR';
+
+  @override
+  String get webBadgeConsistencyKingDesc => '30+ gün oxuma seriyasını açdım';
+
+  @override
+  String get webBadgeDraftUpper => 'DRAFT';
+
+  @override
+  String get webBadgeMarathonRunnerDesc => 'Codex-də 100+ fəsil oxuyun';
+
+  @override
+  String get webBadgePatronDesc =>
+      'Müəlliflər tərəfindən fəal şəkildə dəstəkləyən yazıçıları patronluq və ya hədiyyələr vasitəsilə dəstəkləyirlər';
+
+  @override
+  String get webBadgePublishedUpper => 'Nəşr olunmuşdur';
+
+  @override
+  String get webBadgeSpeedReaderDesc => 'Codex-də 100,000+ söz oxumaq';
+
+  @override
+  String webBadgesUnlockedCount(String unlocked, String total) {
+    return '$unlocked/ ${total}Unlocked';
+  }
+
+  @override
+  String get webBirthDateLabel => 'Doğum tarixi';
+
+  @override
+  String get webBlockLabel => 'Block';
+
+  @override
+  String get webBlockedUsersDesc =>
+      'Bloq siyahınızdakı istifadəçiləri görün və blokdan çıxarın';
+
+  @override
+  String get webBlockedUsersTitle => 'Bloqlaşdırılmış istifadəçilər';
+
+  @override
+  String get webBlurbPlaceholder =>
+      'Arxa örtük blurb: oxucunu ilk cümlədə bağlayın...';
+
+  @override
+  String get webBlurbSummaryUpper => 'Blurb / summary';
+
+  @override
+  String get webBoardImageAlt => 'Board görüntüsü';
+
+  @override
+  String get webBoardInputPlaceholder =>
+      'Oxuculara bir cədvəl elanı və ya şəkil buraxın...';
+
+  @override
+  String get webBoardLoginPrompt =>
+      'İstifadəçi heyəti ilə bağlı elanları görmək üçün giriş etməlisiniz.';
+
+  @override
+  String get webBookClubs => 'Oxu kitab klubları';
+
+  @override
+  String get webBookClubsCardDesc =>
+      'Həftənin kitabına səs verin, klublara qoşulun və müzakirə edin.';
+
+  @override
+  String get webBranchingFictionUpper => 'Şaxta hekayələrinin bölünməsi';
+
+  @override
+  String get webBreakBadge => 'BREAK';
+
+  @override
+  String get webBrowserLanguageAuto => 'Browser dili (avtomatik)';
+
+  @override
+  String get webBulkNotificationFailed => 'Xəbərləmə funksiyası uğursuz oldu.';
+
+  @override
+  String get webBulkNotificationSent => 'Bulk sistem bildirişi göndərildi.';
+
+  @override
+  String get webBulkUnlockDiscountLabel => 'Bulk unlock discount (%)';
+
+  @override
+  String get webCategoriesLabel => 'KATEGORİYALAR';
+
+  @override
+  String get webCategoryLabel => 'Kateqoriya';
+
+  @override
+  String get webChallenges => 'Məqsədləri oxumaq';
+
+  @override
+  String get webChallengesCardDesc =>
+      'Gündəlik yazışım, maraton və illik oxuma hədəfinizi izləyin.';
+
+  @override
+  String get webChallengesLoginDesc =>
+      'Şəxsi oxuma hədəflərini və yazma seriyasını idarə etmək üçün giriş edin.';
+
+  @override
+  String get webChallengesPageTitle => 'Məqsədlər, yazı xətti və marafonlar';
+
+  @override
+  String get webChallengesTitle => 'Oxuma hədəfləri və yazı zolağı';
+
+  @override
+  String get webChange => 'Dəyişikliklər Dəyişikliklər Dəyişikliklər';
+
+  @override
+  String get webChangeCoverCompressed => 'Dəyişdirmə örtüyü (səsləndirilmiş)';
+
+  @override
+  String get webChangeCoverUpper => 'Qapağı dəyişdirin';
+
+  @override
+  String get webChangePasswordDesc =>
+      'Hesabınızdakı şifrənizi təhlükəsiz şəkildə yeniləyin';
+
+  @override
+  String get webChannelDefault => 'Channel';
+
+  @override
+  String get webChannelImageSelected => 'Seçilmiş şəkil Channel';
+
+  @override
+  String get webChapterContentPlaceholder => 'Bölmə mətninizi burada yazın...';
+
+  @override
+  String get webChapterListTitle => 'Fəsillər siyahısı';
+
+  @override
+  String get webChapterNotFound => 'Bölmə tapılmadı';
+
+  @override
+  String webChapterNumberDefault(String number) {
+    return 'Bu barədə ${number}fəslinə baxın.';
+  }
+
+  @override
+  String get webChapterPollBadge => 'Fəsil seçimi';
+
+  @override
+  String get webChapterPriceCoinsLabel => 'Fəsil qiyməti (moş)';
+
+  @override
+  String get webChapterSavedMsg => 'Bölmə xilas edilib!';
+
+  @override
+  String get webChapterTitlePlaceholder => 'Fəsil adı';
+
+  @override
+  String get webChapterUnlockFailed => 'Fəsil açıla bilmədi.';
+
+  @override
+  String get webChaptersTab => 'Fəsillər';
+
+  @override
+  String get webCharChatClue =>
+      'Daha çox ipucu tapmaq üçün fəsillərə daha dərindən baxın!';
+
+  @override
+  String webCharChatGreeting(String name, String role, String storyTitle) {
+    return 'Salam! Mən $name ${role}yəm. \"$storyTitle\" dünyası haqqında məndən nə soruşmaq istərdiniz?';
+  }
+
+  @override
+  String get webCharacterQuizEditorTitle => 'Character quiz editor';
+
+  @override
+  String get webCharacterQuizSaved => 'Xarakter kvizi xilas edilib.';
+
+  @override
+  String get webCharacterQuizTab => 'Xarakter quizı';
+
+  @override
+  String get webCharactersUpper => 'KARAKTERLƏR';
+
+  @override
+  String get webChatWithCharacter => 'Xarakterli söhbət';
+
+  @override
+  String get webCheckAccountHolderName =>
+      'Hesab sahibinin tam adı etibarlılığı';
+
+  @override
+  String get webCheckIdentityEmail => 'Kimlik və e-poçt təsdiqlənməsi';
+
+  @override
+  String webCheckMinAndNetBalance(String min, String sym) {
+    return 'Minimum ($min $sym) & net balans yoxlama';
+  }
+
+  @override
+  String get webCheckPayoutDetails =>
+      'Ödəniş hesabı detallarının təsdiqlənməsi';
+
+  @override
+  String get webCheckTrIbanIso => 'TR IBAN ISO-13616 MOD-97 Validasiyası';
+
+  @override
+  String get webChoiceTextExample => 'Seçim mətni (məsələn, qapını aç)';
+
+  @override
+  String get webClearSearchAria => 'Təmiz axtarış';
+
+  @override
+  String get webClubGoalHint => 'Klubun məqsədi və oxu planı...';
+
+  @override
+  String get webClubNameHint => 'Klub adı';
+
+  @override
+  String get webClubsSubtitle =>
+      'Həftənin kitabını seçin, klublara qoşulun və digər oxucularla birlikdə oxuyun.';
+
+  @override
+  String get webCoAuthorsTab => 'Əməkdar müəlliflər';
+
+  @override
+  String get webCodexDiscussion => 'Codex müzakirəsi';
+
+  @override
+  String get webCodexPremiumBadge => 'Codex premium';
+
+  @override
+  String get webCodexPremiumBadgeDesc =>
+      'Aktiv Codex Premium abunəsinə malik olan imtiyazlı üzv.';
+
+  @override
+  String get webCodexSubscriberDefault => 'Codex abunəçisi';
+
+  @override
+  String get webCodexSummaryLink => 'Codex qısa məlumatı';
+
+  @override
+  String get webCodexSupportSender => 'Codex dəstəyi';
+
+  @override
+  String get webCodexWriterCardBadge => 'CODEX yazıçı kartı';
+
+  @override
+  String get webCodyComments => 'Cody şərhləri';
+
+  @override
+  String get webCodysBadge => '& teaser feed Quotes';
+
+  @override
+  String get webCodysSubtitle =>
+      'Hekayələrdən, qısa teaserlərdən və vizual kartlardan maraqlı sitatlar.';
+
+  @override
+  String webCoinPoolSupporters(String pool, String count) {
+    return '$pool sikkə hovuzu ($count dəstəkçi)';
+  }
+
+  @override
+  String webCoinsGrantedToUser(String amount, String name) {
+    return '$name-in hesabına ${amount}sikkələri tətbiq edilmişdir.';
+  }
+
+  @override
+  String get webCollectionListBadge => 'Kolleksiya / siyahı';
+
+  @override
+  String get webCollectionsAndListsHeading => 'Toplamalar və oxuma siyahıları';
+
+  @override
+  String get webCommentDeleteError => 'Yorum silinə bilmədi.';
+
+  @override
+  String get webCommentSendError =>
+      'şərh göndərə bilmədi.Xahiş edirəm yenidən cəhd edin.';
+
+  @override
+  String get webCommentStoryHint => 'Hekayə haqqında fikirlərinizi bölüşün...';
+
+  @override
+  String get webCommentsUpper => 'COMMENTS';
+
+  @override
+  String get webCommunityChannelsFeature => 'İctimai kanallar';
+
+  @override
+  String get webCommunityUpper => 'İCMA';
+
+  @override
+  String get webCompletedTab => 'Bitmiş hekayə';
+
+  @override
+  String get webConfirmDeleteCody =>
+      'Bu Cody-ni daimi olaraq silmək istəyirsiniz?';
+
+  @override
+  String get webConfirmDeleteDiscussion =>
+      'Bu müzakirəni və bütün şərhlərini daimi olaraq silmək istəyirsinizmi?';
+
+  @override
+  String get webConfirmDeleteInlineComment => 'Bu inline şərhini silmək?';
+
+  @override
+  String get webConfirmDeleteReply => 'Bu cavabı silmək istəyirsiniz?';
+
+  @override
+  String get webConsecutiveDays => 'Gündəlik günlər';
+
+  @override
+  String get webContact => 'Əlaqə və dəstək';
+
+  @override
+  String get webContactBugReport => 'Bug hesabatı';
+
+  @override
+  String get webContactCopyrightReport => 'Müəlliflik hüququ / məzmun hesabatı';
+
+  @override
+  String get webContactGeneralSupport => 'Ümumi dəstək';
+
+  @override
+  String get webContactLoginRequired =>
+      'Birbaşa dəstək biletini göndərmək üçün daxil olun.';
+
+  @override
+  String get webContactOfficialEmailLabel => 'Rəsmi dəstək e-poçt:';
+
+  @override
+  String get webContentLabel => 'Məzmun';
+
+  @override
+  String get webContentLanguageSaved =>
+      'Hekayə məzmun dilinə üstünlük verən seçiminiz saxlanılıb.';
+
+  @override
+  String get webContinueWritingUpper => 'Yazı davam etdirin';
+
+  @override
+  String get webCopyrightCcAttrTitle => 'Creative commons (attribut)';
+
+  @override
+  String get webCopyrightCcNcTitle => 'Creative commons (kommersiya olmayan)';
+
+  @override
+  String get webCorporateSupportLabel => 'Korporativ və dəstək';
+
+  @override
+  String get webCoverCompressedUpdated => 'Qapı sıxılmış və yenilənmişdir!';
+
+  @override
+  String get webCoverPreviewAlt => 'Əvvəlcədən nəzərdən keçirin Cover';
+
+  @override
+  String get webCoverUploadFailed => 'Səhnə şəkli yükləyə bilmədi.';
+
+  @override
+  String get webCreateAndOpenStudio => 'Create & open in studio';
+
+  @override
+  String get webCreateClub => 'Klub yaratın';
+
+  @override
+  String get webCreateNewClubTitle => 'Yeni kitab klubu yaratın';
+
+  @override
+  String get webCreateNewWorkBtn => 'Yeni bir iş yaratın';
+
+  @override
+  String get webCreateNewWorkUpper => 'Yeni iş yaratın';
+
+  @override
+  String get webCreateVerifiedWithdrawal =>
+      'Əldə edilmiş bir pul çıxartma tələbini yaratın';
+
+  @override
+  String get webCreatingBtn => 'Yaradılır...';
+
+  @override
+  String get webCuratedStoryList => 'Codex-də seçilmiş hekayə siyahısı';
+
+  @override
+  String webCuratorStoriesCount(String curator, String count) {
+    return 'KURATOR: $curator· ${count}STORIES';
+  }
+
+  @override
+  String webCurrentBalance(String coins) {
+    return 'Hal-hazırda olan balans: ${coins}coin';
+  }
+
+  @override
+  String get webCurrentPasswordPlaceholder => 'Hal-hazırda mövcud şifrə';
+
+  @override
+  String webCurrentWalletCoins(String count) {
+    return 'Hal-hazırda olan cüzdan: ${count}sikkələr';
+  }
+
+  @override
+  String get webCustomLinkTitlePlaceholder =>
+      'Adətənki bağlantı adı (məsələn, şəxsi blog)';
+
+  @override
+  String get webCustomReadingThemes => 'Xüsusi oxuma mövzuları';
+
+  @override
+  String get webCustomWebUrlPlaceholder => 'Adətəndaş veb URL-i (https://...))';
+
+  @override
+  String get webDailyGoal => 'Gündəlik hədəf';
+
+  @override
+  String get webDailyQuotePinnedStatus => 'Qitə gününün Qitəsi kimi bağlanıb.';
+
+  @override
+  String get webDailyReadStatsTitle => 'Son gündəlik oxuma məlumatları';
+
+  @override
+  String get webDailyStreakUpper => 'Gündəlik seriya';
+
+  @override
+  String get webDarkBadge => 'Qaranlıq';
+
+  @override
+  String get webDarkThemeDesc =>
+      'Gecə oxumağı üçün aşağı parlaqlıqlı qaranlıq rejim.';
+
+  @override
+  String get webDayFriShort => 'Fr';
+
+  @override
+  String get webDayMonShort =>
+      'Bu, onun üçün çox böyük bir əhəmiyyət kəsb edir.';
+
+  @override
+  String get webDaySunShort => 'Su';
+
+  @override
+  String get webDayWedShort => 'Biz';
+
+  @override
+  String webDaysAgo(String count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String webDaysCount(String count) {
+    return '${count}günlər';
+  }
+
+  @override
+  String webDaysShortValue(String days) {
+    return '${days}günlər';
+  }
+
+  @override
+  String get webDefaultCharacterRole => 'Xarakter';
+
+  @override
+  String get webDefaultGlossaryType => 'Term Term';
+
+  @override
+  String get webDefaultQuizChar1 => 'Əsas qəhrəman';
+
+  @override
+  String get webDefaultQuizChar2 => 'Ağıllı mentor';
+
+  @override
+  String get webDefaultQuizOption1 => 'Cəsarətli bir addım ataraq irəli gedin';
+
+  @override
+  String get webDefaultQuizOption2 => 'Strategiya planlaşdırın';
+
+  @override
+  String get webDeleteAccountConfirmDesc =>
+      'Əgər aktiv bir App Store və ya Google Play abunəniz varsa, bu əməliyyat mağazanın parametrlərindən ayrı-ayrılıqda ləğv edilməlidir.';
+
+  @override
+  String get webDeleteAccountPermanently => 'Hesabı daim silin';
+
+  @override
+  String get webDeleteAccountReauthFailed =>
+      'Hesab silinməsi üçün şəxsiyyət yoxlaması tamamlanmadı.';
+
+  @override
+  String get webDeleteAccountShortDesc =>
+      'Hesabınızı və bütün məlumatlarınızı daimi olaraq silin';
+
+  @override
+  String get webDeleteBoardPostTitle => 'İdarə heyəti postunu silin';
+
+  @override
+  String get webDeleteChapterConfirm => 'Bu bölümü silmək istəyirsiniz?';
+
+  @override
+  String get webDeleteCody => 'Cody-nin silinməsi';
+
+  @override
+  String get webDeleteComment => 'Yorumları silmək';
+
+  @override
+  String get webDeleteDiscussionBtn => 'Diskusiyanı silmək';
+
+  @override
+  String get webDeleteDiscussionError => 'Diskusiyanı silmək mümkün olmayıb.';
+
+  @override
+  String get webDeleteListTitle => 'Siyahını sil';
+
+  @override
+  String webDeleteStoryConfirm(String title) {
+    return '\"$title\"i daimi silin? Bu hərəkət ləğv edilə bilməz.';
+  }
+
+  @override
+  String get webDeletingBtn => 'Silmək...';
+
+  @override
+  String get webDescriptionPlaceholder => 'Təsviri...';
+
+  @override
+  String webDirectNotifSentToUser(String name) {
+    return 'İstifadəçi $name-ə göndərilən bildiriş .';
+  }
+
+  @override
+  String get webDirectTab => 'Birbaşa';
+
+  @override
+  String get webDiscoverClubs => 'Klubları kəşf edin';
+
+  @override
+  String get webDiscoverNewBooks => 'Yeni kitablar kəşf edin';
+
+  @override
+  String get webDiscoverNewWork => 'Yeni işləri kəşf edin';
+
+  @override
+  String get webDiscussionCreateError =>
+      'Müzakirə yarada bilmədim.Xahiş edirəm yenidən cəhd edin.';
+
+  @override
+  String get webDiscussionImageAlt => 'Müzakirə şəkli';
+
+  @override
+  String get webDiscussionNotFound => 'Discussion not found';
+
+  @override
+  String get webDiscussionsMetaDesc =>
+      'Kitab analizi, dünya quruculuğu və Codex oxucuları və müəllifləri ilə yazma söhbətləri.';
+
+  @override
+  String get webDiscussionsMetaTitle => 'Community discussions & book club';
+
+  @override
+  String get webDownloadPngBtn => 'PNG (1080x1920) yükləyin';
+
+  @override
+  String get webDraftCreatedOpening => 'Draft created.In studio opening...';
+
+  @override
+  String get webDraftLabel => 'Layihə layihəsi';
+
+  @override
+  String get webDraftsTab => 'Layihələr';
+
+  @override
+  String webEarnedCoinsCount(String count) {
+    return '${count}qazanan sikkələr';
+  }
+
+  @override
+  String get webEconomyRevenueBadge => 'İqtisadiyyat & gəlirlər';
+
+  @override
+  String get webEditChapterHeading => 'Bölməni redaktə edin';
+
+  @override
+  String get webEmailNotVerifiedNotice =>
+      'E-poçt ünvanınız hələ təsdiqlənməyib.';
+
+  @override
+  String get webEmailPlaceholder => 'E-poçt ünvanınız';
+
+  @override
+  String get webEmailVerificationRequired =>
+      'E-poçt təsdiqlənməsi tələb olunur';
+
+  @override
+  String get webEmailVerifyBeforePayout =>
+      'Ödəniş təhlükəsizliyi üçün pul çıxartmasını tələb etməzdən əvvəl hesabınızdakı e-poçtunuzu yoxlayın.';
+
+  @override
+  String get webEmptyChapterBody => 'Hələ bu fəsildə mətn məzmunu yoxdur.';
+
+  @override
+  String get webEnterPasswordToConfirm =>
+      'Əldə etmək üçün şifrənizi daxil edin.';
+
+  @override
+  String get webExampleEmail => 'example@codexstories.com';
+
+  @override
+  String get webExploreEmptyHint =>
+      'Yeni hekayələrə baxmaq üçün fərqli bir açar sözü sınayın və ya bütün kateqoriyaları yenidən qurun.';
+
+  @override
+  String get webExploreFeed => 'Discover feed-i kəşf edin';
+
+  @override
+  String get webExploreMetaDesc =>
+      'Codex kitabxanasında hekayələri kateqoriya, populyarlıq və açar sözlər üzrə araşdırın.';
+
+  @override
+  String get webExploreMetaTitle => 'hekayələr, romanlar və janrlar kəşf edin.';
+
+  @override
+  String get webExploreStories => 'Hekayələri araşdırın';
+
+  @override
+  String get webFactions => 'Fraksiyalar';
+
+  @override
+  String get webFanficBadgeUpper => 'Fan fiksiyası';
+
+  @override
+  String get webFanficInspiredSubtitle => 'Başqa bir hekayədən ilham alıb';
+
+  @override
+  String get webFanficOriginalPlaceholder =>
+      'Əvvəlki hekayəni seçin / yazın...';
+
+  @override
+  String get webFanficQuestion => 'Bu fan fiksiyadırmı?';
+
+  @override
+  String get webFavoriteGenresLabel => 'Ən sevdiyim janrlar';
+
+  @override
+  String get webFeature1 =>
+      'Böyük ekranda rahat yazın — hekayələrinizi daha səmərəli yazmaq üçün iş masanızın geniş ekranından və tam klaviaturasından istifadə edin.';
+
+  @override
+  String get webFeature2 =>
+      'Ani sinxronizasiya — telefonunuzda və ya internetdə yazdığınız hər şey dərhal digər platformada görünür.';
+
+  @override
+  String get webFeature3 =>
+      'Peşəkar yazı təcrübəsi — daha geniş redaktor, təkmil alətlər paneli və iş masasına uyğunlaşdırılmış interfeys ilə müəllif təcrübənizi növbəti səviyyəyə daşıyın.';
+
+  @override
+  String webFeedsRebuiltStatus(String count) {
+    return 'Yükləmə və yazıçı istifadəçi adları indekslərini yeniləmiş (${count}hekayələr) tapın.';
+  }
+
+  @override
+  String get webFieldCategory => 'Kateqoriya';
+
+  @override
+  String get webFieldCopyrightAccept => 'Müəlliflik hüququ təsdiqləndi';
+
+  @override
+  String get webFieldLanguage => 'Dil Language';
+
+  @override
+  String get webFieldTitle => 'Adı';
+
+  @override
+  String get webFinalEndNodeLabel => 'Son / son nöqtəsi';
+
+  @override
+  String get webFindMyLocation => 'Locasiyanı tap';
+
+  @override
+  String get webFollowersStatUpper => 'ƏXƏRBƏRLƏR';
+
+  @override
+  String get webFollowingStatUpper => 'İZLƏNİLƏN';
+
+  @override
+  String get webFontBook => 'Literata (Kitab)';
+
+  @override
+  String get webFontLabel => 'FONT';
+
+  @override
+  String get webFontModern => 'Outfit (Modern)';
+
+  @override
+  String get webForgotPasswordTitle => 'Şifrəni unutdum';
+
+  @override
+  String get webFormatAudioStory => 'Audio hekayəsi';
+
+  @override
+  String get webFormatRecordAudioUpper => 'Rekord audio';
+
+  @override
+  String get webFormatWriteTextUpper => 'Mətn yazın';
+
+  @override
+  String get webFormatWrittenStory => 'Yazı hekayəsi';
+
+  @override
+  String get webFreeChaptersCountLabel => 'Pulsuz bölmələr sayılır';
+
+  @override
+  String get webFreeOpeningChaptersLabel => 'Pulsuz ilkin fəsillər';
+
+  @override
+  String get webFullNameExample => 'Alex Morgan';
+
+  @override
+  String get webGenresBadge => 'CINSƏLƏR';
+
+  @override
+  String get webGeoPermissionDenied =>
+      'Yerləşmə icazəsi rədd edilib.Xahiş edirik, şəhər, ölkəni əl ilə daxil edin.';
+
+  @override
+  String get webGeoResolveFailed =>
+      'Yerin adını həll edə bilmədim, xahiş edirik şəhər və ölkəni əl ilə daxil edin.';
+
+  @override
+  String get webGeoUnsupported =>
+      'Browser yerləşmə xidmətlərini dəstəkləmir.Xahiş edirik, əl ilə daxil olun.';
+
+  @override
+  String get webGiftAngelSalesTitle => 'Hədiyyə, mələk və satışlar';
+
+  @override
+  String get webGiftBtn => 'Hədiyyə';
+
+  @override
+  String get webGiftChapterFriendTitle => 'Dostuna hədiyyə bölməsi';
+
+  @override
+  String webGiftCoinsBtn(String coins) {
+    return 'Hədiyyə (${coins}sikkələri)';
+  }
+
+  @override
+  String get webGiftSendFailed => 'Hədiyyə göndərilə bilmədi.';
+
+  @override
+  String get webGiftToFriend => 'Bir dostuna hədiyyə';
+
+  @override
+  String get webGlossary => 'Glossary';
+
+  @override
+  String get webGoToMyLibrary => 'Kitabxanama gedin';
+
+  @override
+  String get webGoToTopic => 'Açıq dırnaq →';
+
+  @override
+  String get webGoToWallet => 'Cüzdanına gedin';
+
+  @override
+  String get webGoalUpdated => 'Məqsəd yeniləndi.';
+
+  @override
+  String get webGuestBannerText =>
+      'Codex-də hekayələri və fəsilləri oxumaq üçün daxil olun.';
+
+  @override
+  String get webHelpCenterBadge => 'Yardım mərkəzi';
+
+  @override
+  String get webHelpFaq1A =>
+      'Giriş etdikdən sonra menyudan yeni bir hekayə yaratmaq, bir örtük əlavə etmək və fəsillərinizi nəşr etmək üçün Studio səhifəsinə keçin.';
+
+  @override
+  String get webHelpFaq1Q => 'Bir hekayə yazmağa necə başlaya bilərəm?';
+
+  @override
+  String get webHelpFaq2A =>
+      'Bəli, veb sayt və mobil tətbiqlər eyni Firebase hesabı və verilənlər bazasında işləyir; Google, Apple və ya e-poçt vasitəsilə giriş bütün məlumatlarınızı sinxronlaşdırır.';
+
+  @override
+  String get webHelpFaq2Q =>
+      'Mobil tətbiq hesabım və kitabxanam vebdə görünürmü?';
+
+  @override
+  String get webHelpFaq3A =>
+      'Sayt brauzer dilinizi avtomatik olaraq aşkar edir; yuxarı dil menyusundan və ya Ayarlar > Dil və Region üzrə seçimlərdən dəstəkləyən 60 dildə hər hansı birini seçə bilərsiniz.';
+
+  @override
+  String get webHelpFaq3Q => 'Sayt dilini necə dəyişdirim?';
+
+  @override
+  String get webHelpFaq4A =>
+      'Yazıçı Cüzdan (/cüzdan) səhifəsindəki balansınız minimum həddə çatdıqdan sonra IBAN və ya ödəniş məlumatlarınızla pul çıxarma tələbini təqdim edə bilərsiniz.';
+
+  @override
+  String get webHelpFaq4Q =>
+      'Mən necə qazandığım gəlirləri bank hesabıma çıxarmaq olar?';
+
+  @override
+  String get webHelpHeading => 'Tez-tez verilən suallar';
+
+  @override
+  String get webHelpMetaDesc => 'Codex platformanın kömək mərkəzi və FAQ.';
+
+  @override
+  String get webHelpMetaTitle => 'Yardım və tez-tez verilən suallar';
+
+  @override
+  String get webHelpSendMessage => 'Komandanın mesajını göndərin';
+
+  @override
+  String get webHideReplies => 'Cavabları gizlədirin';
+
+  @override
+  String webHoursAgo(String count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String webHoursMinutesShort(String hours, String minutes) {
+    return '${hours}s ${minutes}dəq';
+  }
+
+  @override
+  String webHoursShort(String hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String get webImageAlt => 'Image';
+
+  @override
+  String get webImageLabel => 'Image';
+
+  @override
+  String get webImageLoadError => 'Şəkil yüklənmədi';
+
+  @override
+  String get webImageSelected => 'Seçilmiş şəkil';
+
+  @override
+  String get webInactiveLabel => 'Dərdsiz fəaliyyət göstərməyənlər.';
+
+  @override
+  String get webInlineCommentPlaceholder => 'Bu bənd üçün bir şərh yazın...';
+
+  @override
+  String get webInlineCommentTooltip => 'Reaksiya və ya sətiriçi şərh əlavə et';
+
+  @override
+  String get webInstagramPlaceholder => 'Instagram (@istifadəçiadı)';
+
+  @override
+  String get webInsufficientCoinsDesc =>
+      'Hazırda olan Codex Coin balansınız bu fəslin açılmasına yetərli deyil.';
+
+  @override
+  String webInsufficientCoinsNeed(String coins) {
+    return 'Qeyri-müvafiq sikkə balansı (${coins}sikkələr lazımdır).';
+  }
+
+  @override
+  String get webInsufficientCoinsTopUp =>
+      'Mağazadan və ya tətbiqdən sikkələr əlavə edə bilərsiniz.';
+
+  @override
+  String get webInteractiveBranchOptions => 'İnteraktiv şöhrət seçimləri';
+
+  @override
+  String get webInteractiveFormatDesc =>
+      'İnteraktiv hekayələrdə oxucular özləri seçdikləri seçimlər vasitəsilə hekayənin istiqamətini müəyyən edirlər.';
+
+  @override
+  String get webInteractiveFormatWarning =>
+      'Qeyd: Şaxta hekayələrini yazmaq ciddi diqqət və planlaşdırma tələb edir.Bu, təcrübəli yazıçılara tövsiyə olunan çətin bir janrdır.';
+
+  @override
+  String get webInteractiveTool => 'İnteraktiv';
+
+  @override
+  String get webInteractiveUpper => 'İNTERAKTİV';
+
+  @override
+  String get webIntlPayoutPlaceholder => 'SWIFT / PayPal e-poçt / Bank Info';
+
+  @override
+  String get webJoinClub => 'Klublara qoşulun';
+
+  @override
+  String get webJoinMarathon => 'Maratonla qoşulun';
+
+  @override
+  String get webJoinedClubs => 'Klublara qoşuldu';
+
+  @override
+  String get webLanguageSectionDesc =>
+      'Veb sayt brauzerinizin dilində açılır; aşağıda istənilən dil seçə bilərsiniz.';
+
+  @override
+  String get webLastReadPrefix => 'Soldan:';
+
+  @override
+  String get webLeaderboardCardDesc =>
+      'Ən aktiv oxucuları, yazıçıları və ən çox oxunan hekayələri tapın.';
+
+  @override
+  String get webLeaderboardEmpty =>
+      'Bu ölçüm üçün heç bir sıralama məlumatı tapılmadı.';
+
+  @override
+  String get webLeaderboardGoalsFeature => 'Rəhbər cədvəli və oxuma hədəfləri';
+
+  @override
+  String get webLeaderboardLoginDesc =>
+      'Təhlükəsizlik qaydaları səbəbindən istifadəçi profilləri qeydiyyatdan keçmiş üzvlər üçün siyahıya alınır.';
+
+  @override
+  String get webLeaderboardLoginTitle =>
+      'İstifadəçi reytinqlərini görmək üçün daxil olun';
+
+  @override
+  String get webLeaderboardSubtitle =>
+      'Codex-də ən çox istehsal edən müəlliflər və ən çox aktiv oxucular 7 kateqoriyada.';
+
+  @override
+  String get webLeaveClub => 'Klubdan ayrılmaq üçün klubdan çıxın.';
+
+  @override
+  String get webLegalModalPara1 =>
+      'Codex, istifadəçi tərəfindən yaradılmış (UGC) ədəbi əsərlər, fəsillər və müzakirələr üçün bir hosting və nəşriyyat platformasıdır.';
+
+  @override
+  String get webLegalModalPara2AfterEmail =>
+      'DMCA xəbərdarlığı ilə] mövzu xəttində.';
+
+  @override
+  String get webLegalModalPara2BeforeEmail =>
+      'Müəllif hüquqlarının pozulması və ya DMCA-in silinməsi barədə məlumatlar üçün əlaqə saxlaya bilərsiniz.';
+
+  @override
+  String get webLegalModalPara3 =>
+      'Tətbiqdə alınan alışlar və sikkə balansları müvafiq rəqəmsal mağazanın şərtlərinə tabe olurlar.';
+
+  @override
+  String get webLessLabel => 'Daha az';
+
+  @override
+  String get webLevelUpper => 'LEVEL';
+
+  @override
+  String webLibraryBooksSaved(String count) {
+    return 'Kitabxanada saxlanan ${count}kitabları';
+  }
+
+  @override
+  String get webLibraryEmptyDesc => 'Sazdığınız hekayələr burada görünür.';
+
+  @override
+  String get webLibraryEmptyTitle => 'Kitabxanınız hələ də boşdur.';
+
+  @override
+  String get webLibraryLoginDesc =>
+      'Oxuma siyahınızı sinxronlaşdırmaq və mobil tətbiqlə irəliləmək üçün daxil olun.';
+
+  @override
+  String get webLibrarySyncedDesc =>
+      'Sağladığınız kitablar və son oxunan fəsillər mobil vasitə ilə birbaşa sinxronlaşdırılır.';
+
+  @override
+  String get webLibraryWaitingTitle => 'Kitabxananız sizi gözləyir.';
+
+  @override
+  String get webLibraryWorksUpper => 'Kitabxana işləyir';
+
+  @override
+  String get webLightBadge => 'LIGHT LIGHT';
+
+  @override
+  String get webLightThemeDesc =>
+      'Yüksək oxunma qabiliyyəti olan isti kağız səthinə.';
+
+  @override
+  String get webLikesStatUpper => 'LIKES';
+
+  @override
+  String get webLinkCopied => 'Link copied';
+
+  @override
+  String get webLinkOptional => 'Link (Optional)';
+
+  @override
+  String get webLinkStory => 'Link hekayəsi';
+
+  @override
+  String get webLinkedStoryUpper => 'Linked story';
+
+  @override
+  String get webListNameLabel => 'Adlar siyahısı';
+
+  @override
+  String get webListNamePlaceholder =>
+      'Məsələn, mənim ən sevdiyim fantaziya serialı.';
+
+  @override
+  String get webListNotFound => 'List found not';
+
+  @override
+  String webListStoriesVisibilityCount(String count, String visibility) {
+    return '${count}hekayələri · $visibility';
+  }
+
+  @override
+  String get webListsLoginPrompt =>
+      'Oxuma siyahılarını görmək üçün daxil olmalısınız.';
+
+  @override
+  String get webLoadingPaidChapterText => 'Ödənişli fəsil mətni yüklənir...';
+
+  @override
+  String get webLoadingProfileInfo => 'Cari profil məlumatları yüklənir...';
+
+  @override
+  String get webLocating => 'Məkan müəyyən edilir...';
+
+  @override
+  String get webLocationFieldLabel => 'Yer / şəhər';
+
+  @override
+  String get webLocationPlaceholder => 'Məsələn, İstanbul, Türkiyə';
+
+  @override
+  String get webLocations => 'Locations';
+
+  @override
+  String get webLoginToComment => 'şərh göndərmək üçün hesabınıza daxil olun.';
+
+  @override
+  String get webLoginToReplyDiscussion =>
+      'Bu müzakirəyə cavab vermək üçün daxil olun.';
+
+  @override
+  String get webLogout => 'İmzalanmaq üçün imzalanın.';
+
+  @override
+  String get webLongestStreakUpper => 'Ən uzun seriya';
+
+  @override
+  String webLongestStreakVal(String days) {
+    return 'Ən uzun: ${days}günlər';
+  }
+
+  @override
+  String get webMainCharacterRole => 'Əsas xarakter';
+
+  @override
+  String get webMainCharactersLabel => 'Əsas personajlar';
+
+  @override
+  String get webMainMenu => 'Əsas menyu';
+
+  @override
+  String get webManageAndWrite => 'İdarə et & yaz';
+
+  @override
+  String get webMapUploadClickHint =>
+      'Xəritə şəklini yükləyin və bir yer pin əlavə etmək üçün üzərinə vurun.';
+
+  @override
+  String get webMarathonLabel => 'Maraton maratonunun keçirilməsi.';
+
+  @override
+  String get webMarathonStyleSubtitle => 'Nanowrimo üsulu · sprint & race';
+
+  @override
+  String get webMarkCompletedBtn => 'Marki tamamlandığı kimi qeyd edin';
+
+  @override
+  String get webMarkOngoingBtn => 'Marki davamlı olaraq qeyd edin';
+
+  @override
+  String get webMatureWarningQuestion =>
+      'Bu hekayədə yetkin məzmun (şiddət, ifadə və ya cinsi mövzular) varmı?';
+
+  @override
+  String get webMatureWarningTitle => 'Yetkin məzmun xəbərdarlığı (+18)';
+
+  @override
+  String get webMaxLevelLabel => 'Maksimum səviyyədə';
+
+  @override
+  String get webMaxReaderRankReached => 'Ən yüksək oxucu rütbəsi əldə olunub!';
+
+  @override
+  String get webMaxUpper => 'MAX';
+
+  @override
+  String get webMemberDefault => 'Üzv Üzv Üzv';
+
+  @override
+  String get webMenu => 'Menü';
+
+  @override
+  String get webMessagesLoginPrompt =>
+      'Oxuculara və yazıçılara ünsiyyət qurmaq üçün daxil olun və kanallara qoşulun.';
+
+  @override
+  String get webMicPermissionDenied => 'Mikrofon icazəsi rədd edilib.';
+
+  @override
+  String get webMicRecordingUploaded => 'Mikrofonun qeydə alınması yüklənib!';
+
+  @override
+  String get webMigratePaidFailed => 'PaidChapterContent-i köçürə bilmədi.';
+
+  @override
+  String get webMigratingPaidChapters =>
+      'Ödənişli bölmələri özəl qovşağa köçürmək...';
+
+  @override
+  String webMigrationCompletedStatus(String stories, String chapters) {
+    return 'Bitirilib: ${stories}Original hekayələr skanlaşdırılıb, $chaptersödənişli fəsillər özəl qovşağa köçürülüb.';
+  }
+
+  @override
+  String webMinLimitInsufficient(String min, String sym) {
+    return 'Minimum həddə çatmamışdır ($min $sym)';
+  }
+
+  @override
+  String webMinWithdrawLimitShort(String limit, String sym) {
+    return 'Min. limit: $limit $sym';
+  }
+
+  @override
+  String webMinutesAgo(String count) {
+    return '${count}dəq əvvəl';
+  }
+
+  @override
+  String webMinutesShortValue(String min) {
+    return '${min}min';
+  }
+
+  @override
+  String webMissingFieldsToContinue(String fields) {
+    return 'Davam etmək lazımdır: $fields';
+  }
+
+  @override
+  String get webMonthlyWriterSubFeeDesc =>
+      'Profilinizdən sizə abunə olmaq istəyən oxucular üçün aylıq qiymət (min 10 qəpik).';
+
+  @override
+  String get webMonthlyWriterSubFeeLabel => 'Aylıq yazıçı abunə haqqı (səmalt)';
+
+  @override
+  String get webMonthsUnit =>
+      'Ona görə də, ona görə ki, ona görə ki, ona görə ki, ona görə ki, ona görə ki, ona görə ki, ona görə ki';
+
+  @override
+  String get webMoreLabel => 'Daha çox';
+
+  @override
+  String get webMySubscribersDesc =>
+      'Aylıq abunə olunmuş oxucularınızı izləyin.';
+
+  @override
+  String get webMySubscriptionsDesc =>
+      'Siz abunə olunduğunuz yazıçılara və abunə olunduğunuz yazıçılara';
+
+  @override
+  String get webMyWithdrawalsTitle => 'Geri çəkilmə tələblərim';
+
+  @override
+  String get webNameLabel => 'Adı';
+
+  @override
+  String get webNewChapterNodeHeading => 'Yeni fəsil / nöqtə';
+
+  @override
+  String get webNewPasswordPlaceholder => 'Yeni şifrə (min 6 hərf)';
+
+  @override
+  String get webNewTopicUpper => 'Yeni mövzu';
+
+  @override
+  String webNextLevelRemaining(String rank, String xp) {
+    return 'Növbəti səviyyədə: $rank(${xp}XP sol)';
+  }
+
+  @override
+  String get webNoActiveEvents => 'Hazırda heç bir aktiv hadisə yoxdur';
+
+  @override
+  String get webNoActiveSubscribersYet =>
+      'Hələ ki, aktiv abunəçiləriniz yoxdur.';
+
+  @override
+  String get webNoActiveWriterSubs => 'Sənədə aktiv yazıçı abunələri yoxdur.';
+
+  @override
+  String get webNoChaptersStudioHint =>
+      'Hələ yazılan fəsillər yoxdur. \"Yeni Fəsil əlavə edin\" düyməsini vurun.';
+
+  @override
+  String get webNoClubsYet =>
+      'Hələlik heç bir klub tapılmadı.Qəzet klubunu yaratmaqda ilk ol!';
+
+  @override
+  String get webNoCoAuthorsAdded => 'Hələ heç bir müəllif əlavə edilməyib.';
+
+  @override
+  String get webNoCoverSelected => 'Seçilmiş bir örtük görüntüsü yoxdur';
+
+  @override
+  String get webNoDailyStatsYet => 'Hələlik gündəlik oxuma məlumatı yoxdur.';
+
+  @override
+  String get webNoMatchingStories => 'Tərəfdaşlıq edən hekayələr yoxdur.';
+
+  @override
+  String get webNoOneHereYet => 'Hələ burada heç kim yoxdur.';
+
+  @override
+  String get webNoPublishedChapters =>
+      'Bu hekayənin hələlik heç bir bölməsi nəşr olunmayıb.';
+
+  @override
+  String get webNoPublishedStoriesInList =>
+      'Bu siyahıda hələlik heç bir məqalə dərc edilməyib.';
+
+  @override
+  String get webNoRecordsFound => 'Heç bir qeyd tapılmadı.';
+
+  @override
+  String get webNoSearchResults => 'Heç bir nəticə tapılmadı.';
+
+  @override
+  String get webNoStoriesInTab => 'Bu zolaqda hələ heç bir hekayə yoxdur.';
+
+  @override
+  String get webNoStoryCommentsYet =>
+      'Hələ heç bir şərh yoxdur.Birini yazmaq üçün ilk ol!';
+
+  @override
+  String get webNoSubscribersYet => 'Hələ ki, abunəçiləriniz yoxdur.';
+
+  @override
+  String get webNoTransactionsYet =>
+      'Hələlik heç bir əməliyyat qeydə alınmayıb.';
+
+  @override
+  String get webNoWithdrawalsYet =>
+      'Hələlik heç bir pul çıxartma tələbiniz yoxdur.';
+
+  @override
+  String get webNodesTab => 'Qeydiyyatlar';
+
+  @override
+  String get webNotificationSendFailed => 'Xəbərdarlıq göndərilə bilmədi.';
+
+  @override
+  String get webNotificationsLoginPrompt =>
+      'Xəbərlərinizi və dəstək cavablarınızı görmək üçün hesabınıza daxil olun.';
+
+  @override
+  String get webOngoingTab => 'Daim davam edən hekayə';
+
+  @override
+  String get webOpenAdminPanel => 'Admin panelini açın';
+
+  @override
+  String get webOpenBadgeArrow => 'Açıq →';
+
+  @override
+  String get webOperationErrorRetry =>
+      'Xatırlatın ki, səhv baş verib, yenidən cəhd edin.';
+
+  @override
+  String get webOptionalPollOptions => 'Options (komma-ayrı: bəli, yox)';
+
+  @override
+  String get webOptionalPollQuestion => 'Seçimli fəsil sorğusunun sualı';
+
+  @override
+  String get webOriginalsFreeChaptersHint =>
+      'Codex Originals üçün ən azı 3 fəsil azad buraxmağı tövsiyə edirik.';
+
+  @override
+  String get webOriginalsSubtitle =>
+      'Əsərlərimiz tərəfindən platformanın eksklüziv olaraq hazırlanmış orijinal əsərlər.';
+
+  @override
+  String get webParticipants => 'İştirakçı iştirakçıları';
+
+  @override
+  String get webPasswordChangeFailed =>
+      'Hal-hazırda olan şifrəni yoxlamaq mümkün olmayıb və ya yeni şifrə etibarsızdır.';
+
+  @override
+  String webPasswordResetSent(String email) {
+    return '$email-ə göndərilən şifrə yenidən qurma bağlantısı.Gəlin sifariş qutunuzu və spam qovluğunuzu yoxlayın.';
+  }
+
+  @override
+  String get webPasswordUpdatedSuccess => 'Şifrəniz yeniləndi.';
+
+  @override
+  String get webPaymentCheckWithdrawTitle =>
+      'Ödəniş yoxlaması və pul çıxarma tələbi';
+
+  @override
+  String get webPaymentNotSupported => 'Veb Ödənişi Dəstəklənmir';
+
+  @override
+  String webPendingWithdrawalLine(String pending, String sym, String total) {
+    return 'Çıxış gözlənilir: -$pending $sym(Total Net: $total $sym)';
+  }
+
+  @override
+  String webPercentRead(String pct) {
+    return '$pct% read';
+  }
+
+  @override
+  String get webPhotoLabel => 'Foto';
+
+  @override
+  String get webPhotoUploadFailed => 'Foto yüklənə bilmədi.';
+
+  @override
+  String get webPinnedLabel => 'Sabitlənmiş';
+
+  @override
+  String webPioneerBadgeNumbered(String index) {
+    return 'Pioneer üzvü (# $index)';
+  }
+
+  @override
+  String get webPioneerRankUpdated => 'Pioneer rütbəsi yeniləndi.';
+
+  @override
+  String get webPlatformLabel => 'PLATFORM';
+
+  @override
+  String get webPlus5Goal => '+5 qol';
+
+  @override
+  String get webPostComment => 'Yorum yazmaq üçün şərh göndərin';
+
+  @override
+  String get webPreferencesBadge => 'Tərəflər Preferences';
+
+  @override
+  String get webPreparingBtn => 'Hazırlama...';
+
+  @override
+  String get webPreviewAlt => 'Preview';
+
+  @override
+  String get webPricingAndWritingDesc =>
+      'Hekayələriniz üçün fəsil qiymətlərini və pulsuz fəsil sayını idarə edin';
+
+  @override
+  String get webPricingAndWritingTitle => 'Hekayə qiymətləri və yazısı';
+
+  @override
+  String get webPrivacy => 'Məxfilik siyasəti';
+
+  @override
+  String get webPrivacyAccountBody =>
+      'E-poçt ünvanınız və şəxsi hesab qeydləriniz özəl alt kolleksiyada olan ictimai profil sənədlərindən ayrı saxlanılır və ictimaiyyətə görünmür.';
+
+  @override
+  String get webPrivacyAccountTitle => 'Hesab məlumatları:';
+
+  @override
+  String get webPrivacyBadge => 'MƏSİHƏTİ';
+
+  @override
+  String get webPrivacyCookiesBody =>
+      'Dillər seçimi (codex_locale), mövzu üstünlükləri (codex_theme) və oxuma görünüşü parametrləri brauzerinizdə saxlanılır ki, təcrübənizi qorusun.';
+
+  @override
+  String get webPrivacyCookiesTitle => 'Cookies & local storage:';
+
+  @override
+  String get webPrivacyDeleteBody =>
+      'Hesabınızı və bütün əlaqəli məzmunu hər an hər zaman ləğv edə bilərsiniz';
+
+  @override
+  String get webPrivacyDeleteTitle => 'Hesabı silmək hüququ:';
+
+  @override
+  String get webPrivacyIntro =>
+      'Codex platforması istifadəçi hesabı kimliyi, seçilmiş dil üstünlükləri və Firebase Authentication və Cloud Firestore infrastrukturunda oxuma siyahıları kimi əsas platformanın məlumatlarını təhlükəsiz şəkildə işə alır.';
+
+  @override
+  String get webPrivacyMetaDesc =>
+      'Codex şəxsi məlumatların təhlükəsizliyi və məxfilik siyasəti.';
+
+  @override
+  String get webProcessing => 'İşləmə...';
+
+  @override
+  String webProfileCoverAlt(String name) {
+    return '$nameörtük şəkli';
+  }
+
+  @override
+  String get webProfileLinkCopied => 'Profil bağlantısı kopyalandı';
+
+  @override
+  String get webProfileSaveFailed => 'Xatırlama profilində səhv.';
+
+  @override
+  String get webProfileSupportTag => 'Profil dəstəyi';
+
+  @override
+  String webProfileTipSent(String amount, String name) {
+    return '${amount}Coins tipini $name-ə göndərdi !';
+  }
+
+  @override
+  String get webProfileTitleFieldLabel => 'Ad / başlıq';
+
+  @override
+  String get webProfileTitlePlaceholder =>
+      'Məsələn, fantastik fantastika yazıçısı.';
+
+  @override
+  String get webProfileUpdateFailed => 'Profil yenilənə bilmədi.';
+
+  @override
+  String get webProgressMotivationBadge => 'Böyümə və motivasiya';
+
+  @override
+  String get webPublishStoryBtn => 'hekayəni yayımlayın';
+
+  @override
+  String get webPublishedDate => 'Nəşr olunan tarix';
+
+  @override
+  String get webPublishedLabel => 'Dərc edilib';
+
+  @override
+  String get webPurchaseError => 'Alış zamanı səhv baş verdi.';
+
+  @override
+  String webQuestionProgress(String current, String total) {
+    return 'Sual $current/ $total';
+  }
+
+  @override
+  String get webQuickAccess => 'Tez giriş';
+
+  @override
+  String get webQuickSelect => 'Sürətli seçmələr:';
+
+  @override
+  String get webQuizActiveLabel => 'Quiz aktivdir';
+
+  @override
+  String get webQuizBadge => 'Hansı xarakterli şəxssən?';
+
+  @override
+  String get webQuoteCardStudioHeading => 'Sitat Studiyası';
+
+  @override
+  String get webQuoteCardTool => 'Sitat Studiyası';
+
+  @override
+  String get webQuoteCardUpper => 'Qeyd kartı';
+
+  @override
+  String get webQuoteDefaultStoryTitle => 'Codex hekayəsi Codex hekayəsi';
+
+  @override
+  String get webQuoteDefaultText =>
+      'Bir dəfə yazılan sözlər heç vaxt unudulmur.';
+
+  @override
+  String get webQuoteDiscussionTitle => 'Qeydlər müzakirəsi';
+
+  @override
+  String get webQuoteDownloaded => 'Qeyd kartı yüklənib (1080x1920).';
+
+  @override
+  String get webQuoteInputPlaceholder => 'Hekayənizdən yaddaqalan bir cümlə...';
+
+  @override
+  String get webQuoteRepost => 'Qeyd olunan post';
+
+  @override
+  String get webQuoteSharedSuccess => 'Sitat paylaşıldı!';
+
+  @override
+  String get webQuoteStudioTitle => 'Sitat Studiyası';
+
+  @override
+  String get webQuoteStudioUpper => 'Quote studio';
+
+  @override
+  String get webQuoteText => 'Qeydlər mətni';
+
+  @override
+  String get webQuoteTextUpper => 'Qeydlər mətni';
+
+  @override
+  String get webQuoteThoughtsHint => 'Bu müzakirə ilə bağlı fikirləriniz...';
+
+  @override
+  String get webQuotedDiscussion => 'Quoted discussion';
+
+  @override
+  String get webReadBadgeArrow => 'Oxu →';
+
+  @override
+  String webReadOnCodexMeta(String title, String author) {
+    return '$title· $author Codex-də oxumaq .';
+  }
+
+  @override
+  String get webReaderComments => 'Oxucunun şərhləri';
+
+  @override
+  String get webReaderPageLink => 'Reader səhifə';
+
+  @override
+  String get webReaderSpaceUpper => 'Oxucu məkanı';
+
+  @override
+  String get webReadingContentPrefsTitle => 'Oxumaq & məzmun üstünlükləri';
+
+  @override
+  String get webReadingList => 'Oxuma siyahısı';
+
+  @override
+  String get webReadsStatUpper => 'Oxumaq üçün oxuyun.';
+
+  @override
+  String get webRebuildFeedsFailed =>
+      'RebuildDiscoveryFeedsNow-u işlətmək mümkün olmayıb.';
+
+  @override
+  String get webRecentReleasesHeading => 'Son buraxılışlar';
+
+  @override
+  String get webRecentRevenueTransactions => 'Son gəlir əməliyyatları';
+
+  @override
+  String get webRecordAudioBtn => 'Rekord audio';
+
+  @override
+  String get webRecordStreak => 'Rekord seriyası';
+
+  @override
+  String webRecordsCount(String count) {
+    return '${count}rekordları';
+  }
+
+  @override
+  String get webRemoveBtn => 'Remove';
+
+  @override
+  String get webRemoveFromLibrary => 'Kitabxanadan çıxarın';
+
+  @override
+  String webRemoveItemAria(String item) {
+    return '$item elementini sil';
+  }
+
+  @override
+  String get webRemoveRepost => 'Repost-u çıxarın';
+
+  @override
+  String get webRepairFailedStatus => 'Tamir işləri başa çatdırılmadı.';
+
+  @override
+  String webRepairedLinksCountStatus(String count) {
+    return '${count}hekayələrindəki URL istifadəçi adı sahəsi təmir olunub.';
+  }
+
+  @override
+  String get webRepairingLinksStatus =>
+      'İstifadəçi adlarını və hekayə URL bağlantılarını təmir etmək...';
+
+  @override
+  String get webRepliesAndComments => 'Cavablar və şərhlər';
+
+  @override
+  String get webReplyAction => 'Cavab';
+
+  @override
+  String get webReplyAndNotifyBtn => 'Reply & notify';
+
+  @override
+  String webReplyingToAuthor(String name) {
+    return '$name-ə cavab vermək';
+  }
+
+  @override
+  String get webReportInappropriateDefault => 'Müvafiq olmayan məzmun';
+
+  @override
+  String get webReportReasonPrompt =>
+      'Hesabat vermək üçün səbəbini qısaca bildir:';
+
+  @override
+  String get webReported => 'Şikayət edildi';
+
+  @override
+  String get webRepost => 'Yenidən paylaş';
+
+  @override
+  String get webRequestSendFailed => 'Tələb göndərilə bilmədi.';
+
+  @override
+  String get webRescueCoinsBtn => 'Qurtuluş (10 sikkə)';
+
+  @override
+  String get webRetakeQuiz => 'Qizimi yenidən götürün.';
+
+  @override
+  String get webRule1Body =>
+      'Nifrət nitqi, təcavüz, təhdidlər və şəxsi məlumatların icazəsiz bölüşdürülməsi müzakirələrdə, şərhlərdə və mesajlaşma kanallarında ciddi şəkildə qadağan edilir.';
+
+  @override
+  String get webRule1Title => '1. hörmətli ünsiyyət və təhlükəsizlik';
+
+  @override
+  String get webRule2Body =>
+      'Başqa müəlliflərin əsərlərini icazəsiz kopyalamaq və ya özün kimi dərc etmək hesabın ləğv edilməsinə səbəb olacaq.';
+
+  @override
+  String get webRule2Title => '2. müəlliflik və orijinal məzmun';
+
+  @override
+  String get webRule3Body =>
+      'Yetkin dərəcə (+18) seçimi yetkin və ya həssas mövzuları olan hekayələr üçün məcburi olaraq seçilir.';
+
+  @override
+  String get webRule3Title => '3. yaş reytinqi (+18) etiketləmə';
+
+  @override
+  String get webRule4Body =>
+      'Avtomatik bot istifadəsi, saxtakarlıq, yanıltıcı bağlantılar və kommersiya spamı aradan qaldırılacaq.';
+
+  @override
+  String get webRule4Title => '4. spam və manipulyasiya.';
+
+  @override
+  String get webRules => 'İttifaq rəhbərlikləri';
+
+  @override
+  String get webRulesBadge => 'QİDƏLƏR';
+
+  @override
+  String get webRulesMetaDesc =>
+      'Codex icma standartları və təhlükəsizlik qaydaları.';
+
+  @override
+  String get webSaveQuizBtn => 'Qizimi qoruyun';
+
+  @override
+  String get webSearchCoAuthorsPlaceholder => 'Axtarışın mütəxəssisi...';
+
+  @override
+  String get webSearchLanguagePlaceholder =>
+      'Axtarış dili və ya kodu (tr, en, de, ja, ar...)';
+
+  @override
+  String get webSearchMyStoriesPlaceholder => 'Hekayələrinizi axtarın...';
+
+  @override
+  String get webSearchStoryOrAuthor => 'Axtarış hekayəsi və ya müəllifi...';
+
+  @override
+  String get webSearchUserHint => 'Axtarış və mesaj istifadəçisi...';
+
+  @override
+  String get webSelectBookOfWeekOptional => 'Həftənin Kitabını seçin (Vəzifə)';
+
+  @override
+  String get webSelectCategoryRequired => 'Kategoriyanı seçin (təyinat olunur)';
+
+  @override
+  String get webSelectChapter => 'Fəsil seçin';
+
+  @override
+  String get webSelectChatOrChannel =>
+      'Sol siyahıdan bir söhbət və ya kanal seçin.';
+
+  @override
+  String get webSelectCover => 'Cover seçin';
+
+  @override
+  String get webSelectLanguage => 'Dil & region';
+
+  @override
+  String get webSelectLanguageRequired => 'Dil seçin (təyin olunur)';
+
+  @override
+  String get webSelectStory => 'Hekayəni seçin';
+
+  @override
+  String get webSelectTargetNodeOption => 'Məqsədli fəsil/qoyunu seçin...';
+
+  @override
+  String get webSelectedImageAlt => 'Seçilmiş şəkil';
+
+  @override
+  String webSendCoinsTip(String amount) {
+    return '${amount}sikkələrin tipini göndər';
+  }
+
+  @override
+  String get webSendFeedbackTitle =>
+      'Komandanın məlumatını göndərin və ya səhv hesabatını bildirin';
+
+  @override
+  String get webSendMessageAction => 'Mesaj göndərin';
+
+  @override
+  String get webSendNewMessage => 'Yeni mesaj göndərin';
+
+  @override
+  String get webSendReply => 'Cavab göndərin';
+
+  @override
+  String webSendTipAmount(String amount) {
+    return '${amount}sikkə tipini göndər';
+  }
+
+  @override
+  String get webSendTipAuthor => 'Müəllifə tip göndərin';
+
+  @override
+  String get webSendVerificationEmail => 'Verifikasiya e-poçtunu göndərin';
+
+  @override
+  String get webSendVerificationShort => 'Verifikasiya göndərin';
+
+  @override
+  String get webSending => 'Göndərmək...';
+
+  @override
+  String get webServer => 'Veb Server';
+
+  @override
+  String get webServerDesc => 'Hekayələrinizi masaüstü brauzerinizdən yazın';
+
+  @override
+  String webServerRunning(String url) {
+    return 'Çalışır: $url';
+  }
+
+  @override
+  String get webSettingsLoginPrompt =>
+      'Hesab parametrlərini idarə etmək, profilinizi redaktə etmək və abunəliyinizi görmək üçün daxil olun.';
+
+  @override
+  String get webSettingsPricingTab => 'Ayarlar və qiymətlər';
+
+  @override
+  String get webShareErrorGeneric => 'Paylaşırkən bir səhv baş verib.';
+
+  @override
+  String get webShareProfile => 'Paylaşın profil';
+
+  @override
+  String get webShareQuote => 'Share quote';
+
+  @override
+  String get webShareUnsupportedDownloaded =>
+      'Paylaşım dəstəklənib; kart yüklənib.';
+
+  @override
+  String get webSharing => 'Paylaşmaq...';
+
+  @override
+  String get webSharingBtn => 'Paylaşmaq...';
+
+  @override
+  String get webShowAdultContentDesc =>
+      'Discover və search-də yetkin qiymətləndirilmiş əsərləri daxil edin';
+
+  @override
+  String get webShowAdultContentToggle => 'Show +18 adult content';
+
+  @override
+  String get webShowPassword => 'Password-i göstərin';
+
+  @override
+  String get webShowPubliclyOnProfile => 'Profilimdə açıq şəkildə göstərin';
+
+  @override
+  String get webSidebarNav => 'Sidebar naviqasiyası';
+
+  @override
+  String get webSiteDescription =>
+      'Codex: Minlərlə hekayə, roman, fəsil və ədəbi müzakirələrin şahidi ol, öz hekayələrinizi yazın və oxucularla əlaqə qurun.';
+
+  @override
+  String get webSiteTitle => 'Codex hekayələr, romanlar & yazı icması';
+
+  @override
+  String get webSizeLabel => 'Ölçüsü';
+
+  @override
+  String get webSocialMediaLinksTitle => 'Sosial media və bağlantılar';
+
+  @override
+  String get webSortAria => 'Sort';
+
+  @override
+  String get webSortMostLiked => 'Ən çox bəyənildi';
+
+  @override
+  String get webSortMostRead => 'Ən çox oxunan';
+
+  @override
+  String get webSortNewest => 'Ən yeni';
+
+  @override
+  String get webSprintRaceUpper => 'Sprint & race';
+
+  @override
+  String get webStartChatAction => 'Çata başlayın';
+
+  @override
+  String get webStartConversationHint => 'Çata başlayın...';
+
+  @override
+  String get webStartDiscussionTitle => 'Müzakirə başlayın';
+
+  @override
+  String get webStartExploring => 'Axtarışa başlayın';
+
+  @override
+  String get webStartFirstStoryDesc =>
+      'Dünyənizi yaratın, obrazlarınızı canlandırın və minlərlə oxucuya çatın.';
+
+  @override
+  String get webStartFirstStoryTitle => 'İlk hekayənizə başlayın';
+
+  @override
+  String get webStartNodeLabel => 'Start node';
+
+  @override
+  String get webStatActiveDays => 'Aktiv günlər';
+
+  @override
+  String get webStatChaptersRead => 'Fəsillər oxunur';
+
+  @override
+  String get webStatCurrentStreak => 'İndiyə qədərki dövrün xətti';
+
+  @override
+  String get webStatFollowersLikes => 'İzləyicilər / bəyənənlər';
+
+  @override
+  String get webStatMinutesRead => 'Minutes read';
+
+  @override
+  String get webStatShares => 'PAYLAŞIMLAR';
+
+  @override
+  String get webStatWordsRead => 'Sözlər oxunur';
+
+  @override
+  String get webStatWordsWritten => 'Yazılmış sözlər';
+
+  @override
+  String get webStatsSyncError => 'Statistik məlumatlar yenilənə bilmədi.';
+
+  @override
+  String get webStatsSyncedSuccess =>
+      'Statistikaya görə, sizin əsərlərinizlə sinxronlaşdırılıb.';
+
+  @override
+  String get webStatusApproved => 'Təsdiqlənmiş';
+
+  @override
+  String get webStatusLabel => 'Status';
+
+  @override
+  String get webStatusPaid => 'Ödənişli';
+
+  @override
+  String get webStatusPending => 'Gözləmədə';
+
+  @override
+  String get webStatusRejected => 'Rədd edilmiş';
+
+  @override
+  String get webStopAndUploadRecording => 'Stop & upload qeydə alınması';
+
+  @override
+  String webStoriesFound(String count) {
+    return '${count}hekayələri tapıldı';
+  }
+
+  @override
+  String get webStoryContentLangPrefLabel => 'Hekayə məzmun dilinə üstünlük';
+
+  @override
+  String get webStoryCreateFailed =>
+      'hekayənin yaradılması zamanı bir səhv baş verib.';
+
+  @override
+  String get webStoryDeleteFailed => 'Hekayəni silərkən səhv baş verdi.';
+
+  @override
+  String get webStoryDeletedSuccess => 'hekayə silindi.';
+
+  @override
+  String get webStoryDnaTitle => 'Hekayə dna (jiner yaxınlığı)';
+
+  @override
+  String get webStoryFormatLabel => 'Hekayə formatı';
+
+  @override
+  String get webStoryInfoUpper => 'Hekayə məlumatı';
+
+  @override
+  String get webStoryLanguageLabel => 'Hekayə dili';
+
+  @override
+  String get webStoryMovedToDraftMsg => 'Hekayə layihələrə keçdi.';
+
+  @override
+  String get webStoryNotFound => 'Hekayə tapılmadı';
+
+  @override
+  String webStoryPublishedMeta(String title, String author) {
+    return '$title Codex-də ${author}tərəfindən nəşr olunmuşdur.';
+  }
+
+  @override
+  String get webStoryPublishedNotifMsg =>
+      'Story published! your followers-a xəbərdarlıq etmək.';
+
+  @override
+  String get webStorySettingsPricingHeading => 'İş parametrləri və qiymətlər';
+
+  @override
+  String get webStorySettingsPricingUpdated =>
+      'Hekayə parametrləri və qiymətlər yeniləndi.';
+
+  @override
+  String get webStoryTitlePlaceholder => 'İşinizə unudulmaz bir ad verin...';
+
+  @override
+  String get webStoryTitleUpper => 'Hekayə başlığı';
+
+  @override
+  String get webStoryWorldTab => 'Hekayə dünyası';
+
+  @override
+  String get webStoryWorldTitle => 'Story world & encyclopedia';
+
+  @override
+  String get webStreakBadge => 'SERİYA';
+
+  @override
+  String get webStreakFreezing => 'Streak dondurulur!';
+
+  @override
+  String get webStreakRescueMinCoins =>
+      'Bu səhnənizi xilas etmək üçün ən azı 10 sikkə lazımdır.';
+
+  @override
+  String get webStreakRescuePrompt =>
+      'Bu gün yazmamışsınız, 10 qəpiklə sətirinizi xilas edin!';
+
+  @override
+  String get webStreakRescued => 'Yazı seriyasınız 10 sikkə ilə xilas edildi!';
+
+  @override
+  String get webStudio => 'Yazıçı studiyası';
+
+  @override
+  String get webStudioHeroSubtitle =>
+      'Bu gün yazma səyahətinizdə nə yaratmaq istərdiniz?';
+
+  @override
+  String get webStudioHomeLink => 'Home Studio Studio';
+
+  @override
+  String get webStudioLoginPrompt =>
+      'Hekayələr yazmaq, fəsillərinizi idarə etmək, kainatınızı qurmaq və oxucu analitikasını görmək üçün daxil olun.';
+
+  @override
+  String get webSubPriceSaveFailed => 'Səhmdarlıq haqqı saxlanılmadı.';
+
+  @override
+  String webSubPriceUpdated(String price) {
+    return 'Aylıq abunə haqqı ${price}Coins-ə yenilənir.';
+  }
+
+  @override
+  String get webSubscribeGenericError =>
+      'Tələb olunduğu müddətdə bir səhv baş verdi.';
+
+  @override
+  String get webSubscribeStartError => 'Abunə başlamaq mümkün olmayıb.';
+
+  @override
+  String webSubscribeWriterConfirm(String name, String coins) {
+    return 'Ayda $coins Codex Coin s üçün $name-ə abunə olmaq istəyirsiniz?';
+  }
+
+  @override
+  String get webSubscribedWritersTitle =>
+      'Yazıçılar üçün abunə olunmuş yazıçılar';
+
+  @override
+  String get webSubscriptionsTab => 'Abunəliklər';
+
+  @override
+  String get webSummaryMax500Hint => 'Ümumilikdə ən çox 500 simvol ola bilər.';
+
+  @override
+  String get webSupportAuthorJoinWorld =>
+      'Müəllifə dəstək verin və dünyaya qoşulun';
+
+  @override
+  String get webSupportInteractionUpper => 'Dəstək və qarşılıqlı əlaqə';
+
+  @override
+  String get webSupportRequestRepliedTitle => 'Dəstək istəyiniz cavablandı';
+
+  @override
+  String webSupportWithCoins(String coins) {
+    return '$coins Codex sikkələri ilə dəstək';
+  }
+
+  @override
+  String get webSupporterShowcaseUpper => 'Supporter nümayiş mərkəzi';
+
+  @override
+  String get webSurfaceLabel => 'SURFACE';
+
+  @override
+  String get webSyncStatsTooltip =>
+      'Statistik məlumatları əsərlərinizlə sinxronlaşdırın';
+
+  @override
+  String get webSyncedTagline => '60 DİLƏR · WEB & MOBILE SYNC';
+
+  @override
+  String get webSystemBadge => 'SİSTEM';
+
+  @override
+  String webSystemFeePct(String pct) {
+    return 'Sistem haqqı ($pct%)';
+  }
+
+  @override
+  String get webSystemInfoTitle => 'Codex xəbərdarlığı';
+
+  @override
+  String get webSystemThemeDesc =>
+      'Cihazınız avtomatik olaraq işıq/qaranlıq parametrlərinə uyğunlaşır.';
+
+  @override
+  String get webTagline =>
+      'Ədəbiyyatın növbəti nəsil oxumaq və yazmaq platforması yeni dünyaları, müəllifləri və janrları araşdırır.';
+
+  @override
+  String get webTagsUpper => 'TAGS';
+
+  @override
+  String get webTakeCharacterQuiz => 'Hansı bir personajsan? quiz-ə qatıl.';
+
+  @override
+  String webTargetValue(String target) {
+    return 'Məqsəd: $target';
+  }
+
+  @override
+  String webTargetWordsLabel(String target) {
+    return 'Məqsəd: ${target}words';
+  }
+
+  @override
+  String get webTemplateLabel => 'Şablon';
+
+  @override
+  String get webTerms => 'Xidmət şərtləri';
+
+  @override
+  String get webTermsBadge => 'İŞLƏLİQ';
+
+  @override
+  String get webTermsLegalLinkTitle => 'Xidmət şərtləri və hüquqi bildirişlər';
+
+  @override
+  String get webTermsMetaDesc =>
+      'Codex istifadə şərtləri və hüquqi məsuliyyət bildirimi.';
+
+  @override
+  String get webTermsMetaTitle => 'Xidmət şərtləri və hüquqi bildirişlər';
+
+  @override
+  String get webTermsPara1 =>
+      'Codex veb saytından və mobil tətbiqlərdən istifadə edərək, platformanın tərkibində dərc olunan bütün məzmun qaydalarına, intellektual mülkiyyət hüquqlarına və icma qaydalarına riayət etməyə razısınız.';
+
+  @override
+  String get webTermsPara2 =>
+      'Platformanda paylaşılan hekayələr, şərhlər və müzakirələr müvafiq müəlliflərinin məsuliyyətindədir.';
+
+  @override
+  String get webTermsPara3 =>
+      'Tətbiqdə alınan alışlar (Sərtlər / Əmanətlər) müvafiq tətbiq mağazası (App Store / Google Play) şərtləri ilə idarə olunur.';
+
+  @override
+  String get webThemeModePrompt =>
+      'Kinetik Folio mövzusunu sistem, işıq və ya qaranlıq kimi seçin.';
+
+  @override
+  String get webTiktokPlaceholder => 'TikTok (@istifadəçiadı)';
+
+  @override
+  String get webTimeline => 'Vaxt xətti';
+
+  @override
+  String webTipAuthorTitle(String author) {
+    return '$author üçün bəxşiş göndər';
+  }
+
+  @override
+  String get webTipLabel => 'Tip';
+
+  @override
+  String get webTipSendFailed => 'Tip göndərilə bilmədi.';
+
+  @override
+  String webTipSentAuthor(String amount, String author) {
+    return '${amount}Coin tipini $author-ə göndərdi!';
+  }
+
+  @override
+  String get webTitleOptional => 'Ad (Vəziyyət)';
+
+  @override
+  String get webTopicHeadlineHint => 'Cəlbedici mövzu başlığı...';
+
+  @override
+  String get webTotalLabel =>
+      'Ümumilikdə ümumilikdə ümumilikdə ümumilikdə ümumilikdə';
+
+  @override
+  String get webTotalReadingTimeUpper => 'Ümumi oxuma vaxtı';
+
+  @override
+  String get webTwitterPlaceholder => 'X / Twitter (@istifadəçiadı)';
+
+  @override
+  String get webTxDefault => 'Yazıçı gəlirləri';
+
+  @override
+  String get webTxPatronage => 'Mələk investorları dəstəkləyir';
+
+  @override
+  String get webTxPurchase => 'Fəsil / iş satışı';
+
+  @override
+  String get webTxTip => 'Tip dəstəyi';
+
+  @override
+  String get webTxWriterSubscription => 'Yazıçı abunəçiliyi';
+
+  @override
+  String get webTypeAnnouncement => 'Bəyannamə';
+
+  @override
+  String get webTypeInfo => 'Info';
+
+  @override
+  String get webTypeWarning => 'Xəbərdarlıq';
+
+  @override
+  String get webUnderReviewBadge => 'Müayinə altındadır';
+
+  @override
+  String get webUnderstoodBtn => 'Aldım';
+
+  @override
+  String webUnlockAllChaptersDiscount(String discount) {
+    return 'Bütün bölmələri açın ($discount% off)';
+  }
+
+  @override
+  String get webUnlockAllError =>
+      'Bütün bölmələrin açılmasını başa çatdıra bilmədim.';
+
+  @override
+  String webUnlockChapterPrice(String coins) {
+    return 'Qapı açın (${coins}sikkələri)';
+  }
+
+  @override
+  String get webUnlocking => 'Açılış...';
+
+  @override
+  String get webUnpublishToDraftBtn => 'Layihəyə keçmək';
+
+  @override
+  String get webUploadAudioBtn => 'Audio yükləyin';
+
+  @override
+  String get webUploadChannelImage => 'Kanal görüntüsünü yükləyin';
+
+  @override
+  String get webUploadCoverImage => 'Səhnə görüntüsünü yükləyin';
+
+  @override
+  String get webUploadMapImage => 'Xəritə görüntüsünü yükləyin';
+
+  @override
+  String get webUserDefault => 'İstifadəçi';
+
+  @override
+  String get webUserNoDiscussions =>
+      'Bu istifadəçi hələ heç bir müzakirə paylaşmadı.';
+
+  @override
+  String get webUserNoPublishedStories =>
+      'Bu istifadəçinin hələlik heç bir məqaləsi yoxdur.';
+
+  @override
+  String webUserStartedFollowingYou(String name) {
+    return '${name}sizi izləməyə başladı';
+  }
+
+  @override
+  String get webVerificationBadge => 'SƏVƏYİLƏRİ';
+
+  @override
+  String get webVerificationChecklistTitle =>
+      'Təhlükəsizlik təsdiqlənməsi yoxlaması';
+
+  @override
+  String get webVerificationEmailSent => 'Verifikasiya e-poçt göndərildi.';
+
+  @override
+  String get webVerifiedBadge => 'TƏSDİQLƏNMİŞ';
+
+  @override
+  String get webVerifiedBadgeApplicationTitle =>
+      'Verified writer badge application';
+
+  @override
+  String get webVerifiedBadgeApplyDesc =>
+      'Profilinizə təsdiqlənmiş yazıçı badjını göstərin.';
+
+  @override
+  String get webVerifyCheckBtn => 'Mən e-poçtumu yoxladım';
+
+  @override
+  String get webVerifyCheckFailed =>
+      'Verifikasiya vəziyyətini yoxlaya bilmədim.';
+
+  @override
+  String webVerifyDesc(String email) {
+    return '$email-ə bir yoxlama bağlantısı göndərdik.Gəlin sifariş qutunuzu yoxlayın və bağlantıya tıklayın.';
+  }
+
+  @override
+  String get webVerifyEmail => 'E-poçtunu təsdiqləyin';
+
+  @override
+  String get webVerifyNotYet =>
+      'E-poçt hələ təsdiqlənməyib.Xahiş edirik, poçt qutunuzdakı bağlantıya tıklayaraq yenidən cəhd edin.';
+
+  @override
+  String get webVerifyResendBtn => 'Verifikasiya e-poçtunu yenidən göndərin';
+
+  @override
+  String get webVerifyResendFailed =>
+      'Əldə edilən e-poçt göndərilə bilmədi.Bir dəqiqə gözləyin və yenidən cəhd edin.';
+
+  @override
+  String webVerifyResendSec(String seconds) {
+    return 'Yenidən göndər (${seconds}s)';
+  }
+
+  @override
+  String get webVerifyResent =>
+      'Verifikasiya e-poçtunuza qarşı bir mesaj göndərilib.';
+
+  @override
+  String get webVerifySpamHint =>
+      'Əgər poçtunuzu poçt qutunuzda görmürsünüzsə, zəhərli / spam qovluğunuzu yoxlayın.';
+
+  @override
+  String get webVerifySuccess => 'E-poçt ünvanınız təsdiqləndi!';
+
+  @override
+  String get webVerifyTitle => 'E-poçtunuzu yoxlayın';
+
+  @override
+  String get webVerifyingAndSubmitting => 'Verifikasiya və təqdimat...';
+
+  @override
+  String get webVerifyingChapterAccess =>
+      'Sessiyanın və fəsil məzmununun yoxlanılması...';
+
+  @override
+  String get webVersionBeta => 'VEB VERSİYA (BETA)';
+
+  @override
+  String get webVersionDesc =>
+      'Codex veb versiyası hazırda beta və aktiv inkişaf mərhələsindədir. Bu funksiya yalnız proqramdan istifadə edən müəlliflər üçün əlçatandır.';
+
+  @override
+  String get webVersionTitle => 'Codex veb versiyası';
+
+  @override
+  String get webViewNewestStories => 'Ən yeni hekayələrə baxın';
+
+  @override
+  String webViewRepliesCount(String count) {
+    return '${count}cavablarını görün';
+  }
+
+  @override
+  String get webViewSubscribersBtn => 'Abonentləri görün';
+
+  @override
+  String get webVisibilityPrivate => 'Xüsusi';
+
+  @override
+  String get webVisibilityPublic => 'İctimaiyyət';
+
+  @override
+  String get webWalletCoinsTitle => 'Yazıçı cüzdanı və pullar';
+
+  @override
+  String get webWalletLoginPrompt =>
+      'Pul balansınızı, qazancı və abunəliyinizi görmək üçün daxil olun.';
+
+  @override
+  String get webWalletSubsTitle => 'Yazıçı cüzdanı və abunəçiliyi';
+
+  @override
+  String get webWalletSummaryDesc =>
+      'Qazanın balansı, qazanc, bank pulsuzdurma müraciətləri və paketlər';
+
+  @override
+  String get webWalletTab => 'Pulqabı';
+
+  @override
+  String webWeekNumberUpper(String week) {
+    return 'Həftə $week';
+  }
+
+  @override
+  String webWithdrawAmountPlaceholder(String sym) {
+    return 'Çıxış məbləği ($sym)';
+  }
+
+  @override
+  String get webWithdrawConfirmCheckboxRequired =>
+      'Verifikasiya və azalma təsdiqləmə qutusu ilə davam etmək üçün yoxlayın.';
+
+  @override
+  String get webWithdrawConfirmCheckboxText =>
+      'Mən qeyd etdiyim bank məlumatlarının mənə məxsus olduğunu və xalis qazancımdan ödəniş tələb etdiyimi təsdiqləyirəm.';
+
+  @override
+  String get webWithdrawCreateError =>
+      'Tələbənin yaradılması zamanı bir səhv baş verib.';
+
+  @override
+  String get webWithdrawEmailVerifyRequired =>
+      'Təhlükəsizlik üçün pul çıxarmağı tələb etmədən əvvəl e-poçt ünvanınızı yoxlamalısınız.';
+
+  @override
+  String webWithdrawInsufficientBalance(String available, String sym) {
+    return 'Çıxa bilən balans kifayət qədər deyil (Mövcud: $available $sym).';
+  }
+
+  @override
+  String get webWithdrawInvalidIntlPayment =>
+      'Məlum SWIFT / PayPal / bank hesabı məlumatlarını daxil edin.';
+
+  @override
+  String get webWithdrawInvalidName =>
+      'Hesab sahibinin etibarlı Adını və Soyadını daxil edin.';
+
+  @override
+  String get webWithdrawInvalidTrIban =>
+      'TR ilə başlayan etibarlı 26 xarakterli IBAN nömrəsini daxil edin.';
+
+  @override
+  String get webWithdrawInvalidTrIbanShort =>
+      'TR ilə başlayan etibarlı 26 xarakterli IBAN daxil edin.';
+
+  @override
+  String webWithdrawMaxAmountError(String max, String sym) {
+    return 'Çıxacaq balansınızı aşmaq olmaz (Max: $max $sym).';
+  }
+
+  @override
+  String webWithdrawMinAmountError(String min, String sym) {
+    return 'Ən az pul çıxarma miqdarı $min $sym-dir.';
+  }
+
+  @override
+  String get webWithdrawRequestSubmitted =>
+      'Çıxışınızdan imtina edilməsi üçün müraciətiniz yoxlanılmasına keçdi və admin təsdiqini almaq üçün göndərildi.';
+
+  @override
+  String get webWithdrawVerifyFailed => 'Tələb yoxlanılmadı.';
+
+  @override
+  String get webWithdrawableBadge => 'Çıxa bilən';
+
+  @override
+  String get webWithdrawableNetBalanceLabel => 'Çıxa bilən xalis balansı';
+
+  @override
+  String get webWithdrawalApprovedPaid =>
+      'Çıxış müraciəti təsdiqlənib və ödəniş kimi qeyd edilib.';
+
+  @override
+  String get webWithdrawalRejectedStatus => 'Çıxış müraciəti rədd edilib.';
+
+  @override
+  String get webWordsReadUpper => 'Sözlər oxunur';
+
+  @override
+  String get webWordsUpper => 'SƏBƏLƏR';
+
+  @override
+  String get webWordsWrittenUpper => 'Yazılmış sözlər';
+
+  @override
+  String webWorksCountShort(String count) {
+    return '${count}işləyir';
+  }
+
+  @override
+  String get webWorksStatUpper => 'İŞLƏR';
+
+  @override
+  String get webWorldFactionLeaderLabel => 'Lider';
+
+  @override
+  String get webWorldFamilyTreeDefault => 'Ailə ağacı';
+
+  @override
+  String get webWorldMapPinTitleHint =>
+      'Pin adını daxil edin və xəritədə basın...';
+
+  @override
+  String get webWorldPlaceholderCharName => 'Xarakter adı';
+
+  @override
+  String get webWorldPlaceholderCharRole => 'Rolu (başlı, antagonist...)';
+
+  @override
+  String get webWorldPlaceholderEventTitle => 'Tədbir adının adı';
+
+  @override
+  String get webWorldPlaceholderFactionLeader => 'Lider';
+
+  @override
+  String get webWorldPlaceholderFactionName => 'Cəmiyyət / krallıq adı';
+
+  @override
+  String get webWorldPlaceholderGlossaryType => 'Tip (yer, sehr...)';
+
+  @override
+  String get webWorldPlaceholderShortDesc => 'Qısa təsvir / motto...';
+
+  @override
+  String get webWorldPlaceholderTerm => 'Term Term';
+
+  @override
+  String get webWorldPlaceholderTimelineDate => 'Tarix / dövr';
+
+  @override
+  String get webWorldPlaceholderTreeName => 'Ailə ağacının adı';
+
+  @override
+  String get webWorldTabCharacters => 'Xarakterlər';
+
+  @override
+  String get webWorldTabFactions => 'Fraksiyalar';
+
+  @override
+  String get webWorldTabGlossary => 'Glossary';
+
+  @override
+  String get webWorldTabMap => 'Dünya xəritəsi';
+
+  @override
+  String get webWorldTabTimeline => 'Vaxt xətti';
+
+  @override
+  String get webWorldTabTrees => 'Ailə ağacları';
+
+  @override
+  String get webWrapped => 'Codex qovulmuş Codex';
+
+  @override
+  String get webWrappedCardDesc =>
+      'Oxuma/Yazı statistikası və nailiyyətlərinizi bir-birinə qısaca baxın.';
+
+  @override
+  String get webWrappedCardTitle => 'Codex ümumiləşdirmə (qablaşdırılmış)';
+
+  @override
+  String webWrappedJourneyTitle(String name) {
+    return '${name}your literary journey';
+  }
+
+  @override
+  String get webWrappedLoginDesc =>
+      'Oxuma dəqiqələrini, söz statistikasını və sevimli janrlarını görmək üçün daxil olun.';
+
+  @override
+  String get webWrappedSubtitle =>
+      'Bu il Codex-də oxuduğunuz, yazdığınız və kəşf etdiyiniz hər şeyin canlı bir ümumiləşdirilməsi.';
+
+  @override
+  String get webWriteFirstStoryAction => 'İlk hekayənizi yazın';
+
+  @override
+  String webWriteReplyFor(String name) {
+    return '$nameüçün cavabınızı yazın ...';
+  }
+
+  @override
+  String get webWriteReplyPlaceholder => 'Cavab yaz...';
+
+  @override
+  String get webWriterBoardHeading => 'Yazıçılar şurası';
+
+  @override
+  String get webWriterDefault => 'Yazıçı';
+
+  @override
+  String get webWriterReaderBadge => 'Yazıçı və oxucu';
+
+  @override
+  String get webWriterStudioUpper => 'Yazıçı studiyası';
+
+  @override
+  String get webWriterSubActivated => 'Yazıçıya aylıq abunəniz indi aktivdir!';
+
+  @override
+  String get webWriterSubSystemApplyDesc =>
+      'Oxuculara eksklüziv aylıq abunə güzəştləri təklif edin.';
+
+  @override
+  String get webWriterSubSystemApplyTitle => 'Yazıçı abunə sistemi tətbiqləri';
+
+  @override
+  String get webWriterUpper => 'Yazıçı';
+
+  @override
+  String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
+
+  @override
+  String get webWritingCalendar => 'Yazı təqvimi';
+
+  @override
+  String get webWritingStreak => 'Yazı xətti';
+
+  @override
+  String get webWritingStyleFieldLabel => 'Yazı üslubu';
+
+  @override
+  String get webWritingStylePlaceholder =>
+      'Məsələn, epik, sərbəst, təsvir edici.';
+
+  @override
+  String get webYouBadge => 'SƏN';
+
+  @override
+  String get webYouLabel => 'Siz Siz Siz';
+
+  @override
+  String get webYourMatchUpper => 'Sizin matçınız';
+
+  @override
+  String get webYourMessage => 'Sizin mesajınız';
+
+  @override
+  String get website => 'WEB SAYFASI';
+
+  @override
+  String get websiteHint => 'Veb sayt və ya sosial media bağlantısı';
+
+  @override
+  String get weeklyRank => 'HƏFTƏLİK DƏRƏCƏ';
+
+  @override
+  String welcomeToRoom(String roomName) {
+    return '# $roomName otağına xoş gəlmisiniz!';
+  }
+
+  @override
+  String welcomeUser(String name) {
+    return 'Xoş gəldiniz, $name';
+  }
+
+  @override
+  String get wennSieDieEmail =>
+      'Əgər poçtunuzu poçt qutunuzda görmürsünüzsə, xahiş edirik, spam/qırıq qovluğunuzu yoxlayın.';
 
   @override
   String get whatHappenedPreviously => 'Əvvəlki Fəsillərdə Nələr Oldu?';
 
   @override
-  String get onDeviceAiSummary => '🤖 Cihaz Daxili AI Xülasəsi';
+  String get whatsYourMood => 'əhvalın necədir?';
 
   @override
-  String get smartRecapReminder => '📖 Xülasə Xatırlatması';
+  String get whereYouLeftOff => 'Qaldığınız yer';
 
   @override
-  String get recapUnderstood => 'Anladım, xatırlayıram';
+  String get whoAreYouLookingFor => 'Kimi axtarırsan?';
 
   @override
-  String get summarizingChapter => 'Fəsil xülasə edilir...';
+  String get whyWebVersion => 'Niyə Veb Versiya?';
 
   @override
-  String get localAiAnalyzing => 'Cihaz içi AI modeli analiz ediyor...';
+  String widgetgiftnameGonderildi(Object widget) {
+    return '$widget.gift.name Sent!';
+  }
 
   @override
-  String get chapterSummaryAiTitle => 'Fəsil Xülasəsi (Codex AI)';
+  String
+      widgetstorytitleWidgetchaptertitlenformatdurationpositionDakikasindanDinlenlink(
+          Object formatDuration, Object link, Object widget) {
+    return 'Listen from $widget.storyTitle - $widget.chapterTitle\\n$formatDuration(_position):\\n$link';
+  }
 
   @override
-  String get chapterSummaryTitle => 'Fəsil Xülasəsi';
+  String get wirHabenEinenBesttigungslink =>
+      'E-poçtunuza təsdiqləyici bir bağlantı göndərdik.Xahiş edirik, daxil olan poçt qutunuzu (və spam qovudu) yoxlayın və bağlantıya tıklayın.';
 
   @override
-  String get copySummary => 'Xülasəni Kopyala';
+  String get withdrawMoney => 'Pul çıxarmaq';
 
   @override
-  String get summaryCopied => 'Xülasə kopyalandı!';
+  String withdrawableAmount(double amount) {
+    return 'Çıxarılan: $amount ₺';
+  }
 
   @override
-  String get summarizeAction => 'Xülasə et';
+  String withdrawableAmountCurrency(String amount, String currency) {
+    return 'Çıxa bilən: $amount $currency';
+  }
 
   @override
-  String get summaryFailed => 'Özet oluşturulamadı.';
+  String get withdrawalRequest => 'Çıxarma sorğusu';
+
+  @override
+  String get woman => 'qadın';
+
+  @override
+  String wordCount(int count) {
+    return '$count Sözlər';
+  }
+
+  @override
+  String get wordCountBonus => '🌟 1000+ söz! Qazanılan xallar.';
+
+  @override
+  String wordCountKelime(int count) {
+    return '${count}Words';
+  }
+
+  @override
+  String get wordCountLabel => 'Sözləri saymaq';
+
+  @override
+  String get wordHunter => 'SÖZ OVÇU';
+
+  @override
+  String get wordHunterDesc => '10.000 söz tapıldı';
+
+  @override
+  String get wordWizard => 'SÖZ SEHRANDASI';
+
+  @override
+  String get words => 'SÖZLƏR';
+
+  @override
+  String get wordsUnit => 'söz';
+
+  @override
+  String get works => 'işləyir';
+
+  @override
+  String get worldAndGlossary => 'Dünya və Sözlük';
+
+  @override
+  String get worldBuilding => 'Dünya Binası';
+
+  @override
+  String get worldMap => 'Dünya xəritəsi';
+
+  @override
+  String get worldMapTab => 'Dünya xəritəsi';
+
+  @override
+  String get worldStats => 'Dünya Statistikaları';
+
+  @override
+  String get wrappedAmongReaders => 'Codex oxucuları arasında';
+
+  @override
+  String get wrappedAuthorSoul => 'Müəllif Ruh';
+
+  @override
+  String get wrappedKeepExploring => 'Kəşf etməyə davam edin!';
+
+  @override
+  String get wrappedLoading => 'İlinizi yekunlaşdırarkən...';
+
+  @override
+  String get wrappedLongestStreak => 'Ən uzun zolaq';
+
+  @override
+  String get wrappedLongestStreakDesc => 'ardıcıl yazı günləri - zəhmli!';
+
+  @override
+  String get wrappedNoData => 'Hələ kifayət qədər məlumat yoxdur';
+
+  @override
+  String get wrappedNoDataDesc =>
+      'Codex Wrapped-in kilidini açmaq üçün oxumağa və yazmağa davam edin!';
+
+  @override
+  String wrappedPercentile(int percentile) {
+    return 'Siz ilk $percentile%-dəsiniz!';
+  }
+
+  @override
+  String get wrappedPercentileDesc => 'Codex oxucuları arasında';
+
+  @override
+  String get wrappedReadHoursDesc => 'saatlar hekayələrə daldı';
+
+  @override
+  String get wrappedReadingTime => 'Ümumi Oxuma vaxtı';
+
+  @override
+  String get wrappedReadingTimeDesc => 'hekayələrə dalmağa sərf olunan saatlar';
+
+  @override
+  String get wrappedStoriesRead => 'hekayələr oxudu';
+
+  @override
+  String wrappedStreakDays(int days) {
+    return '$days gün';
+  }
+
+  @override
+  String get wrappedStreakDesc => 'ardıcıl yazdı - heyrətamiz!';
+
+  @override
+  String get wrappedSwipe => 'Sürüşdürün';
+
+  @override
+  String get wrappedTopGenre => 'Ən Yaxşı Janr';
+
+  @override
+  String get wrappedTopGenreDesc => 'Ürəyinizi oğurlayan janr';
+
+  @override
+  String wrappedTopPercentile(int percentile) {
+    return 'Üst $percentile%';
+  }
+
+  @override
+  String get wrappedTotalReadTime => 'Ümumi oxuma vaxtı';
+
+  @override
+  String get wrappedWordMarathon => 'Söz marafonu';
+
+  @override
+  String get wrappedWordsRead => 'Söz marafonu';
+
+  @override
+  String get wrappedWordsReadDesc => 'sözlər oxunur';
+
+  @override
+  String get wrappedWordsWrittenDesc => 'sözlər yazılmışdır';
+
+  @override
+  String get wrappedWriterSoul => 'Yazıçı Ruhu';
+
+  @override
+  String get wrappedWriterSoulDesc => 'sözlər yazılmışdır';
+
+  @override
+  String wrappedYourYear(int year) {
+    return '$year Sizin İlinizdi!';
+  }
+
+  @override
+  String get write => 'yaz';
+
+  @override
+  String get writeCatchySentenceOrQuote =>
+      'Oxucuların diqqətini cəlb edəcək bir cümlə və ya sitat yazın.';
+
+  @override
+  String get writeChapterComment => 'Şərhinizi yazın...';
+
+  @override
+  String get writeComment => 'Şərh yazın...';
+
+  @override
+  String get writeContinueWriting => 'Yazı davam etdirin';
+
+  @override
+  String get writeCreateNewWorkBtn => 'Yeni bir iş yaratın';
+
+  @override
+  String get writeDailyStreakUpper => 'Gündəlik seriya';
+
+  @override
+  String get writeDescription => 'Təsvir yazın...';
+
+  @override
+  String get writeEmptyStartDesc =>
+      'Dünyənizi yaratın, obrazlarınızı canlandırın və minlərlə oxucuya çatın.';
+
+  @override
+  String get writeEmptyStartTitle => 'İlk hekayənizə başlayın';
+
+  @override
+  String get writeInspireQuote =>
+      'Bir dəfə yazılmış sözlər heç vaxt unudulmur.';
+
+  @override
+  String get writeIntroWithAI => 'AI ilə giriş yazın';
+
+  @override
+  String get writeJourneyReady =>
+      'Bu gün müəlliflik səyahətinizdə nə edə bilərsiniz?';
+
+  @override
+  String get writeMessage => 'Mesaj yaz...';
+
+  @override
+  String get writeMessageBtn => 'Mesaj Yaz';
+
+  @override
+  String get writeNewChapter => 'YENİ FƏSİL YAZIN';
+
+  @override
+  String get writeNewStory => 'YENİ HEKAYƏ YAZIN';
+
+  @override
+  String get writeReply => 'Cavabınızı yazın...';
+
+  @override
+  String get writeReviewHint => 'Rəyini buraya yaz...';
+
+  @override
+  String get writeSomething => 'Bir şey yaz...';
+
+  @override
+  String get writeSortLastUpdated => 'Son yenilənmiş';
+
+  @override
+  String get writeSortTitleAZ => 'Ad (a-z)';
+
+  @override
+  String get writeSprintRaceUpper => 'Sprint & race';
+
+  @override
+  String get writeTab => 'yaz';
+
+  @override
+  String get writeText => 'Mətn kimi yazın';
+
+  @override
+  String get writeToCreateStory => 'Hekayə yaratmaq üçün yazın';
+
+  @override
+  String get writeYourOpinion => 'Fikirlərinizi yazın...';
+
+  @override
+  String get writerFollowers => 'İzləyicilər';
+
+  @override
+  String get writerPortal => 'YAZI PORTALI';
+
+  @override
+  String get writerReads => 'Oxuyur';
+
+  @override
+  String get writerStats => 'Yazıçı Statistikası';
+
+  @override
+  String get writerStories => 'Hekayələr';
+
+  @override
+  String get writerSubscription => 'Yazıçı Abunəliyi';
+
+  @override
+  String get writerWallet => 'Yazıçı Pulqabı 💰';
+
+  @override
+  String get writersFlow => 'Yazıçılar axını';
+
+  @override
+  String get writersOfTheDay => 'Günün yazıçıları';
+
+  @override
+  String get writersOfTheWeek => 'Həftənin Yazıçıları';
+
+  @override
+  String get writersOfWeek => 'HƏFTƏNİN YAZILARI';
+
+  @override
+  String get writingMarathon => 'Yazı Marafonu';
+
+  @override
+  String get writingMarathonDesc => 'NaNoWriMo tipli tədbirlər';
+
+  @override
+  String get writingStreak => 'Yazı zolağı';
+
+  @override
+  String get writingStreakDesc => 'Gündəlik yazı vərdişinizi izləyin';
+
+  @override
+  String get writingStyle => 'Yazı tərzi';
+
+  @override
+  String get writtenStory => 'Yazılı Hekayə';
+
+  @override
+  String get wrongPassword => 'Cari parol səhvdir.';
+
+  @override
+  String get yalnizaCodexteOkuyabilecaginizSeriler =>
+      'Codex-də yalnız oxuya biləcəyiniz eksklüziv seriallar';
+
+  @override
+  String get yalnizcaCodex => 'Yalnız Codex';
+
+  @override
+  String get yanitAlinamadi => 'Heç bir cavab verilməyib.';
+
+  @override
+  String get yapayZekaOzellikleriniTum =>
+      'Bütün istifadəçilər üçün AI xüsusiyyətlərini yandırın/söndürün.';
+
+  @override
+  String get yardimCagir => 'Yardıma müraciət edin';
+
+  @override
+  String get yasDagilimi => 'yaş bölgüsü';
+
+  @override
+  String get yasGruplari => 'Yaş qrupları';
+
+  @override
+  String get yasSiniri => 'Yaş həddi';
+
+  @override
+  String get yayinTarihiLabel => 'Nəşr olunan tarix';
+
+  @override
+  String get yayindanAl => 'Retrieve';
+
+  @override
+  String get yayinlaKisaYol => 'tez dərc etmək';
+
+  @override
+  String get yayinlananHikaye => 'Nəşr olunan hekayə';
+
+  @override
+  String get yayinlananHikayeler => 'Nəşr olunan hekayələr';
+
+  @override
+  String get yayinlaniyor => 'Nəşr...';
+
+  @override
+  String get yayinlanmisBirHikayenizBulunmuyor =>
+      'Cody də müstəqil olaraq nəşr olunmuş hekayəniz yoxdur.';
+
+  @override
+  String get yayinlanmisHikayeYokBagimsiz =>
+      'Siz heç bir nəşr olmamış hekayələriniz yoxdur, həmçinin Cody\'s-i müstəqil olaraq nəşr edə bilərsiniz.';
+
+  @override
+  String get yazarAbonelikSistemineKatilip =>
+      'Müəllif abunə sisteminə qoşulub, oxucuların dəstəyini almaq üçün müraciətinizi təqdim edə bilərsiniz.';
+
+  @override
+  String get yazarAbonesi => 'Müəllif abunəçi';
+
+  @override
+  String get yazarAdiVeyaKullanici =>
+      'Müəllif adını və ya istifadəçi adını daxil edin';
+
+  @override
+  String get yazarBulunamadi => 'Müəllif tapılmadı.';
+
+  @override
+  String get yazarNotuAciklama => '3. Müəllif qeyd / təsvir (Vəzif)';
+
+  @override
+  String get yazarOnaylariMaviTik => 'Müəllif təsdiq (mavi qabıq)';
+
+  @override
+  String get yazarProfilineGit => 'PROFİLƏ GET';
+
+  @override
+  String yazarSonrakiBolumuEn(Object poll) {
+    return 'The author will write the next chapter according to the option with the most votes! ($poll.totalVotes votes cast)';
+  }
+
+  @override
+  String get yazarStudyosu => 'Yazıçı studiyası';
+
+  @override
+  String get yazarStudyosu1 => 'Yazıçı studiyası';
+
+  @override
+  String get yazarTavsiyesi => 'Müəllif tövsiyəsi';
+
+  @override
+  String get yazarUpper => 'AUTHOR';
+
+  @override
+  String get yazarVeyaKullaniciAra => 'Müəllif və ya istifadəçi axtarın...';
+
+  @override
+  String get yazaraAboneOl => 'Müəllifə abunə olun';
+
+  @override
+  String get yazaraAboneOlabilmekIcin =>
+      'Müəllifə abunə olmaq üçün Codex mobil tətbiqindən abunə olun.';
+
+  @override
+  String get yazardanOzel => 'Müəllifdən xüsusi';
+
+  @override
+  String get yazarinMelekYatirimcisiOl => 'Müəllifin Mələyi İnvestoru ol';
+
+  @override
+  String get yazarlar => 'Müəlliflər';
+
+  @override
+  String get yazarlarKilitliBolumlerindenElde =>
+      'Yazıçılar özünün kilidli hissələrindən əldə etdiyi maddə gəlirlərinin bir hissəsini real pullara çevirə bilərlər. Qrupu qazancınızı, vergi azaldmalarınızı və xalis qazancınızı cüzdan ekranınızda görə bilərsiniz. Minimum məbləğə çatdıqda pul çıxarma istəyini yarada bilərsiniz.';
+
+  @override
+  String get yazarlarYukleniyor => 'Yazıçılar yüklənir...';
+
+  @override
+  String get yazarlikAraclari => 'Yazı alətləri';
+
+  @override
+  String yazarlikRozetHatasiE(Object e) {
+    return 'Müəllif nişanı xətası: $e';
+  }
+
+  @override
+  String get yazarlikStudyosu => 'Yazı studiyası';
+
+  @override
+  String get yazarlikStudyosuCodex => 'Yazı studiyası -Codex';
+
+  @override
+  String get yazarlikTavsiyeleri => 'Yazıçılıq Məsləhətləri';
+
+  @override
+  String get yazarlikTavsiyesi => 'Yazı Məsləhəti';
+
+  @override
+  String get yazaski => 'SummerLove';
+
+  @override
+  String get yazili => 'written written written';
+
+  @override
+  String get yazmayaDevamEtmekIcin => 'Yazı davam etdirmək üçün vurun';
+
+  @override
+  String get yeniBirSohbetBaslatin =>
+      'Oxucu və ya yazıçı ilə söhbətə başlamaq üçün yeni mesaj düyməsini axtarın və ya istifadə edin.';
+
+  @override
+  String get yeniBirTartismaBaslat => 'Yeni Müzakirə Başlayın';
+
+  @override
+  String get yeniBolumOlusturVe => 'Yeni Bölmə Yaradın və Bağlayın';
+
+  @override
+  String get yeniBolumOlusturulduVe =>
+      'Yeni bölmə yaradıldı və əlaqələndirildi';
+
+  @override
+  String get yeniBolumYaz => 'Yeni Fəsil Yazın';
+
+  @override
+  String get yeniCodysTeaserOlustur => 'Yeni bir Cody\'s teaser yaratın';
+
+  @override
+  String get yeniDuyuru => 'YENİ ELAN';
+
+  @override
+  String get yeniEklenenler => 'Yeni əlavə edilmişdir';
+
+  @override
+  String get yeniHikayeBaslat => 'Yeni Hekayə başlayın';
+
+  @override
+  String get yeniHikayeOlustur => 'Yeni hekayə yaratın';
+
+  @override
+  String get yeniKesifler => '✨ yeni kəşflər';
+
+  @override
+  String get yeniKoleksiyonOlustur => 'Yeni kolleksiya yaratın';
+
+  @override
+  String get yeniKurgulariniYazBolumlerini =>
+      'Yeni ədəbiyyat yazın, yeni fəsillər yazın və oxucu sayınızı artırın.';
+
+  @override
+  String get yeniListeOlustur => 'Yeni siyahı yaradın';
+
+  @override
+  String get yeniMesajYaz => 'Yeni mesaj yazın';
+
+  @override
+  String get yeniPaketEkle => 'Yeni paket əlavə edin';
+
+  @override
+  String get yeniProfilCercevenAktif => 'Yeni profil çərçivəniz aktivdir!';
+
+  @override
+  String get yeniSohbetBaslat => 'Yeni Söhbətə başlayın';
+
+  @override
+  String get yeniYanit => 'Yeni cavab';
+
+  @override
+  String get yeniYorum => 'Yeni Şərh';
+
+  @override
+  String get yenile => 'Yeniləyin';
+
+  @override
+  String get yes => 'Bəli';
+
+  @override
+  String get yesDelete => 'Bəli, Sil';
+
+  @override
+  String get yesLoad => 'Bəli, Yüklə';
+
+  @override
+  String get yesterday => 'Dünən';
+
+  @override
+  String yesterdayAtTime(String time) {
+    return 'Dünən $time';
+  }
+
+  @override
+  String get yetersiz => 'İNsuFİCİENT';
+
+  @override
+  String get yetersizBakiyeHata =>
+      'Kifayət qədər balans yoxdur və ya xəta baş verdi.';
+
+  @override
+  String get yetersizBakiyeVeyaBir => 'Yetərsiz vəsait və ya xəta baş verdi.';
+
+  @override
+  String get yetersizCodexCoinBakiyesi => 'Qeyri-müvafiq Codex sikkə balansı.';
+
+  @override
+  String get yetiskin => 'Yetkinlər';
+
+  @override
+  String get yetiskinIcerik18 => 'Böyüklər üçün Məzmun (18+)';
+
+  @override
+  String get yetkisizErisim => '⛔ İCAZƏSİZ GİRİŞ';
+
+  @override
+  String get yildizTozuGunlukleri => 'Stardust chronicles';
+
+  @override
+  String get yolunSonuBelirsiz => 'Yolun sonu qeyri-müəyyən...';
+
+  @override
+  String get yonet => 'İdarəetmə';
+
+  @override
+  String get yonetDuzenle => 'İdarə et & redaktə et';
+
+  @override
+  String get yoneticiPaneliCodex => 'Admin panel -Codex';
+
+  @override
+  String get yoneticiPaneliYalnizcaSistem =>
+      'Admin panel yalnız sistem administratorları üçün mövcuddur.Bu səhifəyə daxil olmaq üçün icazəniz yoxdur.';
+
+  @override
+  String get yoneticiPaneliniAc => 'İdarəetmə Panelini açın';
+
+  @override
+  String get yonetimMenusu => 'İdarəetmə menüsü';
+
+  @override
+  String get yonetimPaneli => 'İdarəetmə Paneli';
+
+  @override
+  String get yonlendirmeLinkiUrlTum =>
+      'İstinad Linki (URL - Bütün Dillər üçün Ümumi)';
+
+  @override
+  String get yorum => 'Comment';
+
+  @override
+  String get yorumBegenisi => 'Şərh Bəyənir';
+
+  @override
+  String get yorumGonderilemedi => 'Şərh göndərilə bilmədi.';
+
+  @override
+  String yorumHatasiE(Object e) {
+    return 'Comment error: $e';
+  }
+
+  @override
+  String get yorumOrani => 'Comment rate';
+
+  @override
+  String get yorumStat => 'Yorumlar';
+
+  @override
+  String get yorumlarUpper => 'COMMENTS';
+
+  @override
+  String get yorumlardaVeProfildeParlayan =>
+      'Şəkillərdə və profildə parlayan xüsusi Boss Badji';
+
+  @override
+  String get yorumuSil => 'Şərhi sil';
+
+  @override
+  String yorumunaYanitVerdiContent(Object content) {
+    return 'şərhə cavab verdi: $content';
+  }
+
+  @override
+  String get yorumunuBegendi => 'Yorumunuzu bəyəndim.';
+
+  @override
+  String get yorumunuzGonderildi => 'Şərhiniz göndərildi!';
+
+  @override
+  String get yorumunuzuYazin => 'Şərhinizi yazın...';
+
+  @override
+  String get you => 'sən';
+
+  @override
+  String youAreRanked(int rank) {
+    return 'SİZ #$rank SIRADA OLUNUZ';
+  }
+
+  @override
+  String get youBlockedThisUser =>
+      'Siz bu istifadəçini blokladınız. Mesaj göndərmək mümkün deyil.';
+
+  @override
+  String get youCanCreateReading =>
+      'Profilinizdən və ya \"Açın\" bölməsindən oxuma siyahıları yarada bilərsiniz.';
+
+  @override
+  String get youMayAlsoLike => 'Siz də bəyənə bilərsiniz';
+
+  @override
+  String get youWillNoLongerReceiveMessages =>
+      'Artıq mesajlar qəbul etməyəcəksiniz.';
+
+  @override
+  String get youngAdult => 'Gənc Yetkin';
+
+  @override
+  String get yourComment => 'Şərhiniz:';
+
+  @override
+  String get yourMessage => 'Mesajınız';
+
+  @override
+  String get yourPremiumMembershipIs => 'Premium üzvlüyünüz aktivdir!';
+
+  @override
+  String get yukle => 'Upload';
+
+  @override
+  String get yuksekOnemliBildirimler => 'Yüksək əhəmiyyətli bildirişlər';
+
+  @override
+  String get yuksekPuanliKesfedilmeyiBekleyen =>
+      'Aşkarlanmağı gözləyən yüksək balları olan gizli mirvarilər';
+
+  @override
+  String get yuksekPuanliKesfedilmeyiBekleyenGizliInciler =>
+      'Yüksək qiymətləndirilmiş, aşkar edilməyə hazır olan gizli daşlar.';
+
+  @override
+  String get yuzlesirimDogrudanKonusurum => 'Mən üzləşirəm, birbaşa danışıram.';
+
+  @override
+  String get zamanBirYanilsamaydiBiz =>
+      'Zaman illüziya idi; Biz o illüziyada itmiş iki ruh idik.';
+
+  @override
+  String get zamanDaraliyorGercegiBulabilecek =>
+      'Zaman tükənir.Biz həqiqəti tapacağıqmı?';
+
+  @override
+  String get zamanyolculugu => 'Zaman səyahəti';
+
+  @override
+  String get zatenBirKanalinizVar =>
+      'Artıq bir kanalınız var, yalnız bir kanal yarada bilərsiniz.';
+
+  @override
+  String get zirveOdakClimax => 'Zirvə mərhələsi (klimax)';
+
+  @override
+  String get zorBirKararVermek => 'Sən çətin bir qərar qəbul etməlisən.';
+
+  @override
+  String get platformMobile => 'Mobil';
+
+  @override
+  String get adminUsersFilterRegular => 'Adi (1001+)';
+
+  @override
+  String get adminUsersRankRegular => 'Adi';
+
+  @override
+  String adminUsersNoEmailId(String id) {
+    return 'Heç bir e-poçt yoxdur ($id)';
+  }
+
+  @override
+  String get adminQuotePoolHeaderBadge => 'Canlı quote pool · auto-rotasiya';
+
+  @override
+  String get adminEditUpper => 'EDIT EDIT';
+
+  @override
+  String get adminStatsTabDemographics => 'Demografiya və yerləşmə';
+
+  @override
+  String get adminStatsTabPrivacy => 'Məxfilik və müvafiqlik';
+
+  @override
+  String get adminStatsTotalUsersUpper => 'Ümumi istifadəçilər';
+
+  @override
+  String adminStatsGenderRatioShort(String fCount, String eCount) {
+    return '$fCount Q / $eCount K';
+  }
+
+  @override
+  String adminStatsActiveUserStat(String minutes, String xp) {
+    return '${minutes}min • ${xp}XP';
+  }
+
+  @override
+  String adminStatsPctCount(String count, String pct) {
+    return '$count ($pct%)';
+  }
+
+  @override
+  String get authorVoiceNote => 'Müəllif tərəfindən səsləndirilən qeyd';
+
+  @override
+  String get authors => 'Müəlliflər';
+
+  @override
+  String get bold => 'Cəsarətli hərflər';
+
+  @override
+  String get bonus => 'Bonus';
+
+  @override
+  String get bookClubBookOfWeek => 'Həftənin Kitabı';
+
+  @override
+  String get categories => 'Kateqoriyalar';
+
+  @override
+  String get collections => 'Kolleksiyalar';
+
+  @override
+  String get copied => 'Clipboard-a nüsxələndirilmiş';
+
+  @override
+  String get dismiss => 'İndirmə bildirişi';
+
+  @override
+  String get draftSavedLocally => 'Qaralama yerli olaraq yadda saxlanıldı';
+
+  @override
+  String get finale => 'Final';
+
+  @override
+  String get focusModeCompleted => 'Focus timer tamamlandı!';
+
+  @override
+  String get focusModeSubtitle =>
+      'Dərin oxuma aralığını diqqətimi dağıtmadan seçin.';
+
+  @override
+  String get followingTab => 'İzlənilənlər';
+
+  @override
+  String get heading => 'Adı Bölmə adı Bölmə adı';
+
+  @override
+  String get italic => 'Slanted lettering';
+
+  @override
+  String get listenBtn => 'Mətni yüksək səslə oxuyun';
+
+  @override
+  String get minutesShort => 'Minutadan sonra.';
+
+  @override
+  String get mostPopular => 'Populyar';
+
+  @override
+  String get myPostsTab => 'Mənim yazılarım';
+
+  @override
+  String get next => 'Növbəti məqalə';
+
+  @override
+  String get noDataYet => 'Heç bir ailə üzvü hələ siyahıya alınmayıb.';
+
+  @override
+  String get premiumPerksBadge =>
+      'PRO xüsusi badjı şərhlər və klub otaqlarında.';
+
+  @override
+  String get premiumPerksExclusive => 'VIP & Pro Access eksklüziv bölmələri';
+
+  @override
+  String get premiumPerksNoAds => 'Hər yerdə reklamsız oxuma';
+
+  @override
+  String get previous => 'Əvvəlki məqam';
+
+  @override
+  String get purchaseAllSuccess => 'Bütün fəsillər indi mövcuddur.';
+
+  @override
+  String get questions => 'Soruşmalar';
+
+  @override
+  String get read => 'hekayəni oxuyun';
+
+  @override
+  String get signIn => 'İmzalanın';
+
+  @override
+  String get sponsored => 'SPONSORLU';
+
+  @override
+  String get upgradeToPro => 'Upgrade Upgrade';
+
+  @override
+  String get view => 'View details';
+
+  @override
+  String get webAdmin => 'Admin panel';
+
+  @override
+  String get webAdminPackageSaved => 'Əlavə edilmiş Coin paketi.';
+
+  @override
+  String get webAdminPackagesSeeded =>
+      'Standart mağazanın paketləri sinxronizasiya olunub.';
+
+  @override
+  String get webAdminSyncDefaultPackages => 'Varsayılan paketlər quraşdırın';
+
+  @override
+  String get webAudioSpotlightDesc =>
+      'Səsli hərəkət edən fəsillər və müəllif səsli hekayələrini dinləyin.';
+
+  @override
+  String get webAudioTeleprompterTitle => 'Teleprompter';
+
+  @override
+  String get webBinaryTemplateCreated =>
+      '7-node şaxta ağacı şablonı əlavə edildi!';
+
+  @override
+  String get webBranchingRoadmapTitle => 'hekayə seçimlərinin xəritəsi';
+
+  @override
+  String get webChallengeChaptersRead => 'Fəsillər oxunur';
+
+  @override
+  String get webChallengeGenresExplored => 'Genres explored';
+
+  @override
+  String get webChallengeNewAuthors => 'Yeni müəlliflər aşkar edilmişdir';
+
+  @override
+  String get webChallengeReadingHours => 'Oxuma saatları';
+
+  @override
+  String get webChallengeYearlyBooks => 'İllik kitablar oxunur';
+
+  @override
+  String get webChapterPerformanceTitle => 'Fəsillərdəki iştirakın bölünməsi';
+
+  @override
+  String get webCodyBannerDesc =>
+      'Tez atmosferli hekayə anlarını, müəlliflərdən alıntıları və səs kliplərini keçirin.';
+
+  @override
+  String get webCodys => 'Cody\'s';
+
+  @override
+  String get webCurrentBalanceLabel => 'CODEX balansınız';
+
+  @override
+  String get webDailyQuoteBadge => 'Günün ən yaxşı sitatı';
+
+  @override
+  String get webDiscoverSwipe => 'Discover feed-i kəşf edin';
+
+  @override
+  String get webDownloadWrappedCard => 'Ümumilik kartını yükləyin';
+
+  @override
+  String get webGenerateBinaryTreeBtn =>
+      '7-node şaxta hekayə şablonunu yaratın';
+
+  @override
+  String get webGoBackChoice => 'Əvvəlki seçiminizə qayıt';
+
+  @override
+  String get webGridView => 'Şəbəkə görünüşü';
+
+  @override
+  String get webHistoryEmptyTitle => 'Hələ heç bir oxuma tarixi yoxdur';
+
+  @override
+  String get webInteractiveSpotlightDesc =>
+      'Plotun şaxələndirilmiş oxucu seçimləri və bir neçə sonla formalaşdırılmasını təmin edin.';
+
+  @override
+  String get webLeaderboard => 'Lider cədvəli';
+
+  @override
+  String get webLoginApple => 'Apple ilə qeydiyyatdan keçin';
+
+  @override
+  String get webLoginGoogle => 'Google ilə daxil olun';
+
+  @override
+  String get webMaintenanceFallbackDesc =>
+      'Codex hazırda təyinatlı təmir işləri aparır.';
+
+  @override
+  String get webManageInApp => 'Planı idarə edin';
+
+  @override
+  String get webMessages => 'Mesajlar və kanallar';
+
+  @override
+  String get webMoodLabel => 'Oxumaq əhval-ruhiyyəsi';
+
+  @override
+  String get webNoChoicesAssigned => 'Seçimlər yoxdur';
+
+  @override
+  String get webNoFollowingPosts =>
+      'Hələ izlədiyiniz insanların heç bir müzakirəsi yoxdur.';
+
+  @override
+  String get webNoNodesYetHint =>
+      'Fəsillər əlavə edin və ya 7-bit başlanğıc şablonunu yaratın.';
+
+  @override
+  String get webNoSavedVersionsYet => 'Hələ əvvəlki sürətləri xilas edilməyib.';
+
+  @override
+  String get webNotifications => 'Xəbərdarlıqlar';
+
+  @override
+  String get webOpenClubRoom => 'Klub otağı';
+
+  @override
+  String get webOptionTextPlaceholder => 'Cavab seçimi...';
+
+  @override
+  String get webPathALabel => 'Hekayə yolu A';
+
+  @override
+  String get webPathBLabel => 'Hekayə yolu B';
+
+  @override
+  String get webQuestionPromptPlaceholder => 'Quiz sualınızı yazın...';
+
+  @override
+  String get webQuizEnabledLabel => 'Qiz oxucular üçün aktivləşdirilmişdir';
+
+  @override
+  String get webQuoteCardBtn => 'İndirim kartı';
+
+  @override
+  String get webQuoteTmplBurgundy => 'Burgundy folio';
+
+  @override
+  String get webQuoteTmplEditorial => 'Nəşriyyat üslubu';
+
+  @override
+  String get webQuoteTmplForest => 'Dərin meşə.';
+
+  @override
+  String get webQuoteTmplMidnight => 'Gecə velvetləri.';
+
+  @override
+  String get webQuoteTmplObsidian => 'Obsidian';
+
+  @override
+  String get webQuoteTmplParchment => 'Kağız pergamentı';
+
+  @override
+  String get webQuoteTmplPetrol => 'Teal benzin';
+
+  @override
+  String get webQuoteTmplPolaroid => 'Polaroid çərçivəsi';
+
+  @override
+  String get webQuoteTmplRose => 'Gül ağacı rəngi';
+
+  @override
+  String get webQuoteTmplSunset => 'İsti günəş batması';
+
+  @override
+  String get webRankBookworm => 'Kitab quşları';
+
+  @override
+  String get webRankDiamond => 'Diamond';
+
+  @override
+  String get webRankGold =>
+      'Qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qız';
+
+  @override
+  String get webRankLegend => 'Oxuma əfsanəsi';
+
+  @override
+  String get webRankMythic => 'Mythic rütbəsi';
+
+  @override
+  String get webRankPlatinum => 'Platinum səviyyəsi';
+
+  @override
+  String get webRankReader => 'Avid oxucu';
+
+  @override
+  String get webRankRookie => 'Yeni başlayan yenilikçi';
+
+  @override
+  String get webRankScholar => 'Ədəbi alim';
+
+  @override
+  String get webRankSilver => 'Gümüş səviyyəsi';
+
+  @override
+  String get webReadingStreakTitle => 'Gündəlik oxuma hədəfi';
+
+  @override
+  String get webReelView => 'Vertikal video yuvarlaqları';
+
+  @override
+  String get webRestoreDraftBtn => 'Restore draft';
+
+  @override
+  String get webSceneBreak => 'Səhnə fasilə xəttinə';
+
+  @override
+  String get webSelectCharacterPlaceholder => 'Hədəf xarakterinin hədəfi';
+
+  @override
+  String get webSettings => 'Ayarlar';
+
+  @override
+  String get webShortReadsCollection => 'Qısa oxumaq';
+
+  @override
+  String get webSortLastUpdated => 'Son yenilənmiş';
+
+  @override
+  String get webSortTitleAZ => 'Ad (a-z)';
+
+  @override
+  String get webStoreAppBillingNotice =>
+      'Hesab qorunması və platformanın hesablamalarına uyğunluğu üçün Coin paketləri və Premium üzvlüklər Google Play və ya Apple App Store vasitəsilə Codex mobil tətbiqinizdə işlənir və dərhal bu veb hesabına sinxronlaşdırılır.';
+
+  @override
+  String get webStoreInstantSyncNote =>
+      'Qapalı olmayan hər hansı bir fəsil, tam kitab paketləri və Coin balansı avtomatik olaraq veb, Android və iOS vasitəsilə sinxronlaşdırılır.';
+
+  @override
+  String get webStoryRecapTitle => 'hekayənin qısacası';
+
+  @override
+  String get webTeleprompterBtn => 'Yazıları oxumaq üçün yazı oxuyun';
+
+  @override
+  String get webTierBronze => 'Bronz';
+
+  @override
+  String get webTierDiamond => 'Diamond';
+
+  @override
+  String get webTierGold =>
+      'Qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qızıl səviyyədəki qız';
+
+  @override
+  String get webTierLocked => 'Qapalıdır';
+
+  @override
+  String get webTierSilver => 'Gümüş səviyyəsi';
+
+  @override
+  String get webUnsavedLocalDraftFound =>
+      'Bu fəsil üçün xilas edilməmiş yerli layihə tapıldı.';
+
+  @override
+  String get webVersionHistoryBtn => 'Saved versions';
+
+  @override
+  String get webVersionHistoryTitle => 'Saved chapter snapshots';
+
+  @override
+  String get webVipProOnlyLabel => 'CODEX PRO Erkən Giriş';
+
+  @override
+  String get webWallet => 'Cüzdan və sikkələr';
+
+  @override
+  String get webWarmthLabel => 'Ekran istiliyi';
+
+  @override
+  String webYourRatingLabel(Object stars) {
+    return 'Sizin reytinqiniz: $stars★ ★';
+  }
+
+  @override
+  String get webAudienceYoungAdult => 'Gənc yetkinlər fiksiyası';
+
+  @override
+  String get webAudienceNewAdult => 'Yeni böyüklər fiksiyası';
+
+  @override
+  String get webAudienceAdult => 'Yetkin auditoriya (+18)';
+
+  @override
+  String get webAudienceGeneral => 'Ümumi auditoriya';
+
+  @override
+  String get webCopyrightAllRightsDesc =>
+      'Müəllif bu əsərin bütün hüquqlarına malikdir və heç bir hissə icazəsiz kopiyaya və ya təkrarlanmasına icazə verilmir.';
+
+  @override
+  String get webCopyrightPublicDomainDesc =>
+      'Bu əsər müəllif hüququndan məhrumdur və hər kəs onu istifadə edə, dəyişdirə və paylaya bilər.';
+
+  @override
+  String get webCopyrightCcAttrDesc =>
+      'Başqaları da bu əsərin müəllifinə lazımi qiymət verilmədiyi müddətdə bu əsərləri paylaşa və özəlləşdirə bilərlər.';
+
+  @override
+  String get webCopyrightCcNcDesc =>
+      'Digərləri bu əsərləri yalnız qeyri-kommersiya məqsədləri üçün paylaşa və özəlləşdirə bilərlər.';
+
+  @override
+  String get webAudioModeOnlyNotice =>
+      'Kayd etmək yalnız müəllif səsli qeydini əlavə edir (oxucular kitabı audio kitaba çevirmədən, fəslin içində dinləyirlər).';
+
+  @override
+  String get webAuthorVoiceNoteDesc =>
+      'Müəllif tərəfindən oxucular üçün qeyd olunan səs notası';
+
+  @override
+  String get webAuthorVoiceNoteTitle => 'Müəllifin səsli qeydləri';
+
+  @override
+  String get webConvertToVoiceNoteBtn => 'Səs qeydinə çevirin';
+
+  @override
+  String get webConvertedToVoiceNoteMsg =>
+      'Fəsil audio müəllif səs notasına çevrildi. hekayə mətn rejiminə bərpa edildi.';
+
+  @override
+  String get webRecordVoiceNoteBtn => 'Səs qeydini qeyd edin';
+
+  @override
+  String get webRemoveVoiceNoteBtn => 'Səs qeydini çıxarın';
+
+  @override
+  String get webStopAndSaveVoiceNoteBtn => 'Stop & save note';
+
+  @override
+  String get webUploadVoiceNoteBtn => 'Səs qeydini yükləyin';
+
+  @override
+  String get webVoiceNoteRemovedMsg => 'Müəllifin səs qeydləri çıxarılıb.';
+
+  @override
+  String get webVoiceNoteSavedMsg =>
+      'Müəllifin səsli qeydləri bu fəsilə saxlanılıb!';
+
+  @override
+  String get coAuthorShortBadge => 'HƏMMÜƏLLİF';
+
+  @override
+  String get coAuthorBadgeUpper => 'BİRGƏ MÜƏLLİFLİ';
+
+  @override
+  String get coAuthorLeadBadge => 'ƏSAS';
+
+  @override
+  String coAuthorInviteSent(Object name) {
+    return 'Həmmüəlliflik dəvəti $name adlı istifadəçiyə göndərildi.';
+  }
+
+  @override
+  String get coAuthorInviteCancelled => 'Dəvət ləğv edildi.';
+
+  @override
+  String get coAuthorLeaveTitle => 'Birgə müəllifli hekayədən ayrıl';
+
+  @override
+  String get coAuthorRemoveTitle => 'Həmmüəllifi sil';
+
+  @override
+  String get coAuthorLeaveConfirm =>
+      'Bu birgə müəllifli hekayədən ayrılmaq istədiyinizə əminsiniz?';
+
+  @override
+  String get coAuthorRemoveConfirm =>
+      'Bu həmmüəllifi hekayədən silmək istədiyinizə əminsiniz?';
+
+  @override
+  String get coAuthorLeaveBtn => 'Ayrıl';
+
+  @override
+  String get coAuthorLeaveStoryBtn => 'Hekayədən ayrıl';
+
+  @override
+  String get coAuthorLeftSuccess => 'Hekayədən ayrıldınız.';
+
+  @override
+  String get coAuthorRemovedSuccess => 'Həmmüəllif silindi.';
+
+  @override
+  String get coAuthorIntroDesc =>
+      'Həmmüəllif dəvət edin; qəbul edildikdən sonra sistem hər müəllifə fərqli rəng təyin edir ki, oxucular hər abzası kimin yazdığını görsün.';
+
+  @override
+  String get coAuthorStudioIntroDesc =>
+      'Həmmüəlliflər bölümləri, Hekayə Dünyasını və Personaj Testini birlikdə redaktə edə bilərlər. Hər müəllifin abzasları oxuculara təyin edilmiş rəngdə görünür.';
+
+  @override
+  String get coAuthorInviteBtn => 'Həmmüəllif dəvət et';
+
+  @override
+  String get coAuthorRosterColorsUpper => 'MÜƏLLİFLƏR VƏ MƏTN RƏNGLƏRİ';
+
+  @override
+  String get coAuthorPendingInvitesUpper => 'GÖZLƏYƏN DƏVƏTLƏR';
+
+  @override
+  String coAuthorPendingInvitesCount(Object count) {
+    return 'HƏMMÜƏLLİF DƏVƏTLƏRİ ($count)';
+  }
+
+  @override
+  String coAuthorPendingInvitesTitle(Object count) {
+    return 'Gözləyən həmmüəllif dəvətləri ($count)';
+  }
+
+  @override
+  String get coAuthorAwaitingAcceptance => 'Qəbul gözlənilir...';
+
+  @override
+  String get coAuthorCancelInviteBtn => 'Dəvəti ləğv et';
+
+  @override
+  String get coAuthorInviteAccepted => 'Həmmüəllif dəvəti qəbul edildi!';
+
+  @override
+  String get coAuthorInviteDeclined => 'Həmmüəllif dəvəti rədd edildi.';
+
+  @override
+  String coAuthorInviteMessage(Object sender, Object title) {
+    return '$sender sizi \"$title\" əsərində həmmüəllif olmağa dəvət etdi. Əməkdaşlıq etmək və sizə təyin edilmiş müəllif rəngində abzaslar yazmaq üçün qəbul edin.';
+  }
+
+  @override
+  String coAuthorInvitedYouShort(Object sender) {
+    return '$sender sizi həmmüəllif olmağa dəvət etdi';
+  }
+
+  @override
+  String coAuthorInvitedToStoryLine(Object sender, Object title) {
+    return '$sender sizi \"$title\" əsərində həmmüəllif olmağa dəvət etdi.';
+  }
+
+  @override
+  String coAuthorJoinedStory(Object title) {
+    return '\"$title\" hekayəsinə həmmüəllif kimi qoşuldunuz!';
+  }
+
+  @override
+  String get coAuthorAcceptBtn => 'Qəbul et';
+
+  @override
+  String get coAuthorDeclineBtn => 'Rədd et';
+
+  @override
+  String get coAuthorColorsUpper => 'HƏMMÜƏLLİF RƏNGLƏRİ';
+
+  @override
+  String get coAuthorColorsTitle => 'Həmmüəllif rəngləri';
+
+  @override
+  String get coAuthorShowColors => 'Rəngləri göstər';
+
+  @override
+  String get coAuthorHideColors => 'Rəngləri gizlət';
+
+  @override
+  String get coAuthorYourPenColor => 'Qələm rənginiz:';
+
+  @override
+  String get coAuthorPenColorHint =>
+      'Yazdığınız və ya redaktə etdiyiniz abzaslar oxuculara müəllif rənginizdə görünür.';
+
+  @override
+  String get coAuthorReaderTextColor => 'Oxucu mətn rəngi';
+
+  @override
+  String get coAuthorSettingsRestricted =>
+      'Həmmüəllif kimi bölümləri, Hekayə Dünyasını və Personaj Testini redaktə edə bilərsiniz. Hekayə ayarları və qiymətləndirmə yalnız əsas müəllif tərəfindən dəyişdirilə bilər.';
+
+  @override
+  String get coAuthorInviteFailed => 'Dəvət göndərilə bilmədi.';
+
+  @override
+  String get coAuthorRespondFailed => 'Dəvətə cavab verilə bilmədi.';
+
+  @override
+  String get coAuthorActionFailed => 'Əməliyyat uğursuz oldu.';
+
+  @override
+  String get coAuthorStoryBadge => 'Birgə müəllifli hekayə';
+
+  @override
+  String get coAuthorShortTag => 'HM';
+
+  @override
+  String get pricingRulesUpper => 'BÖLÜM QİYMƏT QAYDALARI';
+
+  @override
+  String pricingMaxCoinsBadge(Object max) {
+    return 'MAKS $max COİN';
+  }
+
+  @override
+  String pricingCoinLimitBadge(Object max, Object min) {
+    return '$min–$max COİN LİMİTİ';
+  }
+
+  @override
+  String pricingRulesSummary(
+      Object coinPrice, Object max, Object min, Object payoutUnit) {
+    return 'Bölüm qiyməti $min ilə $max Codex Coin arasında olmalıdır (1 Coin = $coinPrice · Müəllif xalis qazancı 1 qazanılmış Coin = $payoutUnit). Maksimum həddi aşmağa icazə verilmir.';
+  }
+
+  @override
+  String pricingRulesShortSummary(Object coinPrice, Object max, Object min) {
+    return 'Bölüm qiyməti $min ilə $max Codex Coin arasında olmalıdır (1 Coin = $coinPrice). Maksimum həddi aşmağa icazə verilmir.';
+  }
+
+  @override
+  String pricingMaxCapWarning(Object max, Object maxCurrency) {
+    return 'İcazə verilən maksimum $max Codex Coin-dir (≈ $maxCurrency). Bu həddi aşmaq qadağandır.';
+  }
+
+  @override
+  String pricingNetPayoutLabel(Object share) {
+    return 'Xalis qazancınız / satış ($share%)';
+  }
+
+  @override
+  String pricingNetPayoutWithCoins(Object coins, Object share) {
+    return 'Satış başına xalis qazancınız ($share% pay · $coins Coin):';
+  }
+
+  @override
+  String pricingEarnedCoinsAmount(Object earned, Object netCurrency) {
+    return '$earned qazanılmış sikkə • $netCurrency';
+  }
+
+  @override
+  String pricingPayoutFootnote(Object payoutUnit, Object readerPrice) {
+    return '1 qazanılmış Coin = $payoutUnit • Oxucu bölüm başına ~$readerPrice ödəyir.';
+  }
+
+  @override
+  String pricingPayoutMaxFootnote(
+      Object max, Object maxCurrency, Object payoutUnit) {
+    return '1 qazanılmış Coin = $payoutUnit · Maksimum icazə verilən qiymət: $max Coin (≈ $maxCurrency).';
+  }
+
+  @override
+  String get pricingSectionTitle => 'Bölüm qiyməti və ödəniş';
+
+  @override
+  String pricingSettingsSubtitle(Object coinPrice, Object max, Object min) {
+    return 'Bölüm üzrə qiymət ($min–$max Codex Coin limiti · 1 Coin = $coinPrice) və toplu endirimlər';
+  }
+
+  @override
+  String get pricingStandardChapterReader => 'Standart bölüm qiyməti (Oxucu):';
+
+  @override
+  String pricingBulkUnlockPerChapter(Object discount) {
+    return 'Toplu açılışda bölüm qiyməti ($discount% endirim):';
+  }
+
+  @override
+  String pricingCoinsApprox(Object coins, Object price) {
+    return '$coins sikkə (≈ $price)';
+  }
+
+  @override
+  String pricingCoinsApproxTilde(Object coins, Object price) {
+    return '~$coins sikkə (≈ $price)';
+  }
+
+  @override
+  String subCoinsPerMonth(Object coins) {
+    return '$coins Codex Coin / ay';
+  }
+
+  @override
+  String subNetPayoutLabel(Object share) {
+    return 'Abunəçi başına xalis qazancınız ($share%):';
+  }
+
+  @override
+  String subNetPayoutWithCoins(Object coins, Object share) {
+    return 'Abunəçi başına müəllif xalis ödənişi ($share% · $coins Coin):';
+  }
+
+  @override
+  String subSafetyLimitNote(Object max, Object maxCurrency) {
+    return 'Sui-istifadəyə qarşı limit: Maks $max Codex Coin (≈ $maxCurrency). Bu həddi aşmaq qadağandır.';
+  }
+
+  @override
+  String subSafetyCapRange(Object max, Object maxCurrency, Object min) {
+    return '$min–$max Codex Coin (maks $maxCurrency təhlükəsizlik limiti · aşmaq qadağandır)';
+  }
+
+  @override
+  String get subRenewPreservesDays =>
+      'Qalan günləriniz qorunur və üzərinə +30 gün əlavə olunur.';
+
+  @override
+  String get subExtendedSuccess => 'Müəllif abunəliyiniz +30 gün uzadıldı!';
+
+  @override
+  String get subAlreadyActiveError =>
+      'Bu müəllifə artıq aktiv abunəliyiniz var.';
+
+  @override
+  String subPriceChangedError(Object price) {
+    return 'Müəllif abunəlik qiyməti dəyişib ($price Coin). Zəhmət olmasa səhifəni yeniləyib təkrar cəhd edin.';
+  }
+
+  @override
+  String get subLoadError => 'Abunəliklər yüklənə bilmədi.';
+
+  @override
+  String get subEmptyOtherTitle => 'Aktiv müəllif abunəliyi yoxdur';
+
+  @override
+  String get subEmptyOtherDesc =>
+      'Bu üzvün abunə olduğu müəlliflər burada görünəcək.';
+
+  @override
+  String get subEmptyPublicDesc =>
+      'Abunə olduğunuz müəlliflər profildə hamıya açıq şəkildə burada görünür.';
+
+  @override
+  String subActiveHeaderCount(Object count) {
+    return 'AKTİV ABUNƏLİKLƏR ($count)';
+  }
+
+  @override
+  String get subActiveWriterLabel => 'Aktiv müəllif abunəliyi';
+
+  @override
+  String get subActiveWritersListLabel => 'Aktiv müəllif abunəlikləri';
+
+  @override
+  String subSinceDate(Object date) {
+    return '$date tarixindən bəri abunədir';
+  }
+
+  @override
+  String subDaysLeftShort(Object days) {
+    return '${days}g qalıb';
+  }
+
+  @override
+  String get subBadgeUpper => 'ABUNƏ OLUNUB';
+
+  @override
+  String get subYourSubscriberLabel => 'Abunəçiniz';
+
+  @override
+  String get subYourSubscriberTooltip =>
+      'Bu oxucu sizə aktiv şəkildə abunədir (yalnız sizə görünür).';
+
+  @override
+  String get subProfileTabUpper => 'ABUNƏLİKLƏR';
+
+  @override
+  String get worldStatusDeceased => 'Vəfat edib';
+
+  @override
+  String get worldPinCastle => 'Qala';
+
+  @override
+  String get worldPinDungeon => 'Zindan';
+
+  @override
+  String get worldPinTemple => 'Məbəd';
+
+  @override
+  String get worldRelAlly => 'Müttəfiq';
+
+  @override
+  String get worldRelFamily => 'Ailə';
+
+  @override
+  String get worldRelMentor => 'Mentor';
+
+  @override
+  String get worldRelRival => 'Rəqib';
+
+  @override
+  String get worldRelEnemy => 'Düşmən';
+
+  @override
+  String get worldTraitStrength => 'Güc';
+
+  @override
+  String get worldTraitIntelligence => 'Zəka';
+
+  @override
+  String get worldTraitCharisma => 'Xarizma';
+
+  @override
+  String get worldTraitCourage => 'Cəsarət';
+
+  @override
+  String get worldTraitMagicSkill => 'Sehr / Bacarıq';
+
+  @override
+  String get worldTraitsRadarLabel =>
+      'Personaj xüsusiyyətləri (Radar diaqramı)';
+
+  @override
+  String get worldTraitsHeadingUpper => 'PERSONAJ XÜSUSİYYƏTLƏRİ';
+
+  @override
+  String get worldChangePortrait => 'Portreti dəyişdir';
+
+  @override
+  String get worldUploadPortrait => 'Portret yüklə';
+
+  @override
+  String get worldSignatureQuoteOptional => 'İmza sitatı (İstəyə bağlı)';
+
+  @override
+  String get worldSignatureQuotePlaceholder => 'İmza sitatı...';
+
+  @override
+  String get worldHideFromReadersSpoiler =>
+      'Oxuculardan gizlət (Spoyler qorunması)';
+
+  @override
+  String get worldHiddenBadge => 'Gizli';
+
+  @override
+  String get worldAllMainCharsImported =>
+      'Bütün əsas personajlar artıq idxal edilib.';
+
+  @override
+  String worldImportedMainCharsCount(Object count) {
+    return '$count əsas personaj idxal edildi.';
+  }
+
+  @override
+  String get worldCharUpdated => 'Personaj yeniləndi.';
+
+  @override
+  String get worldCharAdded => 'Personaj əlavə edildi.';
+
+  @override
+  String get worldGlossarySaved => 'Lüğət maddəsi yadda saxlanıldı.';
+
+  @override
+  String get worldTimelineSaved => 'Zaman xətti hadisəsi yadda saxlanıldı.';
+
+  @override
+  String get worldMapUploaded => 'Dünya xəritəsi yükləndi!';
+
+  @override
+  String get worldMapUploadFailed => 'Xəritə yüklənə bilmədi.';
+
+  @override
+  String get worldMapPinSaved => 'Xəritə nişanı yadda saxlanıldı.';
+
+  @override
+  String get worldFamilyTreeCreated => 'Nəsil ağacı yaradıldı.';
+
+  @override
+  String get worldFactionSaved => 'Fraksiya yadda saxlanıldı.';
+
+  @override
+  String get worldFamilyRelationsTab => 'Nəsil ağacı və əlaqələr';
+
+  @override
+  String worldEntriesCount(Object count) {
+    return '$count qeyd';
+  }
+
+  @override
+  String worldBibleTitleWithStory(Object title) {
+    return '$title — Əfsanələr və Dünya Ensiklopediyası';
+  }
+
+  @override
+  String get worldBibleDefaultTitle => 'Dünya Ensiklopediyası və Atlas';
+
+  @override
+  String get worldSearchPlaceholder => 'Dünyada axtar...';
+
+  @override
+  String get worldReaderViewBtn => 'Oxucu görünüşü';
+
+  @override
+  String get worldEditWorldBtn => 'Dünyanı redaktə et';
+
+  @override
+  String get worldImportMainCharsBtn => 'Əsas personajları idxal et';
+
+  @override
+  String get worldNoCharsEmpty =>
+      'Hələ heç bir personaj profili əlavə edilməyib.';
+
+  @override
+  String get worldAddTermBtn => 'Termin əlavə et';
+
+  @override
+  String get worldNoGlossaryEmpty => 'Hələ lüğət qeydi yoxdur.';
+
+  @override
+  String get worldTimelineSubtitle =>
+      'Hekayə dünyanızdakı əsas hadisələrin xronoloji axını';
+
+  @override
+  String get worldNoTimelineEmpty =>
+      'Hələ zaman xətti hadisəsi əlavə edilməyib.';
+
+  @override
+  String get worldZoomIn => 'Yaxınlaşdır';
+
+  @override
+  String get worldZoomOut => 'Uzaqlaşdır';
+
+  @override
+  String get worldClickOnMapHint => 'Xəritəyə klikləyin...';
+
+  @override
+  String get worldReplaceMap => 'Xəritəni dəyişdir';
+
+  @override
+  String get worldNoMapEmpty =>
+      'Bu hekayə üçün hələ dünya xəritəsi yüklənməyib.';
+
+  @override
+  String worldMapLocationsCount(Object count) {
+    return 'Xəritə məkanları ($count)';
+  }
+
+  @override
+  String get worldNoMapPinsEmpty => 'Hələ xəritə nişanı qoyulmayıb.';
+
+  @override
+  String get worldDeleteTreeTitle => 'Ağacı sil';
+
+  @override
+  String get worldNewTreePlaceholder => 'Yeni ağac/xanədan adı...';
+
+  @override
+  String get worldTreeShortBtn => 'Ağac';
+
+  @override
+  String get worldNoTreesEmpty => 'Hələ nəsil ağacı yaradılmayıb.';
+
+  @override
+  String get worldNoTreeMembersEmpty =>
+      'Bu nəsil ağacına hələ üzv əlavə edilməyib.';
+
+  @override
+  String get worldCharRelationsHeading => 'Personaj əlaqələri';
+
+  @override
+  String get worldCharacterOne => 'Personaj 1';
+
+  @override
+  String get worldCharacterTwo => 'Personaj 2';
+
+  @override
+  String get worldRelNotePlaceholder => 'Qeyd (məs. Bacı-qardaş)';
+
+  @override
+  String get worldLinkBtn => 'Əlaqələndir';
+
+  @override
+  String get worldFactionsSubtitle =>
+      'Krallıqlar, gildiyalar, xanədanlar və gizli ordenlər';
+
+  @override
+  String get worldNoFactionsEmpty => 'Hələ fraksiya əlavə edilməyib.';
+
+  @override
+  String get worldLeaderPrefix => 'Lider:';
+
+  @override
+  String get worldFirstAppearancePrefix => 'İlk görünüş:';
+
+  @override
+  String get worldNewCharModalTitle => 'Yeni personaj';
+
+  @override
+  String get worldCharNameRequired => 'Personaj adı *';
+
+  @override
+  String get worldCharRolePlaceholder => 'Rol (məs. Baş qəhrəman)';
+
+  @override
+  String get worldCharBioPlaceholder => 'Personajın bioqrafiyası...';
+
+  @override
+  String get worldFirstAppPlaceholder => 'İlk görünüş (məs. Bölüm 1)';
+
+  @override
+  String get worldEditTermModalTitle => 'Lüğət terminini redaktə et';
+
+  @override
+  String get worldNewTermModalTitle => 'Yeni lüğət termini';
+
+  @override
+  String get worldTermNameRequired => 'Termin adı *';
+
+  @override
+  String get worldDefinitionRequired => 'Tərif *';
+
+  @override
+  String get worldEditEventModalTitle => 'Hadisəni redaktə et';
+
+  @override
+  String get worldNewEventModalTitle => 'Yeni zaman xətti hadisəsi';
+
+  @override
+  String get worldEventTitleRequired => 'Hadisə başlığı *';
+
+  @override
+  String get worldDateEraPlaceholder => 'Tarix / Dövr (məs. 3-cü Dövr, 412)';
+
+  @override
+  String get worldEventDetailsPlaceholder => 'Hadisə təfərrüatları...';
+
+  @override
+  String get worldEditPinModalTitle => 'Xəritə nişanını redaktə et';
+
+  @override
+  String get worldNewPinModalTitle => 'Yeni xəritə nişanı';
+
+  @override
+  String get worldLocationTitleRequired => 'Məkan adı *';
+
+  @override
+  String get worldLocationDescPlaceholder => 'Məkan təsviri...';
+
+  @override
+  String get worldEditMemberModalTitle => 'Ailə üzvünü redaktə et';
+
+  @override
+  String get worldAddMemberModalTitle => 'Ailə üzvü əlavə et';
+
+  @override
+  String get worldMemberNameRequired => 'Üzv adı *';
+
+  @override
+  String get worldRootFounderOption => 'Kök / Qurucu (Valideynsiz)';
+
+  @override
+  String get worldRelationLabelPlaceholder =>
+      'Qohumluq (məs. Oğul, Qız, Həyat yoldaşı)';
+
+  @override
+  String get worldEditFactionModalTitle => 'Fraksiyanı redaktə et';
+
+  @override
+  String get worldNewFactionModalTitle => 'Yeni fraksiya';
+
+  @override
+  String get worldFactionNameRequired => 'Fraksiya adı *';
+
+  @override
+  String get worldSelectLeaderOptional => 'Lider seçin (İstəyə bağlı)';
+
+  @override
+  String get quizPreviousQuestion => 'Əvvəlki sual';
+
+  @override
+  String get quizMatchBreakdownUpper => 'UYĞUNLUQ TƏFƏRRÜATI';
+
+  @override
+  String get quizMysteriousCharacter => 'Sirli personaj';
+
+  @override
+  String quizShareResultWithStory(Object character, Object story) {
+    return '\"$story\" personaj testində mənə $character düşdü! Bəs sən hansı personajansan?';
+  }
+
+  @override
+  String get quizCopiedShort => 'Kopyalandı!';
+
+  @override
+  String get quizShareResultBtn => 'Nəticəni paylaş';
+
+  @override
+  String get quizNoWorldCharsError =>
+      'Hekayə Dünyasında hələ personaj tapılmadı.';
+
+  @override
+  String quizImportedWorldChars(Object count) {
+    return 'Hekayə Dünyasından $count personaj idxal edildi.';
+  }
+
+  @override
+  String get quizAllWorldCharsExist =>
+      'Hekayə Dünyasındakı bütün personajlar artıq testdədir (çatışmayan məlumatlar tamamlandı).';
+
+  @override
+  String get quizLoadWorldCharsFailed =>
+      'Hekayə Dünyası personajları yüklənə bilmədi.';
+
+  @override
+  String get quizPortraitUploadFailed => 'Personaj portreti yüklənə bilmədi.';
+
+  @override
+  String get quizMinTwoCharsError =>
+      'Testi aktivləşdirməzdən əvvəl ən azı 2 nəticə personajı əlavə edin.';
+
+  @override
+  String get quizMinOneQuestionError =>
+      'Testi aktivləşdirməzdən əvvəl ən azı 1 sual əlavə edin.';
+
+  @override
+  String get quizQuestionNeedsTwoOptions =>
+      'Hər sualın mətni və ən azı 2 doldurulmuş variantı olmalıdır.';
+
+  @override
+  String get quizSavedDraftSuccess =>
+      'Personaj testi qaralama kimi yadda saxlanıldı.';
+
+  @override
+  String get quizSaveFailed => 'Personaj testi yadda saxlanıla bilmədi.';
+
+  @override
+  String get quizImportingBtn => 'İdxal edilir...';
+
+  @override
+  String get quizImportFromWorldBtn => 'Hekayə Dünyasından idxal et';
+
+  @override
+  String get quizUploadingPortrait => 'Portret yüklənir...';
+
+  @override
+  String get quizRemoveOptionTitle => 'Variantı sil';
+
+  @override
+  String get leaderboardTopStories => 'Ən yaxşı hekayələr';
+
+  @override
+  String get leaderboardTopAuthors => 'Ən çox oxunan müəlliflər';
+
+  @override
+  String get leaderboardTopReaders => 'Ən fəal oxucular';
+
+  @override
+  String get leaderboardWordsRead => 'Oxunan sözlər';
+
+  @override
+  String get leaderboardWordsWritten => 'Yazılan sözlər';
+
+  @override
+  String get leaderboardChaptersRead => 'Oxunan bölümlər';
+
+  @override
+  String get leaderboardCommunity => 'İcma';
+
+  @override
+  String get leaderboardChapterShort => 'böl';
+
+  @override
+  String get leaderboardLiveSubtitle =>
+      'Yalnız təsdiqlənmiş oxumalar, hekayələr, sözlər və icma fəallığı əsasında canlı reytinqlər.';
+
+  @override
+  String get leaderboardUnitReads => 'oxuma';
+
+  @override
+  String get leaderboardUnitWords => 'söz';
+
+  @override
+  String get leaderboardUnitWorks => 'əsər';
+
+  @override
+  String get leaderboardUnitChapters => 'bölüm';
+
+  @override
+  String get leaderboardUnitFollowers => 'izləyici';
+
+  @override
+  String get leaderboardUnitActions => 'fəaliyyət';
+
+  @override
+  String get challengeGrowthMotivationTitle => 'İnkişaf və motivasiya';
+
+  @override
+  String get challengeLiveSubtitle =>
+      'Canlı fəaliyyətiniz, gündəlik yazı seriyanız və marafonlarla sinxronlaşdırılmış illik oxu hədəfləri.';
+
+  @override
+  String get challengeReadingGoalsTab => 'Oxu hədəfləri';
+
+  @override
+  String get challengeTotalTimePrefix => 'Ümumi vaxt:';
+
+  @override
+  String get challengeDecreaseTarget => 'Hədəfi azalt';
+
+  @override
+  String get challengeGoalUnit => 'Hədəf';
+
+  @override
+  String get durationMinShort => 'dəq';
+
+  @override
+  String get durationHourShort => 'saat';
+
+  @override
+  String get durationDaysShort => 'gün';
+
+  @override
+  String wrappedExploredYearDesc(Object chapters, Object stories) {
+    return 'Bu il $stories hekayə və $chapters bölüm kəşf etdiniz.';
+  }
+
+  @override
+  String get wrappedNoLibraryBooks =>
+      'Kitabxananızda hələ yadda saxlanılmış kitab yoxdur';
+
+  @override
+  String wrappedReadThisYearStats(Object chapters, Object stories) {
+    return 'Bu il oxunan: $stories hekayə · $chapters bölüm';
+  }
+
+  @override
+  String get wrappedReadingTimeUpper => 'OXU MÜDDƏTİ';
+
+  @override
+  String profileTopPercentXp(Object percent, Object xp) {
+    return 'İlk $percent% • $xp XP';
+  }
+
+  @override
+  String get profileEarnXpForRank =>
+      'Qlobal reytinqə daxil olmaq üçün oxuyaraq XP qazanın';
+
+  @override
+  String get profileCalculatingRank => 'Reytinq hesablanır...';
+
+  @override
+  String get profileGenresUnit => 'janr';
+
+  @override
+  String get profileCodysFeedLink => 'Cody\'s Lenti →';
+
+  @override
+  String get profileReportFailed =>
+      'Şikayət göndərilə bilmədi. Zəhmət olmasa yenidən cəhd edin.';
+
+  @override
+  String profileReportPrompt(Object name) {
+    return '$name adlı istifadəçini nə üçün şikayət etmək istəyirsiniz?';
+  }
+
+  @override
+  String get reportReasonSpam => 'Spam və ya reklam';
+
+  @override
+  String get reportReasonHarassment => 'Təqib və ya nifrət nitqi';
+
+  @override
+  String get reportReasonInappropriateProfile => 'Uyğunsuz profil məzmunu';
+
+  @override
+  String get reportReasonImpersonation => 'Kimlik saxtakarlığı';
+
+  @override
+  String get officialArchiveBadgeUpper => 'RƏSMİ CODEX ARXİVİ';
+
+  @override
+  String get officialArchiveTooltip => 'Rəsmi Codex Sistem Arxivi';
+
+  @override
+  String get officialArchiveShortDesc =>
+      'Ölməz dünya klassikləri, redaksiya seçmələri və rəsmi Codex nəşrləri.';
+
+  @override
+  String get officialArchiveFullDesc =>
+      'Ölməz dünya klassikləri, redaksiya seçmələri və rəsmi Codex nəşrləri. Bütün oxucular üçün daimi seçilmiş kitabxana arxivi.';
+
+  @override
+  String get officialArchiveShareBtn => 'Kitabxananı paylaş';
+
+  @override
+  String get officialArchiveCatalogNote =>
+      'Rəsmi Sistem Arxivi · Seçilmiş Kataloq';
+
+  @override
+  String get officialArchiveCatalogTitle => 'Rəsmi Kitabxana Kataloqu';
+
+  @override
+  String get officialArchiveCatalogUpper => 'RƏSMİ KİTABXANA KATALOQU';
+
+  @override
+  String officialArchiveCatalogCount(Object shown, Object total) {
+    return '$total seçilmiş əsərdən $shown göstərilir';
+  }
+
+  @override
+  String get officialArchiveSearchPlaceholder => 'Kataloq əsərlərində axtar...';
+
+  @override
+  String get officialArchiveNoMatch => 'Filtrinizə uyğun əsər tapılmadı.';
+
+  @override
+  String get trendingTagsTitle => 'Trend teqlər';
+
+  @override
+  String sleepTimerMinutesSet(Object minutes) {
+    return 'Oxutma $minutes dəqiqədən sonra dayanacaq.';
+  }
+
+  @override
+  String get studioTitleAndCategoryRequired =>
+      'Başlıq və ən azı 1 kateqoriya tələb olunur.';
+
+  @override
+  String get studioSaveSettingsFailed =>
+      'Hekayə ayarları yadda saxlanıla bilmədi.';
+
+  @override
+  String studioDeleteStoryConfirm(Object title) {
+    return '\"$title\" daimi olaraq silinsin? Bu əməliyyat geri qaytarıla bilməz.';
+  }
+
+  @override
+  String get studioMaxThreeCategories => 'Ən çoxu 3 kateqoriya seçin';
+
+  @override
+  String get adminSmartPushTitle => 'Ağıllı Maraq Bildiriş Sistemi (Çoxdilli)';
+
+  @override
+  String get adminSmartPushTitleAuto =>
+      'Ağıllı Maraq Bildiriş Sistemi (Çoxdilli • Avto)';
+
+  @override
+  String adminSmartPushDesc(Object lastSent, Object totalSent) {
+    return 'Hər 3 saatdan bir saat 11:00–22:59 arası hər istifadəçinin dilində yeni/trend hekayələr göndərir. Son dalğa: $lastSent • Cəmi: $totalSent';
+  }
+
+  @override
+  String get adminSmartPushWebDesc =>
+      'Hər 3 saatdan bir yerli saatla 11:00–22:59 arasında hər istifadəçinin öz dilində üz qabığı şəkilləri ilə yeni və yüksələn hekayələr göndərir.';
+
+  @override
+  String adminSmartIntervalChip(Object hours) {
+    return '${hours}s interval';
+  }
+
+  @override
+  String get adminSmartIntervalLabel => 'Göndərmə intervalı:';
+
+  @override
+  String adminSmartHoursUnit(Object hours) {
+    return '$hours saat';
+  }
+
+  @override
+  String adminSmartStatsLine(Object last, Object noToken, Object total) {
+    return 'Son dalğa: $last • Cəmi: $total • Token yoxdur: $noToken';
+  }
+
+  @override
+  String get adminSmartTestPushBtn => 'Mənə test push göndər';
+
+  @override
+  String get adminSmartTestPushDiagBtn => 'Mənə test push göndər (Diaqnostika)';
+
+  @override
+  String get adminSmartStoryTestBtn => 'Ağıllı hekayə testi';
+
+  @override
+  String get adminSmartStoryTestSelfBtn => 'Mənə ağıllı hekayə testi göndər';
+
+  @override
+  String get adminSmartLaunchWaveBtn => 'Dalğanı başlat';
+
+  @override
+  String get adminSmartLaunchWaveAllBtn =>
+      'Bütün istifadəçilərə ağıllı dalğa göndər';
+
+  @override
+  String adminSmartTestPushSent(Object sent, Object tokens) {
+    return 'Test push göndərildi! ($sent/$tokens cihaz)';
+  }
+
+  @override
+  String adminSmartTestPushFailed(Object error, Object tokens) {
+    return 'Push çatdırılması uğursuz oldu (tokenlər: $tokens). $error';
+  }
+
+  @override
+  String adminSmartTestPushError(Object error) {
+    return 'Test push xətası: $error';
+  }
+
+  @override
+  String get adminSmartSelfStorySent =>
+      'Ağıllı hekayə bildirişi cihazınıza göndərildi!';
+
+  @override
+  String adminSmartNoFcmToken(Object noToken) {
+    return 'Çatdırıla bilmədi (FCM tokeni yoxdur: $noToken).';
+  }
+
+  @override
+  String adminSmartWaveCompleted(Object noToken, Object quiet, Object sent) {
+    return 'Ağıllı dalğa tamamlandı: $sent istifadəçi (səssiz saatlar: $quiet, token yoxdur: $noToken)';
+  }
+
+  @override
+  String adminSmartWaveCompletedFull(
+      Object cooldown, Object noToken, Object quiet, Object sent) {
+    return 'Ağıllı dalğa tamamlandı: $sent istifadəçiyə göndərildi (səssiz saatlar: $quiet, gözləmə: $cooldown, token yoxdur: $noToken).';
+  }
+
+  @override
+  String adminSmartError(Object error) {
+    return 'Ağıllı bildiriş xətası: $error';
+  }
+
+  @override
+  String get adminSmartSettingsSaved =>
+      'Ağıllı bildiriş ayarları yadda saxlanıldı.';
+
+  @override
+  String get adminSmartSettingsFailed =>
+      'Ağıllı bildiriş ayarları yenilənə bilmədi.';
+
+  @override
+  String adminBulkNotifCounts(Object tokens, Object users) {
+    return '$users istifadəçi • $tokens push tokeni';
+  }
+
+  @override
+  String get adminEconTitle => 'Codex Coin İqtisadiyyatı və Mənfəət Qorunması';
+
+  @override
+  String adminEconSafeMargin(Object margin) {
+    return 'ZƏRƏR MÜMKÜN DEYİL (+$margin%)';
+  }
+
+  @override
+  String adminEconRiskMargin(Object margin) {
+    return 'ZƏRƏR RİSKİ ($margin%)';
+  }
+
+  @override
+  String get adminEconOneEarnedCoinTL => '1 qazanılmış sikkə (₺)';
+
+  @override
+  String get adminEconOneEarnedCoinUSD => '1 qazanılmış sikkə (\$)';
+
+  @override
+  String get adminEconAuthorSharePct => 'Müəllif payı (%)';
+
+  @override
+  String get adminEconBonusSharePct => 'Bonus Coin payı (%)';
+
+  @override
+  String get adminEconMinWithdrawTL => 'Min. çıxarış (₺)';
+
+  @override
+  String get adminEconMinWithdrawUSD => 'Min. çıxarış (\$)';
+
+  @override
+  String get adminEconMinChapterCoins => 'Min. bölüm (Coin)';
+
+  @override
+  String get adminEconMaxChapterCoins => 'Maks. bölüm (Coin)';
+
+  @override
+  String get adminEconMinWriterSubCoins => 'Min. müəllif abunəsi (Coin)';
+
+  @override
+  String get adminEconMaxWriterSubTL => 'Maks. müəllif abunəsi (₺ limit)';
+
+  @override
+  String get adminEconMaxWriterSubCoins => 'Maks. müəllif abunəsi (Coin)';
+
+  @override
+  String get adminEconSaveBtn => 'İqtisadiyyat ayarlarını yadda saxla';
+
+  @override
+  String get adminEconSavedMsg =>
+      'İqtisadiyyat ayarları yadda saxlanıldı (Mobil + Web + Functions üzrə sinxronlaşdırıldı).';
+
+  @override
+  String get adminEconSyncPackagesBtn => 'Mağaza paketlərini sinxronlaşdır';
+
+  @override
+  String get adminEconSyncPackagesSuccess =>
+      'Mağaza paketləri və iqtisadiyyat ayarları Firestore ilə sinxronlaşdırıldı.';
+
+  @override
+  String get adminEconSyncPackagesFailed =>
+      'Paket sinxronizasiyası uğursuz oldu.';
+
+  @override
+  String adminEconDescLine(
+      Object coinTL, Object coinUSD, Object payTL, Object payUSD) {
+    return '1 Coin = $coinTL ₺ / \$$coinUSD • Müəllif 1 qazanılmış Coin = $payTL ₺ / \$$payUSD • Ən pis halda xalis mənfəət marjası (20% ƏDV + 30% Mağaza komissiyası + ən ucuz paket):';
+  }
+
+  @override
+  String get adminActiveUpper => 'AKTİV';
+
+  @override
+  String get adminInactiveUpper => 'QEYRİ-AKTİV';
+
+  @override
+  String addToCollectionsCount(Object count) {
+    return '$count kolleksiyaya əlavə et';
+  }
+
+  @override
+  String get adminReceiptRefOptional => 'Qəbz / İstinad nömrəsi (İxtiyari)';
+
+  @override
+  String get adminRejectionReasonOptional => 'İmtina səbəbi (İxtiyari)';
+
+  @override
+  String moreLanguagesCount(Object count) {
+    return '+$count dil';
+  }
+
+  @override
+  String get preparingEllipsis => 'Hazırlanır...';
+
+  @override
+  String channelFullCount(Object count) {
+    return 'DOLU ($count)';
+  }
+
+  @override
+  String channelMembersCountLabel(Object count) {
+    return '$count üzv';
+  }
+
+  @override
+  String get noDescriptionProvided => 'Təsvir verilməyib.';
+
+  @override
+  String get unnamedChannel => 'Adsız kanal';
+
+  @override
+  String get noDescriptionShort => 'Təsvir yoxdur';
+
+  @override
+  String get chapterIndexPrefix => 'İNDEKS';
+
+  @override
+  String get maxShortUpper => 'MAKS';
+
+  @override
+  String get unknownAuthorFallback => 'Naməlum müəllif';
+
+  @override
+  String get subRenewBtn => 'Yenilə';
+
+  @override
+  String get branchRootUpper => 'KÖK';
+
+  @override
+  String get branchEndUpper => 'SON';
+
+  @override
+  String get storyDnaRadarAria => 'Hekayə DNT radar diaqramı';
+
+  @override
+  String ratingStarsAria(Object stars) {
+    return '$stars ulduz';
+  }
+
+  @override
+  String get homeFreshlyUpdated => 'Yeni Yenilənənlər';
+
+  @override
+  String get homeFreshlyUpdatedSub => 'Yeni fəsillər indicə yayımlandı';
+
+  @override
+  String get homeBookOfTheWeek => 'Həftənin Kitabı';
+
+  @override
+  String get homeBookOfTheWeekBadge => 'REDAKTOR SEÇİMİ';
+
+  @override
+  String get homeDiscoverByMood => 'Əhvalına Görə Kəşf Et';
+
+  @override
+  String get homeDiscoverByMoodSub => 'Ab-havanı seç və dərhal başla';
+
+  @override
+  String get homeMoodActionTitle => 'Nəfəskəsən Ekşn';
+
+  @override
+  String get homeMoodActionSub => 'Gərgin döyüşlər və fasiləsiz həyəcan';
+
+  @override
+  String get homeMoodMysteryTitle => 'Gecəyarısı Sirri';
+
+  @override
+  String get homeMoodMysterySub =>
+      'Qaranlıq dönüşlər, sirlər və detektiv izləri';
+
+  @override
+  String get homeMoodRomanceTitle => 'Səmimi Romantika';
+
+  @override
+  String get homeMoodRomanceSub => 'Unudulmaz bağlar və duyğulu səyahətlər';
+
+  @override
+  String get homeMoodFantasyTitle => 'Epik Dünyalar';
+
+  @override
+  String get homeMoodFantasySub =>
+      'Sehirli aləmlər, krallıqlar və böyük əfsanələr';
+
+  @override
+  String get homeMoodQuickTitle => 'Qısa və Təsirli';
+
+  @override
+  String get homeMoodQuickSub => 'Bu gecə bitirə biləcəyin qısa hekayələr';
+
+  @override
+  String get homeMoodAudioTitle => 'Yolda Dinlə';
+
+  @override
+  String get homeMoodAudioSub => 'Səsləndirilmiş immersiv audio hekayələr';
+
+  @override
+  String get homeQuickReadsTitle => 'Qısa Mütaliə';
+
+  @override
+  String get homeQuickReadsSub => 'Bir oturuma bitir';
+
+  @override
+  String get homeAudioStudioTitle => 'Audio Hekayələr Studiyası';
+
+  @override
+  String get homeAudioStudioSub => 'Qulaqlığını tax və dinlə';
+
+  @override
+  String get homeInteractiveShelfTitle => 'Yolunu Özün Seç';
+
+  @override
+  String get homeInteractiveShelfSub =>
+      'Hər seçimin önəmli olduğu interaktiv şaxələnən hekayələr';
+
+  @override
+  String get homeCodysReelsTitle => 'Cody\'s Vizual Sitatları';
+
+  @override
+  String get homeCodysReelsSub => 'İcmadan sürüşdürülən hekayə anları';
+
+  @override
+  String get homeExploreAllTitle => 'Tam Kataloqu Kəşf Et';
+
+  @override
+  String get homeExploreAllSub => 'Gəz, süzgəcdən keçir və daha çox hekayə tap';
+
+  @override
+  String get homeLoadMoreStories => 'Daha Çox Hekayə Yüklə';
+
+  @override
+  String homeShowingStoriesCount(int count) {
+    return '$count hekayə göstərilir';
+  }
+
+  @override
+  String get homeQuickSave => 'Saxla';
+
+  @override
+  String get homeSavedToLibrary => 'Saxlandı';
+
+  @override
+  String get homeTopTenStageSub => 'Hazırda Codex-də ən çox oxunanlar';
+
+  @override
+  String homeMoreInGenre(String genre) {
+    return '$genre janrında ən yaxşılar';
+  }
+
+  @override
+  String homeChaptersShort(int count) {
+    return '$count fəs';
+  }
+
+  @override
+  String get homeNoMoreStories => 'Bu siyahının sonuna çatdınız';
+
+  @override
+  String get studioFormatTextStories => 'Yazılı Hekayələr';
+
+  @override
+  String get studioFormatInteractiveStories => 'İnteraktiv Hekayələr';
+
+  @override
+  String get studioFormatAudioStories => 'Səsli Hekayələr';
+
+  @override
+  String get studioTabScheduled => 'Planlaşdırılmış';
+
+  @override
+  String get studioBadgeScheduledUpper => 'PLANLAŞDIRILMIŞ';
+
+  @override
+  String get studioSchedulePublish => 'Sonra Dərc Et';
+
+  @override
+  String get studioScheduleTitle => 'Dərci Planlaşdır';
+
+  @override
+  String get studioScheduleDesc =>
+      'Bu hekayəni avtomatik dərc etmək üçün gələcək tarix və saat seçin.';
+
+  @override
+  String get studioScheduleDateTimeLabel => 'Dərc Tarixi və Saatı';
+
+  @override
+  String get studioScheduleConfirmBtn => 'Dərci Planlaşdır';
+
+  @override
+  String get studioScheduleCancelBtn => 'Planı Ləğv Et';
+
+  @override
+  String get studioScheduleEditBtn => 'Yenidən Planlaşdır';
+
+  @override
+  String get studioScheduleMustBeFuture =>
+      'Zəhmət olmasa, gələcək tarix və saat seçin.';
+
+  @override
+  String studioScheduledForLabel(String date) {
+    return '$date tarixinə planlaşdırılıb';
+  }
+
+  @override
+  String studioScheduleSavedMsg(String date) {
+    return 'Hekayə $date tarixində dərc edilmək üçün planlaşdırıldı.';
+  }
+
+  @override
+  String get studioScheduleCancelledMsg => 'Planlaşdırılmış dərc ləğv edildi.';
+
+  @override
+  String get studioPublishOptionDraft => 'Qaralama kimi Saxla';
+
+  @override
+  String get studioPublishOptionSchedule => 'Sonraya Planlaşdır';
+
+  @override
+  String get quoteStudioSubtitle =>
+      'Codex-dəki istənilən hekayədən atmosferik sitat kartları hazırlayın və paylaşın.';
+
+  @override
+  String get quoteStudioSearchStoryLabel => 'Sitat Götürmək üçün Hekayə Tapın';
+
+  @override
+  String get quoteStudioSearchPlaceholder =>
+      'Codex-də istənilən hekayə və ya müəllif axtarın...';
+
+  @override
+  String get quoteStudioMyStoriesTab => 'Hekayələrim';
+
+  @override
+  String get quoteStudioAllStoriesTab => 'Codex-də Axtar';
+
+  @override
+  String get quoteStudioNoStoriesMatch => 'Uyğun hekayə tapılmadı.';
+
+  @override
+  String get quoteStudioSelectedStory => 'Seçilmiş Hekayə';
+
+  @override
+  String get splashTagline => 'Hər hekayənin canlandığı məkan';
+
+  @override
+  String get splashPreparingWorld => 'Ədəbi dünyanız açılır...';
+
+  @override
+  String get authWelcomeBackTitle => 'Codex-ə yenidən xoş gəldiniz';
+
+  @override
+  String get authWelcomeBackSub =>
+      'Oxumağa, yazmağa və dünyaları kəşf etməyə davam etmək üçün daxil olun.';
+
+  @override
+  String get authCreateAccountTitle => 'Codex hekayənizə başlayın';
+
+  @override
+  String get authCreateAccountSub =>
+      'Hekayələr dərc etmək, müəllifləri izləmək və kitabxananızı yaratmaq üçün pulsuz hesab açın.';
+
+  @override
+  String get authEditorialBadge => 'CODEX ƏDƏBİ STUDİYASI';
+
+  @override
+  String get authShowcaseQuote =>
+      'Unudulmaz hər bir kainat tək bir cümlə ilə başlayır.';
+
+  @override
+  String get authShowcaseStats =>
+      '60 dil · Yazılı, interaktiv və səsli hekayələr';
+
+  @override
+  String get authContinueWithGoogle => 'Google ilə davam et';
+
+  @override
+  String get authContinueWithApple => 'Apple ilə davam et';
+
+  @override
+  String get authOrContinueWithEmail => 'və ya e-poçt ilə davam et';
+
+  @override
+  String get authPasswordStrengthWeak => 'Zəif';
+
+  @override
+  String get authPasswordStrengthFair => 'Orta';
+
+  @override
+  String get authPasswordStrengthGood => 'Yaxşı';
+
+  @override
+  String get authPasswordStrengthStrong => 'Güclü';
+
+  @override
+  String get authAgreeLegalNotice =>
+      'Davam etməklə Xidmət Şərtlərimizi və Məxfilik Siyasətimizi qəbul edirsiniz.';
+
+  @override
+  String get authConfirmPasswordLabel => 'Şifrəni təsdiqləyin';
+
+  @override
+  String get usernameChecking => 'Uyğunluq yoxlanılır...';
+
+  @override
+  String get usernameAvailable => 'İstifadəçi adı mövcuddur';
+
+  @override
+  String get usernameTaken => 'Bu istifadəçi adı artıq tutulub.';
+
+  @override
+  String get usernameReserved =>
+      'Bu istifadəçi adı qorunur və istifadə edilə bilməz.';
+
+  @override
+  String get usernameFormatHint =>
+      '4–24 simvol: kiçik hərflər (a-z), rəqəmlər, nöqtələr və ya alt xətlər.';
+
+  @override
+  String get usernameSuggestionsLabel => 'Bunlardan birini sınayın:';
+
+  @override
+  String get usernameCooldownError =>
+      'İstifadəçi adınızı hər 14 gündən bir dəyişə bilərsiniz.';
+
+  @override
+  String get step2ProgressBadge => 'ADDIM 2 / 2';
+
+  @override
+  String get step2HeroTitle => 'Profilinizi tamamlayın';
+
+  @override
+  String get step2HeroSubtitle =>
+      'Unikal istifadəçi adınızı seçin və Codex kimliyinizi fərdiləşdirin.';
+
+  @override
+  String get step2SwitchAccountBtn => 'Hesabı dəyiş';
+
+  @override
+  String get step2OptionalPasswordTitle =>
+      'E-poçt şifrəsi təyin edin (İstəyə bağlı)';
+
+  @override
+  String get step2OptionalPasswordDesc =>
+      'Daha sonra e-poçt ünvanınızla da daxil olmaq istəyirsinizsə şifrə əlavə edin. Bu addımı keçə bilərsiniz.';
+
+  @override
+  String get step2LocationOptionalHint => 'Şəhər, Ölkə (İstəyə bağlı)';
+
+  @override
+  String get step2FinishBtn => 'Codex-i kəşf etməyə başla';
+
+  @override
+  String get settingsAddPasswordTitle => 'Giriş şifrəsi yaradın';
+
+  @override
+  String get settingsAddPasswordDesc =>
+      'E-poçtla da daxil ola bilmək üçün sosial hesabınıza şifrə əlavə edin.';
+
+  @override
+  String get settingsAddPasswordSuccess => 'Şifrə hesabınıza bağlandı.';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Versiya $version';
+  }
+
+  @override
+  String get webNotFoundTitle => 'Səhifə tapılmadı';
+
+  @override
+  String get webNotFoundDesc =>
+      'Axtardığınız hekayə, profil və ya səhifə köçürülmüş və ya silinmiş ola bilər.';
+
+  @override
+  String get authNameMinError =>
+      'Zəhmət olmasa tam adınızı daxil edin (ən azı 2 simvol).';
+
+  @override
+  String get authBirthDateRequired => 'Zəhmət olmasa doğum tarixinizi seçin.';
+
+  @override
+  String get authResetPasswordDesc =>
+      'E-poçt ünvanınızı daxil edin, sizə şifrə sıfırlama bağlantısı göndərəcəyik.';
+
+  @override
+  String get authSendResetLink => 'Sıfırlama bağlantısı göndər';
+
+  @override
+  String get authResetPasswordSent =>
+      'Şifrə sıfırlama bağlantısı e-poçt ünvanınıza göndərildi.';
+
+  @override
+  String get authTooManyRequests =>
+      'Həddindən artıq cəhd. Zəhmət olmasa bir az gözləyin və yenidən cəhd edin.';
+
+  @override
+  String get authRequiresRecentLogin =>
+      'Təhlükəsizliyiniz üçün davam etmək üçün yenidən daxil olun.';
+
+  @override
+  String get authProviderAlreadyLinked =>
+      'Bu giriş üsulu artıq hesabınıza qoşulub.';
+
+  @override
+  String get webTryAgainBtn => 'Yenidən cəhd edin';
+
+  @override
+  String get codexWebPromoTitle => 'Codex vebdə';
+
+  @override
+  String get codexWebPromoDesc =>
+      'codexstories.com ünvanında istənilən brauzerdə oxuyun, yazın və kəşf edin';
+
+  @override
+  String get openOnWebBtn => 'codexstories.com saytında aç';
+
+  @override
+  String get legalLastUpdated2026 => 'Son yenilənmə: Dekabr 2026';
+
+  @override
+  String get webPrivacyAuthDataTitle => 'Giriş və şəxsiyyət təhlükəsizliyi:';
+
+  @override
+  String get webPrivacyAuthDataBody =>
+      'Codex Apple ilə giriş, Google ilə giriş və E-poçt/Şifrə autentifikasiyasını dəstəkləyir. E-poçt ünvanınız və doğum tarixiniz (yalnız 13+ yaş təsdiqi üçün istifadə olunur) digər istifadəçilər və ya axtarış sistemləri üçün əlçatmaz olan məxfi alt kolleksiyada (private/account) təcrid olunur. İstifadəçi adları 14 günlük dəyişiklik gözləmə müddəti ilə qlobal miqyasda unikal reyestr (@username) tərəfindən qorunur.';
+
+  @override
+  String get webPrivacyContentSeoTitle =>
+      'İctimai məzmun, məxfi qaralamalar və axtarış sistemləri:';
+
+  @override
+  String get webPrivacyContentSeoBody =>
+      'codexstories.com saytındakı dərc olunmuş hekayələr, ictimai müzakirələr, kitab klubları və ictimai müəllif profilləri IndexNow vasitəsilə də daxil olmaqla axtarış sistemləri (Google, Bing, Yahoo, DuckDuckGo, Safari/Apple, Yandex) tərəfindən indekslənə bilər. Dərc olunmamış qaralamalar, yayımdan əvvəl planlaşdırılmış hekayələr, birbaşa mesajlar, kitabxanalar, cüzdanlar və parametrlər ciddi şəkildə qorunur və noindex kimi işarələnir.';
+
+  @override
+  String get webPrivacyRightsTitle =>
+      'Hüquqlarınız (KVKK & GDPR) və məlumat nəzarətçisi:';
+
+  @override
+  String get webPrivacyRightsBody =>
+      'Biyomedit Studio (codexstories.com) tərəfindən idarə olunur. KVKK və GDPR çərçivəsində istənilən vaxt şəxsi məlumatlarınıza daxil olmaq, onları düzəltmək, ixrac etmək və ya həmişəlik silmək hüququnuz var. İstənilən məlumat sorğusu üçün hello@codexstories.com ünvanına müraciət edin.';
+
+  @override
+  String get webTermsPara4 =>
+      'Platforma xüsusiyyətləri və unikal istifadəçi adları: Codex codexstories.com və mobil tətbiqlər üzərindən Yazılı Hekayələr, İnteraktiv Şaxələnən Hekayələr, Audio Hekayələr, Planlaşdırılmış Nəşr, Sitat Studiyası, Cody\'s vizual tizerləri, Həmmüəllif Duet Rejimi və 60 dildə əlçatanlıq təqdim edir. Rəsmi hesabları (məsələn, @codex) təqlid etmək və ya reytinqləri, sikkələri, yaxud aktivliyi manipulyasiya etməyə cəhd göstərmək qəti qadağandır.';
+
+  @override
+  String get webTermsPara5 =>
+      'Yaş tələbi (13+) və əlaqə: Hesab yaratmaq üçün ən azı 13 yaşınız olmalıdır. Müəllif hüquqları (DMCA), hüquqi bildirişlər və ya dəstək üçün hello@codexstories.com ünvanından Biyomedit Studio ilə əlaqə saxlayın.';
+
+  @override
+  String get webRule5Title => '5. Təqlid etmə və unikal şəxsiyyət';
+
+  @override
+  String get webRule5Body =>
+      'Hər bir Codex üzvü unikal @username adına malikdir. Digər müəllifləri, ictimai şəxsləri və ya rəsmi Codex hesablarını (@codex, @admin, @support) təqlid etmək dərhal hesabın dayandırılması ilə nəticələnir.';
+
+  @override
+  String get webHelpFaq5Q =>
+      'Sitat Studiyası və Planlaşdırılmış Nəşrdən istifadə edə bilərəm?';
+
+  @override
+  String get webHelpFaq5A =>
+      'Bəli! Codex-də dərc olunmuş istənilən hekayədən paylaşıla bilən sitat kartları hazırlamaq üçün Kəşf et naviqasiya menyusundan Sitat Studiyasını açın. Hekayələrin seçdiyiniz tarix və saatda avtomatik dərc olunmasını planlaşdırmaq üçün Yazıçı Studiyasında \'Sonra dərc et\' seçimini edin.';
 }

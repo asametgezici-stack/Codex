@@ -13,7 +13,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>hikaye_uygulamasi</string>
+		<string>Codex</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -141,6 +141,6 @@
 		<key>GIDClientID</key>
 		<string>643595869247-q9gla709qdthhgsgr8p4p1tdsbq9g8jj.apps.googleusercontent.com</string>
 		<key>GIDServerClientID</key>
-		<string>643595869247-h3qn5d9resitkcsta0ucj0kt2aku8pk3.apps.googleusercontent.com</string>
+		<string>643595869247-i9v45e19s08gi1qc53otdt1d9biv20v2.apps.googleusercontent.com</string>
 	</dict>
 </plist>

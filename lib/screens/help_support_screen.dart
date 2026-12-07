@@ -2,8 +2,9 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../services/app_version_service.dart';
+import '../utils/codex_links.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
@@ -25,9 +26,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   Future<void> _loadVersion() async {
-    final info = await PackageInfo.fromPlatform();
-    if (mounted) {
-      setState(() => _appVersion = '${info.version} (${info.buildNumber})');
+    final info = await AppVersionService.instance.load();
+    if (mounted && info.version.isNotEmpty) {
+      setState(() => _appVersion = info.buildNumber.isNotEmpty
+          ? '${info.version} (${info.buildNumber})'
+          : info.version);
     }
   }
 
@@ -35,23 +38,41 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final isTr = l10n.localeName == 'tr';
 
     final isApple = !kIsWeb && (Platform.isIOS || Platform.isMacOS);
-    final faqItems = (isTr ? _faqTr : _faqEn).map((faq) {
-      if (isApple) {
-        return {
-          'q': faq['q']!,
-          'a': faq['a']!
-              .replaceAll("Google Play üzerinden", "App Store üzerinden")
-              .replaceAll("Google Play'den", "App Store'dan")
-              .replaceAll("via Google Play", "via App Store")
-              .replaceAll("through Google Play", "through App Store")
-              .replaceAll("Google Play", "App Store"),
-        };
-      }
-      return faq;
-    }).toList();
+    final String storeName = isApple ? 'App Store' : 'Google Play';
+    final List<Map<String, String>> faqItems = [
+      {'q': l10n.helpFaq01Q, 'a': l10n.helpFaq01A},
+      {'q': l10n.helpFaq02Q, 'a': l10n.helpFaq02A},
+      {'q': l10n.helpFaq03Q, 'a': l10n.helpFaq03A},
+      {'q': l10n.helpFaq04Q, 'a': l10n.helpFaq04A},
+      {'q': l10n.helpFaq05Q, 'a': l10n.helpFaq05A},
+      {'q': l10n.helpFaq06Q, 'a': l10n.helpFaq06A},
+      {'q': l10n.helpFaq07Q, 'a': l10n.helpFaq07A},
+      {'q': l10n.helpFaq08Q, 'a': l10n.helpFaq08A},
+      {'q': l10n.helpFaq09Q, 'a': l10n.helpFaq09A(storeName)},
+      {'q': l10n.helpFaq10Q, 'a': l10n.helpFaq10A},
+      {'q': l10n.helpFaq11Q, 'a': l10n.helpFaq11A},
+      {'q': l10n.helpFaq12Q, 'a': l10n.helpFaq12A},
+      {'q': l10n.helpFaq13Q, 'a': l10n.helpFaq13A},
+      {'q': l10n.helpFaq14Q, 'a': l10n.helpFaq14A},
+      {'q': l10n.helpFaq15Q, 'a': l10n.helpFaq15A},
+      {'q': l10n.helpFaq16Q, 'a': l10n.helpFaq16A},
+      {'q': l10n.helpFaq17Q, 'a': l10n.helpFaq17A},
+      {'q': l10n.helpFaq18Q, 'a': l10n.helpFaq18A},
+      {'q': l10n.helpFaq19Q, 'a': l10n.helpFaq19A},
+      {'q': l10n.helpFaq20Q, 'a': l10n.helpFaq20A},
+      {'q': l10n.helpFaq21Q, 'a': l10n.helpFaq21A},
+      {'q': l10n.helpFaq22Q, 'a': l10n.helpFaq22A},
+      {'q': l10n.helpFaq23Q, 'a': l10n.helpFaq23A},
+      {'q': l10n.helpFaq24Q, 'a': l10n.helpFaq24A(storeName)},
+      {'q': l10n.helpFaq25Q, 'a': l10n.helpFaq25A},
+      {'q': l10n.helpFaq26Q, 'a': l10n.helpFaq26A},
+      {'q': l10n.helpFaq27Q, 'a': l10n.helpFaq27A},
+      {'q': l10n.helpFaq28Q, 'a': l10n.helpFaq28A},
+      {'q': l10n.helpFaq29Q, 'a': l10n.helpFaq29A},
+      {'q': l10n.helpFaq30Q, 'a': l10n.helpFaq30A},
+    ];
 
     final t = context.folio;
     return Scaffold(
@@ -75,7 +96,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               child: FolioMonoBadge(
                 label: folioUpper(
                   context,
-                  isTr ? 'Yardım & Destek' : 'Help & Support',
+                  l10n.helpSupport,
                 ),
                 backgroundColor: t.surfaceElevated,
                 textColor: t.inkPrimary,
@@ -96,12 +117,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Contact Section
-            _buildContactCard(context, isDark, isTr),
+            _buildContactCard(context, isDark, l10n),
             const SizedBox(height: 24),
 
             // FAQ Header
             FolioSectionHeader(
-              title: isTr ? 'Sık Sorulan Sorular' : 'Frequently Asked Questions',
+              title: l10n.sikSorulanSorular,
               padding: const EdgeInsets.only(bottom: 12),
             ),
 
@@ -129,11 +150,45 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '${l10n.versiyon}: $_appVersion',
-                    style: FolioTypography.mono(
-                      fontSize: 11.5,
-                      color: t.inkMuted,
+                  if (_appVersion.isNotEmpty)
+                    Text(
+                      '${l10n.versiyon}: $_appVersion',
+                      style: FolioTypography.mono(
+                        fontSize: 11.5,
+                        color: t.inkMuted,
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () => CodexLinks.openExternal(CodexLinks.baseUrl),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.signalCoral.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(
+                          color: t.signalCoral.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.language_rounded,
+                              size: 14, color: t.signalCoral),
+                          const SizedBox(width: 6),
+                          Text(
+                            CodexLinks.domain,
+                            style: FolioTypography.mono(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.signalCoral,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -146,7 +201,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     );
   }
 
-  Widget _buildContactCard(BuildContext context, bool isDark, bool isTr) {
+  Widget _buildContactCard(BuildContext context, bool isDark, AppLocalizations l10n) {
     final t = context.folio;
     return Container(
       width: double.infinity,
@@ -187,7 +242,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isTr ? 'Bize Ulaşın' : 'Contact Us',
+                      l10n.bizeUlasin,
                       style: FolioTypography.display(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -195,9 +250,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                     Text(
-                      isTr
-                          ? 'Her türlü soru ve öneriniz için'
-                          : 'For any questions or suggestions',
+                      l10n.herTurluSoruVe,
                       style: FolioTypography.body(
                         fontSize: 12.5,
                         color: t.contrastInk.withValues(alpha: 0.72),
@@ -211,12 +264,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           const SizedBox(height: 16),
           // Email button
           FolioTactileButton(
-            label: isTr ? 'E-posta Gönder' : 'Send Email',
+            label: l10n.epostaGonder,
             leadingIcon: Icons.email_outlined,
             expanded: true,
             height: 48,
             variant: FolioButtonVariant.primaryCoral,
-            onPressed: () => _sendEmail(),
+            onPressed: () => _sendEmail(l10n),
           ),
           const SizedBox(height: 10),
           Center(
@@ -233,349 +286,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     );
   }
 
-  Future<void> _sendEmail() async {
+  Future<void> _sendEmail(AppLocalizations l10n) async {
     final uri = Uri(
       scheme: 'mailto',
       path: 'hello@codexstories.com',
       queryParameters: {
-        'subject': 'Codex App - Destek Talebi',
-        'body': 'Merhaba,\n\nUygulama Versiyonu: $_appVersion\n\n',
+        'subject': l10n.helpEmailSubject,
+        'body': l10n.helpEmailBodyGreeting(_appVersion),
       },
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     }
   }
-
-  static const List<Map<String, String>> _faqTr = [
-    // ── Okuma ──
-    {
-      'q': 'Hikaye nasıl okunur?',
-      'a':
-          'Ana sayfada veya Keşfet bölümünde bir hikayeye tıklayın. Hikaye detay sayfasında "Oku" butonuna basarak okumaya başlayabilirsiniz. Okuma ekranında yazı boyutunu, fontunu, satır aralığını ve okuma temasını (Açık, Koyu, Sepia, Kağıt) değiştirebilirsiniz.',
-    },
-    {
-      'q': 'Sesli okuma (TTS) özelliği nasıl kullanılır?',
-      'a':
-          'Okuma ekranında araç çubuğundaki hoparlör ikonuna tıklayarak Sesli Okuma modunu açabilirsiniz. Uygulama bölümü sesli olarak size okur. Okuma hızını ve sesi ayarlayabilirsiniz. İlerlemeniz otomatik olarak kaydedilir.',
-    },
-    {
-      'q': 'Bölüme nasıl yorum yapılır?',
-      'a':
-          'Okuma ekranının alt kısmındaki yorum ikonuna tıklayarak bölüm hakkında yorum yazabilirsiniz. Ayrıca metindeki bir paragrafı seçerek doğrudan o bölüme satır içi yorum bırakabilirsiniz.',
-    },
-    {
-      'q': 'Alıntı paylaşımı nasıl yapılır?',
-      'a':
-          'Okuma ekranında bir metin parçasını uzun basarak seçin, ardından "Alıntı Paylaş" seçeneğini kullanın. Alıntınız hikaye kapağıyla birlikte şık bir görsel olarak oluşturulur ve sosyal medyada paylaşabilirsiniz.',
-    },
-    // ── Yazma ──
-    {
-      'q': 'Hikaye nasıl yazılır?',
-      'a':
-          'Alt menüdeki "Yaz" butonuna tıklayarak yeni bir hikaye oluşturabilirsiniz. Hikayenize başlık, kapak resmi, kategori, etiketler ve karakter bilgileri ekleyin. Ardından "Normal Hikaye" veya "Sohbet Hikayesi" formatından birini seçerek bölümlerinizi yazmaya başlayın. Gelişmiş zengin metin editörü ile metninizi biçimlendirebilirsiniz.',
-    },
-    {
-      'q': 'Hikaye formatları nelerdir?',
-      'a':
-          'Codex iki ana hikaye formatı sunar:\n\n• Normal Hikaye: Geleneksel kitap tarzında bölümler yazma.\n• Sohbet Hikayesi: Mesajlaşma formatında hikaye anlatma (WhatsApp tarzı diyalog).\n\nHer iki formatta da bölüm ekleme, düzenleme ve yayınlama yapabilirsiniz.',
-    },
-    {
-      'q': 'Hikayeme ses notu ekleyebilir miyim?',
-      'a':
-          'Evet! Yazar olarak bölümlerinize ses notu ekleyebilirsiniz. Okuyucular bölümü okurken yazarın ses notunu dinleyebilirler. Bu özellik okuyucu-yazar bağını güçlendirir.',
-    },
-    // ── Hikaye Dünyası ──
-    {
-      'q': 'Hikaye Dünyası nedir?',
-      'a':
-          'Hikaye Dünyası, bir hikayenin evrenini detaylandırmanızı sağlayan özel bir bölümdür. Üç sekmesi vardır:\n\n• Karakterler: Hikayedeki karakterlerin profilleri, özellikleri ve ilişkileri.\n• Dünya & Sözlük: Hikayeye özgü terimler, mekanlar ve kavramlar.\n• Zaman Çizelgesi: Hikayedeki olayların kronolojik sıralaması.\n\nHikaye detay sayfasındaki "Hikaye Dünyasını Keşfet" butonuyla erişebilirsiniz.',
-    },
-    // ── Coin & Ekonomi ──
-    {
-      'q': 'Codex Coin nedir ve nasıl kazanılır?',
-      'a':
-          'Codex Coin, uygulama içi sanal para birimidir. Aşağıdaki yollarla kazanabilirsiniz:\n\n• Günlük giriş yapma\n• Hikaye okuma\n• Yorum yapma\n• Başarım rozeti kazanma\n• Liderlik tablosunda üst sıralarda yer alma\n\nAyrıca Coin Mağazası\'ndan Google Play üzerinden coin satın alabilirsiniz.',
-    },
-    {
-      'q': 'Kilitli bölümleri nasıl açarım?',
-      'a':
-          'Original serisi hikayelerinde bazı bölümler kilitli olabilir. Bu bölümleri coin harcayarak açabilirsiniz. Bir kilitli bölüme tıkladığınızda gerekli coin miktarı gösterilir. Yeterli bakiyeniz yoksa Coin Mağazası\'na yönlendirilirsiniz.',
-    },
-    {
-      'q': 'Yazarlar nasıl para kazanır?',
-      'a':
-          'Yazarlar, kilitli bölümlerinden elde edilen coin gelirlerinin bir kısmını gerçek paraya dönüştürebilirler. Cüzdan ekranınızda brüt kazancınızı, vergi kesintilerini ve net kazancınızı görebilirsiniz. Minimum tutara ulaştığınızda para çekme talebi oluşturabilirsiniz.',
-    },
-    {
-      'q': 'Yazarlara bahşiş verebilir miyim?',
-      'a':
-          'Evet! Okuma ekranında "Hediye" ikonuna tıklayarak yazara coin bahşiş gönderebilirsiniz. Yazarı desteklemenin harika bir yoludur.',
-    },
-    // ── Kütüphane & Geçmiş ──
-    {
-      'q': 'Hikaye nasıl kütüphaneye eklenir?',
-      'a':
-          'Bir hikayenin detay sayfasında "Kütüphaneye Ekle" butonuna tıklayarak hikayeyi kütüphanenize ekleyebilirsiniz. Kütüphaneniz iki bölümden oluşur: Okuma Listesi (kaydettiğiniz hikayeler) ve İndirilenler (çevrimdışı okuma için indirdiğiniz hikayeler).',
-    },
-    {
-      'q': 'Çevrimdışı okuma nasıl yapılır?',
-      'a':
-          'Hikaye detay sayfasındaki indirme butonuna tıklayarak hikayeyi cihazınıza kaydedebilirsiniz. İndirilen hikayeler internet bağlantısı olmadan da okunabilir. Kütüphane > İndirilenler sekmesinden indirdiğiniz tüm hikayelere erişebilirsiniz.',
-    },
-    {
-      'q': 'Okuma geçmişimi nereden görebilirim?',
-      'a':
-          'Sağ üst menüdeki çekmece (drawer) menüsünden "Okuma Geçmişi" seçeneğine tıklayarak okuduğunuz tüm hikayeleri, son kaldığınız bölümü ve okuma zamanınızı görebilirsiniz.',
-    },
-    // ── Podcast & Sesli İçerik ──
-    {
-      'q': 'Podcast Stüdyosu nedir?',
-      'a':
-          'Podcast Stüdyosu, hikayenizi sesli olarak kaydetmenizi sağlayan profesyonel bir araçtır. Ses kaydı yapabilir, duraklatabilir, marker ekleyebilir, hızı ayarlayabilir ve kaydınızı düzenleyebilirsiniz. Kaydedilen sesler hikayenizin bölümlerine sesli anlatım olarak eklenebilir.',
-    },
-    {
-      'q': 'Sesli hikaye (Narration) nasıl dinlenir?',
-      'a':
-          'Sesli anlatıma sahip bölümlerde, premium bir ses oynatıcı açılır. Karaoke tarzı metin takibi, ekolayzır, yer imi ekleme, hız kontrolü, uyku zamanlayıcı ve indirme gibi özellikler sunar.',
-    },
-    // ── Match Sistemi ──
-    {
-      'q': 'Match (Eşleşme) sistemi nedir?',
-      'a':
-          'Match, benzer okuma zevklerine sahip diğer okuyucularla eşleşmenizi sağlayan sosyal bir özelliktir. Tinder benzeri kaydırma arayüzüyle diğer kullanıcıları beğenebilir veya geçebilirsiniz. Karşılıklı beğeni olursa eşleşirsiniz ve doğrudan sohbet başlatabilirsiniz. Filtre ayarlarıyla tercih ettiğiniz tür ve dil kriterlerini belirleyebilirsiniz.',
-    },
-    // ── Topluluk ──
-    {
-      'q': 'Tartışmalar (Discussions) bölümü nedir?',
-      'a':
-          'Tartışmalar, topluluk üyelerinin hikayeler hakkında veya genel konularda gönderi paylaşabildiği bir forum alanıdır. Gönderi oluşturabilir, yorum yapabilir, beğenebilir ve başkalarının gönderilerine katılabilirsiniz.',
-    },
-    {
-      'q': 'Okuma Listeleri nasıl oluşturulur?',
-      'a':
-          'Profil sayfanızdan veya Keşfet bölümünden okuma listeleri oluşturabilirsiniz. Tematik listeler hazırlayarak diğer kullanıcılarla paylaşabilirsiniz (örn. "En İyi Fantastik Hikayeler").',
-    },
-    {
-      'q': 'Sohbet/Mesajlaşma nasıl çalışır?',
-      'a':
-          'Uygulama içi mesajlaşma ile diğer kullanıcılarla birebir sohbet edebilirsiniz. Ayrıca topluluk kanallarına (Channels) katılarak grup sohbetlerine dahil olabilirsiniz. Kanallar belirli konular etrafında organize edilir.',
-    },
-    // ── Liderlik Tablosu ──
-    {
-      'q': 'Liderlik Tablosu nasıl çalışır?',
-      'a':
-          'Liderlik Tablosu, yazarları çeşitli metriklere göre sıralar:\n\n• Kelime sayısı\n• Eser sayısı\n• Okunma sayısı\n• Bölüm sayısı\n• Değerlendirme puanı\n• Yorum sayısı\n• Takipçi sayısı\n\nFarklı metrikleri seçerek filtreleyebilirsiniz. İlk 3 kullanıcı podyumda özel olarak gösterilir.',
-    },
-    // ── Codex AI ──
-    {
-      'q': 'Codex AI nedir?',
-      'a':
-          'Codex AI, hikaye karakterleriyle yapay zeka destekli sohbet etmenizi sağlar. AI modeli doğrudan cihazınızda çalışır (Codex AI), internet gerektirmez ve verileriniz cihazınızdan çıkmaz. Karakter sohbetine hikaye detay sayfasından erişebilirsiniz.',
-    },
-    // ── Premium ──
-    {
-      'q': 'Premium üyelik ne avantajlar sunar?',
-      'a':
-          'Codex Premium aylık abonelik ile şu avantajları sağlar:\n\n• Reklamsız deneyim\n• Her ay 45 Codex Coin\n• Profilinizde ve yorumlarınızda özel premium rozeti\n\nAbonelik Google Play üzerinden yönetilir.',
-    },
-    // ── Hesap & Ayarlar ──
-    {
-      'q': 'Profil bilgilerimi nasıl değiştiririm?',
-      'a':
-          'Profil ekranınızda "Profili Düzenle" butonuna tıklayarak kullanıcı adınızı, biyografinizi, profil ve kapak fotoğrafınızı güncelleyebilirsiniz.',
-    },
-    {
-      'q': 'Uygulama dilini nasıl değiştiririm?',
-      'a':
-          'Profil > Ayarlar > Dil bölümünden uygulama dilini Türkçe, İngilizce veya diğer desteklenen diller arasında değiştirebilirsiniz.',
-    },
-    {
-      'q': 'Karanlık/Aydınlık modu nasıl değiştirilir?',
-      'a':
-          'Sağ üst menüdeki çekmece menüsünden tema değiştirme anahtarını kullanarak Gece Modu ve Gündüz Modu arasında geçiş yapabilirsiniz.',
-    },
-    {
-      'q': 'Bildirimler nasıl yönetilir?',
-      'a':
-          'Üst çubuktaki zil ikonundan bildirimlerinize ulaşabilirsiniz. Yeni takipçi, bölüm beğenisi, yorum ve eşleşme gibi olaylardan bildirim alırsınız.',
-    },
-    {
-      'q': 'Bir kullanıcıyı nasıl engellerim?',
-      'a':
-          'Engellemek istediğiniz kullanıcının profil sayfasına gidin ve menüden "Engelle" seçeneğini kullanın. Engellediğiniz kullanıcılar Ayarlar > Engellenen Kullanıcılar bölümünden yönetilebilir.',
-    },
-    {
-      'q': 'Hesabımı nasıl silerim?',
-      'a':
-          'Profil > Ayarlar > Hesap Yönetimi bölümünden hesabınızı kalıcı olarak silebilirsiniz. Silme işlemi için şifre doğrulaması gerekir. Bu işlem geri alınamaz ve tüm hikayeleriniz, yorumlarınız ve verileriniz kalıcı olarak silinir.',
-    },
-  ];
-
-  static const List<Map<String, String>> _faqEn = [
-    // ── Reading ──
-    {
-      'q': 'How do I read a story?',
-      'a':
-          'Tap on any story from the Home or Explore page. On the story detail page, tap "Read" to start reading. In the reading screen, you can customize font size, font type, line spacing, and reading theme (Light, Dark, Sepia, Paper).',
-    },
-    {
-      'q': 'How does text-to-speech (TTS) work?',
-      'a':
-          'In the reading screen, tap the speaker icon in the toolbar to activate Text-to-Speech mode. The app will read the chapter aloud to you. You can adjust reading speed and voice. Your progress is saved automatically.',
-    },
-    {
-      'q': 'How do I comment on a chapter?',
-      'a':
-          'Tap the comment icon at the bottom of the reading screen to write a comment about the chapter. You can also select a paragraph to leave an inline comment directly on that specific section.',
-    },
-    {
-      'q': 'How do I share a quote?',
-      'a':
-          'Long-press to select a text passage in the reading screen, then choose "Share Quote". Your quote is beautifully rendered with the story cover and can be shared on social media.',
-    },
-    // ── Writing ──
-    {
-      'q': 'How do I write a story?',
-      'a':
-          'Tap the "Write" button in the bottom menu to create a new story. Add a title, cover image, category, tags, and character info. Then choose between "Normal Story" or "Chat Story" format and start writing your chapters. The advanced rich text editor lets you format your text with various styles.',
-    },
-    {
-      'q': 'What story formats are available?',
-      'a':
-          'Codex offers two main story formats:\n\n• Normal Story: Write chapters in traditional book-style format.\n• Chat Story: Tell your story in messaging format (WhatsApp-style dialogue).\n\nYou can add, edit, and publish chapters in both formats.',
-    },
-    {
-      'q': 'Can I add voice notes to my story?',
-      'a':
-          'Yes! As an author, you can add voice notes to your chapters. Readers can listen to the author\'s voice note while reading. This feature strengthens the reader-author connection.',
-    },
-    // ── Story World ──
-    {
-      'q': 'What is Story World?',
-      'a':
-          'Story World is a special section that lets you detail a story\'s universe. It has three tabs:\n\n• Characters: Character profiles, traits, and relationships.\n• World & Glossary: Story-specific terms, locations, and concepts.\n• Timeline: Chronological ordering of events.\n\nAccess it via the "Explore Story World" button on the story detail page.',
-    },
-    // ── Coins & Economy ──
-    {
-      'q': 'What are Codex Coins and how do I earn them?',
-      'a':
-          'Codex Coins are the in-app virtual currency. You can earn them by:\n\n• Daily login\n• Reading stories\n• Leaving comments\n• Earning achievement badges\n• Ranking high on the Leaderboard\n\nYou can also purchase coins from the Coin Store via Google Play.',
-    },
-    {
-      'q': 'How do I unlock locked chapters?',
-      'a':
-          'Some chapters in Original series stories may be locked. You can unlock them by spending coins. When you tap a locked chapter, the required coin amount is displayed. If you don\'t have enough, you\'ll be directed to the Coin Store.',
-    },
-    {
-      'q': 'How do authors earn money?',
-      'a':
-          'Authors can convert a share of coin revenue from their locked chapters into real money. In your Wallet screen, you can see your gross earnings, tax deductions, and net earnings. Once you reach the minimum threshold, you can submit a withdrawal request.',
-    },
-    {
-      'q': 'Can I tip an author?',
-      'a':
-          'Yes! Tap the "Gift" icon in the reading screen to send a coin tip to the author. It\'s a great way to show your appreciation and support.',
-    },
-    // ── Library & History ──
-    {
-      'q': 'How do I add a story to my library?',
-      'a':
-          'On a story\'s detail page, tap the "Add to Library" button to save it. Your library has two sections: Reading List (saved stories) and Downloads (stories saved for offline reading).',
-    },
-    {
-      'q': 'How does offline reading work?',
-      'a':
-          'Tap the download button on the story detail page to save it to your device. Downloaded stories can be read without an internet connection. Access all your downloads from Library > Downloads tab.',
-    },
-    {
-      'q': 'Where can I see my reading history?',
-      'a':
-          'Open the drawer menu (top-right) and tap "Reading History" to see all the stories you\'ve read, the last chapter you were on, and when you read them.',
-    },
-    // ── Podcast & Audio ──
-    {
-      'q': 'What is the Podcast Studio?',
-      'a':
-          'The Podcast Studio is a professional tool that lets you record audio narration for your stories. You can record, pause, add markers, adjust speed, and edit your recordings. Saved audio can be attached to your story chapters as narration.',
-    },
-    {
-      'q': 'How do I listen to audio narrations?',
-      'a':
-          'Chapters with audio narration open a premium audio player featuring karaoke-style text tracking, an equalizer, bookmarking, speed control, sleep timer, and download options.',
-    },
-    // ── Match System ──
-    {
-      'q': 'What is the Match system?',
-      'a':
-          'Match is a social feature that connects you with readers who share similar reading tastes. Using a Tinder-like swipe interface, you can like or skip other users. When both users like each other, it\'s a match and you can start chatting. Use filter settings to set your preferred genre and language criteria.',
-    },
-    // ── Community ──
-    {
-      'q': 'What is the Discussions section?',
-      'a':
-          'Discussions is a community forum where members can post about stories or general topics. You can create posts, comment, like, and engage with others\' content.',
-    },
-    {
-      'q': 'How do Reading Lists work?',
-      'a':
-          'You can create reading lists from your profile or the Explore section. Build themed collections to share with other users (e.g., "Best Fantasy Stories").',
-    },
-    {
-      'q': 'How does chat/messaging work?',
-      'a':
-          'You can have one-on-one chats with other users using the in-app messaging feature. You can also join community Channels for group conversations organized around specific topics.',
-    },
-    // ── Leaderboard ──
-    {
-      'q': 'How does the Leaderboard work?',
-      'a':
-          'The Leaderboard ranks authors by various metrics:\n\n• Word count\n• Number of works\n• Read count\n• Chapter count\n• Rating score\n• Comment count\n• Follower count\n\nYou can filter by different metrics. The top 3 users are featured on a special podium.',
-    },
-    // ── Codex AI ──
-    {
-      'q': 'What is Codex AI?',
-      'a':
-          'Codex AI lets you chat with story characters using artificial intelligence. The AI model (Codex AI) runs entirely on your device, requires no internet, and your data never leaves your phone. Access character chat from the story detail page.',
-    },
-    // ── Premium ──
-    {
-      'q': 'What benefits does Premium membership offer?',
-      'a':
-          'Codex Premium monthly subscription provides:\n\n• Ad-free experience\n• 45 Codex Coins every month\n• Exclusive premium badge on your profile and comments\n\nSubscription is managed through Google Play.',
-    },
-    // ── Account & Settings ──
-    {
-      'q': 'How do I edit my profile?',
-      'a':
-          'On your profile screen, tap "Edit Profile" to update your username, bio, profile photo, and cover image.',
-    },
-    {
-      'q': 'How do I change the app language?',
-      'a':
-          'Go to Profile > Settings > Language to switch between Turkish, English, and other supported languages.',
-    },
-    {
-      'q': 'How do I switch between dark and light mode?',
-      'a':
-          'Use the theme toggle switch in the drawer menu (top-right) to switch between Dark Mode and Light Mode.',
-    },
-    {
-      'q': 'How do I manage notifications?',
-      'a':
-          'Tap the bell icon in the top bar to access your notifications. You\'ll receive notifications for new followers, chapter likes, comments, and matches.',
-    },
-    {
-      'q': 'How do I block a user?',
-      'a':
-          'Go to the user\'s profile and select "Block" from the menu. You can manage blocked users from Settings > Blocked Users.',
-    },
-    {
-      'q': 'How do I delete my account?',
-      'a':
-          'Go to Profile > Settings > Account Management to permanently delete your account. Password verification is required. This action cannot be undone and will permanently remove all your stories, comments, and data.',
-    },
-  ];
 }
 
 class _FaqTile extends StatefulWidget {

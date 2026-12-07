@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { ChapterReaderClient } from "@/components/ChapterReaderClient";
 import type { ContentBlock } from "@/lib/content-parser";
 import { SITE_URL } from "@/lib/firebase-config";
+import { getAuthorNameDisplay, getChapterTitleDisplay, getStoryTitleDisplay } from "@/lib/i18n/helpers";
+import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { getChapterBundle } from "@/lib/public-data";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 export const revalidate = 120;
 
@@ -12,35 +15,53 @@ export async function generateMetadata({
 }: {
   params: Promise<{ storyId: string; chapterId: string }>;
 }): Promise<Metadata> {
-  const { storyId, chapterId } = await params;
+  const [{ storyId, chapterId }, { locale, dict }] = await Promise.all([
+    params,
+    getRequestLocaleAndDict(),
+  ]);
+  const t = createServerTranslator(dict);
   const bundle = await getChapterBundle(storyId, chapterId);
   if (!bundle) {
     return {
-      title: "Bölüm Bulunamadı",
+      title: t("webChapterNotFound", "Chapter Not Found"),
       robots: { index: false, follow: false },
     };
   }
 
-  const { story, chapter } = bundle;
-  const title = `${chapter.title} — ${story.title}`;
+  const { story, chapter, currentIndex } = bundle;
+  const sTitle = getStoryTitleDisplay(story.title, t);
+  const cTitle = getChapterTitleDisplay(chapter.title, currentIndex, t);
+  const aName = getAuthorNameDisplay(story.authorName, t);
+  const title = `${cTitle} — ${sTitle}`;
   const description =
-    story.summary || `${story.title} · ${story.authorName} — Codex üzerinde oku.`;
+    story.summary ||
+    t("webReadOnCodexMeta", "{title} · {author} — Read on Codex.", {
+      title: sTitle,
+      author: aName,
+    });
   const canonical = `${SITE_URL}/read/${story.id}/${chapter.id}`;
+  const cleanDesc = description.slice(0, 160);
 
   return {
     title,
-    description: description.slice(0, 160),
+    description: cleanDesc,
     alternates: { canonical },
-    robots: story.isPublished
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
-    openGraph: {
+    // Auth-walled reader route: prevent thin-content indexing while keeping follow + rich social cards
+    robots: { index: false, follow: true },
+    openGraph: buildOpenGraph({
       type: "article",
       title,
-      description: description.slice(0, 160),
+      description: cleanDesc,
       url: canonical,
-      images: story.coverUrl ? [{ url: story.coverUrl, alt: title }] : undefined,
-    },
+      image: story.coverUrl,
+      imageAlt: title,
+      locale,
+    }),
+    twitter: buildTwitterCard({
+      title,
+      description: cleanDesc,
+      image: story.coverUrl,
+    }),
   };
 }
 
@@ -79,9 +100,15 @@ export default async function ReadChapterPage({
       key={chapter.id}
       storyId={story.id}
       storyTitle={story.title}
+      storySummary={story.summary}
       authorId={story.authorId}
       authorName={story.authorName}
+      storyFormat={story.storyFormat}
+      hasAudio={story.hasAudio}
       coAuthorIds={story.coAuthorIds ?? []}
+      coAuthorNames={story.coAuthorNames}
+      coAuthorColors={story.coAuthorColors}
+      coAuthorList={story.coAuthorList}
       isOriginal={story.isOriginal}
       freeChapters={story.freeChapters}
       chapterPrice={story.chapterPrice}
@@ -93,6 +120,8 @@ export default async function ReadChapterPage({
       initialBlocks={initialBlocks}
       hasPrivateContent={chapter.hasPrivateContent}
       isPaidLocked={requiresPaywall || chapter.isPaidLocked}
+      isPremiumOnly={chapter.isPremiumOnly === true}
+      authorNoteAudioUrl={chapter.authorNoteAudioUrl}
       isEndNode={chapter.isEndNode === true}
       options={requiresPaywall ? [] : chapter.options || []}
       chaptersList={chapters.map((c) => ({
@@ -100,7 +129,9 @@ export default async function ReadChapterPage({
         title: c.title,
         index: c.index,
         isPaidLocked: c.isPaidLocked,
+        isPremiumOnly: c.isPremiumOnly === true,
       }))}
+      storyCategories={story.categories}
       prevChapter={prevChapter ? { id: prevChapter.id, title: prevChapter.title } : null}
       nextChapter={nextChapter ? { id: nextChapter.id, title: nextChapter.title } : null}
       initialLikes={chapter.likes}

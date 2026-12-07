@@ -1,3 +1,4 @@
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,6 +16,7 @@ class AdminStatsTab extends StatefulWidget {
 }
 
 class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProviderStateMixin {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   bool _isLoading = true;
   bool _isRefreshing = false;
@@ -78,11 +80,11 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
       int discCount = 0;
       int codyCount = 0;
       try {
-        final discSnap = await _firestore.collection('discussion_posts').count().get();
+        final discSnap = await _firestore.collection('discussions').count().get();
         discCount = discSnap.count ?? 0;
       } catch (_) {}
       try {
-        final codySnap = await _firestore.collection('codys').count().get();
+        final codySnap = await _firestore.collection('story_teasers').count().get();
         codyCount = codySnap.count ?? 0;
       } catch (_) {}
 
@@ -123,7 +125,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           if (!authorAgg.containsKey(authorId)) {
             authorAgg[authorId] = {
               'uid': authorId,
-              'name': data['authorName'] ?? 'Bilinmeyen Yazar',
+              'name': data['authorName'] ?? (mounted ? AppLocalizations.of(context)?.unknownAuthorFallback : null) ?? '',
               'storiesCount': 0,
               'likes': 0,
               'comments': 0,
@@ -421,7 +423,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
             const CircularProgressIndicator(color: Colors.orange),
             const SizedBox(height: 16),
             Text(
-              'Gerçek Zamanlı Platform İstatistikleri Yükleniyor...',
+              l10n.adminStatsLoadingRealtime,
               style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
             ),
           ],
@@ -449,13 +451,13 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
               labelColor: Colors.orange,
               unselectedLabelColor: isDark ? Colors.white60 : Colors.black54,
               labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
-              tabs: const [
-                Tab(icon: Icon(Icons.dashboard_rounded, size: 18), text: 'Genel Bakış'),
-                Tab(icon: Icon(Icons.people_alt_rounded, size: 18), text: 'Lider Üyeler & Yazarlar'),
-                Tab(icon: Icon(Icons.auto_stories_rounded, size: 18), text: 'Popüler Hikayeler'),
-                Tab(icon: Icon(Icons.category_rounded, size: 18), text: 'Türler & Diller'),
-                Tab(icon: Icon(Icons.public_rounded, size: 18), text: 'Demografi & Konum'),
-                Tab(icon: Icon(Icons.security_rounded, size: 18), text: 'KVKK & Gizlilik'),
+              tabs: [
+                Tab(icon: const Icon(Icons.dashboard_rounded, size: 18), text: l10n.webAdminStatsOverview),
+                Tab(icon: const Icon(Icons.people_alt_rounded, size: 18), text: l10n.adminStatsTabLeaders),
+                Tab(icon: const Icon(Icons.auto_stories_rounded, size: 18), text: l10n.adminStatsTabPopularStories),
+                Tab(icon: const Icon(Icons.category_rounded, size: 18), text: l10n.adminStatsTabGenresLangs),
+                Tab(icon: const Icon(Icons.public_rounded, size: 18), text: l10n.adminStatsTabDemographics),
+                Tab(icon: const Icon(Icons.security_rounded, size: 18), text: l10n.adminStatsTabPrivacy),
               ],
             ),
           ),
@@ -504,7 +506,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'CANLI PLATFORM ANALİTİĞİ & METRİKLER',
+                  l10n.adminStatsBannerTitle,
                   style: GoogleFonts.outfit(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -513,7 +515,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                   ),
                 ),
                 Text(
-                  '100% Gerçek Firestore Sunucu Verileri • KVKK ve GDPR Uyumlu Anlık Toplama',
+                  l10n.adminStatsBannerSubtitle,
                   style: TextStyle(
                     fontSize: 11,
                     color: isDark ? Colors.white38 : Colors.black45,
@@ -531,7 +533,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.orange),
                   )
                 : Icon(Icons.refresh_rounded, color: isDark ? Colors.white70 : Colors.black87),
-            tooltip: 'Verileri Yenile',
+            tooltip: l10n.adminRefreshDataTooltip,
             onPressed: _isRefreshing ? null : _fetchStats,
           ),
         ],
@@ -564,65 +566,65 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                 childAspectRatio: childAspectRatio,
                 children: [
                   _buildKpiCard(
-                    title: 'TOPLAM KULLANICI',
+                    title: l10n.adminStatsTotalUsersUpper,
                     value: totalUsers.toString(),
-                    subtitle: 'Kayıtlı Profil',
+                    subtitle: l10n.adminStatsRegisteredProfiles,
                     icon: Icons.people_alt_rounded,
                     gradient: const [Color(0xFF3A88E9), Color(0xFF0052CC)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'TOPLAM HİKAYE',
+                    title: l10n.adminStatsTotalStoriesUpper,
                     value: totalStories.toString(),
-                    subtitle: 'Yayınlanan Eser',
+                    subtitle: l10n.adminStatsPublishedWorks,
                     icon: Icons.menu_book_rounded,
                     gradient: const [Color(0xFFFF9E00), Color(0xFFFF5400)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'TOPLAM OKUNMA',
+                    title: l10n.toplamOkunma1,
                     value: nf.format(totalReads),
-                    subtitle: 'Bölüm / Sayfa Görüntüleme',
+                    subtitle: l10n.adminStatsChapterViews,
                     icon: Icons.visibility_rounded,
                     gradient: const [Color(0xFF00C853), Color(0xFF1B5E20)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'TOPLAM BEĞENİ',
+                    title: l10n.totalLikes,
                     value: nf.format(totalLikes),
-                    subtitle: 'Okur Reaksiyonu',
+                    subtitle: l10n.adminStatsReaderReactions,
                     icon: Icons.favorite_rounded,
                     gradient: const [Color(0xFFFF1744), Color(0xFFB71C1C)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'YAZILAN BÖLÜM',
+                    title: l10n.adminStatsWrittenChaptersUpper,
                     value: totalChapters.toString(),
-                    subtitle: 'Hikaye Bölümü',
+                    subtitle: l10n.adminStatsStoryChapters,
                     icon: Icons.article_rounded,
                     gradient: const [Color(0xFF8E24AA), Color(0xFF4A148C)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'YORUM & GÖRÜŞ',
+                    title: l10n.adminStatsCommentsUpper,
                     value: totalComments.toString(),
-                    subtitle: 'Okur Yorumları',
+                    subtitle: l10n.adminStatsReaderComments,
                     icon: Icons.chat_bubble_rounded,
                     gradient: const [Color(0xFF00ACC1), Color(0xFF006064)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'TARTIŞMA KONUSU',
+                    title: l10n.adminStatsThreadsUpper,
                     value: totalDiscussions.toString(),
-                    subtitle: 'Topluluk Paylaşımı',
+                    subtitle: l10n.adminStatsCommunityPosts,
                     icon: Icons.forum_rounded,
                     gradient: const [Color(0xFFFF6D00), Color(0xFFDD2C00)],
                     isDark: isDark,
                   ),
                   _buildKpiCard(
-                    title: 'CODY\'S VİDEOLARI',
+                    title: l10n.adminStatsCodysUpper,
                     value: totalCodys.toString(),
-                    subtitle: 'Dikey Kitap Tanıtımı',
+                    subtitle: l10n.adminStatsVerticalPromos,
                     icon: Icons.video_library_rounded,
                     gradient: const [Color(0xFFD500F9), Color(0xFF651FFF)],
                     isDark: isDark,
@@ -664,7 +666,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'KULLANICI BAŞINA ORTALAMA OKUMA SÜRESİ',
+                        l10n.adminStatsAvgReadPerUserUpper,
                         style: GoogleFonts.outfit(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -674,7 +676,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${averageReadingTimeMinutes.toStringAsFixed(1)} Dakika / Kullanıcı',
+                        l10n.adminStatsMinsPerUser(averageReadingTimeMinutes.toStringAsFixed(1)),
                         style: GoogleFonts.outfit(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -781,57 +783,57 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildSectionHeader('🏆 EN ÇOK OKUYAN VE AKTİF OKURLAR (SÜRE & XP)', isDark),
+        _buildSectionHeader(l10n.adminStatsTopReadersHeader, isDark),
         const SizedBox(height: 12),
         _buildInteractiveUserGrid(
           users: topActiveUsers,
-          statLabel: 'Okuma',
-          getStatString: (u) => '${u['readingTime'] ?? 0} dk • ${u['xp'] ?? 0} XP',
+          statLabel: l10n.okumaStat,
+          getStatString: (u) => l10n.adminStatsActiveUserStat('${u['readingTime'] ?? 0}', '${u['xp'] ?? 0}'),
           icon: Icons.timer_rounded,
           iconColor: Colors.amber,
           isDark: isDark,
         ),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('👑 EN ÇOK TAKİP EDİLEN YAZARLAR', isDark),
+        _buildSectionHeader(l10n.adminStatsTopFollowedHeader, isDark),
         const SizedBox(height: 12),
         _buildInteractiveUserGrid(
           users: topFollowedUsers.map((e) {
             final d = e.data() as Map<String, dynamic>;
             return {
               'uid': e.id,
-              'name': d['name'] ?? d['displayName'] ?? 'Codex Yazarı',
+              'name': d['name'] ?? d['displayName'] ?? l10n.codexAuthor,
               'username': d['username'] ?? '',
               'profilePic': d['profilePic'] ?? d['photoURL'],
               'followers': d['stats']?['followers'] ?? d['followers'] ?? 0,
             };
           }).toList(),
-          statLabel: 'Takipçi',
-          getStatString: (u) => '${NumberFormat.compact().format(u['followers'] ?? 0)} Takipçi',
+          statLabel: l10n.writerFollowers,
+          getStatString: (u) => l10n.adminStatsFollowersCountFmt(NumberFormat.compact().format(u['followers'] ?? 0)),
           icon: Icons.people_outline_rounded,
           iconColor: Colors.blue,
           isDark: isDark,
         ),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('❤️ EN ÇOK BEĞENİ ALAN YAZARLAR', isDark),
+        _buildSectionHeader(l10n.adminStatsTopLikedWritersHeader, isDark),
         const SizedBox(height: 12),
         _buildInteractiveUserGrid(
           users: topLikedUsers,
-          statLabel: 'Beğeni',
-          getStatString: (u) => '${NumberFormat.compact().format(u['likes'] ?? 0)} Beğeni • ${u['storiesCount'] ?? 0} Kitap',
+          statLabel: l10n.begeniStat,
+          getStatString: (u) => l10n.adminStatsLikesBooksFmt(NumberFormat.compact().format(u['likes'] ?? 0), '${u['storiesCount'] ?? 0}'),
           icon: Icons.favorite_rounded,
           iconColor: Colors.red,
           isDark: isDark,
         ),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('💬 EN ÇOK YORUM ALAN YAZARLAR', isDark),
+        _buildSectionHeader(l10n.adminStatsTopCommentedWritersHeader, isDark),
         const SizedBox(height: 12),
         _buildInteractiveUserGrid(
           users: topCommentedUsers,
-          statLabel: 'Yorum',
-          getStatString: (u) => '${NumberFormat.compact().format(u['comments'] ?? 0)} Yorum',
+          statLabel: l10n.yorumStat,
+          getStatString: (u) => l10n.adminStatsCommentsCountFmt(NumberFormat.compact().format(u['comments'] ?? 0)),
           icon: Icons.chat_bubble_outline_rounded,
           iconColor: Colors.teal,
           isDark: isDark,
@@ -845,19 +847,19 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildSectionHeader('🔥 EN ÇOK OKUNAN HİKAYELER', isDark),
+        _buildSectionHeader(l10n.adminStatsTopReadStoriesHeader, isDark),
         const SizedBox(height: 12),
-        _buildInteractiveStoryList(topReadStories, 'views', 'Okunma', Icons.visibility_rounded, Colors.green, isDark),
+        _buildInteractiveStoryList(topReadStories, 'views', l10n.writerReads, Icons.visibility_rounded, Colors.green, isDark),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('💖 EN ÇOK BEĞENİLEN HİKAYELER', isDark),
+        _buildSectionHeader(l10n.adminStatsTopLikedStoriesHeader, isDark),
         const SizedBox(height: 12),
-        _buildInteractiveStoryList(topLikedStories, 'likes', 'Beğeni', Icons.favorite_rounded, Colors.red, isDark),
+        _buildInteractiveStoryList(topLikedStories, 'likes', l10n.begeniStat, Icons.favorite_rounded, Colors.red, isDark),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('✍️ EN ÇOK YORUM ALAN HİKAYELER', isDark),
+        _buildSectionHeader(l10n.adminStatsTopCommentedStoriesHeader, isDark),
         const SizedBox(height: 12),
-        _buildInteractiveStoryList(topCommentedStories, 'comments', 'Yorum', Icons.chat_rounded, Colors.teal, isDark),
+        _buildInteractiveStoryList(topCommentedStories, 'comments', l10n.yorumStat, Icons.chat_rounded, Colors.teal, isDark),
       ],
     );
   }
@@ -873,7 +875,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildSectionHeader('📚 HİKAYE KATEGORİ & TÜR DAĞILIMI', isDark),
+        _buildSectionHeader(l10n.adminStatsCategoryDistHeader, isDark),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(18),
@@ -904,7 +906,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                           ),
                         ),
                         Text(
-                          '${entry.value} Hikaye (%$pct)',
+                          l10n.adminStatsStoriesPctFmt('${entry.value}', pct),
                           style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.orange, fontSize: 13),
                         ),
                       ],
@@ -927,7 +929,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
         ),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('🌐 KULLANICI DİL TERCİHLERİ', isDark),
+        _buildSectionHeader(l10n.adminStatsUserLangHeader, isDark),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(18),
@@ -959,7 +961,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                           ),
                         ),
                         Text(
-                          '${entry.value} Kullanıcı (%$pct)',
+                          l10n.adminStatsUsersPctFmt('${entry.value}', pct),
                           style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blueAccent, fontSize: 13),
                         ),
                       ],
@@ -1017,33 +1019,33 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
               childAspectRatio: childAspectRatio,
               children: [
                 _buildKpiCard(
-                  title: 'ORTALAMA YAŞ',
-                  value: averageUserAge > 0 ? '${averageUserAge.toStringAsFixed(1)} Yaş' : 'Hesaplanıyor',
-                  subtitle: 'Demografik Ortalama',
+                  title: l10n.adminStatsAvgAgeUpper,
+                  value: averageUserAge > 0 ? l10n.adminStatsAgeYearsValue(averageUserAge.toStringAsFixed(1)) : l10n.adminStatsCalculating,
+                  subtitle: l10n.adminStatsDemoAvgSub,
                   icon: Icons.cake_rounded,
                   gradient: const [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
                   isDark: isDark,
                 ),
                 _buildKpiCard(
-                  title: 'CİNSİYET DAĞILIMI',
-                  value: '$kCount K / $eCount E',
-                  subtitle: 'Kadın / Erkek Üye',
+                  title: l10n.cinsiyetDagilimi,
+                  value: l10n.adminStatsGenderRatioShort('$kCount', '$eCount'),
+                  subtitle: l10n.adminStatsFemaleMaleSub,
                   icon: Icons.people_alt_rounded,
                   gradient: const [Color(0xFFFF416C), Color(0xFFFF4B2B)],
                   isDark: isDark,
                 ),
                 _buildKpiCard(
-                  title: 'EN ÇOK KULLANICI',
-                  value: topCity,
-                  subtitle: 'Lider Şehir & Bölge',
+                  title: l10n.adminStatsTopLocationUpper,
+                  value: topCity == 'Belirtilmemiş' ? l10n.notSpecified : topCity,
+                  subtitle: l10n.adminStatsLeadingCitySub,
                   icon: Icons.location_city_rounded,
                   gradient: const [Color(0xFF11998E), Color(0xFF38EF7D)],
                   isDark: isDark,
                 ),
                 _buildKpiCard(
-                  title: 'TAM PROFİL ORANI',
-                  value: '%$completionPct',
-                  subtitle: '$completedProfilesCount / $totalUsers Tamamlandı',
+                  title: l10n.adminStatsFullProfileUpper,
+                  value: '$completionPct%',
+                  subtitle: l10n.adminStatsCompletedOfTotalFmt('$completedProfilesCount', '$totalUsers'),
                   icon: Icons.verified_user_rounded,
                   gradient: const [Color(0xFFF7971E), Color(0xFFFFD200)],
                   isDark: isDark,
@@ -1054,22 +1056,22 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
         ),
         const SizedBox(height: 28),
 
-        _buildSectionHeader('🎂 YAŞ GRUBU DAĞILIMI (KVKK UYUMLU GRUPLANDIRILMIŞ)', isDark),
+        _buildSectionHeader(l10n.adminStatsAgeDistHeader, isDark),
         const SizedBox(height: 12),
         _buildSimpleBarChart(ageGroupCounts, totalUsers, Colors.purpleAccent, isDark),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('👥 CİNSİYET DAĞILIMI (ANONİM BEYAN)', isDark),
+        _buildSectionHeader(l10n.adminStatsGenderDistHeader, isDark),
         const SizedBox(height: 12),
         _buildSimpleBarChart(genderCounts, totalUsers, Colors.pinkAccent, isDark),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('🏙️ ŞEHİR & BÖLGE DAĞILIMI', isDark),
+        _buildSectionHeader(l10n.adminStatsCityDistHeader, isDark),
         const SizedBox(height: 12),
         _buildSimpleBarChart(cityCounts, totalUsers, Colors.tealAccent, isDark),
         const SizedBox(height: 32),
 
-        _buildSectionHeader('🌍 ÜLKE DAĞILIMI', isDark),
+        _buildSectionHeader(l10n.ulkeDagilimi, isDark),
         const SizedBox(height: 12),
         _buildSimpleBarChart(countryCounts, totalUsers, Colors.blueAccent, isDark),
       ],
@@ -1114,7 +1116,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'KVKK & GDPR GİZLİLİK VE VERİ GÜVENLİĞİ',
+                          l10n.adminStatsPrivacyHeading,
                           style: GoogleFonts.outfit(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1122,9 +1124,9 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          '6698 Sayılı Kişisel Verilerin Korunması Kanunu Uyumluluk Beyanı',
-                          style: TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.w600),
+                        Text(
+                          l10n.adminStatsPrivacySubheading,
+                          style: const TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -1136,26 +1138,26 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
               const SizedBox(height: 16),
               _buildKvkkPoint(
                 icon: Icons.lock_outline_rounded,
-                title: 'Hassas Kişisel Veriler Korunmaktadır',
-                description: 'Kullanıcıların şifreleri, kimlik bilgileri, ödeme detayları veya özel mesajlaşmaları hiçbir istatistik tablosunda veya yöneticilere açık panellerde yer almaz.',
+                title: l10n.adminStatsPrivacy1Title,
+                description: l10n.adminStatsPrivacy1Desc,
                 isDark: isDark,
               ),
               _buildKvkkPoint(
                 icon: Icons.pie_chart_outline_rounded,
-                title: 'Anonim ve Toplulaştırılmış Veri İlkesi',
-                description: 'Yaş, cinsiyet, coğrafi konum ve dil dağılımı gibi demografik veriler doğrudan bireyleri hedef almayacak şekilde yalnızca toplu yüzde ve sayısal hacim olarak işlenir.',
+                title: l10n.adminStatsPrivacy2Title,
+                description: l10n.adminStatsPrivacy2Desc,
                 isDark: isDark,
               ),
               _buildKvkkPoint(
                 icon: Icons.account_circle_outlined,
-                title: 'Açık Rıza ve Kamusal Profil Bilgileri',
-                description: 'Liderlik tablolarında ve yazar listelerinde yalnızca kullanıcıların kendi istekleriyle platformda kamuya açık paylaştıkları kullanıcı adı, rozetler ve yayınlanmış hikaye istatistikleri görüntülenir.',
+                title: l10n.adminStatsPrivacy3Title,
+                description: l10n.adminStatsPrivacy3Desc,
                 isDark: isDark,
               ),
               _buildKvkkPoint(
                 icon: Icons.shield_outlined,
-                title: 'Sıfır Sahte / Bot Veri İlkesi',
-                description: 'Platformdaki tüm okunma, beğeni, yorum ve takipçi sayıları gerçek kullanıcı etkileşimlerinden sunucu seviyesinde doğrulanarak hesaplanır. Sahte bot verisi barındırılmaz.',
+                title: l10n.adminStatsPrivacy4Title,
+                description: l10n.adminStatsPrivacy4Desc,
                 isDark: isDark,
               ),
             ],
@@ -1243,7 +1245,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
-          child: Text('Henüz veri bulunmuyor.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
+          child: Text(l10n.adminStatsNoDataYet, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
         ),
       );
     }
@@ -1266,7 +1268,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           itemBuilder: (context, index) {
             final user = users[index];
             final uid = user['uid'] as String? ?? '';
-            final name = user['name'] as String? ?? 'Codex Kullanıcısı';
+            final name = user['name'] as String? ?? l10n.adminStatsCodexUserFallback;
             final username = user['username'] as String? ?? '';
             final pic = user['profilePic'] as String?;
             final statStr = getStatString(user);
@@ -1383,7 +1385,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Profili Gör',
+                            l10n.profiliGor,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -1421,7 +1423,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
-          child: Text('Henüz hikaye bulunmuyor.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
+          child: Text(l10n.adminStatsNoStoriesYet, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
         ),
       );
     }
@@ -1443,8 +1445,8 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
         itemBuilder: (context, index) {
           final data = stories[index].data() as Map<String, dynamic>;
           final storyId = stories[index].id;
-          final title = data['title'] ?? 'İsimsiz Hikaye';
-          final authorName = data['authorName'] ?? 'Bilinmeyen Yazar';
+          final title = data['title'] ?? l10n.isimsizHikaye;
+          final authorName = data['authorName'] ?? l10n.bilinmeyenYazar;
           final authorId = data['authorId'] ?? '';
           final coverUrl = data['coverUrl'] ?? data['imageUrl'] ?? '';
           final statValue = (data['stats']?[statKey] as num? ?? 0).toInt();
@@ -1500,7 +1502,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
             subtitle: InkWell(
               onTap: authorId.isNotEmpty ? () => _navigateToUserProfile(authorId) : null,
               child: Text(
-                'Yazar: $authorName',
+                l10n.adminStatsAuthorColon(authorName),
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.orange.shade400,
@@ -1538,7 +1540,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  tooltip: 'Hikayeyi Aç',
+                  tooltip: l10n.adminStatsOpenStoryTooltip,
                   color: isDark ? Colors.white60 : Colors.black54,
                   onPressed: () => _navigateToStory(storyId, title, coverUrl),
                 ),
@@ -1557,7 +1559,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('✨ SON KATILAN TOPLULUK ÜYELERİ', isDark),
+        _buildSectionHeader(l10n.adminStatsRecentMembersHeader, isDark),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
@@ -1569,11 +1571,11 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           child: Column(
             children: recentUsers.map((user) {
               final uid = user['uid'] as String? ?? '';
-              final name = user['name'] as String? ?? 'Yeni Üye';
+              final name = user['name'] as String? ?? l10n.adminStatsNewMemberFallback;
               final username = user['username'] as String? ?? '';
               final pic = user['profilePic'] as String?;
               final createdAt = user['createdAt'];
-              String joinedStr = 'Yeni';
+              String joinedStr = l10n.newNotif;
 
               if (createdAt is Timestamp) {
                 final date = createdAt.toDate();
@@ -1644,7 +1646,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
           borderRadius: BorderRadius.circular(16),
         ),
         child: Center(
-          child: Text('Veri bulunamadı.', style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
+          child: Text(l10n.noDataFound, style: TextStyle(color: isDark ? Colors.white54 : Colors.black54)),
         ),
       );
     }
@@ -1681,7 +1683,7 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
                       ),
                     ),
                     Text(
-                      '${entry.value} (%$pct)',
+                      l10n.adminStatsPctCount('${entry.value}', pct),
                       style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 12),
                     ),
                   ],
@@ -1706,22 +1708,22 @@ class _AdminStatsTabState extends State<AdminStatsTab> with SingleTickerProvider
 
   String _formatLanguageName(String code) {
     switch (code.toLowerCase()) {
-      case 'tr': return '🇹🇷 Türkçe (tr)';
-      case 'en': return '🇬🇧 İngilizce (en)';
-      case 'de': return '🇩🇪 Almanca (de)';
-      case 'fr': return '🇫🇷 Fransızca (fr)';
-      case 'es': return '🇪🇸 İspanyolca (es)';
-      case 'it': return '🇮🇹 İtalyanca (it)';
-      case 'pt': return '🇵🇹 Portekizce (pt)';
-      case 'ru': return '🇷🇺 Rusça (ru)';
-      case 'ar': return '🇸🇦 Arapça (ar)';
-      case 'zh': return '🇨🇳 Çince (zh)';
-      case 'ja': return '🇯🇵 Japonca (ja)';
-      case 'ko': return '🇰🇷 Korece (ko)';
-      case 'hi': return '🇮🇳 Hintçe (hi)';
-      case 'az': return '🇦🇿 Azerbaycanca (az)';
-      case 'uz': return '🇺🇿 Özbekçe (uz)';
-      case 'kk': return '🇰🇿 Kazakça (kk)';
+      case 'tr': return l10n.langNameTurkishCode;
+      case 'en': return l10n.langNameEnglishCode;
+      case 'de': return l10n.langNameGermanCode;
+      case 'fr': return l10n.langNameFrenchCode;
+      case 'es': return l10n.langNameSpanishCode;
+      case 'it': return l10n.langNameItalianCode;
+      case 'pt': return l10n.langNamePortugueseCode;
+      case 'ru': return l10n.langNameRussianCode;
+      case 'ar': return l10n.langNameArabicCode;
+      case 'zh': return l10n.langNameChineseCode;
+      case 'ja': return l10n.langNameJapaneseCode;
+      case 'ko': return l10n.langNameKoreanCode;
+      case 'hi': return l10n.langNameHindiCode;
+      case 'az': return l10n.langNameAzerbaijaniCode;
+      case 'uz': return l10n.langNameUzbekCode;
+      case 'kk': return l10n.langNameKazakhCode;
       default: return '🌐 ${code.toUpperCase()}';
     }
   }

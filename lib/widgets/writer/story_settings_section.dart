@@ -7,6 +7,7 @@ class StorySettingsSection extends StatelessWidget {
   final bool isOriginal;
   final bool isMature;
   final int freeChapters;
+  final bool canEditOriginal;
   final Function(bool) onOriginalChanged;
   final Function(bool) onMatureChanged;
   final Function(int) onFreeChaptersChanged;
@@ -17,6 +18,7 @@ class StorySettingsSection extends StatelessWidget {
     required this.isOriginal,
     required this.isMature,
     required this.freeChapters,
+    this.canEditOriginal = false,
     required this.onOriginalChanged,
     required this.onMatureChanged,
     required this.onFreeChaptersChanged,
@@ -40,101 +42,103 @@ class StorySettingsSection extends StatelessWidget {
           borderColor: t.borderSubtle,
           child: Column(
             children: [
-              Row(
-                children: [
+              if (canEditOriginal) ...[
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: t.signalCoral.withValues(alpha: 0.14),
+                        borderRadius:
+                            BorderRadius.circular(FolioMetrics.innerRadius),
+                      ),
+                      child: Icon(Icons.diamond_outlined,
+                          color: t.signalCoral, size: 19),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.codexOriginals,
+                            style: FolioTypography.body(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.inkPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.isStoryPaidQuestion,
+                            style: FolioTypography.body(
+                                fontSize: 12, color: t.inkSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: isOriginal,
+                      activeThumbColor: t.signalCoral,
+                      onChanged: onOriginalChanged,
+                    ),
+                  ],
+                ),
+                if (isOriginal) ...[
+                  const SizedBox(height: 12),
+                  Divider(color: t.borderSubtle, thickness: FolioMetrics.hairline),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.freeChaptersCountLabel,
+                        style: FolioTypography.body(color: t.inkPrimary),
+                      ),
+                      FolioMonoBadge(
+                        label: "$freeChapters",
+                        backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                        textColor: t.signalCoral,
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: freeChapters.toDouble(),
+                    min: 1,
+                    max: 10,
+                    divisions: 9,
+                    activeColor: t.signalCoral,
+                    onChanged: (v) => onFreeChaptersChanged(v.toInt()),
+                  ),
                   Container(
-                    width: 36,
-                    height: 36,
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: t.signalCoral.withValues(alpha: 0.14),
+                      color: t.petrolTeal.withValues(alpha: 0.1),
                       borderRadius:
                           BorderRadius.circular(FolioMetrics.innerRadius),
+                      border: Border.all(
+                        color: t.petrolTeal.withValues(alpha: 0.35),
+                        width: FolioMetrics.hairline,
+                      ),
                     ),
-                    child: Icon(Icons.diamond_outlined,
-                        color: t.signalCoral, size: 19),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Text(
-                          l10n.codexOriginals,
-                          style: FolioTypography.body(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: t.inkPrimary,
+                        Icon(Icons.info_outline, color: t.petrolTeal, size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            l10n.codexOriginalsFreeChaptersInfo,
+                            style: FolioTypography.body(
+                                fontSize: 12, color: t.petrolTeal),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.isStoryPaidQuestion,
-                          style: FolioTypography.body(
-                              fontSize: 12, color: t.inkSecondary),
                         ),
                       ],
                     ),
                   ),
-                  Switch(
-                    value: isOriginal,
-                    activeThumbColor: t.signalCoral,
-                    onChanged: onOriginalChanged,
-                  ),
                 ],
-              ),
-              if (isOriginal) ...[
                 const SizedBox(height: 12),
                 Divider(color: t.borderSubtle, thickness: FolioMetrics.hairline),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.freeChaptersCountLabel,
-                      style: FolioTypography.body(color: t.inkPrimary),
-                    ),
-                    FolioMonoBadge(
-                      label: "$freeChapters",
-                      backgroundColor: t.signalCoral.withValues(alpha: 0.14),
-                      textColor: t.signalCoral,
-                    ),
-                  ],
-                ),
-                Slider(
-                  value: freeChapters.toDouble(),
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  activeColor: t.signalCoral,
-                  onChanged: (v) => onFreeChaptersChanged(v.toInt()),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: t.petrolTeal.withValues(alpha: 0.1),
-                    borderRadius:
-                        BorderRadius.circular(FolioMetrics.innerRadius),
-                    border: Border.all(
-                      color: t.petrolTeal.withValues(alpha: 0.35),
-                      width: FolioMetrics.hairline,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline, color: t.petrolTeal, size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.codexOriginalsFreeChaptersInfo,
-                          style: FolioTypography.body(
-                              fontSize: 12, color: t.petrolTeal),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
-              const SizedBox(height: 12),
-              Divider(color: t.borderSubtle, thickness: FolioMetrics.hairline),
               Row(
                 children: [
                   Container(

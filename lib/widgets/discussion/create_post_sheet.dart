@@ -212,7 +212,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
           children: [
             CodexAvatar(
               imageUrl: _userPhotoUrl,
-              name: FirebaseAuth.instance.currentUser?.displayName ?? 'Okur',
+              name: FirebaseAuth.instance.currentUser?.displayName ?? l10n.birOkur,
               radius: 22,
             ),
             const SizedBox(width: 12),

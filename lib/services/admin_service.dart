@@ -132,7 +132,7 @@ class AdminService {
   Future<void> deleteUser(String userId) async {
     final currentAuthUid = _auth.currentUser?.uid;
     if (userId == currentAuthUid) {
-      throw Exception('Kendi yönetici hesabınızı silemezsiniz.');
+      throw Exception('You cannot delete your own admin account.');
     }
     // Cloud Functions (onUserDelete) diğer temizlikleri yapacaktır.
     await _firestore.collection('users').doc(userId).delete();
@@ -520,6 +520,47 @@ class AdminService {
     });
   }
 
+  /// Sends an immediate diagnostic test push to the admin's own device (or targetUserId)
+  /// and returns exact token count & FCM delivery diagnostics.
+  Future<Map<String, dynamic>> sendTestPushNotification({
+    String? targetUserId,
+  }) async {
+    final result = await FirebaseFunctions.instance
+        .httpsCallable('sendTestPushNotification')
+        .call({
+      if (targetUserId != null && targetUserId.trim().isNotEmpty)
+        'targetUserId': targetUserId.trim(),
+    });
+    return Map<String, dynamic>.from((result.data as Map?) ?? {});
+  }
+
+  /// Triggers the multilingual smart curiosity push engine (either self-test or full wave).
+  Future<Map<String, dynamic>> triggerSmartCuriosityCampaign({
+    bool targetSelfOnly = false,
+    bool force = false,
+    int? intervalHours,
+  }) async {
+    final result = await FirebaseFunctions.instance
+        .httpsCallable('triggerSmartCuriosityCampaign')
+        .call({
+      'targetSelfOnly': targetSelfOnly,
+      'force': force,
+      if (intervalHours != null) 'intervalHours': intervalHours,
+    });
+    return Map<String, dynamic>.from((result.data as Map?) ?? {});
+  }
+
+  Future<void> updateSmartNotificationConfig({
+    bool? enabled,
+    int? intervalHours,
+  }) async {
+    await _firestore.collection('app_config').doc('smart_notifications').set({
+      if (enabled != null) 'enabled': enabled,
+      if (intervalHours != null) 'intervalHours': intervalHours,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
 
   Future<void> cleanupInvalidFeaturedStories(String language, List<String> currentIds) async {
     List<String> idsToProcess = currentIds;
@@ -564,53 +605,70 @@ class AdminService {
   }
 
   Future<void> approveWithdrawal(
-      String requestId, String userId, double amountTL) async {
-    if (amountTL <= 0 || userId.trim().isEmpty) {
-      throw Exception("Geçersiz ödeme talebi.");
+    String requestId,
+    String userId,
+    double amountTL, {
+    String? transferRef,
+    String? adminNote,
+  }) async {
+    if (requestId.trim().isEmpty) {
+      throw Exception("Invalid payout request.");
     }
-    int coinAmount = (amountTL / 0.5).round();
-    await _firestore.runTransaction((transaction) async {
-      DocumentReference requestRef =
-          _firestore.collection('withdrawal_requests').doc(requestId);
-      DocumentSnapshot reqSnapshot = await transaction.get(requestRef);
-      if (!reqSnapshot.exists) throw Exception("Talep bulunamadı!");
-      if (reqSnapshot.get('status') != 'pending') return;
-
-      DocumentReference userRef = _firestore.collection('users').doc(userId);
-      DocumentSnapshot userSnapshot = await transaction.get(userRef);
-      if (!userSnapshot.exists) throw Exception("Kullanıcı yok!");
-      int currentCoins =
-          ((userSnapshot.data() as Map<String, dynamic>?)?['codexCoins'] as num?)
-                  ?.toInt() ??
-              0;
-      if (currentCoins < coinAmount) {
-        throw Exception("Yetersiz coin bakiyesi ($currentCoins < $coinAmount)");
-      }
-      transaction.update(userRef, {'codexCoins': currentCoins - coinAmount});
-      transaction.update(requestRef,
-          {'status': 'paid', 'processedAt': FieldValue.serverTimestamp()});
+    final res = await FirebaseFunctions.instance
+        .httpsCallable('processWithdrawalRequest')
+        .call({
+      'requestId': requestId.trim(),
+      'action': 'approve',
+      if (transferRef != null && transferRef.trim().isNotEmpty)
+        'transferRef': transferRef.trim(),
+      if (adminNote != null && adminNote.trim().isNotEmpty)
+        'adminNote': adminNote.trim(),
     });
+    final data = res.data as Map?;
+    if (data?['success'] != true) {
+      throw Exception("Withdrawal approval failed.");
+    }
   }
 
-  Future<void> rejectWithdrawal(String id) async {
-    await _firestore
-        .collection('withdrawal_requests')
-        .doc(id)
-        .update({'status': 'rejected'});
+  Future<void> rejectWithdrawal(String id, {String? reason}) async {
+    final res = await FirebaseFunctions.instance
+        .httpsCallable('processWithdrawalRequest')
+        .call({
+      'requestId': id.trim(),
+      'action': 'reject',
+      if (reason != null && reason.trim().isNotEmpty)
+        'adminNote': reason.trim(),
+    });
+    final data = res.data as Map?;
+    if (data?['success'] != true) {
+      throw Exception("Withdrawal rejection failed.");
+    }
   }
 
   Future<void> approveVerification(String userId) async {
-    await _firestore
-        .collection('users')
-        .doc(userId)
-        .update({'isVerified': true, 'verificationRequested': false});
+    await Future.wait([
+      _firestore
+          .collection('users')
+          .doc(userId)
+          .update({'isVerified': true, 'verificationRequested': false}),
+      _firestore
+          .collection('user_stats')
+          .doc(userId)
+          .set({'isVerified': true}, SetOptions(merge: true)),
+    ]);
   }
 
   Future<void> approveWriterSubscription(String userId) async {
-    await _firestore
-        .collection('users')
-        .doc(userId)
-        .update({'isSubscribedAuthor': true, 'subscriptionRequested': false});
+    await Future.wait([
+      _firestore
+          .collection('users')
+          .doc(userId)
+          .update({'isSubscribedAuthor': true, 'subscriptionRequested': false}),
+      _firestore
+          .collection('user_stats')
+          .doc(userId)
+          .set({'isSubscribedAuthor': true}, SetOptions(merge: true)),
+    ]);
   }
 
   Future<void> rejectWriterSubscription(String userId) async {
@@ -634,7 +692,7 @@ class AdminService {
       updatedIds.remove(storyId);
     } else {
       if (updatedIds.length >= 5) {
-        throw Exception("VİTRİNE EN FAZLA 5 KİTAP KOYABİLİRSİNİZ.");
+        throw Exception("YOU CAN ONLY ADD 5 BOOKS TO SHOWCASE.");
       }
       updatedIds.add(storyId);
       isAdded = true;

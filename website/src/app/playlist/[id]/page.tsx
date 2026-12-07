@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StoryCard } from "@/components/StoryCard";
 import { getFirestoreDoc } from "@/lib/firestore-rest";
+import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { normalizeStory } from "@/lib/public-data";
+import { SITE_URL } from "@/lib/firebase-config";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 import { Story } from "@/lib/types";
 
 export const revalidate = 120;
@@ -13,14 +16,42 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
+  const [{ id }, { locale, dict }] = await Promise.all([
+    params,
+    getRequestLocaleAndDict(),
+  ]);
+  const t = createServerTranslator(dict);
   const doc =
     (await getFirestoreDoc(`featured_playlists/${encodeURIComponent(id)}`)) ||
     (await getFirestoreDoc(`reading_lists/${encodeURIComponent(id)}`));
-  if (!doc || doc.data.isPublic === false) return { title: "Liste Bulunamadı" };
+  if (!doc || doc.data.isPublic === false) {
+    return {
+      title: t("webListNotFound", "List Not Found"),
+      robots: { index: false, follow: false },
+    };
+  }
+  const title = String(
+    doc.data.title || doc.data.name || t("webReadingList", "Reading List")
+  );
+  const description = String(
+    doc.data.description ||
+      t("webCuratedStoryList", "Curated story list on Codex")
+  ).slice(0, 160);
+  const canonical = `${SITE_URL}/playlist/${encodeURIComponent(id)}`;
+  const cover = String(doc.data.coverUrl || "").trim() || null;
+
   return {
-    title: String(doc.data.title || doc.data.name || "Okuma Listesi"),
-    description: String(doc.data.description || "Codex küratörlü hikaye listesi"),
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: buildOpenGraph({
+      title,
+      description,
+      url: canonical,
+      image: cover,
+      locale,
+    }),
+    twitter: buildTwitterCard({ title, description, image: cover }),
   };
 }
 
@@ -29,7 +60,8 @@ export default async function PlaylistDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { dict }] = await Promise.all([params, getRequestLocaleAndDict()]);
+  const t = createServerTranslator(dict);
   const doc =
     (await getFirestoreDoc(`featured_playlists/${encodeURIComponent(id)}`)) ||
     (await getFirestoreDoc(`reading_lists/${encodeURIComponent(id)}`));
@@ -37,9 +69,11 @@ export default async function PlaylistDetailPage({
     notFound();
   }
 
-  const title = String(doc.data.title || doc.data.name || "Okuma Listesi");
+  const title = String(doc.data.title || doc.data.name || t("webReadingList", "Reading List"));
   const description = String(doc.data.description || "");
-  const curator = String(doc.data.curator || doc.data.creatorName || "Codex Editörü");
+  const curator = String(
+    doc.data.curator || doc.data.creatorName || t("editorPicksDefaultCurator", "Codex Editors")
+  );
   const storyIds = Array.isArray(doc.data.storyIds)
     ? (doc.data.storyIds as unknown[]).map(String).filter(Boolean).slice(0, 40)
     : [];
@@ -55,11 +89,16 @@ export default async function PlaylistDetailPage({
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       <div className="folio-bento p-6 sm:p-8 space-y-3">
-        <span className="folio-badge folio-badge-petrol">KOLEKSİYON / LİSTE</span>
+        <span className="folio-badge folio-badge-petrol">
+          {t("webCollectionListBadge", "COLLECTION / LIST")}
+        </span>
         <h1 className="folio-display text-3xl font-bold">{title}</h1>
         {description && <p className="text-sm text-ink-secondary max-w-2xl">{description}</p>}
-        <p className="folio-mono text-xs text-ink-muted">
-          KÜRATÖR: {curator} · {stories.length} HİKAYE
+        <p className="folio-mono text-xs text-ink-muted uppercase">
+          {t("webCuratorStoriesCount", "CURATOR: {curator} · {count} STORIES", {
+            curator,
+            count: stories.length,
+          })}
         </p>
       </div>
 
@@ -71,9 +110,11 @@ export default async function PlaylistDetailPage({
         </div>
       ) : (
         <div className="folio-bento p-10 text-center space-y-3">
-          <p className="text-sm text-ink-muted">Bu listede henüz yayınlanmış hikaye yok.</p>
+          <p className="text-sm text-ink-muted">
+            {t("webNoPublishedStoriesInList", "No published stories in this list yet.")}
+          </p>
           <Link href="/explore" className="folio-btn folio-btn-coral">
-            Keşfet&apos;e Dön
+            {t("webBackToExplore", "Back to Explore")}
           </Link>
         </div>
       )}

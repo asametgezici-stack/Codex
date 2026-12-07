@@ -1,10 +1,10 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'notification_service.dart';
 import 'smart_notification_translations.dart';
 
 /// 🧠 Smart Retention & Curiosity Push Notification Service
@@ -19,48 +19,14 @@ class SmartRetentionNotificationService {
   static const String _prefEnabled = 'smart_notif_retention_enabled';
 
   static const String channelId = 'codex_retention_reminders';
-  static const String channelName = 'Codex Okuma Hatırlatıcıları & Öneriler';
+  static const String channelName = 'Codex Reading Reminders & Picks';
   static const String channelDescription =
-      'Günlük okuma serileri, yarım kalan hikayeler ve sürükleyici edebi kancalar.';
+      'Daily reading streaks, unfinished stories, and engaging literary hooks.';
 
-  static final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
-  static bool _isPluginInitialized = false;
-
-  /// Ensures FlutterLocalNotificationsPlugin is initialized (safe to call in background isolates)
+  /// Ensures local notification channel & tap routing are initialized via shared NotificationService.
   static Future<void> _ensureInitialized() async {
-    if (_isPluginInitialized) return;
-
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const darwinSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: darwinSettings,
-    );
-
-    await _localNotifications.initialize(initSettings);
-
-    final androidImplementation =
-        _localNotifications.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-
-    if (androidImplementation != null) {
-      const channel = AndroidNotificationChannel(
-        channelId,
-        channelName,
-        description: channelDescription,
-        importance: Importance.high,
-      );
-      await androidImplementation.createNotificationChannel(channel);
-    }
-
-    _isPluginInitialized = true;
+    // Shared plugin & channels are managed centrally in NotificationService
+    // so local retention notifications never overwrite foreground/push tap handlers.
   }
 
   /// Records when the user opens the application.
@@ -200,8 +166,8 @@ class SmartRetentionNotificationService {
 
     await _showLocalNotification(
       id: 9999,
-      title: customTitle ?? (content?.title ?? '🔥 Okuma serin sönmek üzere!'),
-      body: customBody ?? (content?.body ?? 'Bugünkü serini korumak için 5 dakikalık bir hikaye molası ver.'),
+      title: customTitle ?? (content?.title ?? '🔥 Your reading streak is about to expire!'),
+      body: customBody ?? (content?.body ?? 'Take a 5-minute story break today to keep your streak alive.'),
       payload: content?.payload ?? 'codex://home',
     );
   }
@@ -318,27 +284,10 @@ class SmartRetentionNotificationService {
     required String body,
     String? payload,
   }) async {
-    final androidDetails = AndroidNotificationDetails(
-      channelId,
-      channelName,
-      channelDescription: channelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
-      styleInformation: BigTextStyleInformation(body),
-    );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    await _localNotifications.show(
-      id,
-      title,
-      body,
-      NotificationDetails(android: androidDetails, iOS: iosDetails),
+    await NotificationService.showLocalRetentionNotification(
+      id: id,
+      title: title,
+      body: body,
       payload: payload,
     );
   }

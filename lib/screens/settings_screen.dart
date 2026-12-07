@@ -11,8 +11,9 @@ import '../widgets/skeleton/skeleton_loaders.dart';
 
 import 'wallet_screen.dart';
 import 'admin_screen.dart';
-import 'auth_screen.dart';
 import 'blocked_users_screen.dart';
+import '../utils/codex_links.dart';
+import '../widgets/common/app_version_badge.dart';
 import 'legal_disclosure_screen.dart';
 import '../services/settings_service.dart';
 import '../services/user_session_stream.dart';
@@ -38,8 +39,14 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _service = SettingsService();
 
-  void _showTextDialog(BuildContext context, String title, String content) {
+  void _showTextDialog(
+    BuildContext context,
+    String title,
+    String content, {
+    String? webUrl,
+  }) {
     final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -71,8 +78,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
         actions: [
+          if (webUrl != null)
+            TextButton.icon(
+              onPressed: () => CodexLinks.openExternal(webUrl),
+              icon: Icon(Icons.open_in_new_rounded, size: 15, color: t.signalCoral),
+              label: Text(
+                l10n.openOnWebBtn,
+                style: FolioTypography.body(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: t.signalCoral,
+                ),
+              ),
+            ),
           FolioTactileButton(
-            label: AppLocalizations.of(context)!.close.toUpperCase(),
+            label: l10n.close.toUpperCase(),
             height: 38,
             variant: FolioButtonVariant.tonalSurface,
             onPressed: () => Navigator.pop(ctx),
@@ -82,23 +102,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _logout(BuildContext context) async {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => AuthScreen(
-          isDarkMode: Theme.of(context).brightness == Brightness.dark,
-          toggleTheme: () {},
-        ),
-      ),
-      (route) => false,
-    );
-    Future.delayed(const Duration(milliseconds: 150), () => _service.logout());
+  Future<void> _logout(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    await _service.logout();
+    if (navigator.mounted) {
+      navigator.popUntil((route) => route.isFirst);
+    }
   }
 
   void _startDeleteProcess(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    final isTr = l10n.localeName == 'tr';
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -129,9 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              isTr
-                  ? 'Not: Aktif App Store veya Google Play aboneliğiniz varsa hesap silme işlemi aboneliği otomatik iptal etmez; mağaza abonelik ayarlarından ayrıca iptal edilmelidir.'
-                  : 'Note: If you have an active App Store or Google Play subscription, deleting your account does not automatically cancel it. Please cancel it separately in your store subscription settings.',
+              l10n.settingsDeleteStoreNote,
               style: FolioTypography.body(
                 fontSize: 12,
                 height: 1.45,
@@ -191,7 +203,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showSocialDeleteConfirmation(BuildContext context, Set<String> providers) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    final isTr = l10n.localeName == 'tr';
     final isApple = providers.contains('apple.com');
     bool isLoading = false;
     String? errorMessage;
@@ -219,13 +230,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isTr
-                    ? (isApple
-                        ? 'Hesabınızı kalıcı olarak silmek için Apple kimliğinizi doğrulayın.'
-                        : 'Hesabınızı kalıcı olarak silmek için Google hesabınızı doğrulayın.')
-                    : (isApple
-                        ? 'Verify with Sign in with Apple to permanently delete your account.'
-                        : 'Verify with your Google account to permanently delete your account.'),
+                isApple
+                    ? l10n.settingsDeleteReauthApple
+                    : l10n.settingsDeleteReauthGoogle,
                 style: FolioTypography.body(
                   fontSize: 14,
                   color: t.inkSecondary,
@@ -277,9 +284,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       } catch (e) {
                         setState(() {
                           isLoading = false;
-                          errorMessage = isTr
-                              ? 'Doğrulama veya silme başarısız: $e'
-                              : 'Verification or deletion failed: $e';
+                          errorMessage = l10n.settingsVerificationDeleteFailed(e.toString());
                         });
                       }
                     },
@@ -595,15 +600,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.privacy_tip_outlined,
                   iconColor: Colors.blueGrey,
                   title: l10n.privacyPolicyTitle,
+                  subtitle: CodexLinks.privacyUrl,
                   isDark: isDark,
-                  onTap: () => _showTextDialog(context, l10n.privacyPolicyTitle, l10n.privacyPolicyContent),
+                  onTap: () => _showTextDialog(
+                    context,
+                    l10n.privacyPolicyTitle,
+                    l10n.privacyPolicyContent,
+                    webUrl: CodexLinks.privacyUrl,
+                  ),
                 ),
                 _buildSettingTile(
                   icon: Icons.article_outlined,
                   iconColor: Colors.blueGrey,
                   title: l10n.termsOfUseTitle,
+                  subtitle: CodexLinks.termsUrl,
                   isDark: isDark,
-                  onTap: () => _showTextDialog(context, l10n.termsOfUseTitle, l10n.termsOfUseContent),
+                  onTap: () => _showTextDialog(
+                    context,
+                    l10n.termsOfUseTitle,
+                    l10n.termsOfUseContent,
+                    webUrl: CodexLinks.termsUrl,
+                  ),
+                ),
+                _buildSettingTile(
+                  icon: Icons.rule_rounded,
+                  iconColor: Colors.teal,
+                  title: l10n.webRules,
+                  subtitle: CodexLinks.rulesUrl,
+                  isDark: isDark,
+                  onTap: () => CodexLinks.openExternal(CodexLinks.rulesUrl),
+                ),
+                _buildSettingTile(
+                  icon: Icons.language_rounded,
+                  iconColor: Colors.deepOrange,
+                  title: l10n.codexWebPromoTitle,
+                  subtitle: l10n.codexWebPromoDesc,
+                  isDark: isDark,
+                  onTap: () => CodexLinks.openExternal(CodexLinks.baseUrl),
                 ),
               ], isDark),
               _buildSectionTitle(l10n.account, isDark),
@@ -699,7 +732,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WritingMarathonScreen())),
                 ),
               ], isDark),
-              const SizedBox(height: 40),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: () => CodexLinks.openExternal(CodexLinks.baseUrl),
+                    child: Text(
+                      CodexLinks.domain,
+                      style: FolioTypography.mono(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: context.folio.inkMuted.withValues(alpha: 0.78),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      '·',
+                      style: TextStyle(
+                        color: context.folio.inkMuted.withValues(alpha: 0.5),
+                      ),
+                    ),
+                  ),
+                  const AppVersionBadge(
+                    showBuildByDefault: false,
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.zero,
+                    fontSize: 11,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 36),
             ],
           );
         },

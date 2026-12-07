@@ -277,7 +277,7 @@ class _ChannelMemberDrawerState extends State<ChannelMemberDrawer> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user['name'] ?? user['username'] ?? 'Unknown',
+                      user['name'] ?? user['username'] ?? AppLocalizations.of(context)!.statusUnknown,
                       style: FolioTypography.body(
                         color: isOnline ? t.inkPrimary : t.inkSecondary,
                         fontWeight: FontWeight.w700,

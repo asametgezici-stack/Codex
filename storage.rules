@@ -100,8 +100,8 @@ service firebase.storage {
 
     match /story_worlds/{storyId}/{allPaths=**} {
       allow read: if true;
-      allow create, update: if isSignedIn() && isValidImage(10 * 1024 * 1024);
-      allow delete: if isAdminToken();
+      allow create: if isSignedIn() && isValidImage(10 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
     }
 
     match /story_teasers_media/{allPaths=**} {
@@ -152,8 +152,8 @@ service firebase.storage {
 
     match /stories/{storyId}/chapters/{chapterId}/{fileName} {
       allow read: if true;
-      allow create, update: if isSignedIn() && isValidAudio(50 * 1024 * 1024);
-      allow delete: if isAdminToken();
+      allow create: if isSignedIn() && isValidAudio(50 * 1024 * 1024);
+      allow update, delete: if isAdminToken();
     }
 
     // Private Chat & Channel Media (Authenticated Reads Only)

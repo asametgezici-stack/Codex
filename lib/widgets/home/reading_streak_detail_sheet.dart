@@ -224,7 +224,7 @@ class ReadingStreakDetailSheet extends StatelessWidget {
                       ),
                     ),
                     FolioMonoBadge(
-                      label: l10n.localeName == 'tr' ? "%$percent" : "$percent%",
+                      label: l10n.percentValueLabel(percent.toString()),
                       backgroundColor: t.signalCoral.withValues(alpha: 0.14),
                       textColor: t.signalCoral,
                       borderColor: t.signalCoral.withValues(alpha: 0.3),

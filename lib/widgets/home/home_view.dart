@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/audio_player_provider.dart';
+import '../../providers/home_extended_providers.dart';
 import '../../providers/home_provider.dart';
 import '../../screens/discover_feed_screen.dart';
 import '../../screens/narration_player_screen.dart';
@@ -19,6 +20,7 @@ import '../../services/firestore_helper.dart';
 import '../../services/hive_cache_service.dart';
 import '../../services/podcast_service.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../../utils/category_helper.dart';
 import '../../utils/firestore_constants.dart';
 import '../author_avatar.dart';
 import '../banner_ad_widget.dart';
@@ -27,14 +29,19 @@ import '../continue_reading_card.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
 import 'animated_cody_button.dart';
+import 'book_of_the_week_card.dart';
 import 'cinematic_home_slider.dart';
+import 'codys_mini_reels_strip.dart';
 import 'community_quote_card.dart';
 import 'compact_story_list.dart';
 import 'editorial_synopsis_shelf.dart';
+import 'featured_playlists_section.dart';
 import 'folio_dispatch_grid.dart';
+import 'home_catalog_grid_section.dart';
 import 'home_genre_chips_bar.dart';
 import 'home_section.dart';
 import 'interactive_duet_spotlight.dart';
+import 'mood_discovery_section.dart';
 import 'numbered_ranking_section.dart';
 import 'reading_streak_card.dart';
 import 'section_divider.dart';
@@ -144,6 +151,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final popularStoriesFuture = ref.watch(popularStoriesProvider.future);
     final freshAuthorsFuture = ref.watch(freshAuthorsStoriesProvider.future);
     final hiddenGemsFuture = ref.watch(waitingToBeDiscoveredProvider.future);
+    final latestStoriesFuture = ref.watch(homeLatestStoriesProvider.future);
+    final audioStoriesFuture = ref.watch(homeAudioStoriesProvider.future);
+    final interactiveStoriesFuture =
+        ref.watch(homeInteractiveStoriesProvider.future);
+    final shortReadsFuture = ref.watch(homeShortReadsProvider.future);
+    final categoryShelves =
+        ref.watch(homeCategoryShelvesProvider).asData?.value ?? const [];
     final storiesOfTheDayFuture = _firstNonEmpty(
       ref.watch(storiesOfTheDayProvider.future),
       ref.watch(editorsChoiceProvider.future),
@@ -180,6 +194,14 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 ref.invalidate(editorsChoiceProvider);
                 ref.invalidate(completedStoriesProvider);
                 ref.invalidate(originalStoriesProvider);
+                ref.invalidate(homeLatestStoriesProvider);
+                ref.invalidate(homeAudioStoriesProvider);
+                ref.invalidate(homeInteractiveStoriesProvider);
+                ref.invalidate(homeShortReadsProvider);
+                ref.invalidate(homeBookOfTheWeekProvider);
+                ref.invalidate(homeCategoryShelvesProvider);
+                ref.invalidate(homeTeasersProvider);
+                ref.invalidate(homeCatalogInitialProvider);
               },
               child: CustomScrollView(
                 controller: _scrollController,
@@ -192,7 +214,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     ),
                   ),
 
-                  // ─── Module 1: Neo-Swiss Command Filter Bar ───
+                  // ─── 1. Above-the-Fold Cinematic Layered Hero Stage ───
+                  if (isSecVisible('hero_slider')) ...[
+                    const SliverToBoxAdapter(child: CinematicHomeSlider()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  // ─── 2. Neo-Swiss Command Genre Filter Bar ───
                   if (isSecVisible('genre_chips')) ...[
                     SliverToBoxAdapter(
                       child: HomeGenreChipsBar(
@@ -202,14 +230,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           if (cat == 'trending') {
                             _scrollToTrending();
                           } else if (cat.startsWith('format:')) {
-                            final isTr = l10n.localeName == 'tr';
                             final title = switch (cat) {
                               'format:audio' => l10n.audioStory,
                               'format:interactive' => l10n.formatInteractive,
-                              _ => isTr ? 'Roman & Metin' : 'Fiction & Text',
+                              _ => l10n.homeViewFictionAndText,
                             };
                             if (!context.mounted) return;
-      Navigator.push(
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (c) => SearchScreen(
@@ -220,7 +247,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             );
                           } else if (cat != 'all') {
                             if (!context.mounted) return;
-      Navigator.push(
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (c) => SearchScreen(
@@ -235,7 +262,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SliverToBoxAdapter(child: SizedBox(height: 14)),
                   ],
 
-                  // ─── Module 2: Continue Reading + Writers of the Day ───
+                  // ─── 3. Continue Reading ───
                   if (isSecVisible('continue_reading')) ...[
                     SliverToBoxAdapter(
                       child: _buildContinueReadingSection(
@@ -245,67 +272,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         l10n,
                       ),
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 8)),
-                  ],
-                  if (isSecVisible('writers_of_the_day')) ...[
-                    SliverToBoxAdapter(
-                      child: _buildWritersSection(
-                        context,
-                        ref,
-                        headerColor,
-                        l10n,
-                      ),
-                    ),
                     const SliverToBoxAdapter(child: SizedBox(height: 14)),
                   ],
 
-                  // ─── Module 3: Split-Stage Editorial Hero Carousel ───
-                  if (isSecVisible('hero_slider')) ...[
-                    const SliverToBoxAdapter(child: CinematicHomeSlider()),
-                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
-                  ],
-
-                  // ─── Cody's High-Contrast Entrance + Interactive/Duet Lab + Quote ───
-                  if (isSecVisible('cody_button')) ...[
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: AnimatedCodyButton(
-                          title: l10n.codyTitle,
-                          subtitle: l10n.codySubtitle,
-                          onTap: () {
-                            if (!context.mounted) return;
-      Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const DiscoverFeedScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
-                  ],
-
-                  if (isSecVisible('interactive_duet')) ...[
-                    const SliverToBoxAdapter(
-                      child: InteractiveDuetSpotlight(),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 10)),
-                  ],
-                  if (isSecVisible('daily_quote')) ...[
-                    const SliverToBoxAdapter(child: CommunityQuoteCard()),
-                    const SliverToBoxAdapter(
-                      child: SectionDivider(
-                        style: SectionDividerStyle.gradientLine,
-                        verticalPadding: 14,
-                      ),
-                    ),
-                  ],
-
-                  // ─── Module 5: Top 10 Ranked Trend List ───
+                  // ─── 4. Dark Cinematic Top 10 Stage ───
                   if (isSecVisible('numbered_ranking')) ...[
                     SliverToBoxAdapter(
                       key: _trendingSectionKey,
@@ -316,15 +286,159 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         onLongPress: _showStorySummaryPopup,
                       ),
                     ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                  ],
+
+                  // ─── 5. Discover by Mood — 6 Atmospheric Visual Gradient Cards ───
+                  const SliverToBoxAdapter(child: MoodDiscoverySection()),
+                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                  // ─── 6. Freshly Updated / Newly Published ───
+                  SliverToBoxAdapter(
+                    child: HomeSection(
+                      title: l10n.homeFreshlyUpdated,
+                      subtitle: l10n.homeFreshlyUpdatedSub,
+                      future: latestStoriesFuture,
+                      headerColor: headerColor,
+                      dynamicWidth: dynamicWidth,
+                      onLongPress: _showStorySummaryPopup,
+                      hideWhenEmpty: true,
+                      onSeeAll: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SearchScreen(
+                            initialFilterTitle: l10n.homeFreshlyUpdated,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                  // ─── 7. Book of the Week — Editorial Magazine Spotlight ───
+                  SliverToBoxAdapter(
+                    child: BookOfTheWeekCard(
+                      onLongPress: _showStorySummaryPopup,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                  // ─── 8. Writers of the Day ───
+                  if (isSecVisible('writers_of_the_day')) ...[
+                    SliverToBoxAdapter(
+                      child: _buildWritersSection(
+                        context,
+                        ref,
+                        headerColor,
+                        l10n,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  // ─── 9. Codex Picks ───
+                  if (isSecVisible('codex_picks')) ...[
+                    SliverToBoxAdapter(
+                      child: HomeSection(
+                        title: l10n.codexPicks,
+                        future: smartRecsFuture,
+                        headerColor: headerColor,
+                        dynamicWidth: dynamicWidth,
+                        onLongPress: _showStorySummaryPopup,
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  // ─── 10. Live Cody's 9:16 Visual Quote Mini-Reels + Entrance CTA ───
+                  if (isSecVisible('cody_button')) ...[
+                    const SliverToBoxAdapter(child: CodysMiniReelsStrip()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: AnimatedCodyButton(
+                          title: l10n.codyTitle,
+                          subtitle: l10n.codySubtitle,
+                          onTap: () {
+                            if (!context.mounted) return;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const DiscoverFeedScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  // ─── 11. Audio Stories Studio — Dark Petrol Contrast Band ───
+                  if (isSecVisible('interactive_duet')) ...[
+                    SliverToBoxAdapter(
+                      child: HomeSection(
+                        title: l10n.homeAudioStudioTitle,
+                        subtitle: l10n.homeAudioStudioSub,
+                        future: audioStoriesFuture,
+                        headerColor: headerColor,
+                        dynamicWidth: dynamicWidth,
+                        onLongPress: _showStorySummaryPopup,
+                        variant: 'petrol',
+                        hideWhenEmpty: true,
+                        onSeeAll: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SearchScreen(
+                              initialQuery: 'format:audio',
+                              initialFilterTitle: l10n.audioStory,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+
+                    // ─── 12. Choose Your Path — Interactive Stories Shelf ───
+                    SliverToBoxAdapter(
+                      child: HomeSection(
+                        title: l10n.homeInteractiveShelfTitle,
+                        subtitle: l10n.homeInteractiveShelfSub,
+                        future: interactiveStoriesFuture,
+                        headerColor: headerColor,
+                        dynamicWidth: dynamicWidth,
+                        onLongPress: _showStorySummaryPopup,
+                        hideWhenEmpty: true,
+                        onSeeAll: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SearchScreen(
+                              initialQuery: 'format:interactive',
+                              initialFilterTitle: l10n.formatInteractive,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                    const SliverToBoxAdapter(
+                      child: InteractiveDuetSpotlight(),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                  ],
+
+                  // ─── 13. Quote of the Day & Banner Ad 1 ───
+                  if (isSecVisible('daily_quote')) ...[
+                    const SliverToBoxAdapter(child: CommunityQuoteCard()),
                     const SliverToBoxAdapter(
                       child: SectionDivider(
-                        style: SectionDividerStyle.dottedLine,
+                        style: SectionDividerStyle.gradientLine,
                         verticalPadding: 14,
                       ),
                     ),
                   ],
-
-                  // ─── Natural Breathing Pause: Zero-Layout-Shift Bento Ad Slot 1 ───
                   if (isSecVisible('banner_ad_1')) ...[
                     SliverToBoxAdapter(
                       child: BannerAdWidget(
@@ -340,20 +454,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   ],
 
-                  // ─── Module 6: Codex Picks + Editorial Dossier + Bento + Streak + Ad 2 + Dual-Deck + Fresh ───
-                  if (isSecVisible('codex_picks')) ...[
-                    SliverToBoxAdapter(
-                      child: HomeSection(
-                        title: l10n.codexPicks,
-                        future: smartRecsFuture,
-                        headerColor: headerColor,
-                        dynamicWidth: dynamicWidth,
-                        onLongPress: _showStorySummaryPopup,
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  // ─── 14. Featured Curated Playlists & Stories of the Day ───
+                  if (isSecVisible('featured_playlists')) ...[
+                    const SliverToBoxAdapter(child: FeaturedPlaylistsSection()),
+                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   ],
-
                   if (isSecVisible('stories_of_the_day')) ...[
                     SliverToBoxAdapter(
                       child: EditorialSynopsisShelf(
@@ -379,6 +484,21 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SliverToBoxAdapter(child: SizedBox(height: 18)),
                   ],
 
+                  // ─── 15. Quick Reads — Finish in One Sitting ───
+                  SliverToBoxAdapter(
+                    child: HomeSection(
+                      title: l10n.homeQuickReadsTitle,
+                      subtitle: l10n.homeQuickReadsSub,
+                      future: shortReadsFuture,
+                      headerColor: headerColor,
+                      dynamicWidth: dynamicWidth,
+                      onLongPress: _showStorySummaryPopup,
+                      hideWhenEmpty: true,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 18)),
+
+                  // ─── 16. Waiting to be Discovered (Staggered Duo) ───
                   if (isSecVisible('staggered_duo')) ...[
                     SliverToBoxAdapter(
                       child: StaggeredDuoSection(
@@ -388,14 +508,42 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         onLongPress: _showStorySummaryPopup,
                       ),
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
                   ],
 
+                  // ─── 17. Auto-Generated Top Populated Genre Shelves ───
+                  for (int i = 0; i < categoryShelves.length; i++) ...[
+                    SliverToBoxAdapter(
+                      child: HomeSection(
+                        title: l10n.homeMoreInGenre(
+                          CategoryHelper.getTranslatedCategory(
+                            context,
+                            categoryShelves[i].category,
+                          ),
+                        ),
+                        future: Future.value(categoryShelves[i].stories),
+                        headerColor: headerColor,
+                        dynamicWidth: dynamicWidth,
+                        onLongPress: _showStorySummaryPopup,
+                        variant: i == 1 ? 'dark' : 'light',
+                        onSeeAll: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => SearchScreen(
+                              initialCategory: categoryShelves[i].category,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                  ],
+
+                  // ─── 18. Reading Streak & Banner Ad 2 ───
                   if (isSecVisible('reading_streak')) ...[
                     const SliverToBoxAdapter(child: ReadingStreakCard()),
                     const SliverToBoxAdapter(child: SizedBox(height: 14)),
                   ],
-
                   if (isSecVisible('banner_ad_2')) ...[
                     SliverToBoxAdapter(
                       child: BannerAdWidget(
@@ -411,6 +559,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SliverToBoxAdapter(child: SizedBox(height: 18)),
                   ],
 
+                  // ─── 19. Completed Stories & Fresh Authors ───
                   if (isSecVisible('completed_stories')) ...[
                     SliverToBoxAdapter(
                       child: FolioDispatchGrid(
@@ -424,7 +573,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     ),
                     const SliverToBoxAdapter(child: SizedBox(height: 18)),
                   ],
-
                   if (isSecVisible('fresh_authors')) ...[
                     SliverToBoxAdapter(
                       child: CompactStoryList(
@@ -435,7 +583,15 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         headerColor: headerColor,
                       ),
                     ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 22)),
                   ],
+
+                  // ─── 20. Interactive Explore Full Catalog Grid + Load More ───
+                  SliverToBoxAdapter(
+                    child: HomeCatalogGridSection(
+                      onLongPress: _showStorySummaryPopup,
+                    ),
+                  ),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 112)),
                 ],

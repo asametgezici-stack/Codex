@@ -56,7 +56,8 @@ export function AuthGateGuard() {
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("next")
           : null;
-      const target = next && next.startsWith("/") ? next : "/";
+      const target =
+        next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
       router.replace(target);
     }
   }, [

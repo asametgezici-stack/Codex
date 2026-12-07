@@ -9,13 +9,13 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   increment,
   limit,
   orderBy,
   query,
-  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -33,6 +33,7 @@ import {
   Coins,
   Crown,
   DollarSign,
+  Flag,
   Hash,
   LayoutDashboard,
   Megaphone,
@@ -53,7 +54,18 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { AdminStoreTab } from "@/components/AdminStoreTab";
+import { useI18n } from "@/components/LocaleProvider";
+import { UserBadges } from "@/components/UserBadges";
+import { isActivePremiumUser } from "@/lib/auth-helpers";
+import {
+  computeWorstCaseMarginPctTR,
+  DEFAULT_ECONOMY_CONFIG,
+  EconomyConfig,
+  normalizeEconomyConfig,
+} from "@/lib/economy-config";
 import { db, functions } from "@/lib/firebase-client";
+import { formatLocaleNumber, getTranslatedCategory } from "@/lib/i18n/helpers";
 
 type AdminTab =
   | "dashboard"
@@ -68,9 +80,11 @@ type AdminTab =
   | "quotes"
   | "popups"
   | "feedback"
+  | "reports"
+  | "store"
   | "config";
 
-type UserFilterMode = "all" | "pioneers" | "pinned" | "verified" | "admins";
+type UserFilterMode = "all" | "pioneers" | "pinned" | "verified" | "premium" | "admins";
 
 const FEATURED_LANGUAGES = [
   { code: "tr", label: "Türkçe" },
@@ -88,12 +102,11 @@ const FEATURED_LANGUAGES = [
 
 const HOME_SECTION_KEYS = [
   "hero_slider",
-  "community_ticker",
   "genre_chips",
   "reading_streak",
   "writers_of_the_day",
   "continue_reading",
-  "spotlight_story",
+  "cody_button",
   "interactive_duet",
   "daily_quote",
   "featured_playlists",
@@ -101,23 +114,17 @@ const HOME_SECTION_KEYS = [
   "staggered_duo",
   "banner_ad_1",
   "stories_of_the_day",
-  "category_browser",
   "completed_stories",
   "codex_picks",
-  "narrated_stories",
   "fresh_authors",
-  "random_stories",
-  "codex_originals",
   "banner_ad_2",
-  "young_adult",
-  "new_adult",
-  "adult_stories",
 ];
 
 type DocRow = Record<string, unknown> & { id: string };
 
 export default function AdminConsolePage() {
   const { user, isAdmin, loading } = useAuth();
+  const { locale, t } = useI18n();
   const [tab, setTab] = useState<AdminTab>("dashboard");
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -134,6 +141,10 @@ export default function AdminConsolePage() {
   const [quotes, setQuotes] = useState<DocRow[]>([]);
   const [popups, setPopups] = useState<DocRow[]>([]);
   const [feedbacks, setFeedbacks] = useState<DocRow[]>([]);
+  const [reportsList, setReportsList] = useState<DocRow[]>([]);
+  const [reportFilter, setReportFilter] = useState<"pending" | "all">("pending");
+  const [discussionsCount, setDiscussionsCount] = useState(0);
+  const [codysCount, setCodysCount] = useState(0);
   const [generalCfg, setGeneralCfg] = useState<Record<string, unknown>>({});
   const [homeSections, setHomeSections] = useState<Record<string, boolean>>({});
 
@@ -146,7 +157,9 @@ export default function AdminConsolePage() {
   const [coinModalUser, setCoinModalUser] = useState<DocRow | null>(null);
   const [coinGiftAmount, setCoinGiftAmount] = useState(50);
   const [directNotifUser, setDirectNotifUser] = useState<{ uid: string; name: string } | null>(null);
-  const [directNotifTitle, setDirectNotifTitle] = useState("Codex Yönetici Mesajı");
+  const [directNotifTitle, setDirectNotifTitle] = useState(() =>
+    t("webAdminMessageDefaultTitle", "Codex Admin Message")
+  );
   const [directNotifBody, setDirectNotifBody] = useState("");
 
   // Stats sub-view
@@ -180,10 +193,22 @@ export default function AdminConsolePage() {
   const [popupLang, setPopupLang] = useState("all");
 
   // Bulk Notification & Feedback
-  const [notifTitle, setNotifTitle] = useState("Codex Duyuru");
+  const [notifTitle, setNotifTitle] = useState(() =>
+    t("webAnnouncementDefaultTitle", "Codex Announcement")
+  );
   const [notifMsg, setNotifMsg] = useState("");
-  const [notifLang, setNotifLang] = useState("tr");
+  const [adBannerTitleDraft, setAdBannerTitleDraft] = useState("");
+  const [adBannerDescDraft, setAdBannerDescDraft] = useState("");
+  const [adBannerImgDraft, setAdBannerImgDraft] = useState("");
+  const [adBannerTargetDraft, setAdBannerTargetDraft] = useState("");
+  const [notifLang, setNotifLang] = useState("all");
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [smartNotifCfg, setSmartNotifCfg] = useState<Record<string, unknown>>({
+    enabled: true,
+    intervalHours: 36,
+  });
+  const [pushDiagMsg, setPushDiagMsg] = useState("");
+  const [economyDraft, setEconomyDraft] = useState<EconomyConfig>(DEFAULT_ECONOMY_CONFIG);
 
   // Config
   const [maintenanceMsgDraft, setMaintenanceMsgDraft] = useState("");
@@ -202,12 +227,17 @@ export default function AdminConsolePage() {
         qSnap,
         popSnap,
         fbSnap,
+        repSnap,
+        discCountSnap,
+        codyCountSnap,
         genSnap,
         secSnap,
+        smartSnap,
+        econSnap,
       ] = await Promise.all([
         getDocs(query(collection(db, "users"), limit(300))),
         getDocs(query(collection(db, "stories"), orderBy("stats.views", "desc"), limit(100))),
-        getDocs(query(collection(db, "store_sales"), orderBy("timestamp", "desc"), limit(80))),
+        getDocs(query(collection(db, "purchases"), orderBy("createdAt", "desc"), limit(120))),
         getDocs(query(collection(db, "withdrawal_requests"), orderBy("requestedAt", "desc"), limit(80))),
         getDocs(query(collection(db, "users"), where("verificationRequested", "==", true))),
         getDocs(query(collection(db, "users"), where("subscriptionRequested", "==", true))),
@@ -216,8 +246,15 @@ export default function AdminConsolePage() {
         getDocs(query(collection(db, "daily_quotes"), limit(40))),
         getDocs(query(collection(db, "app_popups"), orderBy("createdAt", "desc"), limit(30))),
         getDocs(query(collection(db, "user_feedback"), orderBy("createdAt", "desc"), limit(60))),
+        getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(120))).catch(() =>
+          getDocs(query(collection(db, "reports"), limit(120))).catch(() => null)
+        ),
+        getCountFromServer(collection(db, "discussions")).catch(() => null),
+        getCountFromServer(collection(db, "story_teasers")).catch(() => null),
         getDoc(doc(db, "app_config", "general")),
         getDoc(doc(db, "app_config", "home_sections")),
+        getDoc(doc(db, "app_config", "smart_notifications")),
+        getDoc(doc(db, "app_config", "economy")),
       ]);
 
       setUsersList(uSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
@@ -238,14 +275,31 @@ export default function AdminConsolePage() {
       setQuotes(qSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setPopups(popSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
       setFeedbacks(fbSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setReportsList(repSnap ? repSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
+      setDiscussionsCount(discCountSnap ? Number(discCountSnap.data().count || 0) : 0);
+      setCodysCount(codyCountSnap ? Number(codyCountSnap.data().count || 0) : 0);
       const genData = genSnap.data() || {};
       setGeneralCfg(genData);
       setMaintenanceMsgDraft(String(genData.maintenanceMessage || ""));
+      setAdBannerTitleDraft(String(genData.adBannerTitle || ""));
+      setAdBannerDescDraft(String(genData.adBannerDescription || ""));
+      setAdBannerImgDraft(String(genData.adBannerImageUrl || ""));
+      setAdBannerTargetDraft(String(genData.adBannerTargetUrl || ""));
       setHomeSections((secSnap.data() as Record<string, boolean>) || {});
+      setSmartNotifCfg(
+        smartSnap.exists()
+          ? (smartSnap.data() as Record<string, unknown>)
+          : { enabled: true, intervalHours: 36 }
+      );
+      setEconomyDraft(
+        normalizeEconomyConfig(
+          econSnap.exists() ? (econSnap.data() as Record<string, unknown>) : null
+        )
+      );
     } catch {
-      setStatusMsg("Bazı yönetici koleksiyonları okunurken hata oluştu.");
+      setStatusMsg(t("webAdminLoadError", "An error occurred while reading some admin collections."));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -303,12 +357,17 @@ export default function AdminConsolePage() {
       <div className="mx-auto max-w-[680px] px-4 py-16">
         <div className="folio-bento p-8 text-center space-y-4">
           <ShieldAlert className="h-10 w-10 text-[var(--status-danger)] mx-auto" />
-          <h1 className="folio-display text-2xl font-bold">Yönetici Erişimi Gerekli</h1>
+          <h1 className="folio-display text-2xl font-bold">
+            {t("webAdminAccessRequiredTitle", "Admin Access Required")}
+          </h1>
           <p className="text-sm text-ink-secondary">
-            Bu sayfaya yalnızca <code>admin</code> yetkisine sahip hesaplar erişebilir.
+            {t(
+              "webAdminAccessRequiredDesc",
+              "Only accounts with admin permissions can access this page."
+            )}
           </p>
           <Link href="/" className="folio-btn folio-btn-coral">
-            Ana Sayfaya Dön
+            {t("webBackToHome", "Back to Home")}
           </Link>
         </div>
       </div>
@@ -325,10 +384,14 @@ export default function AdminConsolePage() {
       );
       const res = await fn({});
       setStatusMsg(
-        `Keşfet akışı ve yazar kullanıcı adı indeksleri yenilendi (${res.data?.totalPublished || 0} hikaye).`
+        t(
+          "webFeedsRebuiltStatus",
+          "Discover feed and writer username indexes refreshed ({count} stories).",
+          { count: res.data?.totalPublished || 0 }
+        )
       );
     } catch {
-      setStatusMsg("rebuildDiscoveryFeedsNow çalıştırılamadı.");
+      setStatusMsg(t("webRebuildFeedsFailed", "Could not run rebuildDiscoveryFeedsNow."));
     } finally {
       setBusy(false);
     }
@@ -336,7 +399,7 @@ export default function AdminConsolePage() {
 
   const triggerMigratePaidChapters = async () => {
     setBusy(true);
-    setStatusMsg("Ücretli bölümler özel kasaya taşınıyor...");
+    setStatusMsg(t("webMigratingPaidChapters", "Moving paid chapters to the private vault..."));
     try {
       type MigrateResult = {
         processedStories?: number;
@@ -361,10 +424,14 @@ export default function AdminConsolePage() {
       }
 
       setStatusMsg(
-        `Tamamlandı: ${totalStories} Original hikaye tarandı, ${totalMoved} ücretli bölüm özel kasaya taşındı.`
+        t(
+          "webMigrationCompletedStatus",
+          "Completed: {stories} Original stories scanned, {chapters} paid chapters moved to private vault.",
+          { stories: totalStories, chapters: totalMoved }
+        )
       );
     } catch {
-      setStatusMsg("migratePaidChapterContent çalıştırılamadı.");
+      setStatusMsg(t("webMigratePaidFailed", "Could not run migratePaidChapterContent."));
     } finally {
       setBusy(false);
     }
@@ -372,7 +439,7 @@ export default function AdminConsolePage() {
 
   const repairMissingAuthorUsernames = async () => {
     setBusy(true);
-    setStatusMsg("Kullanıcı adları ve hikaye URL linkleri onarılıyor...");
+    setStatusMsg(t("webRepairingLinksStatus", "Repairing usernames and story URL links..."));
     try {
       const userSlugByUid = new Map<string, string>();
       for (const u of usersList) {
@@ -394,9 +461,13 @@ export default function AdminConsolePage() {
         }
       }
       await loadAll();
-      setStatusMsg(`${fixedCount} hikayenin URL kullanıcı adı alanı onarıldı.`);
+      setStatusMsg(
+        t("webRepairedLinksCountStatus", "Repaired URL username field on {count} stories.", {
+          count: fixedCount,
+        })
+      );
     } catch {
-      setStatusMsg("Onarım tamamlanamadı.");
+      setStatusMsg(t("webRepairFailedStatus", "Repair could not be completed."));
     } finally {
       setBusy(false);
     }
@@ -409,19 +480,23 @@ export default function AdminConsolePage() {
     try {
       await addDoc(collection(db, "users", directNotifUser.uid, "notifications"), {
         senderId: user.uid,
-        senderName: "Codex Yönetim",
-        title: directNotifTitle.trim() || "Codex Bilgilendirme",
+        senderName: t("webAdminSenderName", "Codex Management"),
+        title: directNotifTitle.trim() || t("webSystemInfoTitle", "Codex Notification"),
         body: directNotifBody.trim(),
         type: "system",
         timestamp: serverTimestamp(),
         isRead: false,
         needsUnreadIncrement: true,
       });
-      setStatusMsg(`${directNotifUser.name} kullanıcısına bildirim gönderildi.`);
+      setStatusMsg(
+        t("webDirectNotifSentToUser", "Notification sent to user {name}.", {
+          name: directNotifUser.name,
+        })
+      );
       setDirectNotifUser(null);
       setDirectNotifBody("");
     } catch {
-      setStatusMsg("Bildirim gönderilemedi.");
+      setStatusMsg(t("webNotificationSendFailed", "Notification could not be sent."));
     } finally {
       setBusy(false);
     }
@@ -446,7 +521,7 @@ export default function AdminConsolePage() {
       ).catch(() => {});
       setRankModalUser(null);
       await loadAll();
-      setStatusMsg("Öncü sırası güncellendi.");
+      setStatusMsg(t("webPioneerRankUpdated", "Pioneer rank updated."));
     } finally {
       setBusy(false);
     }
@@ -460,7 +535,12 @@ export default function AdminConsolePage() {
       await updateDoc(doc(db, "users", coinModalUser.id), {
         codexCoins: increment(coinGiftAmount),
       });
-      setStatusMsg(`${String(coinModalUser.name || coinModalUser.id)} hesabına ${coinGiftAmount} Coin işlendi.`);
+      setStatusMsg(
+        t("webCoinsGrantedToUser", "Applied {amount} Coins to {name}'s account.", {
+          amount: coinGiftAmount,
+          name: String(coinModalUser.name || coinModalUser.id),
+        })
+      );
       setCoinModalUser(null);
       await loadAll();
     } finally {
@@ -469,27 +549,54 @@ export default function AdminConsolePage() {
   };
 
   const approveWithdrawal = async (w: DocRow) => {
-    const uid = String(w.userId || "");
-    const amountTL = Number(w.amount || 0);
-    await runTransaction(db, async (tx) => {
-      const wRef = doc(db, "withdrawal_requests", w.id);
-      const uRef = doc(db, "users", uid);
-      const uSnap = await tx.get(uRef);
-      tx.update(wRef, { status: "paid", processedAt: serverTimestamp() });
-      if (uSnap.exists()) {
-        const currentCoins = Number(uSnap.data()?.codexCoins || 0);
-        const deduct = Math.round(amountTL / 3.0);
-        tx.update(uRef, { codexCoins: Math.max(0, currentCoins - deduct) });
-      }
-    });
-    setStatusMsg("Çekim talebi onaylandı ve ödendi olarak işaretlendi.");
-    await loadAll();
+    const transferRef = window.prompt(
+      "Dekont / Transfer Referans No (opsiyonel):",
+      ""
+    );
+    if (transferRef === null) return;
+    setBusy(true);
+    try {
+      const fn = httpsCallable<
+        { requestId: string; action: "approve"; transferRef?: string },
+        { success: boolean }
+      >(functions, "processWithdrawalRequest");
+      await fn({
+        requestId: w.id,
+        action: "approve",
+        ...(transferRef.trim() ? { transferRef: transferRef.trim() } : {}),
+      });
+      setStatusMsg(
+        t("webWithdrawalApprovedPaid", "Withdrawal request approved and marked as paid.")
+      );
+      await loadAll();
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const rejectWithdrawal = async (id: string) => {
-    await updateDoc(doc(db, "withdrawal_requests", id), { status: "rejected" });
-    setStatusMsg("Çekim talebi reddedildi.");
-    await loadAll();
+    const reason = window.prompt("Ret sebebi (opsiyonel):", "");
+    if (reason === null) return;
+    setBusy(true);
+    try {
+      const fn = httpsCallable<
+        { requestId: string; action: "reject"; adminNote?: string },
+        { success: boolean }
+      >(functions, "processWithdrawalRequest");
+      await fn({
+        requestId: id,
+        action: "reject",
+        ...(reason.trim() ? { adminNote: reason.trim() } : {}),
+      });
+      setStatusMsg(t("webWithdrawalRejectedStatus", "Withdrawal request rejected."));
+      await loadAll();
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const currentFeaturedIds = featuredDoc[featuredLang] || [];
@@ -510,17 +617,31 @@ export default function AdminConsolePage() {
   };
 
   const pinDailyQuote = async (qItem: DocRow) => {
+    const lang = String(qItem.language || "tr").toLowerCase();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const entry: Record<string, unknown> = {
+      quote: String(qItem.quote || "").trim(),
+      author: String(qItem.author || "Codex").trim(),
+      ...(qItem.storyTitle ? { storyTitle: String(qItem.storyTitle).trim() } : {}),
+      ...(qItem.storyId ? { storyId: String(qItem.storyId) } : {}),
+      ...(qItem.coverUrl ? { coverUrl: String(qItem.coverUrl) } : {}),
+      isActive: true,
+      isPermanentPin: true,
+      overrideDate: todayStr,
+      updatedAt: serverTimestamp(),
+    };
     await setDoc(
       doc(db, "app_config", "daily_quote"),
       {
-        quote: String(qItem.quote || ""),
-        author: String(qItem.author || "Codex"),
-        language: String(qItem.language || "tr"),
+        languages: {
+          [lang]: entry,
+        },
+        ...(lang === "tr" ? entry : {}),
         updatedAt: serverTimestamp(),
       },
       { merge: true }
     );
-    setStatusMsg("Alıntı Günün Alıntısı olarak sabitlendi.");
+    setStatusMsg(t("webDailyQuotePinnedStatus", "Quote pinned as Quote of the Day."));
   };
 
   const sendBulkNotification = async (e: React.FormEvent) => {
@@ -529,44 +650,179 @@ export default function AdminConsolePage() {
     setBusy(true);
     try {
       const fn = httpsCallable(functions, "sendBulkSystemNotification");
-      await fn({
-        language: notifLang,
+      const res = await fn({
+        language: notifLang.trim().toLowerCase() === "all" ? "" : notifLang.trim().toLowerCase(),
         title: notifTitle.trim(),
         message: notifMsg.trim(),
       });
+      const data = (res.data || {}) as Record<string, unknown>;
+      const sentCount = Number(data.sent || 0);
+      const pushCount = Number(data.withPushToken || 0);
       setNotifMsg("");
-      setStatusMsg("Toplu sistem bildirimi gönderildi.");
+      setStatusMsg(
+        `${t("webBulkNotificationSent", "Bulk system notification sent.")} (${t(
+          "adminBulkNotifCounts",
+          "{users} users • {tokens} push tokens",
+          { users: sentCount, tokens: pushCount }
+        )})`
+      );
     } catch {
-      setStatusMsg("Bildirim fonksiyonu başarısız oldu.");
+      setStatusMsg(t("webBulkNotificationFailed", "Notification function failed."));
     } finally {
       setBusy(false);
     }
   };
 
-  const totalRevenueTL = salesList.reduce(
-    (sum, s) => sum + Number(s.priceTL || 0),
-    0
-  );
+  const updateSmartNotifSettings = async (patch: Record<string, unknown>) => {
+    setBusy(true);
+    try {
+      await setDoc(
+        doc(db, "app_config", "smart_notifications"),
+        { ...patch, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      setSmartNotifCfg((prev) => ({ ...prev, ...patch }));
+      setStatusMsg(t("adminSmartSettingsSaved", "Smart notification settings saved."));
+    } catch {
+      setStatusMsg(
+        t("adminSmartSettingsFailed", "Failed to update smart notification settings.")
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runSelfPushDiagnostic = async () => {
+    setBusy(true);
+    setPushDiagMsg("");
+    try {
+      const fn = httpsCallable(functions, "sendTestPushNotification");
+      const res = await fn({});
+      const d = (res.data || {}) as Record<string, unknown>;
+      const sent = Number(d.sent || 0);
+      const tokenCount = Number(d.tokenCount || 0);
+      const errs = Array.isArray(d.errors) ? d.errors : [];
+      if (d.success === true && sent > 0) {
+        const platformSuffix = d.devicePlatform ? ` (${String(d.devicePlatform)})` : "";
+        setPushDiagMsg(
+          `✅ ${t(
+            "adminSmartTestPushSent",
+            "Test push sent! ({sent}/{tokens} devices)",
+            { sent, tokens: tokenCount }
+          )}${platformSuffix}`
+        );
+      } else {
+        const firstErr = errs[0] as Record<string, unknown> | undefined;
+        const errDetail = firstErr
+          ? `${String(firstErr.code || "")}: ${String(firstErr.message || "")}`
+          : "";
+        setPushDiagMsg(
+          `⚠️ ${t(
+            "adminSmartTestPushFailed",
+            "Push delivery failed (tokens: {tokens}). {error}",
+            { tokens: tokenCount, error: errDetail }
+          )}`
+        );
+      }
+    } catch (err) {
+      setPushDiagMsg(
+        `❌ ${t("adminSmartTestPushError", "Test push error: {error}", {
+          error: String(err),
+        })}`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const triggerSmartWave = async (targetSelfOnly: boolean) => {
+    setBusy(true);
+    setPushDiagMsg("");
+    try {
+      const fn = httpsCallable(functions, "triggerSmartCuriosityCampaign");
+      const res = await fn({ targetSelfOnly, force: targetSelfOnly });
+      const d = (res.data || {}) as Record<string, unknown>;
+      const sent = Number(d.sent || 0);
+      const noToken = Number(d.skippedNoToken || 0);
+      const quiet = Number(d.skippedQuietHours || 0);
+      const cooldown = Number(d.skippedCooldown || 0);
+      setPushDiagMsg(
+        targetSelfOnly
+          ? sent > 0
+            ? `✅ ${t("adminSmartSelfStorySent", "Smart story notification sent to your device!")}`
+            : `⚠️ ${t("adminSmartNoFcmToken", "Could not deliver (no FCM token: {noToken}).", { noToken })}`
+          : `✅ ${t(
+              "adminSmartWaveCompletedFull",
+              "Smart wave completed: sent to {sent} users (quiet hours: {quiet}, cooldown: {cooldown}, no token: {noToken}).",
+              { sent, quiet, cooldown, noToken }
+            )}`
+      );
+      await loadAll();
+    } catch (err) {
+      setPushDiagMsg(
+        `❌ ${t("adminSmartError", "Smart notification error: {error}", {
+          error: String(err),
+        })}`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const totalRevenueTL = salesList.reduce((sum, s) => {
+    const explicitTL = Number(s.priceTL || 0);
+    if (explicitTL > 0) return sum + explicitTL;
+    if (s.type === "coins") {
+      return sum + Number(s.coinAmount || s.amount || 0) * economyDraft.baseCoinPriceTL;
+    }
+    return sum;
+  }, 0);
   const pendingWithdrawals = withdrawals.filter((w) => w.status === "pending");
+  const pendingReports = reportsList.filter((r) => {
+    const st = String(r.status || "pending").toLowerCase();
+    return st === "pending" || !st;
+  });
 
   const tabs: Array<{
     id: AdminTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { id: "dashboard", label: "Genel Bakış", icon: LayoutDashboard },
-    { id: "stats", label: "Analitik & Dağılım", icon: BarChart3 },
-    { id: "users", label: `Kullanıcılar (${usersList.length})`, icon: Users },
-    { id: "sales", label: `Satışlar (${salesList.length})`, icon: DollarSign },
-    { id: "withdrawals", label: `Çekimler (${pendingWithdrawals.length})`, icon: Coins },
-    { id: "verifications", label: `Mavi Tik (${verifUsers.length})`, icon: BadgeCheck },
-    { id: "subscriptions", label: `Abonelikler (${subUsers.length})`, icon: Sparkles },
-    { id: "featured", label: "Öne Çıkanlar", icon: Star },
-    { id: "playlists", label: "Editör Seçkisi", icon: Award },
-    { id: "quotes", label: "Günün Alıntısı", icon: Quote },
-    { id: "popups", label: "Duyurular & Pop-up", icon: Megaphone },
-    { id: "feedback", label: `Bildirim & Destek (${feedbacks.length})`, icon: MessageSquareWarning },
-    { id: "config", label: "Sistem & Bölümler", icon: Settings2 },
+    { id: "dashboard", label: t("overview", "Overview"), icon: LayoutDashboard },
+    { id: "stats", label: t("webAdminTabStats", "Analytics & Breakdown"), icon: BarChart3 },
+    { id: "users", label: `${t("webAdminTabUsers", "Users")} (${usersList.length})`, icon: Users },
+    { id: "sales", label: `${t("webAdminTabSales", "Sales")} (${salesList.length})`, icon: DollarSign },
+    {
+      id: "withdrawals",
+      label: `${t("webAdminTabWithdrawals", "Withdrawals")} (${pendingWithdrawals.length})`,
+      icon: Coins,
+    },
+    {
+      id: "verifications",
+      label: `${t("webAdminTabVerifications", "Verification")} (${verifUsers.length})`,
+      icon: BadgeCheck,
+    },
+    {
+      id: "subscriptions",
+      label: `${t("webSubscriptionsTab", "Subscriptions")} (${subUsers.length})`,
+      icon: Sparkles,
+    },
+    { id: "featured", label: t("webAdminTabFeatured", "Featured"), icon: Star },
+    { id: "playlists", label: t("webAdminTabEditorPicks", "Editor Picks"), icon: Award },
+    { id: "quotes", label: t("webAdminTabDailyQuote", "Quote of the Day"), icon: Quote },
+    { id: "popups", label: t("webAdminTabAnnouncements", "Announcements & Popups"), icon: Megaphone },
+    {
+      id: "feedback",
+      label: `${t("webAdminTabFeedbackSupport", "Notifications & Support")} (${feedbacks.length})`,
+      icon: MessageSquareWarning,
+    },
+    {
+      id: "reports",
+      label: `${t("report", "Report")} (${pendingReports.length})`,
+      icon: Flag,
+    },
+    { id: "store", label: t("coinStore", "Store"), icon: Coins },
+    { id: "config", label: t("webAdminTabSystemConfig", "System & Sections"), icon: Settings2 },
   ];
 
   const filteredUsers = usersList.filter((u) => {
@@ -577,6 +833,8 @@ export default function AdminConsolePage() {
       if (u.joinIndexPinned !== true) return false;
     } else if (userFilterMode === "verified") {
       if (u.isVerified !== true) return false;
+    } else if (userFilterMode === "premium") {
+      if (!isActivePremiumUser(u)) return false;
     } else if (userFilterMode === "admins") {
       if (u.role !== "admin") return false;
     }
@@ -594,10 +852,8 @@ export default function AdminConsolePage() {
   const filteredSales = salesList.filter((s) => {
     const q = salesFilter.trim().toLowerCase();
     if (!q) return true;
-    return (
-      String(s.userName || "").toLowerCase().includes(q) ||
-      String(s.userEmail || "").toLowerCase().includes(q)
-    );
+    return [s.userName, s.userEmail, s.userId, s.productId, s.storyTitle, s.platform, s.type]
+      .some((v) => String(v || "").toLowerCase().includes(q));
   });
 
   const filteredWithdrawals = withdrawals.filter((w) =>
@@ -619,9 +875,11 @@ export default function AdminConsolePage() {
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div className="folio-bento p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="folio-badge folio-badge-coral">YÖNETİCİ KONSOLU</span>
+          <span className="folio-badge folio-badge-coral">
+            {t("webAdminConsoleBadge", "ADMIN CONSOLE")}
+          </span>
           <h1 className="folio-display text-2xl sm:text-3xl font-bold">
-            Codex Admin Paneli
+            {t("adminPanel", "Codex Admin Panel")}
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -632,7 +890,7 @@ export default function AdminConsolePage() {
             className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
-            <span>Keşfet Akışını Yenile</span>
+            <span>{t("webAdminRefreshDiscoveryBtn", "Refresh Discover Feed")}</span>
           </button>
           <button
             type="button"
@@ -641,7 +899,7 @@ export default function AdminConsolePage() {
             className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
           >
             <Wrench className="h-3.5 w-3.5 text-coral" />
-            <span>Link & Veri Onar</span>
+            <span>{t("webAdminRepairLinksDataBtn", "Repair Links & Data")}</span>
           </button>
           <button
             type="button"
@@ -649,14 +907,14 @@ export default function AdminConsolePage() {
             onClick={triggerMigratePaidChapters}
             className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
           >
-            <span>Ücretli Bölümleri Kasa&apos;ya Taşı</span>
+            <span>{t("webAdminMovePaidToVaultBtn", "Move Paid Chapters to Vault")}</span>
           </button>
           <button
             type="button"
             onClick={loadAll}
             className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
           >
-            Verileri Tazele
+            {t("webAdminRefreshDataBtn", "Refresh Data")}
           </button>
         </div>
       </div>
@@ -703,9 +961,11 @@ export default function AdminConsolePage() {
                   onClick={() => setTab("sales")}
                   className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
                 >
-                  <div className="folio-mono text-xs text-ink-muted">TOPLAM SATIŞ</div>
+                  <div className="folio-mono text-xs text-ink-muted">
+                    {t("webAdminTotalSalesUpper", "TOTAL SALES")}
+                  </div>
                   <div className="folio-display text-2xl font-bold text-coral mt-1">
-                    ₺{totalRevenueTL.toLocaleString("tr-TR")}
+                    ₺{formatLocaleNumber(totalRevenueTL, locale)}
                   </div>
                 </button>
                 <button
@@ -713,7 +973,9 @@ export default function AdminConsolePage() {
                   onClick={() => setTab("withdrawals")}
                   className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
                 >
-                  <div className="folio-mono text-xs text-ink-muted">BEKLEYEN ÇEKİM</div>
+                  <div className="folio-mono text-xs text-ink-muted">
+                    {t("webAdminPendingWithdrawalsUpper", "PENDING WITHDRAWALS")}
+                  </div>
                   <div className="folio-display text-2xl font-bold mt-1">
                     {pendingWithdrawals.length}
                   </div>
@@ -723,7 +985,9 @@ export default function AdminConsolePage() {
                   onClick={() => setTab("verifications")}
                   className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
                 >
-                  <div className="folio-mono text-xs text-ink-muted">ROZET TALEPLERİ</div>
+                  <div className="folio-mono text-xs text-ink-muted">
+                    {t("webAdminBadgeRequestsUpper", "BADGE REQUESTS")}
+                  </div>
                   <div className="folio-display text-2xl font-bold mt-1">
                     {verifUsers.length + subUsers.length}
                   </div>
@@ -733,16 +997,32 @@ export default function AdminConsolePage() {
                   onClick={() => setTab("feedback")}
                   className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
                 >
-                  <div className="folio-mono text-xs text-ink-muted">DESTEK MESAJLARI</div>
+                  <div className="folio-mono text-xs text-ink-muted">
+                    {t("webAdminSupportMessagesUpper", "SUPPORT MESSAGES")}
+                  </div>
                   <div className="folio-display text-2xl font-bold mt-1">
                     {feedbacks.length}
                   </div>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("reports")}
+                  className="folio-bento p-5 text-left hover:border-coral transition-colors cursor-pointer"
+                >
+                  <div className="folio-mono text-xs text-ink-muted uppercase">
+                    {t("report", "Report")}
+                  </div>
+                  <div className="folio-display text-2xl font-bold text-coral mt-1">
+                    {pendingReports.length}
+                  </div>
+                </button>
               </div>
 
-              {/* Hızlı Yönetim Araçları (Mobildeki AdminDashboardTab ile birebir) */}
+              {/* Quick Management Actions */}
               <div className="folio-bento p-6 space-y-4">
-                <h2 className="folio-display text-lg font-bold">Hızlı Yönetim İşlemleri</h2>
+                <h2 className="folio-display text-lg font-bold">
+                  {t("webAdminQuickActionsTitle", "Quick Admin Actions")}
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -751,8 +1031,15 @@ export default function AdminConsolePage() {
                   >
                     <BellRing className="h-5 w-5 text-coral shrink-0" />
                     <div>
-                      <div className="text-sm font-bold">Toplu / Dilsel Bildirim Gönder</div>
-                      <div className="text-xs text-ink-muted">Okur ve yazarlara anlık sistem duyurusu ilet</div>
+                      <div className="text-sm font-bold">
+                        {t("webAdminSendBulkNotifCardTitle", "Send Bulk / Localized Notification")}
+                      </div>
+                      <div className="text-xs text-ink-muted">
+                        {t(
+                          "webAdminSendBulkNotifCardDesc",
+                          "Deliver instant system announcements to readers and writers"
+                        )}
+                      </div>
                     </div>
                   </button>
                   <button
@@ -762,8 +1049,12 @@ export default function AdminConsolePage() {
                   >
                     <Star className="h-5 w-5 text-petrol shrink-0" />
                     <div>
-                      <div className="text-sm font-bold">Öne Çıkanlar Vitrini</div>
-                      <div className="text-xs text-ink-muted">Dillere göre vitrin hikayelerini düzenle</div>
+                      <div className="text-sm font-bold">
+                        {t("webAdminFeaturedShowcaseTitle", "Featured Showcase")}
+                      </div>
+                      <div className="text-xs text-ink-muted">
+                        {t("webAdminFeaturedShowcaseDesc", "Curate showcase stories by language")}
+                      </div>
                     </div>
                   </button>
                   <button
@@ -773,8 +1064,12 @@ export default function AdminConsolePage() {
                   >
                     <RefreshCw className="h-5 w-5 text-coral shrink-0" />
                     <div>
-                      <div className="text-sm font-bold">Keşfet Akışı & Kullanıcı Adlarını Eşitle</div>
-                      <div className="text-xs text-ink-muted">Tüm hikayeleri indeksle ve cache tazele</div>
+                      <div className="text-sm font-bold">
+                        {t("webAdminSyncFeedsTitle", "Sync Discover Feed & Usernames")}
+                      </div>
+                      <div className="text-xs text-ink-muted">
+                        {t("webAdminSyncFeedsDesc", "Re-index all stories and refresh cache")}
+                      </div>
                     </div>
                   </button>
                   <button
@@ -784,8 +1079,12 @@ export default function AdminConsolePage() {
                   >
                     <Settings2 className="h-5 w-5 text-petrol shrink-0" />
                     <div>
-                      <div className="text-sm font-bold">Bakım Modu & Platform Ayarları</div>
-                      <div className="text-xs text-ink-muted">Ana sayfa bölümleri ve sistem anahtarları</div>
+                      <div className="text-sm font-bold">
+                        {t("webAdminMaintenanceConfigTitle", "Maintenance Mode & Platform Settings")}
+                      </div>
+                      <div className="text-xs text-ink-muted">
+                        {t("webAdminMaintenanceConfigDesc", "Home sections and system switches")}
+                      </div>
                     </div>
                   </button>
                 </div>
@@ -793,15 +1092,15 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 2. ANALYTICS & STATS (Mobildeki AdminStatsTab eşleşmesi) */}
+          {/* 2. ANALYTICS & STATS */}
           {tab === "stats" && (
             <div className="space-y-5">
               <div className="folio-bento p-3 flex flex-wrap gap-2">
                 {[
-                  { id: "overview", label: "Genel Özet" },
-                  { id: "stories", label: "Popüler Hikayeler" },
-                  { id: "users", label: "Lider Yazarlar" },
-                  { id: "demographics", label: "Tür & Dil Dağılımı" },
+                  { id: "overview", label: t("webAdminStatsOverview", "General Overview") },
+                  { id: "stories", label: t("webAdminStatsPopularStories", "Popular Stories") },
+                  { id: "users", label: t("webAdminStatsTopWriters", "Leading Writers") },
+                  { id: "demographics", label: t("webAdminStatsGenreLangDist", "Genre & Language Distribution") },
                 ].map((sub) => (
                   <button
                     key={sub.id}
@@ -819,12 +1118,38 @@ export default function AdminConsolePage() {
               {statsView === "overview" && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {[
-                    { label: "KAYITLI KULLANICI (İLK 300)", val: usersList.length },
-                    { label: "YAYINLANAN HİKAYE", val: storiesList.length },
-                    { label: "TOPLAM OKUNMA", val: statsAnalytics.totalViews.toLocaleString("tr-TR") },
-                    { label: "TOPLAM BEĞENİ", val: statsAnalytics.totalLikes.toLocaleString("tr-TR") },
-                    { label: "TOPLAM YORUM", val: statsAnalytics.totalComments.toLocaleString("tr-TR") },
-                    { label: "AKTİF POP-UP / ALINTI", val: `${popups.length} / ${quotes.length}` },
+                    {
+                      label: t("webAdminRegisteredUsersSampleUpper", "REGISTERED USERS (FIRST 300)"),
+                      val: usersList.length,
+                    },
+                    {
+                      label: t("webAdminPublishedStoriesUpper", "PUBLISHED STORIES"),
+                      val: storiesList.length,
+                    },
+                    {
+                      label: t("webAdminTotalReadsUpper", "TOTAL READS"),
+                      val: formatLocaleNumber(statsAnalytics.totalViews, locale),
+                    },
+                    {
+                      label: t("webAdminTotalLikesUpper", "TOTAL LIKES"),
+                      val: formatLocaleNumber(statsAnalytics.totalLikes, locale),
+                    },
+                    {
+                      label: t("webAdminTotalCommentsUpper", "TOTAL COMMENTS"),
+                      val: formatLocaleNumber(statsAnalytics.totalComments, locale),
+                    },
+                    {
+                      label: t("webAdminActivePopupsQuotesUpper", "ACTIVE POPUPS / QUOTES"),
+                      val: `${popups.length} / ${quotes.length}`,
+                    },
+                    {
+                      label: t("discussions", "Discussions").toUpperCase(),
+                      val: formatLocaleNumber(discussionsCount, locale),
+                    },
+                    {
+                      label: t("codyTitle", "Cody's").toUpperCase(),
+                      val: formatLocaleNumber(codysCount, locale),
+                    },
                   ].map((item) => (
                     <div key={item.label} className="folio-bento p-5">
                       <div className="folio-mono text-[11px] text-ink-muted">{item.label}</div>
@@ -837,7 +1162,9 @@ export default function AdminConsolePage() {
               {statsView === "stories" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="folio-bento p-6 space-y-3">
-                    <h2 className="folio-display text-lg font-bold">En Çok Okunanlar</h2>
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webSortMostRead", "Most Read")}
+                    </h2>
                     <div className="divide-y divide-border-subtle">
                       {storiesList.slice(0, 15).map((s, i) => (
                         <div key={s.id} className="py-2 flex justify-between text-sm gap-2">
@@ -845,14 +1172,19 @@ export default function AdminConsolePage() {
                             {i + 1}. {String(s.title || "")}
                           </Link>
                           <span className="folio-mono text-xs text-coral shrink-0">
-                            {Number((s.stats as Record<string, unknown>)?.views || 0).toLocaleString("tr-TR")}
+                            {formatLocaleNumber(
+                              Number((s.stats as Record<string, unknown>)?.views || 0),
+                              locale
+                            )}
                           </span>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="folio-bento p-6 space-y-3">
-                    <h2 className="folio-display text-lg font-bold">En Çok Beğenilenler</h2>
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webSortMostLiked", "Most Liked")}
+                    </h2>
                     <div className="divide-y divide-border-subtle">
                       {statsAnalytics.topLikedStories.map((s, i) => (
                         <div key={s.id} className="py-2 flex justify-between text-sm gap-2">
@@ -860,7 +1192,11 @@ export default function AdminConsolePage() {
                             {i + 1}. {String(s.title || "")}
                           </Link>
                           <span className="folio-mono text-xs text-petrol shrink-0">
-                            {Number((s.stats as Record<string, unknown>)?.likes || 0).toLocaleString("tr-TR")} beğeni
+                            {formatLocaleNumber(
+                              Number((s.stats as Record<string, unknown>)?.likes || 0),
+                              locale
+                            )}{" "}
+                            {t("likes", "likes").toLowerCase()}
                           </span>
                         </div>
                       ))}
@@ -871,15 +1207,19 @@ export default function AdminConsolePage() {
 
               {statsView === "users" && (
                 <div className="folio-bento p-6 space-y-3">
-                  <h2 className="folio-display text-lg font-bold">En Çok Takip Edilen Yazarlar</h2>
+                  <h2 className="folio-display text-lg font-bold">
+                    {t("webAdminMostFollowedWriters", "Most Followed Writers")}
+                  </h2>
                   <div className="divide-y divide-border-subtle">
                     {statsAnalytics.topFollowedUsers.map((u, i) => (
                       <div key={u.id} className="py-2.5 flex justify-between items-center text-sm">
                         <Link href={`/user/${u.id}`} className="font-semibold hover:text-coral">
-                          {i + 1}. {String(u.name || "Kullanıcı")} {String(u.username || "")}
+                          {i + 1}. {String(u.name || t("webUserDefault", "User"))}{" "}
+                          {String(u.username || "")}
                         </Link>
                         <span className="folio-mono text-xs text-coral">
-                          {Number(u.followerCount || 0).toLocaleString("tr-TR")} takipçi
+                          {formatLocaleNumber(Number(u.followerCount || 0), locale)}{" "}
+                          {t("followers", "followers").toLowerCase()}
                         </span>
                       </div>
                     ))}
@@ -890,23 +1230,31 @@ export default function AdminConsolePage() {
               {statsView === "demographics" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="folio-bento p-6 space-y-3">
-                    <h2 className="folio-display text-lg font-bold">En Popüler Türler</h2>
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webAdminPopularGenresTitle", "Most Popular Genres")}
+                    </h2>
                     <div className="space-y-2">
                       {statsAnalytics.topCategories.map(([cat, count]) => (
                         <div key={cat} className="flex items-center justify-between text-sm">
-                          <span>{cat}</span>
-                          <span className="folio-mono text-xs font-bold text-coral">{count} eser</span>
+                          <span>{getTranslatedCategory(cat, t)}</span>
+                          <span className="folio-mono text-xs font-bold text-coral">
+                            {t("webWorksCountShort", "{count} works", { count })}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="folio-bento p-6 space-y-3">
-                    <h2 className="folio-display text-lg font-bold">İçerik Dili Dağılımı</h2>
+                    <h2 className="folio-display text-lg font-bold">
+                      {t("webAdminContentLanguageDistTitle", "Content Language Distribution")}
+                    </h2>
                     <div className="space-y-2">
                       {statsAnalytics.topLanguages.map(([lang, count]) => (
                         <div key={lang} className="flex items-center justify-between text-sm">
                           <span className="uppercase font-mono">{lang}</span>
-                          <span className="folio-mono text-xs font-bold text-petrol">{count} eser</span>
+                          <span className="folio-mono text-xs font-bold text-petrol">
+                            {t("webWorksCountShort", "{count} works", { count })}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -916,16 +1264,17 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 3. USERS MANAGEMENT (Mobildeki AdminUsersTab tam eşleşmesi) */}
+          {/* 3. USERS MANAGEMENT */}
           {tab === "users" && (
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { id: "all", label: "Tümü" },
-                  { id: "pioneers", label: "Öncüler (#1-1000)" },
-                  { id: "pinned", label: "Sabitlenenler" },
-                  { id: "verified", label: "Doğrulanmış" },
-                  { id: "admins", label: "Yöneticiler" },
+                  { id: "all", label: t("all", "All") },
+                  { id: "pioneers", label: t("webAdminFilterPioneers", "Pioneers (#1-1000)") },
+                  { id: "pinned", label: t("webAdminFilterPinned", "Pinned") },
+                  { id: "verified", label: t("webAdminFilterVerified", "Verified") },
+                  { id: "premium", label: t("codexPremium1", "Codex Premium") },
+                  { id: "admins", label: t("webAdminFilterAdmins", "Admins") },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -946,7 +1295,10 @@ export default function AdminConsolePage() {
                   type="search"
                   value={userFilter}
                   onChange={(e) => setUserFilter(e.target.value)}
-                  placeholder="İsim, kullanıcı adı, e-posta veya UID filtrele..."
+                  placeholder={t(
+                    "webAdminFilterUsersPlaceholder",
+                    "Filter by name, username, email, or UID..."
+                  )}
                   className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-9 pr-3 text-sm"
                 />
               </div>
@@ -957,21 +1309,28 @@ export default function AdminConsolePage() {
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Link href={`/user/${u.id}`} className="font-bold hover:text-coral">
-                          {String(u.name || "Kullanıcı")}
+                          {String(u.name || t("webUserDefault", "User"))}
                         </Link>
-                        {u.isVerified === true && <BadgeCheck className="h-4 w-4 text-coral" />}
-                        {u.isFounder === true && <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />}
-                        {u.isPremium === true && <Crown className="h-3.5 w-3.5 text-violet-500" />}
+                        <UserBadges
+                          isVerified={u.isVerified === true}
+                          isFounder={u.isFounder === true}
+                          joinIndex={typeof u.joinIndex === "number" ? u.joinIndex : undefined}
+                          isPremium={u.isPremium === true}
+                          premiumExpiryDate={u.premiumExpiryDate}
+                          size="xs"
+                          t={t}
+                        />
                         {u.isBanned === true && (
                           <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-[var(--status-danger)] text-white">
-                            YASAKLI
+                            {t("webAdminBannedUpper", "BANNED")}
                           </span>
                         )}
                       </div>
                       <div className="folio-mono text-xs text-ink-muted">
-                        {String(u.username || "")} · Coin: {Number(u.codexCoins || 0)}
+                        {String(u.username || "")} · {t("coin", "Coin")}: {Number(u.codexCoins || 0)}
                         {u.joinIndex ? ` · #${Number(u.joinIndex)}` : ""}
-                        {u.joinIndexPinned ? " (Sabit)" : ""} · {String(u.role || "user")}
+                        {u.joinIndexPinned ? ` (${t("webPinnedLabel", "Pinned")})` : ""} ·{" "}
+                        {String(u.role || "user")}
                       </div>
                     </div>
 
@@ -984,9 +1343,9 @@ export default function AdminConsolePage() {
                           setRankPinned(u.joinIndexPinned === true);
                         }}
                         className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title="Öncü Sırası (joinIndex)"
+                        title={t("webAdminPioneerRankTitle", "Pioneer Rank (joinIndex)")}
                       >
-                        <Hash className="h-3 w-3" /> Sıra
+                        <Hash className="h-3 w-3" /> {t("webAdminRankBtn", "Rank")}
                       </button>
                       <button
                         type="button"
@@ -995,9 +1354,9 @@ export default function AdminConsolePage() {
                           setCoinGiftAmount(50);
                         }}
                         className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title="Coin Ekle / Çıkar"
+                        title={t("webAdminAddRemoveCoinsTitle", "Add / Remove Coins")}
                       >
-                        <Coins className="h-3 w-3 text-coral" /> Coin
+                        <Coins className="h-3 w-3 text-coral" /> {t("coin", "Coin")}
                       </button>
                       <button
                         type="button"
@@ -1008,9 +1367,9 @@ export default function AdminConsolePage() {
                           })
                         }
                         className="folio-badge hover:border-coral cursor-pointer inline-flex items-center gap-1"
-                        title="Bildirim Gönder"
+                        title={t("webAdminSendNotificationBtn", "Send Notification")}
                       >
-                        <Send className="h-3 w-3" /> Bildirim
+                        <Send className="h-3 w-3" /> {t("webAdminNotifyShortBtn", "Notify")}
                       </button>
                       <button
                         type="button"
@@ -1024,18 +1383,63 @@ export default function AdminConsolePage() {
                           u.isVerified ? "folio-badge-coral" : "hover:border-coral"
                         }`}
                       >
-                        {u.isVerified ? "Tik Kaldır" : "Mavi Tik"}
+                        {u.isVerified
+                          ? t("webAdminRemoveVerifyBtn", "Unverify")
+                          : t("webAdminVerifyBadgeBtn", "Verify")}
                       </button>
                       <button
                         type="button"
                         onClick={async () => {
-                          const nextRole = u.role === "admin" ? "user" : "admin";
-                          await updateDoc(doc(db, "users", u.id), { role: nextRole });
+                          const currentlyActive = isActivePremiumUser(u);
+                          const nextPremium = !currentlyActive;
+                          const expiryDate = nextPremium
+                            ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                            : null;
+                          await updateDoc(doc(db, "users", u.id), {
+                            isPremium: nextPremium,
+                            premiumExpiryDate: expiryDate,
+                          });
+                          await setDoc(
+                            doc(db, "user_stats", u.id),
+                            { isPremium: nextPremium, premiumExpiryDate: expiryDate },
+                            { merge: true }
+                          ).catch(() => {});
+                          await loadAll();
+                        }}
+                        className={`folio-badge cursor-pointer inline-flex items-center gap-1 ${
+                          isActivePremiumUser(u)
+                            ? "border-violet-500/50 bg-violet-500/15 text-violet-600 dark:text-violet-300"
+                            : "hover:border-violet-500"
+                        }`}
+                        title={
+                          isActivePremiumUser(u)
+                            ? t("webAdminDeactivateBtn", "Deactivate")
+                            : `${t("codexPremium1", "Codex Premium")} (+30d)`
+                        }
+                      >
+                        <Crown className="h-3 w-3" />
+                        <span>
+                          {isActivePremiumUser(u)
+                            ? `${t("codexPremium1", "Codex Premium")} ✓`
+                            : t("codexPremium1", "Codex Premium")}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const isCurrentlyAdmin = u.role === "admin" || u.isAdmin === true;
+                          const nextRole = isCurrentlyAdmin ? "user" : "admin";
+                          await updateDoc(doc(db, "users", u.id), {
+                            role: nextRole,
+                            isAdmin: nextRole === "admin",
+                          });
                           await loadAll();
                         }}
                         className="folio-badge hover:border-coral cursor-pointer"
                       >
-                        {u.role === "admin" ? "Admin Kaldır" : "Admin Yap"}
+                        {u.role === "admin" || u.isAdmin === true
+                          ? t("webAdminRemoveAdminBtn", "Remove Admin")
+                          : t("webAdminMakeAdminBtn", "Make Admin")}
                       </button>
                       <button
                         type="button"
@@ -1045,19 +1449,28 @@ export default function AdminConsolePage() {
                           await loadAll();
                         }}
                         className="text-amber-500 hover:opacity-80 cursor-pointer p-1"
-                        title={u.isBanned ? "Yasağı Kaldır" : "Hesabı Askıya Al"}
+                        title={
+                          u.isBanned
+                            ? t("webAdminUnbanUserTitle", "Lift Ban")
+                            : t("webAdminSuspendAccountTitle", "Suspend Account")
+                        }
                       >
                         <Ban className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={async () => {
-                          if (!confirm("Kullanıcı verisi kalıcı olarak silinsin mi?")) return;
+                          if (
+                            !confirm(
+                              t("webAdminDeleteUserConfirm", "Permanently delete user data?")
+                            )
+                          )
+                            return;
                           await deleteDoc(doc(db, "users", u.id));
                           await loadAll();
                         }}
                         className="text-[var(--status-danger)] cursor-pointer p-1"
-                        title="Kullanıcıyı Sil"
+                        title={t("webAdminDeleteUserTitle", "Delete User")}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1073,38 +1486,56 @@ export default function AdminConsolePage() {
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="folio-display text-xl font-bold">
-                  Satış Kayıtları ({filteredSales.length})
+                  {t("webAdminSalesRecordsTitle", "Sales Records")} ({filteredSales.length})
                 </h2>
                 <span className="folio-mono text-sm font-bold text-coral">
-                  Toplam: ₺{totalRevenueTL.toLocaleString("tr-TR")}
+                  {t("webTotalLabel", "Total")}: ₺{formatLocaleNumber(totalRevenueTL, locale)}
                 </span>
               </div>
               <input
                 type="search"
                 value={salesFilter}
                 onChange={(e) => setSalesFilter(e.target.value)}
-                placeholder="Alıcı adı veya e-posta ara..."
+                placeholder={t("webAdminSearchBuyerPlaceholder", "Search buyer name or email...")}
                 className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
               />
               <div className="divide-y divide-border-subtle">
                 {filteredSales.length === 0 ? (
-                  <p className="text-sm text-ink-muted py-4">Kayıt bulunamadı.</p>
+                  <p className="text-sm text-ink-muted py-4">
+                    {t("webNoRecordsFound", "No records found.")}
+                  </p>
                 ) : (
-                  filteredSales.map((s) => (
-                    <div key={s.id} className="py-3 flex justify-between text-sm gap-2">
-                      <div>
-                        <div className="font-semibold">
-                          {String(s.userName || s.userEmail || s.id)}
+                  filteredSales.map((s) => {
+                    const coins = Number(s.coinAmount || s.amount || s.price || 0);
+                    const priceTL = Number(s.priceTL || 0);
+                    const platform = String(s.platform || "").toUpperCase();
+                    const typeLabel =
+                      s.type === "full_purchase"
+                        ? t("story", "Story")
+                        : platform || t("coin", "Coin");
+                    return (
+                      <div key={s.id} className="py-3 flex justify-between text-sm gap-2">
+                        <div>
+                          <div className="font-semibold">
+                            {String(s.storyTitle || s.userName || s.productId || s.userId || s.id)}
+                          </div>
+                          <div className="folio-mono text-xs text-ink-muted">
+                            {typeLabel} · {String(s.userEmail || s.userId || "")}
+                          </div>
                         </div>
-                        <div className="folio-mono text-xs text-ink-muted">
-                          {String(s.userEmail || "")} · {Number(s.coinAmount || 0)} coin
+                        <div className="text-right">
+                          {priceTL > 0 && (
+                            <div className="folio-mono text-coral font-bold">
+                              +{priceTL} {String(s.currencyCode || "TL")}
+                            </div>
+                          )}
+                          <strong className="folio-mono text-xs text-ink-secondary">
+                            {coins} {t("coin", "coin").toLowerCase()}
+                          </strong>
                         </div>
                       </div>
-                      <strong className="folio-mono text-coral">
-                        +{Number(s.priceTL || 0)} {String(s.currencyCode || "TL")}
-                      </strong>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>
@@ -1114,13 +1545,15 @@ export default function AdminConsolePage() {
           {tab === "withdrawals" && (
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="folio-display text-xl font-bold">Para Çekme Talepleri</h2>
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminWithdrawalRequestsTitle", "Withdrawal Requests")}
+                </h2>
                 <div className="flex gap-1.5">
                   {[
-                    { id: "all", label: "Tümü" },
-                    { id: "pending", label: "Bekleyen" },
-                    { id: "paid", label: "Ödenen" },
-                    { id: "rejected", label: "Reddedilen" },
+                    { id: "all", label: t("all", "All") },
+                    { id: "pending", label: t("webStatusPending", "Pending") },
+                    { id: "paid", label: t("webStatusPaid", "Paid") },
+                    { id: "rejected", label: t("webStatusRejected", "Rejected") },
                   ].map((f) => (
                     <button
                       key={f.id}
@@ -1136,44 +1569,70 @@ export default function AdminConsolePage() {
                 </div>
               </div>
               {filteredWithdrawals.length === 0 ? (
-                <p className="text-sm text-ink-muted">Bu filtrede çekim talebi yok.</p>
+                <p className="text-sm text-ink-muted">
+                  {t("webAdminNoWithdrawalsForFilter", "No withdrawal requests for this filter.")}
+                </p>
               ) : (
-                filteredWithdrawals.map((w) => (
-                  <div key={w.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
-                    <div className="text-sm space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <strong>{String(w.fullName || "")}</strong>
-                        {w.verifiedIban === true && (
-                          <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-emerald-500/15 text-emerald-600">
-                            MOD-97 DOĞRULANDI
-                          </span>
+                filteredWithdrawals.map((w) => {
+                  const wStatus = String(w.status || "pending");
+                  const wStatusText =
+                    wStatus === "paid"
+                      ? t("webStatusPaid", "Paid")
+                      : wStatus === "approved"
+                        ? t("webStatusApproved", "Approved")
+                        : wStatus === "rejected"
+                          ? t("webStatusRejected", "Rejected")
+                          : wStatus === "cancelled"
+                            ? t("cancel", "Cancelled")
+                            : t("webStatusPending", "Pending");
+                  return (
+                    <div key={w.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
+                      <div className="text-sm space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <strong>{String(w.fullName || "")}</strong>
+                          {w.verifiedIban === true && (
+                            <span className="folio-mono text-[10px] rounded px-1.5 py-0.5 bg-emerald-500/15 text-emerald-600">
+                              {t("webAdminMod97VerifiedUpper", "MOD-97 VERIFIED")}
+                            </span>
+                          )}
+                        </div>
+                        <div className="folio-mono text-xs">{String(w.iban || w.paymentInfo || "")}</div>
+                        <div className="folio-mono text-xs text-ink-muted">
+                          {Number(w.amount || 0)} {String(w.currency || "TL")} ·{" "}
+                          {t("webStatusLabel", "Status")}: {wStatusText}
+                        </div>
+                        {Boolean(w.transferRef) && (
+                          <div className="folio-mono text-[11px] text-[var(--status-success)]">
+                            Ref: {String(w.transferRef)}
+                          </div>
+                        )}
+                        {Boolean(w.rejectionReason) && (
+                          <div className="text-[11px] text-[var(--status-danger)]">
+                            {String(w.rejectionReason)}
+                          </div>
                         )}
                       </div>
-                      <div className="folio-mono text-xs">{String(w.iban || w.paymentInfo || "")}</div>
-                      <div className="folio-mono text-xs text-ink-muted">
-                        {Number(w.amount || 0)} {String(w.currency || "TL")} · Durum: {String(w.status)}
-                      </div>
+                      {w.status === "pending" && (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => approveWithdrawal(w)}
+                            className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
+                          >
+                            <Check className="h-3.5 w-3.5" /> {t("approve", "Approve")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => rejectWithdrawal(w.id)}
+                            className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
+                          >
+                            <X className="h-3.5 w-3.5" /> {t("reject", "Reject")}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                    {w.status === "pending" && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => approveWithdrawal(w)}
-                          className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
-                        >
-                          <Check className="h-3.5 w-3.5" /> Onayla
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => rejectWithdrawal(w.id)}
-                          className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
-                        >
-                          <X className="h-3.5 w-3.5" /> Reddet
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -1181,9 +1640,13 @@ export default function AdminConsolePage() {
           {/* 6. VERIFICATIONS */}
           {tab === "verifications" && (
             <div className="folio-bento p-6 space-y-3">
-              <h2 className="folio-display text-xl font-bold">Doğrulanmış Yazar Başvuruları</h2>
+              <h2 className="folio-display text-xl font-bold">
+                {t("webAdminVerifiedAppsTitle", "Verified Writer Applications")}
+              </h2>
               {verifUsers.length === 0 ? (
-                <p className="text-sm text-ink-muted">Bekleyen başvuru yok.</p>
+                <p className="text-sm text-ink-muted">
+                  {t("webAdminNoPendingApps", "No pending applications.")}
+                </p>
               ) : (
                 verifUsers.map((u) => (
                   <div key={u.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
@@ -1206,7 +1669,7 @@ export default function AdminConsolePage() {
                         }
                         className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                       >
-                        <Send className="h-3.5 w-3.5" /> Mesaj
+                        <Send className="h-3.5 w-3.5" /> {t("webAdminMessageBtn", "Message")}
                       </button>
                       <button
                         type="button"
@@ -1220,7 +1683,7 @@ export default function AdminConsolePage() {
                         }}
                         className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
                       >
-                        Mavi Tik Onayla
+                        {t("webAdminApproveVerifyBtn", "Approve Verification")}
                       </button>
                       <button
                         type="button"
@@ -1232,7 +1695,7 @@ export default function AdminConsolePage() {
                         }}
                         className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                       >
-                        Reddet
+                        {t("reject", "Reject")}
                       </button>
                     </div>
                   </div>
@@ -1244,9 +1707,13 @@ export default function AdminConsolePage() {
           {/* 7. AUTHOR SUBSCRIPTIONS */}
           {tab === "subscriptions" && (
             <div className="folio-bento p-6 space-y-3">
-              <h2 className="folio-display text-xl font-bold">Yazar Abonelik Başvuruları</h2>
+              <h2 className="folio-display text-xl font-bold">
+                {t("webAdminSubAppsTitle", "Writer Subscription Applications")}
+              </h2>
               {subUsers.length === 0 ? (
-                <p className="text-sm text-ink-muted">Bekleyen başvuru yok.</p>
+                <p className="text-sm text-ink-muted">
+                  {t("webAdminNoPendingApps", "No pending applications.")}
+                </p>
               ) : (
                 subUsers.map((u) => (
                   <div key={u.id} className="folio-bento-elevated p-4 flex flex-wrap justify-between items-center gap-3">
@@ -1266,11 +1733,16 @@ export default function AdminConsolePage() {
                             isSubscribedAuthor: true,
                             subscriptionRequested: false,
                           });
+                          await setDoc(
+                            doc(db, "user_stats", u.id),
+                            { isSubscribedAuthor: true, subscriptionRequested: false },
+                            { merge: true }
+                          ).catch(() => {});
                           await loadAll();
                         }}
                         className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
                       >
-                        Onayla
+                        {t("approve", "Approve")}
                       </button>
                       <button
                         type="button"
@@ -1282,7 +1754,7 @@ export default function AdminConsolePage() {
                         }}
                         className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                       >
-                        Reddet
+                        {t("reject", "Reject")}
                       </button>
                     </div>
                   </div>
@@ -1296,7 +1768,10 @@ export default function AdminConsolePage() {
             <div className="folio-bento p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="folio-display text-xl font-bold">
-                  Öne Çıkanlar Vitrin ({featuredLang.toUpperCase()} · {currentFeaturedIds.length} eser)
+                  {t("webAdminFeaturedShowcaseHeading", "Featured Showcase ({lang} · {count} works)", {
+                    lang: featuredLang.toUpperCase(),
+                    count: currentFeaturedIds.length,
+                  })}
                 </h2>
               </div>
 
@@ -1321,7 +1796,10 @@ export default function AdminConsolePage() {
                   type="search"
                   value={featuredSearch}
                   onChange={(e) => setFeaturedSearch(e.target.value)}
-                  placeholder="Hikaye başlığı veya yazar ara..."
+                  placeholder={t(
+                    "webAdminSearchTitleOrAuthorPlaceholder",
+                    "Search story title or author..."
+                  )}
                   className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas pl-9 pr-3 text-sm"
                 />
               </div>
@@ -1344,7 +1822,9 @@ export default function AdminConsolePage() {
                           active ? "folio-btn-coral" : "folio-btn-outline"
                         }`}
                       >
-                        {active ? "Vitrinde (Kaldır)" : "Vitrine Ekle"}
+                        {active
+                          ? t("webAdminInShowcaseRemoveBtn", "Featured (Remove)")
+                          : t("webAdminAddToShowcaseBtn", "Add to Showcase")}
                       </button>
                     </div>
                   );
@@ -1357,20 +1837,22 @@ export default function AdminConsolePage() {
           {tab === "playlists" && (
             <div className="space-y-5">
               <div className="folio-bento p-6 space-y-4">
-                <h2 className="folio-display text-xl font-bold">Editör Seçkisi Koleksiyonları</h2>
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminEditorPicksTitle", "Editor's Pick Collections")}
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input
                     type="text"
                     value={plTitle}
                     onChange={(e) => setPlTitle(e.target.value)}
-                    placeholder="Seçki Başlığı"
+                    placeholder={t("webAdminPlaylistTitlePlaceholder", "Collection Title")}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                   />
                   <input
                     type="text"
                     value={plDesc}
                     onChange={(e) => setPlDesc(e.target.value)}
-                    placeholder="Açıklama"
+                    placeholder={t("description", "Description")}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                   />
                   <button
@@ -1391,7 +1873,7 @@ export default function AdminConsolePage() {
                     }}
                     className="folio-btn folio-btn-coral h-10 !text-xs"
                   >
-                    <Plus className="h-3.5 w-3.5" /> Seçki Ekle
+                    <Plus className="h-3.5 w-3.5" /> {t("webAdminAddPickBtn", "Add Pick")}
                   </button>
                 </div>
 
@@ -1404,7 +1886,12 @@ export default function AdminConsolePage() {
                         <div>
                           <div className="font-bold">{String(pl.title || "")}</div>
                           <div className="folio-mono text-xs text-ink-muted">
-                            {storyCount} hikaye · {active ? "Yayında" : "Pasif"}
+                            {t("webListStoriesVisibilityCount", "{count} stories · {visibility}", {
+                              count: storyCount,
+                              visibility: active
+                                ? t("webPublishedLabel", "Published")
+                                : t("webInactiveLabel", "Inactive"),
+                            })}
                           </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -1415,7 +1902,8 @@ export default function AdminConsolePage() {
                             }
                             className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
                           >
-                            <BookOpen className="h-3.5 w-3.5 text-coral" /> Hikayeleri Yönet
+                            <BookOpen className="h-3.5 w-3.5 text-coral" />{" "}
+                            {t("webAdminManageStoriesBtn", "Manage Stories")}
                           </button>
                           <button
                             type="button"
@@ -1427,7 +1915,9 @@ export default function AdminConsolePage() {
                             }}
                             className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
                           >
-                            {active ? "Pasif Yap" : "Aktif Yap"}
+                            {active
+                              ? t("webAdminMakeInactiveBtn", "Set Inactive")
+                              : t("webAdminMakeActiveBtn", "Set Active")}
                           </button>
                           <button
                             type="button"
@@ -1451,7 +1941,8 @@ export default function AdminConsolePage() {
                 <div className="folio-bento p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="folio-display text-lg font-bold">
-                      Seçkiye Hikaye Ekle / Çıkar: {String(activeEditingPlaylist.title || "")}
+                      {t("webAdminAddRemovePickStories", "Add / Remove Stories")}:{" "}
+                      {String(activeEditingPlaylist.title || "")}
                     </h3>
                     <button
                       type="button"
@@ -1465,7 +1956,7 @@ export default function AdminConsolePage() {
                     type="search"
                     value={plStorySearch}
                     onChange={(e) => setPlStorySearch(e.target.value)}
-                    placeholder="Hikaye başlığı ara..."
+                    placeholder={t("webAdminSearchStoryTitlePlaceholder", "Search story title...")}
                     className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                   <div className="divide-y divide-border-subtle max-h-[360px] overflow-y-auto">
@@ -1501,7 +1992,7 @@ export default function AdminConsolePage() {
                                 inPl ? "folio-btn-coral" : "folio-btn-outline"
                               }`}
                             >
-                              {inPl ? "Çıkar" : "Ekle"}
+                              {inPl ? t("webRemoveBtn", "Remove") : t("add", "Add")}
                             </button>
                           </div>
                         );
@@ -1515,20 +2006,22 @@ export default function AdminConsolePage() {
           {/* 10. DAILY QUOTES */}
           {tab === "quotes" && (
             <div className="folio-bento p-6 space-y-4">
-              <h2 className="folio-display text-xl font-bold">Günün Alıntıları</h2>
+              <h2 className="folio-display text-xl font-bold">
+                {t("webAdminDailyQuotesTitle", "Quotes of the Day")}
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"
                   value={quoteText}
                   onChange={(e) => setQuoteText(e.target.value)}
-                  placeholder="Alıntı metni..."
+                  placeholder={t("webAdminQuoteTextPlaceholder", "Quote text...")}
                   className="sm:col-span-2 h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                 />
                 <input
                   type="text"
                   value={quoteAuthor}
                   onChange={(e) => setQuoteAuthor(e.target.value)}
-                  placeholder="Yazar / Kaynak..."
+                  placeholder={t("webAdminQuoteAuthorPlaceholder", "Author / Source...")}
                   className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                 />
                 <div className="flex gap-2">
@@ -1559,7 +2052,7 @@ export default function AdminConsolePage() {
                     }}
                     className="folio-btn folio-btn-coral h-10 !text-xs flex-1"
                   >
-                    Ekle
+                    {t("add", "Add")}
                   </button>
                 </div>
               </div>
@@ -1578,9 +2071,9 @@ export default function AdminConsolePage() {
                         type="button"
                         onClick={() => pinDailyQuote(qItem)}
                         className="folio-btn folio-btn-outline !py-1 !px-2.5 !text-xs"
-                        title="Ana sayfa Günün Alıntısı olarak sabitle"
+                        title={t("webAdminPinQuoteTooltip", "Pin as homepage Quote of the Day")}
                       >
-                        <Pin className="h-3.5 w-3.5 text-coral" /> Sabitle
+                        <Pin className="h-3.5 w-3.5 text-coral" /> {t("webAdminPinBtn", "Pin")}
                       </button>
                       <button
                         type="button"
@@ -1602,20 +2095,22 @@ export default function AdminConsolePage() {
           {/* 11. POPUPS & ANNOUNCEMENTS */}
           {tab === "popups" && (
             <div className="folio-bento p-6 space-y-4">
-              <h2 className="folio-display text-xl font-bold">Platform Duyuruları & Pop-up</h2>
+              <h2 className="folio-display text-xl font-bold">
+                {t("webAdminPopupsHeading", "Platform Announcements & Popups")}
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"
                   value={popupTitle}
                   onChange={(e) => setPopupTitle(e.target.value)}
-                  placeholder="Başlık"
+                  placeholder={t("webFieldTitle", "Title")}
                   className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                 />
                 <input
                   type="text"
                   value={popupMsg}
                   onChange={(e) => setPopupMsg(e.target.value)}
-                  placeholder="Duyuru metni"
+                  placeholder={t("webAdminPopupMessagePlaceholder", "Announcement message")}
                   className="sm:col-span-2 h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                 />
                 <div className="flex gap-2">
@@ -1624,16 +2119,16 @@ export default function AdminConsolePage() {
                     onChange={(e) => setPopupType(e.target.value as typeof popupType)}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
                   >
-                    <option value="info">Bilgi</option>
-                    <option value="warning">Uyarı</option>
-                    <option value="promo">Duyuru</option>
+                    <option value="info">{t("webTypeInfo", "Info")}</option>
+                    <option value="warning">{t("webTypeWarning", "Warning")}</option>
+                    <option value="promo">{t("webTypeAnnouncement", "Announcement")}</option>
                   </select>
                   <select
                     value={popupLang}
                     onChange={(e) => setPopupLang(e.target.value)}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-2 text-xs"
                   >
-                    <option value="all">Tümü</option>
+                    <option value="all">{t("all", "All")}</option>
                     <option value="tr">TR</option>
                     <option value="en">EN</option>
                   </select>
@@ -1657,19 +2152,26 @@ export default function AdminConsolePage() {
                 }}
                 className="folio-btn folio-btn-coral h-10 !text-xs"
               >
-                Duyuru Yayınla
+                {t("webAdminPublishAnnouncementBtn", "Publish Announcement")}
               </button>
 
               <div className="divide-y divide-border-subtle">
                 {popups.map((p) => {
                   const active = p.isActive !== false;
+                  const pType = String(p.announcementType || "info");
+                  const pTypeLabel =
+                    pType === "warning"
+                      ? t("webTypeWarning", "Warning")
+                      : pType === "promo"
+                        ? t("webTypeAnnouncement", "Announcement")
+                        : t("webTypeInfo", "Info");
                   return (
                     <div key={p.id} className="py-3 flex flex-wrap justify-between items-center gap-3 text-sm">
                       <div>
                         <strong>{String(p.title || "")}</strong> —{" "}
                         <span className="text-ink-secondary">{String(p.message || "")}</span>
                         <div className="folio-mono text-[11px] text-ink-muted">
-                          {String(p.announcementType || "info")} · Hedef:{" "}
+                          {pTypeLabel} · {t("webAdminTargetLabel", "Target")}:{" "}
                           {String(p.targetLanguage || "all").toUpperCase()}
                         </div>
                       </div>
@@ -1682,7 +2184,9 @@ export default function AdminConsolePage() {
                           }}
                           className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
                         >
-                          {active ? "Pasif Et" : "Aktif Et"}
+                          {active
+                            ? t("webAdminDeactivateBtn", "Deactivate")
+                            : t("webAdminActivateBtn", "Activate")}
                         </button>
                         <button
                           type="button"
@@ -1705,11 +2209,114 @@ export default function AdminConsolePage() {
           {/* 12. FEEDBACK & NOTIFICATIONS */}
           {tab === "feedback" && (
             <div className="space-y-6">
+              <div className="folio-bento p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-coral" />
+                    <div>
+                      <h2 className="folio-display text-lg font-bold">
+                        {t(
+                          "adminSmartPushTitleAuto",
+                          "Smart Curiosity Notification System (Multilingual • Auto)"
+                        )}
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        {t(
+                          "adminSmartPushWebDesc",
+                          "Every 3 hours, sends new and rising stories in each user's own language with cover images between local 11:00–22:59."
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      updateSmartNotifSettings({
+                        enabled: smartNotifCfg.enabled === false,
+                      })
+                    }
+                    className={`folio-badge cursor-pointer ${
+                      smartNotifCfg.enabled !== false ? "folio-badge-coral" : ""
+                    }`}
+                  >
+                    {smartNotifCfg.enabled !== false
+                      ? t("adminActiveUpper", "ACTIVE")
+                      : t("adminInactiveUpper", "INACTIVE")}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-ink-muted font-semibold">
+                    {t("adminSmartIntervalLabel", "Delivery Interval:")}
+                  </span>
+                  {[24, 36, 48, 72].map((hrs) => (
+                    <button
+                      key={hrs}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => updateSmartNotifSettings({ intervalHours: hrs })}
+                      className={`folio-badge cursor-pointer ${
+                        Number(smartNotifCfg.intervalHours ?? 36) === hrs
+                          ? "folio-badge-coral"
+                          : ""
+                      }`}
+                    >
+                      {t("adminSmartHoursUnit", "{hours} Hours", { hours: hrs })}
+                    </button>
+                  ))}
+                  <span className="ml-auto folio-mono text-[11px] text-ink-muted">
+                    {t(
+                      "adminSmartStatsLine",
+                      "Last Wave: {last} • Total: {total} • No Token: {noToken}",
+                      {
+                        last: Number(smartNotifCfg.lastSentCount || 0),
+                        total: Number(smartNotifCfg.totalSentAllTime || 0),
+                        noToken: Number(smartNotifCfg.lastSkippedNoToken || 0),
+                      }
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={runSelfPushDiagnostic}
+                    className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
+                  >
+                    {t("adminSmartTestPushDiagBtn", "Send Test Push to Me (Diagnostic)")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => triggerSmartWave(true)}
+                    className="folio-btn folio-btn-coral !py-2 !px-3.5 !text-xs cursor-pointer"
+                  >
+                    {t("adminSmartStoryTestSelfBtn", "Send Smart Story Test to Me")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => triggerSmartWave(false)}
+                    className="folio-btn folio-btn-outline !py-2 !px-3.5 !text-xs cursor-pointer"
+                  >
+                    {t("adminSmartLaunchWaveAllBtn", "Launch Smart Wave to All Users")}
+                  </button>
+                </div>
+
+                {pushDiagMsg && (
+                  <div className="rounded-[12px] border border-border-subtle bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink-primary">
+                    {pushDiagMsg}
+                  </div>
+                )}
+              </div>
+
               <form onSubmit={sendBulkNotification} className="folio-bento p-6 space-y-3">
                 <div className="flex items-center gap-2">
                   <BellRing className="h-5 w-5 text-coral" />
                   <h2 className="folio-display text-lg font-bold">
-                    Toplu Sistem Bildirimi Gönder
+                    {t("webAdminBulkSystemNotifHeading", "Send Bulk System Notification")}
                   </h2>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1717,38 +2324,61 @@ export default function AdminConsolePage() {
                     type="text"
                     value={notifTitle}
                     onChange={(e) => setNotifTitle(e.target.value)}
-                    placeholder="Başlık"
+                    placeholder={t("webFieldTitle", "Title")}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                   />
                   <input
                     type="text"
                     value={notifLang}
                     onChange={(e) => setNotifLang(e.target.value)}
-                    placeholder="Dil (tr, en, all...)"
+                    placeholder={t("webAdminLangCodePlaceholder", "Language (tr, en, all...)")}
                     className="h-10 rounded-[10px] border border-border-subtle bg-canvas px-3 text-xs"
                   />
                   <button type="submit" disabled={busy} className="folio-btn folio-btn-coral h-10 !text-xs">
-                    Toplu Bildirim Gönder
+                    {t("webAdminSendBulkBtn", "Send Bulk Notification")}
                   </button>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["all", "tr", "en", "de", "fr", "es", "ar", "ru"].map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setNotifLang(code)}
+                      className={`folio-badge cursor-pointer ${
+                        notifLang.toLowerCase() === code ? "folio-badge-coral" : ""
+                      }`}
+                    >
+                      {code.toUpperCase()}
+                    </button>
+                  ))}
                 </div>
                 <textarea
                   rows={2}
                   value={notifMsg}
                   onChange={(e) => setNotifMsg(e.target.value)}
-                  placeholder="Tüm hedef kullanıcılara iletilecek bildirim mesajı..."
+                  placeholder={t(
+                    "webAdminBulkMsgPlaceholder",
+                    "Notification message to deliver to all target users..."
+                  )}
                   className="w-full rounded-[10px] border border-border-subtle bg-canvas p-3 text-xs"
                 />
               </form>
 
               <div className="folio-bento p-6 space-y-3">
-                <h2 className="folio-display text-lg font-bold">Kullanıcı Geri Bildirimleri</h2>
+                <h2 className="folio-display text-lg font-bold">
+                  {t("webAdminUserFeedbackTitle", "User Feedback")}
+                </h2>
                 {feedbacks.length === 0 ? (
-                  <p className="text-sm text-ink-muted">Geri bildirim mesajı yok.</p>
+                  <p className="text-sm text-ink-muted">
+                    {t("webAdminNoFeedbackMessages", "No feedback messages.")}
+                  </p>
                 ) : (
                   feedbacks.map((f) => (
                     <div key={f.id} className="folio-bento-elevated p-4 space-y-2 text-sm">
                       <div className="flex justify-between">
-                        <strong>{String(f.userName || f.userId || "Kullanıcı")}</strong>
+                        <strong>
+                          {String(f.userName || f.userId || t("webUserDefault", "User"))}
+                        </strong>
                         <button
                           type="button"
                           onClick={async () => {
@@ -1757,12 +2387,14 @@ export default function AdminConsolePage() {
                           }}
                           className="text-[var(--status-danger)] text-xs cursor-pointer"
                         >
-                          Sil
+                          {t("delete", "Delete")}
                         </button>
                       </div>
                       <p className="text-ink-secondary">{String(f.message || "")}</p>
                       {typeof f.reply === "string" && f.reply.trim() && (
-                        <p className="text-xs text-coral">Verilen Yanıt: {f.reply}</p>
+                        <p className="text-xs text-coral">
+                          {t("webAdminReplyGivenPrefix", "Reply sent")}: {f.reply}
+                        </p>
                       )}
                       <div className="flex gap-2">
                         <input
@@ -1771,7 +2403,7 @@ export default function AdminConsolePage() {
                           onChange={(e) =>
                             setReplyDrafts((prev) => ({ ...prev, [f.id]: e.target.value }))
                           }
-                          placeholder="Yanıt yaz..."
+                          placeholder={t("webWriteReplyPlaceholder", "Write a reply...")}
                           className="h-9 flex-1 rounded-[10px] border border-border-subtle bg-card px-3 text-xs"
                         />
                         <button
@@ -1789,8 +2421,11 @@ export default function AdminConsolePage() {
                                 collection(db, "users", f.userId, "notifications"),
                                 {
                                   senderId: user.uid,
-                                  senderName: "Codex Destek",
-                                  title: "Destek Talebine Yanıt Verildi",
+                                  senderName: t("webCodexSupportSender", "Codex Support"),
+                                  title: t(
+                                    "webSupportRequestRepliedTitle",
+                                    "Your support request has been answered"
+                                  ),
                                   body: r,
                                   type: "system",
                                   timestamp: serverTimestamp(),
@@ -1804,7 +2439,7 @@ export default function AdminConsolePage() {
                           }}
                           className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs"
                         >
-                          Yanıtla & Bildir
+                          {t("webReplyAndNotifyBtn", "Reply & Notify")}
                         </button>
                       </div>
                     </div>
@@ -1814,19 +2449,151 @@ export default function AdminConsolePage() {
             </div>
           )}
 
-          {/* 13. CONFIG & HOME SECTIONS (Web-clean without Mobile APK/AdMob clutter) */}
+          {/* 12b. REPORTS MODERATION */}
+          {tab === "reports" && (
+            <div className="folio-bento p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="folio-display text-xl font-bold">
+                  {t("report", "Report")} ({pendingReports.length} / {reportsList.length})
+                </h2>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReportFilter("pending")}
+                    className={`folio-btn !py-1.5 !px-3.5 !text-xs cursor-pointer ${
+                      reportFilter === "pending" ? "folio-btn-coral" : "folio-btn-outline"
+                    }`}
+                  >
+                    {t("webStatusPending", "Pending")} ({pendingReports.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportFilter("all")}
+                    className={`folio-btn !py-1.5 !px-3.5 !text-xs cursor-pointer ${
+                      reportFilter === "all" ? "folio-btn-coral" : "folio-btn-outline"
+                    }`}
+                  >
+                    {t("all", "All")} ({reportsList.length})
+                  </button>
+                </div>
+              </div>
+
+              {(reportFilter === "pending" ? pendingReports : reportsList).length === 0 ? (
+                <p className="text-sm text-ink-muted py-6 text-center">
+                  {t("noRecordFound", "No records found.")}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {(reportFilter === "pending" ? pendingReports : reportsList).map((rep) => {
+                    const st = String(rep.status || "pending");
+                    const isPending = st.toLowerCase() === "pending" || !st;
+                    const targetType = String(rep.targetType || rep.type || "content");
+                    const targetId = String(
+                      rep.targetId || rep.postId || rep.reportedUserId || rep.storyId || ""
+                    );
+                    const reporterId = String(rep.reporterId || rep.userId || "");
+                    const reason = String(rep.reason || rep.details || "");
+                    return (
+                      <div
+                        key={rep.id}
+                        className="rounded-[14px] border border-border-subtle bg-canvas p-4 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`folio-badge !text-[10px] uppercase ${
+                              isPending ? "folio-badge-coral" : "folio-badge-petrol"
+                            }`}
+                          >
+                            {targetType} · {isPending ? t("webStatusPending", "Pending") : st}
+                          </span>
+                          <span className="folio-mono text-[11px] text-ink-muted">
+                            {t("webAdminTargetLabel", "Target")}: {targetId || "-"}
+                          </span>
+                        </div>
+                        {reason && <p className="text-sm font-semibold">{reason}</p>}
+                        <div className="folio-mono text-[11px] text-ink-muted">
+                          {t("user", "User")}: {reporterId || "-"}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {isPending && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await updateDoc(doc(db, "reports", rep.id), {
+                                    status: "resolved",
+                                    reviewedAt: serverTimestamp(),
+                                  });
+                                  await loadAll();
+                                }}
+                                className="folio-btn folio-btn-coral !py-1 !px-3 !text-xs cursor-pointer"
+                              >
+                                {t("webStatusApproved", "Approved")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await updateDoc(doc(db, "reports", rep.id), {
+                                    status: "dismissed",
+                                    reviewedAt: serverTimestamp(),
+                                  });
+                                  await loadAll();
+                                }}
+                                className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs cursor-pointer"
+                              >
+                                {t("dismiss", "Dismiss")}
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await deleteDoc(doc(db, "reports", rep.id));
+                              await loadAll();
+                            }}
+                            className="folio-btn folio-btn-outline !py-1 !px-3 !text-xs !text-[var(--status-danger)] cursor-pointer"
+                          >
+                            {t("delete", "Delete")}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 13. COIN STORE PACKAGES */}
+          {tab === "store" && <AdminStoreTab onStatus={setStatusMsg} />}
+
+          {/* 14. CONFIG & HOME SECTIONS */}
           {tab === "config" && (
             <div className="space-y-6">
               <div className="folio-bento p-6 space-y-5">
-                <h2 className="folio-display text-xl font-bold">Platform Genel Ayarları</h2>
+                <h2 className="folio-display text-xl font-bold">
+                  {t("webAdminPlatformGeneralSettings", "Platform General Settings")}
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-semibold">
                   {[
-                    { key: "maintenanceMode", label: "Bakım Modu (Erişimi Kısıtla)" },
-                    { key: "isCodexAiEnabled", label: "Codex AI Özellikleri Aktif" },
-                    { key: "adsEnabled", label: "Reklam Alanları Aktif" },
-                    { key: "allowGuestAccess", label: "Misafir Okuma Erişimi Aktif" },
+                    {
+                      key: "maintenanceMode",
+                      label: t("webAdminConfigMaintenanceMode", "Maintenance Mode (Restrict Access)"),
+                    },
+                    {
+                      key: "adsEnabled",
+                      label: t("webAdminConfigAdsEnabled", "Ad Slots Active"),
+                    },
+                    {
+                      key: "isAppleAuthEnabled",
+                      label: t("appleSignInAdminTitle", "Apple Sign-In Active"),
+                    },
                   ].map((item) => {
-                    const val = generalCfg[item.key] === true;
+                    const defaultOn = item.key === "adsEnabled";
+                    const val =
+                      generalCfg[item.key] === undefined
+                        ? defaultOn
+                        : generalCfg[item.key] === true;
                     return (
                       <label
                         key={item.key}
@@ -1856,7 +2623,7 @@ export default function AdminConsolePage() {
                     type="text"
                     value={maintenanceMsgDraft}
                     onChange={(e) => setMaintenanceMsgDraft(e.target.value)}
-                    placeholder="Bakım modu mesajı..."
+                    placeholder={t("webAdminMaintenanceMsgPlaceholder", "Maintenance mode message...")}
                     className="h-10 flex-1 min-w-[240px] rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                   />
                   <button
@@ -1867,11 +2634,349 @@ export default function AdminConsolePage() {
                         { maintenanceMessage: maintenanceMsgDraft.trim() },
                         { merge: true }
                       );
-                      setStatusMsg("Bakım mesajı kaydedildi.");
+                      setStatusMsg(t("webAdminMaintenanceMsgSaved", "Maintenance message saved."));
                     }}
                     className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
                   >
-                    Bakım Mesajını Kaydet
+                    {t("webAdminSaveMaintenanceMsgBtn", "Save Maintenance Message")}
+                  </button>
+                </div>
+
+                <div className="border-t border-border-subtle pt-4 space-y-3">
+                  <h3 className="text-sm font-bold">
+                    {t("ozelSponsorBannerAyarlari", "Custom Sponsor Banner (Web)")}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      value={adBannerTitleDraft}
+                      onChange={(e) => setAdBannerTitleDraft(e.target.value)}
+                      placeholder={t("bannerBaslik", "Banner Title")}
+                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={adBannerDescDraft}
+                      onChange={(e) => setAdBannerDescDraft(e.target.value)}
+                      placeholder={t("bannerAciklama", "Banner Description")}
+                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+                    />
+                    <input
+                      type="url"
+                      value={adBannerImgDraft}
+                      onChange={(e) => setAdBannerImgDraft(e.target.value)}
+                      placeholder={t("bannerGorselUrl", "Banner Image URL (https://...)")}
+                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+                    />
+                    <input
+                      type="url"
+                      value={adBannerTargetDraft}
+                      onChange={(e) => setAdBannerTargetDraft(e.target.value)}
+                      placeholder={t("bannerHedefBaglanti", "Banner Target URL (https://...)")}
+                      className="h-10 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await setDoc(
+                        doc(db, "app_config", "general"),
+                        {
+                          adBannerTitle: adBannerTitleDraft.trim(),
+                          adBannerDescription: adBannerDescDraft.trim(),
+                          adBannerImageUrl: adBannerImgDraft.trim(),
+                          adBannerTargetUrl: adBannerTargetDraft.trim(),
+                        },
+                        { merge: true }
+                      );
+                      setStatusMsg(t("ayarlarBasariylaKaydedildi", "Banner settings saved."));
+                    }}
+                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
+                  >
+                    {t("reklamAyarlariniKaydet", "Save Sponsor Banner")}
+                  </button>
+                </div>
+              </div>
+
+              <div className="folio-bento p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="folio-display text-xl font-bold">
+                      {t("adminEconTitle", "Codex Coin Economy & Profit Protection")}
+                    </h2>
+                    <p className="text-xs text-ink-muted">
+                      {t(
+                        "adminEconDescLine",
+                        "1 Coin = {coinTL} ₺ / ${coinUSD} • Author 1 Earned Coin = {payTL} ₺ / ${payUSD} • Worst-case net profit margin (20% VAT + 30% Store fee + cheapest pack):",
+                        {
+                          coinTL: economyDraft.baseCoinPriceTL.toFixed(2),
+                          coinUSD: economyDraft.baseCoinPriceUSD.toFixed(3),
+                          payTL: economyDraft.coinPayoutTL.toFixed(2),
+                          payUSD: economyDraft.coinPayoutUSD.toFixed(3),
+                        }
+                      )}
+                    </p>
+                  </div>
+                  {(() => {
+                    const margin = computeWorstCaseMarginPctTR(economyDraft);
+                    const safe = margin > 5;
+                    return (
+                      <span
+                        className={`folio-badge ${
+                          safe
+                            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                            : "border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-300"
+                        }`}
+                      >
+                        {safe
+                          ? t("adminEconSafeMargin", "LOSS IMPOSSIBLE (+{margin}%)", { margin })
+                          : t("adminEconRiskMargin", "LOSS RISK ({margin}%)", { margin })}
+                      </span>
+                    );
+                  })()}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconOneEarnedCoinTL", "1 Earned Coin (₺)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="0.05"
+                      value={economyDraft.coinPayoutTL}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          coinPayoutTL: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconOneEarnedCoinUSD", "1 Earned Coin ($)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="0.005"
+                      value={economyDraft.coinPayoutUSD}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          coinPayoutUSD: Number(e.target.value) || 0,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconAuthorSharePct", "Author Share (%)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="5"
+                      value={Math.round(economyDraft.authorShare * 100)}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          authorShare: (Number(e.target.value) || 70) / 100,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconBonusSharePct", "Bonus Coin Share (%)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="5"
+                      value={Math.round(economyDraft.bonusAuthorShare * 100)}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          bonusAuthorShare: (Number(e.target.value) || 0) / 100,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMinWithdrawTL", "Min. Withdrawal (₺)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="50"
+                      value={economyDraft.minWithdrawTL}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          minWithdrawTL: Number(e.target.value) || 200,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMinWithdrawUSD", "Min. Withdrawal ($)")}
+                    </span>
+                    <input
+                      type="number"
+                      step="5"
+                      value={economyDraft.minWithdrawUSD}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          minWithdrawUSD: Number(e.target.value) || 25,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMinChapterCoins", "Min. Chapter (Coins)")}
+                    </span>
+                    <input
+                      type="number"
+                      value={economyDraft.minChapterPrice}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          minChapterPrice: Number(e.target.value) || 1,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMaxChapterCoins", "Max. Chapter (Coins)")}
+                    </span>
+                    <input
+                      type="number"
+                      value={economyDraft.maxChapterPrice}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          maxChapterPrice: Number(e.target.value) || 100,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMinWriterSubCoins", "Min. Writer Sub (Coins)")}
+                    </span>
+                    <input
+                      type="number"
+                      value={economyDraft.minWriterSubCoins}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          minWriterSubCoins: Number(e.target.value) || 5,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMaxWriterSubTL", "Max. Writer Sub (₺ Cap)")}
+                    </span>
+                    <input
+                      type="number"
+                      value={economyDraft.maxWriterSubTL}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          maxWriterSubTL: Number(e.target.value) || 150,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-ink-muted font-semibold">
+                      {t("adminEconMaxWriterSubCoins", "Max. Writer Sub (Coins)")}
+                    </span>
+                    <input
+                      type="number"
+                      value={economyDraft.maxWriterSubCoins}
+                      onChange={(e) =>
+                        setEconomyDraft((p) => ({
+                          ...p,
+                          maxWriterSubCoins: Number(e.target.value) || 75,
+                        }))
+                      }
+                      className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas px-2.5"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        const normalized = normalizeEconomyConfig(
+                          economyDraft as unknown as Record<string, unknown>
+                        );
+                        await setDoc(
+                          doc(db, "app_config", "economy"),
+                          { ...normalized, updatedAt: serverTimestamp() },
+                          { merge: true }
+                        );
+                        setEconomyDraft(normalized);
+                        setStatusMsg(
+                          t(
+                            "adminEconSavedMsg",
+                            "Economy settings saved (synced across Mobile + Web + Functions)."
+                          )
+                        );
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs cursor-pointer"
+                  >
+                    {t("adminEconSaveBtn", "Save Economy Settings")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        const fn = httpsCallable(functions, "setupCoinPackages");
+                        await fn({});
+                        setEconomyDraft(DEFAULT_ECONOMY_CONFIG);
+                        setStatusMsg(
+                          t(
+                            "adminEconSyncPackagesSuccess",
+                            "Store packages and economy settings synced to Firestore."
+                          )
+                        );
+                      } catch {
+                        setStatusMsg(
+                          t("adminEconSyncPackagesFailed", "Package synchronization failed.")
+                        );
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs cursor-pointer"
+                  >
+                    {t("adminEconSyncPackagesBtn", "Sync Store Packages")}
                   </button>
                 </div>
               </div>
@@ -1879,7 +2984,7 @@ export default function AdminConsolePage() {
               <div className="folio-bento p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="folio-display text-xl font-bold">
-                    Ana Sayfa Vitrin Bölümleri
+                    {t("webAdminHomeSectionsTitle", "Homepage Showcase Sections")}
                   </h2>
                   <div className="flex gap-2">
                     <button
@@ -1891,11 +2996,13 @@ export default function AdminConsolePage() {
                         await setDoc(doc(db, "app_config", "home_sections"), allTrue, {
                           merge: true,
                         });
-                        setStatusMsg("Tüm ana sayfa bölümleri açıldı.");
+                        setStatusMsg(
+                          t("webAdminAllHomeSectionsShown", "All homepage sections enabled.")
+                        );
                       }}
                       className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                     >
-                      Tümünü Aç
+                      {t("webAdminEnableAllBtn", "Enable All")}
                     </button>
                     <button
                       type="button"
@@ -1906,11 +3013,13 @@ export default function AdminConsolePage() {
                         await setDoc(doc(db, "app_config", "home_sections"), allFalse, {
                           merge: true,
                         });
-                        setStatusMsg("Tüm ana sayfa bölümleri gizlendi.");
+                        setStatusMsg(
+                          t("webAdminAllHomeSectionsHidden", "All homepage sections hidden.")
+                        );
                       }}
                       className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                     >
-                      Tümünü Kapat
+                      {t("webAdminHideAllBtn", "Hide All")}
                     </button>
                   </div>
                 </div>
@@ -1952,7 +3061,8 @@ export default function AdminConsolePage() {
           <form onSubmit={saveUserRank} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="folio-display text-lg font-bold">
-                Öncü Sırası: {String(rankModalUser.name || rankModalUser.id)}
+                {t("webAdminPioneerRankLabel", "Pioneer Rank")}:{" "}
+                {String(rankModalUser.name || rankModalUser.id)}
               </h3>
               <button type="button" onClick={() => setRankModalUser(null)} className="cursor-pointer">
                 <X className="h-5 w-5" />
@@ -1960,7 +3070,10 @@ export default function AdminConsolePage() {
             </div>
             <div>
               <label className="text-xs font-semibold text-ink-secondary">
-                Kayıt Sırası (joinIndex — ilk 1000 Öncü rozeti alır)
+                {t(
+                  "webAdminJoinIndexHelpLabel",
+                  "Registration Rank (joinIndex — first 1000 receive the Pioneer badge)"
+                )}
               </label>
               <input
                 type="number"
@@ -1977,14 +3090,16 @@ export default function AdminConsolePage() {
                 checked={rankPinned}
                 onChange={(e) => setRankPinned(e.target.checked)}
               />
-              <span>Sırayı Sabitle (toplu güncellemede değişmez)</span>
+              <span>
+                {t("webAdminPinRankCheckbox", "Pin Rank (unchanged during bulk updates)")}
+              </span>
             </label>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setRankModalUser(null)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
-                Kaydet
+                {t("save", "Save")}
               </button>
             </div>
           </form>
@@ -1997,7 +3112,8 @@ export default function AdminConsolePage() {
           <form onSubmit={giftCoinsToUser} className="folio-bento w-full max-w-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="folio-display text-lg font-bold">
-                Coin İşlemi: {String(coinModalUser.name || coinModalUser.id)}
+                {t("webAdminCoinActionLabel", "Coin Adjustment")}:{" "}
+                {String(coinModalUser.name || coinModalUser.id)}
               </h3>
               <button type="button" onClick={() => setCoinModalUser(null)} className="cursor-pointer">
                 <X className="h-5 w-5" />
@@ -2012,10 +3128,10 @@ export default function AdminConsolePage() {
             />
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setCoinModalUser(null)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
-                Uygula
+                {t("apply", "Apply")}
               </button>
             </div>
           </form>
@@ -2028,7 +3144,7 @@ export default function AdminConsolePage() {
           <form onSubmit={sendDirectNotification} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="folio-display text-lg font-bold">
-                Bildirim Gönder: {directNotifUser.name}
+                {t("webAdminSendNotificationBtn", "Send Notification")}: {directNotifUser.name}
               </h3>
               <button type="button" onClick={() => setDirectNotifUser(null)} className="cursor-pointer">
                 <X className="h-5 w-5" />
@@ -2038,7 +3154,7 @@ export default function AdminConsolePage() {
               type="text"
               value={directNotifTitle}
               onChange={(e) => setDirectNotifTitle(e.target.value)}
-              placeholder="Bildirim Başlığı"
+              placeholder={t("webAdminNotifTitlePlaceholder", "Notification Title")}
               className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
             />
             <textarea
@@ -2046,15 +3162,15 @@ export default function AdminConsolePage() {
               required
               value={directNotifBody}
               onChange={(e) => setDirectNotifBody(e.target.value)}
-              placeholder="Kullanıcıya gidecek mesaj..."
+              placeholder={t("webAdminUserMessagePlaceholder", "Message to user...")}
               className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDirectNotifUser(null)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" disabled={busy} className="folio-btn folio-btn-coral">
-                Gönder
+                {t("send", "Send")}
               </button>
             </div>
           </form>

@@ -9,453 +9,1539 @@ class AppLocalizationsFil extends AppLocalizations {
   AppLocalizationsFil([String locale = 'fil']) : super(locale);
 
   @override
-  String get appName => 'Codex';
+  String get abonelereOzelAvantajlar =>
+      'Mga Espesyal na Bentahe para sa Mga Subscriber:';
 
   @override
-  String get codyTitle => 'kay Cody';
+  String get abonelereSunulanAvantajlar =>
+      'Mga Benepisyo para sa mga Subscriber:';
 
   @override
-  String get codySubtitle =>
-      'Maghanap ng mga bagong kwento sa pamamagitan ng pag-swipe';
+  String get abonelik => 'SUBSCRIPTION';
 
   @override
-  String get publish => 'I-publish';
+  String get abonelikAppStoreUzerinden =>
+      'Ang subscription ay pinamamahalaan sa pamamagitan ng App Store. Awtomatiko itong magre-renew maliban kung kinansela nang hindi bababa sa 24 na oras bago ang petsa ng pag-expire.';
 
   @override
-  String get selectStoryOptional => '1. Piliin ang Kwento (Opsyonal)';
+  String get abonelikAyarlariniYonet =>
+      'Pamahalaan ang Mga Setting ng Subscription';
 
   @override
-  String get noStoryNeeded =>
-      'Hindi mo kailangang i-link ang iyong post sa isang kuwento.';
+  String get abonelikBasarili => 'Matagumpay ang subscription!';
 
   @override
-  String get independentPost => 'Independent Post';
+  String get abonelikBasvurulari => 'Mga Application sa Subscription';
 
   @override
-  String get selectColor => 'Piliin ang Kulay';
+  String get abonelikGooglePlayUzerinden =>
+      'Ang subscription ay pinamamahalaan sa pamamagitan ng Google Play. Awtomatiko itong magre-renew maliban kung kinansela nang hindi bababa sa 24 na oras bago ang petsa ng pag-expire.';
 
   @override
-  String get sendMessage => 'Ipadala bilang Mensahe';
+  String get about => 'TUNGKOL SA';
 
   @override
-  String codyShareText(String teaserText) {
-    return '$teaserText\n\nNatuklasan ko ang mahusay na Cody na ito sa Codex app! ✨\nI-download ngayon: play.google.com/store/apps/details?id=com.codex.story.official';
+  String get aboutCodex => 'Tungkol sa Codex';
+
+  @override
+  String get aboutMe => 'Tungkol sa Akin';
+
+  @override
+  String get aboutUs => 'Tungkol sa Amin';
+
+  @override
+  String get aboutUsContent =>
+      'WELCOME TO CODEX - ANG KINABUKASAN NG DIGITAL STORYTELLING\n\n1. SINO TAYO\nAng Codex ay isang susunod na henerasyong interactive na story reading at creative writing platform na idinisenyo para sa mga mambabasa at may-akda sa buong mundo. Pinagsasama namin ang nakaka-engganyong visual na disenyo, mga mekanika ng pagpili ng pagsasalaysay na nakabatay sa sangay, mga talakayan sa komunidad, at monetization ng creator sa isang tuluy-tuloy na karanasan sa cross-platform na available sa Web, iOS, at Android.\n\n2. INTERACTIVE READING EXPERIENCE\n- Mga Pagpipilian sa Mambabasa: Hugis ang storyline sa mga pangunahing junction point at galugarin ang mga alternatibong pagtatapos.\n- Cody Maikling Quote: Tuklasin ang mapang-akit na mga sandali ng kuwento, quote, at teaser na ginawa gamit ang mga custom na gradient card.\n- Audio at Pagsasalaysay: Makinig sa mga kwentong may masaganang pagsasalaysay na audio at nakaka-engganyong pag-playback ng soundtrack.\n- Mga Live na Talakayan at In-Line na Komento: Kumonekta sa mga kapwa mambabasa sa loob mismo ng mga talata ng kabanata.\n\n3. PARA SA MGA MANUNULAT at CREATOR\n- Monetization ng Creator: Kumita ng kita mula sa iyong mga kwento sa pamamagitan ng mga premium na chapter lock, reader tipping, at eksklusibong mga subscription sa may-akda.\n- Creator Studio: Mag-draft ng mga kuwento, pamahalaan ang mga character sheet, magtakda ng mga node ng sangay, subaybayan ang analytics, at i-customize ang pagpepresyo sa pag-unlock ng kabanata.\n- Mga Badge ng Na-verify na May-akda: Bumuo ng reputasyon, makakuha ng kakayahang matuklasan sa mga nagte-trend na billboard, at direktang mag-withdraw ng mga kita sa iyong bank account.\n\n4. GLOBAL ACCESSIBILITY\nNa-localize ang Codex sa 60 pandaigdigang wika na may agarang pagsasalin at tumutugon na disenyo ng web, na nagbibigay-kapangyarihan sa mga storyteller at mambabasa sa bawat kontinente.\n\nMisyon: Upang bigyan ng kapangyarihan ang bawat boses na sabihin ang kanilang kuwento at bigyan ang mga mambabasa ng walang hanggan na nakaka-engganyong mundo.';
+
+  @override
+  String get aboutUsTitle => 'Tungkol sa Codex';
+
+  @override
+  String get accessAdminToolsAndFinance =>
+      'I-access ang system administration, moderation, finance at showcase na mga tool.';
+
+  @override
+  String get account => 'AKUNTA';
+
+  @override
+  String get accountDeleted => 'Tinanggal ang Account';
+
+  @override
+  String get accountDeletedDesc =>
+      'Tinanggal ng user na ito ang kanilang account o hindi na aktibo ang account.';
+
+  @override
+  String get achievements => 'MGA ACHIEVEMENTS';
+
+  @override
+  String get acikTema => 'Buksan ang Tema';
+
+  @override
+  String get acilisPopupDuyurulari => 'Pagbubukas ng Mga Anunsyo ng Pop-up';
+
+  @override
+  String get activateWallet => 'I-activate ang Wallet';
+
+  @override
+  String activereadersOkurBuBolumde(Object activeReaders) {
+    return 'Mababasa ang $activeReaders sa seksyong ito';
   }
 
   @override
-  String get createCody => 'Gumawa ng Cody';
-
-  @override
-  String get livePreview => 'LIVE PREVIEW';
-
-  @override
-  String get quoteHint => 'Sumulat ng isang kapansin-pansing quote dito...';
-
-  @override
-  String get gradientPresets => 'Gradient Preset';
-
-  @override
-  String get codySuccess => 'Matagumpay na naidagdag si Cody! 🎉';
-
-  @override
-  String get codyEmpty => 'Wala pang Codys.';
-
-  @override
-  String get saved => 'Nai-save';
-
-  @override
-  String get savedTeasersSubtitle => 'Ang iyong mga naka-save na post';
-
-  @override
-  String get noSavedTeasers => 'Hindi ka pa nagse-save ng anumang mga post.';
-
-  @override
-  String get readingList => 'LISTAHAN NG PAGBASA';
-
-  @override
-  String get premiumMembership => 'Premium Membership';
-
-  @override
-  String get premiumBenefit => 'Walang limitasyong pagbabasa at pagsusulat';
-
-  @override
-  String get readingHistory => 'Kasaysayan ng Pagbasa';
-
-  @override
-  String get coinStore => 'Tindahan ng barya';
-
-  @override
-  String get dayMode => 'Day Mode';
-
-  @override
-  String get nightMode => 'Night Mode';
-
-  @override
-  String get helpSupport => 'Tulong at Suporta';
-
-  @override
-  String get shareApp => 'Ibahagi ang App';
-
-  @override
-  String get viewProfile => 'Tingnan ang Profile';
-
-  @override
-  String get shareAppText =>
-      'Codex - Platform sa Pagbasa at Pagsulat ng Kwento\n\nTumuklas ng libu-libong mga kuwento, magsulat ng iyong sarili!\n\nhttps://play.google.com/store/apps/details?id=com.codex.story.official';
-
-  @override
-  String get discover => 'Tuklasin';
-
-  @override
-  String get noDiscoverContent => 'Wala pang content na matutuklasan.';
-
-  @override
-  String sharedTeaser(String title) {
-    return 'Nagbahagi ng Cody: $title';
-  }
-
-  @override
-  String sentTo(String name) {
-    return 'Ipinadala sa $name';
-  }
-
-  @override
-  String get sendToFriend => 'Ipadala sa Kaibigan';
-
-  @override
-  String get searchFriend => 'Maghanap ng mga kaibigan...';
-
-  @override
-  String get ok => 'OK';
-
-  @override
-  String get cancel => 'Kanselahin';
-
-  @override
-  String get delete => 'Tanggalin';
-
-  @override
-  String error(String errorMessage) {
-    return 'Error: $errorMessage';
-  }
-
-  @override
-  String get loading => 'Naglo-load...';
-
-  @override
-  String get trendingStories => 'Mga Trending na Kwento 🔥';
-
-  @override
-  String get bestOfWeek => 'Pinakamahusay sa Linggo';
-
-  @override
-  String get bestOfWeekDesc => 'Karamihan sa mga nagbabasa ngayong linggo';
-
-  @override
-  String get hiddenGems => 'Mga Hidden Gems';
-
-  @override
-  String get hiddenGemsDesc => 'Naghihintay na matuklasan';
-
-  @override
-  String get shortAndSweet => 'Maikli at Matamis';
-
-  @override
-  String get shortAndSweetDesc =>
-      'Mga kwentong maaari mong tapusin sa isang upuan';
-
-  @override
-  String get featuredCollections => 'Mga Itinatampok na Koleksyon';
-
-  @override
-  String get freshAuthors => 'MGA FRESH AUTHORS 🌟';
-
-  @override
-  String get waitingToBeDiscovered => 'NAGHIHINTAY NA MATUKLA 💎';
-
-  @override
-  String get whatsYourMood => 'Ano ang iyong kalooban?';
-
-  @override
-  String get moodSad => 'Malungkot';
-
-  @override
-  String get moodExciting => 'Nakatutuwa';
-
-  @override
-  String get moodRomantic => 'Romantiko';
-
-  @override
-  String get moodScary => 'Nakakatakot';
-
-  @override
-  String get moodRelaxing => 'Nakakarelax';
-
-  @override
-  String get moodMysterious => 'Mahiwaga';
-
-  @override
-  String get moodFunny => 'Nakakatuwa';
-
-  @override
-  String get processing => 'Pinoproseso...';
-
-  @override
-  String get save => 'I-save';
-
-  @override
-  String get update => 'Update';
+  String get adDescription =>
+      'Alisin ang mga ad sa pamamagitan ng pagkuha ng Premium!';
 
   @override
   String get add => 'Idagdag';
 
   @override
-  String get close => 'Isara';
+  String get addBook => 'Magdagdag ng Aklat';
 
   @override
-  String get send => 'Ipadala';
+  String get addBookmark => 'Magdagdag ng Bookmark';
 
   @override
-  String get share => 'Ibahagi';
+  String get addCharacter => 'Magdagdag ng Character';
 
   @override
-  String get message => 'Mensahe';
+  String get addCharacterLabel => 'Magdagdag ng Character';
 
   @override
-  String get linkCopied => 'Nakopya ang link sa clipboard';
+  String get addCharacterName => 'MAGDAGDAG NG CHARACTER NAME';
 
   @override
-  String get edit => 'I-edit';
+  String get addCoAuthor => 'Idagdag';
 
   @override
-  String get remove => 'Alisin';
+  String get addEndOfChapterPoll => 'Magdagdag ng Poll sa Dulo ng Kabanata';
 
   @override
-  String get unknown => 'Hindi alam';
+  String get addEvent => 'Magdagdag ng Kaganapan';
 
   @override
-  String get status => 'Katayuan';
+  String get addFaction => 'Magdagdag ng Faction';
 
   @override
-  String get reject => 'Tanggihan';
+  String get addFamilyMember => 'Magdagdag ng Miyembro';
 
   @override
-  String get pay => 'Magbayad';
+  String get addFirstBoardPhoto => 'Magdagdag ng iyong unang larawan ng board';
 
   @override
-  String get price => 'Presyo';
+  String get addImage => 'Magdagdag ng Larawan';
 
   @override
-  String get yes => 'Oo';
+  String get addInlineComment => 'Magdagdag ng Inline na Komento';
 
   @override
-  String get no => 'Hindi';
+  String get addMember => 'Magdagdag ng Miyembro';
 
   @override
-  String get all => 'Lahat';
+  String get addMembers => 'Magdagdag ng mga Miyembro';
 
   @override
-  String loginFailed(String error) {
-    return 'Nabigo ang pag-log in: $error';
+  String get addMembers1 => 'Magdagdag ng mga Miyembro';
+
+  @override
+  String get addNewPackage => 'MAGDAGDAG NG BAGONG PACKAGE';
+
+  @override
+  String get addNewPhoto => 'MAGDAGDAG NG BAGONG LARAWAN';
+
+  @override
+  String get addNode => 'Magdagdag ng Bagong Node';
+
+  @override
+  String get addOption => 'Magdagdag ng Opsyon';
+
+  @override
+  String get addPeopleToRoom => 'Magdagdag ng Mga Tao sa Kwarto';
+
+  @override
+  String get addPin => 'Magdagdag ng Pin';
+
+  @override
+  String get addRelation => 'Magdagdag ng Relasyon';
+
+  @override
+  String get addSection => 'Magdagdag ng Seksyon';
+
+  @override
+  String get addShortNoteOrContext =>
+      'Maaari kang magdagdag ng maikling footnote o konteksto.';
+
+  @override
+  String get addTagHint => 'Magdagdag ng Tag (Pindutin ang Enter)';
+
+  @override
+  String get addTagLabel => 'Magdagdag ng Tag';
+
+  @override
+  String get addToCollection => 'Idagdag sa Koleksyon';
+
+  @override
+  String get addToLibrary => 'Idagdag sa Library';
+
+  @override
+  String get addToList => 'Idagdag sa Listahan';
+
+  @override
+  String get addToPlaylist => 'Idagdag sa Listahan';
+
+  @override
+  String get addToReadingList => 'Idagdag sa Reading List';
+
+  @override
+  String get addToShowcase => 'Idagdag SA SHOWCASE';
+
+  @override
+  String get addTrait => 'Magdagdag ng Trait';
+
+  @override
+  String get added => 'Idinagdag';
+
+  @override
+  String get addedToCollection => 'Idinagdag sa koleksyon';
+
+  @override
+  String get addedToFeatured => 'Idinagdag ang BOOK SA SHOWCASE!';
+
+  @override
+  String get addedToLibrary => 'Idinagdag sa Library!';
+
+  @override
+  String get addedToPlaylist => 'Idinagdag sa listahan';
+
+  @override
+  String get addressCopied => 'Nakopya ang address sa clipboard!';
+
+  @override
+  String adimcurrentstep13(Object currentStep) {
+    return 'Hakbang $currentStep + 1 / 3';
   }
 
   @override
-  String generalError(String message) {
-    return 'Pangkalahatang Error: $message';
+  String get admin => 'Admin';
+
+  @override
+  String get adminAutoTranslateEngineTitle =>
+      'Auto-translation & verification engine ang pinagtatalos nito.';
+
+  @override
+  String get adminCannotDeleteOwnAccount =>
+      'Hindi mo maaaring tanggalin ang iyong sariling admin account.';
+
+  @override
+  String adminClearError(String error) {
+    return 'Malinaw na error: $error';
   }
 
   @override
-  String get googleUser => 'Gumagamit ng Google';
+  String get adminConfigDisableAllBtn => 'Disable all';
 
   @override
-  String get defaultBioReader => 'Hello, bagong reader ako!';
+  String get adminConfigEnableAllBtn => 'I-enable ang lahat';
 
   @override
-  String get defaultBioWriter => 'Hello, ako ay isang bagong manunulat!';
+  String get adminConfigGrpGenresAds => 'Genre showcases & ads';
 
   @override
-  String get fillAllFields => 'Mangyaring punan ang lahat ng mga patlang.';
+  String get adminConfigGrpShelves => 'Discover shelves & content';
+
+  @override
+  String get adminConfigGrpSpecial => 'Special showcases & literary quote';
+
+  @override
+  String get adminConfigGrpTopHero => 'Top showcase & live feed';
+
+  @override
+  String get adminConfigHomeManagerSubtitle =>
+      'Pag-switch ng mga talahan ng palabas at mga module sa home screen sa real time';
+
+  @override
+  String get adminConfigHomeManagerTitle => 'Homepage section & module manager';
+
+  @override
+  String get adminConfigHomeSectionsEnabled =>
+      '✅ Lahat ng mga seksyon ng homepage ay naka-enabled.';
+
+  @override
+  String get adminConfigHomeSectionsPaused =>
+      '️ Lahat ng mga seksyon ng homepage ay nag-pause.';
+
+  @override
+  String get adminConfigModAdultDesc => 'Ang edad-restricted mature stories ay';
+
+  @override
+  String get adminConfigModAdultTitle => 'Adult showcase (+18)';
+
+  @override
+  String get adminConfigModBanner1Desc => 'First inline banner ad';
+
+  @override
+  String get adminConfigModBanner1Title => '1st ad banner slot';
+
+  @override
+  String get adminConfigModBanner2Desc => 'Pangalawang inline na banner ad';
+
+  @override
+  String get adminConfigModBanner2Title => '2nd ad banner slot';
+
+  @override
+  String get adminConfigModCatBrowserDesc =>
+      'Ang mga card ng paghahanap ng genre sa gitna ng pahina';
+
+  @override
+  String get adminConfigModCatBrowserTitle => 'Category & genre grid';
+
+  @override
+  String get adminConfigModCodyDesc =>
+      'AI assistant at discovery stream button';
+
+  @override
+  String get adminConfigModCodyTitle => 'Cody AI explore button';
+
+  @override
+  String get adminConfigModCompletedDesc => 'Istante ng mga natapos na akda';
+
+  @override
+  String get adminConfigModCompletedTitle => 'Nakumpleto na mga kuwento';
+
+  @override
+  String get adminConfigModContinueDesc =>
+      'Istante ng hindi natapos na libro ng mambabasa';
+
+  @override
+  String get adminConfigModContinueTitle => 'Magpatuloy sa pagbabasa';
+
+  @override
+  String get adminConfigModDailyStoriesDesc =>
+      'Ang isang horizontal na poster banner shelf';
+
+  @override
+  String get adminConfigModDailyStoriesTitle => 'Mga kwento ng araw';
+
+  @override
+  String get adminConfigModDuetDesc =>
+      'Bento-style branching at collaborative stories';
+
+  @override
+  String get adminConfigModDuetTitle => 'Interactive & duet showcase';
+
+  @override
+  String get adminConfigModFreshDesc =>
+      'Mga may-akda na kamakailan lamang ay sumali sa komunidad';
+
+  @override
+  String get adminConfigModFreshTitle => 'Ang mga bagong talento';
+
+  @override
+  String get adminConfigModGenresDesc =>
+      'Horizontally scrollable genre & mood chips';
+
+  @override
+  String get adminConfigModGenresTitle => 'Category & genre filter chips';
+
+  @override
+  String get adminConfigModHeroDesc => 'Cinematic large cover carousel';
+
+  @override
+  String get adminConfigModHeroTitle => 'Hero slider showcase';
+
+  @override
+  String get adminConfigModNaDesc => 'Bagong adult category shelf';
+
+  @override
+  String get adminConfigModNaTitle => 'Bagong adult showcase para sa matatanda';
+
+  @override
+  String get adminConfigModNarratedDesc => 'Listen-aloud narration shelf';
+
+  @override
+  String get adminConfigModNarratedTitle => 'Audio stories';
+
+  @override
+  String get adminConfigModOriginalsDesc =>
+      'Exclusive original productions ang mga ito';
+
+  @override
+  String get adminConfigModOriginalsTitle => 'Ang mga orihinal ng Codex';
+
+  @override
+  String get adminConfigModPicksDesc => 'Personalized smart recommendations';
+
+  @override
+  String get adminConfigModPicksTitle => 'Pinili ng Codex ang Codex';
+
+  @override
+  String get adminConfigModPlaylistsDesc =>
+      'Curated editorial playlists ang mga ito';
+
+  @override
+  String get adminConfigModPlaylistsTitle => 'Editor\'s picks & lists';
+
+  @override
+  String get adminConfigModQuoteDesc => 'Lokal-aware magazine-style quote card';
+
+  @override
+  String get adminConfigModQuoteTitle => 'Daily literary quote';
+
+  @override
+  String get adminConfigModRandomDesc => 'Ang sorpresa ay nagbabasa sa shelf';
+
+  @override
+  String get adminConfigModRandomTitle => 'Random discoveries';
+
+  @override
+  String get adminConfigModSpotlightDesc =>
+      'Ang malaking editorial headline book card';
+
+  @override
+  String get adminConfigModSpotlightTitle => 'Spotlight (headline pick)';
+
+  @override
+  String get adminConfigModStaggeredDesc =>
+      'Dalawang-kolum na nakatakdang natatanging gems showcase';
+
+  @override
+  String get adminConfigModStaggeredTitle => 'Mga tinago na gems';
+
+  @override
+  String get adminConfigModStreakDesc =>
+      'Ang status card ng Goal and streak ay';
+
+  @override
+  String get adminConfigModStreakTitle => 'Daily reading streak';
+
+  @override
+  String get adminConfigModTickerDesc =>
+      'Mga aktibidad ng mambabasa at live ticker strip';
+
+  @override
+  String get adminConfigModTickerTitle => 'Live na community feed';
+
+  @override
+  String get adminConfigModTop10Desc =>
+      'Numerohan ang listahan ng mga kwento na tumutuwid';
+
+  @override
+  String get adminConfigModTop10Title => 'Popular top 10 ranking';
+
+  @override
+  String get adminConfigModWritersDesc => 'Ang mga kwento-style author rings';
+
+  @override
+  String get adminConfigModWritersTitle => 'Mga Manunulat ng Araw';
+
+  @override
+  String get adminConfigModYaDesc => 'Young adult category shelf';
+
+  @override
+  String get adminConfigModYaTitle =>
+      'Young adult showcase ng mga bata sa edad';
+
+  @override
+  String get adminCopyRuleBtn => 'Ang patakaran ng pag-copy';
+
+  @override
+  String get adminDashNotifQueue => 'Ang linya ng notification';
+
+  @override
+  String get adminDashPayoutRequest => 'Pagbabayad request';
+
+  @override
+  String get adminDashPendingApproval => 'Naghuhulat ng pahintulot';
+
+  @override
+  String get adminDashRefreshEngineDesc =>
+      'Ang mga refreshes na reading-habit score indexes at mga pangunahing feed na nakabase sa wika ay live.';
+
+  @override
+  String get adminDashRefreshEngineTitle =>
+      'Update discover & recommendation engine';
+
+  @override
+  String get adminDashRepairProfileDesc =>
+      'Syncs ang mga pangalan ng natitirang User_xxx accounts sa kanilang Firebase Auth display names.';
+
+  @override
+  String get adminDashRepairProfileTitle => 'Profile repair (auth sync)';
+
+  @override
+  String adminDiscoveryRefreshFailed(String error) {
+    return 'Hindi na nakapag-refresh ng discover feed: $error';
+  }
+
+  @override
+  String adminDiscoveryRefreshed(String stories, String langs) {
+    return '✅ Smart discover feed refreshed (mga ${stories}stories, ${langs}mga wika).';
+  }
+
+  @override
+  String get adminEditingChipLabel => 'Ine-edit';
+
+  @override
+  String adminFeaturedAddError(String error) {
+    return 'Error adding from featured: $error';
+  }
+
+  @override
+  String get adminFeaturedCleared => 'Ang listahan ng mga tampok ay na-clear.';
+
+  @override
+  String adminFeaturedUpdateFailed(String error) {
+    return 'Nabigo ang pag-update ng itinatampok: $error';
+  }
+
+  @override
+  String get adminFirestoreRuleTitle =>
+      'Kailangan ng pahintulot sa Firestore security rule';
+
+  @override
+  String get adminInvalidPayoutRequest => 'Invalid payout request.';
+
+  @override
+  String adminLangsReadyCounter(String count, String total) {
+    return '$count/ ${total}Languages Ready ✅';
+  }
+
+  @override
+  String get adminLogoUpdatedSuccess => '✅ Ang logo ng app ay na-update.';
+
+  @override
+  String adminLogoUploadError(String error) {
+    return 'Logo upload error: $error';
+  }
+
+  @override
+  String adminMultiLangAllSentSuccess(String count) {
+    return 'Personalized na mga notification na ibinigay sa lahat ng wika sa ${count}total users!';
+  }
+
+  @override
+  String get adminMultiLangCenterTitle =>
+      '60-linggo multilingual bulk notification center na may 60 wika.';
+
+  @override
+  String get adminMultiLangEngineDesc =>
+      'I-translate agad ang iyong mensahe sa 60 wika.Puntahin, i-edit, at kumpirmahin ang bawat translation sa ibaba.';
+
+  @override
+  String adminMultiLangError(String error) {
+    return 'Multi-language notification error: $error';
+  }
+
+  @override
+  String adminMultiLangSentForLang(String langLabel, String count) {
+    return 'Notification na ibinigay sa mga gumagamit ng ${count}sa $langLabel!';
+  }
+
+  @override
+  String get adminMultiLangStep1Title => '1. edited language selection';
+
+  @override
+  String get adminMultiLangStep1Upper => '1. edited language selection';
+
+  @override
+  String adminMultiLangTranslatedMsg(String count) {
+    return '✅ Nakumpleto ang pag-translate para sa mga wika ng $count! Subukan at kumpirmahin ang lahat ng mga pag-translate sa ibaba.';
+  }
+
+  @override
+  String get adminNewShortBtn => 'Bagong';
+
+  @override
+  String adminNotifError(String error) {
+    return 'error notification: $error';
+  }
+
+  @override
+  String adminNotifSendFailed(String error) {
+    return 'Hindi maaaring maipadala ang pahibalo: $error';
+  }
+
+  @override
+  String adminNotifSentToUsersCount(String count) {
+    return '✅ Notification na ipinadala sa mga gumagamit ng $count.';
+  }
+
+  @override
+  String adminOrderUpdateFailed(String error) {
+    return 'Ang update ng order ay nabigo: $error';
+  }
+
+  @override
+  String get adminPanel => 'Admin panel';
+
+  @override
+  String get adminPanelSubtitle => 'Pamamahala at mga setting';
+
+  @override
+  String get adminPendingUpper => 'NAKABINBIN';
+
+  @override
+  String get adminPopupActionTestDone => 'Ang pagsubok sa aksyon ay natapos.';
+
+  @override
+  String get adminPopupActiveDesc =>
+      'Active (Ipakita agad upang buksan ang mga app & sa paglalabas)';
+
+  @override
+  String get adminPopupAndroidCheck => 'Android ✓';
+
+  @override
+  String get adminPopupAppStoreUrlLabel => 'App Store (iOS) update link';
+
+  @override
+  String get adminPopupButtonHint => 'Halimbawa, update now';
+
+  @override
+  String adminPopupDaysRemaining(String days) {
+    return '${days}days';
+  }
+
+  @override
+  String get adminPopupDefaultUpdateTitle => 'Ang bagong update ay inilabas';
+
+  @override
+  String adminPopupDeleteConfirm(String title) {
+    return 'Sigurado ka na ba na nais mong permanenteng tanggalin ang pahibalo \' $title\'?';
+  }
+
+  @override
+  String get adminPopupEditAnnouncementTitle => 'Edit announcement / update';
+
+  @override
+  String get adminPopupEmptyHint =>
+      'Tap ang \'NEW ANNOUNCEMENT\' button sa itaas upang ipakita ang isang custom popup sa mga gumagamit.';
+
+  @override
+  String get adminPopupExpiredShort => 'Expired';
+
+  @override
+  String get adminPopupFillDefaultPlayTooltip =>
+      'I-fill ang default na play store link';
+
+  @override
+  String get adminPopupForceUpdateDesc =>
+      'Hides close button at redirects sa pag-iimbak.';
+
+  @override
+  String get adminPopupForceUpdateLabel => 'Ang update ng Force';
+
+  @override
+  String get adminPopupForcedBadge => 'PINAHILANG Required';
+
+  @override
+  String get adminPopupInfoType => 'Info / announcement';
+
+  @override
+  String get adminPopupIosCheck => 'iOS ✓';
+
+  @override
+  String get adminPopupMultiPublished =>
+      'Ang popup announcement ay nai-publish sa lahat ng wika!';
+
+  @override
+  String get adminPopupNeedStoreUrl =>
+      'Mangyaring mag-type ng hindi bababa sa isang link sa tindahan (Google Play o App Store).';
+
+  @override
+  String get adminPopupNeedTitleMsg =>
+      'Mangyaring mag-type ng isang pamagat at mensahe sa hindi bababa sa isang wika.';
+
+  @override
+  String get adminPopupNewAppUpdateTitle => 'Bagong update ng app';
+
+  @override
+  String get adminPopupNewUpdateType => 'Bagong update';
+
+  @override
+  String get adminPopupOptionalUpdateDesc =>
+      'Maaari itong i-dismiss ng gumagamit sa pamamagitan ng pagtukoy sa \'Later\'.';
+
+  @override
+  String get adminPopupPassiveDesc => 'Inactive (Hidden)';
+
+  @override
+  String get adminPopupPlayUrlLabel => 'Google Play (Android) update link';
+
+  @override
+  String get adminPopupRawUrlNote =>
+      'Ang raw link text ay nakatago mula sa mga gumagamit. ang Android ay nagpapakita lamang ng Google Play button at ang iOS ay nagpapakita lamang ng App Store button.';
+
+  @override
+  String adminPopupResetStatsConfirm(
+      String title, String views, String clicks) {
+    return 'Reset view ($views) at click ($clicks) counters para sa \' $title\'?';
+  }
+
+  @override
+  String get adminPopupResetUpper => 'RESET';
+
+  @override
+  String get adminPopupReshowAllDesc =>
+      'Nag-re-sends ng popup upang buksan ang mga app at mga gumagamit na nakakita na nito.';
+
+  @override
+  String get adminPopupReshowAllLabel =>
+      'Magpakita muli sa lahat ng mga gumagamit';
+
+  @override
+  String get adminPopupUpdateChip => 'Update';
+
+  @override
+  String get adminPopupUpdatePublished =>
+      'New update popup announcement published!';
+
+  @override
+  String get adminPopupUpdateUpper => 'I-UPDATE';
+
+  @override
+  String adminPopupUpdateWithVersionUpper(String version) {
+    return 'UPDATE • v $version';
+  }
+
+  @override
+  String get adminPopupUpdatedSuccess => '✅ Ang popup announcement ay updated!';
+
+  @override
+  String get adminPopupVersionHint =>
+      'Halimbawa 3.3.0 (bibigyan ng walang laman para sa lahat ng mga bersyon)';
+
+  @override
+  String get adminPopupVersionLabel => 'Bagong bersyon ng App';
+
+  @override
+  String get adminPortal => 'Codex admin portal ng Codex';
+
+  @override
+  String get adminPortalSubtitle =>
+      'Kumpletuhin ang system, content, at user management center';
+
+  @override
+  String adminPrivateMessageForUser(String userName) {
+    return 'Private message para sa $userName';
+  }
+
+  @override
+  String adminProfilesRepairedSync(String count) {
+    return '✅ Repaired ang ${count}user profiles (Firebase Auth sync)';
+  }
+
+  @override
+  String adminPublishError(String error) {
+    return 'Pag-publish error: $error';
+  }
+
+  @override
+  String get adminPublishUpper => 'ILATHALA';
+
+  @override
+  String get adminQuote60LangsBadge => '60 langs';
+
+  @override
+  String get adminQuoteAllLangs => 'Lahat ng mga wika';
+
+  @override
+  String get adminQuoteAllLangsEmoji => 'lahat ng mga wika';
+
+  @override
+  String get adminQuoteAuthorHint => 'Halimbawa, si Leo Tolstoy';
+
+  @override
+  String get adminQuoteAuthorRequiredLabel => 'Ang pangalan ng may-akda *';
+
+  @override
+  String adminQuoteAutoRotationOn(String lang) {
+    return 'Auto daily rotation na pinapayagan para sa $lang.';
+  }
+
+  @override
+  String get adminQuoteBookTitleHint => 'Halimbawa, si Anna Karenina.';
+
+  @override
+  String get adminQuoteBookTitleLabel => 'Book / work title';
+
+  @override
+  String get adminQuoteDeleteConfirm =>
+      'Sigurado ka ba na nais mong tanggalin ang quote na ito mula sa pool?';
+
+  @override
+  String adminQuoteDeleteFailed(String error) {
+    return 'Hindi maaaring tanggalin: $error';
+  }
+
+  @override
+  String get adminQuoteDeleteTitle => 'I-delete ang quote';
+
+  @override
+  String get adminQuoteDeletedMsg => 'Nabura ang sipi.';
+
+  @override
+  String get adminQuoteEditTitle => 'I-edit ang quote';
+
+  @override
+  String get adminQuoteEmptyPoolMsg =>
+      'Walang live quotes para sa pinili na wika pa.Gamitin ang \"New\" button upang magdagdag ng unang quote.';
+
+  @override
+  String adminQuoteEnabledForLang(String lang) {
+    return 'Quote of the Day ay naka-enabled para sa $lang.';
+  }
+
+  @override
+  String adminQuoteHiddenForLang(String lang) {
+    return 'Quote of the Day hidden for $lang.';
+  }
+
+  @override
+  String get adminQuoteLangRequiredLabel =>
+      'Quote language (60 system languages) *';
+
+  @override
+  String adminQuoteLinkedBookLabel(String title) {
+    return 'Linked book: $title(change)';
+  }
+
+  @override
+  String get adminQuoteLiveAllLangs => 'Saved live quotes (all languages)';
+
+  @override
+  String adminQuoteLivePoolLang(String flag, String lang) {
+    return '$flag ${lang}live pool';
+  }
+
+  @override
+  String get adminQuoteLiveShort => 'Live';
+
+  @override
+  String get adminQuoteLiveTodayBadge => 'Live ngayon';
+
+  @override
+  String get adminQuoteModePin => 'Pin permanently';
+
+  @override
+  String get adminQuoteModePinDesc =>
+      'Manatiling pin sa wikang ito hanggang sa tanggalin mo ito.';
+
+  @override
+  String get adminQuoteModePool => 'I-save sa pool (auto-rotation)';
+
+  @override
+  String get adminQuoteModePoolDesc =>
+      'Nagdagdag sa araw-araw na auto-rotating pool kapag dumating ang kanyang turno.';
+
+  @override
+  String get adminQuoteModeToday => 'Mag-publish ngayon lamang';
+
+  @override
+  String get adminQuoteModeTodayDesc =>
+      'Lumitaw sa homepage ngayon; babalik sa auto-rotation bukas.';
+
+  @override
+  String get adminQuoteNeedTextAuthor =>
+      'Mangyaring isulat ang teksto ng quote at pangalan ng may-akda.';
+
+  @override
+  String get adminQuoteNewTitle => 'Bagong quote ng araw';
+
+  @override
+  String get adminQuoteNoLiveYet =>
+      'Walang live quote na idinagdag sa wika na ito pa.';
+
+  @override
+  String get adminQuoteNoMatchingBooks =>
+      'Walang tumutugma na mga aklat na natagpuan.';
+
+  @override
+  String get adminQuotePickBookAuto =>
+      'Auto-select mula sa isang platform book';
+
+  @override
+  String get adminQuotePickBookTitle => 'Pumili mula sa mga libro ng platform';
+
+  @override
+  String adminQuotePinnedAlways(String flag, String lang) {
+    return '${flag}Pinned permanently para sa $lang!';
+  }
+
+  @override
+  String get adminQuotePinnedTodayBadge => 'Pinned today';
+
+  @override
+  String get adminQuotePublishLangBtn => 'Mag-publish sa this lang';
+
+  @override
+  String get adminQuotePublishModeUpper => 'Pag-publish mode';
+
+  @override
+  String get adminQuotePublishTodayMenu =>
+      'Mag-publish para sa ngayon (auto bukas)';
+
+  @override
+  String adminQuotePublishedForLangMsg(String lang) {
+    return 'Nai-save at nailathala ang sipi para sa $lang!';
+  }
+
+  @override
+  String adminQuotePublishedToday(String flag, String lang) {
+    return '${flag}Published today for $lang(auto-rotates bukas).';
+  }
+
+  @override
+  String get adminQuoteRemoveLangBtn => 'Alisin sa lang ito';
+
+  @override
+  String get adminQuoteReturnAutoBtn => 'Magbalik sa auto rotation';
+
+  @override
+  String get adminQuoteRotationNote =>
+      'Ang bawat wika ay naglalaman ng 7 klasikong mga quote sa litratura; lumilipat nang minsan sa araw-araw maliban kung pinid.';
+
+  @override
+  String get adminQuoteSamplePlaceholder =>
+      'Sapagkat ang isang tao ay nagsisimula na mag-ibig, nagsisimula siyang mabuhay...';
+
+  @override
+  String get adminQuoteSavePoolBtn => 'I-save sa pool';
+
+  @override
+  String get adminQuoteSavePublishBtn => 'I-save at i-publish';
+
+  @override
+  String get adminQuoteSavedPoolMsg =>
+      'Quote saved to pool (insert sa auto-rotation).';
+
+  @override
+  String get adminQuoteSearchBookHint => 'Search book or author name...';
+
+  @override
+  String get adminQuoteSearchLangHint =>
+      'Search language name or code (hal. ja, Aleman)...';
+
+  @override
+  String get adminQuoteStartRotationHint =>
+      'Magdagdag ng isang Bagong Quote upang simulan ang araw-araw na pag-ikot sa wikang ito.';
+
+  @override
+  String get adminQuoteStatusHidden => 'Hindi aktibo / nakatago Inactive';
+
+  @override
+  String get adminQuoteStatusPinned => 'Pinned permanently';
+
+  @override
+  String get adminQuoteStatusToday => 'Pinned ngayon (auto bukas)';
+
+  @override
+  String get adminQuoteTargetDeviceHeader =>
+      'Target device language (60 langs)';
+
+  @override
+  String get adminQuoteTargetLangTitle => 'Ang pagpili ng targeting na wika';
+
+  @override
+  String get adminQuoteTextRequiredLabel => 'Quote text *';
+
+  @override
+  String adminQuoteTodayBroadcastLabel(String lang) {
+    return '$lang· TODAY\'S BROADCAST';
+  }
+
+  @override
+  String get adminRefreshDataTooltip => 'Mag-refresh ng data';
+
+  @override
+  String get adminReply => 'Sagot ng Admin';
+
+  @override
+  String get adminRequestNotFound => 'Request not found!';
+
+  @override
+  String get adminReviewTranslationsCountTitle =>
+      'Review & confirm translations (60 wika)';
+
+  @override
+  String get adminReviewTranslationsEmojiTitle =>
+      'review & confirm translations (60 wika)';
+
+  @override
+  String get adminRuleCopiedMsg => 'Ang patakaran ay na-copy sa clipboard.';
+
+  @override
+  String get adminSearchLangHint =>
+      'Search language (hal. Aleman, Ja, Ar, Arab...)';
+
+  @override
+  String get adminSendToAll60EmojiBtn => 'send to all languages (60 wika)';
+
+  @override
+  String get adminSendToAll60LangsBtn => 'Magpadala sa lahat ng wika (60 wika)';
+
+  @override
+  String adminSendToSelectedLangBtn(String lang) {
+    return 'Magpadala sa pinili na wika ($lang)';
+  }
+
+  @override
+  String get adminStatsAgeDistHeader =>
+      'Paghahati ng edad (gdpr/kvkk compliant)';
+
+  @override
+  String adminStatsAgeYearsValue(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String adminStatsAuthorColon(String author) {
+    return 'Autor: $author';
+  }
+
+  @override
+  String get adminStatsAvgAgeUpper => 'Average age';
+
+  @override
+  String get adminStatsAvgReadPerUserUpper => 'Average reading time per user';
+
+  @override
+  String get adminStatsBannerSubtitle =>
+      '100% real firestore server data • gdpr/kvkk compliant live aggregation';
+
+  @override
+  String get adminStatsBannerTitle =>
+      'Live platform analytics & metrics sa pamamagitan ng live platform';
+
+  @override
+  String get adminStatsCalculating => 'Pagkalkula';
+
+  @override
+  String get adminStatsCategoryDistHeader =>
+      'STORY CATEGORY & GENEER DISTRIBUTION';
+
+  @override
+  String get adminStatsChapterViews => 'Mga kabanata / page views';
+
+  @override
+  String get adminStatsCityDistHeader => '️ ️ CITY & REGION DISTRIBUTION';
+
+  @override
+  String get adminStatsCodexUserFallback => 'Codex user';
+
+  @override
+  String get adminStatsCodysUpper => 'Cody\'s videos Cody\'s video';
+
+  @override
+  String adminStatsCommentsCountFmt(String count) {
+    return '${count}Comments';
+  }
+
+  @override
+  String get adminStatsCommentsUpper => 'Comments & reviews';
+
+  @override
+  String get adminStatsCommunityPosts => 'Mga post ng komunidad';
+
+  @override
+  String adminStatsCompletedOfTotalFmt(String done, String total) {
+    return '$done/ ${total}Completed';
+  }
+
+  @override
+  String get adminStatsDemoAvgSub => 'Ang average ng demograpiya';
+
+  @override
+  String get adminStatsFemaleMaleSub => 'Mga miyembro ng babae / lalaki';
+
+  @override
+  String adminStatsFollowersCountFmt(String count) {
+    return '${count}Followers';
+  }
+
+  @override
+  String get adminStatsFullProfileUpper => 'Ang rate ng Full profile rate';
+
+  @override
+  String get adminStatsGenderDistHeader =>
+      'Paghahati ng gender (anonymous self-report)';
+
+  @override
+  String get adminStatsLeadingCitySub =>
+      'Ang isang nangungunang lungsod at rehiyon';
+
+  @override
+  String adminStatsLikesBooksFmt(String likes, String books) {
+    return '${likes}Likes • ${books}Books';
+  }
+
+  @override
+  String get adminStatsLoadingRealtime =>
+      'Paglagay ng real-time platform analytics...';
+
+  @override
+  String adminStatsMinsPerUser(String minutes) {
+    return '${minutes}min / user';
+  }
+
+  @override
+  String get adminStatsNewMemberFallback => 'Bagong miyembro';
+
+  @override
+  String get adminStatsNoDataYet => 'Walang data na magagamit pa.';
+
+  @override
+  String get adminStatsNoStoriesYet => 'Walang mga kuwento na magagamit pa.';
+
+  @override
+  String get adminStatsOpenStoryTooltip => 'Open story';
+
+  @override
+  String get adminStatsPrivacy1Desc =>
+      'Ang mga password, mga talaan ng pagkakakilanlan, mga detalye ng pagbabayad, o pribadong mensahe ay hindi kailanman ipinapakita sa mga talahan ng analytics o admin dashboard.';
+
+  @override
+  String get adminStatsPrivacy1Title =>
+      'Ang sensitibong personal na data ay protektado';
+
+  @override
+  String get adminStatsPrivacy2Desc =>
+      'Ang mga estadistika ng demograpiya tulad ng edad, kasarian, lokasyon, at wika ay pinaproseso nang mahigpit bilang mga agregadong porsyento at total.';
+
+  @override
+  String get adminStatsPrivacy2Title =>
+      'Ang Anonymous & aggregated data principle ay';
+
+  @override
+  String get adminStatsPrivacy3Desc =>
+      'Ang mga leaderboard at writer list ay nagpapakita lamang ng mga pampublikong username, badge, at nai-publish na stats ng kwento na boluntaryo na naibahagi.';
+
+  @override
+  String get adminStatsPrivacy3Title =>
+      'Ang eksplisit na pahintulot at pampublikong profile info';
+
+  @override
+  String get adminStatsPrivacy4Desc =>
+      'Ang lahat ng mga read, like, comment, at follower counts ay verified server-side mula sa tunay na user engagement na walang fake bot data.';
+
+  @override
+  String get adminStatsPrivacy4Title => 'Zero fake / bot data principle';
+
+  @override
+  String get adminStatsPrivacyHeading =>
+      'Kvkk & gdpr privacy and data security';
+
+  @override
+  String get adminStatsPrivacySubheading =>
+      'Personal data protection compliance statement ng personal data protection';
+
+  @override
+  String get adminStatsPublishedWorks => 'Nag-publish ng mga gawa';
+
+  @override
+  String get adminStatsReaderComments => 'Mga komento ng mambabasa';
+
+  @override
+  String get adminStatsReaderReactions => 'Mga reaksyon ng mambabasa';
+
+  @override
+  String get adminStatsRecentMembersHeader =>
+      '✨ kamakailan ay sumali sa mga miyembro';
+
+  @override
+  String get adminStatsRegisteredProfiles => 'Registered profiles';
+
+  @override
+  String adminStatsStoriesPctFmt(String count, String pct) {
+    return '${count}Stories ($pct%)';
+  }
+
+  @override
+  String get adminStatsStoryChapters => 'Mga kabanata ng kuwento';
+
+  @override
+  String get adminStatsTabGenresLangs => 'Mga Genre at wika';
+
+  @override
+  String get adminStatsTabLeaders => 'Top members & writers';
+
+  @override
+  String get adminStatsTabPopularStories => 'Popular stories';
+
+  @override
+  String get adminStatsThreadsUpper => 'Discussion threads';
+
+  @override
+  String get adminStatsTopCommentedStoriesHeader => '✍️ most commented stories';
+
+  @override
+  String get adminStatsTopCommentedWritersHeader => 'most commented writers';
+
+  @override
+  String get adminStatsTopFollowedHeader => 'most followed writers';
+
+  @override
+  String get adminStatsTopLikedStoriesHeader => '💖 most liked stories';
+
+  @override
+  String get adminStatsTopLikedWritersHeader => '❤️ most liked writers ❤️';
+
+  @override
+  String get adminStatsTopLocationUpper => 'Karamihan sa mga gumagamit';
+
+  @override
+  String get adminStatsTopReadStoriesHeader => '🔥 most read stories';
+
+  @override
+  String get adminStatsTopReadersHeader =>
+      'TOP READERS & ACTIVE MEMBERS (TIME & XP)';
+
+  @override
+  String get adminStatsTotalStoriesUpper => 'Ang Total na mga kuwento';
+
+  @override
+  String get adminStatsUserLangHeader => 'user language preferences';
+
+  @override
+  String adminStatsUsersPctFmt(String count, String pct) {
+    return '${count}Users ($pct%)';
+  }
+
+  @override
+  String get adminStatsVerticalPromos => 'Vertical book promos';
+
+  @override
+  String get adminStatsWrittenChaptersUpper => 'Isulat na mga kabanata';
+
+  @override
+  String adminStoreDeletePkgConfirm(String amount) {
+    return 'Sigurado ka na ba na nais mong permanenteng alisin ang $amount Codex Coin package mula sa tindahan?';
+  }
+
+  @override
+  String get adminStoreDeletePkgTitle => 'I-delete ang package';
+
+  @override
+  String get adminStorePkgRemoved => 'Ang package ay naalis mula sa tindahan.';
+
+  @override
+  String adminStoriesLoadFailed(String error) {
+    return 'Nabalitaan ang pag-load ng mga kuwento: $error';
+  }
+
+  @override
+  String adminSystemRepairedCount(String count) {
+    return '✅ System Repaired: Fixed ang ${count}users.';
+  }
+
+  @override
+  String get adminTranslateAll60Btn => 'I-translate all sa 60 wika';
+
+  @override
+  String get adminTranslateAll60EmojiBtn => 'I-translate All to 60 Languages';
+
+  @override
+  String get adminTranslatedLabel => 'Binago';
+
+  @override
+  String get adminTranslatedUpper => 'I-TRANSLATED';
+
+  @override
+  String adminTranslatingProgress(String progress) {
+    return 'Pag-translate ($progress) ...';
+  }
+
+  @override
+  String get adminUnnamedUpper => 'WALANG PANGALAN';
+
+  @override
+  String get adminUsersCalculatingRanks => 'Loading users & pioneer ranks...';
+
+  @override
+  String get adminUsersCannotDeleteAdmin =>
+      'Hindi maaaring tanggalin ang mga account ng admin.';
+
+  @override
+  String adminUsersDeleteError(String error) {
+    return 'Paglipat ng error: $error';
+  }
+
+  @override
+  String adminUsersDeleteUserConfirm(String name) {
+    return 'Sigurado ka ba na nais mong ganap na tanggalin ang account ng ${name}mula sa database?';
+  }
+
+  @override
+  String get adminUsersDeleteUserTitle => 'I-delete ang user';
+
+  @override
+  String adminUsersDeletedSuccess(String name) {
+    return '✅ Ang ${name}account ay tinanggal.';
+  }
+
+  @override
+  String get adminUsersEditPioneerTitle => 'Edit pioneer rank';
+
+  @override
+  String get adminUsersEditRankBtn => 'I-edit ang rang';
+
+  @override
+  String get adminUsersEnterValidPositive =>
+      'Mangyaring mag-type ng isang valid na positibong numero.';
+
+  @override
+  String get adminUsersFilterAdmins => 'Admins';
+
+  @override
+  String get adminUsersFilterPinned => '📌 Naka-pin';
+
+  @override
+  String get adminUsersFilterPioneers => 'Mga Payunir (1-1000)';
+
+  @override
+  String get adminUsersHeaderDesc =>
+      'Manage join rank (joinIndex), Pioneer badge (1-1000), at mga profile ng gumagamit live.';
+
+  @override
+  String get adminUsersHeaderUpper => 'Ang mga gumagamit & pioneer badge';
+
+  @override
+  String get adminUsersJoinIndexColon => 'Join rank (joinindex):';
+
+  @override
+  String get adminUsersKpiAdminUpper => 'ADMIN';
+
+  @override
+  String get adminUsersKpiPinnedUpper => 'Pinned rank';
+
+  @override
+  String get adminUsersKpiPioneerUpper => 'TAGAPANGUNA (#1 - #1000)';
+
+  @override
+  String get adminUsersKpiTotalUpper => 'Total members';
+
+  @override
+  String get adminUsersNoSearchMatch =>
+      'Walang mga gumagamit na natagpuan na tumutugma sa iyong paghahanap.';
+
+  @override
+  String get adminUsersPinRankDesc =>
+      'Ang ranggo ng user na ito ay nananatiling walang pagbabago kapag ang bulk ranking ay muling kinakalkula.';
+
+  @override
+  String get adminUsersPinRankTitle => 'Pin / lock this rank';
+
+  @override
+  String get adminUsersPinnedBadgeUpper => 'NAKA-PIN';
+
+  @override
+  String get adminUsersPioneerBadgeHelper =>
+      'Ang mga gumagamit sa unang 1,000 ranggo ay nakatanggap ng pioneer badge.';
+
+  @override
+  String get adminUsersRankExample => 'hal. 3';
+
+  @override
+  String adminUsersRankUpdatedMsg(String userName, String rank) {
+    return '✅ Pioneer rank for ${userName}updated to # $rank.';
+  }
+
+  @override
+  String adminUsersRankedSuccess(String count) {
+    return '✅ Ang mga gumagamit ng ${count}ay na-rank nang kronolohikal.';
+  }
+
+  @override
+  String adminUsersRankingError(String error) {
+    return 'Ang pagkakamali sa ranggo: $error';
+  }
+
+  @override
+  String get adminUsersRepairAllBtn => 'Repair all profiles';
+
+  @override
+  String adminUsersRepairError(String error) {
+    return 'Repair error: $error';
+  }
+
+  @override
+  String adminUsersRepairedSuccess(String count) {
+    return '✅ Ang mga profile ng gumagamit ng ${count}at ang mga ranggo ng pagsasama ay naayos.';
+  }
+
+  @override
+  String get adminUsersSaveApplyBtn => 'I-save at mag-apply';
+
+  @override
+  String get adminUsersSearchHint =>
+      'Search name, @username, email or rank (e.g. #3, john)...';
+
+  @override
+  String get adminUsersSendPrivateNotifTooltip =>
+      'Magpadala ng pribadong notification';
+
+  @override
+  String get adminUsersSmartChronoDesc =>
+      'Ito ay nag-scans ng mga unang petsa ng pagpaparehistro ng lahat ng mga gumagamit at nag-assign ng mga pioneer badge (1-1000) at sumama sa mga ranggo sa eksaktong pagkakasunud-sunod ng panahon.';
+
+  @override
+  String get adminUsersSmartChronoTitle => 'Smart chronological ranking';
+
+  @override
+  String get adminUsersStartRankingBtn => 'Magsimula sa ranggo';
+
+  @override
+  String get adminUsersUnranked => 'Walang Ranggo';
+
+  @override
+  String get adminWaitingLabel => 'Pending';
+
+  @override
+  String get adult => 'Matanda';
+
+  @override
+  String get adultContentWarning => 'Babala sa Mature Content (18+)';
+
+  @override
+  String get adultLabel => 'MATANDA (18+)';
+
+  @override
+  String get adultWarning => 'MATANDA (18+)';
+
+  @override
+  String get affederimHerkesHataYapar => 'Paumanhin, lahat ay nagkakamali';
+
+  @override
+  String get agaclarinArasindanGelenTuhaf =>
+      'Nakakatakot sa iyo ang mga kakaibang tunog na nagmumula sa mga puno. ano gagawin mo';
+
+  @override
+  String ageBadgeUpper(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String get ageGroups => 'Mga Pangkat ng Edad';
+
+  @override
+  String get ageRequiredForGoogle =>
+      'Mangyaring piliin ang petsa ng kapanganakan upang magpatuloy.';
 
   @override
   String get ageRestrictionError =>
       'Dapat ay hindi bababa sa 13 taong gulang ka upang magamit ang app na ito.';
 
   @override
-  String get unknownError => 'May naganap na error, pakisubukang muli.';
+  String get ahmetYilmaz => 'Ahmet yilmaz';
 
   @override
-  String get login => 'Mag-login';
+  String aiConnectionError(String error) {
+    return 'error ng koneksyon ng AI: $error';
+  }
 
   @override
-  String get signup => 'Mag-sign Up';
+  String get aiContinueDesc =>
+      'Sinusuri ang mga nakaraang kabanata at nagpapatuloy.';
 
   @override
-  String get email => 'Email';
+  String get aiDownloadFailedParen => '(Naiwan ang pag-download)';
 
   @override
-  String get invalidEmail => 'Naglagay ka ng di-wastong email address.';
+  String get aiDraftDesc =>
+      'Magbigay ng paksa at mga karakter, bumuo ng eksena.';
 
   @override
-  String get username => 'Username';
+  String get aiEngineInitFailedParen => '(Falled engine initialization)';
 
   @override
-  String get usernameHint => 'Hal: bookworm';
+  String get aiFixDesc => 'Ine-edit ang kasalukuyang teksto.';
 
   @override
-  String get usernameLengthError => 'Hindi bababa sa 4 na character.';
+  String get aiGenerating => 'Sinusulat ni AI ang story intro... 🤖';
 
   @override
-  String get usernameSpaceError => 'Hindi maaaring maglaman ng mga puwang.';
+  String get aiGpuRequired => '• GPU na may suporta sa OpenCL';
 
   @override
-  String get password => 'Password';
+  String aiInitError(String error) {
+    return 'error ng initialization: $error';
+  }
 
   @override
-  String get passwordLengthError => 'Hindi bababa sa 6 na character.';
+  String get aiIntroButton => 'Sumulat ng Intro gamit ang AI';
 
   @override
-  String get gender => 'Kasarian';
+  String get aiMinRam => '• Minimum na 4GB RAM (6GB+ inirerekomenda)';
 
   @override
-  String get female => 'Babae';
+  String get aiModelNoResponse => 'Hindi tumugon ang Model.';
 
   @override
-  String get male => 'Lalaki';
+  String get aiNoResponse => 'Hindi makasagot si AI.';
 
   @override
-  String get preferNotToSay => 'Mas piniling hindi sabihin';
+  String get aiReadingHistory =>
+      'Pagbabasa ng mga nakaraang kabanata at pagpapatuloy... 📖';
 
   @override
-  String get birthDate => 'Petsa ng Kapanganakan';
+  String get aiRequirementBody =>
+      'Ang Codex AI ay isang high-performance intelligence na nagbibigay-daan sa real-time na pakikipag-ugnayan sa mga character ng kuwento. Para sa pinakamahusay na karanasan, inirerekomenda namin ang mga sumusunod na spec:';
 
   @override
-  String get select => 'Pumili';
+  String get aiRequirementTitle => '💡 Mga Kinakailangan sa System';
 
   @override
-  String get or => 'o';
+  String get aiRequirementWarning =>
+      'Pakilagay ang Pamagat, Kategorya at kahit isang Character para sa AI.';
 
   @override
-  String get google => 'Google';
+  String get aiResponseTimeout => 'Ang tugon ay naka-time out.Probate muli.';
 
   @override
-  String get noAccountSignup => 'Walang account? Mag-sign Up';
+  String get aiResults => 'Mga Resulta ng AI';
 
   @override
-  String get haveAccountLogin => 'Mayroon ka nang account? Mag-login';
+  String get aiThinking => 'Nag-iisip si AI... 🤖';
 
   @override
-  String get oneLastStep => 'Isang huling hakbang! 🎉';
+  String get aiWarningRisk =>
+      '⚠️ Babala: Maaaring makaranas ng lag o hindi inaasahang pag-crash ang mga device na nasa ibaba ng mga kinakailangan.';
 
   @override
-  String get completeInfoToContinue =>
-      'Kumpletuhin ang iyong impormasyon upang magpatuloy.';
+  String get aiWriterAssistant => '✨ AI writer assistant';
 
   @override
-  String get chooseUsername => 'Piliin ang Username';
+  String get akisKayip => 'Daloy at Pagkawala';
 
   @override
-  String get completeRegistration => 'Kumpletuhin ang Pagpaparehistro';
+  String akisOnerisiOkurlarinCompletionrate(Object completionRate) {
+    return 'Rekomendasyon sa Pag-stream: %$completionRate ng mga mambabasa ang nagbasa ng aklat hanggang sa huli. Maaari mong palakasin ang cliffhanger (curiosity element) na mga rate sa mga unang kabanata.';
+  }
 
   @override
-  String get loginNeededTitle => 'Kinakailangan ang Pag-login';
+  String get aksam => 'gabi';
 
   @override
-  String get loginNeededSubtitle =>
-      'Kailangan mong mag-log in upang maisagawa ang pagkilos na ito.';
+  String get aktifKullanicilarGorecek => 'Aktibo (Makikita ng mga gumagamit)';
 
   @override
-  String get signInWithGoogle => 'Mag-sign in gamit ang Google';
+  String get aliciBulunamadi => 'Hindi nahanap ang mamimili';
 
   @override
-  String get signInWithApple => 'Mag-sign in gamit ang Apple';
+  String get alinti => 'Literary quote';
 
   @override
-  String get otherLoginOptions => 'Iba pang Mga Opsyon sa Pag-login';
+  String get alintiBegeni => 'Quote / like';
 
   @override
-  String get writerPortal => 'PORTAL NG MANUNULAT';
+  String get alintiTeaserMetni => '2. Quote at Teaser Text';
 
   @override
-  String get continuingStories => 'NAGPAPATULOY';
+  String get alintilandi => 'Sinipi';
 
   @override
-  String get completedStories => 'KUMPLETO';
+  String get all => 'Lahat';
 
   @override
-  String get saving => 'NAGTITIPON...';
-
-  @override
-  String get storyPublished => 'STORY PUBLISHED!';
-
-  @override
-  String get draftCreated => 'DRAFT NILIKHA!';
-
-  @override
-  String get writeNewStory => 'MAGSULAT NG BAGONG KWENTO';
-
-  @override
-  String get noCompletedStories => 'Wala ka pang nakumpletong kwento.';
-
-  @override
-  String get noStoriesYet => 'Wala ka pang kwento.';
-
-  @override
-  String get untitled => 'WALANG PAMAGAT';
-
-  @override
-  String get draft => 'DRAFT';
-
-  @override
-  String get createNewStory => 'GUMAWA NG BAGONG KWENTO';
-
-  @override
-  String get create => 'GUMAWA';
-
-  @override
-  String get selectCover => 'PUMILI NG COVER';
-
-  @override
-  String get storyTitleLabel => 'PAMAGAT NG KWENTO';
-
-  @override
-  String get categoriesLabel => 'MGA KATEGORYA (PILING 1 LAMANG)';
-
-  @override
-  String get selectCategory => 'PUMILI NG KATEGORYA';
-
-  @override
-  String get selectCategorySingle => 'PUMILI NG KATEGORYA (1 LANG)';
-
-  @override
-  String get heroes => 'MGA BAYANI';
-
-  @override
-  String get addCharacterName => 'MAGDAGDAG NG CHARACTER NAME';
-
-  @override
-  String get targetAudience => 'TARGET AUDIENCE';
-
-  @override
-  String get adultLabel => 'MATANDA (18+)';
-
-  @override
-  String get descriptionIntro => 'DESCRIPTION / INTRO';
-
-  @override
-  String get writeIntroWithAI => 'Sumulat ng Intro gamit ang AI';
-
-  @override
-  String get summaryHint =>
-      'Sumulat ng intro o buod na umaakit sa mga mambabasa...';
-
-  @override
-  String get addTagHint => 'Magdagdag ng Tag (Pindutin ang Enter)';
-
-  @override
-  String get copyrights => 'MGA COPYRIGHT';
-
-  @override
-  String get copyrightType => 'URI NG COPYRIGHT';
+  String get allPosts => 'Lahat ng Post';
 
   @override
   String get allRightsReserved => 'Lahat ng Karapatan ay Nakalaan';
@@ -465,5192 +1551,655 @@ class AppLocalizationsFil extends AppLocalizations {
       'Pagmamay-ari ng may-akda ang lahat ng karapatan sa gawaing ito. Walang bahagi nito ang maaaring kopyahin nang walang pahintulot.';
 
   @override
-  String get publicDomain => 'Pampublikong Domain';
+  String get allTimeRank => 'Lahat ng Panahon';
 
   @override
-  String get publicDomainDesc =>
-      'Ang gawaing ito ay walang mga paghihigpit sa copyright. Maaaring gamitin, baguhin, at ipamahagi ito ng sinuman.';
+  String get altMenudeki => 'Sa submenu';
 
   @override
-  String get creativeCommonsAttribution => 'Creative Commons (Attribution)';
+  String get altin => 'ginto';
 
   @override
-  String get creativeCommonsAttributionDesc =>
-      'Maaaring ibahagi at iangkop ng iba ang gawaing ito hangga\'t nagbibigay sila ng naaangkop na kredito sa may-akda.';
+  String get amerikaBirlesikDevletleri => 'Estados Unidos';
 
   @override
-  String get creativeCommonsNonCommercial =>
-      'Creative Commons (Non-Commercial)';
-
-  @override
-  String get creativeCommonsNonCommercialDesc =>
-      'Maaaring ibahagi at ibagay ng iba ang gawaing ito para sa mga layuning hindi pangkomersyal lamang, nang may kredito.';
-
-  @override
-  String get copyrightAccept =>
-      'Nabasa ko ang mga panuntunan sa copyright at sumasang-ayon ako na ang aking kuwento ay orihinal.';
-
-  @override
-  String get aiRequirementWarning =>
-      'Pakilagay ang Pamagat, Kategorya at kahit isang Character para sa AI.';
-
-  @override
-  String get aiGenerating => 'Sinusulat ni AI ang story intro... 🤖';
-
-  @override
-  String get introCreated => 'Nagawa ang intro! ✨';
-
-  @override
-  String get aiNoResponse => 'Hindi makasagot si AI.';
-
-  @override
-  String get draftManagement => 'DRAFT MANAGEMENT';
-
-  @override
-  String get published => 'NA-publish';
-
-  @override
-  String get completed => 'KUMPLETO';
-
-  @override
-  String get storyCompletedMsg =>
-      'Ang kwento ay mamarkahan bilang KUMPLETO.\nIto ay nagpapakita na ang kuwento ay tapos na at walang bagong kabanata na darating.\n\nAng kwento ay lilipat sa tab na \'Nakumpleto\'.';
-
-  @override
-  String get storyContinuingMsg =>
-      'Ang kuwento ay mamarkahan bilang ONOING at ililipat sa \'Ongoing\' na tab.';
-
-  @override
-  String get completeStoryQuestion => 'Kumpletong Kuwento?';
-
-  @override
-  String get continueStoryQuestion => 'Ipagpatuloy ang Kwento?';
-
-  @override
-  String get storyCompletedSuccess => 'Kumpleto na ang kwento! 🎉';
-
-  @override
-  String get storyReactivated => 'Muling na-activate ang kwento.';
-
-  @override
-  String get editStoryDetails => 'I-edit ang Mga Detalye ng Kwento';
-
-  @override
-  String get isStoryPaidQuestion => 'Mababayaran ba ang kwentong ito?';
-
-  @override
-  String get publishing => 'Pina-publish...';
-
-  @override
-  String get storyPublishedSuccess => 'Nai-publish ang Kuwento!';
-
-  @override
-  String get chapterUpdated => 'Updated ang chapter!';
-
-  @override
-  String get chapterAdded => 'Idinagdag ang Kabanata';
-
-  @override
-  String get wordCountBonus => '🌟 1000+ salita! Mga puntos na nakuha.';
-
-  @override
-  String get chapterDeleted => 'Tinanggal ang kabanata.';
-
-  @override
-  String get deleteStoryQuestion => 'I-delete ang STORY?';
-
-  @override
-  String get deleteStoryWarning =>
-      'Ang pagkilos na ito ay hindi maaaring i-undo.\n\n- Ang kwento ay tatanggalin mula sa database.\n- Lahat ng mga kabanata ay tatanggalin.\n- Ito ay aalisin sa mga aklatan ng mga mambabasa.\n\nSigurado ka ba?';
-
-  @override
-  String get yesDelete => 'Oo, Tanggalin';
-
-  @override
-  String get generalStats => 'PANGKALAHATANG STATS';
-
-  @override
-  String get totalWords => 'KABUUANG MGA SALITA';
-
-  @override
-  String get totalComments => 'KABUUANG KOMENTO';
-
-  @override
-  String get totalLikes => 'TOTAL LIKES';
-
-  @override
-  String get readDuration => 'DURATION NG PAGBASA';
-
-  @override
-  String get chapterInteractionAnalysis => 'CHAPTER INTERACTION ANALYSIS';
-
-  @override
-  String get mostRatedChapter => 'PINAKA RATE CHAPTER';
-
-  @override
-  String get mostCommentedChapter => 'MOST COMMENTED CHAPTER';
-
-  @override
-  String get scopeAnalysis => 'PAGSUSURI SA SAKLAW';
-
-  @override
-  String get longestChapter => 'PINAKAMAHABANG KABANATA';
-
-  @override
-  String get shortestChapter => 'PINAKA MAIKLING KABANATA';
-
-  @override
-  String get noData => 'Walang Data';
-
-  @override
-  String get noChaptersAdded => 'WALANG CHAPTERS ADDED PA.';
-
-  @override
-  String get scheduled => 'Naka-iskedyul';
-
-  @override
-  String get publishToAddChapters =>
-      'I-PUBLISH MUNA ANG STORY PARA MAGDAGDAG NG MGA CHAPTER.';
-
-  @override
-  String get writeNewChapter => 'SUMULAT NG BAGONG KABANATA';
-
-  @override
-  String get untitledChapter => 'Walang Pamagat na Kabanata';
-
-  @override
-  String get editorLoadError => 'Error sa pag-load ng editor';
-
-  @override
-  String get chapterUpper => 'KABANATA';
-
-  @override
-  String get aiWriterAssistant => '✨ AI Writer Assistant';
-
-  @override
-  String get continueStory => 'Ituloy ang Kwento';
-
-  @override
-  String get aiContinueDesc =>
-      'Sinusuri ang mga nakaraang kabanata at nagpapatuloy.';
-
-  @override
-  String get createDraftScene => 'Gumawa ng Draft / Eksena';
-
-  @override
-  String get aiDraftDesc =>
-      'Magbigay ng paksa at mga karakter, bumuo ng eksena.';
-
-  @override
-  String get fixGrammar => 'Ayusin ang Grammar at Daloy';
-
-  @override
-  String get aiFixDesc => 'Ine-edit ang kasalukuyang teksto.';
-
-  @override
-  String get sceneCreator => 'Tagalikha ng Eksena';
-
-  @override
-  String get sceneTopic => 'Eksena Paksa / Pangyayari';
-
-  @override
-  String get sceneTopicHint =>
-      'Hal: Nakahanap si Ahmed ng isang lumang dibdib...';
-
-  @override
-  String get sceneCharacters => 'Mga Tauhan sa Eksena';
-
-  @override
-  String get sceneCharactersHint => 'Hal: Ahmed, Ayse...';
-
-  @override
-  String get aiReadingHistory =>
-      'Pagbabasa ng mga nakaraang kabanata at pagpapatuloy... 📖';
-
-  @override
-  String get storyContinued => 'Nagpatuloy ang kwento! ✨';
-
-  @override
-  String get turkish => 'Turkish';
-
-  @override
-  String get english => 'Ingles';
-
-  @override
-  String get russian => 'Ruso';
-
-  @override
-  String get german => 'Aleman';
-
-  @override
-  String get french => 'Pranses';
-
-  @override
-  String get spanish => 'Espanyol';
-
-  @override
-  String get italian => 'Italyano';
-
-  @override
-  String get aiThinking => 'Nag-iisip si AI... 🤖';
-
-  @override
-  String get added => 'Idinagdag';
-
-  @override
-  String get aiResults => 'Mga Resulta ng AI';
-
-  @override
-  String get publishingOptions => 'Mga Opsyon sa Pag-publish';
-
-  @override
-  String get publishNow => 'I-publish Ngayon';
-
-  @override
-  String get publishNowDesc => 'Ang kabanata ay makikita kaagad.';
-
-  @override
-  String get schedulePublish => 'Mag-iskedyul ng Pag-publish';
-
-  @override
-  String get schedulePublishDesc => 'Mag-scroll upang pumili ng petsa at oras.';
-
-  @override
-  String get selectDate => 'Piliin ang Petsa';
-
-  @override
-  String get deleteChapter => 'Tanggalin ang Kabanata';
-
-  @override
-  String get deleteChapterConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang kabanatang ito?';
-
-  @override
-  String get draftSaved => 'Na-save ang draft.';
-
-  @override
-  String get editChapter => 'I-edit ang Kabanata';
-
-  @override
-  String get newChapter => 'Bagong Kabanata';
-
-  @override
-  String get chapterTitleLabel => 'Pamagat ng Kabanata';
-
-  @override
-  String wordCount(int count) {
-    return '$count Mga Salita';
-  }
-
-  @override
-  String get attention => 'PANSIN!';
-
-  @override
-  String get seederWarning =>
-      'Magdaragdag ito ng 50 user at daan-daang kwento sa database. Magpatuloy?';
-
-  @override
-  String get seederSuccess => 'Matagumpay na nalikha ang data ng pagsubok!';
-
-  @override
-  String get fixingData => 'Inaayos ang data... Mangyaring maghintay.';
-
-  @override
-  String get dataFixed =>
-      'Matagumpay na naayos ang data! Maaari kang maghanap ngayon.';
-
-  @override
-  String get logoUpdated => 'NA-UPDATE ANG LOGO!';
-
-  @override
-  String get logoReset => 'I-RESET SA DEFAULT LOGO.';
-
-  @override
-  String get paymentSuccess => 'MATAGUMPAY ANG PAGBAYAD.';
-
-  @override
-  String get requestRejected => 'REQUEST REJECTED';
-
-  @override
-  String get userVerified => 'NA-verify ng USER! BIGAY ANG BLUE TICK.';
-
-  @override
-  String get featuredLimitError =>
-      'PWEDE KA LANG MAGDAGDAG NG 5 BOOKS TO SHOWCASE.';
-
-  @override
-  String get addedToFeatured => 'Idinagdag ang BOOK SA SHOWCASE!';
-
-  @override
-  String get removedFromFeatured => 'INALIS ANG LIBRO SA SHOWCASE!';
-
-  @override
-  String get addNewPackage => 'MAGDAGDAG NG BAGONG PACKAGE';
-
-  @override
-  String get editPackage => 'I-EDIT ANG PACKAGE';
-
-  @override
-  String get coinAmountHint => 'HALAGA NG COIN (EX: 100)';
-
-  @override
-  String get priceHint => 'PRICE (TL) (EX: 39.99)';
-
-  @override
-  String get deleteConfirmation => 'Tanggalin ang Kumpirmasyon';
-
-  @override
-  String get packageDeleteWarning => 'ANG PACKAGE NA ITO AY ALIS SA TINDAHAN.';
-
-  @override
-  String get adminPanel => 'ADMIN PANEL';
-
-  @override
-  String get dashboard => 'DASHBOARD';
-
-  @override
-  String get sales => 'BENTA';
-
-  @override
-  String get payments => 'MGA BAYAD';
-
-  @override
-  String get approvals => 'MGA PAGPAPATIBAY';
-
-  @override
-  String get store => 'TINDAHAN';
-
-  @override
-  String get showcase => 'SHOWCASE';
-
-  @override
-  String get settings => 'MGA SETTING';
-
-  @override
-  String get generalStatus => 'PANGKALAHATANG STATUS';
-
-  @override
-  String get totalRevenue => 'KABUUANG KITA';
-
-  @override
-  String get totalExpense => 'KABUUANG GASTOS';
-
-  @override
-  String get netProfit => 'NET PROFIT';
-
-  @override
-  String get totalSales => 'KABUUANG BENTA';
-
-  @override
-  String get paidRequests => 'BAYAD NA KAHILINGAN';
-
-  @override
-  String get databaseTools => 'MGA TOOL NG DATABASE';
-
-  @override
-  String get createTestData => 'GUMAWA NG TEST DATA (50 USER)';
-
-  @override
-  String get fixData => 'AYUSIN ANG KANILANG DATA (Magdagdag ng Mga Keyword)';
-
-  @override
-  String get searchNameOrEmail => 'HANAPIN ANG PANGALAN O EMAIL';
-
-  @override
-  String get noRecordFound => 'WALANG RECORD Natagpuan.';
-
-  @override
-  String get noRequests => 'WALANG Apela.';
-
-  @override
-  String get noPendingRequests => 'WALANG NABIBIBING Apela.';
-
-  @override
-  String get noEmail => 'WALANG EMAIL';
-
-  @override
-  String get noPackagesAdd => 'WALANG PACKAGES. ADD (+)';
-
-  @override
-  String get codexCoin => 'CODEX COIN';
-
-  @override
-  String get searchBookTitle => 'HANAPIN ANG PAMAGAT NG AKLAT...';
-
-  @override
-  String get bookNotFound => 'HINDI Natagpuan ang AKLAT.';
-
-  @override
-  String showcaseNumber(int number) {
-    return 'Numero ng Showcase: $number';
-  }
-
-  @override
-  String get addToShowcase => 'Idagdag SA SHOWCASE';
-
-  @override
-  String get full5of5 => 'BUONG (5/5)';
-
-  @override
-  String get appearanceLogo => 'Hitsura at LOGO';
-
-  @override
-  String get currentLogo => 'KASALUKUYANG LOGO';
-
-  @override
-  String get uploadLogo => 'MAG-UPLOAD NG LOGO';
-
-  @override
-  String get resetToDefault => 'I-reset SA DEFAULT';
-
-  @override
-  String logoSize(int size) {
-    return 'LAKI NG LOGO: ${size}px';
-  }
-
-  @override
-  String get themeColors => 'MGA KULAY NG TEMA';
-
-  @override
-  String get primaryColor => 'Pangunahing Kulay';
-
-  @override
-  String get backgroundColor => 'KULAY NG BACKGROUND';
-
-  @override
-  String get pickColor => 'Pumili ng Kulay';
-
-  @override
-  String get editorsChoice => 'PAGPILI NG EDITOR';
-
-  @override
-  String get readNow => 'BASAHIN MO NA';
-
-  @override
-  String get storiesOfTheDay => 'MGA KWENTO NG ARAW 📅';
-
-  @override
-  String get completedStoriesSection => 'KUMPLETO NA KWENTO ✅';
-
-  @override
-  String get codexPicks => 'MGA PINILI NG CODEX ✨';
-
-  @override
-  String get immersiveStories => 'IMMERSIVE NA KWENTO 😲';
-
-  @override
-  String get codexOriginals => 'MGA ORIHINAL NG CODEX';
-
-  @override
-  String get popularTrend => 'SIKAT at NAG-TRENDING';
-
-  @override
-  String get browseCategories => 'I-Browse ANG MGA KATEGORYA';
-
-  @override
-  String get homeTab => 'Bahay';
-
-  @override
-  String get exploreTab => 'MAG-EXPLORE';
-
-  @override
-  String get writeTab => 'Sumulat';
-
-  @override
-  String get libraryTab => 'LIBRARY';
-
-  @override
-  String get profileTab => 'PROFILE';
-
-  @override
-  String get codexAiEnabled => 'PINAKA-ENABLE ang CODEX AI';
-
-  @override
-  String get aiRequirementTitle => '💡 Mga Kinakailangan sa System';
-
-  @override
-  String get aiRequirementBody =>
-      'Ang Codex AI ay isang high-performance intelligence na nagbibigay-daan sa real-time na pakikipag-ugnayan sa mga character ng kuwento. Para sa pinakamahusay na karanasan, inirerekomenda namin ang mga sumusunod na spec:';
-
-  @override
-  String get aiWarningRisk =>
-      '⚠️ Babala: Maaaring makaranas ng lag o hindi inaasahang pag-crash ang mga device na nasa ibaba ng mga kinakailangan.';
-
-  @override
-  String get aiMinRam => '• Minimum na 4GB RAM (6GB+ inirerekomenda)';
-
-  @override
-  String get aiGpuRequired => '• GPU na may suporta sa OpenCL';
-
-  @override
-  String get startAiChat => 'Simulan ang AI Chat';
-
-  @override
-  String get writersOfWeek => 'MGA MANUNULAT NG LINGGO';
-
-  @override
-  String get mostActive => 'PINAKA AKTIBO';
-
-  @override
-  String get continueReading => 'IPATULOY ANG PAGBASA';
-
-  @override
-  String get whereYouLeftOff => 'Kung Saan Ka Umalis';
-
-  @override
-  String get noStories => 'Wala pang kwento.';
-
-  @override
-  String get writersFlow => 'Daloy ng mga Manunulat';
-
-  @override
-  String get storyDownloading => 'Dina-download ang Kwento...';
-
-  @override
-  String get downloadComplete => 'Kumpleto na ang pag-download!';
-
-  @override
-  String get deleteConfirmationTitle => 'Tanggalin?';
-
-  @override
-  String get deleteConfirmationBody =>
-      'Ide-delete ang kwentong ito sa iyong device.';
-
-  @override
-  String get downloadsDeleted => 'Tinanggal ang Mga Download.';
-
-  @override
-  String get addedToLibrary => 'Idinagdag sa Library!';
-
-  @override
-  String get removedFromLibrary => 'Inalis sa Library.';
-
-  @override
-  String get offlineWarning => 'Walang internet at kwentong hindi na-download.';
-
-  @override
-  String get offlineSelectChapter =>
-      'Offline Mode: Mangyaring pumili ng isang kabanata.';
-
-  @override
-  String get noChapters => 'Wala pang chapters.';
-
-  @override
-  String get chapter => 'Kabanata';
-
-  @override
-  String get chapters => 'Mga kabanata';
-
-  @override
-  String get chapterNotDownloaded => 'Ang kabanatang ito ay hindi na-download!';
-
-  @override
-  String get lockedChapter => 'Naka-lock na Kabanata';
-
-  @override
-  String get lockedContentWarning =>
-      'Ito ay isang orihinal na nilalaman ng Codex. Dapat mong i-unlock para mabasa.';
-
-  @override
-  String get unlock => 'I-unlock';
-
-  @override
-  String get unlockCost => 'Halaga: 5 barya';
-
-  @override
-  String get chapterUnlockedEnjoy => 'Na-unlock ang Kabanata! Enjoy.';
-
-  @override
-  String get insufficientCoins => 'Hindi sapat na mga barya';
-
-  @override
-  String get insufficientCoinsBody =>
-      'Wala kang sapat na balanse. Pumunta sa tindahan?';
-
-  @override
-  String get goToStore => 'Pumunta sa Store';
-
-  @override
-  String get tipSent => 'Naipadala ang Tip!';
-
-  @override
-  String get supportAuthor => 'Suporta sa May-akda';
-
-  @override
-  String get supportAuthorBody =>
-      'Kung nagustuhan mo ang kwentong ito, maaari kang magpadala ng Coins upang suportahan ang may-akda.';
-
-  @override
-  String get likes => 'Mga gusto';
-
-  @override
-  String get comments => 'Mga komento';
-
-  @override
-  String get views => 'mga pananaw';
-
-  @override
-  String get readingTime => 'min basahin';
-
-  @override
-  String get offlineMode => 'Offline na Mode';
-
-  @override
-  String get storyDownloadedOfflineMsg =>
-      'Ang kwentong ito ay na-download. Maaari mong simulan ang pagbabasa.';
-
-  @override
-  String get deleteOfflineData => 'Tanggalin ang Kwento (Offline na Data)';
-
-  @override
-  String get noInternetOrStoryNotFound =>
-      'Walang internet o kwentong hindi nahanap.';
-
-  @override
-  String get author => 'May-akda';
-
-  @override
-  String get noSummary => 'Walang buod.';
-
-  @override
-  String get summary => 'Buod';
-
-  @override
-  String get characters => 'Mga bayani';
-
-  @override
-  String get adultWarning => 'MATANDA (18+)';
-
-  @override
-  String get general => 'Heneral';
-
-  @override
-  String get copyrightUnknown => 'Hindi Alam ang Copyright';
-
-  @override
-  String get startReading => 'Simulan ang Pagbasa';
-
-  @override
-  String get youMayAlsoLike => 'Maaari mo ring magustuhan';
-
-  @override
-  String get cost5Coins => 'Halaga: 5 barya';
-
-  @override
-  String get chapterUnlockedMsg => 'Na-unlock ang Kabanata! Enjoy.';
-
-  @override
-  String get tipSentMsg => 'Naipadala ang Tip!';
-
-  @override
-  String get downloadCompleteMsg => 'Kumpleto na ang pag-download!';
-
-  @override
-  String get insufficientBalance => 'HINDI SAPAT NA BALANSE';
-
-  @override
-  String get tipSentSuccess => 'TIP SENT! 🎉';
-
-  @override
-  String get chapterLockedTitle => 'Naka-lock ang Kabanata';
-
-  @override
-  String get chapterLockedDesc =>
-      'Dapat mong i-unlock itong Codex Original chapter para mabasa.';
-
-  @override
-  String get unlockWith5Coins => 'I-unlock gamit ang 5 Coins';
-
-  @override
-  String get addInlineComment => 'Magdagdag ng Inline na Komento';
-
-  @override
-  String get commentedText => 'Nagkomento na Teksto:';
-
-  @override
-  String get yourComment => 'Iyong Komento:';
-
-  @override
-  String get writeYourOpinion => 'Isulat ang iyong opinyon...';
-
-  @override
-  String get saveComment => 'I-save ang Komento';
-
-  @override
-  String get inlineCommentSaved => 'Na-save ang inline na komento!';
-
-  @override
-  String get chapterComments => 'Mga Komento sa Kabanata';
-
-  @override
-  String get inlineComments => 'Mga Inline na Komento';
-
-  @override
-  String get beFirstToComment => 'Maunang magkomento!';
-
-  @override
-  String get noInlineComments =>
-      'Wala pang inline na komento. Pumili ng teksto upang magdagdag ng isa!';
-
-  @override
-  String get writeChapterComment => 'Isulat ang iyong komento...';
-
-  @override
-  String get commentSent => 'Naipadala ang komento!';
-
-  @override
-  String get appearanceSettings => 'Mga Setting ng Hitsura';
-
-  @override
-  String get theme => 'Tema';
-
-  @override
-  String get dayTheme => 'Araw';
-
-  @override
-  String get sepiaTheme => 'Sepia';
-
-  @override
-  String get nightTheme => 'Gabi';
-
-  @override
-  String get fontSize => 'Laki ng Font';
-
-  @override
-  String get fontType => 'Uri ng Font';
-
-  @override
-  String get defaultFont => 'Default';
-
-  @override
-  String get serifFont => 'Serif';
-
-  @override
-  String get monospaceFont => 'Monospace';
-
-  @override
-  String get supportWriterTitle => 'SUPPORT WRITER 🎁';
-
-  @override
-  String get supportWriterDesc =>
-      'Magpadala ng mga barya upang pasalamatan ang may-akda.';
-
-  @override
-  String get editProfile => 'I-EDIT ANG PROFILE';
-
-  @override
-  String get setProfilePic => 'Itakda ang Larawan sa Profile';
-
-  @override
-  String get setCoverPic => 'Itakda ang Cover Picture';
-
-  @override
-  String get usernameError =>
-      'Ang username ay dapat na hindi bababa sa 4 na character at walang mga puwang.';
-
-  @override
-  String get basicInfo => 'BATAYANG IMPORMASYON';
-
-  @override
-  String get displayName => 'DISPLAY NAME';
-
-  @override
-  String get usernameLabel => 'USERNAME';
-
-  @override
-  String get bioLabel => 'BIO';
-
-  @override
-  String get details => 'MGA DETALYE';
-
-  @override
-  String get location => 'LOKASYON';
-
-  @override
-  String get birthDateLabel => 'PETSA NG KApanganakan (DD-MM-YYYY)';
-
-  @override
-  String get writingStyle => 'Estilo ng Pagsulat';
-
-  @override
-  String get website => 'WEBSITE';
-
-  @override
-  String get favGenre => 'Paboritong Genre';
-
-  @override
-  String get updateFullStory => 'I-update ang Buong Kwento';
-
-  @override
-  String get updated => 'Na-update!';
-
-  @override
-  String get writerWallet => 'Wallet ng Manunulat 💰';
-
-  @override
-  String get pleaseLogin => 'Mangyaring mag-login.';
-
-  @override
-  String get walletNotFound => 'Hindi nakita ang data ng pitaka.';
-
-  @override
-  String get activateWallet => 'I-activate ang Wallet';
-
-  @override
-  String get totalEarnings => 'Kabuuang Kita';
-
-  @override
-  String get earned => 'Nakuha';
-
-  @override
-  String get commission => 'Komisyon';
-
-  @override
-  String get net => 'net';
-
-  @override
-  String get withdrawMoney => 'Mag-withdraw ng Pera';
-
-  @override
-  String get lastTransactions => 'Mga Huling Transaksyon';
-
-  @override
-  String get noTransactions => 'Wala pang transaksyon.';
-
-  @override
-  String get boughtChapter => 'bumili ng isang kabanata';
-
-  @override
-  String get withdrawalRequest => 'Kahilingan sa Pag-withdraw';
-
-  @override
-  String withdrawableAmount(double amount) {
-    return 'Maaaring i-withdraw: $amount ₺';
-  }
-
-  @override
-  String get fullName => 'Buong Pangalan';
-
-  @override
-  String get iban => 'IBAN';
+  String get amount => 'Halaga';
 
   @override
   String get amountTL => 'Halaga (TL)';
 
   @override
-  String get submitRequest => 'Isumite ang Kahilingan';
+  String get anAuthor => 'Isang May-akda';
 
   @override
-  String get requestReceived => 'Natanggap ang kahilingan sa withdrawal!';
+  String get anExclusiveBadgeAppears =>
+      'May lalabas na eksklusibong badge sa iyong profile at mga komento.';
 
   @override
-  String get newFollower => 'Bagong Tagasubaybay 🎉';
+  String get anaKarakterler => 'PANGUNAHING TAUHAN';
 
   @override
-  String get startedFollowingYou => 'nagsimula kang sundan!';
+  String get anaKategori => 'Pangunahing Kategorya';
 
   @override
-  String get unfollow => 'UNFOLLOW';
+  String get anaSayfadaVeyaKesfet =>
+      'Mag-click ng kuwento sa home page o sa seksyong Mag-explore. Sa pahina ng detalye ng kwento';
 
   @override
-  String get follow => 'Sundin';
+  String get anaSayfayaDon => 'Bumalik sa Home Page';
 
   @override
-  String get weeklyRank => 'WEEKLY RANK';
+  String get analysisTab => 'Pagsusuri';
 
   @override
-  String youAreRanked(int rank) {
-    return 'NAKA-RANKE KA #$rank';
+  String get analytics => 'Analytics';
+
+  @override
+  String analyticsConversionSummary(String rate, String price) {
+    return 'Ang iyong rate ng pag-converting ay $rate%. Maaari mong subaybayan ang pagganap ng pag-iimbak sa bawat kabanata (${price}Coins) dito.';
   }
 
   @override
-  String get readingStats => 'PAGBASA STATS';
-
-  @override
-  String get words => 'MGA SALITA';
-
-  @override
-  String get books => 'MGA LIBRO';
-
-  @override
-  String get points => 'MGA PUNTOS';
-
-  @override
-  String get streak => 'BALITA';
-
-  @override
-  String get badgeCollection => 'KOLEKSYON NG BADGE';
-
-  @override
-  String get favGenres => 'MGA PABORITO NA GENRE';
-
-  @override
-  String get viewTable => 'TINGNAN ANG TABLE';
-
-  @override
-  String get stories => 'MGA KWENTO';
-
-  @override
-  String get boards => 'MGA LUPON';
-
-  @override
-  String get achievements => 'MGA ACHIEVEMENTS';
-
-  @override
-  String get about => 'TUNGKOL SA';
-
-  @override
-  String get addNewPhoto => 'MAGDAGDAG NG BAGONG LARAWAN';
-
-  @override
-  String get uploading => 'Ina-upload...';
-
-  @override
-  String get boardEmpty => 'WALANG laman ang board';
-
-  @override
-  String get sharePhoto => 'IBAHAGI ANG LARAWAN';
-
-  @override
-  String get writeDescription => 'Sumulat ng paglalarawan...';
-
-  @override
-  String get fastUploadStarted => 'Nagsimula ang mabilis na pag-upload...';
-
-  @override
-  String get success => 'TAGUMPAY!';
-
-  @override
-  String get deletePhotoWarning =>
-      'Ang larawang ito ay permanenteng tatanggalin mula sa iyong board.';
-
-  @override
-  String get photoDeleted => 'Na-delete ang larawan.';
-
-  @override
-  String get wordHunter => 'WORD HUNTER';
-
-  @override
-  String get chapterBeast => 'CHAPTER BEAST';
-
-  @override
-  String get masterWriter => 'MASTER WRITER';
-
-  @override
-  String get wordWizard => 'WORD WIZARD';
-
-  @override
-  String get commentator => 'COMMENTATOR';
-
-  @override
-  String get critic => 'KRITIKO';
-
-  @override
-  String get phenomenon => 'PENOMENA';
-
-  @override
-  String get explorer => 'EXPLORER';
-
-  @override
-  String get streakCatcher => 'STREAK CATCHER';
-
-  @override
-  String get librarian => 'LIBRARIAN';
-
-  @override
-  String noStoriesInCat(String category) {
-    return 'Walang kwento sa \'$category\'.';
+  String analyticsFlowRecommendation(String rate) {
+    return 'Rekomenda ng Flow: Sa paligid ng $rate% ng mga mambabasa ang natapos ang libro.';
   }
 
   @override
-  String get messages => 'Mga mensahe';
+  String get analyticsModeAudioNarrator => 'Audio narrator';
 
   @override
-  String get noMessagesYet => 'Wala pang mensahe.';
+  String get analyticsModeTextReading => 'Pagbabasa ng teksto';
 
   @override
-  String get searchUser => 'Maghanap ng user...';
+  String get analyticsMoodAmazed => 'Nagulat';
 
   @override
-  String get userNotFound => 'Hindi nahanap ang user';
+  String get analyticsMoodInLove => 'Sa pag-ibig';
 
   @override
-  String get noChatHistory => 'Walang kasaysayan. kamustahin! 👋';
+  String get analyticsMoodNeutral => 'Neutral';
 
   @override
-  String get photoMessage => '📷 Larawan';
+  String get analyticsNoAgeData => 'Walang data sa edad pa rin';
 
   @override
-  String get writeMessage => 'Sumulat ng mensahe...';
+  String get analyticsNoHourlyData =>
+      'Walang oras na breakdown na nakarekord pa';
 
   @override
-  String get rooms => 'Mga silid';
+  String get analyticsNoLocationData => 'Walang data ng lokasyon pa rin';
 
   @override
-  String get pinnedMessages => 'Mga Naka-pin na Mensahe';
+  String get analyticsNoUnlockRevenue =>
+      'Walang nakalista na kita sa pag-unlock ng kabanata pa. Ang mga tunay na kita ay makikita dito bilang mga mambabasa na mag-unlock ng mga bayad na kabanata.';
 
   @override
-  String slowModeHint(int count) {
-    return 'Aktibo ang slow mode (${count}s)';
+  String analyticsPeakHourLabel(String peak) {
+    return 'Punong: $peak';
   }
 
   @override
-  String messageInRoomHint(String roomName) {
-    return 'Mensahe sa $roomName...';
+  String get analyticsSubtitle =>
+      'Tuklasin ang pagganap ng iyong kwento at madla.';
+
+  @override
+  String get analyticsTierBookworm => 'Palabasa';
+
+  @override
+  String get analyticsTierScholar => 'Literary scholar';
+
+  @override
+  String get analyticsTimeAfternoon => 'Afternoon';
+
+  @override
+  String get analyticsTimeEvening => 'Malamig na gabi';
+
+  @override
+  String get analyticsTimeMorning => 'Morning';
+
+  @override
+  String get ancestors => 'Mga ninuno';
+
+  @override
+  String get angelInvestorFailed =>
+      'Hindi mo matupad ang pag-sponsor. baka hindi ka sapat na balanse.';
+
+  @override
+  String angelInvestorSuccess(String title) {
+    return 'Congratulations! naging opisyal na Angel Investor ng $title!';
   }
 
   @override
-  String get searchMessagesHint => 'Maghanap sa mga mensahe...';
-
-  @override
-  String get channelType => 'Uri ng Channel';
-
-  @override
-  String get generalChannel => 'Pangkalahatan (Lahat ay maaaring mag-post)';
+  String get anladim => 'NAINTINDIHAN';
 
   @override
   String get announcementChannel => 'Channel ng Anunsyo';
 
   @override
-  String get onlyAdminsCanPost => 'Mga admin lang ang makakapagpost.';
+  String get anonim => 'Anonymous';
 
   @override
-  String get channelName => 'Pangalan ng Channel';
+  String get anonymous => 'Anonymous';
 
   @override
-  String get readingBuddy => 'Nagbabasa Buddy';
+  String get anonymousLabel => 'Anonymous';
 
   @override
-  String get matchModeClosed => 'Isinara ang Match Mode';
+  String get anonymousUser => 'Hindi kilala';
 
   @override
-  String get matchModeDesc =>
-      'Paganahin ang sistema ng pagtutugma upang matugunan ang mga taong nagbabasa ng mga aklat na katulad mo.\n\nAng iyong mga larawan at interes ay magsisilbing iyong card.';
+  String get anonymousWriter => 'Isang manunulat';
 
   @override
-  String get startMatching => 'Simulan ang Pagtutugma';
-
-  @override
-  String get whoAreYouLookingFor => 'Sinong hinahanap mo?';
-
-  @override
-  String get everyone => 'lahat';
-
-  @override
-  String get matchFound => '🔥 Natagpuan ang tugma!';
-
-  @override
-  String matchedWith(String name) {
-    return 'Nagtugma ka sa $name!';
-  }
-
-  @override
-  String get startChattingDesc =>
-      'Maaari kang magsimulang makipag-chat sa screen ng Mga Mensahe.';
-
-  @override
-  String get keepSwiping => 'Patuloy na Mag-swipe';
-
-  @override
-  String get writeMessageBtn => 'Sumulat ng Mensahe';
-
-  @override
-  String get noOneLeft => 'Walang natitira sa ngayon.';
-
-  @override
-  String noOneInCat(String category) {
-    return 'Walang natagpuan sa $category.';
-  }
-
-  @override
-  String get resetHistoryRetry => 'I-reset ang Kasaysayan at Subukang Muli';
-
-  @override
-  String get sameBookReason => 'Nagbabasa ng Parehong Aklat 📖';
-
-  @override
-  String get commonInterestsReason => 'Mga Karaniwang Interes 🎭';
-
-  @override
-  String get discoverNewReason => 'Tumuklas ng Bago 👋';
-
-  @override
-  String get myLibrary => 'AKING LIBRARY';
-
-  @override
-  String get downloads => 'MGA DOWNLOAD';
-
-  @override
-  String get libraryEmpty =>
-      'Walang laman ang library.\nMagdagdag ng mga kwento mula sa Explore!';
-
-  @override
-  String get downloadsEmpty =>
-      'Walang mga download.\nMaaari mong i-download mula sa mga detalye ng kuwento.';
-
-  @override
-  String get deletingAllNotifications =>
-      'Tinatanggal ang lahat ng notification...';
-
-  @override
-  String get noNotificationsToDelete =>
-      'Walang mga notification na tatanggalin.';
-
-  @override
-  String notificationsDeletedSuccess(int count) {
-    return '$count na mga notification ay tinanggal.';
-  }
-
-  @override
-  String deleteError(String error) {
-    return 'Error sa pagtanggal: $error';
-  }
-
-  @override
-  String get notifications => 'Mga abiso';
-
-  @override
-  String get deleteAllConfirm => 'Tanggalin Lahat';
-
-  @override
-  String get deleteAllWarning =>
-      'Ang lahat ng mga notification ay tatanggalin. Sigurado ka ba?';
-
-  @override
-  String get profileInfoMissing =>
-      'Nawawala ang impormasyon ng profile. Error sa pagpaparehistro ng notification.';
-
-  @override
-  String get noNotifications => 'Wala pang notification.';
-
-  @override
-  String get newChapterPrefix => 'Bagong Kabanata:';
-
-  @override
-  String get newInlineCommentTitle => 'Bagong Inline na Komento 💬';
-
-  @override
-  String commentedOnSelection(String name) {
-    return 'Nagkomento si $name sa iyong pinili.';
-  }
-
-  @override
-  String get deleteAccountWarning =>
-      'Kung mag-log in ka sa loob ng 30 araw, maaari mong ibalik ang iyong account.\nPagkalipas ng 30 araw, ang lahat ng data ay PERMANENTENG MABUBURA.';
-
-  @override
-  String get continueBtn => 'MAGPATULOY';
-
-  @override
-  String get securityCheck => 'PAGSUSURI NG SEGURIDAD';
-
-  @override
-  String get enterPasswordConfirm =>
-      'Mangyaring ipasok ang password upang kumpirmahin.';
-
-  @override
-  String get verificationRequest => 'KAHILINGAN SA VERIFICATION';
-
-  @override
-  String get verificationRequestDesc =>
-      'Kinukumpirma mo ba na ang iyong account ay orihinal at kapansin-pansin?\n\nIsang kahilingan ang gagawin sa Admin Panel.';
-
-  @override
-  String get submitApplication => 'Isumite ang APPLICATION';
-
-  @override
-  String get applicationSent => 'Matagumpay na naipadala ang aplikasyon!';
-
-  @override
-  String get verifiedAccount => 'VERIFIED ACCOUNT';
-
-  @override
-  String get applicationUnderReview => 'APPLICATION UNDER REVIEW';
-
-  @override
-  String get requestVerification => 'HUMILING NG VERIFICATION';
-
-  @override
-  String get account => 'ACCOUNT';
-
-  @override
-  String get logout => 'LOGOUT';
-
-  @override
-  String get codexStore => 'Tindahan ng Codex 💎';
-
-  @override
-  String get webPaymentNotSupported =>
-      'Hindi Sinusuportahan ang Pagbabayad sa Web';
-
-  @override
-  String get useMobileForCoins =>
-      'Mangyaring gamitin ang aming mobile app upang bumili ng mga barya o manood ng mga ad.';
-
-  @override
-  String get paymentFailed => 'Nabigo ang pagbabayad.';
-
-  @override
-  String coinsLoadedSuccess(int amount) {
-    return 'Tagumpay! $amount Na-load ang mga barya.';
-  }
-
-  @override
-  String get freeCoin => 'Libreng Barya';
-
-  @override
-  String get watchAdEarnCoin => 'Manood ng Ad, Kumita ng 1 Coin!';
-
-  @override
-  String get watch => 'PANOORIN';
-
-  @override
-  String get googlePlayPackages => 'Mga Pakete ng Google Play';
+  String get appName => 'Codex';
 
   @override
   String get appStorePackages => 'Mga Package ng App Store';
 
   @override
-  String get productNotFound => 'Hindi nahanap ang produkto.';
+  String get appStoreUzerinden => 'sa pamamagitan ng App Store';
 
   @override
-  String get storeConnectionFailed => 'Nabigo ang koneksyon sa tindahan.';
+  String get appearance => 'Hitsura';
 
   @override
-  String get leaderboard => 'Leaderboard 🏆';
+  String get appearanceEyeComfortLabel => 'Eye comfort (blue light filter)';
 
   @override
-  String get metricWord => 'salita';
+  String get appearanceHeader => 'TINGNAN';
 
   @override
-  String get metricRating => 'Rating';
+  String get appearanceLogo => 'Hitsura at LOGO';
 
   @override
-  String get metricFollower => 'Tagasunod';
+  String get appearanceOffUpper => 'OFF';
 
   @override
-  String shareImageText(String url) {
-    return 'Tingnan ito sa Codex app: $url';
+  String get appearanceSettings => 'Mga Setting ng Hitsura';
+
+  @override
+  String get appearanceThemeBright => '☀️ Maliwanag';
+
+  @override
+  String get appearanceThemeLavender => 'Lavender';
+
+  @override
+  String get appearanceThemeMint => 'Mint';
+
+  @override
+  String get appearanceThemeSakura => '🌸 Sakura 🌸';
+
+  @override
+  String get appearanceThemeSepia => 'Sepia';
+
+  @override
+  String get appearanceVoiceLabel => 'Ang Voice';
+
+  @override
+  String get appleAppStoreGuvenli =>
+      'Apple App Store secure payment (storekit)';
+
+  @override
+  String get appleGirisHatasiE => 'Apple login error';
+
+  @override
+  String appleGirisHatasiE1(Object e) {
+    return 'Error sa Pag-login sa Apple: $e';
   }
 
   @override
-  String get ended => 'NATAPOS';
+  String get appleSignInAdminSubtitle =>
+      'Ipakita o itago ang opsyong Mag-sign in gamit ang Apple para sa mga gumagamit sa web at mobile.';
 
   @override
-  String get continueReadingBtn => 'Magpatuloy sa Pagbabasa';
+  String get appleSignInAdminTitle => 'Mag-sign in gamit ang Apple';
 
   @override
-  String get newMatchGreeting => 'Ito ay isang Tugma! Kamusta 👋';
+  String get applicationSent => 'Matagumpay na naipadala ang aplikasyon!';
 
   @override
-  String get ongoing => 'Patuloy';
+  String get applicationUnderReview =>
+      'Application under review Ang aplikasyon ay nasa review';
 
   @override
-  String get newStory => 'Bagong Kwento';
-
-  @override
-  String get categorySelectLabel => 'Pagpili ng Kategorya';
-
-  @override
-  String get youngAdult => 'Young Adult';
-
-  @override
-  String get newAdult => 'Bagong Matanda';
-
-  @override
-  String get adult => 'Matanda';
-
-  @override
-  String get createStoryTitle => 'Lumikha ng Kwento';
-
-  @override
-  String get createButton => 'Lumikha';
-
-  @override
-  String get coverSelect => 'Piliin ang Cover';
-
-  @override
-  String get pickCategory => 'Pumili ng Kategorya';
-
-  @override
-  String get addCharacterLabel => 'Magdagdag ng Character';
-
-  @override
-  String get targetAudienceLabel => 'Target na Audience';
-
-  @override
-  String get descriptionIntroLabel => 'Panimula / Paglalarawan';
-
-  @override
-  String get aiIntroButton => 'Sumulat ng Intro gamit ang AI';
-
-  @override
-  String get introHint => 'Ipakilala sa madaling sabi ang iyong kwento...';
-
-  @override
-  String get addTagLabel => 'Magdagdag ng Tag';
-
-  @override
-  String get copyrightsLabel => 'Mga copyright';
-
-  @override
-  String get copyrightTypeLabel => 'Uri ng Copyright';
-
-  @override
-  String get copyrightAcceptLabel =>
-      'Tumatanggap ako ng mga copyright at panuntunan.';
-
-  @override
-  String get searchHint => 'Maghanap ng libro, paksa o tag...';
-
-  @override
-  String categorySearchHint(String categoryName) {
-    return 'Maghanap sa $categoryName...';
+  String
+      applocalizationsofcontextparagraphParagraphindex1Applocalizationsofcontextvoicenoteslabel(
+          Object AppLocalizations, Object paragraphIndex) {
+    return '$AppLocalizations.of(context)!.paragraph $paragraphIndex! + 1 - $AppLocalizations.of(context)!.voiceNotesLabel';
   }
 
   @override
-  String get works => 'Gumagana';
+  String get apply => 'Mag-apply';
 
   @override
-  String get woman => 'Babae';
+  String get applyChanges => 'Ilapat ang Mga Pagbabago';
 
   @override
-  String get man => 'Lalaki';
+  String get approvals => 'MGA PAGPAPATIBAY';
 
   @override
-  String get startChatting => 'Simulan ang Chat';
+  String get approve => 'Aprubahan';
 
   @override
-  String get matchScreenTitle => 'Match Screen';
+  String get ara => 'Hanapin...';
 
   @override
-  String get filter => 'Salain';
+  String get arabic => 'Arabic';
 
   @override
-  String get noMatchesLeft => 'Wala nang Tugma';
+  String get arabic1 => 'Arabic';
 
   @override
-  String noMatchesFilter(String gender) {
-    return 'Walang tugma sa $gender';
+  String get arabulucuHerkesMutluOlsun =>
+      'Tagapamagitan - nawa\'y maging masaya ang lahat';
+
+  @override
+  String get arapca => 'Arabic (Arabic)';
+
+  @override
+  String arkaPlanMesajIsleyici(Object e) {
+    return 'Error sa tagapangasiwa ng mensahe sa background: $e';
   }
 
   @override
-  String get resetHistory => 'I-reset ang Kasaysayan';
-
-  @override
-  String get notSpecified => 'Hindi Tinukoy';
-
-  @override
-  String get catAction => 'Aksyon';
-
-  @override
-  String get catSciFi => 'Sci-Fi';
-
-  @override
-  String get catDystopia => 'Dystopian';
-
-  @override
-  String get catFantasy => 'Pantasya';
-
-  @override
-  String get catTeen => 'Teen Fiction';
-
-  @override
-  String get catChickLit => 'ChickLit';
-
-  @override
-  String get catThriller => 'Thriller';
-
-  @override
-  String get catMystery => 'Misteryo';
-
-  @override
-  String get catHorror => 'Horror';
-
-  @override
-  String get catWerewolf => 'Werewolf';
-
-  @override
-  String get catNonFiction => 'Non-Fiction';
-
-  @override
-  String get catHumor => 'Katatawanan';
-
-  @override
-  String get catParanormal => 'paranormal';
-
-  @override
-  String get catRomance => 'Romansa';
-
-  @override
-  String get catSpiritual => 'Espirituwal';
-
-  @override
-  String get catPoetry => 'Tula';
-
-  @override
-  String get catHistorical => 'Historical Fiction';
-
-  @override
-  String get catVampire => 'Bampira';
-
-  @override
-  String get catLiterary => 'Pampanitikan Fiction';
-
-  @override
-  String get catFanfic => 'Fanfic';
-
-  @override
-  String get catDrama => 'Drama';
-
-  @override
-  String get catFuturistic => 'Futuristic';
-
-  @override
-  String get catClassics => 'Mga klasiko';
-
-  @override
-  String get catBiography => 'Talambuhay';
-
-  @override
-  String get catPhilosophy => 'Pilosopiya';
-
-  @override
-  String get catNovella => 'novella';
-
-  @override
-  String get cantStopReading => 'Hindi Matigil sa Pagbabasa';
-
-  @override
-  String get home => 'Bahay';
-
-  @override
-  String get explore => 'Galugarin';
-
-  @override
-  String get write => 'Sumulat';
-
-  @override
-  String get library => 'Aklatan';
-
-  @override
-  String get profile => 'Profile';
-
-  @override
-  String get writersOfTheWeek => 'Mga Manunulat ng Linggo';
-
-  @override
-  String get downloaded => 'Na-download';
-
-  @override
-  String get emptyLibrary =>
-      'Walang laman ang library. Magdagdag ng mga bagong kwento mula sa Explore.';
-
-  @override
-  String get emptyDownloads => 'Wala pang na-download na kwento.';
-
-  @override
-  String get sendTip => 'Magpadala ng Tip';
-
-  @override
-  String get profileTitle => 'Profile';
-
-  @override
-  String get followers => 'mga tagasubaybay';
-
-  @override
-  String get following => 'Sumusunod';
-
-  @override
-  String get readingLists => 'MGA KOLEKSYON';
-
-  @override
-  String get aboutMe => 'Tungkol sa Akin';
-
-  @override
-  String get joined => 'Sumali';
-
-  @override
-  String get logOut => 'LOGOUT';
-
-  @override
-  String get deleteAccount => 'Tanggalin ang Account';
-
-  @override
-  String get noWorksYet => 'Wala pang naibahaging gawa.';
-
-  @override
-  String get noReadingLists => 'Wala pang nagagawang reading list.';
-
-  @override
-  String get editProfileTitle => 'I-edit ang Profile';
-
-  @override
-  String get changeProfilePhoto => 'Baguhin ang Larawan sa Profile';
-
-  @override
-  String get changeCoverPhoto => 'Baguhin ang Cover Photo';
-
-  @override
-  String get enterUsername => 'Ipasok ang username';
-
-  @override
-  String get bioHint => 'Maikling ilarawan ang iyong sarili...';
-
-  @override
-  String get websiteHint => 'Link sa website o social media';
-
-  @override
-  String get locationHint => 'Lungsod, Bansa';
-
-  @override
-  String get saveChanges => 'I-save ang Mga Pagbabago';
-
-  @override
-  String get profileUpdated => 'Matagumpay na na-update ang profile!';
-
-  @override
-  String get uploadingImage => 'Ina-upload ang larawan...';
-
-  @override
-  String get imageUploadError => 'Error sa pag-upload ng larawan.';
-
-  @override
-  String get enterValidUrl => 'Mangyaring magpasok ng wastong URL.';
-
-  @override
-  String get createdBoards => 'Mga Nilikhang Lupon';
-
-  @override
-  String get earnedBadges => 'Mga Nakuhang Badge';
-
-  @override
-  String get totalPoints => 'Kabuuang Mga Puntos';
-
-  @override
-  String get userBio => 'User Bio';
-
-  @override
-  String get noBadgesYet => 'Wala pang badge na nakuha.';
-
-  @override
-  String get supportButton => 'Suporta';
-
-  @override
-  String get sendGift => 'Magpadala ng Regalo';
-
-  @override
-  String get gift => 'Regalo';
-
-  @override
-  String get supportConfirmTitle => 'Suporta sa Manunulat';
-
-  @override
-  String get supportConfirmMsg =>
-      'Gusto mo bang magpadala ng Coins para suportahan ang kwentong ito?';
-
-  @override
-  String get giftSentThanks => 'Salamat sa iyong suporta! 🎁';
-
-  @override
-  String get onlineStatus => 'Online';
-
-  @override
-  String get offlineStatus => 'Offline';
-
-  @override
-  String get typingStatus => 'Nagta-type...';
-
-  @override
-  String lastSeen(String time) {
-    return 'Huling nakita: $time';
+  String arkaPlandaMesajAlindi(Object message) {
+    return 'Message received in background: $message.messageId';
   }
 
   @override
-  String get typeSomething => 'Mag-type ng isang bagay...';
+  String get arkadaslarimlaVakitGeciririm =>
+      'Gumugugol ako ng oras sa aking mga kaibigan';
 
   @override
-  String get deleteChatTitle => 'Tanggalin ang Chat';
+  String get ask => '#pagmamahal';
 
   @override
-  String get deleteChatConfirm =>
-      'Ang chat na ito ay permanenteng tatanggalin. Sigurado ka ba?';
+  String get ask1 => 'pag-ibig';
 
   @override
-  String get blockUserTitle => 'I-block ang User';
+  String get askinBinbirTonu => 'Isang Thousand Shades of Love';
 
   @override
-  String get blockUserConfirm =>
-      'Sigurado ka bang gusto mong i-block ang user na ito?';
-
-  @override
-  String get muteNotifications => 'I-mute ang Mga Notification';
-
-  @override
-  String get unmuteNotifications => 'I-unmute ang Mga Notification';
-
-  @override
-  String get yesterday => 'Kahapon';
-
-  @override
-  String get audioMessage => 'Mensahe sa Audio';
-
-  @override
-  String get videoMessage => 'video';
-
-  @override
-  String get fileMessage => 'file';
-
-  @override
-  String get markAllRead => 'Markahan ang lahat bilang nabasa na';
-
-  @override
-  String get clearAll => 'I-clear ang Lahat';
-
-  @override
-  String get notificationSettings => 'Mga Setting ng Notification';
-
-  @override
-  String newFollowerNotif(String name) {
-    return 'Nagsimulang sundan ka ni $name.';
-  }
-
-  @override
-  String likedStoryNotif(String name, String storyTitle) {
-    return 'Nagustuhan ni $name ang iyong kuwento: $name';
-  }
-
-  @override
-  String commentedNotif(String name) {
-    return 'Nagkomento si $name sa iyong kwento.';
-  }
-
-  @override
-  String newChapterNotif(String storyTitle) {
-    return 'Bagong Kabanata';
-  }
-
-  @override
-  String get systemMessage => 'Mensahe ng System';
-
-  @override
-  String get earlier => 'Kanina';
-
-  @override
-  String get newNotif => 'Bago';
-
-  @override
-  String get monthlyRank => 'Buwanang Ranggo';
-
-  @override
-  String get allTimeRank => 'Lahat ng Panahon';
-
-  @override
-  String get topWriters => 'Mga Nangungunang Manunulat';
-
-  @override
-  String get topReaders => 'Mga Nangungunang Mambabasa';
-
-  @override
-  String get rankColumn => 'Ranggo';
-
-  @override
-  String get scoreColumn => 'Puntos';
-
-  @override
-  String get userColumn => 'Gumagamit';
-
-  @override
-  String get retention => 'Pagpapanatili';
+  String get attention => 'PANSIN!';
 
   @override
   String get audience => 'Madla';
-
-  @override
-  String get avgReadingTime => 'Avg. Oras ng Pagbasa';
-
-  @override
-  String get readerRetention => 'Pagpapanatili ng Mambabasa';
-
-  @override
-  String get ageGroups => 'Mga Pangkat ng Edad';
-
-  @override
-  String get dailyReadsTitle => 'Pang-araw-araw na Pagbasa (Huling 14 na Araw)';
-
-  @override
-  String get noDailyData => 'Wala pang pang-araw-araw na data.';
-
-  @override
-  String get dailyDataDesc =>
-      'Makakakita ka ng graph na nakabatay sa petsa dito habang nagsisimula ang mga pagbabasa.';
-
-  @override
-  String get noReadingData => 'Wala pang nagbabasa ng data.';
-
-  @override
-  String get readingDataDesc =>
-      'Lalabas ang graph habang binabasa ng mga mambabasa ang mga kabanata.';
-
-  @override
-  String get realReadingStats =>
-      'Mga istatistika ng totoong pagbasa ayon sa kabanata';
-
-  @override
-  String get noAudienceData => 'Hindi sapat na data ng audience.';
 
   @override
   String get audienceDataDesc =>
       'Lalabas ang data habang lumalaki ang audience.';
 
   @override
-  String get writerSubscription => 'Subscription ng Manunulat';
+  String get audioBasicControls => 'Mga pangunahing kontrol';
 
   @override
-  String get subscribe => 'MAG-SUBSCRIBE';
+  String get audioCommentAdded => 'Idinagdag ang komento sa audio!';
 
   @override
-  String get subscribed => 'Naka-subscribe';
+  String get audioComments => 'Mga Komento sa Audio';
 
   @override
-  String subscriptionInfo(int amount) {
-    return 'Subscription: $amount Coin / Buwan';
+  String get audioCommentsEmpty =>
+      'Wala pang audio na komento. Maging una! 🎙️';
+
+  @override
+  String get audioCommentsRecord => 'Itala';
+
+  @override
+  String get audioCommentsStop => 'Tumigil ka';
+
+  @override
+  String get audioCompression => 'Audio compression ang mga ito';
+
+  @override
+  String get audioEditor => 'Audio editor';
+
+  @override
+  String get audioEffects => 'Mga Audio Effect';
+
+  @override
+  String get audioMessage => 'Mensahe sa Audio';
+
+  @override
+  String get audioNoiseFilterDesc =>
+      'Tinatayang alisin ang background room noise';
+
+  @override
+  String get audioNote => 'Audio note';
+
+  @override
+  String get audioProEq => 'Pro EQ (3-Band)';
+
+  @override
+  String get audioReverbDesc => 'Nagdaragdag ng lalim at kayamanan';
+
+  @override
+  String audioSetupHatasiE(Object e) {
+    return 'Error sa pag-setup ng audio: $e';
   }
 
   @override
-  String get subscribeConfirm => 'Gusto mo bang mag-subscribe?';
+  String get audioStories => 'Audio stories';
 
   @override
-  String subscribeDesc(String name, int amount) {
-    return 'Suportahan ang may-akda $name sa pamamagitan ng pag-subscribe buwan-buwan.\n\nHalaga: $name Barya';
-  }
+  String get audioStoriesAndNarrations => '🎙️ Mga Audio na Kwento at Salaysay';
 
   @override
-  String get insufficientCoinsSub =>
-      'Hindi Sapat na Balanse. Pumunta sa tindahan?';
-
-  @override
-  String get subscriptionSuccess => 'Matagumpay na Naka-subscribe!';
-
-  @override
-  String get subscriptionRevenue => 'Nakikinabang sa bentahe ng kita';
-
-  @override
-  String get shareQuote => 'Ibahagi ang Quote';
-
-  @override
-  String get shareAsImage => 'Ibahagi bilang Larawan';
-
-  @override
-  String get shareOnInstagram => 'Ibahagi';
-
-  @override
-  String quoteFromStory(String storyTitle) {
-    return 'Sipi mula kay $storyTitle...';
-  }
-
-  @override
-  String get codexOriginal => 'CODEX ORIGINAL';
-
-  @override
-  String get subscriptionApply => 'Aplikasyon ng Subscriber Author';
-
-  @override
-  String get subscriptionActive => 'Aktibo ang Subscription';
-
-  @override
-  String get subscriptionPending => 'Nakabinbin ang Aplikasyon ng Subscription';
-
-  @override
-  String get subscriptionDialogTitle => 'APLIKASYON NG SUBSCRIPTION';
-
-  @override
-  String get subscriptionRequirementMsg =>
-      'Upang kumita ng kita at bukas na mga subscription, dapat mong matugunan ang:';
-
-  @override
-  String get subscriptionRequirement1 =>
-      'Mag-publish ng hindi bababa sa 1 aklat';
-
-  @override
-  String get subscriptionRequirement2 => '10,000 kabuuang nabasa';
-
-  @override
-  String get verificationRequirement3 => '1,000 Followers';
-
-  @override
-  String get verificationRequirementMsg =>
-      'Para sa Na-verify na Badge (Blue Tick), dapat mong matugunan ang:';
-
-  @override
-  String get verificationApply => 'Aplikasyon sa Pag-verify ng Account';
-
-  @override
-  String get verificationPending => 'Nakabinbin ang Aplikasyon sa Pag-verify';
-
-  @override
-  String get verificationActive => 'Na-verify na Account';
-
-  @override
-  String get sendApplication => 'Isumite ang APPLICATION';
-
-  @override
-  String get cleanupFeatured => 'CLEANUP INVALID ENTRIES';
-
-  @override
-  String cleanupFeaturedSuccess(int count) {
-    return 'Nilinis ang $count di-wastong mga entry.';
-  }
-
-  @override
-  String subscribeAuthorTitle(String name) {
-    return 'Mag-subscribe sa $name!';
-  }
-
-  @override
-  String get subscribeBenefit =>
-      'I-access ang eksklusibong nilalaman at suportahan ang iyong may-akda.';
-
-  @override
-  String get startSubscription => 'SIMULAN ANG PAG-SUBSCRIPTION';
-
-  @override
-  String get searchPlaceholder => 'Maghanap ng libro o may-akda...';
-
-  @override
-  String get noResultsFound => 'Walang nakitang resulta';
-
-  @override
-  String get offlineSyncError => 'Nabigo ang pag-sync ng offline na data.';
-
-  @override
-  String get minWithdrawLimit => 'Minimum na limitasyon sa pag-withdraw';
-
-  @override
-  String get minWithdrawLimitShort => 'Min. Mag-withdraw';
-
-  @override
-  String get insufficientLimit => 'Hindi Sapat na Limitasyon';
-
-  @override
-  String get giftAndSales => 'Mga Regalo at Benta ng Kabanata';
-
-  @override
-  String get subscriptionEarnings => 'Mga Kita sa Subscription';
-
-  @override
-  String get grossEarnings => 'Gross na Kita:';
-
-  @override
-  String get deductionRate => 'Rate ng Pagbawas:';
-
-  @override
-  String get netEarnings => 'Mga Net na Kita:';
-
-  @override
-  String get subscriptionIncome => 'Kita sa Subscription';
-
-  @override
-  String get chapterSaleIncome => 'Kita sa Pagbebenta ng Kabanata';
-
-  @override
-  String get unknownReader => 'Hindi kilalang Reader';
-
-  @override
-  String get globalPaymentInfo => 'Swift / Payoneer / Wallet ID';
-
-  @override
-  String get sponsoredAd => 'Naka-sponsor na Ad';
-
-  @override
-  String get adDescription =>
-      'Alisin ang mga ad sa pamamagitan ng pagkuha ng Premium!';
-
-  @override
-  String get lookNow => 'Suriin Ngayon';
-
-  @override
-  String crossedPathMsg(String roadName) {
-    return 'Nagkrus ang landas mo sa $roadName';
-  }
-
-  @override
-  String get reportUser => 'Iulat ang User';
-
-  @override
-  String get reportReasonDesc => 'Mangyaring sabihin ang iyong dahilan:';
-
-  @override
-  String get reason => 'Dahilan...';
-
-  @override
-  String get userUnblocked => 'Na-unblock ang user.';
-
-  @override
-  String get youBlockedThisUser =>
-      'Hinarangan mo ang user na ito. Hindi makapagpadala ng mensahe.';
-
-  @override
-  String get editMessage => 'I-edit';
-
-  @override
-  String get deleteMessage => 'Tanggalin ang Mensahe';
-
-  @override
-  String get replyMessage => 'Sumagot';
-
-  @override
-  String get messageDeleted => 'Ang mensaheng ito ay tinanggal';
-
-  @override
-  String get messageEdited => '(na-edit)';
-
-  @override
-  String get you => 'Ikaw';
-
-  @override
-  String get privacyPolicyTitle => 'Patakaran sa Privacy';
-
-  @override
-  String get termsOfUseTitle => 'Mga Tuntunin sa Paggamit';
-
-  @override
-  String get privacyPolicyContent =>
-      'PATAKARAN SA PRIVACY AT PROTEKSYON SA DATA\nHuling Na-update: Disyembre 27, 2025\n\n1. PANIMULA\nAng Codex (\"Application\", \"Kami\"), ay nakatuon sa pagprotekta sa privacy ng aming mga user (\"User\", \"Ikaw\"). Ang Patakaran sa Privacy na ito ay nagpapaliwanag nang detalyado kung paano kinokolekta, pinoproseso, iniimbak, at ibinabahagi ang iyong personal na data kapag ginamit mo ang aming mobile application.\n\n2. NAKOLEKTA NG DATOS\nUpang maibigay at mapabuti ang aming mga serbisyo, kinokolekta namin ang mga sumusunod na uri ng data:\n\nA. Impormasyong Ibinibigay Mo:\n• Impormasyon ng Account: Email address, Username, Password (naka-encrypt), at Profile Photo na ibinigay habang nagpaparehistro.\n• Nilalaman ng User (UGC): Mga kwentong isinulat, mga aklat, nilalaman ng kabanata, mga komento, mga inline na komento, at mga listahan ng babasahin na ginawa.\n• Komunikasyon: Pakikipag-ugnayan sa aming team ng suporta.\n\nB. Awtomatikong Kinokolektang Impormasyon:\n• Impormasyon ng Device: Modelo ng device, bersyon ng operating system, mga natatanging identifier ng device (Device ID), IP address.\n• Data ng Paggamit: Tagal ng pagbabasa, mga page na tiningnan, mga pag-click, mga pakikipag-ugnayan, at in-app na navigation history.\n• Data ng Lokasyon: Maaaring gamitin ang pangkalahatang data ng lokasyon (antas ng bansa/lungsod) para sa analytics (walang tumpak na pagsubaybay sa GPS).\n\n3. LAYUNIN NG PAGGAMIT NG DATA\nGinagamit namin ang nakolektang data para sa mga sumusunod na layunin:\n• Paglalaan ng Serbisyo: Upang magbigay ng mga pangunahing tampok (pagbabasa/pagsusulat ng mga kuwento).\n• Pag-personalize: Upang magrekomenda ng mga aklat na angkop sa iyong mga interes at magpakita ng mga nauugnay na ad.\n• Seguridad: Upang maiwasan ang panloloko, i-block ang nilalamang spam, at i-secure ang access sa account.\n• Analytics: Upang sukatin ang pagganap ng application at ayusin ang mga bug.\n• Mga Legal na Obligasyon: Upang tumugon sa mga legal na kahilingan.\n\n4. THIRD-PARTY SERVICES & SHARING\nMaaaring ibahagi ang iyong data sa mga sumusunod na pinagkakatiwalaang third-party na service provider para sa pagpapatakbo ng application:\n\n• Google Firebase:\n  - Authentication: Para sa secure na identity authentication.\n  - Firestore at Storage: Upang iimbak ang iyong data at mga larawan sa cloud.\n  - Analytics: Upang masuri nang hindi nagpapakilala ang mga istatistika ng paggamit.\n  - Crashlytics: Upang suriin ang mga ulat ng pag-crash ng application.\n\n• Google AdMob:\n  - Gumagamit ng mga identifier ng device (Advertising ID) para maghatid ng mga personalized na ad sa app.\n\n5. SEGURIDAD NG DATA\nAng iyong data ay pinoprotektahan ng pamantayang pang-industriya na mga protocol ng seguridad (SSL/TLS encryption) at nakaimbak sa mga secure na server ng Firebase. Gayunpaman, walang pagpapadala sa internet ang matitiyak na 100% ligtas.\n\n6. PRIVACY NG MGA BATA\nAng aming aplikasyon ay hindi inilaan para sa mga batang wala pang 13 taong gulang. Kung matuklasan namin na sadyang nakolekta namin ang personal na data mula sa isang batang wala pang 13 taong gulang, tatanggalin namin ito kaagad.\n\n7. DATA DELETION (ACCOUNT DELETION)\nMaaaring permanenteng tanggalin ng mga user ang kanilang account at lahat ng personal na data anumang oras gamit ang opsyong \"Delete Account\" sa Mga Setting. Ang proseso ng pagtanggal ay hindi maibabalik, at lahat ng nilalaman (mga kwento, komento) ay tinanggal mula sa database o hindi nagpapakilala.\n\n8. CONTACT US\nKung mayroon kang mga tanong tungkol sa patakarang ito, mangyaring makipag-ugnayan sa amin:\nEmail: hello@codexstories.com';
-
-  @override
-  String get termsOfUseContent =>
-      'MGA TUNTUNIN NG PAGGAMIT (EULA)\nHuling Na-update: Disyembre 27, 2025\n\n1. PARTIDO AT PAGTANGGAP\nAng Mga Tuntunin ng Paggamit na ito ay isang umiiral na kontrata sa pagitan ng sinumang magda-download at gumamit ng Codex application (\"User\") at Codex (\"Kumpanya\"). Sa paggamit ng application, sumasang-ayon ka sa mga tuntuning ito.\n\n2. SEGURIDAD NG ACCOUNT\n• Personal na responsable ang mga user para sa seguridad ng kanilang account.\n• Ang pagbabahagi ng password ay mahigpit na ipinagbabawal.\n• Ang paggawa ng mga account sa ngalan ng iba o mga account ng pagpapanggap ay hindi pinapayagan.\n\n3. PATAKARAN NG NILALAMAN at PAG-AAL NG USER (UGC)\nBinibigyang-daan ng Codex ang mga user na gumawa ng content. Ang mga sumusunod na aksyon ay MAHIGPIT na IPINAGBABAWAL at magreresulta sa permanenteng pagwawakas ng account (pagbabawal):\n\nA. Ipinagbabawal na Nilalaman:\n• Mapoot na Pagsasalita: Diskriminasyon at insulto batay sa lahi, relihiyon, kasarian, oryentasyong sekswal, o etnikong pinagmulan.\n• Karahasan at Pananakot: Mga pananakot, panliligalig, panghihikayat sa pagpapakamatay, o mga text na naglalaman ng matinding karahasan.\n• Pornograpiya: Mga tahasang sekswal na materyal at anumang nilalamang kinasasangkutan ng pang-aabuso sa bata.\n• Mga Ilegal na Aktibidad: Pagtutulak ng droga, pagbebenta ng armas, o pag-uudyok sa krimen.\n\nB. Spam at Pagmamanipula:\n• Mga paulit-ulit na komento, pekeng bilang ng nabasa, o pagmamanipula ng system.\n\n4. INTELLECTUAL PROPERTY & COPYRIGHT\n• Mga Karapatan ng May-akda: Ang copyright ng mga kuwento at aklat na nakasulat sa Codex ay 100% SA IYO. Hindi inaangkin ng Codex ang pagmamay-ari sa iyong trabaho.\n• License Grant: Sa pamamagitan ng pag-upload ng content sa app, binibigyan mo ang Codex ng pandaigdigang lisensyang walang royalty para ipakita, i-publish, i-promote, at iimbak ang content na ito sa loob ng app.\n• Paglabag sa Copyright: Ang pagkopya ng gawa ng ibang tao nang walang pahintulot (plagiarism) ay ipinagbabawal. Aalisin ang lumalabag na nilalaman, at isasara ang mga account ng umuulit na nagkasala.\n\n5. SUBSCRIPTION at VIRTUAL PRODUCTS (COIN)\n• Coin System: Ang \"mga barya\" na binili sa app ay mga virtual na produkto at hindi totoong pera.\n• Patakaran sa Refund: Dahil sa likas na katangian ng mga digital na produkto, ang mga pagbili ng Coin ay hindi maibabalik.\n• Modelo ng Mga Kita: Maaaring humiling ang mga may-akda ng mga payout na nakuha sa pamamagitan ng sistema ng subscription sa loob ng mga panuntunan at mga limitasyon na itinakda ng Codex.\n\n6. DISCLAIMER\nAng application ay ibinigay \"AS IS\". Hindi ginagarantiya ng Codex ang tuluy-tuloy o walang error na operasyon o proteksyon ng data laban sa lahat ng pagkalugi. Hindi mananagot ang Codex para sa nilalamang ibinahagi ng user.\n\n7. MGA PAGBABAGO\nInilalaan ng Codex ang karapatang i-update ang mga tuntuning ito anumang oras. Ang mga pangunahing pagbabago ay aabisuhan sa loob ng aplikasyon.';
-
-  @override
-  String get genreTraveler => 'Genre Traveler';
-
-  @override
-  String get marathonRunner => 'Marathon Runner';
-
-  @override
-  String get speedReader => 'Speed Reader';
-
-  @override
-  String get libraryWorm => 'Uod sa Aklatan';
-
-  @override
-  String get loyalReader => 'Tapat na Mambabasa';
-
-  @override
-  String get consistencyKing => 'Consistency King';
-
-  @override
-  String get bestSeller => 'Pinakamabenta';
-
-  @override
-  String get lordOfWords => 'Panginoon ng mga Salita';
-
-  @override
-  String get firstStep => 'Unang Hakbang';
-
-  @override
-  String get sharer => 'Sharer';
-
-  @override
-  String get patron => 'Patron';
-
-  @override
-  String get founder => 'Miyembro ng Tagapagtatag';
-
-  @override
-  String get level => 'Antas';
-
-  @override
-  String get locked => 'NAKA-LOCK';
-
-  @override
-  String get writersOfTheDay => 'Mga Manunulat ng Araw';
-
-  @override
-  String get noCommentsYet => 'Wala pang komento.';
-
-  @override
-  String get storyWorld => 'Mundo ng Kwento';
-
-  @override
-  String get exploreStoryWorld => 'I-explore ang Story World';
-
-  @override
-  String get worldAndGlossary => 'Mundo at Glossary';
-
-  @override
-  String get timeline => 'Timeline';
-
-  @override
-  String get addCharacter => 'Magdagdag ng Character';
-
-  @override
-  String get editCharacter => 'I-edit ang Character';
-
-  @override
-  String get charNameLabel => 'Pangalan';
-
-  @override
-  String get charRoleLabel => 'Tungkulin (Hal: Protagonist)';
-
-  @override
-  String get charDescLabel => 'Mga Katangian/Pagkakatao';
-
-  @override
-  String get noCharactersYet => 'Wala pang mga character na naidagdag.';
-
-  @override
-  String get unnamed => 'Walang pangalan';
-
-  @override
-  String get newEntry => 'Bagong Entry';
-
-  @override
-  String get termNameLabel => 'Pangalan ng Termino';
-
-  @override
-  String get descriptionLabel => 'Paglalarawan';
-
-  @override
-  String get typeLocation => 'Lokasyon';
-
-  @override
-  String get typeTerm => 'Termino';
-
-  @override
-  String get typeLocationLabel => 'Lokasyon';
-
-  @override
-  String get typeTermLabel => 'Termino';
-
-  @override
-  String get typeItem => 'item';
-
-  @override
-  String get typeMagic => 'Salamangka';
-
-  @override
-  String get noDescription => 'Walang paglalarawan.';
-
-  @override
-  String get addEvent => 'Magdagdag ng Kaganapan';
-
-  @override
-  String get eventHint => 'Hint ng Kaganapan';
-
-  @override
-  String get addToPlaylist => 'Idagdag sa Listahan';
-
-  @override
-  String get createPlaylist => 'Gumawa ng Bagong Listahan';
-
-  @override
-  String get playlistNameHint =>
-      'Pangalan ng Listahan (Hal: Pinakamahusay na Kwentong Horror)';
-
-  @override
-  String get noPlaylists => 'Wala kang mga listahan.';
-
-  @override
-  String get noPublicPlaylists =>
-      'Walang pampublikong listahan para sa user na ito.';
-
-  @override
-  String get addedToPlaylist => 'Idinagdag sa listahan';
-
-  @override
-  String get removedFromPlaylist => 'Inalis sa listahan';
-
-  @override
-  String get deletePlaylistQuestion =>
-      'Sigurado ka bang gusto mong tanggalin ang listahang ito?';
-
-  @override
-  String get discussionTitle => 'Mga talakayan';
-
-  @override
-  String get discussionPlaceholder => 'Ibahagi ang iyong mga saloobin...';
-
-  @override
-  String get globalFeed => 'Global';
-
-  @override
-  String get followingFeed => 'Sumusunod';
-
-  @override
-  String get repost => 'I-repost';
-
-  @override
-  String get reply => 'Sumagot';
-
-  @override
-  String get loadMore => 'Mag-load ng Higit Pa';
-
-  @override
-  String characterLimit(int count) {
-    return 'Natitira: $count';
-  }
-
-  @override
-  String get reposted => 'Na-repost';
-
-  @override
-  String get discussionDetailTitle => 'Detalye ng Talakayan';
-
-  @override
-  String get discussionDeleted => 'Ang talakayang ito ay tinanggal.';
-
-  @override
-  String get commentsTitle => 'Mga komento';
-
-  @override
-  String get noComments => 'Wala pang komento.';
-
-  @override
-  String get writeComment => 'Sumulat ng komento...';
-
-  @override
-  String replyingTo(String userName) {
-    return 'Sumasagot sa $userName';
-  }
-
-  @override
-  String get hintReply => 'Sumulat ng tugon...';
-
-  @override
-  String get hintComment => 'Sumulat ng komento...';
-
-  @override
-  String get selectStory => 'Piliin ang Kwento';
-
-  @override
-  String get searchBook => 'Maghanap ng libro...';
-
-  @override
-  String get noResults => 'Walang resulta.';
-
-  @override
-  String get anonymous => 'Anonymous';
-
-  @override
-  String get emptyFollowing => 'Walang laman ang sumusunod na feed.';
-
-  @override
-  String get quoteShared => 'Ibinahagi ang quote!';
-
-  @override
-  String get quote => 'Quote';
-
-  @override
-  String get quoteSubtitle => 'Ibahagi sa komento';
-
-  @override
-  String get reportReason => 'Iulat ang dahilan...';
-
-  @override
-  String get writeSomething => 'Sumulat ng isang bagay...';
-
-  @override
-  String get authorLabel => 'May-akda';
-
-  @override
-  String get readButton => 'BASAHIN';
-
-  @override
-  String shareText(String content) {
-    return '$content \n\nIbinahagi sa Codex app.';
-  }
-
-  @override
-  String get timeJustNow => 'Ngayon lang';
-
-  @override
-  String timeMinutes(int count) {
-    return '$count minuto ang nakalipas';
-  }
-
-  @override
-  String timeHours(int count) {
-    return '$count oras ang nakalipas';
-  }
-
-  @override
-  String timeDays(int count) {
-    return '$count araw ang nakalipas';
-  }
-
-  @override
-  String get popularSearches => 'Mga Patok na Paghahanap';
-
-  @override
-  String get discussionsTab => 'Mga talakayan';
-
-  @override
-  String get booksTab => 'Mga libro';
-
-  @override
-  String get noDiscussionFound => 'Walang nakitang katugmang talakayan.';
-
-  @override
-  String get incomeSection => 'Kita';
-
-  @override
-  String get blockUser => 'Mga Naka-block na User';
-
-  @override
-  String get noBlockedUsers => 'Walang mga naka-block na user.';
-
-  @override
-  String get unblockSuccess => 'Na-unblock ang user.';
-
-  @override
-  String get userBlocked => 'Naka-block ang User';
-
-  @override
-  String get reportSent => 'Ipinadala ang ulat.';
-
-  @override
-  String get userBlockedDescription =>
-      'Hindi mo matingnan ang profile na ito dahil na-block mo ang user na ito.';
-
-  @override
-  String get unblockUserCapital => 'I-UNBLOCK';
-
-  @override
-  String get addToList => 'Idagdag sa Listahan';
-
-  @override
-  String get createNewList => 'Gumawa ng Bagong Listahan';
-
-  @override
-  String get listNameHint => 'Pangalan ng Listahan (Hal: Mga Sad Stories)';
-
-  @override
-  String get noListsYet => 'Wala ka pang listahan.';
-
-  @override
-  String get untitledList => 'Walang Pamagat na Listahan';
-
-  @override
-  String get seeAll => 'Tingnan Lahat';
-
-  @override
-  String get noTrendingTags => 'Wala pang trending na tag';
-
-  @override
-  String get quickSearch => 'Mabilis na Paghahanap';
-
-  @override
-  String get trendingTitle => 'Trending para sa Iyo';
-
-  @override
-  String get confirmPassword => 'Kumpirmahin ang Bagong Password';
-
-  @override
-  String get passwordsDoNotMatch => 'Hindi tugma ang mga password.';
-
-  @override
-  String get usernameAlreadyExists =>
-      'Nakuha na ang username, mangyaring sumubok ng isa pa.';
-
-  @override
-  String get googleAccountRestored =>
-      'Matagumpay na naibalik ang lumang account.';
-
-  @override
-  String get ageRequiredForGoogle =>
-      'Mangyaring piliin ang petsa ng kapanganakan upang magpatuloy.';
-
-  @override
-  String get emailAlreadyInUse => 'Ginagamit na ang email.';
-
-  @override
-  String get weakPassword => 'Masyadong mahina ang password.';
-
-  @override
-  String get passwordWrong => 'Maling password';
-
-  @override
-  String get logoutConfirmation => 'Sigurado ka bang gusto mong mag-logout?';
-
-  @override
-  String get pioneerBadge => 'Pioneer';
-
-  @override
-  String get pioneerBadgeDesc => 'Maagang miyembro ng Codex';
-
-  @override
-  String registrationRank(int rank) {
-    return 'Ranggo ng Pagpaparehistro: $rank';
-  }
-
-  @override
-  String get verifiedBadge => 'Na-verify';
-
-  @override
-  String get verifiedBadgeDesc => 'Na-verify na Manunulat';
-
-  @override
-  String get wordHunterDesc => 'Nakahanap ng 10,000 salita';
-
-  @override
-  String get chapterBeastDesc => 'Basahin ang 50 kabanata';
-
-  @override
-  String get genreTravelerDesc => 'Basahin sa 5 iba\'t ibang genre';
-
-  @override
-  String get marathonRunnerDesc => 'Magbasa ng 3 oras na walang tigil';
-
-  @override
-  String get speedReaderDesc => 'Natapos ang isang libro sa isang araw';
-
-  @override
-  String get libraryWormDesc => 'Nagdagdag ng 20 aklat sa library';
-
-  @override
-  String get loyalReaderDesc => 'Naka-log in nang 7 araw na sunud-sunod';
-
-  @override
-  String get consistencyKingDesc => 'Nagsulat araw-araw sa loob ng isang buwan';
-
-  @override
-  String get bestSellerDesc => 'Umabot sa 1,000 readers';
-
-  @override
-  String get lordOfWordsDesc => 'Sumulat ng higit sa 100,000 salita';
-
-  @override
-  String get firstStepDesc => 'Nai-publish ang unang kuwento';
-
-  @override
-  String get sharerDesc => 'Nagbahagi ng 10 kwento sa mga kaibigan';
-
-  @override
-  String get patronDesc =>
-      'Sinuportahan ang isang may-akda gamit ang mga barya';
-
-  @override
-  String get founderDesc => 'Isa sa unang 100 miyembro';
-
-  @override
-  String get like => 'Parang';
-
-  @override
-  String get nope => 'Hindi';
-
-  @override
-  String get superLike => 'Super Like';
-
-  @override
-  String get swipeLimitReached =>
-      'Naabot na ang pang-araw-araw na limitasyon sa pag-swipe!';
-
-  @override
-  String get hour => 'oras';
-
-  @override
-  String get minute => 'min';
-
-  @override
-  String get second => 'sec';
-
-  @override
-  String get charImageLabel => 'Larawan ng Character';
-
-  @override
-  String get editEntry => 'I-edit ang Entry';
-
-  @override
-  String get type => 'Uri';
-
-  @override
-  String get noEntriesYet => 'Wala pang entry.';
-
-  @override
-  String get editEvent => 'I-edit ang Kaganapan';
-
-  @override
-  String get noEventsYet => 'Wala pang kaganapan.';
-
-  @override
-  String get search => 'Maghanap';
-
-  @override
-  String get matureContentInfo =>
-      'Naglalaman ba ang kuwentong ito ng mature na content (karahasan, slang, o sekswalidad)?';
-
-  @override
-  String get freeChaptersCount => 'Bilang ng Libreng Kabanata';
-
-  @override
-  String get storyTitleHint => 'Bigyan ng pamagat ang iyong kwento...';
-
-  @override
-  String get freeChaptersCountLabel => 'Bilang ng Libreng Kabanata';
-
-  @override
-  String get storySummaryHint =>
-      'Sumulat ng isang maikling buod upang maakit ang mga mambabasa.';
-
-  @override
-  String get trending => 'Trending';
-
-  @override
-  String get newLabel => 'BAGO';
-
-  @override
-  String get mostPopularWork => 'Pinakatanyag na Trabaho';
-
-  @override
-  String get joinedAt => 'Sumali Sa';
-
-  @override
-  String get socialMedia => 'Social Media';
-
-  @override
-  String get months => 'buwan';
-
-  @override
-  String get paymentMethodInfo => 'Impormasyon sa Paraan ng Pagbabayad';
-
-  @override
-  String get paymentMethodHint => 'Pumili o magdagdag ng paraan ng pagbabayad';
-
-  @override
-  String get systemDeduction => 'System Deduction';
-
-  @override
-  String get popularFeed => 'Popular Feed';
-
-  @override
-  String get discussionSearchHint => 'Maghanap ng libro, paksa o tag...';
-
-  @override
-  String viewReplies(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Tingnan ang $count tugon',
-      one: 'Tingnan ang 1 tugon',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String storiesInList(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Mga Kwento',
-      one: '1 Kwento',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String sharePlaylistMsg(String name, int count) {
-    return 'Tingnan ang listahan ng \'$name\'! Naglalaman ng $name kwento.';
-  }
-
-  @override
-  String get sharePost => 'Ibahagi';
-
-  @override
-  String get noDiscussions => 'Tahimik dito. Basagin ang katahimikan!';
-
-  @override
-  String get social => 'Sosyal';
-
-  @override
-  String get system => 'Sistema';
-
-  @override
-  String get notificationsTitle => 'Mga abiso';
-
-  @override
-  String get unblockUser => 'I-unblock';
-
-  @override
-  String get charactersLabel => 'Mga tauhan';
-
-  @override
-  String get today => 'Ngayong araw';
-
-  @override
-  String get startDiscussion => 'Simulan ang Talakayan';
-
-  @override
-  String get reportPost => 'Ulat';
-
-  @override
-  String get legalSection => 'Legal';
-
-  @override
-  String get noTrending => 'Wala pang trending';
-
-  @override
-  String get amount => 'Halaga';
-
-  @override
-  String get invalidFeaturedCleared =>
-      'Nalinis ang mga di-wastong itinatampok na entry.';
-
-  @override
-  String get blockConfirmation =>
-      'Sigurado ka bang gusto mong i-block ang user na ito?';
-
-  @override
-  String get recommendationsForYou => 'Mga Rekomendasyon para sa Iyo';
-
-  @override
-  String get noRecommendations => 'Wala pang rekomendasyon.';
-
-  @override
-  String get noStoriesFound => 'Walang nakitang kwento.';
-
-  @override
-  String get users => 'Mga gumagamit';
-
-  @override
-  String get searchForUsers => 'Mag-type para maghanap ng mga user...';
-
-  @override
-  String get noUsersFound => 'Walang nakitang mga user.';
-
-  @override
-  String get requests => 'Mga kahilingan';
-
-  @override
-  String get matches => 'Mga tugma';
-
-  @override
-  String get noMatchesYet => 'Wala pang tugma.';
-
-  @override
-  String get selected => 'Napili';
-
-  @override
-  String get mostLikedChapter => 'Most Liked Chapter';
-
-  @override
-  String get cantMessage => 'Hindi makapagpadala ng mensahe';
-
-  @override
-  String get copy => 'Kopyahin';
-
-  @override
-  String get addSection => 'Magdagdag ng Seksyon';
-
-  @override
-  String get popularTags => 'Mga Sikat na Tag';
-
-  @override
-  String get writerStats => 'Istatistika ng manunulat';
-
-  @override
-  String get mustLogin => 'Dapat kang Mag-login';
-
-  @override
-  String get readyToExploreWorld =>
-      'Handa nang galugarin ang mga bagong mundo?';
-
-  @override
-  String get viewWorld => 'Tingnan ang Mundo';
-
-  @override
-  String get resume => 'Ipagpatuloy';
-
-  @override
-  String get finish => 'Tapusin';
-
-  @override
-  String get tags => 'Mga tag';
-
-  @override
-  String get adultContentWarning => 'Babala sa Mature Content (18+)';
-
-  @override
-  String get freeChapters => 'Libreng mga Kabanata';
-
-  @override
-  String get codexPremium => 'CODEX PREMIUM';
-
-  @override
-  String get proLabel => 'PRO';
-
-  @override
-  String get user => 'Gumagamit';
-
-  @override
-  String get photoSent => '📸 Naipadala ang larawan';
-
-  @override
-  String get photoMessage2 => '📸 Larawan';
-
-  @override
-  String get contentLoadError => 'Error sa paglo-load ng content.';
-
-  @override
-  String get paymentError => 'Error sa pagbabayad';
-
-  @override
-  String get errorGeneric => 'Error';
-
-  @override
-  String get storyLanguage => 'Wika ng Kwento';
-
-  @override
-  String get contentLanguagePref => 'Kagustuhan sa Wika ng Nilalaman';
-
-  @override
-  String get contentLangDesc =>
-      'Aling nilalaman ng wika ang gusto mong makita sa pahina ng Explore?';
-
-  @override
-  String get contentSection => 'NILALAMAN';
-
-  @override
-  String get chinese => 'Intsik';
-
-  @override
-  String get hindi => 'Hindi';
-
-  @override
-  String get portuguese => 'Portuges';
-
-  @override
-  String get japanese => 'Hapon';
-
-  @override
-  String get arabic => 'Arabic';
-
-  @override
-  String get korean => 'Koreano';
-
-  @override
-  String get sendFeedback => 'Magpadala ng Feedback';
-
-  @override
-  String get feedbackPlaceholder => 'Magsulat ng error, mungkahi o reklamo...';
-
-  @override
-  String get feedbackSent => 'Naipadala na ang mensahe!';
-
-  @override
-  String get noFeedback => 'Wala pang mensahe.';
-
-  @override
-  String get writeReply => 'Isulat ang iyong tugon...';
-
-  @override
-  String get replySent => 'Ipinadala ang tugon!';
-
-  @override
-  String get systemAndFeedback => 'Sistema';
-
-  @override
-  String get signature => 'Lagda';
-
-  @override
-  String get codexTeam => 'Koponan ng CODEX';
-
-  @override
-  String get feedbackTitle => 'Feedback';
-
-  @override
-  String get feedbackSubtitle => 'Nais naming marinig mula sa iyo!';
-
-  @override
-  String get feedbackHint => 'Isulat ang iyong feedback dito...';
-
-  @override
-  String get feedbackError =>
-      'Hindi maipadala ang feedback. Pakisubukang muli mamaya.';
-
-  @override
-  String get feedbackTypeLabel => 'Uri ng Feedback';
-
-  @override
-  String get bugReport => 'Ulat ng Bug';
-
-  @override
-  String get featureRequest => 'Kahilingan sa Tampok';
-
-  @override
-  String get generalFeedback => 'Pangkalahatang Feedback';
-
-  @override
-  String get selectFeedbackType => 'Pumili ng uri ng feedback';
-
-  @override
-  String get feedbackTypeRequired => 'Kinakailangan ang uri ng feedback.';
-
-  @override
-  String get yourMessage => 'Iyong Mensahe';
-
-  @override
-  String get adminReply => 'Sagot ng Admin';
-
-  @override
-  String get waitingForReply => 'Naghihintay ng tugon...';
-
-  @override
-  String get updateAvailableTitle => 'Available ang Bagong Update!';
-
-  @override
-  String get updateAvailableDesc =>
-      'I-download ang update para sa mas magandang karanasan at mga bagong feature.';
-
-  @override
-  String get updateRequiredDesc =>
-      'Dapat mong i-install ang update na ito upang magpatuloy sa paggamit ng app.';
-
-  @override
-  String get updateNowButton => 'Update Ngayon';
-
-  @override
-  String get updateLaterButton => 'Mamaya';
-
-  @override
-  String get updateRequiredWarning => 'Kinakailangan ang update na ito';
-
-  @override
-  String get tutorialHomeWalletTitle => 'Wallet at Tindahan';
-
-  @override
-  String get tutorialHomeWalletDesc =>
-      'Tingnan ang balanse ng iyong Codex Coin at bumili ng mga bagong barya mula sa tindahan.';
-
-  @override
-  String get tutorialHomeNotificationsTitle => 'Mga abiso';
-
-  @override
-  String get tutorialHomeNotificationsDesc =>
-      'Makakuha ng mga agarang abiso tungkol sa iyong mga kwento at mga bagong tagasubaybay.';
-
-  @override
-  String get tutorialHomeChatTitle => 'Mga mensahe';
-
-  @override
-  String get tutorialHomeChatDesc =>
-      'Mensahe sa ibang mga manunulat at mambabasa.';
-
-  @override
-  String get tutorialHomeForumTitle => 'Forum at Talakayan';
-
-  @override
-  String get tutorialHomeForumDesc =>
-      'Gamitin dito upang makipag-ugnayan sa komunidad at talakayin ang mga paksa.';
-
-  @override
-  String get tutorialHomeWriteTitle => 'Sumulat ng Kwento';
-
-  @override
-  String get tutorialHomeWriteDesc =>
-      'I-click ang button na ito para gumawa ng sarili mong kwento at ipahayag ito sa mundo.';
-
-  @override
-  String get tutorialHomeProfileTitle => 'Aking Profile';
-
-  @override
-  String get tutorialHomeProfileDesc =>
-      'Pumunta dito para pamahalaan ang iyong mga kwento at mga setting ng profile.';
-
-  @override
-  String get tutorialHomeMatchTitle => 'Tugma sa manunulat';
-
-  @override
-  String get tutorialHomeMatchDesc =>
-      'Gamitin ang button na ito para tumuklas at tumugma sa mga bagong manunulat! Subukan natin.';
-
-  @override
-  String get tutorialChatNewMsgTitle => 'Bagong Mensahe';
-
-  @override
-  String get tutorialChatNewMsgDesc => 'Magsimula ng bagong chat mula rito.';
-
-  @override
-  String get tutorialChatSearchTitle => 'Maghanap';
-
-  @override
-  String get tutorialChatSearchDesc =>
-      'Maghanap sa loob ng iyong mga kasalukuyang chat.';
-
-  @override
-  String get tutorialProfileEditTitle => 'I-edit ang Profile';
-
-  @override
-  String get tutorialProfileEditDesc =>
-      'I-update ang iyong bio, username at mga larawan sa profile dito.';
-
-  @override
-  String get tutorialProfileSettingsTitle => 'Mga setting';
-
-  @override
-  String get tutorialProfileSettingsDesc =>
-      'Pamahalaan ang mga kagustuhan sa app, mga setting ng privacy at tema dito.';
-
-  @override
-  String get tutorialSearchTitle => 'Komprehensibong Paghahanap';
-
-  @override
-  String get tutorialSearchDesc =>
-      'Maghanap ayon sa pangalan ng kuwento, may-akda o mga keyword.';
-
-  @override
-  String get tutorialSearchCategoriesTitle => 'Mga kategorya';
-
-  @override
-  String get tutorialSearchCategoriesDesc =>
-      'I-filter ang mga kwento sa pamamagitan ng pagpili ng mga genre na interesado ka.';
-
-  @override
-  String get tutorialDiscussionTitle => 'Mga Paksa ng Talakayan';
-
-  @override
-  String get tutorialDiscussionDesc =>
-      'Tingnan ang mga kasalukuyang talakayan kung saan maaari kang makipag-ugnayan sa komunidad.';
-
-  @override
-  String get tutorialDiscussionAddTitle => 'Buksan ang Bagong Paksa';
-
-  @override
-  String get tutorialDiscussionAddDesc =>
-      'Gamitin ang button na ito upang simulan ang iyong sariling paksa ng talakayan.';
-
-  @override
-  String get tutorialCoinPackagesTitle => 'Mga Pakete ng Codex Coin';
-
-  @override
-  String get tutorialCoinPackagesDesc =>
-      'Kumuha ng mga barya para ma-access ang mga orihinal na kwento at suportahan ang mga manunulat.';
-
-  @override
-  String get tutorialCoinFreeTitle => 'Libreng Barya';
-
-  @override
-  String get tutorialCoinFreeDesc =>
-      'Makakuha ng mga libreng barya sa pamamagitan ng panonood ng mga ad o pang-araw-araw na bonus.';
-
-  @override
-  String get tutorialLeaderboardFiltersTitle => 'Mga Filter ng Ranggo';
-
-  @override
-  String get tutorialLeaderboardFiltersDesc =>
-      'Tingnan ang lingguhan, buwanan o lahat ng pinakamahusay na oras.';
-
-  @override
-  String get tutorialLeaderboardListTitle => 'Podium';
-
-  @override
-  String get tutorialLeaderboardListDesc =>
-      'Tuklasin ang mga pinakasikat na manunulat at kwento ng app.';
-
-  @override
-  String get tutorialCreateStoryCoverTitle => 'Pabalat ng Kwento';
-
-  @override
-  String get tutorialCreateStoryCoverDesc =>
-      'Mag-upload ng kapansin-pansing larawan sa cover para mapabilib ang mga mambabasa.';
-
-  @override
-  String get tutorialCreateStoryDetailsTitle => 'Mga Detalye ng Kwento';
-
-  @override
-  String get tutorialCreateStoryDetailsDesc =>
-      'Tukuyin ang iyong kuwento sa pamamagitan ng pagtatakda ng pamagat, buod at mga genre.';
-
-  @override
-  String get tutorialWriteStatsTitle => 'Istatistika ng manunulat';
-
-  @override
-  String get tutorialWriteStatsDesc =>
-      'Subaybayan ang kabuuang mga nabasa, gusto at tagasubaybay ng iyong mga kwento dito.';
-
-  @override
-  String get tutorialWriteCreateTitle => 'Gumawa ng Bagong Kwento';
-
-  @override
-  String get tutorialWriteCreateDesc =>
-      'Ilabas ang iyong imahinasyon! Gamitin ang button na ito para magsimulang magsulat ng bagong kwento.';
-
-  @override
-  String get tutorialReadingSettingsTitle => 'Mga Setting ng Hitsura';
-
-  @override
-  String get tutorialReadingSettingsDesc =>
-      'Ayusin ang laki ng font, uri at kulay ng background ayon sa gusto mo.';
-
-  @override
-  String get tutorialReadingTtsTitle => 'Pagbasa ng Boses';
-
-  @override
-  String get tutorialReadingTtsDesc =>
-      'Gusto mo bang makinig sa kwento? Simulan ang pagbabasa ng boses gamit ang button na ito.';
-
-  @override
-  String get tutorialReadingLikeTitle => 'Like at Comment';
-
-  @override
-  String get tutorialReadingLikeDesc =>
-      'I-like ang kwento para suportahan ang may-akda at ibahagi ang mga saloobin sa mga komento.';
-
-  @override
-  String get tutorialMatchCardTitle => 'Mga Writer Card';
-
-  @override
-  String get tutorialMatchCardDesc =>
-      'Tingnan ang mga profile ng manunulat at mga sikat na kwento dito.';
-
-  @override
-  String get tutorialMatchLikeTitle => 'Parang';
-
-  @override
-  String get tutorialMatchLikeDesc =>
-      'Mag-swipe pakanan o pindutin ang button na ito para magustuhan ang manunulat.';
-
-  @override
-  String get tutorialMatchDislikeTitle => 'Pass';
-
-  @override
-  String get tutorialMatchDislikeDesc =>
-      'Mag-swipe pakaliwa o pindutin ang button na ito kung hindi interesado.';
-
-  @override
-  String get tutorialMatchSuperLikeTitle => 'Super Like';
-
-  @override
-  String get tutorialMatchSuperLikeDesc =>
-      'Nagustuhan ng marami? Super Like para makakuha ng atensyon!';
-
-  @override
-  String get tutorialSkip => 'Laktawan';
-
-  @override
-  String get tutorialContinueReadingTitle => 'Magpatuloy sa Pagbabasa';
-
-  @override
-  String get tutorialContinueReadingDesc =>
-      'Ipagpatuloy ang iyong mga kwento mula sa kung saan ka tumigil.';
-
-  @override
-  String get tutorialStoryCardsTitle => 'Mga Story Card';
-
-  @override
-  String get tutorialStoryCardsDesc =>
-      'I-tap para simulan ang pagbabasa o makita ang mga detalye.';
-
-  @override
-  String get tutorialLibraryTitle => 'Ang iyong Library';
-
-  @override
-  String get tutorialLibraryDesc =>
-      'I-access ang iyong mga naka-save na kwento, pag-download at listahan ng pagbabasa dito.';
-
-  @override
-  String get tutorialMenuSettingsTitle => 'Menu at Mga Setting';
-
-  @override
-  String get tutorialMenuSettingsDesc =>
-      'Maghanap ng mga setting, mga opsyon sa tema, leaderboard at higit pa sa menu na ito.';
-
-  @override
-  String get tutorialWelcomeTitle => 'Maligayang pagdating sa Codex!';
-
-  @override
-  String get tutorialWelcomeDesc =>
-      'Ipakilala natin sa iyo ang app. Mag-tap kahit saan para magpatuloy o laktawan ang paglilibot.';
-
-  @override
-  String get totalLabel => 'kabuuan';
-
-  @override
-  String get reactionsLabel => 'Mga reaksyon';
-
-  @override
-  String get voiceNotesLabel => 'Mga Tala ng Boses';
-
-  @override
-  String get recordLabel => 'Itala';
-
-  @override
-  String get noVoiceNotes => 'Wala pang voice notes';
-
-  @override
-  String get firstVoiceNotePrompt => 'Iwanan ang unang voice note!';
-
-  @override
-  String get microphonePermissionRequired =>
-      'Kinakailangan ang pahintulot sa mikropono';
-
-  @override
-  String get saveVoiceNote => 'I-save ang Voice Note';
-
-  @override
-  String paragraphRecordingLabel(int index) {
-    return 'Pag-record ng boses para sa talata $index';
-  }
-
-  @override
-  String maxRecordingTime(String time) {
-    return 'Max $time';
-  }
-
-  @override
-  String get startRecordingPrompt =>
-      'I-tap ang button para simulan ang pagre-record';
-
-  @override
-  String get voiceNoteUploadError => 'Nabigo ang pag-upload ng voice note';
-
-  @override
-  String get report => 'Ulat';
-
-  @override
-  String get podcastStudio => 'Podcast Studio';
-
-  @override
-  String get soundEffects => 'Mga Sound Effect';
-
-  @override
-  String get startNarrationPrompt =>
-      'I-tap ang record button para simulan ang pagsasalaysay ng kabanata';
-
-  @override
-  String get narrationUploading => 'Ina-upload ang pagsasalaysay...';
-
-  @override
-  String get narrationUploadSuccess => 'Matagumpay na na-upload!';
-
-  @override
-  String get narrationUploadError => 'Nabigo ang pag-upload';
-
-  @override
-  String get selectNarration => 'Piliin ang Narration';
-
-  @override
-  String narratorLabel(String name) {
-    return 'Narrator: $name';
-  }
-
-  @override
-  String get noNarrations => 'Wala pang narration';
-
-  @override
-  String get firstNarrationPrompt => 'I-record ang unang audiobook!';
-
-  @override
-  String get pendingNarrationsEmpty => 'Walang nakabinbing mga pagsasalaysay';
-
-  @override
-  String get approve => 'Aprubahan';
-
-  @override
-  String get nowPlaying => 'NAGLALARO NGAYON';
-
-  @override
-  String get sleepTimer => 'Sleep Timer';
-
-  @override
-  String minutesLabel(int minutes) {
-    return '$minutes minuto';
-  }
-
-  @override
-  String get endOfChapter => 'Katapusan ng kabanata';
-
-  @override
-  String stopAfterMinutes(int minutes) {
-    return 'Huminto pagkatapos ng $minutes minuto';
-  }
-
-  @override
-  String get newAudioChapter => 'Bagong Audio Chapter';
-
-  @override
-  String get editAudioChapter => 'I-edit ang Kabanata';
-
-  @override
-  String get recordingStatusLabel => 'Nagre-record...';
-
-  @override
-  String get recordingCompleteLabel => 'Kumpleto na ang pagre-record';
-
-  @override
-  String get rerecordLabel => 'Re-record';
-
-  @override
-  String get readyToRecordLabel => 'Handa nang i-record';
-
-  @override
-  String get startRecordingActionLabel =>
-      'I-tap ang button para simulan ang pagre-record';
-
-  @override
-  String get storyFormat => 'Format ng Kwento';
-
-  @override
-  String get writtenStory => 'Nakasulat na Kwento';
-
-  @override
-  String get writeText => 'Sumulat bilang teksto';
-
-  @override
-  String get audioStory => 'Audio Story';
-
-  @override
-  String get recordAudio => 'Mag-record bilang audio';
+  String get audioStory => 'Audio story';
 
   @override
   String get audioStoryInfo =>
       'Ire-record mo ang iyong kwento bilang audio. Maaari mong basahin ang bawat kabanata gamit ang mikropono.';
 
   @override
-  String get effectRain => 'Ulan';
+  String get audioUpper => 'AUDIO';
 
   @override
-  String get effectThunder => 'Kulog';
-
-  @override
-  String get effectWind => 'Hangin';
-
-  @override
-  String get effectFire => 'Sunog';
-
-  @override
-  String get effectOcean => 'Mga Alon sa Karagatan';
-
-  @override
-  String get effectBirds => 'Mga ibon';
-
-  @override
-  String get effectFootsteps => 'Mga yabag';
-
-  @override
-  String get effectDoor => 'Pagbukas ng Pinto';
-
-  @override
-  String get effectKnock => 'Kumakatok ng Pinto';
-
-  @override
-  String get effectGlass => 'Pagbasag ng Salamin';
-
-  @override
-  String get effectSuspense => 'Suspense';
-
-  @override
-  String get effectRomantic => 'Romantiko';
-
-  @override
-  String get effectHappy => 'Masaya';
-
-  @override
-  String get effectSad => 'Malungkot';
-
-  @override
-  String get effectHorror => 'Horror';
-
-  @override
-  String get effectCrowd => 'karamihan ng tao';
-
-  @override
-  String get effectCity => 'lungsod';
-
-  @override
-  String get effectForest => 'kagubatan';
-
-  @override
-  String get anonymousLabel => 'Anonymous';
-
-  @override
-  String get categoryNature => 'Kalikasan';
-
-  @override
-  String get categoryAction => 'Aksyon';
-
-  @override
-  String get categoryMusic => 'Musika';
-
-  @override
-  String get categoryAmbience => 'Ambience';
-
-  @override
-  String get pleaseEnterChapterTitle => 'Pakilagay ang pamagat ng kabanata';
-
-  @override
-  String get pleaseRecordAudio => 'Mangyaring mag-record ng audio';
-
-  @override
-  String get paragraph => 'Talata';
-
-  @override
-  String get noPendingNarrations => 'Walang nakabinbing mga pagsasalaysay';
-
-  @override
-  String effectsCount(int count) {
-    return '$count mga epekto';
+  String audioplayerOlusturulamadiE(Object e) {
+    return 'Hindi makagawa ng AudioPlayer: $e';
   }
 
   @override
-  String get studioGain => 'Makakuha';
+  String get authAiVoiceFeature => 'Pagbabasa ng boses ng AI';
 
   @override
-  String get studioReverb => 'Reverb';
-
-  @override
-  String get studioNoiseReduction => 'Pagbawas ng Ingay';
-
-  @override
-  String get micSettings => 'Mga Setting ng Mic';
-
-  @override
-  String get waveform => 'Anyong alon';
-
-  @override
-  String get fromYourVoice => 'Mula sa Iyong Boses';
-
-  @override
-  String get listenNow => 'Makinig Ngayon';
-
-  @override
-  String get minutes => 'Mga minuto';
-
-  @override
-  String get effectPiano => 'Piano';
-
-  @override
-  String get speed => 'Bilis';
-
-  @override
-  String get likeVerb => 'Parang';
-
-  @override
-  String get studioRecording => 'Pagre-record';
-
-  @override
-  String get studioPaused => 'Naka-pause';
-
-  @override
-  String get studioResume => 'Ipagpatuloy';
-
-  @override
-  String get studioStop => 'Tumigil ka';
-
-  @override
-  String get studioTrimStart => 'Trim Start';
-
-  @override
-  String get studioTrimEnd => 'Trim End';
-
-  @override
-  String get studioDeleteSegment => 'Tanggalin ang Segment';
-
-  @override
-  String get studioNoiseRemoval => 'Pag-alis ng Ingay';
-
-  @override
-  String get studioAudioCleaning => 'Paglilinis ng Audio';
-
-  @override
-  String get studioEffectsLibrary => 'Library ng Effects';
-
-  @override
-  String get authorNote => 'Author\'s Note';
-
-  @override
-  String get listenAuthorNote => 'Makinig sa Author Note';
-
-  @override
-  String get addToCollection => 'Idagdag sa Koleksyon';
-
-  @override
-  String get createCollection => 'Lumikha ng Koleksyon';
-
-  @override
-  String get collectionName => 'Pangalan ng Koleksyon';
-
-  @override
-  String get myCollections => 'Aking Mga Koleksyon';
-
-  @override
-  String get readyToRecord => 'Handa nang i-record';
-
-  @override
-  String get script => 'Script';
-
-  @override
-  String get autoScroll => 'Auto Scroll';
-
-  @override
-  String get discardRecordingTitle => 'Itapon ang Pagre-record';
-
-  @override
-  String get discardRecordingDesc => 'Itapon ang Paglalarawan ng Pagre-record';
-
-  @override
-  String get uploadSuccess => 'Tagumpay sa Pag-upload';
-
-  @override
-  String uploadFailed(String error) {
-    return 'Nabigo ang pag-upload';
+  String authDurumuKontrolHatasi(Object e) {
+    return 'Error sa pagsusuri sa status ng auth: $e';
   }
 
   @override
-  String get narrationPublishedTitle => 'Nai-publish ang pagsasalaysay';
+  String get authFullNameExample => 'Halimbawa, si Alex Mercer.';
 
   @override
-  String get narrationPublishedDesc => 'Narration Published Description';
+  String get authGoogleConfigError10 =>
+      'Google Sign-In configuration error (ApiException: 10). Matching your APK signing SHA-1 fingerprint in Firebase Console > Android (com.codex.story.official).';
 
   @override
-  String get micPermissionRequired =>
-      'Kinakailangan ang pahintulot sa mikropono';
+  String get authGoogleIdTokenMissing => 'Hindi ko nakuha ang Google ID Token.';
 
   @override
-  String get giftLabel => 'Label ng Regalo';
+  String get authVerificationCancelled => 'Nakatanggal ang pag-verify.';
 
   @override
-  String get bookmark => 'Bookmark';
+  String get author => 'May-akda';
 
   @override
-  String get bookmarkAdded => 'Idinagdag ang bookmark';
-
-  @override
-  String get bookmarkRemoved => 'Inalis ang bookmark';
-
-  @override
-  String get selectGift => 'Piliin ang Regalo';
-
-  @override
-  String giftSent(String name) {
-    return 'Ipinadala ang regalo sa: $name';
-  }
-
-  @override
-  String get premiumListening => 'Premium na Pakikinig';
-
-  @override
-  String get noCollectionsYet => 'Wala pang mga koleksyon.';
-
-  @override
-  String get createFirstCollection => 'Lumikha ng iyong unang koleksyon!';
-
-  @override
-  String storiesCount(int count) {
-    return '$count kwento';
-  }
-
-  @override
-  String get addedToCollection => 'Idinagdag sa koleksyon';
-
-  @override
-  String get removedFromCollection => 'Inalis sa koleksyon';
-
-  @override
-  String get reviewRecording => 'Pagre-record ng Review';
-
-  @override
-  String get rerecord => 'Rerecord';
-
-  @override
-  String get exitRecordingTitle => 'Lumabas sa Pagre-record';
-
-  @override
-  String get exitRecordingMessage => 'Lumabas sa Pagre-record ng Mensahe';
-
-  @override
-  String get effectAdded => 'Idinagdag ang Epekto';
-
-  @override
-  String get cutRegions => 'Gupitin ang mga Rehiyon';
-
-  @override
-  String get recording => 'Pagre-record';
-
-  @override
-  String get ready => 'handa na';
-
-  @override
-  String get voiceNote => 'Tala ng Boses';
-
-  @override
-  String get ecoCancellation => 'Pagkansela ng Eco';
-
-  @override
-  String get audioCompression => 'Audio Compression';
-
-  @override
-  String get scriptReading => 'Nagbabasa';
-
-  @override
-  String get scriptWriting => 'Pagsusulat';
-
-  @override
-  String get scriptWritingHint => 'Pahiwatig sa Pagsulat ng Iskrip';
-
-  @override
-  String get enterScriptHint => 'Ipasok ang Script Hint';
-
-  @override
-  String get audioEditor => 'Audio Editor';
-
-  @override
-  String get trimAudio => 'Trim Audio';
-
-  @override
-  String get audioEffects => 'Mga Audio Effect';
-
-  @override
-  String get fadeEffects => 'Fade Effects';
-
-  @override
-  String get backgroundMusic => 'Background Music';
-
-  @override
-  String get noiseReduction => 'Pagbawas ng Ingay';
-
-  @override
-  String get bassBoost => 'Bass Boost';
-
-  @override
-  String get reverb => 'Reverb';
-
-  @override
-  String get duration => 'Tagal';
-
-  @override
-  String get applyChanges => 'Ilapat ang Mga Pagbabago';
-
-  @override
-  String get bgMusicRain => 'Ulan';
-
-  @override
-  String get bgMusicForest => 'kagubatan';
-
-  @override
-  String get bgMusicPiano => 'piano';
-
-  @override
-  String get bgMusicLofi => 'Lofi';
-
-  @override
-  String get bgMusicOcean => 'Karagatan';
-
-  @override
-  String get bgMusicCafe => 'Cafe';
-
-  @override
-  String get equalizer => 'Equalizer';
-
-  @override
-  String get bass => 'Bass';
-
-  @override
-  String get treble => 'Treble';
-
-  @override
-  String get reset => 'I-reset';
-
-  @override
-  String get addBookmark => 'Magdagdag ng Bookmark';
-
-  @override
-  String get bookmarks => 'Mga bookmark';
-
-  @override
-  String get noBookmarks => 'Wala pang bookmark.';
-
-  @override
-  String get downloadForOffline => 'I-download ang Offline';
-
-  @override
-  String get downloading => 'Dina-download...';
-
-  @override
-  String get deleteDownload => 'Tanggalin ang Download';
-
-  @override
-  String get deleteDownloadConfirm =>
-      'Tanggalin ang Kumpirmahin ang Pag-download';
-
-  @override
-  String get shareAtTime => 'Ibahagi sa Oras';
-
-  @override
-  String get searchWord => 'Maghanap ng Salita';
-
-  @override
-  String get chapterTitle => 'Pamagat ng Kabanata';
-
-  @override
-  String get apply => 'Mag-apply';
-
-  @override
-  String get maxDistance => 'Max Distansya';
-
-  @override
-  String get defaultUserName => 'Gumagamit';
-
-  @override
-  String get insufficientCoinsForSuperLike =>
-      'Hindi sapat na mga barya para sa Editor\'s Choice!';
-
-  @override
-  String get km => 'km';
-
-  @override
-  String get storyNotFound => 'Hindi nahanap ang kwento';
-
-  @override
-  String get continueListening => 'Ipagpatuloy ang Pakikinig';
-
-  @override
-  String get continueReadingPrefix => 'Kung saan ka umalis:';
-
-  @override
-  String get startListening => 'MAGSIMULA NG PAKIKINIG';
-
-  @override
-  String get minutesAbbr => 'min';
-
-  @override
-  String get audioNote => 'Audio Note';
-
-  @override
-  String get commentAction => 'Magkomento';
-
-  @override
-  String get commentNotificationTitle => 'Bagong Komento sa Iyong Kwento! ✍️';
-
-  @override
-  String quoteCommentNotificationBody(String username, String comment) {
-    return 'Nagkomento si $username sa isang quote: \"$username\"';
-  }
-
-  @override
-  String get tokenError => 'Hindi available ang impormasyon ng token.';
-
-  @override
-  String get socialLikeNotifTitle => 'Bagong Like';
-
-  @override
-  String socialLikeNotifBody(String name, String postSnippet) {
-    return 'Nagustuhan ni $name ang iyong post: \"$name\"';
-  }
-
-  @override
-  String get socialCommentNotifTitle => 'Bagong Tugon';
-
-  @override
-  String socialCommentNotifBody(String name, String commentText) {
-    return 'Tumugon si $name sa iyong post: \"$name\"';
-  }
-
-  @override
-  String get socialQuoteNotifTitle => 'Sinipi';
-
-  @override
-  String socialQuoteNotifBody(String name, String quoteText) {
-    return 'Sinipi ni $name ang iyong post: \"$name\"';
-  }
-
-  @override
-  String get socialRepostNotifTitle => 'Na-repost';
-
-  @override
-  String socialRepostNotifBody(String name) {
-    return '$name ni-repost ang iyong post.';
-  }
-
-  @override
-  String get codexCoinRateTR => '1 Codex Coin = 3.00 TL';
-
-  @override
-  String get codexCoinRateUSD => '1 Codex Coin = 0.20';
-
-  @override
-  String codexCoinLabel(int amount) {
-    return 'halaga CODEX COIN';
-  }
-
-  @override
-  String get adminPanelSubtitle => 'Pamamahala at mga setting';
-
-  @override
-  String get loginRequired => 'Mangyaring mag-login';
-
-  @override
-  String get noDrafts => 'Walang nakitang draft.';
-
-  @override
-  String get defaultShareText => 'Sipi mula sa mga kwento ng Codex...';
-
-  @override
-  String get requiredField => 'Kinakailangan ang field na ito';
-
-  @override
-  String get passwordMismatch => 'Hindi tugma ang mga password';
-
-  @override
-  String get other => 'Iba pa';
-
-  @override
-  String get postUpdated => 'Na-update ang post!';
-
-  @override
-  String get commentDeleted => 'Nabura ang komento!';
-
-  @override
-  String get editComment => 'I-edit ang Komento';
-
-  @override
-  String get commentUpdated => 'Na-update ang komento!';
-
-  @override
-  String get userBlockedYou => 'Hinarangan ka ng user na ito';
-
-  @override
-  String get unblock => 'I-unblock';
-
-  @override
-  String get premiumSubscription => 'Codex Premium';
-
-  @override
-  String get premiumActive => 'ACTIVE';
-
-  @override
-  String get premiumFeatureNoAds => 'Karanasan na walang ad';
-
-  @override
-  String get premiumFeatureMonthlyCoins => '45 Codex Coins bawat buwan';
-
-  @override
-  String get premiumFeatureBadge => 'Eksklusibong premium na badge';
-
-  @override
-  String premiumExpiryDate(String date) {
-    return 'Mag-e-expire: $date';
-  }
-
-  @override
-  String get purchaseButton => 'Bumili';
-
-  @override
-  String get restorePurchases => 'Ibalik ang Mga Pagbili';
-
-  @override
-  String get coinPackageSubtitle => 'Codex Coin Package';
-
-  @override
-  String get premiumActivated => 'Na-activate na ang premium membership! 🎉';
-
-  @override
-  String get giftReceivedTitle => 'Regalo Natanggap! 🎁';
-
-  @override
-  String giftReceivedBody(String senderName, String storyTitle, int amount) {
-    return '$senderName nagpadala sa iyo ng $senderName Coins para sa \'$senderName\'!';
-  }
-
-  @override
-  String get giftSentTitle => 'Ipinadala ang Regalo ✅';
-
-  @override
-  String giftSentBody(String authorName, int amount) {
-    return 'Nagpadala ka ng $amount Coins sa may-akda $amount.';
-  }
-
-  @override
-  String get premiumActiveTitle => 'Premium Active! 🌟';
-
-  @override
-  String get premiumActiveBody =>
-      'Matagumpay na na-activate ang iyong membership sa Codex Premium. Salamat!';
-
-  @override
-  String get coinsLoadedTitle => 'Na-load ang mga barya 💰';
-
-  @override
-  String coinsLoadedBody(int amount) {
-    return '$amount Mga barya na idinagdag sa iyong account. Maligayang pagbabasa!';
-  }
-
-  @override
-  String get editorsChoiceDesc => 'Dapat basahin, tiyak na tingnan';
-
-  @override
-  String get channels => 'Mga channel';
-
-  @override
-  String get createChannel => 'Lumikha ng Channel';
-
-  @override
-  String get channelDesc => 'Paglalarawan';
-
-  @override
-  String get channelNameHint => 'Hal: Book Club';
-
-  @override
-  String get joinChannel => 'Sumali sa Channel';
-
-  @override
-  String get channelMembers => 'Mga miyembro';
-
-  @override
-  String get noChannels => 'Wala pang channel. Lumikha ng isa!';
-
-  @override
-  String get createChannelTitle => 'Lumikha ng Channel';
-
-  @override
-  String get noPinnedMessages => 'Walang naka-pin na mensahe.';
-
-  @override
-  String pinnedBy(String senderName) {
-    return 'Na-pin ni $senderName';
-  }
-
-  @override
-  String slowModeActive(int seconds) {
-    return 'Aktibo ang slow mode. Mangyaring maghintay ${seconds}s.';
-  }
-
-  @override
-  String get uploadingMedia => 'Nag-a-upload ng media...';
-
-  @override
-  String get shareImage => 'Ibahagi ang Larawan';
-
-  @override
-  String get shareVideo => 'Ibahagi ang Video';
-
-  @override
-  String get camera => 'Camera';
-
-  @override
-  String get moderationSettings => 'Mga Setting ng Moderation';
-
-  @override
-  String get slowMode => 'Mabagal na Mode';
-
-  @override
-  String slowModeCooldownDesc(int seconds) {
-    return '${seconds}s oras ng paghihintay sa pagitan ng mga mensahe';
-  }
-
-  @override
-  String get selectDuration => 'Piliin ang tagal';
-
-  @override
-  String userMutedFor(String duration) {
-    return 'Naka-mute ang user para sa $duration';
-  }
-
-  @override
-  String get myProfile => 'Aking Profile';
-
-  @override
-  String get promoteToAdmin => 'I-promote sa Admin';
-
-  @override
-  String get demoteAdmin => 'Alisin ang Admin';
-
-  @override
-  String get muteUser => 'I-mute';
-
-  @override
-  String get kick => 'Sipa';
-
-  @override
-  String get ban => 'Pagbabawal';
-
-  @override
-  String get unpinMessage => 'I-unpin ang Mensahe';
-
-  @override
-  String get pinMessage => 'Pin Message';
-
-  @override
-  String welcomeToRoom(String roomName) {
-    return 'Welcome sa # $roomName room!';
-  }
-
-  @override
-  String get startConversation => 'Simulan ang pag-uusap.';
-
-  @override
-  String get typeToSearch => 'Mag-type para maghanap';
-
-  @override
-  String noResultsFor(String query) {
-    return 'Walang mga resulta para sa \"$query\"';
-  }
-
-  @override
-  String get changePassword => 'Baguhin ang Password';
-
-  @override
-  String get oldPassword => 'Lumang Password';
-
-  @override
-  String get newPassword => 'Bagong Password';
-
-  @override
-  String get passwordRequired => 'Kinakailangan ang password';
-
-  @override
-  String get incorrectPassword => 'Maling Password';
-
-  @override
-  String get passwordUpdated => 'Matagumpay na na-update ang password';
-
-  @override
-  String enterRoomPassword(String roomName) {
-    return 'Ilagay ang Password para sa #$roomName';
-  }
-
-  @override
-  String get textChannels => 'MGA TEXT CHANNELS';
-
-  @override
-  String get createTextChannel => 'Lumikha ng Text Channel';
-
-  @override
-  String get textChannel => 'Text Channel';
-
-  @override
-  String get lockedChannel => 'Naka-lock na Channel (Naka-encrypt)';
-
-  @override
-  String get editChannel => 'I-edit ang Channel';
-
-  @override
-  String get channelDescription => 'Paglalarawan ng Channel';
-
-  @override
-  String get members => 'MGA MIYEMBRO';
-
-  @override
-  String get online => 'ONLINE';
-
-  @override
-  String get offline => 'Offline';
-
-  @override
-  String get owner => 'May-ari';
-
-  @override
-  String get admin => 'Admin';
-
-  @override
-  String slowModeDesc(int seconds) {
-    return 'Maaaring magpadala ng mensahe ang mga miyembro bawat $seconds segundo.';
-  }
-
-  @override
-  String get channelCreated => 'Matagumpay na nagawa ang channel';
-
-  @override
-  String get channelDeleted => 'Tinanggal ang channel';
-
-  @override
-  String get deleteChannelConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang channel na ito? Hindi maaaring i-undo.';
-
-  @override
-  String get leaveChannelConfirm =>
-      'Sigurado ka bang gusto mong umalis sa channel na ito?';
-
-  @override
-  String get messagePinned => 'Naka-pin ang mensahe';
-
-  @override
-  String get messageUnpinned => 'Na-unpin ang mensahe';
-
-  @override
-  String get searchChannels => 'Maghanap ng Mga Channel';
-
-  @override
-  String get searchMembers => 'Maghanap ng mga Miyembro';
-
-  @override
-  String get noMembers => 'Walang nakitang miyembro';
-
-  @override
-  String get gallery => 'Gallery';
-
-  @override
-  String get copyText => 'Kopyahin ang Teksto';
-
-  @override
-  String get readingListCreated => 'Nagawa ang listahan ng babasahin';
-
-  @override
-  String get readingListDeleted => 'Tinanggal ang listahan ng babasahin';
-
-  @override
-  String get addToReadingList => 'Idagdag sa Reading List';
-
-  @override
-  String get createReadingList => 'Gumawa ng Listahan ng Babasahin';
-
-  @override
-  String get publicList => 'Pampubliko';
-
-  @override
-  String get privateList => 'Pribadong Listahan';
-
-  @override
-  String get emptyReadingList => 'Walang laman ang reading list na ito';
-
-  @override
-  String get join => 'Sumali';
-
-  @override
-  String get required => 'Kinakailangan';
-
-  @override
-  String get closeSearch => 'Isara ang Paghahanap';
-
-  @override
-  String readingListShareMessage(String listName, int count) {
-    return 'Tingnan ang listahan ng babasahin na \'$listName\' na ginawa ko sa Codex! Naglalaman ng $listName magagandang kwento.';
-  }
-
-  @override
-  String readingListShareSubject(String listName) {
-    return 'Aking Codex Reading List: $listName';
-  }
-
-  @override
-  String get noReadingListsCreated =>
-      'Hindi ka pa nakakagawa ng anumang mga listahan.';
-
-  @override
-  String get noPublicReadingLists =>
-      'Walang pampublikong listahan para sa user na ito.';
-
-  @override
-  String get untitledCollection => 'Walang Pamagat na Koleksyon';
-
-  @override
-  String get shareList => 'Listahan ng Ibahagi';
-
-  @override
-  String get addMembers => 'Magdagdag ng mga Miyembro';
-
-  @override
-  String get broadcastChannel => 'Broadcast Channel';
-
-  @override
-  String get broadcastRoom => 'Broadcast Room';
-
-  @override
-  String get onlyAdminsCanPostInRoom =>
-      'Mga admin lang ang makakapag-post sa kwartong ito.';
-
-  @override
-  String get roomCapacity => 'Kapasidad ng Kwarto';
-
-  @override
-  String get unlimited => 'Walang limitasyon';
-
-  @override
-  String usersCount(int count) {
-    return '$count Mga Gumagamit';
-  }
-
-  @override
-  String get roomFull => 'Puno ang Kwarto';
-
-  @override
-  String get joinRoom => 'Join Room';
-
-  @override
-  String chapterAge(String age) {
-    return 'Kabanata $age';
-  }
-
-  @override
-  String get synopsis => 'buod';
-
-  @override
-  String get nextBook => 'Susunod na Aklat';
-
-  @override
-  String get currentlyReading => 'Kasalukuyang Nagbabasa';
-
-  @override
-  String get editorsChoiceAction => 'Pinili ng Editor';
-
-  @override
-  String matchScore(int score) {
-    return '%$score Tugma';
-  }
-
-  @override
-  String get nearby => 'Malapit';
-
-  @override
-  String get editMatchProfile => 'I-edit ang Profile ng Pagtutugma';
-
-  @override
-  String get photosMax5 => 'Mga Larawan (Max 6)';
-
-  @override
-  String get booksReadCount => 'Mga Aklat na Binasa';
-
-  @override
-  String get favoriteBook => 'Paboritong Aklat';
-
-  @override
-  String get top10Books => 'Mga Paboritong Libro';
-
-  @override
-  String get bookLabel => 'Aklat';
-
-  @override
-  String get favGenresMax5 => 'Favorite Genres';
-
-  @override
-  String get max5GenresError => 'You can select up to 5 genres';
-
-  @override
-  String get matchBio => 'Biography';
-
-  @override
-  String get matchBioHint => 'Write a short bio for your match profile...';
-
-  @override
-  String get uploadAtLeastOnePhoto => 'You must upload at least 1 photo';
-
-  @override
-  String get profileSavedSuccess => 'Profile saved successfully';
-
-  @override
-  String get favoriteBooks => 'FAVORITE BOOKS';
-
-  @override
-  String get removeAdsDescription => 'Get Premium to remove ads!';
-
-  @override
-  String get premiumCTA => 'Check it Out';
-
-  @override
-  String get reasonSameFavBook => 'Same Favorite Book! 📖';
-
-  @override
-  String reasonCommonBooks(String books) {
-    return 'Common Books: $books';
-  }
-
-  @override
-  String reasonCommonGenres(String genres) {
-    return 'Common Genres: $genres';
-  }
-
-  @override
-  String get reasonReadingSameBook => 'Reading the Same Book 📖';
-
-  @override
-  String get reasonNewDiscovery => 'Discover Someone New 👋';
-
-  @override
-  String matchScoreCommon(String common) {
-    return 'Common: $common';
-  }
-
-  @override
-  String get initialMatchMessage => 'It\'s a Match! Say Hello 👋';
-
-  @override
-  String get legalDisclosureTitle => 'Legal Information and Disclaimer';
-
-  @override
-  String get legalHeaderWarning =>
-      'Please read this legal information carefully before using the Codex platform. Make sure you understand all your rights and responsibilities before engaging in monetization, gifting, purchasing, and subscription activities on the platform.';
-
-  @override
-  String get legalTableOfContents => 'Table of Contents';
-
-  @override
-  String get legalEarningMechTitle => 'Earning Mechanism';
-
-  @override
-  String get legalEarningMechContent =>
-      '1. EARNING MODEL FOR AUTHORS\n\nAs an author on the Codex platform, you can earn revenue through the following methods:\n\n• Locked Chapters: You can mark certain chapters of your story as premium content. Readers pay Coins to read these chapters.\n\n• Tips/Gifts: Readers can send you Coins directly if they enjoy your story.\n\n• Subscription Revenue: Codex Subscriber authors enjoy special benefits and receive a higher share of revenue.\n\n2. IMPORTANT NOTICES\n\n• Your earnings are calculated after platform commission is deducted.\n• There is a minimum withdrawal amount (check settings section).\n• Payment requests are processed within 7-14 business days.\n• Platform management approval may be required.\n\n3. LEGAL RESPONSIBILITY\n\n• You are responsible for your earned income.\n• You must fulfill your tax obligations.\n• Codex serves only as an intermediary platform.';
-
-  @override
-  String get legalGiftSystemTitle => 'Gift and Tipping System';
-
-  @override
-  String get legalGiftSystemContent =>
-      '1. HOW THE GIFT SYSTEM WORKS\n\nReaders can support their favorite authors by sending Coins:\n\n• Minimum 1 Coin can be sent.\n• There is no maximum gift limit.\n• Sent gifts are NON-REFUNDABLE.\n\n2. FOR AUTHORS\n\n• 30% platform commission is deducted from gifts you receive.\n• The remaining amount is credited to your wallet.\n• You can initiate a withdrawal from your wallet.\n\n3. FOR READERS\n\n• Coin refunds CANNOT be made after sending a gift.\n• If you send a gift to the wrong person, the platform is not responsible.\n• Gift transactions are processed instantly.\n\n4. PLATFORM RESPONSIBILITY\n\n• Codex acts only as an intermediary in gift transactions between users.\n• Contact support team if a technical error occurs after sending a gift.\n• The platform does not guarantee gift refunds under any circumstances.';
-
-  @override
-  String get legalLockedContentTitle => 'Locked Content and Purchase Policy';
-
-  @override
-  String get legalLockedContentContent =>
-      '1. WHAT IS LOCKED CONTENT?\n\nAuthors can mark certain chapters of their stories as \'Codex Original\'. These chapters:\n\n• Require readers to pay Coins to unlock.\n• Typically cost 5 Coins per chapter (author can adjust).\n• Are permanently accessible once unlocked.\n\n2. PURCHASE RULES\n\n• Locked chapters CANNOT BE REFUNDED after purchase.\n• You have unlimited access to the content.\n• Contact support team if you experience technical issues.\n\n3. COIN USAGE\n\n• Purchase transaction is instantly deducted from your Coin balance.\n• Transaction will not complete if there is insufficient balance.\n• You can use the Store section to purchase Coins.\n\n4. CONTENT QUALITY AND RESPONSIBILITY\n\n• Codex is NOT RESPONSIBLE for the quality of content produced by authors.\n• You can report content complaints to the support team.\n• The platform reserves the right to remove inappropriate content.';
-
-  @override
-  String get legalSubscriptionTitle => 'Subscription and Coin System';
-
-  @override
-  String get legalSubscriptionContent =>
-      '1. CODEX COIN SYSTEM\n\nCoin is Codex platform\'s virtual currency:\n\n• Purchased with real money.\n• Used to unlock locked content.\n• Used to send tips to authors.\n• Coin purchases are NON-REFUNDABLE.\n\n2. PURCHASING COINS\n\n• Purchased through Google Play Store or App Store.\n• Mobile payment, credit card, or other payment methods can be used.\n• Purchased Coins are instantly loaded to your account.\n\n3. SUBSCRIPTION SYSTEM (FOR AUTHORS)\n\nAuthors can apply to become a \'Codex Subscriber Author\':\n\n• Platform management approval is required.\n• Subscriber authors benefit from lower commission rates.\n• Offers special badges and visibility advantages.\n\n4. IMPORTANT WARNINGS\n\n• Coins CANNOT BE CONVERTED to real money (only authors\' earnings can be withdrawn).\n• If you delete your account, unused Coins will NOT BE REFUNDED.\n• Your Coin balance has no expiration date.';
-
-  @override
-  String get legalCommissionTitle => 'Platform Commission';
-
-  @override
-  String get legalCommissionContent =>
-      '1. COMMISSION RATES\n\nThe Codex platform takes commission from the following transactions:\n\n• From locked chapter sales: 30%\n• From tips/gift revenue: 30%\n• These rates may change (users will be notified in advance).\n\n2. COMMISSION CALCULATION\n\nExample:\n• A reader sends 10 Coins as a tip.\n• Platform commission: 3 Coins (30%)\n• Credited to author\'s wallet: 7 Coins\n\n3. WHY IS COMMISSION CHARGED?\n\n• Server costs\n• Application development and maintenance\n• Payment processing fees\n• Customer support and moderation\n• Security and data protection\n\n4. SUBSCRIPTION BENEFITS\n\nCommission rates are lower for Codex Subscriber Authors:\n\n• Standard commission: 30%\n• Subscriber author commission: 20% (can be determined after application)\n\n5. TRANSPARENCY\n\n• You can view commission details from your wallet screen.\n• Net earnings amount is shown for each transaction.';
-
-  @override
-  String get legalDisclaimerTitle => 'Disclaimer';
-
-  @override
-  String get legalDisclaimerContent =>
-      '1. PLATFORM RESPONSIBILITY\n\nThe Codex platform:\n\n• Acts only as an INTERMEDIARY platform between users.\n• Is NOT RESPONSIBLE for content produced by users.\n• Only provides technical infrastructure for financial transactions between users.\n\n2. CONTENT RESPONSIBILITY\n\n• Authors declare that they own the copyrights to the content they produce.\n• Codex is NOT RESPONSIBLE for copyright-infringing content.\n• Reported content is reviewed and removed if necessary.\n\n3. PAYMENT AND FINANCIAL RESPONSIBILITY\n\n• The platform uses third-party services for payment transactions (Google Play, App Store).\n• The terms and conditions of these services apply.\n• Codex is not responsible for technical errors during payment transactions (but provides support).\n\n4. SERVICE INTERRUPTIONS\n\n• The platform may be temporarily out of service due to maintenance or emergencies.\n• Users will be notified in advance when possible.\n• The platform is not responsible for losses due to service interruptions.\n\n5. USER RESPONSIBILITIES\n\n• YOU are responsible for your account security.\n• Do not share your password with anyone.\n• Contact support team immediately in case of unauthorized access.\n\n6. LEGAL WARNINGS\n\n• Platform use is entirely at the user\'s own risk.\n• Codex makes no guarantees (service guarantee, earning guarantee, etc.).\n• The platform reserves the right to make changes as required by legal regulations.';
-
-  @override
-  String get legalTaxTitle => 'Tax Responsibility';
-
-  @override
-  String get legalTaxContent =>
-      '1. USER TAX RESPONSIBILITY\n\n⚠️ IMPORTANT: Tax responsibility for ALL INCOME you earn through the Codex platform belongs to YOU.\n\n• The platform does NOT file tax returns on your behalf.\n• You MUST declare your earnings according to your local tax legislation.\n• Codex does NOT provide tax consulting services.\n\n2. INCOME DOCUMENTS\n\n• You can download your transaction history from your wallet screen.\n• These documents can be used for your tax declaration.\n• Contact support team for more detailed document requests.\n\n3. INTERNATIONAL USERS\n\n• You are obligated to comply with your country\'s tax laws.\n• Codex is NOT RESPONSIBLE for international tax regulations.\n• You may need to pay taxes according to the laws of the country where you earn income.\n\n4. TAX LIABILITY\n\n• You may need to become a taxpayer when you exceed a certain income threshold.\n• We recommend consulting your local tax office or a financial advisor on this matter.\n\n5. PLATFORM RECORDS\n\n• Codex may share information with tax authorities when legally required.\n• All your transactions are recorded.\n• Transparent and legal transactions are strongly recommended.\n\n6. RECOMMENDATIONS\n\n• Keep regular income-expense records.\n• Track your earnings in a separate account.\n• Get professional support on tax matters.\n• Fulfill your legal obligations on time.';
-
-  @override
-  String get legalRefundTitle => 'Refund Policy';
-
-  @override
-  String get legalRefundContent =>
-      '1. GENERAL REFUND POLICY\n\n⚠️ VERY IMPORTANT: COINS and digital content purchased on the Codex platform are NON-REFUNDABLE.\n\nReasons:\n• Instant delivery of digital content\n• Consumed content cannot be returned\n• Platform operational sustainability\n\n2. NON-REFUNDABLE PRODUCTS\n\n• Purchased Coin packages\n• Unlocked story chapters\n• Sent tips/gifts\n• Used premium features\n\n3. EXCEPTIONAL CASES\n\nYou can request a refund only in the following situations:\n\n• If double payment was made due to technical error\n• If purchase transaction completed but content not delivered\n• If unauthorized transaction made from your account due to unauthorized access\n\n4. REFUND REQUEST PROCESS\n\nIf you have an exceptional situation:\n\n• Contact support team\n• Provide transaction details (date, amount, transaction ID)\n• Send screenshots and evidence\n• Response within 7-14 business days\n\n5. APP STORE / GOOGLE PLAY REFUNDS\n\n• Refund requests for Coin purchases must be made to the relevant store (App Store or Google Play).\n• Codex is subject to these stores\' refund policies.\n• Store policies may vary.\n\n6. OUR WARNING\n\nBefore making a purchase:\n• Carefully check what you are purchasing\n• Verify Coin amount and price\n• Remember that refunds cannot be made\n• Contact support team first if you have questions';
-
-  @override
-  String get legalUserRightsTitle => 'User Rights and Data Privacy';
-
-  @override
-  String get legalUserRightsContent =>
-      '1. KVKK AND DATA PRIVACY\n\nCodex protects user data under KVKK (Personal Data Protection Law) and GDPR (European General Data Protection Regulation).\n\n• Your personal data is encrypted\n• Not shared with third parties without permission\n• Stored on secure servers\n\n2. USER RIGHTS\n\nYour rights as users:\n\n• Right to access your data\n• Right to request correction of data\n• Right to request deletion of data (\"Right to be Forgotten\")\n• Right to data portability\n• Right to object to automated decision-making processes\n\n3. DATA COLLECTION AND USE\n\nCodex collects the following data:\n\n• Account information (email, username)\n• Profile information (biography, photo)\n• Usage data (reading habits, likes)\n• Transaction history (purchases, earnings)\n\nThis data is used for:\n• Service provision and improvement\n• Personalized recommendation system\n• Security and fraud prevention\n• Fulfilling legal obligations\n\n4. COOKIES\n\n• The platform uses cookies to improve user experience\n• Essential cookies: Required for application functionality\n• Analytics cookies: Used for usage statistics\n• You can manage cookie preferences from settings\n\n5. ACCOUNT DELETION\n\nYou can delete your account at any time:\n\n• Use Settings > Delete Account option\n• Recovery possible within 30 days\n• ALL your data is PERMANENTLY deleted after 30 days\n• Unused Coin balance is NOT REFUNDED\n\n6. DATA SECURITY\n\nCodex protects your data by:\n\n• Using SSL/TLS encryption\n• Conducting regular security audits\n• Monitoring and blocking unauthorized access\n• Regularly applying security updates\n\n7. CONTACT US FOR SUPPORT\n\nFor questions about data privacy or your user rights:\n• In-app support system\n• Email: support@codexapp.com\n• For Privacy Policy: Settings > Privacy Policy\n\n8. POLICY CHANGES\n\n• Codex reserves the right to update this legal information\n• Users will be notified of significant changes\n• Regular review of this page is recommended';
-
-  @override
-  String get legalFooterText =>
-      'This legal information explains your and the platform\'s rights and responsibilities while using the Codex platform. If you have any questions or concerns, please contact our support team.';
-
-  @override
-  String get legalLastUpdated => 'Last Updated: February 2026';
-
-  @override
-  String get legalAndDisclaimer => 'Legal and Disclaimer';
-
-  @override
-  String get noBioYet => 'No biography added yet.';
-
-  @override
-  String get currentPassword => 'Current Password';
-
-  @override
-  String get wrongPassword => 'Current password is wrong.';
-
-  @override
-  String get likedYourPost => 'liked your post';
-
-  @override
-  String get commentedOnYourPost => 'commented on your post';
-
-  @override
-  String get repliedToYourLine => 'replied to your line';
-
-  @override
-  String get sentYouAGift => 'sent you a gift';
-
-  @override
-  String get repostedYourPost => 'reposted your post';
-
-  @override
-  String get repliedToYourPost => 'replied to your post';
-
-  @override
-  String get mentionedYou => 'mentioned you';
-
-  @override
-  String get publishedANewStory => 'naglathala ng bagong kwento';
-
-  @override
-  String get publishedANewChapter => 'naglathala ng bagong kabanata';
-
-  @override
-  String get codexChatTitle => 'Makipag-chat sa Codex';
-
-  @override
-  String get codexChatSubtitle => 'Makipag-chat sa mga character';
-
-  @override
-  String get codexChatBadge => 'AI';
-
-  @override
-  String get codexPreparing => 'Inihahanda ang Codex...';
-
-  @override
-  String get codexActivate => 'I-activate ang Codex';
-
-  @override
-  String get codexLoadingInfo =>
-      'Nagda-download ng Codex engine (~2.5 GB). Ito ay isang minsanang proseso para sa ganap na offline na paggamit.';
-
-  @override
-  String get codexFirstTimeInfo =>
-      'Para makipag-chat sa karakter na ito, kailangan kong i-download ang Codex engine sa iyong telepono (~2.5 GB). Kapag na-download, ito ay gumagana nang 100% offline.';
-
-  @override
-  String get stopDownload => 'Itigil ang Pag-download';
-
-  @override
-  String get codexOfflineSupport =>
-      'Walang kinakailangang internet pagkatapos ng pag-download';
-
-  @override
-  String get poweredByCodex => 'Pinapatakbo ng Codex';
-
-  @override
-  String get aboutCodex => 'Tungkol sa Codex';
-
-  @override
-  String get codexDescription =>
-      'Ang Codex ay isang proprietary AI engine na partikular na binuo para sa Codex Story. Lahat ng pagpoproseso ay nangyayari nang direkta sa iyong device.';
-
-  @override
-  String get codexLabelEngine => '🚀 Makina';
-
-  @override
-  String get codexLabelPrivacy => '🔒 Privacy';
-
-  @override
-  String get codexLabelInternet => '🌐 Internet';
-
-  @override
-  String get codexLabelChat => '💬 Makipag-chat';
-
-  @override
-  String get codexStatusUnlimitedChat => 'Walang limitasyong pagmemensahe';
-
-  @override
-  String get codexStatusPrivacyInfo => 'Hindi umaalis sa device ang data';
-
-  @override
-  String get codexStatusNoInternet => 'Hindi kinakailangan (Ganap na offline)';
-
-  @override
-  String get codexStatusCheckingDevice => 'Sinusuri ang device...';
-
-  @override
-  String get codexStatusCheckingModel => 'Sinusuri ang file ng modelo...';
-
-  @override
-  String get codexStatusLoadingContext =>
-      'Nilo-load ang mga kabanata at konteksto ng character...';
-
-  @override
-  String get codexStatusStartingSession =>
-      'Sinisimulan ang session ng character...';
-
-  @override
-  String get codexToChatWith => 'upang makipag-chat sa';
-
-  @override
-  String codexChatHint(String characterName) {
-    return 'Makipag-usap kay $characterName...';
-  }
-
-  @override
-  String get codexModelNotReady =>
-      'Hindi nakita ang file ng modelo. Paki download muna.';
-
-  @override
-  String get storyWorldTitle => 'Mundo ng Kwento';
-
-  @override
-  String get charactersTab => 'Mga tauhan';
-
-  @override
-  String get glossaryTab => 'Talasalitaan';
-
-  @override
-  String get timelineTab => 'Timeline';
-
-  @override
-  String get factionsTab => 'Mga paksyon';
-
-  @override
-  String get worldMapTab => 'Mapa ng Daigdig';
-
-  @override
-  String get relationMapTab => 'Mapa ng Relasyon';
-
-  @override
-  String get factionName => 'Pangalan ng pangkat';
-
-  @override
-  String get factionMotto => 'Motto';
-
-  @override
-  String get factionMottoHint => 'Hal: Ang pagkakaisa ay lakas...';
-
-  @override
-  String get factionDescription => 'Paglalarawan';
-
-  @override
-  String get factionColor => 'Kulay';
-
-  @override
-  String get factionMembers => 'Mga miyembro';
-
-  @override
-  String get addFaction => 'Magdagdag ng Faction';
-
-  @override
-  String get editFaction => 'I-edit ang Faction';
-
-  @override
-  String get noFactionsYet => 'Wala pang mga paksyon na idinagdag.';
-
-  @override
-  String get selectMembers => 'Pumili ng Mga Miyembro';
-
-  @override
-  String memberCount(int count) {
-    return '$count Mga Miyembro';
-  }
-
-  @override
-  String get addRelation => 'Magdagdag ng Relasyon';
-
-  @override
-  String get editRelation => 'I-edit ang Relasyon';
-
-  @override
-  String get relationType => 'Uri';
-
-  @override
-  String get relationRomantic => '❤️ Romantiko';
-
-  @override
-  String get relationEnemy => '⚔️ Kaaway';
-
-  @override
-  String get relationFamily => '👨‍👩‍👧 Pamilya';
-
-  @override
-  String get relationAlly => '🤝 Kakampi';
-
-  @override
-  String get relationRival => '🔥 Karibal';
-
-  @override
-  String get relationMentor => '🎓 Mentor';
-
-  @override
-  String get relationBetrayal => '💔 Pagkakanulo';
-
-  @override
-  String get relationServant => '🛡️ Lingkod';
-
-  @override
-  String get relationPolitical => '🏛️ Pulitika';
-
-  @override
-  String get relationMysterious => '❓ Mahiwaga';
-
-  @override
-  String get relationDescription => 'Paglalarawan';
-
-  @override
-  String get relationStrength => 'Lakas ng Relasyon';
-
-  @override
-  String get relationDirection => 'Direksyon';
-
-  @override
-  String get oneWay => 'Isang Daan';
-
-  @override
-  String get twoWay => 'Dalawang Daan';
-
-  @override
-  String get showAll => 'Lahat';
-
-  @override
-  String get connections => 'mga koneksyon';
-
-  @override
-  String get noRelationsYet => 'Wala pang idinagdag na ugnayan ng karakter.';
-
-  @override
-  String get selectCharacter => 'Piliin ang Character';
-
-  @override
-  String get fromCharacter => 'Mula sa';
-
-  @override
-  String get toCharacter => 'Upang';
-
-  @override
-  String get characterStatus => 'Katayuan';
-
-  @override
-  String get statusAlive => 'Buhay';
-
-  @override
-  String get statusDead => 'Patay';
-
-  @override
-  String get statusMissing => 'Nawawala';
-
-  @override
-  String get statusUnknown => 'Hindi alam';
-
-  @override
-  String get firstAppearance => 'Unang Pagpapakita';
-
-  @override
-  String get firstAppearanceHint => 'Hal: Kabanata 3';
-
-  @override
-  String get personalityTraits => 'Mga Katangian ng Pagkatao';
-
-  @override
-  String get addTrait => 'Magdagdag ng Trait';
-
-  @override
-  String get traitName => 'Pangalan ng Katangian';
-
-  @override
-  String get traitNameHint => 'Hal: Lakas ng loob';
-
-  @override
-  String get traitValue => 'Halaga (1-10)';
-
-  @override
-  String get characterGallery => 'Gallery ng Character';
-
-  @override
-  String get addImage => 'Magdagdag ng Larawan';
-
-  @override
-  String get characterProfile => 'Profile ng Character';
-
-  @override
-  String get worldMap => 'Mapa ng Daigdig';
-
-  @override
-  String get uploadMap => 'Mag-upload ng Mapa';
-
-  @override
-  String get addPin => 'Magdagdag ng Pin';
-
-  @override
-  String get editPin => 'I-edit ang Pin';
-
-  @override
-  String get pinTitle => 'Pangalan ng Lokasyon';
-
-  @override
-  String get pinDescription => 'Paglalarawan ng Lokasyon';
-
-  @override
-  String get noPinsYet => 'Wala pang idinagdag na pin.';
-
-  @override
-  String get noMapYet => 'Wala pang na-upload na mapa ng mundo.';
-
-  @override
-  String get tapToAddPin => 'Mag-tap sa mapa para magdagdag ng pin';
+  String get authorCompatibility => 'Pagkakatugma ng May-akda ✨';
 
   @override
   String get authorControls => 'Mga Kontrol ng May-akda';
 
   @override
-  String get visibilitySettings => 'Mga Setting ng Visibility';
+  String get authorLabel => 'May-akda';
 
   @override
-  String get hideItem => 'Magtago';
+  String get authorNote => 'Ang sulat ng may-akda';
 
   @override
-  String get showItem => 'Ipakita';
+  String get authorNoteOptional =>
+      '3. Tala / Paglalarawan ng May-akda (Opsyonal)';
 
   @override
-  String get spoilerProtection => 'Proteksyon ng Spoiler';
+  String get authorNoteTab => 'Ang sulat ng may-akda';
 
   @override
-  String get visibleAfterChapter => 'Makikita pagkatapos ng kabanata';
+  String get authorispremium => 'authorIsPremium';
 
   @override
-  String get worldStats => 'World Stats';
-
-  @override
-  String get hiddenItems => 'Mga Nakatagong Item';
-
-  @override
-  String get visibleItems => 'Mga Nakikitang Item';
-
-  @override
-  String get exploreWorld => 'Galugarin ang Mundo';
-
-  @override
-  String get worldBuilding => 'Gusali ng Mundo';
-
-  @override
-  String get noContentYet => 'Wala pang naidagdag na nilalaman.';
-
-  @override
-  String get writeToCreateStory => 'Sumulat upang lumikha ng isang kuwento';
-
-  @override
-  String get recordToCreateStory => 'Mag-record para makabuo ng kwento';
-
-  @override
-  String get voiceNoteManagementDesc =>
-      'May voice note na nakakabit sa iyong kwento. Ano ang gusto mong gawin?';
-
-  @override
-  String get draftAutoLoaded => 'Awtomatikong na-load ang draft';
-
-  @override
-  String get draftFound => 'Natagpuan ang Draft';
-
-  @override
-  String get draftRestoreQuestion =>
-      'Mayroon kang hindi na-save na draft. Gusto mo bang i-load ito?';
-
-  @override
-  String get noDelete => 'Hindi, Tanggalin';
-
-  @override
-  String get yesLoad => 'Oo, Load';
-
-  @override
-  String get selectHint => 'Pumili...';
-
-  @override
-  String get currentMembers => 'Mga Kasalukuyang Miyembro';
-
-  @override
-  String get charactersCount => 'bilangin ang mga Character';
-
-  @override
-  String get wordCountLabel => 'bilangin ang mga Salita';
-
-  @override
-  String get overview => 'Pangkalahatang-ideya';
-
-  @override
-  String get analytics => 'Analytics';
-
-  @override
-  String get quickLook => 'Mabilis na Tumingin';
-
-  @override
-  String get likesNoun => 'Mga gusto';
-
-  @override
-  String get commentsNoun => 'Mga komento';
-
-  @override
-  String get libraryNoun => 'Aklatan';
-
-  @override
-  String get authorNoteTab => 'Author\'s Note';
-
-  @override
-  String get storyTip => 'Tip sa Kwento';
-
-  @override
-  String get dashboardAuthorNoteDesc =>
-      'Tiyaking mataas ang kalidad ng iyong cover image. Ang mga mambabasa ay nag-click sa mga kaakit-akit na pabalat na 40% pa.';
-
-  @override
-  String get formatInteractive => 'Interactive na Kwento';
-
-  @override
-  String get formatStandard => 'Pamantayan';
-
-  @override
-  String get interactiveStoryDesc =>
-      'Gumawa ng interactive na fiction na may mga sumasanga na landas at iba\'t ibang mga pagtatapos batay sa mga pagpipilian ng mambabasa.';
-
-  @override
-  String get standardStoryDesc =>
-      'Tradisyunal na linear na karanasan sa pagbasa na nakasulat sa bawat kabanata.';
-
-  @override
-  String get nodes => 'Mga node';
-
-  @override
-  String get roadmap => 'Roadmap';
-
-  @override
-  String get howToWriteInteractive => 'Paano Sumulat ng Interactive Story?';
-
-  @override
-  String get howToWriteStep1Title => 'Lumikha ng Start Node';
-
-  @override
-  String get howToWriteStep1Desc =>
-      'Ang unang node na idaragdag mo ay nagiging entry point ng kuwento.';
-
-  @override
-  String get howToWriteStep2Title => 'Sumulat ng Teksto ng Kwento';
-
-  @override
-  String get howToWriteStep2Desc =>
-      'Isulat ang mga talata na makikita ng mambabasa sa loob ng node.';
-
-  @override
-  String get howToWriteStep3Title => 'Magdagdag ng mga Opsyon sa Desisyon';
-
-  @override
-  String get howToWriteStep3Desc =>
-      'Magdagdag ng mga button tulad ng \'Go left\', \'Go right\' para sa mambabasa.';
-
-  @override
-  String get howToWriteStep4Title => 'Mag-link ng mga Node';
-
-  @override
-  String get howToWriteStep4Desc =>
-      'Piliin kung saang node hahantong ang bawat desisyon.';
-
-  @override
-  String get howToWriteStep5Title => 'Itakda ang Mga End Point';
-
-  @override
-  String get howToWriteStep5Desc =>
-      'Markahan ang mga node kung saan nagtatapos ang kuwento bilang \'End Point\'.';
-
-  @override
-  String get gotItClose => 'Nakuha ko, malapit na';
-
-  @override
-  String get totalNodes => 'Kabuuang mga Node';
-
-  @override
-  String get endPoints => 'Mga Punto ng Pagtatapos';
-
-  @override
-  String get noChoiceNodes => 'Walang Pagpipilian';
-
-  @override
-  String get unlinkedOptions => 'Na-unlink';
-
-  @override
-  String get fullyLinked => 'Ganap na Naka-link';
-
-  @override
-  String get missingLink => 'Nawawalang Link';
-
-  @override
-  String get noOptions => 'Walang Opsyon';
-
-  @override
-  String get endNode => 'Tapusin ang Node';
-
-  @override
-  String get unlinked => 'Na-unlink';
-
-  @override
-  String get notSet => 'Hindi Nakatakda';
-
-  @override
-  String nodeOptions(int count) {
-    return 'Mga Pagpipilian: $count';
+  String authornameTartismasiCodex(Object authorName) {
+    return '$authorName Talakayan - Codex';
   }
 
   @override
-  String get deleteNodeWarning =>
-      'Sigurado ka bang gusto mong tanggalin ang node na ito at ang mga naka-link na opsyon nito?';
-
-  @override
-  String get treeStartNode => 'Simulan ang Node';
-
-  @override
-  String get treeNormalNode => 'Regular na Node';
-
-  @override
-  String get treeEndNode => 'Tapusin ang Node';
-
-  @override
-  String get treeWarning => 'Nawawala/Error';
-
-  @override
-  String routeTo(String target) {
-    return 'Target: $target';
+  String authornameYeniBirHikaye(Object authorName, Object storyTitle) {
+    return 'Ang ${authorName}ay nag-publish ng isang bagong kwento: $storyTitle';
   }
 
   @override
-  String get nodeEditor => 'Editor ng Node';
+  String get authorsCanConvertA =>
+      'Maaaring i-convert ng mga may-akda ang isang bahagi ng kita ng barya mula sa kanilang mga naka-lock na kabanata sa totoong pera. Sa screen ng iyong Wallet, makikita mo ang iyong mga kabuuang kita, bawas sa buwis, at netong kita. Kapag naabot mo na ang minimum na threshold, maaari kang magsumite ng kahilingan sa pag-withdraw.';
 
   @override
-  String get addNode => 'Magdagdag ng Bagong Node';
+  String get authorsNoteUpper => 'Ang sulat ng may-akda';
 
   @override
-  String get editNode => 'I-edit ang Node';
+  String get autoArrange => 'Auto-Arrange';
 
   @override
-  String get nodeTitle => 'Pamagat ng Node';
+  String get autoScroll => 'Automatic scrolling';
 
   @override
-  String get nodeContent => 'Nilalaman ng Kwento';
-
-  @override
-  String get nodeTitleHint => 'Hal: Ang Madilim na Kagubatan';
-
-  @override
-  String get nodeContentHint =>
-      'Ano ang nangyayari sa bahaging ito ng kuwento? Ilarawan ang eksena...';
-
-  @override
-  String get nodeIsEnd => 'Ito ba ay isang END point?';
-
-  @override
-  String get nodeIsEndDesc =>
-      'Kung pipiliin, walang mga pagpipilian na ibibigay at ang kuwento ay nagtatapos dito.';
-
-  @override
-  String get options => 'Mga pagpipilian';
-
-  @override
-  String get addOption => 'Magdagdag ng Opsyon';
-
-  @override
-  String get optionTextHint => 'Hal: Pumunta sa mas malalim na kagubatan';
-
-  @override
-  String get targetNodeNotSet => 'Hindi nakatakda ang target na node';
-
-  @override
-  String targetNodeSet(String target) {
-    return 'Target: $target';
+  String averagereadingtimeminutestostringasfixed1DakikaKullanici(
+      Object averageReadingTimeMinutes) {
+    return '$averageReadingTimeMinutes.toStringAsFixed(1) Minutes / User';
   }
 
   @override
-  String get selectTargetNode => 'Piliin ang Target na Node';
+  String get avgReadingTime => 'Avg. Oras ng Pagbasa';
 
   @override
-  String get nodeStartStart => 'Magsimulang Muli';
+  String get ayarlar => 'Mga setting';
 
   @override
-  String nodeTransitions(int count) {
-    return 'Hakbang $count';
-  }
+  String get ayarlarBasariylaKaydedildi =>
+      'Matagumpay na na-save ang mga setting!';
 
   @override
-  String get decisionRequired => 'Kinakailangan ang Desisyon:';
+  String get ayarlarCodex => 'Mga Setting - Codex';
 
   @override
-  String get noOptionForReader =>
-      'Walang idinagdag na opsyon para sa mambabasa dito.';
+  String get ayarlarYakindaEklenecek => 'Malapit nang idagdag ang mga setting';
 
   @override
-  String get optionNotLinked =>
-      'Ang opsyong ito ay hindi pa naka-link sa anumang node!';
+  String get aylikAbonelik => 'buwanang subscription';
 
   @override
-  String get storyEnd => 'ANG WAKAS';
+  String get aylikAbonelikUcretiCodex =>
+      'Buwanang Bayarin sa Subscription (Codex Coin):';
 
   @override
-  String storyEndSteps(int count) {
-    return 'Naabot mo ang pagtatapos na ito sa $count na mga hakbang!';
-  }
+  String get aylikOtomatikYenilenir => 'Awtomatikong nire-renew buwan-buwan';
 
   @override
-  String get storyEndChoices =>
-      'Ang iyong mga pagpipilian ay humantong sa iyo sa pagtatapos na ito.';
+  String get aytugCan => 'Aytug can';
 
   @override
-  String get playAgainDiff => 'Maglaro Muli gamit ang Iba\'t ibang Pagpipilian';
+  String get azOnce => 'Ngayon lang';
 
   @override
-  String get badgeInteractive => 'INTERACTIVE';
+  String get azaz09cgiosucgiosu => '#[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+';
 
   @override
-  String get badgeDuet => 'DUET';
+  String get backgroundColor => 'KULAY NG BACKGROUND';
+
+  @override
+  String get backgroundMusic => 'Background music';
 
   @override
   String get badgeAudioBook => 'AUDIOBOOK';
 
   @override
-  String get likeLoginRequired => 'Kailangan mong mag-log in para magustuhan.';
+  String get badgeCollection => 'KOLEKSYON NG BADGE';
 
   @override
-  String get giftLoginRequired =>
-      'Kailangan mong mag-log in para magpadala ng regalo.';
+  String get badgeDuet => 'Ang mga tungkulin ay dapat';
 
   @override
-  String giftSentSuccess(int amount) {
-    return '$amount Mga barya na ipinadala sa may-akda! Salamat 🎉';
+  String get badgeInteractive => 'INTERACTIVE';
+
+  @override
+  String get badgeOriginal => 'ORIHINAL';
+
+  @override
+  String badgeResetHatasiE(Object e) {
+    return 'Error sa pag-reset ng badge: $e';
   }
 
   @override
-  String giftSentError(String error) {
-    return 'Nabigong magpadala ng regalo: $error';
+  String get bagimsizCody => 'Malayang Cody';
+
+  @override
+  String get bagimsizCodys => 'Independent na Cody\'s';
+
+  @override
+  String get baglanmadi => 'Hindi konektado!';
+
+  @override
+  String get baglantiPanoyaKopyalandi => 'Nakopya ang link sa clipboard!';
+
+  @override
+  String get baglantiyiKopyala => 'Kopyahin ang Link';
+
+  @override
+  String get bagliHikaye => 'Kalakip na Kwento';
+
+  @override
+  String get bakiyeniziTakipEdinVe =>
+      'Subaybayan ang iyong balanse at pamahalaan ang iyong mga kahilingan sa pagbabayad.';
+
+  @override
+  String get ban => 'Pagbabawal';
+
+  @override
+  String get banaGercektenGuveniyorMusun => 'May tiwala ka ba talaga sa akin?';
+
+  @override
+  String get bannerAciklama => 'Paglalarawan ng Banner';
+
+  @override
+  String get bannerBaslik => 'Pamagat ng Banner';
+
+  @override
+  String get bannerGorselUrl => 'URL ng Larawan ng Banner';
+
+  @override
+  String get bannerHedefBaglanti => 'Banner target link (URL)';
+
+  @override
+  String get barisGetirenBirLider =>
+      'Bilang isang pinunong nagdudulot ng kapayapaan';
+
+  @override
+  String get basarili => 'matagumpay';
+
+  @override
+  String get basicInfo => 'BATAYANG IMPORMASYON';
+
+  @override
+  String get baskaBirHikayedenIlham => 'Inspired sa ibang story';
+
+  @override
+  String get baskalariniKorumayaCalisirim =>
+      'Sinusubukan kong protektahan ang iba';
+
+  @override
+  String get baslangic => 'Magsimula';
+
+  @override
+  String get baslangicSecildiIlerletip => 'Simulan ang napili. advance';
+
+  @override
+  String baslatmaHatasiE(Object e) {
+    return 'Error sa pagsisimula: $e';
   }
 
   @override
-  String errorOccurred(String error) {
-    return 'Nagkaroon ng error: $error';
+  String get baslik => '*Titulo *';
+
+  @override
+  String get baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase =>
+      'Pamagat (kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
+
+  @override
+  String get baslikVeIcerikBos =>
+      'Ang pamagat at nilalaman ay hindi maaaring walang laman!';
+
+  @override
+  String get baslikZorunlu => '*Titulo *';
+
+  @override
+  String get basliksiz => 'WALANG PAMAGAT';
+
+  @override
+  String get bass => 'Bass';
+
+  @override
+  String get bassBoost => 'Bass boost ng';
+
+  @override
+  String get beFirstToComment => 'Maunang magkomento!';
+
+  @override
+  String get becomeAngelInvestor => 'Maging angel investor';
+
+  @override
+  String becomePatronWithCoins(int coins) {
+    return 'Maging isang patron na may $coins Codex coins';
   }
 
   @override
-  String get targetNodeNotFound => 'Hindi nakita ang target na node.';
+  String get begen => 'Parang';
 
   @override
-  String get noDataFound => 'Walang nakitang data.';
+  String get begeni => 'Parang';
 
   @override
-  String get goBack => 'Bumalik ka';
+  String get begeniOrani => 'Tulad ng Rate';
 
   @override
-  String welcomeUser(String name) {
-    return 'Maligayang pagdating, $name';
+  String get begeniStat => 'Mga gusto';
+
+  @override
+  String get bekleyenAbonelikBasvurusuYok =>
+      'WALANG NAKAKABINTANG MGA APLIKASYON SA PAGSUBSCRIPTION.';
+
+  @override
+  String get belcika => 'Belgium';
+
+  @override
+  String get belirtmekIstemiyorum => 'Mas Gustong Hindi Sabihin';
+
+  @override
+  String benCharacterName(String name, String description) {
+    return 'Ako si $name! $description';
   }
 
   @override
-  String get writeJourneyReady =>
-      'Ano ang maaari mong gawin ngayon sa iyong paglalakbay sa pag-akda?';
+  String get benimBasliklarim => 'Aking mga Paksa';
 
   @override
-  String get coAuthors => 'Mga Co-Authors';
+  String get bestOfWeek => 'Pinakamahusay sa Linggo';
 
   @override
-  String get addCoAuthor => 'Idagdag';
+  String get bestOfWeekDesc => 'Karamihan sa mga nagbabasa ngayong linggo';
 
   @override
-  String get noCoAuthorsYet => 'Wala pang co-authors.';
+  String get bestSeller => 'Pinakamabenta';
 
   @override
-  String get searchUserHint => 'Maghanap gamit ang username...';
+  String get bestSellerDesc => 'Umabot sa 1,000 readers';
 
   @override
-  String get coAuthorInviteTitle => 'Co-Author Imbitasyon';
+  String get besttigungsemailErneutGesendetBitte =>
+      'Pagkakumpirma email resent.Palitan mo na check ang iyong inbox.';
 
   @override
-  String coAuthorInviteBody(String senderName, String storyTitle) {
-    return 'Idinagdag ka ni $senderName bilang co-author sa kwentong \'$senderName\'!';
+  String betaInviteBody(String storyTitle, String chapterTitle) {
+    return 'Inimbitahan ka na basahin ang \"$storyTitle\"${chapterTitle}bago ito mag-publish!';
   }
 
   @override
-  String get unnamedStory => 'Kuwento na walang pangalan';
+  String get betaInviteTitle => 'beta reading invite';
 
   @override
-  String get anonymousWriter => 'Isang manunulat';
-
-  @override
-  String currentlyEditing(String name) {
-    return 'Kasalukuyang ine-edit: $name';
-  }
-
-  @override
-  String get unnamedCoAuthor => 'Kasamang May-akda';
-
-  @override
-  String get codexOriginalsFreeChaptersInfo =>
-      'Inirerekomenda naming mag-iwan ng kahit man lang 3 kabanata nang libre para sa Codex Originals. Kung nasiyahan ang mga mambabasa sa mga unang kabanata, gugustuhin nilang bilhin ang natitirang bahagi ng kuwento.';
-
-  @override
-  String get swipeUpForNextCody =>
-      'Mag-swipe pataas para sa susunod na Cody\'s';
-
-  @override
-  String get featuresSection => 'MGA TAMPOK';
-
-  @override
-  String get codexWrapped => 'Nakabalot ang Codex';
-
-  @override
-  String get codexWrappedDesc => 'Ang iyong taunang buod ng pagbabasa';
-
-  @override
-  String get readingChallenges => 'Mga Hamon sa Pagbasa';
-
-  @override
-  String get readingChallengesDesc =>
-      'Itakda ang iyong mga layunin sa pagbabasa';
-
-  @override
-  String get writingStreak => 'Writing Streak';
-
-  @override
-  String get writingStreakDesc =>
-      'Subaybayan ang iyong pang-araw-araw na gawi sa pagsusulat';
-
-  @override
-  String get bookClubs => 'Mga Book Club';
-
-  @override
-  String get bookClubsDesc => 'Basahin at talakayin nang magkasama';
-
-  @override
-  String get writingMarathon => 'Pagsusulat ng Marathon';
-
-  @override
-  String get writingMarathonDesc => 'NaNoWriMo-style na mga kaganapan';
-
-  @override
-  String get wrappedLoading => 'Pagbubuod ng iyong taon...';
-
-  @override
-  String get wrappedNoData => 'Hindi pa sapat ang data';
-
-  @override
-  String get wrappedNoDataDesc =>
-      'Panatilihin ang pagbabasa at pagsusulat upang i-unlock ang iyong Codex Wrapped!';
-
-  @override
-  String get wrappedSwipe => 'Mag-swipe';
-
-  @override
-  String wrappedYourYear(int year) {
-    return '$year Ang Iyong Taon!';
-  }
-
-  @override
-  String get wrappedStoriesRead => 'mga kwentong binasa';
-
-  @override
-  String get wrappedTopGenre => 'Nangungunang Genre';
-
-  @override
-  String get wrappedTopGenreDesc => 'Ang genre na nagnakaw ng iyong puso';
-
-  @override
-  String get wrappedReadingTime => 'Kabuuang Oras ng Pagbasa';
-
-  @override
-  String get wrappedReadingTimeDesc =>
-      'oras na ginugol sa pagsisid sa mga kuwento';
-
-  @override
-  String get wrappedWordsRead => 'Word Marathon';
-
-  @override
-  String get wrappedWordsReadDesc => 'mga salitang binabasa';
-
-  @override
-  String get wrappedWriterSoul => 'Kaluluwa ng Manunulat';
-
-  @override
-  String get wrappedWriterSoulDesc => 'mga salitang nakasulat';
-
-  @override
-  String wrappedPercentile(int percentile) {
-    return 'Ikaw ay nasa tuktok $percentile%!';
-  }
-
-  @override
-  String get wrappedPercentileDesc => 'Sa mga mambabasa ng Codex';
-
-  @override
-  String get wrappedLongestStreak => 'Pinakamahabang Streak';
-
-  @override
-  String get wrappedLongestStreakDesc =>
-      'magkakasunod na araw ng pagsulat — kahanga-hanga!';
-
-  @override
-  String get quizTitle => 'Aling Character ka?';
-
-  @override
-  String get quizDesc => 'Kumuha ng pagsusulit sa personalidad!';
-
-  @override
-  String get quizYouAre => 'ikaw ay...';
-
-  @override
-  String quizShareText(String name) {
-    return 'Nakakuha ako ng $name! Aling karakter ka? #Codex';
-  }
-
-  @override
-  String get quizChatBtn => 'Chat';
-
-  @override
-  String get quoteStudioTitle => 'Quote Card';
-
-  @override
-  String get quoteStudioShareBtn => 'Ibahagi';
-
-  @override
-  String get quoteCardTitle => 'Quote Card';
-
-  @override
-  String get quoteShare => 'Ibahagi';
-
-  @override
-  String get challengesTitle => 'Mga Hamon sa Pagbasa';
-
-  @override
-  String get challengesEmpty => 'Wala pang nakatakdang layunin';
-
-  @override
-  String get challengesEmptyDesc =>
-      'Magtakda ng mga layunin sa pagbabasa upang mapalakas ang iyong pagganyak!';
-
-  @override
-  String get challengesAddGoal => 'Magdagdag ng Layunin';
-
-  @override
-  String get challengesPickGoal => 'Pumili ng Layunin';
-
-  @override
-  String get challengesSetTarget => 'Itakda ang Iyong Target';
-
-  @override
-  String challengesGoalSet(int target) {
-    return 'Itakda ang layunin: $target!';
-  }
-
-  @override
-  String challengeYearlyBooks(int year) {
-    return '$year Layunin sa Pagbasa';
-  }
-
-  @override
-  String get challengeGenreExplorer => 'Genre Explorer';
-
-  @override
-  String get challengeNewAuthors => 'Pagtuklas ng Bagong May-akda';
-
-  @override
-  String get challengeReadingMarathon => 'Pagbabasa ng Marathon';
-
-  @override
-  String get challengeChapterHunter => 'Mangangaso ng Kabanata';
-
-  @override
-  String get streakTitle => 'Writing Streak';
-
-  @override
-  String get streakDaysInRow => 'sunud-sunod na araw';
-
-  @override
-  String streakLongest(int days) {
-    return 'Pinakamatagal: $days araw';
-  }
-
-  @override
-  String get streakCalendar => 'Pagsusulat ng Kalendaryo';
-
-  @override
-  String get streakDailyGoal => 'Pang-araw-araw na Layunin';
-
-  @override
-  String get streakRecordStreak => 'Record Streak';
-
-  @override
-  String get streakFreezing => 'Nagyeyelo ang streak!';
-
-  @override
-  String get streakFreezingDesc =>
-      'Hindi ka nagsulat ngayon. Iligtas ang iyong streak para sa 10 barya!';
-
-  @override
-  String get streakRescue => 'Pagsagip';
-
-  @override
-  String get streakRescued => 'Nailigtas si streak! 🔥';
-
-  @override
-  String get streakNotEnoughCoins => 'Hindi sapat ang mga barya';
-
-  @override
-  String get streakLessLabel => 'Mas kaunti';
-
-  @override
-  String get streakMoreLabel => 'Higit pa';
-
-  @override
-  String get streakWords => 'Mga salita';
-
-  @override
-  String get bookClubTitle => 'Mga Book Club';
-
-  @override
-  String get bookClubDiscover => 'Tuklasin';
-
-  @override
-  String get bookClubMine => 'Aking mga Club';
-
-  @override
-  String get bookClubCreate => 'Lumikha ng Club';
-
-  @override
-  String get bookClubJoin => 'Sumali';
-
-  @override
-  String get bookClubJoined => 'Sumali sa club! 🎉';
-
-  @override
-  String get bookClubCreated => 'Nagawa ang club! 🎉';
-
-  @override
-  String get bookClubNoClubs => 'Wala pang club. Lumikha ng una!';
-
-  @override
-  String get bookClubNoJoined => 'Hindi ka pa sumasali sa anumang club';
-
-  @override
-  String get bookClubName => 'Pangalan ng Club';
-
-  @override
-  String get bookClubDescription => 'Paglalarawan';
-
-  @override
-  String get bookClubStoryId => 'Story ID (opsyonal)';
-
-  @override
-  String bookClubMembers(int count) {
-    return '$count miyembro';
-  }
-
-  @override
-  String get liveReadingTitle => 'Live na Pagbasa';
-
-  @override
-  String get liveLabel => 'LIVE';
-
-  @override
-  String get liveListeners => 'mga tagapakinig';
-
-  @override
-  String get liveYouAreReading => 'Nagbabasa ka';
-
-  @override
-  String get liveYouAreListening => 'Nakikinig';
-
-  @override
-  String get liveReading => 'Nagbabasa ka';
-
-  @override
-  String get liveListening => 'Nakikinig';
-
-  @override
-  String get liveWriteMsg => 'Sumulat ng mensahe...';
-
-  @override
-  String get liveChatHint => 'Mag-type ng mensahe...';
-
-  @override
-  String get liveSessionEnded => 'Natapos ang session';
-
-  @override
-  String get betaReaderTitle => 'Pumili ng Mga Beta Reader';
+  String get betaLabel => 'BETA';
 
   @override
   String get betaReaderInfo =>
       'Maaaring magbasa at magkomento ang mga piling mambabasa sa kabanata bago ito mai-publish. Maaari kang pumili ng hanggang 5 tao.';
+
+  @override
+  String get betaReaderNoFollowers => 'Walang nakitang mga tagasunod';
 
   @override
   String betaReaderSend(int count) {
@@ -5663,588 +2212,728 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get betaReaderNoFollowers => 'Walang nakitang mga tagasunod';
-
-  @override
-  String get betaInviteTitle => '📝 Beta Reading Invite';
-
-  @override
-  String betaInviteBody(String storyTitle, String chapterTitle) {
-    return 'Inimbitahan kang basahin ang \"$storyTitle\" — $storyTitle bago ito ma-publish!';
-  }
-
-  @override
-  String get marathonTitle => 'Pagsusulat ng Marathon';
-
-  @override
-  String get marathonStyle => 'NaNoWriMo Style';
-
-  @override
-  String get marathonActiveEvents => 'Mga Aktibong Kaganapan';
-
-  @override
-  String get marathonLeaderboard => '🏆 Leaderboard';
-
-  @override
-  String get marathonNoEvents => 'Walang aktibong kaganapan sa ngayon';
-
-  @override
-  String get marathonComingSoon =>
-      'Magsisimula ang malaking marathon sa Nobyembre!';
-
-  @override
-  String get marathonJoin => 'Sumali';
-
-  @override
-  String marathonTargetWords(int target) {
-    return 'Target: $target salita';
-  }
-
-  @override
-  String get marathonJoined => 'Sumali ka sa marathon! ✍️';
-
-  @override
-  String get marathonWords => 'mga salita';
-
-  @override
-  String marathonTarget(int count) {
-    return 'Target: $count salita';
-  }
-
-  @override
-  String marathonWordCount(int count) {
-    return '$count salita';
-  }
-
-  @override
-  String get giftChapterTitle => '🎁 Regalo sa Episode!';
-
-  @override
-  String get giftChapterPrice => 'Para sa 5 barya';
-
-  @override
-  String get giftSearchUser => 'Maghanap ng user...';
-
-  @override
-  String get giftSendBtn => 'Ipadala 🎁';
-
-  @override
-  String get giftNotEnoughCoins => 'Hindi sapat ang mga barya';
-
-  @override
-  String get giftAlreadyOwned =>
-      'Pagmamay-ari na ng user na ito ang kabanatang ito';
-
-  @override
-  String get giftNotifTitle => '🎁 Regalo sa Kabanata!';
-
-  @override
-  String giftNotifBody(String sender, String chapter) {
-    return 'Niregaluhan ka ni $sender ng chapter na \"$sender\"!';
-  }
-
-  @override
-  String get audioComments => 'Mga Komento sa Audio';
-
-  @override
-  String get audioCommentsRecord => 'Itala';
-
-  @override
-  String get audioCommentsStop => 'Tumigil ka';
-
-  @override
-  String get audioCommentsEmpty =>
-      'Wala pang audio na komento. Maging una! 🎙️';
-
-  @override
-  String get audioCommentAdded => 'Idinagdag ang komento sa audio!';
-
-  @override
-  String get spoilerLabel => '⚠️ Spoiler — I-tap para ipakita';
-
-  @override
-  String purchaseBuyAll(int price) {
-    return 'Bilhin Lahat ($price coin)';
-  }
-
-  @override
-  String get purchaseBuyAllDesc =>
-      'I-unlock ang lahat ng mga kabanata nang sabay-sabay';
-
-  @override
-  String get purchaseBuyAllTitle => 'Bilhin ang Lahat ng Kabanata';
-
-  @override
-  String purchaseBuyAllConfirm(int price) {
-    return 'I-unlock ang lahat ng kabanata para sa $price na mga barya? (20% na diskwento!)';
-  }
-
-  @override
-  String get purchaseBuyBtn => 'BUMILI';
-
-  @override
-  String get purchaseSuccess => 'Na-unlock ang lahat ng mga kabanata! 🎉';
-
-  @override
-  String get pdfExportTitle => 'I-download bilang PDF';
-
-  @override
-  String get pdfExportDesc => 'Basahin ang kwento offline';
-
-  @override
-  String get pdfGenerating => 'Bumubuo ng PDF...';
-
-  @override
-  String get pdfGenerateError => 'Hindi makabuo ng PDF';
-
-  @override
-  String get voiceMappingTitle => 'Voice Mapping';
-
-  @override
-  String get voiceMappingSave => 'I-save';
-
-  @override
-  String get voiceMappingInfo =>
-      'Pumili ng ibang boses para sa bawat karakter. Sa panahon ng pagbabasa ng TTS, babasahin ang mga diyalogo gamit ang nakamapang boses.';
-
-  @override
-  String get voiceMappingSaved => 'Na-save ang mga voice mapping! 🎙️';
-
-  @override
-  String get voiceMappingNarrator => 'Narrator';
-
-  @override
-  String get fanficLabel => 'Fan Fiction';
-
-  @override
-  String get fanficOriginalStory => 'Orihinal na Kwento';
-
-  @override
-  String get fanficBadge => 'FAN FICTION';
-
-  @override
-  String get fanficCreateLabel => 'Fan fiction ba ito?';
-
-  @override
-  String get fanficSelectOriginal => 'Piliin ang orihinal na kuwento';
-
-  @override
-  String get storyViews => 'Mga view';
-
-  @override
-  String get storyLikes => 'Mga gusto';
-
-  @override
-  String get storyStatus => 'Katayuan';
-
-  @override
-  String get storyCompleted => 'Nakumpleto';
-
-  @override
-  String get storyOngoing => 'Patuloy';
-
-  @override
-  String get storyCopyright => 'Copyright';
-
-  @override
-  String get storyAllRightsReserved => 'Lahat ng Karapatan ay Nakalaan';
-
-  @override
-  String get storyTargetAudience => 'Target na Audience';
-
-  @override
-  String get storyGeneral => 'Heneral';
-
-  @override
-  String storyChapter(int num) {
-    return 'Kabanata $num';
-  }
-
-  @override
-  String get settingsLibrary => 'Aklatan';
-
-  @override
-  String get editorPicksManagement => 'Pamamahala ng Mga Pinili ng Editor';
-
-  @override
-  String get editorPicksAddList => 'Magdagdag ng Listahan';
-
-  @override
-  String get editorPicksCreateNew => 'Lumikha ng Bago';
-
-  @override
-  String get editorPicksShowOnHome => 'Ipakita sa Home';
-
-  @override
-  String get editorPicksShowOnHomeSubtitle =>
-      'Kapag naka-off ang feature na ito, hindi lalabas ang mga pick sa home page.';
-
-  @override
-  String get editorPicksNoneYet => 'Wala pang napiling editor';
-
-  @override
-  String get editorPicksGetStarted =>
-      'Magsimula sa \"Magdagdag ng Listahan\" o \"Gumawa ng Bago\"';
-
-  @override
-  String get editorPicksUntitled => 'Walang pamagat';
-
-  @override
-  String get editorPicksUnknown => 'Hindi alam';
-
-  @override
-  String editorPicksStoryCount(int count) {
-    return '$count kwento';
-  }
-
-  @override
-  String get editorPicksDeactivate => 'I-deactivate';
-
-  @override
-  String get editorPicksActivate => 'I-activate';
-
-  @override
-  String get editorPicksChangePriority => 'Baguhin ang Priyoridad';
-
-  @override
-  String get editorPicksEdit => 'I-edit';
-
-  @override
-  String get editorPicksDeleteLabel => 'Tanggalin';
-
-  @override
-  String get editorPicksPriorityHint => 'Priyoridad (mas mataas = tuktok)';
-
-  @override
-  String get editorPicksCancel => 'KANSELAHIN';
-
-  @override
-  String get editorPicksSave => 'MAGTIPID';
-
-  @override
-  String get editorPicksDeleteTitle => 'Tanggalin ang Pick';
-
-  @override
-  String editorPicksDeleteConfirm(String title) {
-    return 'Ang \"$title\" ay tatanggalin. Sigurado ka ba?';
-  }
-
-  @override
-  String get editorPicksDeleteButton => 'I-DELETE';
-
-  @override
-  String get editorPicksImportPublicLists =>
-      'Mag-import ng mga Pampublikong Listahan';
-
-  @override
-  String get editorPicksNoPublicLists =>
-      'Walang nakitang pampublikong listahan ng babasahin';
-
-  @override
-  String get editorPicksUnnamed => 'Walang pangalan';
-
-  @override
-  String editorPicksCreatorSubtitle(String creator, int count) {
-    return '$creator • $creator kwento';
-  }
-
-  @override
-  String editorPicksAddedSuccess(String title) {
-    return '\"$title\" idinagdag sa mga pinili ng editor!';
-  }
-
-  @override
-  String get editorPicksDefaultCurator => 'Mga Editor ng Codex';
-
-  @override
-  String get editorPicksNewPickTitle => 'Bagong Pinili ng Editor';
-
-  @override
-  String get editorPicksTitleLabel => 'Pamagat';
-
-  @override
-  String get editorPicksTitleHint => 'Para sa Tag-ulan...';
-
-  @override
-  String get editorPicksCuratorLabel => 'Pangalan ng Editor';
-
-  @override
-  String get editorPicksCoverUrlLabel => 'Cover URL (opsyonal)';
-
-  @override
-  String get editorPicksTagsLabel => 'Mga Tag (pinaghihiwalay ng kuwit)';
-
-  @override
-  String get editorPicksTagsHint => 'romantiko, pakikipagsapalaran';
-
-  @override
-  String get editorPicksCreateButton => 'GUMAWA';
-
-  @override
-  String get editorPicksCreatedSuccess => 'Nagawa ang bagong pick!';
-
-  @override
-  String get editorPicksEditTitle => 'I-edit ang Pick';
-
-  @override
-  String get editorPicksCoverUrlShort => 'Cover URL';
-
-  @override
-  String get editorPicksTagsShortLabel => 'Mga tag (kuwit)';
-
-  @override
-  String get editorPicksUpdateButton => 'I-UPDATE';
-
-  @override
-  String get editorPicksSectionTitle => 'Mga Pinili ng Editor';
-
-  @override
-  String get storyDnaTitle => 'Iyong Story DNA';
-
-  @override
-  String get storyDnaSubtitle => 'Ang iyong mga gawi sa pagbabasa';
-
-  @override
-  String get writerStories => 'Mga kwento';
-
-  @override
-  String get writerReads => 'Nagbabasa';
-
-  @override
-  String get writerFollowers => 'Mga tagasunod';
-
-  @override
-  String get searchInStories => 'Maghanap sa mga kwento...';
-
-  @override
-  String get collaboratorsTab => 'Mga collaborator';
-
-  @override
-  String get quickActions => 'Mabilis na Aksyon';
-
-  @override
-  String get previewAction => 'Silipin';
-
-  @override
-  String get finishAction => 'Tapusin';
-
-  @override
-  String get continueAction => 'Magpatuloy';
-
-  @override
-  String get mapTab => 'Mapa';
-
-  @override
-  String get relationsTab => 'Relasyon';
-
-  @override
-  String get detailedAnalysis => 'Detalyadong Pagsusuri';
-
-  @override
-  String get analyticsSubtitle =>
-      'Tuklasin ang pagganap ng iyong kwento at madla.';
-
-  @override
-  String get editMetadata => 'I-edit ang Metadata';
-
-  @override
-  String get markAsCompleted => 'Markahan bilang Nakumpleto';
-
-  @override
-  String get markAsOngoing => 'Markahan bilang Ongoing';
-
-  @override
-  String get dangerZone => 'Danger Zone';
-
-  @override
-  String get deleteStoryPermanently => 'Permanenteng Tanggalin ang Kwento';
-
-  @override
-  String get globalRanking => 'GLOBAL RANKING';
-
-  @override
-  String get newAudioChapterTitle => 'Bagong Audio Chapter';
-
-  @override
-  String get untitledStory => 'Walang Pamagat';
-
-  @override
-  String get anAuthor => 'Isang May-akda';
-
-  @override
-  String get tapToContinue => 'I-tap para magpatuloy';
-
-  @override
-  String get deleteDraft => 'Tanggalin ang Draft';
-
-  @override
-  String get deleteDraftConfirm =>
-      'Sigurado ka bang gusto mong permanenteng tanggalin ang draft na ito?';
-
-  @override
-  String get deleteAction => 'Tanggalin';
-
-  @override
-  String get analysisTab => 'Pagsusuri';
-
-  @override
-  String get notEnoughChaptersForAnalysis =>
-      'Hindi sapat ang mga kabanata para sa pagsusuri.';
-
-  @override
-  String get engagementScore => 'Iskor ng Pakikipag-ugnayan';
-
-  @override
-  String get readingConsistency => 'Consistency sa Pagbasa';
-
-  @override
-  String get chapterTransitionRate => 'Rate ng Transition ng Kabanata (%)';
-
-  @override
-  String chapterPrefixShort(int number) {
-    return 'Ch$number';
-  }
-
-  @override
-  String get manageSubscription => 'Pamahalaan ang Subscription';
-
-  @override
-  String get mySubscribers => 'Aking mga Subscriber';
-
-  @override
-  String get mySubscribersDesc => 'Tingnan ang iyong mga subscriber';
-
-  @override
-  String get appearance => 'Hitsura';
-
-  @override
-  String get mySubscriptionsTitle => 'Aking Mga Subscription';
-
-  @override
-  String get webVersionBeta => 'WEB VERSION (BETA)';
-
-  @override
-  String get webServer => 'Web Server';
-
-  @override
-  String webServerRunning(String url) {
-    return 'Tumatakbo: $url';
-  }
-
-  @override
-  String get webServerDesc =>
-      'Isulat ang iyong mga kuwento mula sa iyong desktop browser';
-
-  @override
-  String get addressCopied => 'Nakopya ang address sa clipboard!';
-
-  @override
-  String get webVersionTitle => 'Bersyon ng Codex Web';
-
-  @override
-  String get betaLabel => 'BETA';
-
-  @override
-  String get webVersionDesc =>
-      'Ang bersyon ng web ng Codex ay kasalukuyang nasa beta at nasa ilalim ng aktibong pagbuo. Ang tampok na ito ay eksklusibong magagamit sa mga may-akda gamit ang app.';
-
-  @override
-  String get whyWebVersion => 'Bakit Web Version?';
-
-  @override
-  String get webFeature1 =>
-      'Sumulat nang kumportable sa isang malaking screen — gamitin ang malawak na screen ng iyong desktop at buong keyboard upang maisulat ang iyong mga kwento nang mas mahusay.';
-
-  @override
-  String get webFeature2 =>
-      'Instant synchronization — lahat ng isinulat mo sa iyong telepono o web ay agad na lalabas sa kabilang platform.';
-
-  @override
-  String get webFeature3 =>
-      'Propesyonal na karanasan sa pagsusulat — dalhin ang iyong karanasan sa may-akda sa susunod na antas na may mas malawak na editor, advanced na toolbar, at interface na pinasadya sa desktop.';
-
-  @override
-  String get connectionInfo => 'Impormasyon ng Koneksyon';
-
-  @override
-  String get connectionDesc =>
-      'Buksan ang address sa itaas sa browser ng iyong computer. Dapat ay nasa parehong Wi-Fi network ang iyong telepono at computer.';
+  String get betaReaderTitle => 'Pumili ng Mga Beta Reader';
 
   @override
   String get betaWarning =>
       'Maaaring limitado ang ilang feature sa panahon ng beta, o maaaring mangyari ang mga hindi inaasahang error. Sinusuportahan nito ang 13 iba\'t ibang wika ngunit maaaring may mga nawawalang pagsasalin. Ang iyong feedback ay napakahalaga sa amin.';
 
   @override
-  String get okButton => 'OK';
+  String get bgMusicCafe => 'Cafe';
 
   @override
-  String get themeTitle => 'Tema';
+  String get bgMusicForest => 'kagubatan';
 
   @override
-  String get themeLight => 'Liwanag';
+  String get bgMusicLofi => 'Lofi';
 
   @override
-  String get themeDark => 'Madilim';
+  String get bgMusicOcean => 'Karagatan';
 
   @override
-  String get themeSystem => 'Sistema';
+  String get bgMusicPiano => 'Piano';
 
   @override
-  String get chooseTheme => 'Pumili ng tema';
+  String get bgMusicRain => 'Ulan';
 
   @override
-  String get followDeviceSetting => 'Sundin ang setting ng device';
+  String get bildirim => 'abiso';
+
+  @override
+  String get bildirimBasligi => 'Pamagat ng Abiso';
+
+  @override
+  String get bildirimIcerigi => 'Nilalaman ng Notification';
+
+  @override
+  String get bildirimIzniVerildi => 'Ipinagkaloob ang pahintulot sa pag-abiso!';
+
+  @override
+  String bildirimKaydetmeHatasiE(Object e) {
+    return 'Error sa pag-save ng notification: $e';
+  }
+
+  @override
+  String bildirimServisiHatasiE(Object e) {
+    return 'Error sa serbisyo ng notification: $e';
+  }
+
+  @override
+  String get bildirimlerCodex => 'Mga Abiso - Codex';
+
+  @override
+  String get bildirimlerGonderiliyor => '🚀 Ang mga abiso ay ipinapadala...';
+
+  @override
+  String get bilgiler => 'IMPORMASYON';
+
+  @override
+  String get bilinmeyenKullanici => 'Hindi Kilalang User';
+
+  @override
+  String get bilinmeyenYazar => 'Hindi Kilalang May-akda';
+
+  @override
+  String get bilinmiyor => 'HINDI ALAM';
+
+  @override
+  String get binlerceOzgunHikayeOku =>
+      'Magbasa ng libu-libong orihinal na kuwento, magsulat ng sarili mong mundo, at makipag-ugnayan sa isang malaking komunidad ng mga mambabasa.';
+
+  @override
+  String get bioHint => 'Maikling ilarawan ang iyong sarili...';
+
+  @override
+  String get bioLabel => 'BIO';
+
+  @override
+  String get birArkadasinSeniHayal =>
+      'Binigo ka ng isang kaibigan. Kahit anong gawin mo?';
+
+  @override
+  String get birDildeYazinTek =>
+      'Sumulat sa isang wika at awtomatiko itong isasalin sa lahat ng mga wika sa isang pag-click.';
+
+  @override
+  String get birGruptaHangiRolu =>
+      'Anong papel ang ginagampanan mo sa isang grupo?';
+
+  @override
+  String get birHataOlustu => 'May naganap na error';
+
+  @override
+  String get birHikayeninDetaySayfasinda =>
+      'Sa pahina ng detalye ng isang kuwento';
+
+  @override
+  String get birKanalSecin => 'Pumili ng Channel';
+
+  @override
+  String get birKullanici => 'isang gumagamit';
+
+  @override
+  String get birKullanici1 => 'Isang Gumagamit';
+
+  @override
+  String get birMesajYazinGondermek =>
+      'Mag-type ng mensahe... (Enter para ipadala, Shift+Enter para sa bagong linya)';
+
+  @override
+  String get birOkur => 'Isang Mambabasa';
+
+  @override
+  String get birSohbetSecin => 'Pumili ng Chat';
+
+  @override
+  String get birTehlikeyleKarsilastigindaIlk =>
+      'Ano ang iyong unang reaksyon kapag nakatagpo ka ng isang panganib?';
+
+  @override
+  String get birYereBaglanmadiSecmek =>
+      'HINDI KONEKTADO SA KAHIT SAAN (I-tap para piliin)';
+
+  @override
+  String get birthDate => 'Petsa ng Kapanganakan';
+
+  @override
+  String get birthDateLabel => 'PETSA NG KApanganakan (DD-MM-YYYY)';
+
+  @override
+  String birthdateprofiledata(Object profileData) {
+    return '- birthDate=$profileData![';
+  }
+
+  @override
+  String get bitisZamaniBaslangictanIleri =>
+      'Ang oras ng pagtatapos ay dapat na mauna sa simula!';
+
+  @override
+  String get biyografiHakkimda => 'Talambuhay / Tungkol sa Akin';
+
+  @override
+  String get bizeUlasin => 'Makipag-ugnayan sa Amin';
+
+  @override
+  String get blockConfirmation =>
+      'Sigurado ka bang gusto mong i-block ang user na ito?';
+
+  @override
+  String get blockUser => 'Mga Naka-block na User';
+
+  @override
+  String get blockUserConfirm =>
+      'Sigurado ka bang gusto mong i-block ang user na ito?';
+
+  @override
+  String get blockUserTitle => 'I-block ang User';
+
+  @override
+  String get boardEmpty => 'WALANG laman ang board';
+
+  @override
+  String get boards => 'MGA LUPON';
+
+  @override
+  String get bolumBasinaUcret => 'Presyo bawat Episode';
+
+  @override
+  String get bolumBasligi => 'Pamagat ng Seksyon...';
+
+  @override
+  String get bolumBasligiYazin => 'Sumulat ng Pamagat ng Seksyon...';
+
+  @override
+  String get bolumBitirmeOrani => 'Ang rate ng pag-complete ng kabanata';
+
+  @override
+  String bolumDocid(Object doc) {
+    return 'Section $doc.id';
+  }
+
+  @override
+  String get bolumHediyesi => '🎁 Sagot ng kabanata!';
+
+  @override
+  String bolumHediyesiBody(String senderName, String chapterTitle) {
+    return 'Nagbigay sa iyo ng ${senderName}ang kabanata na \"$chapterTitle\"!';
+  }
+
+  @override
+  String bolumI1(Object i) {
+    return 'Seksyon $i+1';
+  }
+
+  @override
+  String bolumI11(Object i) {
+    return 'Seksyon $i + 1';
+  }
+
+  @override
+  String get bolumKaydedildi => 'Naitala ang episode';
+
+  @override
+  String get bolumOkundu => 'kab. nabasa';
+
+  @override
+  String bolumOptiontext(Object optionText) {
+    return 'Seksyon: $optionText';
+  }
+
+  @override
+  String bolumParam(Object number) {
+    return 'Kabanata $number';
+  }
+
+  @override
+  String get bolumSayisi => 'Bilang ng mga Episode';
+
+  @override
+  String get bolumSilindi => 'Tinanggal ang seksyon';
+
+  @override
+  String get bolumSonunaOkuyucularinOy =>
+      'Magdagdag ng poll sa dulo ng seksyon kung saan maaaring bumoto ang mga mambabasa.';
+
+  @override
+  String get bolumdekiDigerOkurlar => 'Iba pang mga Mambabasa sa Seksyon';
+
+  @override
+  String bolumlerChapterslength(int count) {
+    return 'Chapters ($count.length)';
+  }
+
+  @override
+  String get bolumlerHalinde => 'sa mga seksyon';
+
+  @override
+  String get bolumlerUpper => 'MGA KABANATA';
+
+  @override
+  String get bolumleriYonet => 'Pamahalaan ang mga Seksyon';
+
+  @override
+  String get bolumleriniziDuzenliAraliklarlaYayinlamak =>
+      'Ang regular na pag-publish ng iyong mga kabanata at pagtugon sa mga komento ng iyong mga mambabasa ay nagpapataas ng rate ng pagtuklas ng iyong kuwento ng 60%.';
+
+  @override
+  String get bolumunuHediyeEtti => 'Regalo niya ang kanyang bahagi!';
+
+  @override
+  String get bookClubCreate => 'Lumikha ng Club';
+
+  @override
+  String get bookClubCreated => 'Nagawa ang club! 🎉';
+
+  @override
+  String get bookClubDefaultName => 'Book club ang book club';
+
+  @override
+  String get bookClubDescription => 'Paglalarawan';
+
+  @override
+  String get bookClubDiscover => 'Tuklasin';
+
+  @override
+  String get bookClubJoin => 'Sumali';
+
+  @override
+  String get bookClubJoined => 'Sumali sa club! 🎉';
+
+  @override
+  String bookClubMembers(int count) {
+    return '$count miyembro';
+  }
+
+  @override
+  String get bookClubMine => 'Aking mga Club';
+
+  @override
+  String get bookClubName => 'Pangalan ng Club';
+
+  @override
+  String get bookClubNoClubs => 'Wala pang club. Lumikha ng una!';
+
+  @override
+  String get bookClubNoJoined => 'Hindi ka pa sumasali sa anumang club';
+
+  @override
+  String get bookClubNotStarted => 'Hindi pa nagsisimula';
+
+  @override
+  String get bookClubStoryId => 'Story ID (opsyonal)';
+
+  @override
+  String get bookClubTitle => 'Mga Book Club';
+
+  @override
+  String get bookClubWeek1 => 'Linggo 1';
+
+  @override
+  String get bookClubs => 'Mga Book Club';
+
+  @override
+  String get bookClubsDesc => 'Basahin at talakayin nang magkasama';
+
+  @override
+  String get bookClubsTitle => 'Pagbabasa ng mga book club';
+
+  @override
+  String get bookCompletedMessage => 'Nakumpleto ang libro!';
+
+  @override
+  String get bookLabel => 'Aklat';
+
+  @override
+  String get bookNotFound => 'HINDI Natagpuan ang AKLAT.';
+
+  @override
+  String get bookmark => 'Ang Bookmark';
+
+  @override
+  String get bookmarkAdded => 'Idinagdag ang bookmark';
+
+  @override
+  String get bookmarkRemoved => 'Inalis ang bookmark';
+
+  @override
+  String get bookmarks => 'Mga bookmark';
+
+  @override
+  String get books => 'MGA LIBRO';
+
+  @override
+  String get booksReadCount => 'Mga Aklat na Binasa';
+
+  @override
+  String get booksTab => 'Mga libro';
+
+  @override
+  String get bosBolumEkle => 'Magdagdag ng Walang Lamang Seksyon';
+
+  @override
+  String get bosZamanlarindaNeYaparsin =>
+      'Ano ang ginagawa mo sa iyong bakanteng oras?';
+
+  @override
+  String get boughtChapter => 'bumili ng isang kabanata';
 
   @override
   String get brightTheme => 'Maliwanag na tema';
 
   @override
-  String get darkThemeDesc => 'Madilim na tema';
+  String get broadcastChannel => 'Ang channel ng Broadcast channel';
 
   @override
-  String get wrappedTotalReadTime => 'Kabuuang Oras ng Pagbasa';
+  String get broadcastRoom => 'Broadcast room';
 
   @override
-  String get wrappedReadHoursDesc => 'oras na sumisid sa mga kuwento';
+  String get browseCategories => 'I-Browse ANG MGA KATEGORYA';
 
   @override
-  String get wrappedWordMarathon => 'Word Marathon';
+  String get brutKazanc => 'Gross na Kita';
 
   @override
-  String get wrappedAuthorSoul => 'May-akda Soul';
+  String get buBolgeHakkindaHenuz =>
+      'Wala pang detalyadong salaysay o paliwanag tungkol sa rehiyong ito.';
 
   @override
-  String get wrappedWordsWrittenDesc => 'mga salitang nakasulat';
+  String get buBolumSadeceYazarin =>
+      'Ang seksyong ito ay eksklusibo sa mga subscriber ng may-akda lamang. Dapat kang mag-subscribe sa may-akda upang mabasa ito.';
 
   @override
-  String wrappedTopPercentile(int percentile) {
-    return 'Nangungunang $percentile%';
+  String get buBolumuSadeceAbonelerinize =>
+      'Gawin ang seksyong ito para lamang sa iyong mga subscriber.';
+
+  @override
+  String get buBolumuSilmekIstediginize =>
+      'Sigurado ka bang gusto mong tanggalin ang seksyong ito? Ang pagkilos na ito ay hindi maaaring i-undo.';
+
+  @override
+  String get buEserUcretsizdirGelir =>
+      'Ang gawaing ito ay libre. Upang makita ang mga istatistika ng kita, dapat mong gawing premium / binayaran ang produkto mula sa panel ng mga setting.';
+
+  @override
+  String buHarikaInteraktifHikayeyi(Object storyTitle) {
+    return 'Basahin ang magandang interactive na kwentong ito sa Codex app: $storyTitle';
   }
 
   @override
-  String get wrappedAmongReaders => 'Sa mga mambabasa ng Codex';
+  String get buHikayeIcinHediye =>
+      'Ang tampok na pagpapadala ng regalo ay hindi aktibo para sa kuwentong ito.';
 
   @override
-  String wrappedStreakDays(int days) {
-    return '$days araw';
+  String get buHikayeYetiskinIcerik =>
+      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
+
+  @override
+  String get buHikayeYetiskinIcerikBarindirir =>
+      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
+
+  @override
+  String get buHikayeninTelifHaklari =>
+      'Ang copyright ng kwentong ito ay sa akin.';
+
+  @override
+  String get buHikayeninTelifHaklariBanaAittir =>
+      'Pagmamay-ari ko ang copyright ng kwentong ito.';
+
+  @override
+  String get buHikayeyeIlkYorumu => 'Maunang magkomento sa kwentong ito!';
+
+  @override
+  String get buHikayeyiVeDiger =>
+      'Upang basahin ang kuwentong ito at iba pang mga kabanata, mangyaring mag-log in sa iyong Codex account.';
+
+  @override
+  String get buKanalUygulamaIci =>
+      'Ang channel na ito ay para sa mga in-app na alerto.';
+
+  @override
+  String get buKanalUygulamaIciUyarilarIcindir =>
+      'Ang channel na ito ay para sa mga in-app na alerto.';
+
+  @override
+  String get buKullaniciylaEtkilesimeGecemezsiniz =>
+      'Hindi ka maaaring makipag-ugnayan sa user na ito.';
+
+  @override
+  String get buMesajPlatformdakiIstisnasiz =>
+      'Ipapadala ang mensaheng ito sa lahat ng user sa platform nang walang pagbubukod. Mangyaring gamitin nang mabuti.';
+
+  @override
+  String get buOzellikSuAn =>
+      'Ang tampok na ito ay kasalukuyang hindi pinagana ng administrator.';
+
+  @override
+  String get buPaneleErismekIcin =>
+      'Dapat kang mag-log in upang ma-access ang panel na ito.';
+
+  @override
+  String get buYazaraAboneOlarak =>
+      'Sa pamamagitan ng pag-subscribe sa may-akda na ito, makakakuha ka ng access sa mga eksklusibong yugto, nilalaman sa likod ng mga eksena, at mga pribilehiyo ng komunidad ng may-akda.';
+
+  @override
+  String get buYazariDestekleyerekDaha =>
+      'Tulungan ang may-akda na ito na gumawa ng mas magagandang kwento at lumikha ng mga bagong mundo sa pamamagitan ng pagsuporta sa kanya! 🌟';
+
+  @override
+  String get buYorumuSilmekIstediginize =>
+      'Sigurado ka bang gusto mong tanggalin ang komentong ito?';
+
+  @override
+  String get bugReport => 'Ulat ng Bug';
+
+  @override
+  String get bugunKatildi => 'Sumali ngayon';
+
+  @override
+  String get bugunKatildin => 'Sumali ngayon';
+
+  @override
+  String get bulkSystemMessage => 'Bulk system message';
+
+  @override
+  String get bunuOkuyanlarSunuDa =>
+      'Binabasa din ito ng mga taong nagbabasa nito';
+
+  @override
+  String get buradaHerSeyGorundugunden =>
+      'Ang lahat dito ay ibang-iba kaysa sa tila...';
+
+  @override
+  String get buradanBaslaUst => '1. MAGSIMULA DITO';
+
+  @override
+  String get burasiHenuzBaglanmadi =>
+      'Ang Lugar na Ito ay Hindi Pa Nakakonekta!';
+
+  @override
+  String get butonunaBasarakOkumayaBaslayabilirsiniz =>
+      'Maaari mong simulan ang pagbabasa sa pamamagitan ng pagpindot sa pindutan. Maaari mong baguhin ang laki ng text, font, line spacing at tema ng pagbabasa (Light, Dark, Sepia, Paper) sa reading screen.';
+
+  @override
+  String get butonunaTiklayarakHikayeyiKutuphanenize =>
+      'Maaari mong idagdag ang kuwento sa iyong library sa pamamagitan ng pag-click sa button. Ang iyong library ay binubuo ng dalawang bahagi: Reading List (mga kwentong na-save mo) at Mga Download (mga kwentong na-download mo para sa offline na pagbabasa).';
+
+  @override
+  String get butonunaTiklayarakKullaniciAdinizi =>
+      'Maaari mong i-update ang iyong username, talambuhay, profile at larawan sa cover sa pamamagitan ng pag-click sa button.';
+
+  @override
+  String get butonunaTiklayarakYeniBir =>
+      'Maaari kang lumikha ng isang bagong kuwento sa pamamagitan ng pag-click sa pindutan. Magdagdag ng pamagat, larawan ng pabalat, kategorya, mga tag at impormasyon ng karakter sa iyong kuwento. Pagkatapos';
+
+  @override
+  String get butonunaTiklayin => 'I-click ang button.';
+
+  @override
+  String get butonunuKullanarakDilediginizYazari =>
+      'Maaari kang mag-imbita ng sinumang may-akda na gusto mo sa pamamagitan ng paggamit ng button.';
+
+  @override
+  String get butonunuKullanin => 'Gamitin ang pindutan.';
+
+  @override
+  String get butonuylaErisebilirsiniz =>
+      'Maa-access mo ito gamit ang pindutan.';
+
+  @override
+  String get buttonInTheBottom =>
+      'button sa ibabang menu upang lumikha ng bagong kuwento. Magdagdag ng pamagat, larawan sa pabalat, kategorya, mga tag, at impormasyon ng karakter. Pagkatapos ay pumili sa pagitan';
+
+  @override
+  String get butunKapilarKapandigindaPencerelerden =>
+      'Nang maisara ang lahat ng pinto, nagsimulang sumilaw ang mga bituin sa mga bintana.';
+
+  @override
+  String get buycoins => 'buyCoins';
+
+  @override
+  String get buyu => 'mahika';
+
+  @override
+  String get buyuBilgiGuctur => 'Magic — ang kaalaman ay kapangyarihan';
+
+  @override
+  String get buyuMaceraOkulVe =>
+      'Magic, adventure, paaralan at immersive universe';
+
+  @override
+  String get buyuMaceraOkulVeSurukleyiciEvrenler =>
+      'Magic, adventure, paaralan at immersive universe';
+
+  @override
+  String get buyukSavaslarVeZaferler => 'Mahusay na laban at tagumpay';
+
+  @override
+  String get buyuluKralliklarEjderhalarVe =>
+      'Mga mahiwagang kaharian, dragon at maalamat na paglalakbay';
+
+  @override
+  String get buyut => 'palakihin';
+
+  @override
+  String cacheClearallErrorE(Object e) {
+    return '❌ Cache clearAll error: $e';
   }
 
   @override
-  String get wrappedStreakDesc => 'nagsulat ng magkasunod — nakakamangha!';
+  String calculatedpriceperchapterwithdiscountCoin(
+      Object calculatedPricePerChapterWithDiscount) {
+    return '${calculatedPricePerChapterWithDiscount}Coin ~';
+  }
 
   @override
-  String get wrappedKeepExploring => 'Patuloy na mag-explore!';
+  String calculatedpriceperchapterwithdiscountCoins(
+      Object calculatedPricePerChapterWithDiscount) {
+    return '~$calculatedPricePerChapterWithDiscount Barya';
+  }
 
   @override
-  String get challengeYearlyBooksDesc =>
-      'Ilang kwento ang babasahin mo ngayong taon?';
+  String get camera => 'Ang camera';
 
   @override
-  String get challengeMonthlyGenres => 'Genre Explorer';
+  String get cancel => 'Kanselahin';
+
+  @override
+  String get cantMessage => 'Hindi makapagpadala ng mensahe';
+
+  @override
+  String get cantStopReading => 'Hindi Matigil sa Pagbabasa';
+
+  @override
+  String get catAction => 'Aksyon';
+
+  @override
+  String get catBiography => 'Talambuhay';
+
+  @override
+  String get catChickLit => 'ChickLit';
+
+  @override
+  String get catClassics => 'Mga klasiko';
+
+  @override
+  String get catDrama => 'Drama';
+
+  @override
+  String get catDystopia => 'Dystopian';
+
+  @override
+  String get catFanfic => 'Fanfic';
+
+  @override
+  String get catFantasy => 'Pantasya';
+
+  @override
+  String get catFuturistic => 'Futuristic';
+
+  @override
+  String get catHistorical =>
+      'Ang historical fiction ay ang historical fiction';
+
+  @override
+  String get catHorror => 'Horror';
+
+  @override
+  String get catHumor => 'Katatawanan';
+
+  @override
+  String get catLiterary => 'Pampanitikan Fiction';
+
+  @override
+  String get catMystery => 'Misteryo';
+
+  @override
+  String get catNonFiction => 'Non-Fiction';
+
+  @override
+  String get catNovella => 'Novella novella';
+
+  @override
+  String get catParanormal => 'Supernatural paranormal';
+
+  @override
+  String get catPhilosophy => 'Pilosopiya';
+
+  @override
+  String get catPoetry => 'Tula';
+
+  @override
+  String get catRomance => 'Romansa';
+
+  @override
+  String get catSciFi => 'Sci-Fi';
+
+  @override
+  String get catSpiritual => 'Espirituwal';
+
+  @override
+  String get catTeen => 'Teen fiction na pantasya';
+
+  @override
+  String get catThriller => 'Thriller';
+
+  @override
+  String get catVampire => 'Bampira';
+
+  @override
+  String get catWerewolf => 'Werewolf';
+
+  @override
+  String get categoriesLabel => 'MGA KATEGORYA (PILING 1 LAMANG)';
+
+  @override
+  String get category => 'Kategorya';
+
+  @override
+  String get categoryAction => 'Aksyon';
+
+  @override
+  String get categoryAmbience => 'Ang kapaligiran';
+
+  @override
+  String categoryKesfetCodex(Object category) {
+    return '$category - Mag-explore - Codex';
+  }
+
+  @override
+  String get categoryMusic => 'Musika';
+
+  @override
+  String get categoryName => 'Pangalan ng Kategorya';
+
+  @override
+  String get categoryNature => 'Kalikasan';
+
+  @override
+  String categorySearchHint(String categoryName) {
+    return 'Maghanap sa $categoryName...';
+  }
+
+  @override
+  String get categorySelectLabel => 'Pagpili ng Kategorya';
+
+  @override
+  String get caylak => 'baguhan';
+
+  @override
+  String get ceviriHatasiE => 'Error sa pagsasalin';
+
+  @override
+  String get cevriliyor => 'Nagsasalin...';
+
+  @override
+  String get cevrimici => '• Online';
+
+  @override
+  String get challengeChapterHunter => 'Mangangaso ng Kabanata';
+
+  @override
+  String get challengeChaptersRead => 'Mangangaso ng Kabanata';
+
+  @override
+  String get challengeChaptersReadDesc =>
+      'Ilang kabanata ang tatapusin mo ngayong taon?';
+
+  @override
+  String get challengeDefault => 'hamon';
+
+  @override
+  String get challengeDefaultDesc => '';
+
+  @override
+  String get challengeGenreExplorer => 'Genre explorer';
+
+  @override
+  String get challengeMonthlyGenres => 'Genre explorer';
 
   @override
   String get challengeMonthlyGenresDesc =>
       'Magbasa ng mga kuwento sa iba\'t ibang genre ngayong buwan';
+
+  @override
+  String get challengeNewAuthors => 'Pagtuklas ng Bagong May-akda';
 
   @override
   String get challengeNewAuthorsDesc =>
@@ -6258,26 +2947,7 @@ class AppLocalizationsFil extends AppLocalizations {
       'Ilang oras ka magbabasa ngayong taon?';
 
   @override
-  String get challengeChaptersRead => 'Mangangaso ng Kabanata';
-
-  @override
-  String get challengeChaptersReadDesc =>
-      'Ilang kabanata ang tatapusin mo ngayong taon?';
-
-  @override
-  String get challengeTypeTitle1 => 'Taunang Layunin sa Pagbasa';
-
-  @override
-  String get challengeTypeTitle2 => 'Genre Explorer';
-
-  @override
-  String get challengeTypeTitle3 => 'Pagtuklas ng Bagong May-akda';
-
-  @override
-  String get challengeTypeTitle4 => 'Pagbabasa ng Marathon';
-
-  @override
-  String get challengeTypeTitle5 => 'Mangangaso ng Kabanata';
+  String get challengeReadingMarathon => 'Pagbabasa ng Marathon';
 
   @override
   String get challengeTypeDesc1 => 'magbasa ng mga kwento';
@@ -6295,26 +2965,294 @@ class AppLocalizationsFil extends AppLocalizations {
   String get challengeTypeDesc5 => 'tapusin ang mga kabanata';
 
   @override
-  String get bookClubNotStarted => 'Hindi pa nagsisimula';
+  String get challengeTypeTitle1 => 'Taunang Layunin sa Pagbasa';
 
   @override
-  String get bookClubDefaultName => 'Book Club';
+  String get challengeTypeTitle2 => 'Genre explorer';
 
   @override
-  String get bookClubWeek1 => 'Linggo 1';
+  String get challengeTypeTitle3 => 'Pagtuklas ng Bagong May-akda';
 
   @override
-  String get challengeDefault => 'hamon';
+  String get challengeTypeTitle4 => 'Pagbabasa ng Marathon';
 
   @override
-  String get challengeDefaultDesc => '';
+  String get challengeTypeTitle5 => 'Mangangaso ng Kabanata';
 
   @override
-  String get typing => 'Nagta-type...';
+  String challengeYearlyBooks(int year) {
+    return '$year Layunin sa Pagbasa';
+  }
 
   @override
-  String get startChatConversation =>
-      'Ipadala ang unang mensahe upang simulan ang pag-uusap.';
+  String get challengeYearlyBooksDesc =>
+      'Ilang kwento ang babasahin mo ngayong taon?';
+
+  @override
+  String get challengesAddGoal => 'Magdagdag ng Layunin';
+
+  @override
+  String get challengesEmpty => 'Wala pang nakatakdang layunin';
+
+  @override
+  String get challengesEmptyDesc =>
+      'Magtakda ng mga layunin sa pagbabasa upang mapalakas ang iyong pagganyak!';
+
+  @override
+  String challengesGoalSet(int target) {
+    return 'Itakda ang layunin: $target!';
+  }
+
+  @override
+  String get challengesPickGoal => 'Pumili ng Layunin';
+
+  @override
+  String get challengesSetTarget => 'Itakda ang Iyong Target';
+
+  @override
+  String get challengesTitle => 'Mga Hamon sa Pagbasa';
+
+  @override
+  String get changeCoverPhoto => 'Baguhin ang Cover Photo';
+
+  @override
+  String get changePassword => 'Baguhin ang Password';
+
+  @override
+  String get changePassword1 => 'Baguhin ang Password';
+
+  @override
+  String get changeProfilePhoto => 'Baguhin ang Larawan sa Profile';
+
+  @override
+  String get channelCreated => 'Matagumpay na nagawa ang channel';
+
+  @override
+  String get channelDeleted => 'Tinanggal ang channel';
+
+  @override
+  String get channelDesc => 'Paglalarawan';
+
+  @override
+  String get channelDescription => 'Paglalarawan ng Channel';
+
+  @override
+  String get channelId => 'ID ng Channel Channel ID';
+
+  @override
+  String get channelIdCopiedToClipboard =>
+      'Nakopya ang Channel ID sa clipboard';
+
+  @override
+  String get channelMembers => 'Mga miyembro';
+
+  @override
+  String get channelName => 'Pangalan ng Channel';
+
+  @override
+  String get channelNameHint => 'Hal: Book Club';
+
+  @override
+  String get channelNameOnProfile => 'Pangalan ng Channel sa Profile';
+
+  @override
+  String get channelOwner => 'MAY-ARI NG CHANNEL';
+
+  @override
+  String get channelTitle => 'Ang Channel Channel';
+
+  @override
+  String get channelType => 'Uri ng Channel';
+
+  @override
+  String get channels => 'Mga channel';
+
+  @override
+  String get chapter => 'Kabanata';
+
+  @override
+  String get chapterAdded => 'Idinagdag ang Kabanata';
+
+  @override
+  String chapterAge(String age) {
+    return 'Kabanata $age';
+  }
+
+  @override
+  String get chapterBeast => 'Kapitulo beast';
+
+  @override
+  String get chapterBeastDesc => 'Basahin ang 50 kabanata';
+
+  @override
+  String get chapterComments => 'Mga Komento sa Kabanata';
+
+  @override
+  String get chapterDecisionPoll => 'POLL NG PAGPAPASYA SA DULO NG KABANATA';
+
+  @override
+  String get chapterDeleted => 'Tinanggal ang kabanata.';
+
+  @override
+  String get chapterInteractionAnalysis =>
+      'Ang pag-aaral ng pakikipag-ugnayan ng kabanata';
+
+  @override
+  String get chapterLockedDesc =>
+      'Dapat mong i-unlock itong Codex Original chapter para mabasa.';
+
+  @override
+  String get chapterLockedTitle => 'Naka-lock ang Kabanata';
+
+  @override
+  String get chapterNotDownloaded => 'Ang kabanatang ito ay hindi na-download!';
+
+  @override
+  String chapterNumber(String number) {
+    return 'Kapitulo $number';
+  }
+
+  @override
+  String chapterPrefixShort(int number) {
+    return 'Ch $number';
+  }
+
+  @override
+  String get chapterSaleIncome => 'Kita sa Pagbebenta ng Kabanata';
+
+  @override
+  String get chapterSummaryAiTitle => 'Sumary ng kabanata (Codex AI)';
+
+  @override
+  String get chapterSummaryPreviousDefault => 'Nagdaang kabanata';
+
+  @override
+  String get chapterSummaryTitle => 'Sumaryong kabanata ng kabanata';
+
+  @override
+  String get chapterTitle => 'Pamagat ng Kabanata';
+
+  @override
+  String get chapterTitleLabel => 'Pamagat ng Kabanata';
+
+  @override
+  String get chapterTransitionRate => 'Rate ng Transition ng Kabanata (%)';
+
+  @override
+  String get chapterUnlockedEnjoy => 'Na-unlock ang Kabanata! Enjoy.';
+
+  @override
+  String get chapterUnlockedMsg => 'Na-unlock ang Kabanata! Enjoy.';
+
+  @override
+  String get chapterUpdated => 'Updated ang chapter!';
+
+  @override
+  String get chapterUpper => 'KABANATA';
+
+  @override
+  String chapterWithNumber(int number) {
+    return 'Kabanata $number';
+  }
+
+  @override
+  String chaptercountBolum(Object chapterCount) {
+    return '$chapterCount Kabanata';
+  }
+
+  @override
+  String chapterpriceCoinBolum(Object chapterPrice) {
+    return '$chapterPrice Coin / Kabanata';
+  }
+
+  @override
+  String chapterpriceCoinsChapter(Object chapterPrice) {
+    return '$chapterPrice Barya / Kabanata';
+  }
+
+  @override
+  String get chapters => 'Mga kabanata';
+
+  @override
+  String get chaptersHeader => 'MGA SEKSYON';
+
+  @override
+  String get chaptersWithAudioNarration =>
+      'Ang mga kabanata na may audio narration ay nagbubukas ng isang premium na audio player na nagtatampok ng karaoke-style na pagsubaybay sa teksto, isang equalizer, pag-bookmark, kontrol sa bilis, sleep timer, at mga opsyon sa pag-download.';
+
+  @override
+  String chaptertitleYayindaHemenOkumaya(Object chapterTitle) {
+    return 'Live si $chapterTitle! Simulan ang pagbabasa ngayon.';
+  }
+
+  @override
+  String get charDescLabel => 'Mga Katangian/Pagkakatao';
+
+  @override
+  String get charImageLabel => 'Larawan ng Character';
+
+  @override
+  String get charNameLabel => 'Pangalan';
+
+  @override
+  String get charRoleLabel => 'Tungkulin (Hal: Protagonist)';
+
+  @override
+  String get character => 'Tauhan';
+
+  @override
+  String characterExploreMoreHint(String charName) {
+    return 'Buksan ang World Story World o AI Character Chat upang matuto ang higit pa tungkol sa $charName.';
+  }
+
+  @override
+  String get characterGallery => 'Gallery ng Character';
+
+  @override
+  String characterLimit(int count) {
+    return 'Natitira: $count';
+  }
+
+  @override
+  String get characterProfile => 'Profile ng Character';
+
+  @override
+  String get characterStatus => 'Katayuan';
+
+  @override
+  String get characterThoughts => 'CHARACTER THOUGHS';
+
+  @override
+  String get characterThoughtsUpper => 'Ang mga iniisip ng character';
+
+  @override
+  String get characteranalysis => 'characterAnalysis';
+
+  @override
+  String get characterdescription => 'characterDescription';
+
+  @override
+  String get charactername => 'characterName';
+
+  @override
+  String get characters => 'Mga bayani';
+
+  @override
+  String get charactersCount => 'bilangin ang mga Character';
+
+  @override
+  String charactersCountNoun(int count) {
+    return '${count}characters';
+  }
+
+  @override
+  String get charactersLabel => 'Mga tauhan';
+
+  @override
+  String get charactersTab => 'Mga tauhan';
+
+  @override
+  String get chatBubbleAnonymous => 'Anonymous';
 
   @override
   String get chatBubblePost => 'Post';
@@ -6323,201 +3261,1144 @@ class AppLocalizationsFil extends AppLocalizations {
   String get chatBubblePostNotFound => 'Hindi nahanap ang post';
 
   @override
-  String get chatBubbleAnonymous => 'Anonymous';
+  String get chatBubbleRead => 'Basahin';
 
   @override
   String get chatBubbleStory => 'Kwento';
 
   @override
-  String get chatBubbleRead => 'Basahin';
-
-  @override
-  String get errorLoadingContent => 'Error sa paglo-load ng content.';
-
-  @override
-  String get newLikeTitle => 'Bagong Like!';
-
-  @override
-  String chapterWithNumber(int number) {
-    return 'Kabanata $number';
+  String chatOlusturmaHatasiE(Object e) {
+    return 'Error sa paglikha ng chat: $e';
   }
 
   @override
-  String get nextChapter => 'SUSUNOD NA KABANATA';
+  String get chatOlusturmaHatasiKullanici =>
+      'Error sa paggawa ng chat: Walang nakitang data ng user';
 
   @override
-  String get prevChapter => 'DATING KABANATA';
+  String get chatRoomNoCategory => 'Walang kategorya';
 
   @override
-  String get shareSelectedText => 'Ibahagi ang napiling teksto';
+  String get chatRoomPasswordProtect => 'Ang password ay protekta';
 
   @override
-  String get selectTextFirst => 'Pumili muna ng text';
+  String get chatSentYouStoryBody => 'Nagpadala ako ng isang kuwento sa iyo.';
 
   @override
-  String get shareAsDiscussionDescription =>
-      'Ibahagi bilang isang post sa mga talakayan';
+  String get chatSharedStoryLabel => 'Nagbahagi ng isang kuwento';
 
   @override
-  String get shareStoryToFriendDescription =>
-      'Ipadala ang kwento bilang isang mensahe';
+  String get chinese => 'Intsik';
 
   @override
-  String get selectTextToShare => 'Pumili ng text na ibabahagi';
+  String get chooseTheme => 'Pumili ng tema';
 
   @override
-  String get autoArrange => 'Auto-Arrange';
+  String get chooseUsername => 'Piliin ang Username';
 
   @override
-  String get factionPowerInfluence =>
-      'Mga Halaga ng Kapangyarihan at Impluwensiya';
+  String get cikVeSil => 'Mag-quit at Magtanggal';
 
   @override
-  String get factionPower => 'kapangyarihan';
+  String get cikar => 'INTERES';
 
   @override
-  String get factionInfluence => 'Impluwensya';
+  String get cikarsanizKaydinizSilinecekEmin =>
+      'Kung aalis ka, tatanggalin ang iyong pagpaparehistro. Sigurado ka ba?';
 
   @override
-  String get factionLeader => 'Pinuno ng paksyon';
-
-  @override
-  String get factionLeaderRole => 'Pinuno';
-
-  @override
-  String get factionNoLeaderSelected => 'Walang Pinili na Pinuno';
-
-  @override
-  String get factionNoLeader => 'Walang Pinuno';
-
-  @override
-  String get factionNoMembers => 'Wala pang miyembro sa paksyon na ito.';
-
-  @override
-  String factionPowerPercent(String value) {
-    return 'Lakas ng paksyon: $value%';
+  String cikisHatasiE(Object e) {
+    return 'Error sa output: $e';
   }
 
   @override
-  String factionInfluencePercent(String value) {
-    return 'Impluwensiya: $value%';
+  String get cince => 'Chinese (中文)';
+
+  @override
+  String get cinsiyetDagilimi => 'DISTRIBUTION NG KASARIAN';
+
+  @override
+  String get cinsiyetDagilimi1 => '👥 DISTRIBUTION NG KASARIAN';
+
+  @override
+  String get cleanupFeatured => 'Cleanup invalid entries';
+
+  @override
+  String cleanupFeaturedSuccess(int count) {
+    return 'Nilinis ang $count di-wastong mga entry.';
   }
 
   @override
-  String factionLeaderName(String name) {
-    return 'Pinuno: $name';
+  String get clearAll => 'I-clear ang Lahat';
+
+  @override
+  String get close => 'Isara';
+
+  @override
+  String get closeSearch => 'Isara ang Paghahanap';
+
+  @override
+  String coAuthorInviteBody(String senderName, String storyTitle) {
+    return 'Nagdagdag ka ng ${senderName}bilang isang co-author sa kwento na \' $storyTitle\'!';
   }
 
   @override
-  String get factionPowerLabel => 'kapangyarihan';
+  String get coAuthorInviteTitle => 'Co-Author Imbitasyon';
 
   @override
-  String get factionInfluenceLabel => 'Impluwensya';
+  String get coAuthors => 'Mga Co-Authors';
 
   @override
-  String get timelineDateLabel => 'Petsa / Oras';
+  String get codex => 'Codex ✨';
 
   @override
-  String get mapLoadError => 'Hindi ma-load ang mapa (CORS / Network)';
+  String get codexActivate => 'I-activate ang Codex';
 
   @override
-  String get mapCartographyPanel => 'CARTOGRAPHY PANEL';
+  String get codexAiEnabled => 'PINAKA-ENABLE ang CODEX AI';
 
   @override
-  String get mapAllLocations => 'Lahat ng Lokasyon';
+  String get codexAiHikayeKarakterleriyle =>
+      'Binibigyang-daan ka ng Codex AI na magkaroon ng AI-powered na chat sa mga character ng kuwento. Direktang gumagana ang modelo ng AI sa iyong device (Codex AI 2B), hindi nangangailangan ng internet at hindi umaalis ang iyong data sa iyong device. Maa-access mo ang chat ng character mula sa pahina ng detalye ng kuwento.';
 
   @override
-  String get mapNoLocationsFound => 'Walang nakitang lokasyon.';
+  String get codexAiLetsYou =>
+      'Hinahayaan ka ng Codex AI na makipag-chat sa mga character ng kuwento gamit ang artificial intelligence. Ang modelo ng AI (Codex AI 2B) ay ganap na tumatakbo sa iyong device, hindi nangangailangan ng internet, at hindi umaalis sa iyong telepono ang iyong data. I-access ang chat ng character mula sa pahina ng detalye ng kuwento.';
 
   @override
-  String get mapPinLocationType => 'Uri ng Lokasyon';
+  String get codexAuthor => 'Codex author Codex';
 
   @override
-  String get mapPinDefault => 'Pamantayang Punto';
+  String get codexChatBadge => 'AI AI';
 
   @override
-  String get mapPinCastle => 'Castle / Stronghold';
-
-  @override
-  String get mapPinCity => 'Lungsod / Settlement';
-
-  @override
-  String get mapPinForest => 'Kagubatan / Rehiyon';
-
-  @override
-  String get mapPinDungeon => 'Piitan / Cellar';
-
-  @override
-  String get mapPinTemple => 'Templo / Sagradong Lugar';
-
-  @override
-  String get relationTreeView => 'Family Tree';
-
-  @override
-  String get relationNetworkView => 'Relasyon Network';
-
-  @override
-  String generationLevel(int level) {
-    return 'Henerasyon $level';
+  String codexChatHint(String characterName) {
+    return 'Makipag-usap kay $characterName...';
   }
 
   @override
-  String get spouse => 'asawa';
+  String get codexChatSubtitle => 'Makipag-chat sa mga character';
 
   @override
-  String get siblings => 'Magkapatid';
+  String get codexChatTitle => 'Makipag-chat sa Codex';
 
   @override
-  String get descendants => 'Mga inapo';
+  String get codexCoin => 'CODEX coin';
 
   @override
-  String get ancestors => 'Mga ninuno';
+  String get codexCoin1 => 'CODEX coin ]';
 
   @override
-  String get familyTreeTab => 'Family Tree';
+  String codexCoinLabel(int amount) {
+    return '${amount}CODEX coin';
+  }
 
   @override
-  String get moreFamilyTrees => 'Higit pa';
+  String get codexCoinPackage => 'Codex coin package ng Codex';
+
+  @override
+  String get codexCoinRateTR => '1 Codex Coin = 3.00 TL';
+
+  @override
+  String get codexCoinRateUSD => '1 Codex Coin = 0.20';
+
+  @override
+  String get codexCoinUygulamaIci =>
+      'Ang Codex Coin ay isang in-app na virtual na pera. Maaari kang kumita sa mga sumusunod na paraan:\\n\\n• Pang-araw-araw na pag-log in\\n• Pagbabasa ng mga kwento\\n• Pagkokomento\\n• Mga badge ng pagkamit ng tagumpay\\n• Mataas na ranggo sa leaderboard\\n\\nGayundin sa Coin Store\\n';
+
+  @override
+  String get codexCoinsAreThe =>
+      'Ang Codex Coins ay ang in-app na virtual na pera. Makukuha mo ang mga ito sa pamamagitan ng:\\n\\n• Pang-araw-araw na pag-log in\\n• Pagbabasa ng mga kwento\\n• Pag-alis\\n• Pagkuha ng mga achievement badge\\n• Pag-rank ng mataas sa Leaderboard\\n\\nMaaari ka ring bumili ng mga coin mula sa Coin Store sa pamamagitan ng Google Play.';
+
+  @override
+  String get codexDescription =>
+      'Ang Codex ay isang proprietary AI engine na partikular na binuo para sa Codex Story. Lahat ng pagpoproseso ay nangyayari nang direkta sa iyong device.';
+
+  @override
+  String get codexFirstTimeInfo =>
+      'Para makipag-chat sa karakter na ito, kailangan kong i-download ang Codex engine sa iyong telepono (~2.5 GB). Kapag na-download, ito ay gumagana nang 100% offline.';
+
+  @override
+  String get codexIkiAnaHikaye =>
+      'Nag-aalok ang Codex ng dalawang pangunahing format ng kuwento:\\n\\n• Normal na Kuwento: Pagsusulat ng mga kabanata sa tradisyonal na istilo ng aklat.\\n• Kwento ng Chat: Pagkukuwento sa format ng pagmemensahe (Istilo ng Whatsapp na dialogue).\\n\\nMaaari kang magdagdag, mag-edit at mag-publish ng mga kabanata sa parehong mga format.';
+
+  @override
+  String codexIleOlusturuldu(String storyTitle) {
+    return '📖 $storyTitle — Ginawa gamit ang Codex';
+  }
+
+  @override
+  String get codexKullanimKosullariVe =>
+      'Mga tuntunin ng paggamit ng Codex at mga alituntunin ng komunidad.';
+
+  @override
+  String get codexLabelChat => '💬 Makipag-chat';
+
+  @override
+  String get codexLabelEngine => '🚀 Makina';
+
+  @override
+  String get codexLabelInternet => 'Internet';
+
+  @override
+  String get codexLabelPrivacy => 'Privacy';
+
+  @override
+  String get codexLoadingInfo =>
+      'Nagda-download ng Codex engine (~2.5 GB). Ito ay isang minsanang proseso para sa ganap na offline na paggamit.';
+
+  @override
+  String get codexModelNotReady =>
+      'Hindi nakita ang file ng modelo. Paki download muna.';
+
+  @override
+  String get codexOfflineSupport =>
+      'Walang kinakailangang internet pagkatapos ng pag-download';
+
+  @override
+  String get codexOriginal => 'Ang orihinal na CODEX';
+
+  @override
+  String get codexOriginalBadge => 'Ang orihinal na CODEX';
+
+  @override
+  String get codexOriginals => 'MGA ORIHINAL NG CODEX';
+
+  @override
+  String get codexOriginals1 => 'Mga Orihinal na Codex';
+
+  @override
+  String get codexOriginalsFreeChaptersInfo =>
+      'Inirerekomenda naming mag-iwan ng kahit man lang 3 kabanata nang libre para sa Codex Originals. Kung nasiyahan ang mga mambabasa sa mga unang kabanata, gugustuhin nilang bilhin ang natitirang bahagi ng kuwento.';
+
+  @override
+  String get codexOrijinal => 'Ang orihinal na CODEX';
+
+  @override
+  String get codexPicks => 'MGA PINILI NG CODEX ✨';
+
+  @override
+  String get codexPremium => 'CODEX premium';
+
+  @override
+  String get codexPremium1 => 'Codex premium';
+
+  @override
+  String get codexPremiumAylikAbonelik =>
+      'Nagbibigay ang Codex Premium ng mga sumusunod na benepisyo sa buwanang subscription:\\n\\n• Karanasan na walang ad\\n• 45 Codex Coins bawat buwan\\n• Espesyal na premium na badge sa iyong profile at mga komento\\n\\nPinamamahalaan ang subscription sa pamamagitan ng Google Play.';
+
+  @override
+  String get codexPremiumMonthlySubscription =>
+      'Ang buwanang subscription ng Codex Premium ay nagbibigay ng:\\n\\n• Karanasan na walang ad\\n• 45 Codex Coins bawat buwan\\n• Ang eksklusibong premium na badge sa iyong profile at mga komento\\n\\nPinamamahalaan ang subscription sa pamamagitan ng Google Play.';
+
+  @override
+  String get codexPreparing => 'Inihahanda ang Codex...';
+
+  @override
+  String get codexStatusCheckingDevice => 'Sinusuri ang device...';
+
+  @override
+  String get codexStatusCheckingModel => 'Sinusuri ang file ng modelo...';
+
+  @override
+  String get codexStatusLoadingContext =>
+      'Nilo-load ang mga kabanata at konteksto ng character...';
+
+  @override
+  String get codexStatusNoInternet => 'Hindi kinakailangan (Ganap na offline)';
+
+  @override
+  String get codexStatusPrivacyInfo => 'Hindi umaalis sa device ang data';
+
+  @override
+  String get codexStatusStartingSession =>
+      'Sinisimulan ang session ng character...';
+
+  @override
+  String get codexStatusUnlimitedChat => 'Walang limitasyong pagmemensahe';
+
+  @override
+  String get codexStore => 'Tindahan ng Codex 💎';
+
+  @override
+  String get codexTarziYorumlar => 'Mga Komento sa Estilo ng Codex';
+
+  @override
+  String get codexTeam => 'Koponan ng CODEX';
+
+  @override
+  String get codexToChatWith => 'upang makipag-chat sa';
+
+  @override
+  String get codexUyesi => 'Miyembro ng Codex';
+
+  @override
+  String get codexWrapped => 'Nakabalot ang Codex';
+
+  @override
+  String get codexWrapped1 => 'Nakabalot ang Codex';
+
+  @override
+  String get codexWrappedDesc => 'Ang iyong taunang buod ng pagbabasa';
+
+  @override
+  String codexWrappedYear(String year) {
+    return 'Binalot ng Codex $year';
+  }
+
+  @override
+  String codexWrappedYearEmoji(String year) {
+    return '🎉 Nakabalot ang Codex $year';
+  }
+
+  @override
+  String get codexYazari => 'May-akda ng Codex';
+
+  @override
+  String get codexYoneticiKonsolu => 'Codex admin console ng Codex';
+
+  @override
+  String get codexcoins => 'codexCoins';
+
+  @override
+  String get codyBaglantisiKopyalandi =>
+      'Nakopya ang link ng Cody\'s sa clipboard!';
+
+  @override
+  String get codyEmpty => 'Wala pang Codys.';
+
+  @override
+  String codyShareText(String teaserText) {
+    return '$teaserText\n\nNatuklasan ko ang mahusay na Cody na ito sa Codex app! ✨\nI-download ngayon: play.google.com/store/apps/details?id=com.codex.story.official';
+  }
+
+  @override
+  String get codySubtitle =>
+      'Maghanap ng mga bagong kwento sa pamamagitan ng pag-swipe';
+
+  @override
+  String get codySuccess => 'Matagumpay na naidagdag si Cody! 🎉';
+
+  @override
+  String get codyTitle => 'Cody\'s';
+
+  @override
+  String get codysBasariylaYayinlandi =>
+      'Matagumpay na nai-publish si Cody! 🎉';
+
+  @override
+  String get codysOlusturCodex => 'Lumikha ng Cody\'s - Codex';
+
+  @override
+  String get codysPaylasmakIcinGirisYapmalisiniz =>
+      'Dapat kang mag-log in upang ibahagi ang isang Cody\'s.';
+
+  @override
+  String get codysStudyo => 'Cody\'s studio';
+
+  @override
+  String get codysTeaseriniKesfetteYayinla =>
+      'I-publish ang Teaser ni Cody sa Explore';
+
+  @override
+  String get codysTeasersTitle => 'Codys teasers';
+
+  @override
+  String get codysYayinla => 'I-publish ang Cody\'s';
+
+  @override
+  String get cografiKonum => 'HEOGRAPIKAL NA LOKASYON';
+
+  @override
+  String get coin => 'barya';
+
+  @override
+  String get coinAmountHint => 'HALAGA NG COIN (EX: 100)';
+
+  @override
+  String get coinGelir => 'Barya at Kita';
+
+  @override
+  String get coinMagazasiCodex => 'Tindahan ng Barya - Codex';
+
+  @override
+  String get coinMiktari => 'HALAGA NG BARYA';
+
+  @override
+  String get coinMiktari1 => 'Dami ng Barya';
+
+  @override
+  String get coinPackageSubtitle => 'Codex coin package ng Codex';
+
+  @override
+  String get coinSales => 'Coin at Benta';
+
+  @override
+  String get coinStore => 'Tindahan ng barya';
+
+  @override
+  String get coinStoreAiCharChatFeature =>
+      'Codex AI character chat ng Codex AI';
+
+  @override
+  String get coinStoreAppleTrust => 'Secured by Apple App Store';
+
+  @override
+  String get coinStoreAutoRenewNote =>
+      'Ang buwanang Premium subscription (1 Month) ay awtomatikong nagpapabilis maliban kung kanselahin ka hindi bababa sa 24 oras bago matapos ang kasalukuyang panahon.';
+
+  @override
+  String get coinStoreBonus40Badge => '+40% bonus';
+
+  @override
+  String get coinStoreCheckingPurchases =>
+      'Pag-iimbestigahan para sa mga aktibong pagbili...';
+
+  @override
+  String get coinStoreCurrentBalance => 'Ang kasalukuyang balanse';
+
+  @override
+  String get coinStoreLoadingPrice => 'Ang presyo ng pag-load...';
+
+  @override
+  String get coinStoreMonthlyPassUpper => 'Ang buwanang passport';
+
+  @override
+  String get coinStoreOneTime => 'Isang beses';
+
+  @override
+  String get coinStorePlayTrust => 'Secured by Google Play';
+
+  @override
+  String get coinStorePremiumSubtitle =>
+      'Exclusive na pagbabasa & karanasan sa AI';
+
+  @override
+  String get coinStorePriceUnavailable => 'Price unavailable';
+
+  @override
+  String get coinStoreSecurityDesc =>
+      'Ang lahat ng mga pagbabayad ay ligtas na pinaproseso sa pamamagitan ng Google Play / Apple Store.';
+
+  @override
+  String get coinStoreStarterBadge => 'PANIMULA';
+
+  @override
+  String get coinStoreUnitLabel => 'CODEX coins';
+
+  @override
+  String get coinbalance => 'coinBalance';
+
+  @override
+  String coincostCoinIleKilidi(Object coinCost) {
+    return 'I-unlock gamit ang $coinCost Coin';
+  }
+
+  @override
+  String get coinprice => 'coinPrice';
+
+  @override
+  String coins(Object coins) {
+    return '$coins';
+  }
+
+  @override
+  String coinsCoin(Object coins) {
+    return '$coins';
+  }
+
+  @override
+  String coinsLoadedBody(int amount) {
+    return '$amount Mga barya na idinagdag sa iyong account. Maligayang pagbabasa!';
+  }
+
+  @override
+  String coinsLoadedSuccess(int amount) {
+    return 'Tagumpay! $amount Na-load ang mga barya.';
+  }
+
+  @override
+  String get coinsLoadedTitle => 'Na-load ang mga barya 💰';
+
+  @override
+  String get cokDilliDuyuruGuncellendi =>
+      '✅ Na-update ang anunsyo sa maraming wika!';
+
+  @override
+  String get cokDilliDuyuruSistemi =>
+      'Multilingual announcement system ng mga bansang may-ari';
+
+  @override
+  String get cokDilliPopupDuyuru =>
+      '✅ Matagumpay na nai-publish ang multilingual na pop-up na anunsyo!';
+
+  @override
+  String get collaboratorsEmptyHint =>
+      'Gumamit ng \'Add Co-Author\' button upang inanyayahan ang anumang manunulat na gusto mo.';
+
+  @override
+  String get collaboratorsTab => 'Mga collaborator';
+
+  @override
+  String collectionCreatedStoryAdded(String name) {
+    return '\"$name\" created and story added!';
+  }
+
+  @override
+  String get collectionEpicWorldsSubtitle =>
+      'Mga mahiwagang kaharian, dragon, at maalamat na paglalakbay';
+
+  @override
+  String get collectionEpicWorldsTitle => 'Mga Epikong Mundo';
+
+  @override
+  String get collectionHeartbeatSubtitle =>
+      'Mga madamdaming romansa, hindi malilimutang pagtatagpo, at matinding emosyon';
+
+  @override
+  String get collectionHeartbeatTitle => 'Tibok ng puso';
+
+  @override
+  String get collectionName => 'Pangalan ng Koleksyon';
+
+  @override
+  String get collectionNightReadsSubtitle =>
+      'Nakaka-engganyong misteryo at nakakakilig na kwento bago matulog';
+
+  @override
+  String get collectionNightReadsTitle => 'Mga Pagbabasa sa Gabi';
+
+  @override
+  String get comez => 'baguhan';
+
+  @override
+  String get commentAction => 'Magkomento';
+
+  @override
+  String commentCountYorum(int count) {
+    return '$count Mga Komento';
+  }
+
+  @override
+  String get commentDeleted => 'Nabura ang komento!';
+
+  @override
+  String get commentLikesLabel => 'Nagustuhan ng Comment';
+
+  @override
+  String get commentNotificationTitle => 'Bagong Komento sa Iyong Kwento! ✍️';
+
+  @override
+  String get commentSent => 'Naipadala ang komento!';
+
+  @override
+  String get commentUpdated => 'Na-update ang komento!';
+
+  @override
+  String get commentator => 'COMMENTATOR Ang mga komento ay';
+
+  @override
+  String commentcountYorum(Object commentCount) {
+    return '$commentCount Puna';
+  }
+
+  @override
+  String commentedNotif(String name) {
+    return 'Nagkomento si $name sa iyong kwento.';
+  }
+
+  @override
+  String commentedOnSelection(String name) {
+    return 'Nagkomento si $name sa iyong pinili.';
+  }
+
+  @override
+  String get commentedOnYourPost => 'nagkomento sa iyong post';
+
+  @override
+  String get commentedText => 'Nagkomento na Teksto:';
+
+  @override
+  String get comments => 'Mga komento';
+
+  @override
+  String get commentsNoun => 'Mga komento';
+
+  @override
+  String get commentsTitle => 'Mga komento';
+
+  @override
+  String get commission => 'Komisyon';
+
+  @override
+  String get commonInterestsReason => 'Mga Karaniwang Interes 🎭';
+
+  @override
+  String get communityFeed => 'Feed ng Komunidad';
+
+  @override
+  String communityFirstStoryPublished(String name, String title) {
+    return 'Inilathala ni $name ang kanyang unang libro: «$title» 📚';
+  }
+
+  @override
+  String get communityJustNow => 'Kani-kanina lang';
+
+  @override
+  String get communityLiveBadge => 'LIVE';
+
+  @override
+  String communityNewStoryPublished(String name, String title) {
+    return 'Nagbahagi si $name ng bagong kuwento: «$title» ✨';
+  }
+
+  @override
+  String get communityNewsHeadline => 'Pulso ng Komunidad';
+
+  @override
+  String get communityRules => 'Mga patakaran ng komunidad';
+
+  @override
+  String get communityRulesContent =>
+      'CODEX COMMUNITY GUIDELINES & CONTENT POLICIES\nHuling Na-update: 2026\n\n1. RESPETO AT KALIGTASAN\nAng Codex ay isang malugod na komunidad para sa malikhaing pagpapahayag. Pinapanatili namin ang zero tolerance para sa:\n- Panliligalig, pananakot, pagbabanta, o mapoot na salita na nagta-target ng lahi, etnisidad, relihiyon, kapansanan, kasarian, o oryentasyong sekswal.\n- Doxxing, pagbabahagi ng mga pribadong personal na detalye, o pagpapanggap bilang ibang indibidwal o creator.\n\n2. INTELLECTUAL PROPERTY & ORIHINAL NA GAWA\n- Pinapanatili mo ang 100% ng iyong mga karapatan sa intelektwal na ari-arian para sa mga orihinal na kwentong na-publish sa Codex.\n- Mahigpit na ipinagbabawal ang plagiarism, pagkopya, pagsasalin nang walang tahasang pahintulot, o pag-upload ng mga naka-copyright na gawa.\n- Ang paulit-ulit na paglabag sa copyright ay nagreresulta sa permanenteng pagsususpinde ng account at pag-aalis ng nilalaman.\n\n3. MATURE & SENSITIVE CONTENT\n- Ang mga kwentong naglalaman ng mga mature na tema (karahasan, tahasang pag-iibigan, psychological thriller) ay dapat na maayos na na-tag ng 18+ Mature na label sa oras na ma-publish.\n- Ang walang label na tahasang nilalaman o nilalamang kinasasangkutan ng pinsala sa mga menor de edad ay permanenteng tatanggalin kaagad.\n\n4. PATAS NA PAGGAMIT at PAG-UUGALI NG KOMUNIDAD\n- Huwag mag-spam ng mga seksyon ng komento, mga discussion board, o mga listahan ng pagbabasa na may mga link na pang-promosyon o walang kaugnayang nilalaman.\n- Mahigpit na ipinagbabawal ang pagmamanipula ng mga sukatan sa pagbabasa, pagpapalakas ng artipisyal na boto, o pagbo-bot.';
+
+  @override
+  String get communityRulesTitle =>
+      'Mga Alituntunin ng Komunidad at Mga Panuntunan sa Nilalaman';
+
+  @override
+  String communityStoryTrending(String title) {
+    return 'Nagti-trend ang «$title» ngayon! 🔥';
+  }
+
+  @override
+  String communityUserJoined(String name) {
+    return 'Sumali si $name sa Codex! Maligayang pagdating! 🎉';
+  }
+
+  @override
+  String get communityViewAction => 'Tingnan';
+
+  @override
+  String get completeInfoToContinue =>
+      'Kumpletuhin ang iyong impormasyon upang magpatuloy.';
+
+  @override
+  String get completeRegistration => 'Kumpletuhin ang Pagpaparehistro';
+
+  @override
+  String get completeStoryQuestion => 'Kumpletong Kuwento?';
+
+  @override
+  String get completed => 'KUMPLETO';
+
+  @override
+  String get completedStories => 'KUMPLETO';
+
+  @override
+  String get completedStoriesSection => 'KUMPLETO NA KWENTO ✅';
+
+  @override
+  String completeprofilescreenCheckRequirementsFailed(Object e) {
+    return '⏳ CompleteProfileScreen: check requirements failed or timed out: $e';
+  }
+
+  @override
+  String get comprehensiveSystemRepair => 'Comprehensive system repair';
+
+  @override
+  String configDinlemeHatasiE(Object e) {
+    return 'Error sa pakikinig ng configuration: $e';
+  }
+
+  @override
+  String configYuklemeHatasiE(Object e) {
+    return 'Error sa pag-load ng config: $e';
+  }
+
+  @override
+  String get confirmDeleteComment =>
+      'Gusto mo bang tanggalin ang komento na ito?';
+
+  @override
+  String get confirmPassword => 'Kumpirmahin ang Bagong Password';
+
+  @override
+  String get confirmUpper => 'KUMPIRMAHIN';
+
+  @override
+  String get connectionDesc =>
+      'Buksan ang address sa itaas sa browser ng iyong computer. Dapat ay nasa parehong Wi-Fi network ang iyong telepono at computer.';
+
+  @override
+  String get connectionInfo => 'Impormasyon ng Koneksyon';
+
+  @override
+  String get connections => 'mga koneksyon';
+
+  @override
+  String get consistencyKing => 'Ang kahusayan ay hari';
+
+  @override
+  String get consistencyKingDesc => 'Nagsulat araw-araw sa loob ng isang buwan';
+
+  @override
+  String get contact => 'Makipag-ugnayan at Suporta';
+
+  @override
+  String get contactCodexTeam => 'Makipag-ugnayan sa Koponan ng Codex';
+
+  @override
+  String get contactCodexTeamDesc =>
+      'Ibahagi sa amin ang iyong feedback, mga ideya sa feature, o teknikal na isyu.';
+
+  @override
+  String get contactUsContent =>
+      'KAILANGAN NG TULONG O MAY MGA TANONG? NANDITO KAMI PARA SAYO\n\n1. OPISYAL NA SUPPORT EMAIL\nPara sa teknikal na tulong, mga katanungan sa account, mga tanong sa pagbabayad/wallet, o pangkalahatang feedback:\n- Email: hello@codexstories.com\n- Karaniwang Oras ng Pagtugon: Sa loob ng 24-48 oras ng negosyo.\n\n2. SUPPORTA NG MAY-AKDA at PAG-VERIFICATION\nKung ikaw ay isang manunulat na nag-a-apply para sa na-verify na status ng badge, pakikipagsosyo sa kita ng subscription, o mga katanungan sa kontrata:\n- Prefix ng linya ng paksa: [Suporta sa May-akda] o [Kahilingan sa Pag-verify]\n- Ipadala sa: hello@codexstories.com\n\n3. COPYRIGHT & DMCA TAKEDOWN NOTICES\nKung naniniwala kang ang nilalaman sa Codex ay lumalabag sa iyong copyright, mangyaring magbigay ng:\n- Pagkilala sa naka-copyright na gawa.\n- URL/Link ng lumalabag na materyal.\n- Katibayan ng pagmamay-ari at impormasyon sa pakikipag-ugnayan.\n- Ipadala sa: hello@codexstories.com na may paksa [Abiso ng DMCA].\n\n4. PANLIPUNAN at KOMUNIDAD\nSundin ang aming mga opisyal na channel para sa mga update sa platform, mga paligsahan sa pagsusulat, at mga hamon sa pagbabasa.';
+
+  @override
+  String get contactUsTitle => 'Contact at Help Center';
+
+  @override
+  String get contentLangDesc =>
+      'Aling nilalaman ng wika ang gusto mong makita sa pahina ng Explore?';
+
+  @override
+  String get contentLanguagePref => 'Kagustuhan sa Wika ng Nilalaman';
+
+  @override
+  String get contentLoadError => 'Error sa paglo-load ng content.';
+
+  @override
+  String get contentSection => 'NILALAMAN';
+
+  @override
+  String get continueAction => 'Magpatuloy';
+
+  @override
+  String get continueBtn => 'MAGPATULOY';
+
+  @override
+  String continueFromChapter(int chapter, int pct) {
+    return 'PAG-Continue FROM CH. $chapter($pct%)';
+  }
+
+  @override
+  String get continueListening => 'Ipagpatuloy ang Pakikinig';
+
+  @override
+  String get continueReading => 'IPATULOY ANG PAGBASA';
+
+  @override
+  String get continueReadingBtn => 'Magpatuloy sa Pagbabasa';
+
+  @override
+  String get continueReadingPrefix => 'Kung saan ka umalis:';
+
+  @override
+  String get continueStory => 'Ituloy ang Kwento';
+
+  @override
+  String get continueStoryQuestion => 'Ipagpatuloy ang Kwento?';
+
+  @override
+  String get continuingStories => 'NAGPAPATULOY';
+
+  @override
+  String get copy => 'Kopyahin';
+
+  @override
+  String get copySummary => 'Copy summary';
+
+  @override
+  String get copyText => 'Kopyahin ang Teksto';
+
+  @override
+  String get copyright => 'Copyright';
+
+  @override
+  String get copyrightAccept =>
+      'Nabasa ko ang mga panuntunan sa copyright at sumasang-ayon ako na ang aking kuwento ay orihinal.';
+
+  @override
+  String get copyrightAcceptLabel =>
+      'Tumatanggap ako ng mga copyright at panuntunan.';
+
+  @override
+  String get copyrightBelongsToMe =>
+      'Ang copyright ng kwentong ito ay sa akin.';
+
+  @override
+  String get copyrightLabel => 'Copyright';
+
+  @override
+  String get copyrightType => 'URI NG COPYRIGHT';
+
+  @override
+  String get copyrightTypeLabel => 'Uri ng Copyright';
+
+  @override
+  String get copyrightUnknown => 'Hindi Alam ang Copyright';
+
+  @override
+  String get copyrights => 'MGA COPYRIGHT';
+
+  @override
+  String get copyrightsLabel => 'Mga copyright';
+
+  @override
+  String get cormorantGaramond => 'Cormorant Garamond';
+
+  @override
+  String get cost5Coins => 'Halaga: 5 barya';
+
+  @override
+  String countKisi(int count) {
+    return '$count tao';
+  }
+
+  @override
+  String countKullanici(int count, String pct) {
+    return 'Mga gumagamit ng $count(% $pct)';
+  }
+
+  @override
+  String get countKullaniciGuncellendiRepaired =>
+      '✅ bilangin ang user na na-update, inayos ang nawawalang profile!';
+
+  @override
+  String countKullaniciPercentagetostringasfixed1(
+      Object count, Object percentage) {
+    return '$count users (%$percentage.toStringAsFixed(1))';
+  }
+
+  @override
+  String get countKullaniciyaBildirimGonderildi =>
+      '✅ Ipinadala ang abiso upang mabilang ang gumagamit!';
+
+  @override
+  String get coverPhotoDesc =>
+      'Malaking larawan na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
+
+  @override
+  String get coverPhotoLabel => 'Larawan sa Pabalat';
+
+  @override
+  String get coverSelect => 'Piliin ang Cover';
+
+  @override
+  String get create => 'GUMAWA';
+
+  @override
+  String get createButton => 'Lumikha';
+
+  @override
+  String get createChannel => 'Lumikha ng Channel';
+
+  @override
+  String get createChannelTitle => 'Lumikha ng Channel';
+
+  @override
+  String get createCody => 'Gumawa ng Cody';
+
+  @override
+  String get createCollection => 'Lumikha ng Koleksyon';
+
+  @override
+  String get createDraftScene => 'Gumawa ng Draft / Eksena';
 
   @override
   String get createFamilyTree => 'Gumawa ng Family Tree';
 
   @override
-  String get familyTreeName => 'Pangalan ng Pamilya';
+  String get createFirstCollection => 'Lumikha ng iyong unang koleksyon!';
 
   @override
-  String get familyTreeNameHint => 'hal. Pamilya Crawley';
+  String get createNewList => 'Gumawa ng Bagong Listahan';
 
   @override
-  String get addFamilyMember => 'Magdagdag ng Miyembro';
+  String get createNewStory => 'GUMAWA NG BAGONG KWENTO';
 
   @override
-  String get editFamilyMember => 'I-edit ang Miyembro';
+  String get createNovelOrStoryPlot => 'Gumawa ng nobela o maikling kwento';
 
   @override
-  String get memberName => 'Pangalan';
+  String get createPlaylist => 'Gumawa ng Bagong Listahan';
 
   @override
-  String get memberNameHint => 'Ilagay ang pangalan ng tao';
+  String get createReadingList => 'Gumawa ng Listahan ng Babasahin';
 
   @override
-  String get relatedTo => 'Kaugnay Sa';
+  String get createStoryTitle => 'Lumikha ng Kwento';
 
   @override
-  String get relationLabelTitle => 'Relasyon';
+  String get createTestData => 'GUMAWA NG TEST DATA (50 USER)';
 
   @override
-  String get relationLabelHint => 'hal. Anak, Anak, Asawa, Apo...';
+  String get createTextChannel => 'Lumikha ng Text Channel';
 
   @override
-  String get familyFounder => 'Tagapagtatag ng Pamilya';
+  String get createdBoards => 'Mga Nilikhang Lupon';
 
   @override
-  String get noFamilyTreesYet => 'Wala pang nagagawang family tree.';
+  String get creativeCommons => '';
 
   @override
-  String get noMembersYet =>
-      'Wala pang miyembro sa punong ito.\nMagsimula sa pamamagitan ng pagdaragdag ng tagapagtatag.';
+  String get creativeCommonsAttribution => 'Creative commons (attribution)';
+
+  @override
+  String get creativeCommonsAttributionDesc =>
+      'Maaaring ibahagi at iangkop ng iba ang gawaing ito hangga\'t nagbibigay sila ng naaangkop na kredito sa may-akda.';
+
+  @override
+  String get creativeCommonsNonCommercial =>
+      'Creative commons (hindi komersyal)';
+
+  @override
+  String get creativeCommonsNonCommercialDesc =>
+      'Maaaring ibahagi at ibagay ng iba ang gawaing ito para sa mga layuning hindi pangkomersyal lamang, nang may kredito.';
+
+  @override
+  String get critic => 'KRITIKO';
+
+  @override
+  String crossedPathMsg(String roadName) {
+    return 'Nagkrus ang landas mo sa $roadName';
+  }
+
+  @override
+  String get ctrOrani => 'Rate ng CTR';
+
+  @override
+  String get curatedBadge => 'Pinili';
+
+  @override
+  String get currentLogo => 'KASALUKUYANG LOGO';
+
+  @override
+  String get currentMembers => 'Mga Kasalukuyang Miyembro';
+
+  @override
+  String get currentPassword => 'Ang kasalukuyang password ay';
+
+  @override
+  String currentindex1Bolum(Object currentIndex) {
+    return '$currentIndex + 1. KABANATA';
+  }
+
+  @override
+  String currentlyEditing(String name) {
+    return 'Kasalukuyang ine-edit: $name';
+  }
+
+  @override
+  String get currentlyReading => 'Kasalukuyang Nagbabasa';
+
+  @override
+  String get cutRegions => 'Gupitin ang mga Rehiyon';
+
+  @override
+  String get dahaFazlaGor => 'Tingnan ang Higit Pa';
+
+  @override
+  String get dahaSonraTekrarGorusmek => 'Magkita tayo ulit mamaya! 👋';
+
+  @override
+  String get dailyDataDesc =>
+      'Makakakita ka ng graph na nakabatay sa petsa dito habang nagsisimula ang mga pagbabasa.';
+
+  @override
+  String dailyGoalProgress(int current, int target) {
+    return 'Basahin ang $current/ ${target}min ngayon • Nagpapahusay ka!';
+  }
+
+  @override
+  String get dailyQuoteTitle => 'Quote ng araw';
+
+  @override
+  String dailyReadingStreak(int count) {
+    return '${count}day reading streak';
+  }
+
+  @override
+  String get dailyReadsTitle => 'Pang-araw-araw na Pagbasa (Huling 14 na Araw)';
+
+  @override
+  String dailySwipesRemaining(int count) {
+    return 'Pang-araw-araw na Pag-swipe Pakaliwa: $count';
+  }
+
+  @override
+  String get dakikaOnce => 'minuto ang nakalipas';
+
+  @override
+  String get dakikaSuffix => 'Mga minuto Minuto';
+
+  @override
+  String get danAlmakGerekebilirVeya =>
+      'Maaaring kailanganin mong kunin ito mula sa o simpleng MainScreen';
+
+  @override
+  String get dangerZone => 'Danger zone';
+
+  @override
+  String get danismanPlanYaparim => 'Consultant — Gumagawa ako ng mga plano';
+
+  @override
+  String get darkThemeDesc => 'Madilim na tema';
+
+  @override
+  String get dashboard => 'DASHBOARD';
+
+  @override
+  String get dashboardAuthorNoteDesc =>
+      'Tiyaking mataas ang kalidad ng iyong cover image. Ang mga mambabasa ay nag-click sa mga kaakit-akit na pabalat na 40% pa.';
+
+  @override
+  String get dashboardAuthorTip1 =>
+      'Ang kalidad ng larawan ng cover ay nag-aakit ng pansin ng mga mambabasa.';
+
+  @override
+  String get dashboardAuthorTip2 =>
+      'Ang pag-iingat ng mga kabanata sa pagitan ng 1,500 at 2,500 salita ay nagdaragdag ng mga rate ng pag-complete ng pagbabasa ng 35%.';
+
+  @override
+  String get dashboardAuthorTip3 =>
+      'Mag-enrich ng iyong kuwento sa pamamagitan ng pagdaragdag ng mga larawan ng mga character at mga mapa ng relasyon mula sa Story World tab.';
+
+  @override
+  String get dashboardAuthorTip4 =>
+      'Ang isang regular na pag-publish ng mga programa (hal. dalawang beses sa isang linggo) ay tumutulong sa pagbuo ng isang tapat na tagasunod ng mambabasa.';
+
+  @override
+  String get dashboardAuthorTip5 =>
+      'Magdagdag ng mga opinion poll sa dulo ng mga kabanata upang ang mga mambabasa ay makapag-vote sa susunod na mangyayari.';
+
+  @override
+  String get dashboardAuthorTipUpper => 'Ang tip ng may-akda';
+
+  @override
+  String get dataFixed =>
+      'Matagumpay na naayos ang data! Maaari kang maghanap ngayon.';
+
+  @override
+  String get databaseTools => 'MGA TOOL NG DATABASE';
+
+  @override
+  String get dayMode => 'Ang mode ng Araw Day mode';
+
+  @override
+  String get dayTheme => 'Araw';
+
+  @override
+  String daysSubscribedOther(String days) {
+    return '$days araw na naka-subscribe';
+  }
+
+  @override
+  String daysSubscribedSelf(String days) {
+    return '$days araw na naka-subscribe';
+  }
+
+  @override
+  String get decisionRequired => 'Kinakailangan ang Desisyon:';
+
+  @override
+  String get deductionRate => 'Rate ng Pagbawas:';
+
+  @override
+  String get defaultBioReader => 'Hello, bagong reader ako!';
+
+  @override
+  String get defaultBioWriter => 'Hello, ako ay isang bagong manunulat!';
+
+  @override
+  String get defaultFont => 'Default';
+
+  @override
+  String get defaultShareText => 'Sipi mula sa mga kwento ng Codex...';
+
+  @override
+  String get defaultUserName => 'Gumagamit';
+
+  @override
+  String get degistir => 'Baguhin';
+
+  @override
+  String get degradeRengiSecin => 'Pumili ng Gradient Color';
+
+  @override
+  String get delete => 'Tanggalin';
+
+  @override
+  String get deleteAccount => 'Tanggalin ang Account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Kung mag-log in ka sa loob ng 30 araw, maaari mong ibalik ang iyong account.\nPagkalipas ng 30 araw, ang lahat ng data ay PERMANENTENG MABUBURA.';
+
+  @override
+  String get deleteAction => 'Tanggalin';
+
+  @override
+  String get deleteAllConfirm => 'Tanggalin Lahat';
+
+  @override
+  String get deleteAllWarning =>
+      'Ang lahat ng mga notification ay tatanggalin. Sigurado ka ba?';
+
+  @override
+  String get deleteChannel => 'Tanggalin ang Channel';
+
+  @override
+  String get deleteChannel1 => 'Tanggalin ang Channel?';
+
+  @override
+  String get deleteChannelConfirm =>
+      'Sigurado ka bang gusto mong tanggalin ang channel na ito? Hindi maaaring i-undo.';
+
+  @override
+  String get deleteChapter => 'Tanggalin ang Kabanata';
+
+  @override
+  String get deleteChapterConfirm =>
+      'Sigurado ka bang gusto mong tanggalin ang kabanatang ito?';
+
+  @override
+  String get deleteChatConfirm =>
+      'Ang chat na ito ay permanenteng tatanggalin. Sigurado ka ba?';
+
+  @override
+  String get deleteChatTitle => 'Tanggalin ang Chat';
+
+  @override
+  String get deleteConfirmation => 'Tanggalin ang Kumpirmasyon';
+
+  @override
+  String get deleteConfirmationBody =>
+      'Ide-delete ang kwentong ito sa iyong device.';
+
+  @override
+  String get deleteConfirmationTitle => 'Tanggalin?';
+
+  @override
+  String get deleteDownload => 'Tanggalin ang Download';
+
+  @override
+  String get deleteDownloadConfirm =>
+      'Tanggalin ang Kumpirmahin ang Pag-download';
+
+  @override
+  String get deleteDraft => 'Tanggalin ang Draft';
+
+  @override
+  String get deleteDraftConfirm =>
+      'Sigurado ka bang gusto mong permanenteng tanggalin ang draft na ito?';
+
+  @override
+  String deleteError(String error) {
+    return 'Error sa pagtanggal: $error';
+  }
 
   @override
   String get deleteFamilyTree => 'Tanggalin ang Family Tree';
@@ -6526,81 +4407,1418 @@ class AppLocalizationsFil extends AppLocalizations {
   String get deleteMember => 'Tanggalin ang Miyembro';
 
   @override
-  String get familyTreeDeleteConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang family tree na ito at ang lahat ng miyembro nito?';
+  String get deleteMessage => 'Tanggalin ang Mensahe';
 
   @override
-  String get memberDeleteConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang miyembrong ito?';
+  String get deleteNodeWarning =>
+      'Sigurado ka bang gusto mong tanggalin ang node na ito at ang mga naka-link na opsyon nito?';
+
+  @override
+  String get deleteOfflineData => 'Tanggalin ang Kwento (Offline na Data)';
+
+  @override
+  String get deletePhotoWarning =>
+      'Ang larawang ito ay permanenteng tatanggalin mula sa iyong board.';
+
+  @override
+  String get deletePlaylistQuestion =>
+      'Sigurado ka bang gusto mong tanggalin ang listahang ito?';
+
+  @override
+  String get deleteStoryPermanently => 'Permanenteng Tanggalin ang Kwento';
+
+  @override
+  String get deleteStoryPermanentlyDesc =>
+      'Ang pagkilos na ito ay hindi maaaring i-undo. Ang iyong kwento, ang mga kabanata at mga karakter nito ay ganap na tinanggal.';
+
+  @override
+  String get deleteStoryQuestion => 'I-delete ang STORY?';
+
+  @override
+  String get deleteStoryWarning =>
+      'Ang pagkilos na ito ay hindi maaaring i-undo.\n\n- Ang kwento ay tatanggalin mula sa database.\n- Lahat ng mga kabanata ay tatanggalin.\n- Ito ay aalisin sa mga aklatan ng mga mambabasa.\n\nSigurado ka ba?';
+
+  @override
+  String get deletesGhostDataAndSyncsCounters =>
+      'Tinatanggal ang lahat ng ghost data at sini-sync ang mga counter sa totoong data.';
+
+  @override
+  String get deletingAllNotifications =>
+      'Tinatanggal ang lahat ng notification...';
+
+  @override
+  String get demoteAdmin => 'Alisin ang Admin';
+
+  @override
+  String get dengeliAkis => '🟢 Balanseng Daloy';
+
+  @override
+  String get dengeliOkuma => 'BALANCED NA PAGBASA';
+
+  @override
+  String get deniseFrancais => 'Denise (Français)';
+
+  @override
+  String get derinSulardaGecenBir =>
+      'Isang pakikibaka para mabuhay sa malalim na tubig.';
+
+  @override
+  String get descendants => 'Mga inapo';
+
+  @override
+  String get description => 'Paglalarawan';
+
+  @override
+  String get descriptionIntro => 'Description / intro';
+
+  @override
+  String get descriptionIntroLabel => 'Panimula / Paglalarawan';
+
+  @override
+  String get descriptionLabel => 'Paglalarawan';
+
+  @override
+  String get destekYaniti => 'Tugon sa Suporta';
+
+  @override
+  String get detailedAnalysis => 'Detalyadong Pagsusuri';
+
+  @override
+  String get details => 'MGA DETALYE';
+
+  @override
+  String get detayIcinTikla => 'I-click para sa mga detalye';
+
+  @override
+  String get detayPaneli => 'Panel ng Detalye';
+
+  @override
+  String get detaylar => 'Mga Detalye';
+
+  @override
+  String get devamEtmekIcinRecord => 'Record\\upang magpatuloy.';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningAuthscreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning AuthScreen';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningCompleteprofilescreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning CompleteProfileScreen';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningLoading =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning Loading Scaffold';
+
+  @override
+  String get diagnosticProfilecheckwrapperReturningMainscreen =>
+      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Returning MainScreen!';
+
+  @override
+  String
+      diagnosticProfilecheckwrapperbuildUseruseruidisprofileloadedisprofileloaded(
+          Object isProfileLoaded, Object user) {
+    return '🎨 [DIAGNOSTIC] ProfileCheckWrapper.build: user=$user?.uid, _isProfileLoaded=$isProfileLoaded';
+  }
+
+  @override
+  String get differentExperiences => 'Unikong mga karanasan';
+
+  @override
+  String differingParagraphs(int count) {
+    return '${count}nag-iiba ng mga parapo';
+  }
+
+  @override
+  String diffindays30AyOnce(Object diff) {
+    return '$diff.inDays ~/ 30 months ago';
+  }
+
+  @override
+  String diffindays365YilOnce(Object diff) {
+    return '$diff.inDays ~/ 365 years ago';
+  }
+
+  @override
+  String diffindaysGunOnce(Object diff) {
+    return '$diff.inDays days ago';
+  }
+
+  @override
+  String diffindaysgOnce(Object diff) {
+    return '$diff.inDaysg ago';
+  }
+
+  @override
+  String diffinhoursSaatOnce(Object diff) {
+    return '$diff.inHours hours ago';
+  }
+
+  @override
+  String diffinhourssOnce(Object diff) {
+    return '$diff.inHourss ago';
+  }
+
+  @override
+  String diffinminutesDkOnce(Object diff) {
+    return '$diff.inMinutes minutes ago';
+  }
+
+  @override
+  String diffinminutesdkOnce(Object diff) {
+    return '$diff.inMinutesmin ago';
+  }
+
+  @override
+  String get digerBelirtilmemis => 'Iba pa / Hindi natukoy';
+
+  @override
+  String get dil => 'WIKA *';
+
+  @override
+  String get dilLabel => 'Wika';
+
+  @override
+  String get dilLanguage => 'Wika';
+
+  @override
+  String get dilVeBolge => 'Wika at Rehiyon';
+
+  @override
+  String get dilZorunlu => 'WIKA *';
+
+  @override
+  String get dileGoreBildirim => 'Abiso ayon sa Wika';
+
+  @override
+  String get dileGoreBildirimGonder =>
+      'MAGPADALA NG NOTIFICATION SA PAMAMAGITAN NG WIKA';
+
+  @override
+  String get dileOzelBildirim => 'PAUNAWA SA TIYAK NA WIKA';
+
+  @override
+  String get dileOzelTopluBildirim => 'Bulk Notification na Partikular sa Wika';
+
+  @override
+  String get diplomatikBirSekildeCozum =>
+      'Hahanap ako ng solusyon sa diplomatikong paraan';
+
+  @override
+  String get directMessages => 'Mga Direktang Mensahe';
+
+  @override
+  String get direktMesajlar => 'Mga Direktang Mensahe';
+
+  @override
+  String get discardActionShort => 'Itapon';
+
+  @override
+  String get discardChangesMessage =>
+      'Mayroon kang mga hindi naka-save na pagbabago.Sigurado ka bang nais mong ilabas ito?';
+
+  @override
+  String get discardChangesTitle => 'Ang mga pagbabago ng pagtanggi?';
+
+  @override
+  String get discardRecordingDesc => 'Itapon ang Paglalarawan ng Pagre-record';
+
+  @override
+  String get discardRecordingTitle => 'Itapon ang Pagre-record';
+
+  @override
+  String discountTopluIndirim(Object discount) {
+    return '%$discount Maramihang Diskwento';
+  }
+
+  @override
+  String get discover => 'Tuklasin';
+
+  @override
+  String get discoverNewReason => 'Tumuklas ng Bago 👋';
+
+  @override
+  String get discussionDeleted => 'Ang talakayang ito ay tinanggal.';
+
+  @override
+  String get discussionDetailTitle => 'Detalye ng Talakayan';
+
+  @override
+  String discussionNotifCommentBody(String author, String comment) {
+    return '${author}commented on your post: $comment';
+  }
+
+  @override
+  String discussionNotifCommentLikeBody(String name) {
+    return 'Gustung-gusto ng ${name}ang iyong komento.';
+  }
+
+  @override
+  String discussionNotifLikeBody(String name) {
+    return 'Gustung-gusto ng ${name}ang iyong post.';
+  }
+
+  @override
+  String discussionNotifQuoteBody(String author, String content) {
+    return '${author}quoted your post: $content';
+  }
+
+  @override
+  String discussionNotifReplyBody(String author, String content) {
+    return '${author}replied to your comment: $content';
+  }
+
+  @override
+  String discussionNotifRepostBody(String name) {
+    return 'Nag-repost ng ${name}ang iyong post.';
+  }
+
+  @override
+  String get discussionPlaceholder => 'Ibahagi ang iyong mga saloobin...';
+
+  @override
+  String get discussionSearchHint => 'Maghanap ng libro, paksa o tag...';
+
+  @override
+  String get discussionTitle => 'Mga talakayan';
+
+  @override
+  String get discussionTop5Badge => 'Ang Top 5';
+
+  @override
+  String get discussions => 'Discussions';
+
+  @override
+  String get discussionsTab => 'Mga talakayan';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get dogrulamaEpostasiTekrarGonder =>
+      'Muling Ipadala ang Verification Email';
+
+  @override
+  String get dogrulamaEpostasiTekrarGonderildi =>
+      'Naipadala na muli ang email ng pagpapatunay. Mangyaring suriin ang iyong inbox.';
+
+  @override
+  String get dogrulanmisYazarRozetiAlarak =>
+      'Palakihin ang iyong kredibilidad sa pamamagitan ng pagkuha ng na-verify na author badge.';
+
+  @override
+  String get donusumOrani => 'Rate ng Conversion';
+
+  @override
+  String get downloadComplete => 'Kumpleto na ang pag-download!';
+
+  @override
+  String get downloadCompleteMsg => 'Kumpleto na ang pag-download!';
+
+  @override
+  String get downloadForOffline => 'I-download ang Offline';
+
+  @override
+  String get downloaded => 'Na-download';
+
+  @override
+  String get downloading => 'Dina-download...';
+
+  @override
+  String get downloads => 'MGA DOWNLOAD';
+
+  @override
+  String get downloadsDeleted => 'Tinanggal ang Mga Download.';
+
+  @override
+  String get downloadsEmpty =>
+      'Walang mga download.\nMaaari mong i-download mula sa mga detalye ng kuwento.';
+
+  @override
+  String get draft => 'DRAFT';
+
+  @override
+  String get draftAutoLoaded => 'Awtomatikong na-load ang draft';
+
+  @override
+  String get draftCreated => 'DRAFT NILIKHA!';
+
+  @override
+  String get draftFound => 'Natagpuan ang Draft';
+
+  @override
+  String get draftManagement => 'Ang pamamahala ng draft';
+
+  @override
+  String get draftRestoreQuestion =>
+      'Mayroon kang hindi na-save na draft. Gusto mo bang i-load ito?';
+
+  @override
+  String get draftSaved => 'Na-save ang draft.';
+
+  @override
+  String get duetBadge => 'Ang mga tungkulin ay dapat';
+
+  @override
+  String get duetStoriesBadge => 'Isinulat ng mga kababayan';
+
+  @override
+  String get duetStoriesSubtitle => 'Dalawang may-akda, isang epic tale';
+
+  @override
+  String get duetStoriesTitle => 'Mga kwento ng duet';
+
+  @override
+  String get dugum => 'Node';
+
+  @override
+  String get dugumEkledikcenyolHaritasiOtomatik =>
+      'Habang nagdaragdag ka ng mga node, awtomatikong malilikha ang road map.';
+
+  @override
+  String get dugumKaydedildi => 'Ang node ay nai-save.';
+
+  @override
+  String dugumSilindi(String title) {
+    return '\"$title\" ay tinanggal.';
+  }
+
+  @override
+  String dugumuSilmekIstediginizeEminMisiniz(String title) {
+    return 'Sigurado ka bang gusto mong tanggalin ang node na \"$title\"?';
+  }
+
+  @override
+  String dunDateformathmformatdate(Object DateFormat) {
+    return 'Yesterday $DateFormat.Hm().format(date)';
+  }
+
+  @override
+  String get dunya => 'mundo';
+
+  @override
+  String get dunyayiDegistirenBirBulusla =>
+      'Sa isang imbensyon na nagpabago sa mundo';
+
+  @override
+  String get duration => 'Tagal';
+
+  @override
+  String durdurmaHatasiE(Object e) {
+    return 'Error sa paghinto: $e';
+  }
+
+  @override
+  String get durumLabel => 'Katayuan';
+
+  @override
+  String durumStatus(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get durumuAnalizEdipNeden =>
+      'Sinusuri ko ang sitwasyon at sinisikap kong unawain kung bakit';
+
+  @override
+  String get durumuDiplomatikCozmeyeCalisirim =>
+      'Susubukan kong lutasin ang sitwasyon sa diplomatikong paraan.';
+
+  @override
+  String get dusunceleriniTopluluklaPaylas =>
+      'Ibahagi ang iyong mga saloobin, teorya, o tanong sa komunidad...';
+
+  @override
+  String duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(
+      Object kLanguageNames) {
+    return 'Text ng Anunsyo ($kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
+  }
+
+  @override
+  String get duyuruSilindi => 'Ang anunsyo ay tinanggal.';
+
+  @override
+  String get duyurular => 'MGA ANUNSYO';
+
+  @override
+  String get duyuruyuSil => 'Tanggalin ang Anunsyo';
+
+  @override
+  String get eBasin => 'Pindutin ang .';
+
+  @override
+  String get eYukselterekNetGelirinizi =>
+      'Palakihin ang iyong netong kita ng 60% sa pamamagitan ng pagtaas';
+
+  @override
+  String get earlier => 'Kanina';
+
+  @override
+  String get earnFromWorksAndJoinEvents =>
+      'Kumita ng pera mula sa iyong mga gawa, taasan ang katayuan ng iyong may-akda at lumahok sa mga kaganapan.';
+
+  @override
+  String get earned => 'Nakuha';
+
+  @override
+  String get earnedBadges => 'Mga Nakuhang Badge';
+
+  @override
+  String get earnedcoins => 'earnedCoins';
+
+  @override
+  String get ecoCancellation => 'Pagkansela ng Eco';
+
+  @override
+  String get edebiEstetikYaziTipleri => 'Literary at Aesthetic Font';
+
+  @override
+  String get edebiyatinVeHayalGucunun =>
+      'Ang Digital na Daigdig ng Literatura at Imahinasyon';
+
+  @override
+  String get edit => 'I-edit';
+
+  @override
+  String get editAudioChapter => 'I-edit ang Kabanata';
+
+  @override
+  String get editChannel => 'I-edit ang Channel';
+
+  @override
+  String get editChannel1 => 'I-edit ang Channel';
+
+  @override
+  String get editChapter => 'I-edit ang Kabanata';
+
+  @override
+  String get editCharacter => 'I-edit ang Character';
+
+  @override
+  String get editComment => 'I-edit ang Komento';
+
+  @override
+  String get editEntry => 'I-edit ang Entry';
+
+  @override
+  String get editEvent => 'I-edit ang Kaganapan';
+
+  @override
+  String get editFaction => 'I-edit ang Faction';
+
+  @override
+  String get editFamilyMember => 'I-edit ang Miyembro';
+
+  @override
+  String get editMatchProfile => 'I-edit ang Profile ng Pagtutugma';
+
+  @override
+  String get editMessage => 'I-edit';
+
+  @override
+  String get editMetadata => 'I-edit ang Metadata';
+
+  @override
+  String get editNode => 'I-edit ang Node';
+
+  @override
+  String get editPackage => 'I-EDIT ANG PACKAGE';
+
+  @override
+  String get editPin => 'I-edit ang Pin';
+
+  @override
+  String get editPopupAnnouncement => 'I-edit ang Anunsyo';
+
+  @override
+  String get editProfile => 'I-EDIT ANG PROFILE';
+
+  @override
+  String get editProfileTitle => 'I-edit ang Profile';
+
+  @override
+  String get editRelation => 'I-edit ang Relasyon';
+
+  @override
+  String get editStoryAudienceStatus => 'Audience & status';
+
+  @override
+  String get editStoryCoverRecommended =>
+      'Inirerekomenda: 600x900px (2:3 ratio).';
+
+  @override
+  String get editStoryDetails => 'I-edit ang Mga Detalye ng Kwento';
+
+  @override
+  String get editStoryLanguageFormat => 'Ang wika & format';
+
+  @override
+  String get editStoryPopularTagsColon => 'Popular tags:';
+
+  @override
+  String get editStorySearchCategoryHint => 'Paghahanap ng kategorya...';
+
+  @override
+  String get editStorySelectedBadge => 'Napili';
+
+  @override
+  String get editStorySubtitleMeta => 'Ang cover, title, language & metadata';
+
+  @override
+  String get editorLoadError => 'Error sa pag-load ng editor';
+
+  @override
+  String get editorPicksActivate => 'I-activate';
+
+  @override
+  String get editorPicksAddList => 'Magdagdag ng Listahan';
+
+  @override
+  String editorPicksAddedSuccess(String title) {
+    return '\"$title\" idinagdag sa mga pinili ng editor!';
+  }
+
+  @override
+  String get editorPicksCancel => 'KANSELAHIN';
+
+  @override
+  String get editorPicksChangePriority => 'Baguhin ang Priyoridad';
+
+  @override
+  String get editorPicksCoverUrlLabel => 'Cover URL (opsyonal)';
+
+  @override
+  String get editorPicksCoverUrlShort => 'URL Cover Cover URL';
+
+  @override
+  String get editorPicksCreateButton => 'GUMAWA';
+
+  @override
+  String get editorPicksCreateNew => 'Lumikha ng Bago';
+
+  @override
+  String get editorPicksCreatedSuccess => 'Nagawa ang bagong pick!';
+
+  @override
+  String editorPicksCreatorSubtitle(String creator, int count) {
+    return '$creator• ${count}stories';
+  }
+
+  @override
+  String get editorPicksCuratorLabel => 'Pangalan ng Editor';
+
+  @override
+  String get editorPicksDeactivate => 'I-deactivate';
+
+  @override
+  String get editorPicksDefaultCurator => 'Mga Editor ng Codex';
+
+  @override
+  String get editorPicksDeleteButton => 'I-DELETE';
+
+  @override
+  String editorPicksDeleteConfirm(String title) {
+    return 'Ang \"$title\" ay tatanggalin. Sigurado ka ba?';
+  }
+
+  @override
+  String get editorPicksDeleteLabel => 'Tanggalin';
+
+  @override
+  String get editorPicksDeleteTitle => 'Tanggalin ang Pick';
+
+  @override
+  String get editorPicksEdit => 'I-edit';
+
+  @override
+  String get editorPicksEditTitle => 'I-edit ang Pick';
+
+  @override
+  String get editorPicksGetStarted =>
+      'Magsimula sa \"Magdagdag ng Listahan\" o \"Gumawa ng Bago\"';
+
+  @override
+  String get editorPicksImportPublicLists =>
+      'Mag-import ng mga Pampublikong Listahan';
+
+  @override
+  String get editorPicksManagement => 'Pamamahala ng Mga Pinili ng Editor';
+
+  @override
+  String get editorPicksNewPickTitle => 'Bagong Pinili ng Editor';
+
+  @override
+  String get editorPicksNoPublicLists =>
+      'Walang nakitang pampublikong listahan ng babasahin';
+
+  @override
+  String get editorPicksNoneYet => 'Wala pang napiling editor';
+
+  @override
+  String get editorPicksPriorityHint => 'Priyoridad (mas mataas = tuktok)';
+
+  @override
+  String get editorPicksSave => 'MAGTIPID';
+
+  @override
+  String get editorPicksSectionTitle => 'Mga Pinili ng Editor';
+
+  @override
+  String get editorPicksShowOnHome => 'Ipakita sa Home';
+
+  @override
+  String get editorPicksShowOnHomeSubtitle =>
+      'Kapag naka-off ang feature na ito, hindi lalabas ang mga pick sa home page.';
+
+  @override
+  String editorPicksStoryCount(int count) {
+    return '$count kwento';
+  }
+
+  @override
+  String get editorPicksTagsHint => 'romantiko, pakikipagsapalaran';
+
+  @override
+  String get editorPicksTagsLabel => 'Mga Tag (pinaghihiwalay ng kuwit)';
+
+  @override
+  String get editorPicksTagsShortLabel => 'Mga tag (kuwit)';
+
+  @override
+  String get editorPicksTitleHint => 'Para sa Tag-ulan...';
+
+  @override
+  String get editorPicksTitleLabel => 'Pamagat';
+
+  @override
+  String get editorPicksUnknown => 'Hindi alam';
+
+  @override
+  String get editorPicksUnnamed => 'Walang pangalan';
+
+  @override
+  String get editorPicksUntitled => 'Walang pamagat';
+
+  @override
+  String get editorPicksUpdateButton => 'I-UPDATE';
+
+  @override
+  String editorYuklemeHatasiE(Object e) {
+    return 'Error sa paglo-load ng editor: $e';
+  }
+
+  @override
+  String get editorsChoice => 'PAGPILI NG EDITOR';
+
+  @override
+  String get editorsChoiceAction => 'Pinili ng Editor';
+
+  @override
+  String get editorsChoiceDesc => 'Dapat basahin, tiyak na tingnan';
+
+  @override
+  String get editorunSeckileri => 'Mga Pinili ng Editor';
+
+  @override
+  String get editorunVitrini => 'SHOWCASE NG EDITOR';
+
+  @override
+  String get efektlerUygulaniyor => 'Inilapat ang mga epekto...';
+
+  @override
+  String get effectAdded => 'Idinagdag ang Epekto';
+
+  @override
+  String get effectBirds => 'Mga ibon';
+
+  @override
+  String get effectCity => 'lungsod';
+
+  @override
+  String get effectCrowd => 'karamihan ng tao';
+
+  @override
+  String get effectDoor => 'Pagbukas ng Pinto';
+
+  @override
+  String get effectFire => 'Sunog';
+
+  @override
+  String get effectFootsteps => 'Mga yabag';
+
+  @override
+  String get effectForest => 'kagubatan';
+
+  @override
+  String get effectGlass => 'Pagbasag ng Salamin';
+
+  @override
+  String get effectHappy => 'Masaya';
+
+  @override
+  String get effectHorror => 'Horror';
+
+  @override
+  String get effectKnock => 'Kumakatok ng Pinto';
+
+  @override
+  String get effectOcean => 'Mga Alon sa Karagatan';
+
+  @override
+  String get effectPiano => 'Piano';
+
+  @override
+  String get effectRain => 'Ulan';
+
+  @override
+  String get effectRomantic => 'Romantiko';
+
+  @override
+  String get effectSad => 'Malungkot';
+
+  @override
+  String get effectSuspense => 'Suspense';
+
+  @override
+  String get effectThunder => 'Kulog';
+
+  @override
+  String get effectWind => 'Hangin';
+
+  @override
+  String effectsCount(int count) {
+    return '$count mga epekto';
+  }
+
+  @override
+  String get efsaneOlarakHatirlananBir =>
+      'Sa isang bayani na naaalala bilang isang alamat';
+
+  @override
+  String get egik => 'Slanted lettering';
+
+  @override
+  String eklenenWidgetcurrenteffectslength(Object widget) {
+    return 'Added: $widget.currentEffects!.length';
+  }
+
+  @override
+  String get eksik => 'Nawawala';
+
+  @override
+  String get elaraYilmaz => 'Elara yilmaz';
+
+  @override
+  String get ellerSerbestAkilliKaydirma =>
+      'Hands-free smart scrolling na walang kamay';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get emailAdresineBirDogrulama =>
+      'Nagpadala kami ng link ng pagpapatunay sa email. Pakisuri ang iyong inbox (at spam) at mag-click sa link.';
+
+  @override
+  String get emailAlreadyInUse => 'Ginagamit na ang email.';
+
+  @override
+  String get emailDeVerificacoReenviado =>
+      'Verification email resent. check mo ang iyong inbox.';
+
+  @override
+  String get emelKadin => 'Emel (Babae)';
+
+  @override
+  String get emojiEkleHizliDokun => 'Magdagdag ng Emoji (Quick Tap):';
+
+  @override
+  String get empatiVeSefkat => 'Empatiya at pakikiramay';
+
+  @override
+  String get emptyDownloads => 'Wala pang na-download na kwento.';
+
+  @override
+  String get emptyFollowing => 'Walang laman ang sumusunod na feed.';
+
+  @override
+  String get emptyLibrary =>
+      'Walang laman ang library. Magdagdag ng mga bagong kwento mula sa Explore.';
+
+  @override
+  String get emptyReadingList => 'Walang laman ang reading list na ito';
+
+  @override
+  String get enAktifAksam => 'Pinaka Aktibo: Gabi';
+
+  @override
+  String get enAktifKullanicilarOkuma =>
+      '⏱️ PINAKA AKTIBONG USER at ORAS NG PAGBASA';
+
+  @override
+  String get enCokBegeniAlan => 'PINAKA GUSTO NG MGA AUTHOR';
+
+  @override
+  String get enCokBegenilen => 'Pinaka Nagustuhan';
+
+  @override
+  String get enCokBegenilenler => 'PINAKA GUSTO';
+
+  @override
+  String get enCokOkunan => 'Karamihan Nabasa';
+
+  @override
+  String get enCokOkunan10 => 'Nangungunang 10 Pinakamaraming Nabasang Kwento';
+
+  @override
+  String get enCokOkunan10Hikaye =>
+      'Nangungunang 10 Pinakamaraming Nabasang Kwento';
+
+  @override
+  String get enCokOkunanlar => 'PINAKABASA';
+
+  @override
+  String get enCokTakipciliYazarlar => 'PINAKASINUSUNOD NA MGA AUTHOR';
+
+  @override
+  String get enCokYorumAlan => 'MGA MAY-AKDA NA MAY PINAKARAMING COMMENTS';
+
+  @override
+  String get enCokYorumlananlar => 'PINAKA-COMMENTED';
+
+  @override
+  String get enFazla2Secenek => 'Pinakamataas na 2 pagpipilian';
+
+  @override
+  String get enKaliteliGorunumIcin =>
+      'Para sa pinakamahusay na kalidad ng view, inirerekomenda namin ang pagpili ng larawang may 1:1 ratio (Kuwadrado) at hindi bababa sa 1080x1080px ang laki.';
+
+  @override
+  String get enPopuler => 'Pinakasikat';
+
+  @override
+  String get enYeni => 'Pinakabago';
+
+  @override
+  String get endNode => 'Tapusin ang Node';
+
+  @override
+  String get endOfChapter => 'Katapusan ng kabanata';
+
+  @override
+  String get endOfChapterPollDesc =>
+      'Maaaring bumoto ang mga mambabasa sa mga pagpipilian ng kwento sa dulo ng kabanata.';
+
+  @override
+  String get endOfChapterPollTitle =>
+      'Poll ng Pagpapasya / Hula sa Dulo ng Kabanata';
+
+  @override
+  String get endPoints => 'Mga Punto ng Pagtatapos';
+
+  @override
+  String get ended => 'NATAPOS';
+
+  @override
+  String get engagementScore => 'Iskor ng Pakikipag-ugnayan';
+
+  @override
+  String get engellediginizKullanicilariListeleyinVe =>
+      'Ilista at pamahalaan ang mga user na iyong na-block.';
+
+  @override
+  String get engellemekIstediginizKullanicininProfil =>
+      'Pumunta sa pahina ng profile ng user na gusto mong i-block at mula sa menu';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get enterListNameHint => 'Ipasok ang pangalan ng listahan...';
+
+  @override
+  String get enterPasswordConfirm =>
+      'Mangyaring ipasok ang password upang kumpirmahin.';
+
+  @override
+  String enterRoomPassword(String roomName) {
+    return 'Ilagay ang Password para sa #$roomName';
+  }
+
+  @override
+  String get enterScriptHint => 'Ipasok ang Script Hint';
+
+  @override
+  String get enterUsername => 'Ipasok ang username';
+
+  @override
+  String get enterValidUrl => 'Mangyaring magpasok ng wastong URL.';
+
+  @override
+  String get enviamosUmLinkDe =>
+      'Nagpadala kami ng isang verification link sa iyong email. check ang iyong inbox (at spam folder) at i-click ang link.';
+
+  @override
+  String get epikDunyalar => 'Mga Epikong Mundo';
+
+  @override
+  String get episodesNarratedByMasters =>
+      'Mga episode na maaari mong pakinggan mula sa mga master voice actor';
+
+  @override
+  String get epostaBasariylaDogrulandi => 'Matagumpay na na-verify ang email!';
+
+  @override
+  String get epostaGonder => 'Magpadala ng Email';
+
+  @override
+  String get epostaHenuzDogrulanmamisLutfen =>
+      'Hindi pa nabe-verify ang email. Paki-click ang link sa iyong inbox.';
+
+  @override
+  String get epostamiDogruladim => 'Na-verify Ko ang Aking Email';
+
+  @override
+  String get epostaniziDogrulayin => 'I-verify ang Iyong Email';
+
+  @override
+  String get epostayiGelenKutunuzdaGoremiyorsaniz =>
+      'Kung hindi mo makita ang email sa iyong inbox, pakitingnan ang iyong **Spam** na folder.';
+
+  @override
+  String get equalizer => 'Equalizer';
+
+  @override
+  String get erisimi => 'access access';
+
+  @override
+  String error(String errorMessage) {
+    return 'Error: $errorMessage';
+  }
+
+  @override
+  String errorFetchingProfileE(Object e) {
+    return 'Error sa pagkuha ng profile: $e';
+  }
+
+  @override
+  String get errorGeneric => 'Error';
+
+  @override
+  String get errorLoadingContent => 'Error sa paglo-load ng content.';
+
+  @override
+  String errorLoadingUserProfile(Object e) {
+    return '❌ Error sa paglo-load ng profile ng user: $e';
+  }
+
+  @override
+  String errorOccurred(String error) {
+    return 'Nagkaroon ng error: $error';
+  }
+
+  @override
+  String errorSavingCompleteProfile(Object e) {
+    return 'Error sa pag-save ng kumpletong profile: $e';
+  }
+
+  @override
+  String errorSyncingUserProfile(Object e) {
+    return '❌ Error sa pag-sync ng profile ng user: $e';
+  }
+
+  @override
+  String errorUserProfileE(Object e) {
+    return 'Error sa profile ng user: $e';
+  }
+
+  @override
+  String get eserUcretlendirmeAyarlari =>
+      'Mga Setting ng Pagpepresyo sa Trabaho';
+
+  @override
+  String get eserUcretlendirmesi => 'Pagpepresyo sa Trabaho';
+
+  @override
+  String get eserlerinizdenKazancEldeEdin =>
+      'Kumita ng pera mula sa iyong mga gawa, taasan ang katayuan ng iyong may-akda at lumahok sa mga kaganapan.';
+
+  @override
+  String get eserlerinizdenKazancEldeEdinYazarStatunuzu =>
+      'Kumita mula sa iyong mga gawa, i-upgrade ang iyong katayuan ng may-akda at sumali sa mga kaganapan.';
+
+  @override
+  String get esi => 'asawa';
+
+  @override
+  String get estetikOkumaTemalari => 'Mga Tema ng Aesthetic na Pagbasa';
+
+  @override
+  String get estetikOkumaTemalariPastel =>
+      'Aesthetic Reading Theme at Pastel Mode';
+
+  @override
+  String get esyazar => 'Kasamang May-akda';
+
+  @override
+  String get etiketEkleHint =>
+      'Magdagdag ng mga tag (hal. #fantasy, #characters)...';
+
+  @override
+  String get etiketYazipEnter => 'Mag-type ng tag at Enter';
+
+  @override
+  String get etiketYazipEnterBasin => 'Mag-type ng tag at pindutin ang Enter';
+
+  @override
+  String get etiketler => 'MGA TAGS';
+
+  @override
+  String get etkilesim => 'INTERAKSIYON';
+
+  @override
+  String get eventHint => 'Hint ng Kaganapan';
+
+  @override
+  String get everyone => 'lahat';
+
+  @override
+  String get evet => 'Oo';
+
+  @override
+  String get evetOkumaEkraninda => 'Oo! Sa screen ng pagbabasa';
+
+  @override
+  String get evetYazarOlarakBolumlerinize =>
+      'Oo! Bilang isang may-akda, maaari kang magdagdag ng mga tala ng boses sa iyong mga kabanata. Maaaring makinig ang mga mambabasa sa voice note ng may-akda habang binabasa ang kabanata. Ang tampok na ito ay nagpapatibay sa ugnayan ng mambabasa-manunulat.';
+
+  @override
+  String get evrenTasarimi => 'Pagbuo ng Mundo';
+
+  @override
+  String get evreninSonKiyisindaDurdugumda =>
+      'Nang tumayo ako sa huling gilid ng uniberso, wala nang natitira pang lingunin.';
+
+  @override
+  String get evreninSonKiyisindaDurdugumda1 =>
+      'Nang tumayo ako sa huling gilid ng uniberso, wala nang natitira pang lingunin. Isang bulong lang at nagniningning na alaala.';
+
+  @override
+  String get example1WeekEarly =>
+      'Halimbawa: 1 linggong maagang pag-access sa mga kabanata, mga karapatan sa pagpapangalan ng karakter...';
+
+  @override
+  String get exclusiveSeriesOnlyOnCodex =>
+      'Eksklusibong serye na mababasa mo lang sa Codex';
+
+  @override
+  String get exitRecordingMessage => 'Lumabas sa Pagre-record ng Mensahe';
+
+  @override
+  String get exitRecordingTitle => 'Lumabas sa Pagre-record';
+
+  @override
+  String get expenseHeader => 'Ang mga gastos';
+
+  @override
+  String get explore => 'Galugarin';
+
+  @override
+  String get exploreStoryWorld => 'I-explore ang Story World';
+
+  @override
+  String get exploreSubtitle => 'Tuklasin ang mga kwento, uniberso at may-akda';
+
+  @override
+  String get exploreTab => 'MAG-EXPLORE';
+
+  @override
+  String get exploreWorld => 'Galugarin ang Mundo';
+
+  @override
+  String get explorer => 'EXPLORER';
+
+  @override
+  String get factionColor => 'Kulay';
+
+  @override
+  String get factionDescription => 'Paglalarawan';
+
+  @override
+  String get factionInfluence => 'Impluwensya';
+
+  @override
+  String get factionInfluenceLabel => 'Impluwensya';
+
+  @override
+  String factionInfluencePercent(String value) {
+    return 'Impluwensiya: $value%';
+  }
+
+  @override
+  String get factionLeader => 'Pinuno ng paksyon';
+
+  @override
+  String factionLeaderName(String name) {
+    return 'Pinuno: $name';
+  }
+
+  @override
+  String get factionLeaderRole => 'Pinuno';
+
+  @override
+  String get factionMembers => 'Mga miyembro';
+
+  @override
+  String get factionMotto => 'Ang motto ay';
+
+  @override
+  String get factionMottoHint => 'Hal: Ang pagkakaisa ay lakas...';
+
+  @override
+  String get factionName => 'Pangalan ng pangkat';
+
+  @override
+  String get factionNoLeader => 'Walang Pinuno';
+
+  @override
+  String get factionNoLeaderSelected => 'Walang Pinili na Pinuno';
+
+  @override
+  String get factionNoMembers => 'Wala pang miyembro sa paksyon na ito.';
+
+  @override
+  String get factionPower => 'kapangyarihan';
+
+  @override
+  String get factionPowerInfluence =>
+      'Mga Halaga ng Kapangyarihan at Impluwensiya';
+
+  @override
+  String get factionPowerLabel => 'kapangyarihan';
+
+  @override
+  String factionPowerPercent(String value) {
+    return 'Lakas ng paksyon: $value%';
+  }
+
+  @override
+  String get factionsTab => 'Mga paksyon';
+
+  @override
+  String get fadeEffects => 'Fade effects';
+
+  @override
+  String failedToFetchUser(Object e) {
+    return 'Nabigong kunin ang counter ng user sa CompleteProfileScreen: $e';
+  }
+
+  @override
+  String failedToUpdateUser(Object e) {
+    return 'Nabigong i-update ang counter ng user sa CompleteProfileScreen: $e';
+  }
+
+  @override
+  String get familyFounder => 'Tagapagtatag ng Pamilya';
 
   @override
   String get familyTreeCreated => 'Nagawa ang family tree.';
 
   @override
-  String get selectNone => 'Wala (Root Ancestor)';
+  String get familyTreeDeleteConfirm =>
+      'Sigurado ka bang gusto mong tanggalin ang family tree na ito at ang lahat ng miyembro nito?';
 
   @override
-  String get founderLabel => 'Tagapagtatag';
+  String get familyTreeName => 'Pangalan ng Pamilya';
 
   @override
-  String get swipeUpDiscover => 'Mag-swipe pataas para matuklasan';
+  String get familyTreeNameHint => 'hal. Pamilya Crawley';
 
   @override
-  String get postSaved => 'Na-save ang post!';
+  String get familyTreeTab => 'Family tree';
 
   @override
-  String get postUnsaved => 'Inalis ang post mula sa na-save.';
+  String get fanficBadge => 'Fan fiction ang mga ito';
 
   @override
-  String dailySwipesRemaining(int count) {
-    return 'Pang-araw-araw na Pag-swipe Pakaliwa: $count';
+  String get fanficCreateLabel => 'Fan fiction ba ito?';
+
+  @override
+  String get fanficLabel => 'Fan fiction ang mga ito';
+
+  @override
+  String get fanficOriginalStory => 'Orihinal na Kwento';
+
+  @override
+  String get fanficSelectOriginal => 'Piliin ang orihinal na kuwento';
+
+  @override
+  String get farkliHesaplaGirisYap =>
+      'Mag-log In/Mag-log Out Gamit ang Iba\'t ibang Account';
+
+  @override
+  String get fastUploadStarted => 'Nagsimula ang mabilis na pag-upload...';
+
+  @override
+  String get favGenre => 'Paboritong Genre';
+
+  @override
+  String get favGenres => 'MGA PABORITO NA GENRE';
+
+  @override
+  String get favGenresMax5 => 'Mga paboritong genre';
+
+  @override
+  String get favoriRepligimOldu => 'Naging paborito kong linya';
+
+  @override
+  String get favoriteBook => 'Paboritong Aklat';
+
+  @override
+  String get favoriteBooks => 'Mga paboritong libro';
+
+  @override
+  String fcmListenerHatasiE(Object e) {
+    return 'Error sa tagapakinig ng FCM: $e';
   }
 
   @override
-  String get matchEveryone => 'lahat';
+  String get featureRequest => 'Kahilingan sa Tampok';
 
   @override
-  String sharedInterestWithEmoji(String genre, String emoji) {
-    return 'Nakabahaging Interes: $genre $genre';
+  String get featuredCollections => 'Mga Itinatampok na Koleksyon';
+
+  @override
+  String get featuredLimitError =>
+      'PWEDE KA LANG MAGDAGDAG NG 5 BOOKS TO SHOWCASE.';
+
+  @override
+  String get featuresSection => 'MGA TAMPOK';
+
+  @override
+  String get feedForYouTab => 'Para sa iyo';
+
+  @override
+  String get feedbackError =>
+      'Hindi maipadala ang feedback. Pakisubukang muli mamaya.';
+
+  @override
+  String get feedbackHint => 'Isulat ang iyong feedback dito...';
+
+  @override
+  String get feedbackPlaceholder => 'Magsulat ng error, mungkahi o reklamo...';
+
+  @override
+  String get feedbackSent => 'Naipadala na ang mensahe!';
+
+  @override
+  String get feedbackSentSuccess =>
+      'Ang iyong feedback ay matagumpay na naipadala. salamat po!';
+
+  @override
+  String get feedbackSubtitle => 'Nais naming marinig mula sa iyo!';
+
+  @override
+  String get feedbackTitle => 'Ang feedback ay';
+
+  @override
+  String get feedbackTypeLabel => 'Uri ng Feedback';
+
+  @override
+  String get feedbackTypeRequired => 'Kinakailangan ang uri ng feedback.';
+
+  @override
+  String get female => 'Babae';
+
+  @override
+  String get fileMessage => 'file';
+
+  @override
+  String get fillAllFields => 'Mangyaring punan ang lahat ng mga patlang.';
+
+  @override
+  String get filter => 'Salain';
+
+  @override
+  String get filters => 'MGA FILTER';
+
+  @override
+  String get finansMagaza => 'PANANALAPI at TINDAHAN';
+
+  @override
+  String get finansalGelirPipeline => 'PINANCIAL INCOME PIPELINE';
+
+  @override
+  String get finish => 'Tapusin';
+
+  @override
+  String get finishAction => 'Tapusin';
+
+  @override
+  String get firebaseBaslatilamadiAuthAtlaniyor =>
+      'Nabigong simulan ang Firebase - Nilaktawan ang Auth';
+
+  @override
+  String get firstAppearance => 'Unang Pagpapakita';
+
+  @override
+  String get firstAppearanceHint => 'Hal: Kabanata 3';
+
+  @override
+  String get firstChapter => 'Kabanata 1';
+
+  @override
+  String get firstNarrationPrompt => 'I-record ang unang audiobook!';
+
+  @override
+  String get firstStep => 'Unang Hakbang';
+
+  @override
+  String get firstStepDesc => 'Nai-publish ang unang kuwento';
+
+  @override
+  String get firstVoiceNotePrompt => 'Iwanan ang unang voice note!';
+
+  @override
+  String get firstappearance => 'firstAppearance';
+
+  @override
+  String get firtinaHerSeyiYok =>
+      'Sinira ng bagyo ang lahat. Ikaw na ngayon ang bagong pinuno ng islang ito...';
+
+  @override
+  String get fixData => 'AYUSIN ANG KANILANG DATA (Magdagdag ng Mga Keyword)';
+
+  @override
+  String get fixGrammar => 'Ayusin ang Grammar at Daloy';
+
+  @override
+  String get fixingData => 'Inaayos ang data... Mangyaring maghintay.';
+
+  @override
+  String get fiyat => 'Ang presyo (\\)';
+
+  @override
+  String get fiyatCurrencysym => 'Price (currencysym)';
+
+  @override
+  String fiyatCurrencysym1(String currencySym) {
+    return 'Presyo ($currencySym)';
   }
 
   @override
-  String get sharedFictionTaste => 'Nakabahaging Fiction Taste ✍️';
+  String get fiyatUsd => 'Presyo (\$ USD)';
 
   @override
-  String get authorCompatibility => 'Pagkakatugma ng May-akda ✨';
+  String get fiyatlandirmaAyarlariniDuzenlemekIcin =>
+      'Upang i-edit ang mga setting ng pagpepresyo, dapat ay nai-publish mo muna ang isang bayad na orihinal na gawa mula sa portal ng may-akda.';
 
   @override
-  String get itsAMatch => 'IT\'S A MATCH! 🎉';
+  String get fiyatlandirmaGuncellendi =>
+      'Matagumpay na na-update ang pagpepresyo! 🎉';
 
   @override
-  String get icebreakerPrompt =>
-      'Icebreaker: Tanungin sila:\n\"Ano ang higit na nagbibigay inspirasyon sa iyo kapag nagsusulat?\" ✍️';
-
-  @override
-  String get addBook => 'Magdagdag ng Aklat';
-
-  @override
-  String get matchProfilePreviewReason => 'Preview ng Profile ✨';
-
-  @override
-  String get profileDefaultName => 'Pangalan';
-
-  @override
-  String get genrePsychology => 'Sikolohiya';
-
-  @override
-  String get genrePersonalGrowth => 'Personal na Paglago';
-
-  @override
-  String get focusModeTitle => 'Focus Mode (Pomodoro)';
-
-  @override
-  String get focusModeTooltip => 'Focus Mode (Pomodoro)';
-
-  @override
-  String get focusModeDescription =>
-      'Itakda ang iyong oras ng pagbabasa at manatiling nakatutok. Kikita ka ng 25 XP kapag tapos na ang oras!';
+  String get focusModeClose => 'Isara';
 
   @override
   String get focusModeComplete =>
@@ -6610,7 +5828,13 @@ class AppLocalizationsFil extends AppLocalizations {
   String get focusModeCongrats => 'Binabati kita!';
 
   @override
-  String get focusModeClose => 'Isara';
+  String get focusModeDescription =>
+      'Itakda ang iyong oras ng pagbabasa at manatiling nakatutok. Kikita ka ng 25 XP kapag tapos na ang oras!';
+
+  @override
+  String focusModeMinutes(int minutes) {
+    return '${minutes}Min';
+  }
 
   @override
   String get focusModePause => 'I-pause';
@@ -6625,2527 +5849,43 @@ class AppLocalizationsFil extends AppLocalizations {
   String get focusModeTestLabel => '10 Seg (Test Mode)';
 
   @override
-  String focusModeMinutes(int minutes) {
-    return '$minutes Min';
-  }
+  String get focusModeTitle => 'Focus mode (pomodoro)';
 
   @override
-  String get messagesTab => 'Mga mensahe';
+  String get focusModeTooltip => 'Focus mode (pomodoro)';
 
   @override
-  String get newDiscussion => 'BAGONG TALAKAYAN';
+  String get follow => 'Sundin';
 
   @override
-  String get filters => 'MGA FILTER';
+  String get followAction => 'Sundin ang may-akda na ito';
 
   @override
-  String get allPosts => 'Lahat ng Post';
+  String get followDeviceSetting => 'Sundin ang setting ng device';
 
   @override
-  String get popularTopics => 'Mga Popular na Paksa';
+  String get followers => 'mga tagasubaybay';
 
   @override
-  String get myPosts => 'Aking Mga Post';
+  String get following => 'Sumusunod';
 
   @override
-  String get communityFeed => 'Feed ng Komunidad';
+  String get followingFeed => 'Sumusunod';
 
   @override
-  String get searchDiscussionsHint => 'Maghanap ng mga talakayan...';
+  String get followingStatus => 'Sinusundan';
 
   @override
-  String get popupAnnouncements => 'Mga Popup na Anunsyo';
+  String get fontSize => 'Laki ng Font';
 
   @override
-  String get popupAnnouncementsDesc =>
-      'Pamahalaan ang mga popup ng custom na anunsyo na ipinapakita sa mga user sa paglulunsad ng app at web.';
+  String get fontType => 'Uri ng Font';
 
   @override
-  String get newPopupAnnouncement => 'Bagong Popup Announcement';
+  String get formatInteractive => 'Interactive na Kwento';
 
   @override
-  String get editPopupAnnouncement => 'I-edit ang Anunsyo';
-
-  @override
-  String get popupTitle => 'Pamagat ng Anunsyo';
-
-  @override
-  String get popupMessage => 'Mensahe ng Anunsyo';
-
-  @override
-  String get popupImageUrl => 'URL ng Larawan ng Banner (Opsyonal)';
-
-  @override
-  String get popupButtonText => 'Teksto ng Pindutan';
-
-  @override
-  String get popupActionUrl => 'Link ng Aksyon (URL - Opsyonal)';
-
-  @override
-  String get popupActiveDays => 'Tagal ng Display';
-
-  @override
-  String get popupPlatform => 'Target na Platform';
-
-  @override
-  String get popupAllPlatforms => 'Lahat ng Platform';
-
-  @override
-  String get popupOnlyMobile => 'Mobile lang';
-
-  @override
-  String get popupOnlyWeb => 'Lamang Web';
-
-  @override
-  String get popupPublishNow => 'I-publish Ngayon';
-
-  @override
-  String get popupAutoTranslateAll => 'Isalin sa Lahat ng Wika';
-
-  @override
-  String get popupAutoTranslateSuccess =>
-      '✨ Matagumpay na awtomatikong naisalin sa 13 wika! Suriin ang mga tab upang suriin.';
-
-  @override
-  String get popupPreview => 'Silipin';
-
-  @override
-  String get popupPreviewMode => 'Preview Mode (Admin Test)';
-
-  @override
-  String get popupStatistics => 'Mga istatistika';
-
-  @override
-  String get popupViews => 'Mga view';
-
-  @override
-  String get popupClicks => 'Mga pag-click';
-
-  @override
-  String get popupCtr => 'Click-Through Rate (CTR)';
-
-  @override
-  String get popupRemainingDays => 'Natitirang Tagal';
-
-  @override
-  String get popupUnlimited => 'Walang limitasyon / Walang Katiyakan';
-
-  @override
-  String get popupResetStats => 'I-reset ang Mga Istatistika';
-
-  @override
-  String get popupDeleteConfirm =>
-      'Sigurado ka bang gusto mong tanggalin ang anunsyo na ito?';
-
-  @override
-  String get popupResetStatsConfirm =>
-      'Sigurado ka bang gusto mong i-reset ang mga istatistikal na counter?';
-
-  @override
-  String get popupNoAnnouncements =>
-      'Wala pang naidagdag na mga anunsyo ng popup.';
-
-  @override
-  String get popupInspectNow => 'Siyasatin Ngayon';
-
-  @override
-  String get subscriptionMobileOnlyNotice =>
-      'Upang mag-subscribe sa may-akda at ma-access ang premium na nilalaman, mangyaring gamitin ang Codex mobile app.';
-
-  @override
-  String get subscriptionRequiredNotice =>
-      'Ang aplikasyon sa subscription ay hindi naaprubahan o aktibo.';
-
-  @override
-  String get directMessages => 'Mga Direktang Mensahe';
-
-  @override
-  String get selectChatToStart =>
-      'Pumili ng isang pag-uusap mula sa listahan upang simulan ang pakikipag-chat.';
-
-  @override
-  String get searchChats => 'Maghanap ng mga chat o user...';
-
-  @override
-  String get typeYourMessage => 'Mag-type ng mensahe...';
-
-  @override
-  String get onlineNow => 'Online';
-
-  @override
-  String get adminPortal => 'Codex Admin Portal';
-
-  @override
-  String get adminPortalSubtitle =>
-      'Kumpletuhin ang system, content, at user management center';
-
-  @override
-  String get creativeCommons => '';
-
-  @override
-  String get hikayeyiSil => 'Tanggalin ang Kwento';
-
-  @override
-  String get kullanicilarinCihazDilineGore =>
-      'Nagpapadala ito ng mga notification ng emoji flower ayon sa wika ng device ng mga user.';
-
-  @override
-  String get profilBasariylaTamamlandi =>
-      'Matagumpay na nakumpleto ang profile!';
-
-  @override
-  String get yetkisizErisim => '⛔ HINDI AUTHORIZED ACCESS';
-
-  @override
-  String get yeniHikayeBaslat => 'Magsimula ng Bagong Kwento';
-
-  @override
-  String get profilinizinUstKismindaGorunecek =>
-      'Malaking larawan na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
-
-  @override
-  String get countKullaniciyaBildirimGonderildi =>
-      '✅ Ipinadala ang abiso upang mabilang ang gumagamit!';
-
-  @override
-  String get buHikayeYetiskinIcerik =>
-      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
-
-  @override
-  String get gider => 'GASTOS';
-
-  @override
-  String get dugumKaydedildi => 'Ang node ay nai-save.';
-
-  @override
-  String get str1Bolum => '1 episode';
-
-  @override
-  String get yeniBolumYaz => 'Sumulat ng Bagong Kabanata';
-
-  @override
-  String get hikayeYayinlansinMi => 'I-publish ang Kwento?';
-
-  @override
-  String get kanalBulunamadi => 'Hindi nahanap ang channel.';
-
-  @override
-  String get str7Gun1Hafta => '7 Araw (1 Linggo)';
-
-  @override
-  String get hataNexterror => 'Error: next.error';
-
-  @override
-  String get paraKazanmaSatinAlma =>
-      'Kumita ng pera, pagbili at mga responsibilidad';
-
-  @override
-  String get istatistiklerSifirlandi => 'Na-reset ang mga istatistika.';
-
-  @override
-  String get henuzYorumYoknilkYorumu =>
-      'Wala pang komento.\\nMauna kang magkomento!';
-
-  @override
-  String get ellerSerbestAkilliKaydirma => 'Hands-Free Smart Scrolling';
-
-  @override
-  String get bolumBasligiYazin => 'Sumulat ng Pamagat ng Seksyon...';
-
-  @override
-  String get hikayeyiSil1 => 'I-DELETE ANG STORY';
-
-  @override
-  String get bosBolumEkle => 'Magdagdag ng Walang Lamang Seksyon';
-
-  @override
-  String get kendiHikayenizeHediyeGonderemezsiniz =>
-      'Hindi ka maaaring magpadala ng mga regalo sa iyong sariling kuwento!';
-
-  @override
-  String get ortalamaOkumaSuresi => 'AVERAGE NA ORAS NG PAGBASA';
-
-  @override
-  String get kapakFotografiGuncellendi => 'Na-update ang cover photo!';
-
-  @override
-  String get buHikayeIcinHediye =>
-      'Ang tampok na pagpapadala ng regalo ay hindi aktibo para sa kuwentong ito.';
-
-  @override
-  String get henuzTartismaBulunmuyor => 'Wala pang diskusyon.';
-
-  @override
-  String get girisYapmalisiniz => 'Dapat kang mag-log in.';
-
-  @override
-  String get sihirbazMaceraniziHazirladi =>
-      'Inihanda ng wizard ang iyong pakikipagsapalaran!';
-
-  @override
-  String get magazaUrunIdSku => 'Store Product ID (SKU)';
-
-  @override
-  String get tumKullanicilaraBildirimGonder =>
-      'MAGPADALA NG NOTIFICATION SA LAHAT NG USER';
-
-  @override
-  String get bolumleriYonet => 'Pamahalaan ang mga Seksyon';
-
-  @override
-  String get girisYapmanizGerekiyor => 'Kailangan mong mag-log in';
-
-  @override
-  String get dugumEkledikcenyolHaritasiOtomatik =>
-      'Habang nagdaragdag ka ng mga node, awtomatikong malilikha ang road map.';
-
-  @override
-  String get islemYapiliyor => 'Kasalukuyang Transaksyon...';
-
-  @override
-  String get ulkeDagilimi => '🌍 PAHAGI NG BANSA';
-
-  @override
-  String get tarihformatdatedata => 'DATE: _formatDate(data[';
-
-  @override
-  String get metinKopyalandi => 'Kinopya ang text';
-
-  @override
-  String get secenekI1Orn => 'Opsyon i + 1 (Hal: Lumipat pakaliwa)';
-
-  @override
-  String get profilFotografi => 'Larawan sa Profile';
-
-  @override
-  String get sonGuncellenen => 'Huling Na-update';
-
-  @override
-  String get sesDosyasiBasariylaYuklendi =>
-      'Matagumpay na na-upload ang audio file.';
-
-  @override
-  String get buyut => 'palakihin';
-
-  @override
-  String get hikayeBasariylaSilindi => 'Ang kwento ay matagumpay na natanggal.';
-
-  @override
-  String get henuzKullaniciDilVerisi => 'Wala pang data ng user language.';
-
-  @override
-  String get codexYoneticiKonsolu => 'Codex Admin Console';
-
-  @override
-  String get str30Gun1Ay => '30 Araw (1 Buwan)';
-
-  @override
-  String get sesEsleme => 'Voice Matching';
-
-  @override
-  String get pleaseSelectAChannel => 'Mangyaring pumili ng larawan ng channel';
-
-  @override
-  String get coinMiktari => 'HALAGA NG BARYA';
-
-  @override
-  String get siralamayiGuncelle => 'I-update ang Ranking';
-
-  @override
-  String get str2026CodexTumHaklari =>
-      '© 2026 Codex. Lahat ng karapatan ay nakalaan.';
-
-  @override
-  String get oyunuzBasariylaKaydedildiHikayenin =>
-      'Ang iyong boto ay matagumpay na nairehistro! Ang kapalaran ng kuwento ay tinutukoy.';
-
-  @override
-  String get gelir => 'KITA';
-
-  @override
-  String get birMesajYazinGondermek =>
-      'Mag-type ng mensahe... (Enter para ipadala, Shift+Enter para sa bagong linya)';
-
-  @override
-  String get hesapGuvenligiVeKullanici =>
-      'Pamahalaan ang seguridad ng iyong account at mga kagustuhan ng user.';
-
-  @override
-  String get profilFotografiGuncellendi => 'Na-update ang larawan sa profile!';
-
-  @override
-  String get profiliGor => 'Tingnan ang Profile';
-
-  @override
-  String get gelismisOzellikler => 'MGA ADVANCED NA TAMPOK';
-
-  @override
-  String get sekmeBulunamadi => 'Hindi nahanap ang tab';
-
-  @override
-  String get appleGirisHatasiE => 'Apple Login Error';
-
-  @override
-  String get profiliGoruntule => 'Tingnan ang Profile';
-
-  @override
-  String get detayIcinTikla => 'I-click para sa mga detalye';
-
-  @override
-  String get yapayZekaOzellikleriniTum =>
-      'I-on/i-off ang mga feature ng AI para sa lahat ng user.';
-
-  @override
-  String get str1BuradanBasla => '1. MAGSIMULA DITO';
-
-  @override
-  String get hesabinizdanCikisYapmakIstediginize =>
-      'Sigurado ka bang gusto mong mag-log out sa iyong account?';
-
-  @override
-  String get ornekAlintiEkle => '🎲 Magdagdag ng Sample Quote';
-
-  @override
-  String get str3Gun => '3 Araw';
-
-  @override
-  String get hikayeDallanmaHaritasi => 'Story Branching Map';
-
-  @override
-  String get enCokOkunan10 => 'Nangungunang 10 Pinakamaraming Nabasang Kwento';
-
-  @override
-  String get yazarVeyaKullaniciAra => 'Maghanap ng may-akda o gumagamit...';
-
-  @override
-  String get buyuMaceraOkulVe =>
-      'Magic, adventure, paaralan at immersive universe';
-
-  @override
-  String get ornCodex32Buyuk => 'Hal: Codex 3.2 Major Update!';
-
-  @override
-  String get yeniBolumOlusturVe => 'Create & Link New Chapter';
-
-  @override
-  String get otomatikTaslakOlusturur => 'Awtomatikong gumagawa ng mga draft';
-
-  @override
-  String get yorumunuzuYazin => 'Isulat ang iyong komento...';
-
-  @override
-  String get lutfenBirHikayeSecin => 'Mangyaring pumili ng isang kuwento.';
-
-  @override
-  String get ucretliHikayeOlarakYayinlayin =>
-      'I-publish bilang isang bayad na kuwento';
-
-  @override
-  String get degistir => 'Baguhin';
-
-  @override
-  String get languagesselectedlanguageDilindekiCountKullaniciya =>
-      '✅ Naipadala ang notification para mabilang ang user sa mga wika[selectedLanguage]!';
-
-  @override
-  String get oynatilacakDosyaBulunamadi => 'Walang nakitang file na ipe-play';
-
-  @override
-  String get yoneticiPaneliniAc => 'Buksan ang Admin Panel';
-
-  @override
-  String get siralama => 'Pag-aayos';
-
-  @override
-  String get henuzMesajinizYok => 'Wala ka pang mensahe';
-
-  @override
-  String get str10801620Onerilir => 'Inirerekomenda ang 1080×1620';
-
-  @override
-  String get okumaHizi => 'Bilis ng Pagbasa';
-
-  @override
-  String get lutfenEnAzBir =>
-      'Mangyaring punan ang pamagat at teksto ng anunsyo sa hindi bababa sa isang wika.';
-
-  @override
-  String get yonlendirmeLinkiUrlTum =>
-      'Referral Link (URL - Karaniwan para sa Lahat ng Wika)';
-
-  @override
-  String get str14Gun2Hafta => '14 na Araw (2 Linggo)';
-
-  @override
-  String get str10Bolum => '10 episodes';
-
-  @override
-  String get henuzCinsiyetVerisiBulunmuyor => 'Wala pang data ng kasarian.';
-
-  @override
-  String get platformKurallariKullanimKosullari =>
-      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
-
-  @override
-  String get hikayelerinizdeVeYorumlarinizdaGorunecek =>
-      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
-
-  @override
-  String get sehirDagilimi => '🏙️ PAMAMAGITAN NG LUNGSOD';
-
-  @override
-  String get tumKullanicilaraBildirimGonderir =>
-      'Nagpapadala ng notification sa lahat ng user.';
-
-  @override
-  String get tumHayaletVerileriSiler =>
-      'Tinatanggal ang lahat ng ghost data at sini-sync ang mga counter sa totoong data.';
-
-  @override
-  String get altin => 'ginto';
-
-  @override
-  String get enCokBegenilen => 'Pinaka Nagustuhan';
-
-  @override
-  String get magazaUrunId => 'STORE PRODUCT ID';
-
-  @override
-  String get enFazla2Secenek => 'Pinakamataas na 2 pagpipilian';
-
-  @override
-  String get kisaBirAltNot =>
-      'Maaari kang magdagdag ng maikling footnote o konteksto.';
-
-  @override
-  String get kapakResmiSec => 'Piliin ang Cover Image';
-
-  @override
-  String get kullanicilaraGosterilecekDuyuruMetni =>
-      'Text ng anunsyo na ipapakita sa mga user...';
-
-  @override
-  String get buBolumuSilmekIstediginize =>
-      'Sigurado ka bang gusto mong tanggalin ang seksyong ito? Ang pagkilos na ito ay hindi maaaring i-undo.';
-
-  @override
-  String get nasilYapilir => 'Paano?';
-
-  @override
-  String get dileOzelBildirim => 'PAUNAWA SA TIYAK NA WIKA';
-
-  @override
-  String get fotografYuklenemediE => 'Nabigong i-load ang larawan';
-
-  @override
-  String get yeniBolumOlusturulduVe => 'Bagong seksyon na ginawa at naka-link';
-
-  @override
-  String get kanalaHenuzMesajGonderilmemis =>
-      'Wala pang mensaheng naipadala sa channel.';
-
-  @override
-  String get ozelBirArkaPlan =>
-      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
-
-  @override
-  String get yeniDuyuru => 'BAGONG ANNOUNCEMENT';
-
-  @override
-  String get str90Gun3Ay => '90 Araw (3 Buwan)';
-
-  @override
-  String get duyuruSilindi => 'Ang anunsyo ay tinanggal.';
-
-  @override
-  String get hataSnapshoterror => 'Error: snapshot.error';
-
-  @override
-  String get yorumGonderilemedi => 'Hindi maipadala ang komento.';
-
-  @override
-  String get duyuruyuSil => 'Tanggalin ang Anunsyo';
-
-  @override
-  String get buHikayeyeIlkYorumu => 'Maunang magkomento sa kwentong ito!';
-
-  @override
-  String get ilkBolumuYaz => 'Isulat ang Unang Kabanata';
-
-  @override
-  String get gelismisDuzenleyici => 'Advanced na Editor';
-
-  @override
-  String get bildirimIcerigi => 'Nilalaman ng Notification';
-
-  @override
-  String get bolumBasligi => 'Pamagat ng Seksyon...';
-
-  @override
-  String get buHikayeninTelifHaklari =>
-      'Ang copyright ng kwentong ito ay sa akin.';
-
-  @override
-  String get coinMiktari1 => 'Dami ng Barya';
-
-  @override
-  String get sesEslemeleriKaydedildi => 'Nai-record ang mga voice match!';
-
-  @override
-  String get str3YazarNotuAciklama =>
-      '3. Tala / Paglalarawan ng May-akda (Opsyonal)';
-
-  @override
-  String get kirpBaslangic => 'Trim Start';
-
-  @override
-  String get eserlerinizdenKazancEldeEdin =>
-      'Kumita ng pera mula sa iyong mga gawa, taasan ang katayuan ng iyong may-akda at lumahok sa mga kaganapan.';
-
-  @override
-  String get enCokOkunan => 'Karamihan Nabasa';
-
-  @override
-  String get cokDilliPopupDuyuru =>
-      '✅ Matagumpay na nai-publish ang multilingual na pop-up na anunsyo!';
-
-  @override
-  String get sesliOkumaTts => 'Basahin nang malakas (TTS)';
-
-  @override
-  String get fiyatCurrencysym => 'PRICE (currencySym)';
-
-  @override
-  String get onizleTest => 'Preview (Pagsusulit)';
-
-  @override
-  String get ceviriHatasiE => 'Error sa pagsasalin';
-
-  @override
-  String get hataE => 'Error';
-
-  @override
-  String get sesDosyasiSecilirkenHata => 'Error sa pagpili ng audio file';
-
-  @override
-  String get konumAlinamadiE => 'Nabigong makuha ang lokasyon';
-
-  @override
-  String get kayitSirasiVerileriniOnarir =>
-      'Ang pag-aayos ay nagse-save ng data ng sequence.';
-
-  @override
-  String get tumKullanicilaraBasariylaIletildi =>
-      '✅ Matagumpay na naihatid sa lahat ng gumagamit.';
-
-  @override
-  String get anaSayfayaDon => 'Bumalik sa Home Page';
-
-  @override
-  String get yeniSohbetBaslat => 'Magsimula ng Bagong Chat';
-
-  @override
-  String get satis => 'BENTA';
-
-  @override
-  String get vazgec => 'Kanselahin';
-
-  @override
-  String get okuyucularinDikkatiniCekecekVurucu =>
-      'Sumulat ng isang sunud-sunod na pangungusap o quote na kukuha ng atensyon ng mga mambabasa.';
-
-  @override
-  String get reklamsizDeneyimOzelBolumler =>
-      'Mag-upgrade para sa karanasang walang ad, mga eksklusibong episode at higit pa.';
-
-  @override
-  String get koleksiyonAdi => 'Pangalan ng koleksyon...';
-
-  @override
-  String get yeniYorum => 'Bagong Komento';
-
-  @override
-  String get hikayenizOkuyucularaGorunurHale =>
-      'Ang iyong kwento ay makikita ng mga mambabasa. Gusto mo bang magpatuloy?';
-
-  @override
-  String get kucult => 'bawasan';
-
-  @override
-  String get sistemOnarildiResult => '✅ System Repair: resulta[';
-
-  @override
-  String get topluSistemMesaji => 'Bulk System Message';
-
-  @override
-  String get str365Gun1Yil => '365 Araw (1 Taon)';
-
-  @override
-  String get burasiHenuzBaglanmadi =>
-      'Ang Lugar na Ito ay Hindi Pa Nakakonekta!';
-
-  @override
-  String get dileOzelTopluBildirim => 'Bulk Notification na Partikular sa Wika';
-
-  @override
-  String get mesajIcerigi => 'Nilalaman ng Mensahe';
-
-  @override
-  String get ustaSeslendirmenlerdenDinleyebileceginizBolumler =>
-      'Mga episode na maaari mong pakinggan mula sa mga master voice actor';
-
-  @override
-  String get ayarlarYakindaEklenecek => 'Malapit nang idagdag ang mga setting';
-
-  @override
-  String get simdiYukselt => 'MAG-UPGRADE NGAYON';
-
-  @override
-  String get yorumBegenisi => 'Comment Likes';
-
-  @override
-  String get oynatmaHatasiE => 'Error sa pag-playback';
-
-  @override
-  String get gorselAfisUrlIstege =>
-      'URL ng Larawan / Banner (Opsyonal - Karaniwan)';
-
-  @override
-  String get hemenBaslayalim => 'Magsimula Na Natin!';
-
-  @override
-  String get gecersizGorselUrl => '⚠️ Di-wastong URL ng Larawan';
-
-  @override
-  String get ileri => 'Pasulong';
-
-  @override
-  String get gumus => 'pilak';
-
-  @override
-  String get yazarlar => 'Mga may-akda';
-
-  @override
-  String get siteyeDon => 'Bumalik sa Site';
-
-  @override
-  String get destekYaniti => 'Tugon sa Suporta';
-
-  @override
-  String get kesifAkisindaAlintiPaylasin =>
-      'Magbahagi ng mga quote sa discovery feed';
-
-  @override
-  String get str1HikayeBaglantisiIstege => '1. Link ng Kwento (Opsyonal)';
-
-  @override
-  String get usernameStreakGunSeri => '@username • 🔥 streak day serial • ⭐ xp';
-
-  @override
-  String get aylikOtomatikYenilenir => 'Awtomatikong nire-renew buwan-buwan';
-
-  @override
-  String get ornIncele => 'Hal: Balik-aral';
-
-  @override
-  String get yetiskinIcerik18 => 'Pang-adultong Nilalaman (18+)';
-
-  @override
-  String get yorumunuzGonderildi => 'Naipadala na ang iyong komento!';
-
-  @override
-  String get baskaBirHikayedenIlham => 'Inspired sa ibang story';
-
-  @override
-  String get baslikVeIcerikBos =>
-      'Ang pamagat at nilalaman ay hindi maaaring walang laman!';
-
-  @override
-  String get lutfenOnceBirDilde =>
-      'Pakisulat muna ang pamagat at mensahe sa isang wika, pagkatapos ay awtomatikong isalin.';
-
-  @override
-  String get herkeseGonder => 'IPADALA SA LAHAT';
-
-  @override
-  String get kapakFotografi => 'Larawan sa Pabalat';
-
-  @override
-  String get cikar => 'INTERES';
-
-  @override
-  String get henuzYasVerisiBulunmuyor => 'Wala pang data ng edad.';
-
-  @override
-  String get baslikKlanguagenamesselectedlangtabSelectedlangtabtouppercase =>
-      'Pamagat (kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
-
-  @override
-  String get lutfenBirAlintiVeya =>
-      'Mangyaring maglagay ng quote o teaser text.';
-
-  @override
-  String get mesajiniz => 'Ang iyong mensahe...';
-
-  @override
-  String get hataOlustuE => 'Nagkaroon ng error';
-
-  @override
-  String get bildirimlerGonderiliyor => '🚀 Ang mga abiso ay ipinapadala...';
-
-  @override
-  String get yalnizcaCodex => 'Codex lang';
-
-  @override
-  String get toplulugunEnCokOkudugu =>
-      'Ang mga kuwentong pinakanabasa at pinag-uusapan ng komunidad';
-
-  @override
-  String get ortakliktanCikar => 'Lumabas sa Partnership';
-
-  @override
-  String get bolumKaydedildi => 'Naitala ang episode';
-
-  @override
-  String get sistemYonetimiModerasyonFinans =>
-      'I-access ang system administration, moderation, finance at showcase na mga tool.';
-
-  @override
-  String get alintilandi => 'Sinipi';
-
-  @override
-  String get dahaFazlaGor => 'Tingnan ang Higit Pa';
-
-  @override
-  String get sihirbazlaBaslaGiris2 => 'Magsimula sa Wizard (Intro + 2 Endings)';
-
-  @override
-  String get str1Gun => '1 Araw';
-
-  @override
-  String get gorselGonder => 'Magpadala ng Larawan';
-
-  @override
-  String get bekleyenAbonelikBasvurusuYok =>
-      'WALANG NAKAKABINTANG MGA APLIKASYON SA PAGSUBSCRIPTION.';
-
-  @override
-  String get sesliHikayelerAnlatilar => '🎙️ Mga Audio na Kwento at Salaysay';
-
-  @override
-  String get bolumSilindi => 'Tinanggal ang seksyon';
-
-  @override
-  String get ornHarikaHaber => 'Hal: Magandang Balita! 🌸';
-
-  @override
-  String get hikayeniziDetaylandirinVeDunyayla =>
-      'Idetalye ang iyong kwento at ibahagi ito sa mundo';
-
-  @override
-  String get hikayeleriniKesfetYazVe =>
-      'Tuklasin, isulat at ibahagi ang iyong mga kwento.';
-
-  @override
-  String get hikayeyiGoruntule => 'Tingnan ang Kwento';
-
-  @override
-  String get bildirimBasligi => 'Pamagat ng Abiso';
-
-  @override
-  String get ornYeniBolumYayinlandi =>
-      'Hal: Ang bagong episode ay inilabas na, basahin ito ngayon! 📖✨';
-
-  @override
-  String get toplulugunYeniParlayanYazarlari =>
-      'Mga bagong kumikinang na manunulat ng komunidad';
-
-  @override
-  String get silinecek => 'Matatanggal';
-
-  @override
-  String get buPaneleErismekIcin =>
-      'Dapat kang mag-log in upang ma-access ang panel na ito.';
-
-  @override
-  String get str2AlintiTeaserMetni => '2. Quote at Teaser Text';
-
-  @override
-  String get henuzAktifOkurVerisi => 'Wala pang aktibong data ng mambabasa.';
-
-  @override
-  String get tirnakIcineAl => '❝ Ilakip ito sa mga quote';
-
-  @override
-  String get ornBolum4 => 'Hal: Kabanata 4';
-
-  @override
-  String get cokDilliDuyuruGuncellendi =>
-      '✅ Na-update ang anunsyo sa maraming wika!';
-
-  @override
-  String get countKullaniciGuncellendiRepaired =>
-      '✅ bilangin ang user na na-update, inayos ang nawawalang profile!';
-
-  @override
-  String get yuksekPuanliKesfedilmeyiBekleyen =>
-      'Mga nakatagong perlas na may matataas na marka na naghihintay na matuklasan';
-
-  @override
-  String get fiyat => 'PRICE (\\)';
-
-  @override
-  String get kirpBitisSil => 'Trim End (Tanggalin)';
-
-  @override
-  String get kapsamliSistemOnarimi => 'Comprehensive System Repair';
-
-  @override
-  String get romanVeyaOykuKurgusu => 'Gumawa ng nobela o maikling kwento';
-
-  @override
-  String get str4GorselDegradeTasarimi => '4. Visual at Gradient na Disenyo';
-
-  @override
-  String get henuzBolumEklenmemis => 'Wala pang naidagdag na mga kabanata.';
-
-  @override
-  String get lutfenBirAlintiVeya1 =>
-      'Mangyaring sumulat ng isang quote o blurb.';
-
-  @override
-  String get teaserPaylas => 'Ibahagi ang Teaser';
-
-  @override
-  String get monetizationAndResponsibilities =>
-      'Kumita ng pera, pagbili at mga responsibilidad';
-
-  @override
-  String get voiceMappingsSaved => 'Nai-record ang mga voice match!';
-
-  @override
-  String get storyLinkOptional => '1. Link ng Kwento (Opsyonal)';
-
-  @override
-  String get quoteTeaserTextTitle => '2. Quote at Teaser Text';
-
-  @override
-  String get writeCatchySentenceOrQuote =>
-      'Sumulat ng isang sunud-sunod na pangungusap o quote na kukuha ng atensyon ng mga mambabasa.';
-
-  @override
-  String get authorNoteOptional =>
-      '3. Tala / Paglalarawan ng May-akda (Opsyonal)';
-
-  @override
-  String get addShortNoteOrContext =>
-      'Maaari kang magdagdag ng maikling footnote o konteksto.';
-
-  @override
-  String get imageAndGradientDesign => '4. Visual at Gradient na Disenyo';
-
-  @override
-  String get uploadCustomBackgroundOrGradients =>
-      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
-
-  @override
-  String get copyrightBelongsToMe =>
-      'Ang copyright ng kwentong ito ay sa akin.';
-
-  @override
-  String get matureContent18 => 'Pang-adultong Nilalaman (18+)';
-
-  @override
-  String get storyContainsMatureContent =>
-      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
-
-  @override
-  String get exclusiveSeriesOnlyOnCodex =>
-      'Eksklusibong serye na mababasa mo lang sa Codex';
-
-  @override
-  String get mostReadAndDiscussedStories =>
-      'Ang mga kuwentong pinakanabasa at pinag-uusapan ng komunidad';
-
-  @override
-  String get top10ReadStories =>
-      'Nangungunang 10 Pinakamaraming Nabasang Kwento';
-
-  @override
-  String get audioStoriesAndNarrations => '🎙️ Mga Audio na Kwento at Salaysay';
-
-  @override
-  String get episodesNarratedByMasters =>
-      'Mga episode na maaari mong pakinggan mula sa mga master voice actor';
-
-  @override
-  String get magicAdventureSchoolUniverses =>
-      'Magic, adventure, paaralan at immersive universe';
-
-  @override
-  String get newShiningAuthorsOfCommunity =>
-      'Mga bagong kumikinang na manunulat ng komunidad';
-
-  @override
-  String get hiddenGemsWaitingToBeDiscovered =>
-      'Mga nakatagong perlas na may matataas na marka na naghihintay na matuklasan';
-
-  @override
-  String get manageAccountSecurityPreferences =>
-      'Pamahalaan ang seguridad ng iyong account at mga kagustuhan ng user.';
-
-  @override
-  String get earnFromWorksAndJoinEvents =>
-      'Kumita ng pera mula sa iyong mga gawa, taasan ang katayuan ng iyong may-akda at lumahok sa mga kaganapan.';
-
-  @override
-  String get platformRulesTermsPrivacy =>
-      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
-
-  @override
-  String get accessAdminToolsAndFinance =>
-      'I-access ang system administration, moderation, finance at showcase na mga tool.';
-
-  @override
-  String get startNewStory => 'Magsimula ng Bagong Kwento';
-
-  @override
-  String get createNovelOrStoryPlot => 'Gumawa ng nobela o maikling kwento';
-
-  @override
-  String get shareQuoteInExploreFeed =>
-      'Magbahagi ng mga quote sa discovery feed';
-
-  @override
-  String get supportReply => 'Tugon sa Suporta';
-
-  @override
-  String get invalidImageUrlWarning => '⚠️ Di-wastong URL ng Larawan';
-
-  @override
-  String get incomeHeader => 'KITA';
-
-  @override
-  String get expenseHeader => 'PUMUNTA';
-
-  @override
-  String get salesHeader => 'SALE';
-
-  @override
-  String get bulkSystemMessage => 'Bulk System Message';
-
-  @override
-  String get sendsNotificationToAllUsers =>
-      'Nagpapadala ng notification sa lahat ng user.';
-
-  @override
-  String get languageSpecificBulkNotification =>
-      'Bulk Notification na Partikular sa Wika';
-
-  @override
-  String get sendsDecoratedNotificationsByLang =>
-      'Nagpapadala ito ng mga notification ng emoji flower ayon sa wika ng device ng mga user.';
-
-  @override
-  String get updateRankings => 'I-update ang Ranking';
-
-  @override
-  String get repairsRecordOrderData =>
-      'Ang pag-aayos ay nagse-save ng data ng sequence.';
-
-  @override
-  String get comprehensiveSystemRepair => 'Comprehensive System Repair';
-
-  @override
-  String get deletesGhostDataAndSyncsCounters =>
-      'Tinatanggal ang lahat ng ghost data at sini-sync ang mga counter sa totoong data.';
-
-  @override
-  String get coverPhotoLabel => 'Larawan sa Pabalat';
-
-  @override
-  String get coverPhotoDesc =>
-      'Malaking larawan na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
-
-  @override
-  String get profilePhotoLabel => 'Larawan sa Profile';
-
-  @override
-  String get profilePhotoDesc =>
-      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
-
-  @override
-  String get silverTier => 'pilak';
-
-  @override
-  String get goldTier => 'ginto';
-
-  @override
-  String get payAction => 'MAGBAYAD';
-
-  @override
-  String get deleteStoryPermanentlyDesc =>
-      'Ang pagkilos na ito ay hindi maaaring i-undo. Ang iyong kwento, ang mga kabanata at mga karakter nito ay ganap na tinanggal.';
-
-  @override
-  String get sendAction => 'IPADALA';
-
-  @override
-  String get quotedLabel => 'Sinipi';
-
-  @override
-  String get likesLabel => 'parang';
-
-  @override
-  String get commentLikesLabel => 'Comment Likes';
-
-  @override
-  String get newReplyLabel => 'Bagong Tugon';
-
-  @override
-  String get chaptersHeader => 'MGA SEKSYON';
-
-  @override
-  String get appearanceHeader => 'TINGNAN';
-
-  @override
-  String get libraryNav => 'aklatan';
-
-  @override
-  String get evetOkumaEkraninda => 'Oo! Sa screen ng pagbabasa';
-
-  @override
-  String get epikDunyalar => 'Mga Epikong Mundo';
-
-  @override
-  String get kaldiginYerdenDevamEt => 'Magpatuloy Kung Saan Ka Huminto';
-
-  @override
-  String get zamanBirYanilsamaydiBiz =>
-      'Ang oras ay isang ilusyon; Dalawang kaluluwa kaming nawala sa ilusyon na iyon.';
-
-  @override
-  String get fiyatlandirmaAyarlariniDuzenlemekIcin =>
-      'Upang i-edit ang mga setting ng pagpepresyo, dapat ay nai-publish mo muna ang isang bayad na orihinal na gawa mula sa portal ng may-akda.';
-
-  @override
-  String get danAlmakGerekebilirVeya =>
-      'Maaaring kailanganin mong kunin ito mula sa o simpleng MainScreen';
-
-  @override
-  String get sifremiUnuttum => 'Nakalimutan ang aking password?';
-
-  @override
-  String get kalbimeDanisirim => 'Kinunsulta ko ang aking puso';
-
-  @override
-  String get hikayeDunyasiBirHikayenin =>
-      'Ang Story World ay isang espesyal na seksyon na nagbibigay-daan sa iyong i-detalye ang uniberso ng isang kuwento. Mayroon itong tatlong tab:\\n\\n• Mga Tauhan: Mga profile, katangian at relasyon ng mga tauhan sa kuwento.\\n• Mundo at Diksyunaryo: Mga tuntunin, lugar at konseptong partikular sa kuwento.\\n• Timeline: Kronolohikal na pagkakasunud-sunod ng mga pangyayari sa kuwento.\\n\\nSa pahina ng detalye ng kuwento.';
-
-  @override
-  String get tartismaCodex => 'Pagtalakay - Codex';
-
-  @override
-  String chaptercountBolum(Object chapterCount) {
-    return '$chapterCount Kabanata';
-  }
-
-  @override
-  String yazarlikRozetHatasiE(Object e) {
-    return 'Error sa authorship badge: $e';
-  }
-
-  @override
-  String hivecacheservicekeypublicprofilewidgetuserid(
-      Object HiveCacheService, Object widget) {
-    return '$HiveCacheService.keyPublicProfile$HiveCacheService.userId';
-  }
-
-  @override
-  String get performansMetrikleri => 'MGA SUKAT NG PAGGANAP';
-
-  @override
-  String get hikayeDiliniSecin => 'Pumili ng wika ng kuwento';
-
-  @override
-  String get maceraVeKesif => 'Pakikipagsapalaran at paggalugad';
-
-  @override
-  String get baglanmadi => 'Hindi konektado!';
-
-  @override
-  String get islemIptalEdildi => 'Kinansela ang transaksyon.';
-
-  @override
-  String get googlePlayStoreGuvenli =>
-      'Secure na Pagbabayad sa Google Play Store';
-
-  @override
-  String totallangsKayitliKullanici(Object totalLangs) {
-    return '$totalLangs Nakarehistrong User';
-  }
-
-  @override
-  String get bitisZamaniBaslangictanIleri =>
-      'Ang oras ng pagtatapos ay dapat na mauna sa simula!';
-
-  @override
-  String get kuslar => 'mga ibon';
-
-  @override
-  String get ispanya => 'Espanya';
-
-  @override
-  String get ctrOrani => 'Rate ng CTR';
-
-  @override
-  String get premium => 'Premium\\';
-
-  @override
-  String get hizliGecildi => 'MABILIS ITO';
-
-  @override
-  String unlockWithCoincostCoins(Object coinCost) {
-    return 'I-unlock gamit ang $coinCost Coins';
-  }
-
-  @override
-  String eklenenWidgetcurrenteffectslength(Object widget) {
-    return 'Idinagdag: $widget.currentEffects!.length';
-  }
-
-  @override
-  String arkaPlanMesajIsleyici(Object e) {
-    return 'Error sa tagapangasiwa ng mensahe sa background: $e';
-  }
-
-  @override
-  String get topluAlimIndirimiTum =>
-      'Maramihang Diskwento sa Pagbili (Buong Aklat)';
-
-  @override
-  String get aytugCan => 'Aytug Can';
-
-  @override
-  String get empatiVeSefkat => 'Empatiya at pakikiramay';
-
-  @override
-  String get yetersizBakiyeVeyaBir =>
-      'Hindi sapat ang pondo o may naganap na error.';
-
-  @override
-  String get buBolumuSadeceAbonelerinize =>
-      'Gawin ang seksyong ito para lamang sa iyong mga subscriber.';
-
-  @override
-  String get codexCoinPackage => 'Codex Coin Package';
-
-  @override
-  String get muzikZatenCaliyor => 'Tumutugtog na ang musika.';
-
-  @override
-  String profilecheckwrapperDebugUidcurrentuseruid(Object currentUser) {
-    return '🔍 ProfileCheckWrapper Debug: uid=$currentUser?.uid';
-  }
-
-  @override
-  String get satisRaporlari => 'Mga Ulat sa Pagbebenta';
-
-  @override
-  String get subscriptionpricecoins => 'subscriptionPriceCoins';
-
-  @override
-  String get goToProfileSettings =>
-      'Pumunta sa Profile > Mga Setting > Wika upang lumipat sa pagitan ng Turkish, English, at iba pang sinusuportahang wika.';
-
-  @override
-  String get hakkimizda => 'Tungkol sa amin';
-
-  @override
-  String get kategori => 'Kategorya';
-
-  @override
-  String get guvendigimInsanlaraSorarim =>
-      'Tanong ko sa mga taong pinagkakatiwalaan ko';
-
-  @override
-  String get kalpCarpintisi => 'Mga Palpitations sa Puso';
-
-  @override
-  String get sistemTemaAyarlari => 'Mga Setting ng System at Tema';
-
-  @override
-  String scrollspeedtostringasfixed1xHiz(Object scrollSpeed) {
-    return '$scrollSpeed.toStringAsFixed(1)x Bilis';
-  }
-
-  @override
-  String platformfeeCoins(
-      Object plataformaFee, Object plateformeFee, Object platformFee) {
-    return '-$platformFee Barya';
-  }
-
-  @override
-  String get butonuylaErisebilirsiniz =>
-      'Maa-access mo ito gamit ang pindutan.';
-
-  @override
-  String get epostayiGelenKutunuzdaGoremiyorsaniz =>
-      'Kung hindi mo makita ang email sa iyong inbox, pakitingnan ang iyong **Spam** na folder.';
-
-  @override
-  String diffindaysgOnce(Object diff) {
-    return '$diff.inDaysg ago';
-  }
-
-  @override
-  String get savastaHangiSilahiSecersin =>
-      'Aling armas ang pipiliin mo sa labanan?';
-
-  @override
-  String get insanSesiniOnPlana => 'Dinadala ang boses ng tao sa unahan';
-
-  @override
-  String get ilkHikayeniziOlusturmakIcin =>
-      'Upang lumikha ng iyong unang kuwento';
-
-  @override
-  String get aylikAbonelik => 'buwanang subscription';
-
-  @override
-  String get gonderiniYenidenPaylasti => 'Ibinahagi muli ni ] ang iyong post.';
-
-  @override
-  String get elaraYilmaz => 'Elara Yilmaz';
-
-  @override
-  String populerAkisHatasiE(Object e) {
-    return 'Popular Stream Error: $e';
-  }
-
-  @override
-  String get istatistiklerPerformans => 'Mga Istatistika at Pagganap';
-
-  @override
-  String get butonunuKullanin => 'Gamitin ang pindutan.';
-
-  @override
-  String get morRuya => 'Purple Dream';
-
-  @override
-  String get ruyalarindaNeGorursun => 'Ano ang nakikita mo sa iyong panaginip?';
-
-  @override
-  String get liderBenYonetirim => 'Pinuno - pinamumunuan ko';
-
-  @override
-  String get studyoYankisi => 'Studio Echo';
-
-  @override
-  String get yazarinMelekYatirimcisiOl => 'Maging Angel Investor ng May-akda';
-
-  @override
-  String get str45CodexCoinsCredited =>
-      '45 Codex Coins awtomatikong na-credit sa iyong account bawat buwan.';
-
-  @override
-  String get ustCubuktakiZilIkonundan =>
-      'Maa-access mo ang iyong mga notification mula sa bell icon sa itaas na bar. Makakatanggap ka ng mga abiso ng mga kaganapan tulad ng mga bagong tagasubaybay, pag-like ng episode, komento at mga laban.';
-
-  @override
-  String get formatindanBiriniSecerekBolumlerinizi =>
-      'Simulan ang pagsulat ng iyong mga kabanata sa pamamagitan ng pagpili ng isa sa mga format. Maaari mong i-format ang iyong teksto gamit ang advanced na rich text editor.';
-
-  @override
-  String get baskalariniKorumayaCalisirim =>
-      'Sinusubukan kong protektahan ang iba';
-
-  @override
-  String get hikayeninBuKisminiHenuz =>
-      'Hindi mo pa naisusulat ang bahaging ito ng kwento...';
-
-  @override
-  String get digerBelirtilmemis => 'Iba pa / Hindi natukoy';
-
-  @override
-  String get hikayeTamamlandiMi => 'Kumpleto na ba ang Kwento?';
-
-  @override
-  String errorFetchingProfileE(Object e) {
-    return 'Error sa pagkuha ng profile: $e';
-  }
-
-  @override
-  String get profilAyarlarHesapYonetimi =>
-      'Maaari mong permanenteng tanggalin ang iyong account mula sa Profile > Mga Setting > Pamamahala ng Account. Kinakailangan ang pag-verify ng password para sa pagtanggal. Hindi na mababawi ang pagkilos na ito at permanenteng ide-delete ang lahat ng iyong kwento, komento, at data.';
-
-  @override
-  String get abonelikBasarili => 'Matagumpay ang subscription!';
-
-  @override
-  String get esi => 'asawa';
-
-  @override
-  String get sirlar => 'mga sikreto';
-
-  @override
-  String get enKaliteliGorunumIcin =>
-      'Para sa pinakamahusay na kalidad ng view, inirerekomenda namin ang pagpili ng larawang may 1:1 ratio (Kuwadrado) at hindi bababa sa 1080x1080px ang laki.';
-
-  @override
-  String get rusca => '🇷🇺 Russian (Русский)';
-
-  @override
-  String get kisaAciklamaSinopsisBlurb =>
-      'Maikling Paglalarawan (Synopsis / Blurb)';
-
-  @override
-  String get kalkisaSonOnSaniye =>
-      'Sampung segundo bago lumipad. Hindi ako lumingon hanggang sa ang mundo ay naging isang maliit na asul na tuldok sa ibaba. Kami ang huling taong nabuhay.';
-
-  @override
-  String get ogle => 'tanghali';
-
-  @override
-  String get eserUcretlendirmesi => 'Pagpepresyo sa Trabaho';
-
-  @override
-  String itemremainingdaysGun(Object item) {
-    return '$item.remainingDays araw';
-  }
-
-  @override
-  String get birYereBaglanmadiSecmek =>
-      'HINDI KONEKTADO SA KAHIT SAAN (I-tap para piliin)';
-
-  @override
-  String get hikayeninMelekYatirimcilariPatron =>
-      'Angel Investors of the Story (Boss Wall)';
-
-  @override
-  String get yonetimPaneli => 'Panel ng Administrasyon';
-
-  @override
-  String get dogrulamaEpostasiTekrarGonderildi =>
-      'Naipadala na muli ang email ng pagpapatunay. Mangyaring suriin ang iyong inbox.';
-
-  @override
-  String get yeniProfilCercevenAktif =>
-      'Aktibo ang iyong bagong profile frame!';
-
-  @override
-  String get karanlikOrmanaDogruKossun =>
-      'Hayaan siyang tumakbo patungo sa madilim na kagubatan';
-
-  @override
-  String get yasSiniri => 'Limitasyon ng Edad';
-
-  @override
-  String get kategori1 => 'CATEGORY *';
-
-  @override
-  String get seftali => '🍑 Peach';
-
-  @override
-  String coinsCoin(Object coins, Object moedas, Object monedas, Object monete) {
-    return '$coins';
-  }
-
-  @override
-  String get basarili => 'matagumpay';
-
-  @override
-  String get ispanyolcaEs => 'Espanyol (ES)';
-
-  @override
-  String get tumReklamlarKaldirilirKesintisiz =>
-      'Ang lahat ng mga ad ay inalis, walang patid na karanasan sa pagbabasa.';
-
-  @override
-  String get ortalamaOkunmaHikaye => 'AVERAGE NA PAGBASA / KWENTO';
-
-  @override
-  String get derinSulardaGecenBir =>
-      'Isang pakikibaka para mabuhay sa malalim na tubig.';
-
-  @override
-  String get cevrimici => ') • Online';
-
-  @override
-  String get gecmistenSil => 'Tanggalin sa History';
-
-  @override
-  String get sosyalMedyaBaglantilar => 'Social Media at Mga Link';
-
-  @override
-  String chaptertitleYayindaHemenOkumaya(Object chapterTitle) {
-    return 'Live si $chapterTitle! Simulan ang pagbabasa ngayon.';
-  }
-
-  @override
-  String get userProfileSynced => '👤 Naka-sync ang profile ng user';
-
-  @override
-  String get kapakResmi => 'LARAWAN NG PANTAkip';
-
-  @override
-  String nameProfilCodex(Object name, Object nombre, Object nome) {
-    return '$name - Profile - Codex';
-  }
-
-  @override
-  String get yazili => 'nakasulat';
-
-  @override
-  String get tartismaKonusu => 'Paksa ng Talakayan';
-
-  @override
-  String get googlePlayUzerinden => 'sa pamamagitan ng Google Play';
-
-  @override
-  String
-      widgetstorytitleWidgetchaptertitlenformatdurationpositionDakikasindanDinlenlink(
-          Object formatDuration, Object link, Object widget) {
-    return 'Makinig mula sa $widget.storyTitle - $widget.chapterTitle\\n$widget(_position):\\n$widget';
-  }
-
-  @override
-  String discountTopluIndirim(Object Rabatt, Object de, Object desconto,
-      Object descuento, Object discount, Object sconto) {
-    return '%$discount Maramihang Diskwento';
-  }
-
-  @override
-  String paragraphsidxtotaldwell(Object idx) {
-    return 'mga talata.$idx.totalDwell';
-  }
-
-  @override
-  String get hikayeBasligi => 'Pamagat ng Kwento';
-
-  @override
-  String get hizSpeed => 'Bilis';
-
-  @override
-  String get yeniMesajYaz => 'Sumulat ng Bagong Mensahe';
-
-  @override
-  String get yildizTozuGunlukleri => 'Stardust Chronicles';
-
-  @override
-  String get affederimHerkesHataYapar => 'Paumanhin, lahat ay nagkakamali';
-
-  @override
-  String get topluBildirimGonder => 'MAGPADALA NG MASS NOTIFICATION';
-
-  @override
-  String profilepicuserid(Object ID, Object userId) {
-    return 'profile_pic_$userId';
-  }
-
-  @override
-  String get gizemliAdaIlkAdim => 'Mahiwagang Isla: Unang Hakbang';
-
-  @override
-  String matchprofilesuseridfilenamejpg(Object fileName, Object userId) {
-    return 'match_profiles/$userId/$userId.jpg';
-  }
-
-  @override
-  String get bildirimIzniVerildi => 'Ipinagkaloob ang pahintulot sa pag-abiso!';
-
-  @override
-  String get magarayaSaklan => 'magtago sa kweba';
-
-  @override
-  String get arabic1 => 'Arabic';
-
-  @override
-  String get kitapOkurArastirmaYaparim =>
-      'Nagbabasa ako ng mga libro at nagsasaliksik.';
-
-  @override
-  String chapterpriceCoinsChapter(Object chapterPrecio, Object chapterPrezzo,
-      Object chapterPrice, Object chapterPrix) {
-    return '$chapterPrice Barya / Kabanata';
-  }
-
-  @override
-  String formatcountviewsOkunma(Object formatCount) {
-    return '$formatCount(views) Views';
-  }
-
-  @override
-  String get earnedcoins => 'mga nakuhang barya';
-
-  @override
-  String get birHikayeninDetaySayfasinda =>
-      'Sa pahina ng detalye ng isang kuwento';
-
-  @override
-  String get arkadaslarimlaVakitGeciririm =>
-      'Gumugugol ako ng oras sa aking mga kaibigan';
-
-  @override
-  String get geriBildirimlerIletisim => 'Feedback at Contact';
-
-  @override
-  String get aylikAbonelikUcretiCodex =>
-      'Buwanang Bayarin sa Subscription (Codex Coin):';
-
-  @override
-  String topluBildirimSilmeHatasi(Object e) {
-    return 'Error sa pagtanggal ng maramihang notification (maaaring natanggal na ang ilan): \\$e';
-  }
-
-  @override
-  String get butonunaTiklayarakYeniBir =>
-      'Maaari kang lumikha ng isang bagong kuwento sa pamamagitan ng pag-click sa pindutan. Magdagdag ng pamagat, larawan ng pabalat, kategorya, mga tag at impormasyon ng karakter sa iyong kuwento. Pagkatapos';
-
-  @override
-  String get satinAlmalarGeriYukleniyor => 'Nire-restore ang mga binili...';
-
-  @override
-  String get bolumlerHalinde => 'sa mga seksyon';
-
-  @override
-  String get okumaEkranininAltKismindaki =>
-      'Maaari kang magkomento sa episode sa pamamagitan ng pag-click sa icon ng komento sa ibaba ng screen ng pagbabasa. Maaari ka ring pumili ng isang talata sa teksto at mag-iwan ng inline na komento nang direkta sa seksyong iyon.';
-
-  @override
-  String errorSyncingUserProfile(Object e) {
-    return '❌ Error sa pag-sync ng profile ng user: $e';
-  }
-
-  @override
-  String silentSyncStatsError(Object e) {
-    return 'Error sa silent sync stats: $e';
-  }
-
-  @override
-  String get haftalikLiderlikTablosu => 'Lingguhang Leaderboard';
-
-  @override
-  String get toplamBegeni => 'Kabuuang Likes';
-
-  @override
-  String get okuyucuSeviyeGruplariRpg => 'READER LEVEL GROUPS (RPG)';
-
-  @override
-  String get ingilizceEn => 'English (EN)';
-
-  @override
-  String get dunyayiDegistirenBirBulusla =>
-      'Sa isang imbensyon na nagpabago sa mundo';
-
-  @override
-  String get mutluDonus => 'Maligayang Pagbabalik';
-
-  @override
-  String get terkSayisi => 'Bilang ng mga Dropout';
-
-  @override
-  String get karanlikSular => 'Madilim na Tubig';
-
-  @override
-  String get studyoMikseri => 'Studio Mixer';
-
-  @override
-  String get golgeSehir => 'Shadow City';
-
-  @override
-  String get hikayeBasariylaYayinlandi =>
-      'Matagumpay na nai-publish ang kwento!';
-
-  @override
-  String get zirveOdakClimax => 'SUMMIT FOCUS (CLIMAX)';
-
-  @override
-  String get okumayaHazirMisin => 'Handa Ka Na Bang Magbasa?';
-
-  @override
-  String get hikayeniziBirlikteYazabileceginizVeya =>
-      'Magdagdag ng mga kasamang may-akda kung kanino mo maaaring magsulat o mag-edit ng iyong kuwento.';
-
-  @override
-  String kullaniciAdiDegisikligiKisitli(
-      Object days, Object giorni, Object jours) {
-    return 'Pinaghihigpitan ang mga pagbabago sa username. Pagkatapos ng $days maaari kang pumili ng bagong pangalan.';
-  }
-
-  @override
-  String get oldumSenHangiKaraktersin =>
-      'naging ] ako! Aling karakter ka? #Codex';
-
-  @override
-  String get evreninSonKiyisindaDurdugumda =>
-      'Nang tumayo ako sa huling gilid ng uniberso, wala nang natitira pang lingunin.';
-
-  @override
-  String get kitaplar => 'MGA LIBRO';
-
-  @override
-  String userProfileCachedCacheduserusername(Object cachedUser) {
-    return '👤 Naka-cache ang profile ng user: $cachedUser.username';
-  }
-
-  @override
-  String get codexCoinUygulamaIci =>
-      'Ang Codex Coin ay isang in-app na virtual na pera. Maaari kang kumita sa mga sumusunod na paraan:\\n\\n• Pang-araw-araw na pag-log in\\n• Pagbabasa ng mga kwento\\n• Pagkokomento\\n• Mga badge ng pagkamit ng tagumpay\\n• Mataas na ranggo sa leaderboard\\n\\nGayundin sa Coin Store\\n';
-
-  @override
-  String get ikonunaTiklayarakYazaraCoin =>
-      'Maaari kang magpadala ng coin tip sa may-akda sa pamamagitan ng pag-click sa icon. Ito ay isang mahusay na paraan upang suportahan ang may-akda.';
-
-  @override
-  String get tumVerileriToplarim => 'Kinokolekta ko ang lahat ng data';
-
-  @override
-  String get matchBenzerOkumaZevklerine =>
-      'Ang tugma ay isang social feature na nagbibigay-daan sa iyong tumugma sa iba pang mga mambabasa na may katulad na panlasa sa pagbabasa. Maaari mong i-like o ipasa ang iba pang mga user gamit ang Tinder-like swipe interface. Kung may mutual like, ikaw ay mapapantayan at maaari kang magsimula ng chat nang direkta. Maaari mong tukuyin ang iyong gustong genre at pamantayan ng wika gamit ang mga setting ng filter.';
-
-  @override
-  String get populer => 'SIKAT';
-
-  @override
-  String get dunya => 'mundo';
-
-  @override
-  String get henuzOkurKarariEklemediniznen =>
-      'Hindi ka pa nagdaragdag ng desisyon ng mambabasa.\\nMaaari kang magdagdag ng maximum na 2 magkaibang paraan.';
-
-  @override
-  String audioplayerOlusturulamadiE(Object e) {
-    return 'Hindi makagawa ng AudioPlayer: $e';
-  }
-
-  @override
-  String get abonelikGooglePlayUzerinden =>
-      'Ang subscription ay pinamamahalaan sa pamamagitan ng Google Play. Awtomatiko itong magre-renew maliban kung kinansela nang hindi bababa sa 24 na oras bago ang petsa ng pag-expire.';
-
-  @override
-  String get buyu => 'mahika';
-
-  @override
-  String get yuksekOnemliBildirimler => 'Mataas na Mahalagang Notification';
-
-  @override
-  String get isimsiz => 'Walang pamagat';
-
-  @override
-  String get belcika => 'Belgium';
-
-  @override
-  String get ucretlendirmeBasariylaGuncellendi =>
-      'Matagumpay na na-update ang pagpepresyo! 🎉';
-
-  @override
-  String get wirHabenEinenBesttigungslink =>
-      'Wir haben einen Bestätigungslink ng isang email na ipinadala. Bitte überprüfen Sie Ihren Posteingang (and Spam-Ordner) at i-click ang Sie auf den Link.';
-
-  @override
-  String get degradeRengiSecin => 'Pumili ng Gradient Color';
-
-  @override
-  String get yazardanOzel => '📖 Espesyal mula sa may-akda';
-
-  @override
-  String get ozelLinkUrlHttps => 'Custom na Link URL (https://...)';
-
-  @override
-  String get etiketler => 'MGA TAGS';
-
-  @override
-  String sistemOnarildiResult1(
-      Object result, Object resultado, Object risultato) {
-    return '✅ Inayos ang System: $result[';
-  }
-
-  @override
-  String get hemenHareketeGecerim => 'Aaksyunan ko agad';
-
-  @override
-  String hikayeAramaHatasiE(Object e) {
-    return 'Error sa Paghahanap ng Kwento: $e';
-  }
-
-  @override
-  String get bildirim => 'abiso';
-
-  @override
-  String get hayattaEnOnemliDegerin =>
-      'Ano ang iyong pinakamahalagang halaga sa buhay?';
-
-  @override
-  String get buBolumSadeceYazarin =>
-      'Ang seksyong ito ay eksklusibo sa mga subscriber ng may-akda lamang. Dapat kang mag-subscribe sa may-akda upang mabasa ito.';
-
-  @override
-  String yorumunaYanitVerdiContent(Object content) {
-    return '] sumagot sa komento: $content';
-  }
-
-  @override
-  String hivecacheservicekeyuserprofilecurrentuserid(
-      Object HiveCacheService, Object currentUserId) {
-    return '$HiveCacheService.keyUserProfile$HiveCacheService';
-  }
-
-  @override
-  String get iconInTheReading =>
-      'icon sa screen ng pagbabasa upang magpadala ng tip sa barya sa may-akda. ito\\';
-
-  @override
-  String get epostaHenuzDogrulanmamisLutfen =>
-      'Hindi pa nabe-verify ang email. Paki-click ang link sa iyong inbox.';
-
-  @override
-  String get engellediginizKullanicilariListeleyinVe =>
-      'Ilista at pamahalaan ang mga user na iyong na-block.';
-
-  @override
-  String get gozlerimiOndanAlamiyordumYagmur =>
-      'Hindi ko maalis ang tingin ko sa kanya. Kaming dalawa lang ang nasa ulanan at parang huminto ang oras.';
-
-  @override
-  String get podcastStudyosuHikayeniziSesli =>
-      'Ang Podcast Studio ay isang propesyonal na tool na nagbibigay-daan sa iyong i-record ang iyong kuwento gamit ang audio. Maaari kang mag-record ng audio, i-pause ito, magdagdag ng mga marker, ayusin ang bilis at i-edit ang iyong pag-record. Maaaring idagdag ang mga na-record na tunog sa mga bahagi ng iyong kuwento bilang pagsasalaysay ng boses.';
-
-  @override
-  String get sifirlamaMailiGonderilemedi =>
-      'Nabigong magpadala ng reset email:';
-
-  @override
-  String hataLogsnfailstacktrace(
-      Object failStackTrace, Object logs, Object registros) {
-    return 'Error: $logs\\n$logs';
-  }
-
-  @override
-  String get tamamlandi => 'Tapos na!';
-
-  @override
-  String get instagramKullaniciAdi => 'Instagram Username';
-
-  @override
-  String get reenviarEmailDeVerificaco => 'Reenviar e-mail din verificação';
-
-  @override
-  String arkaPlandaMesajAlindi(Object message) {
-    return 'Natanggap ang mensahe sa background: $message.messageId';
-  }
-
-  @override
-  String get chatOlusturmaHatasiKullanici =>
-      'Error sa paggawa ng chat: Walang nakitang data ng user';
-
-  @override
-  String birthdateprofiledata(Object profileData) {
-    return '- birthDate=$profileData![';
-  }
-
-  @override
-  String justAudioPluginBulunamadi(Object e) {
-    return 'Hindi nahanap ang Audio plugin lang: $e';
-  }
-
-  @override
-  String get profildekiKanalAdi => 'Pangalan ng Channel sa Profile';
-
-  @override
-  String get yonet => 'Pamahalaan';
-
-  @override
-  String get yazarAdiVeyaKullanici =>
-      'Ilagay ang pangalan ng may-akda o username';
-
-  @override
-  String get hikayeAyarlariMetaVerileri => 'Mga Setting ng Kwento at Metadata';
-
-  @override
-  String get toplulukGundemi => 'Agenda ng Komunidad';
-
-  @override
-  String get userProfileSynced1 => '✅ Naka-sync ang profile ng user';
-
-  @override
-  String munakasaAramaHatasiE(Object e) {
-    return 'Error sa Paghahanap ng Argumento: $e';
-  }
-
-  @override
-  String get hikayenizTamamlandiysaBuSecenegi =>
-      'Kung kumpleto na ang iyong kwento, i-on ang opsyong ito.';
-
-  @override
-  String countKullanici(int count, String pct) {
-    return '$count user (%$count)';
-  }
-
-  @override
-  String get caylak => 'baguhan';
-
-  @override
-  String get baslangicSecildiIlerletip => 'Simulan ang napili. advance';
-
-  @override
-  String get onayladiginizdaBelirtilenMiktarCuzdaninizdan =>
-      'Kapag nakumpirma mo, ang tinukoy na halaga ay ibabawas sa iyong wallet. Direktang nakarating sa may-akda ang iyong suporta!';
-
-  @override
-  String get muzikServisiKullanilamiyorAtlaniyor =>
-      'Hindi available ang serbisyo ng musika - nilaktawan.';
-
-  @override
-  String girdiDosyasiBulunamadiInputpath(Object inputPath) {
-    return 'Hindi nahanap ang input file: $inputPath';
-  }
-
-  @override
-  String get zatenBirKanalinizVar =>
-      'May channel ka na. Maaari ka lang gumawa ng isang channel.';
-
-  @override
-  String get enAktifKullanicilarOkuma =>
-      '⏱️ PINAKA AKTIBONG USER at ORAS NG PAGBASA';
-
-  @override
-  String get toplamBolum => 'KABUUANG SEKSYON';
-
-  @override
-  String get emailAdresineBirDogrulama =>
-      'Nagpadala kami ng link ng pagpapatunay sa email. Pakisuri ang iyong inbox (at spam) at mag-click sa link.';
-
-  @override
-  String get isiHaritasi => 'Heatmap';
-
-  @override
-  String get interaktifHikayelerdeOkurlarYaptiklari =>
-      'Sa mga interactive na kwento, tinutukoy ng mga mambabasa ang takbo ng kuwento sa mga pagpipiliang kanilang gagawin.';
-
-  @override
-  String get yazarlarKilitliBolumlerindenElde =>
-      'Maaaring i-convert ng mga may-akda ang ilan sa kita ng barya mula sa kanilang mga naka-lock na seksyon sa totoong pera. Makikita mo ang iyong mga kabuuang kita, bawas sa buwis, at netong kita sa screen ng iyong wallet. Maaari kang lumikha ng kahilingan sa pag-withdraw kapag naabot mo ang pinakamababang halaga.';
-
-  @override
-  String get favoriRepligimOldu => 'Naging paborito kong linya';
-
-  @override
-  String duyuruMetniKlanguagenamesselectedlangtabSelectedlangtabtouppercase(
-      Object kLanguageNames) {
-    return 'Text ng Anunsyo ($kLanguageNames[selectedLangTab] ?? selectedLangTab.toUpperCase()) *';
-  }
-
-  @override
-  String localpriceCoins(Object localPrice) {
-    return '$localPrice Barya';
-  }
-
-  @override
-  String get binlerceOzgunHikayeOku =>
-      'Magbasa ng libu-libong orihinal na kuwento, magsulat ng sarili mong mundo, at makipag-ugnayan sa isang malaking komunidad ng mga mambabasa.';
-
-  @override
-  String diffinminutesdkOnce(Object diff) {
-    return '$diff.inMinutesmin ago';
-  }
-
-  @override
-  String errorUserProfileE(Object e) {
-    return 'Error sa profile ng user: $e';
-  }
-
-  @override
-  String get birTehlikeyleKarsilastigindaIlk =>
-      'Ano ang iyong unang reaksyon kapag nakatagpo ka ng isang panganib?';
-
-  @override
-  String get maincharacters => 'pangunahing mga Character';
-
-  @override
-  String get sehirVeUlkeDagilimi => '🏙️ PAMAMAGITAN NG LUNGSOD AT BANSA';
-
-  @override
-  String get deniseFrancais => 'Denise (Français)';
-
-  @override
-  String get istatistiklerSatislarParaCekme =>
-      'I-access ang lahat ng mga tool na pang-administratibo kabilang ang mga istatistika, mga benta, mga kahilingan sa pag-withdraw, mga pagkumpirma ng may-akda, storefront at mga setting ng system.';
-
-  @override
-  String get kelimelerDiplomasiEnIyi =>
-      'Mga salita — ang diplomasya ang pinakamahusay na sandata';
-
-  @override
-  String get barisGetirenBirLider =>
-      'Bilang isang pinunong nagdudulot ng kapayapaan';
-
-  @override
-  String get abonelikBasvurulari => 'Mga Application sa Subscription';
-
-  @override
-  String get icerikBos => 'Walang laman ang nilalaman...';
-
-  @override
-  String get silver => 'PILAK';
-
-  @override
-  String userprofileuserid(Object ID_usuario, Object IDutente, Object userId) {
-    return 'user_profile_$userId';
-  }
-
-  @override
-  String get finansalGelirPipeline => 'PINANCIAL INCOME PIPELINE';
-
-  @override
-  String get emojiEkleHizliDokun => 'Magdagdag ng Emoji (Quick Tap):';
-
-  @override
-  String get ortalamaBegeniHikaye => 'AVERAGE NA LIKE / STORIES';
-
-  @override
-  String get murdum => '🌙 Plum';
-
-  @override
-  String get epostamiDogruladim => 'Na-verify Ko ang Aking Email';
-
-  @override
-  String get buEserUcretsizdirGelir =>
-      'Ang gawaing ito ay libre. Upang makita ang mga istatistika ng kita, dapat mong gawing premium / binayaran ang produkto mula sa panel ng mga setting.';
-
-  @override
-  String unlockAllChaptersFor(Object price) {
-    return 'I-unlock ang lahat ng kabanata para sa $price na mga barya? (20% na diskwento!)';
-  }
-
-  @override
-  String failedToFetchUser(Object e) {
-    return 'Nabigong kunin ang counter ng user sa CompleteProfileScreen: $e';
-  }
-
-  @override
-  String get inceleniyor => 'SINASABI';
-
-  @override
-  String get premiumUyeliginizAktif => 'Aktibo ang iyong premium membership!';
-
-  @override
-  String get enPopuler => 'Pinakasikat';
-
-  @override
-  String get ispremium => 'ayPremium';
-
-  @override
-  String get bizeUlasin => 'Makipag-ugnayan sa Amin';
-
-  @override
-  String get sesiTakipEt => 'sundin ang boses';
-
-  @override
-  String get startingCharacterSession =>
-      '🤖 Sinisimulan ang Character Session...';
-
-  @override
-  String localpriceCoin(
-      Object localPrice, Object localPriceCoin, Object localPrixCoin) {
-    return '$localPriceCoin';
-  }
-
-  @override
-  String profilYuklemeHatasiE(Object e) {
-    return 'Error sa paglo-load ng profile: $e';
-  }
-
-  @override
-  String get uygulamaIciMesajlasmaIle =>
-      'Maaari kang makipag-chat nang one-on-one sa iba pang mga user sa pamamagitan ng in-app na pagmemensahe. Maaari ka ring lumahok sa mga panggrupong chat sa pamamagitan ng pagsali sa mga channel ng komunidad. Ang mga channel ay nakaayos ayon sa mga partikular na paksa.';
-
-  @override
-  String get yeniKesifler => '✨ Mga Bagong Tuklas';
-
-  @override
-  String get okumaAlaniGenisligi => 'Lapad ng Lugar ng Pagbasa';
-
-  @override
-  String kesfetHatasiE(Object e) {
-    return 'Error sa Discover: $e';
-  }
-
-  @override
-  String get liderlikTablosuYazarlariCesitli =>
-      'Niraranggo ng Leaderboard ang mga may-akda ayon sa iba\'t ibang sukatan:\\n\\n• Bilang ng mga salita\\n• Bilang ng mga gawa\\n• Bilang ng mga nabasa\\n• Bilang ng mga kabanata\\n• Marka ng pagsusuri\\n• Bilang ng mga komento\\n• Bilang ng mga tagasubaybay\\n\\nMaaari kang mag-filter sa pamamagitan ng pagpili ng iba\'t ibang sukatan. Ang nangungunang 3 user ay espesyal na itinampok sa podium.';
-
-  @override
-  String get bolumBasinaUcret => 'Presyo bawat Episode';
-
-  @override
-  String diffindaysGunOnce(Object diff) {
-    return '$diff.inDays days ago';
-  }
-
-  @override
-  String gettiercoinsselectedtierCodexCoinIle(Object getTierCoins) {
-    return '$getTierCoins(_selectedTier) Maging Supporter gamit ang Codex Coin';
-  }
-
-  @override
-  String get codexTarziYorumlar => 'Mga Komento sa Estilo ng Codex';
-
-  @override
-  String get uyariDallananHikayelerYazmak =>
-      'Babala: Ang pagsusulat ng mga sumasanga na kwento ay nangangailangan ng seryosong pagtuon at pagpaplano. Ito ay isang napakahirap na species. Inirerekomenda lamang para sa mga may karanasang manunulat.';
-
-  @override
-  String get okumaEkranindaAracCubugundaki =>
-      'Maaari mong i-on ang Reading Aloud mode sa pamamagitan ng pag-click sa icon ng speaker sa toolbar sa screen ng pagbabasa. Binabasa ng app ang seksyon nang malakas sa iyo. Maaari mong ayusin ang bilis at volume ng pagbabasa. Awtomatikong nase-save ang iyong pag-unlad.';
-
-  @override
-  String get kategoriOlustur => 'Lumikha ng Kategorya';
-
-  @override
-  String get premiumexpirydate => 'premiumExpiryDate';
-
-  @override
-  String get premiumSubscriptionProductNot =>
-      'Hindi nakita ang produktong premium na subscription';
-
-  @override
-  String get buOzellikSuAn =>
-      'Ang tampok na ito ay kasalukuyang hindi pinagana ng administrator.';
-
-  @override
-  String get premiumBenefits => 'Mga Premium na Benepisyo';
-
-  @override
-  String get katiliSimdiAnladim => 'Naiintindihan ko na ngayon ang pumatay';
-
-  @override
-  String get gemiSeniFarkEtti =>
-      'Napansin ka ng barko! Nakasama mong muli ang iyong pamilya at tahanan nang ligtas.';
-
-  @override
-  String get onceki => 'Nakaraang';
-
-  @override
-  String get satirAraligi => 'Line Spacing';
-
-  @override
-  String get str0Bolum => '] ?? 0 Seksyon';
-
-  @override
-  String get butonunaTiklayarakKullaniciAdinizi =>
-      'Maaari mong i-update ang iyong username, talambuhay, profile at larawan sa cover sa pamamagitan ng pag-click sa button.';
-
-  @override
-  String baslatmaHatasiE(Object e) {
-    return 'Error sa pagsisimula: $e';
-  }
-
-  @override
-  String satinAlmalarGeriYuklenemedi(Object e) {
-    return 'Hindi maibalik ang mga binili: $e';
-  }
-
-  @override
-  String get guncellendi => 'Na-update';
-
-  @override
-  String get ozetBlurb => 'BUOD / BLURB';
-
-  @override
-  String get henuzAktifVeyaKayitli =>
-      'Wala pang aktibo o nakarehistrong anunsyo';
-
-  @override
-  String get codexAiHikayeKarakterleriyle =>
-      'Binibigyang-daan ka ng Codex AI na magkaroon ng AI-powered na chat sa mga character ng kuwento. Direktang gumagana ang modelo ng AI sa iyong device (Codex AI 2B), hindi nangangailangan ng internet at hindi umaalis ang iyong data sa iyong device. Maa-access mo ang chat ng character mula sa pahina ng detalye ng kuwento.';
-
-  @override
-  String get gencKizEdebiyati => 'Panitikan ng Young Girls';
-
-  @override
-  String get coinbalance => 'coinBalanse';
-
-  @override
-  String sesliBolumtitlecontrollertextformattedtime(
-      Object formattedTime, Object titleController) {
-    return 'Seksyon ng Audio: $titleController.text ($titleController)';
-  }
-
-  @override
-  String get tumunuGor => 'Tingnan Lahat >';
-
-  @override
-  String get bilgiler => 'IMPORMASYON';
-
-  @override
-  String get aksam => 'gabi';
-
-  @override
-  String get sifreSifirlamaBaglantisiAlmak =>
-      'Ilagay ang iyong email address upang makatanggap ng link sa pag-reset ng password.';
-
-  @override
-  String bolumlerChapterslength(int count) {
-    return 'Mga Kabanata ($count.haba)';
-  }
-
-  @override
-  String get bilinmiyor => 'HINDI ALAM';
-
-  @override
-  String get okuyucuKitleniziEtkilesimleriVe =>
-      'Suriin ang iyong pagiging mambabasa, mga pakikipag-ugnayan, at ang tsart ng paglago ng iyong kuwento.';
-
-  @override
-  String get kaydirarakHikayeKesfet =>
-      'Tuklasin ang Mga Kuwento sa pamamagitan ng Pag-swipe';
-
-  @override
-  String get dil => 'WIKA *';
-
-  @override
-  String audioSetupHatasiE(Object e) {
-    return 'Error sa pag-setup ng audio: $e';
-  }
-
-  @override
-  String get estetikOkumaTemalari => 'Mga Tema ng Aesthetic na Pagbasa';
-
-  @override
-  String paylasiminaYorumYaptiCommenttext(Object commentText) {
-    return '] nagkomento sa kanyang post: $commentText';
-  }
-
-  @override
-  String get edebiyatinVeHayalGucunun =>
-      'Ang Digital na Daigdig ng Literatura at Imahinasyon';
-
-  @override
-  String get vitrinIcerik => 'SHOWCASE at NILALAMAN';
-
-  @override
-  String sesliBolumChaptertitle(Object chapterTitle) {
-    return 'Episode ng Audio: $chapterTitle ??';
-  }
-
-  @override
-  String get yonetimMenusu => 'MANAGEMENT MENU';
-
-  @override
-  String get ozelKoleksiyonlar => 'Mga Espesyal na Koleksyon';
-
-  @override
-  String isprofilesetupdoneprofiledata(Object profileData) {
-    return '- isProfileSetupDone=$profileData![';
-  }
-
-  @override
-  String get etiketYazipEnter => 'Mag-type ng tag at Enter';
-
-  @override
-  String badgeResetHatasiE(Object e) {
-    return 'Error sa pag-reset ng badge: $e';
-  }
-
-  @override
-  String storytitleYeniBolum(Object storyTitle) {
-    return '$storyTitle - Bagong Kabanata!';
-  }
-
-  @override
-  String get characterThoughts => 'CHARACTER THOUGHS';
-
-  @override
-  String get userprofilepic => 'userProfilePic';
-
-  @override
-  String currentindex1Bolum(Object currentIndex) {
-    return '$currentIndex + 1. KABANATA';
-  }
-
-  @override
-  String hataOlustu(String error) {
-    return 'Nagkaroon ng error: $error';
-  }
-
-  @override
-  String authornameTartismasiCodex(Object authorName) {
-    return '$authorName Talakayan - Codex';
-  }
-
-  @override
-  String get fiyatUsd => 'Presyo (\$ USD)';
-
-  @override
-  String get gunBatimi => 'paglubog ng araw';
-
-  @override
-  String get netKazanc => 'Mga Net na Kita';
-
-  @override
-  String get onceAnalizEderim => 'Analyze ko muna';
-
-  @override
-  String get kapiCalma => 'Kumakatok ng Pinto';
-
-  @override
-  String get butunKapilarKapandigindaPencerelerden =>
-      'Nang maisara ang lahat ng pinto, nagsimulang sumilaw ang mga bituin sa mga bintana.';
-
-  @override
-  String get besttigungsemailErneutGesendetBitte =>
-      'Bestätigungs-E-Mail erneut gesendet. Bitte überprüfen Sie Ihren Posteingang.';
-
-  @override
-  String get str45Yas => 'Edad 45+';
-
-  @override
-  String get bakiyeniziTakipEdinVe =>
-      'Subaybayan ang iyong balanse at pamahalaan ang iyong mga kahilingan sa pagbabayad.';
-
-  @override
-  String get kapagiDegistir => 'Palitan ang Cover';
-
-  @override
-  String appleGirisHatasiE1(Object e) {
-    return 'Error sa Pag-login sa Apple: $e';
-  }
-
-  @override
-  String errorSavingCompleteProfile(Object e) {
-    return 'Error sa pag-save ng kumpletong profile: $e';
-  }
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningAuthscreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Bumabalik na AuthScreen';
-
-  @override
-  String get abonelereOzelAvantajlar =>
-      'Mga Espesyal na Bentahe para sa Mga Subscriber:';
-
-  @override
-  String get cinsiyetDagilimi => 'DISTRIBUTION NG KASARIAN';
-
-  @override
-  String get yorumlardaVeProfildeParlayan =>
-      '💎 Espesyal na Boss Badge na kumikinang sa mga komento at profile';
-
-  @override
-  String playerDisposeHatasiE(Object e) {
-    return 'Error sa pagtatapon ng manlalaro: $e';
-  }
-
-  @override
-  String get youCanCreateReading =>
-      'Maaari kang lumikha ng mga listahan ng pagbabasa mula sa iyong profile o sa seksyong Mag-explore. Bumuo ng mga koleksyon na may temang ibabahagi sa ibang mga user (hal.,';
-
-  @override
-  String editorYuklemeHatasiE(Object e) {
-    return 'Error sa paglo-load ng editor: $e';
-  }
-
-  @override
-  String get yazarStudyosu => 'Studio ng Manunulat';
-
-  @override
-  String get verilerinizinNasilIslendigiHakkinda =>
-      'Matuto tungkol sa kung paano pinoproseso ang iyong data.';
-
-  @override
-  String get yoneticiPaneliCodex => 'Admin Panel - Codex';
-
-  @override
-  String get aliciBulunamadi => 'Hindi nahanap ang mamimili';
-
-  @override
-  String get buHikayeyiVeDiger =>
-      'Upang basahin ang kuwentong ito at iba pang mga kabanata, mangyaring mag-log in sa iyong Codex account.';
-
-  @override
-  String get hikayeSayfasindaki => '👑 Sa pahina ng kwento';
-
-  @override
-  String get epostaniziDogrulayin => 'I-verify ang Iyong Email';
-
-  @override
-  String get yanitAlinamadi => 'Walang natanggap na tugon.';
-
-  @override
-  String paylasimHatasiE(Object e) {
-    return 'Error sa pagbabahagi: $e';
-  }
-
-  @override
-  String get abonelikAyarlariniYonet =>
-      'Pamahalaan ang Mga Setting ng Subscription';
-
-  @override
-  String bolumI1(Object i) {
-    return 'Seksyon $i+1';
-  }
-
-  @override
-  String get sohbetMotoruBaslatilamadiLutfen =>
-      'Nabigong magsimula ang chat engine. Pakisubukang muli sa pamamagitan ng pagsasara at pagbubukas ng application.';
-
-  @override
-  String
-      profilecheckwrapperDebugProviderdatacurrentuserproviderdatamappPprovideridtolist(
-          Object currentUser) {
-    return '🔍 ProfileCheckWrapper Debug: providerData=$currentUser?.providerData.map((p) => p.providerId).toList()';
-  }
-
-  @override
-  String get codexPremiumAylikAbonelik =>
-      'Nagbibigay ang Codex Premium ng mga sumusunod na benepisyo sa buwanang subscription:\\n\\n• Karanasan na walang ad\\n• 45 Codex Coins bawat buwan\\n• Espesyal na premium na badge sa iyong profile at mga komento\\n\\nPinamamahalaan ang subscription sa pamamagitan ng Google Play.';
-
-  @override
-  String get emailDeVerificacoReenviado =>
-      'Pagpapatunay muli ng e-mail. Verifique sua caixa de entrada.';
-
-  @override
-  String get francais => 'frençais';
-
-  @override
-  String get yetersizCodexCoinBakiyesi =>
-      'Hindi sapat na balanse ng Codex Coin.';
-
-  @override
-  String get bolumdekiDigerOkurlar => 'Iba pang mga Mambabasa sa Seksyon';
-
-  @override
-  String get kategorisiz => 'Uncategorized';
-
-  @override
-  String get yasGruplari => 'MGA GRUPO NG EDAD';
-
-  @override
-  String get monthlySubscriptionFeeCodex =>
-      'Buwanang Bayarin sa Subscription (Codex Coin):';
-
-  @override
-  String get isaret => 'tanda';
-
-  @override
-  String get parazitFiltresi => 'Filter ng Ingay';
-
-  @override
-  String paragrafIndex1(int index) {
-    return 'Talata #$index';
-  }
-
-  @override
-  String get wennSieDieEmail =>
-      'Wenn Sie die E-Mail nicht in Ihrem Posteingang sehen, überprüfen Sie bitte Ihren **Spam/Junk-Ordner**.';
-
-  @override
-  String get dengeliAkis => '🟢 Balanseng Daloy';
-
-  @override
-  String get okumaEkranindaBirMetin =>
-      'Sa screen ng pagbabasa, pumili ng isang piraso ng text sa pamamagitan ng pagpindot dito nang matagal, pagkatapos';
-
-  @override
-  String get hikayeDetaySayfasindakiIndirme =>
-      'Maaari mong i-save ang kuwento sa iyong device sa pamamagitan ng pag-click sa button ng pag-download sa page ng detalye ng kuwento. Mababasa ang mga nai-download na kwento nang walang koneksyon sa internet. Maa-access mo ang lahat ng kwentong na-download mo mula sa tab na Library > Mga Download.';
-
-  @override
-  String takipAkisiHatasiE(Object e) {
-    return 'Follow Stream Error: $e';
-  }
-
-  @override
-  String get durumuAnalizEdipNeden =>
-      'Sinusuri ko ang sitwasyon at sinisikap kong unawain kung bakit';
-
-  @override
-  String get ilkYorumuSenYaz => 'Maunang magkomento! ✨';
-
-  @override
-  String get erisimi => 'access';
-
-  @override
-  String get codexcoins => 'codexCoins';
-
-  @override
-  String authDurumuKontrolHatasi(Object e) {
-    return 'Error sa pagsusuri sa status ng auth: $e';
-  }
-
-  @override
-  String get eBasin => 'Pindutin ang .';
-
-  @override
-  String get kaydetVeUygula => 'MAG-IPON AT MAG-APPLY';
-
-  @override
-  String commentcountYorum(Object comentarioContar, Object commentCount) {
-    return '$commentCount Puna';
-  }
-
-  @override
-  String get biyografiHakkimda => 'Talambuhay / Tungkol sa Akin';
-
-  @override
-  String get kararlilikVeGuc => 'Pagpapasiya at lakas';
-
-  @override
-  String get hikayeyiErkenAsamadaDestekle =>
-      'Suportahan ang kuwento sa isang maagang yugto at makakuha ng mga espesyal na pribilehiyo!';
-
-  @override
-  String get characteranalysis => 'Pagsusuri ng karakter';
-
-  @override
-  String get edebiEstetikYaziTipleri => 'Literary at Aesthetic Font';
-
-  @override
-  String paragraphsidxviews(Object idx) {
-    return 'mga talata.$idx.mga view';
-  }
-
-  @override
-  String averagereadingtimeminutestostringasfixed1DakikaKullanici(
-      Object averageReadingTimeMinutes) {
-    return '$averageReadingTimeMinutes.toStringAsFixed(1) Minuto / User';
-  }
-
-  @override
-  String get ispanyolcaEspaol => '🇪🇸 Espanyol (Español)';
-
-  @override
-  String get pasif => 'BALINTIYAK';
-
-  @override
-  String get studyodanCik => 'Umalis sa Studio?';
-
-  @override
-  String get hedefKitleyiSecin => 'Pumili ng target na madla';
-
-  @override
-  String get yuzlesirimDogrudanKonusurum =>
-      'Pagharap ko, diretso akong nagsasalita';
-
-  @override
-  String selectedcategorystorieslengthSonuc(
-      Object selectedCategory, Object stories) {
-    return '$selectedCategory ($selectedCategory.haba ng Resulta)';
-  }
-
-  @override
-  String get takipEdiliyor => 'SUMUSUNOD';
-
-  @override
-  String get premiumAvantajlari => 'Mga Premium na Benepisyo';
-
-  @override
-  String get isaretledigimizYerlereDokunarakHemen =>
-      'Maaari kang magsimulang magsulat kaagad sa pamamagitan ng pagpindot sa mga lugar na minarkahan namin!';
-
-  @override
-  String get isminiSuAnGeri => 'Maaari mong ibalik ang iyong pangalan ngayon.';
+  String get formatStandard => 'Pamantayan';
 
   @override
   String formatcountlikesBegeni(Object formatCount) {
@@ -9153,672 +5893,16 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get henuzYeniBirAktivite => 'Wala pang bagong aktibidad.';
-
-  @override
-  String get str3544Yas => '35 - 44 Taon';
-
-  @override
-  String get francais1 => '🇫🇷Français';
-
-  @override
-  String get bolumleriniziDuzenliAraliklarlaYayinlamak =>
-      'Ang regular na pag-publish ng iyong mga kabanata at pagtugon sa mga komento ng iyong mga mambabasa ay nagpapataas ng rate ng pagtuklas ng iyong kuwento ng 60%.';
-
-  @override
-  String get gecersizDugum => 'Di-wastong Node!';
-
-  @override
-  String get okuyucuSayfasi => 'Pahina ng Mambabasa';
-
-  @override
-  String cacheClearallErrorE(Object e) {
-    return '❌ I-clear ang cacheLahat ng error: $e';
+  String formatcountviewsOkunma(Object formatCount) {
+    return '$formatCount(views) Mga pananaw';
   }
 
   @override
-  String get isprofilesetupdone => 'isProfileSetupDone';
+  String get formatindanBiriniSecerekBolumlerinizi =>
+      'Simulan ang pagsulat ng iyong mga kabanata sa pamamagitan ng pagpili ng isa sa mga format. Maaari mong i-format ang iyong teksto gamit ang advanced na rich text editor.';
 
   @override
-  String get kategoriyiYenidenAdlandir => 'Palitan ang Pangalan ng Kategorya';
-
-  @override
-  String get dogrulamaEpostasiTekrarGonder =>
-      'Muling Ipadala ang Verification Email';
-
-  @override
-  String get authorispremium => 'may-akdaIsPremium';
-
-  @override
-  String get llBeDirectedTo => 'Ididirekta sa Coin Store.';
-
-  @override
-  String get yoneticiPaneliYalnizcaSistem =>
-      'Ang admin panel ay magagamit lamang sa mga administrator ng system. Wala kang pahintulot na i-access ang pahinang ito.';
-
-  @override
-  String kullaniciPostlariGetirmeHatasi(Object e) {
-    return 'Error sa Pagkuha ng Mga Post ng User: $e';
-  }
-
-  @override
-  String diffindays365YilOnce(Object diff) {
-    return '$diff.inDays ~/ 365 taon na ang nakalipas';
-  }
-
-  @override
-  String get paragraphindex => 'talataIndex';
-
-  @override
-  String get yeniPaketEkle => 'Magdagdag ng Bagong Package';
-
-  @override
-  String get coin => 'barya';
-
-  @override
-  String get hikayelerinEnCarpiciAlintilarini =>
-      'Panoorin at pakinggan ang pinakakapansin-pansing mga quote at audio trailer ng mga kuwento sa format na reels.';
-
-  @override
-  String authornameYeniBirHikaye(Object authorName, Object storyTitle) {
-    return 'Nag-publish si $authorName ng bagong kuwento: $authorName';
-  }
-
-  @override
-  String get buycoins => 'bumili ng mga barya';
-
-  @override
-  String get henriFrancais => 'Henri (Français)';
-
-  @override
-  String get sistemYonetimDenetlemeIstasyonu =>
-      'System Management at Control Station';
-
-  @override
-  String get hikayeBulunamadi => 'Walang nakitang kwento.';
-
-  @override
-  String get italyancaIt => 'Italyano (IT)';
-
-  @override
-  String revenueTipYourConversion(Object conversionRate) {
-    return 'Tip sa Kita: Ang iyong rate ng conversion ay $conversionRate.toStringAsFixed(1)%! Pag-isipang ayusin ang pagpepresyo ng kabanata mula 5 hanggang 8 Coins para mapalaki ang netong kita ng halos 60%.';
-  }
-
-  @override
-  String get karakterAdiYazipEnter =>
-      'I-type ang pangalan ng character at Enter';
-
-  @override
-  String get arapca => '🇸🇦 Arabic (العربية)';
-
-  @override
-  String tumBolumleriPriceCoin(Object price) {
-    return 'Gusto mo bang i-unlock ang lahat ng kabanata gamit ang $price na mga barya? (20% diskwento!)';
-  }
-
-  @override
-  String get yazarlikStudyosuCodex => 'Writing Studio - Codex';
-
-  @override
-  String sifreOlusturulamadiE(Object e) {
-    return 'Hindi makalikha ng password: $e';
-  }
-
-  @override
-  String chapterpriceCoinBolum(Object chapterPrecio, Object chapterPrezzo,
-      Object chapterPrice, Object chapterPrix) {
-    return '$chapterPrice Coin / Kabanata';
-  }
-
-  @override
-  String get bildirimlerCodex => 'Mga Abiso - Codex';
-
-  @override
-  String get okumaModuTercihi => 'READING MODE PREFERENCE';
-
-  @override
-  String get ilkBolumeTiklaVe =>
-      'Mag-click sa unang kabanata at simulan ang pagsasabi ng iyong kuwento.';
-
-  @override
-  String get istatistik => 'STATISTICS';
-
-  @override
-  String get suresiDoldu => 'EXPIRED';
-
-  @override
-  String get epostaGonder => 'Magpadala ng Email';
-
-  @override
-  String get newProfileFrameUnlocked =>
-      'Na-unlock ang bagong frame ng profile!';
-
-  @override
-  String get coinMagazasiCodex => 'Tindahan ng Barya - Codex';
-
-  @override
-  String selectedcollectionslengthKoleksiyonaEklendi(
-      Object selectedCollections) {
-    return '$selectedCollections.haba ang idinagdag sa koleksyon';
-  }
-
-  @override
-  String get sistemDuyurusu => 'System Announcement';
-
-  @override
-  String get hikayeOzeti => 'BUOD NG KWENTO';
-
-  @override
-  String get spirituel => 'espirituwal';
-
-  @override
-  String get herAyHesabinizaOtomatik =>
-      '45 Codex Coins ay awtomatikong idinaragdag sa iyong account bawat buwan.';
-
-  @override
-  String get henuzCody => 'Cody pa';
-
-  @override
-  String get sagUstMenudekiCekmece =>
-      'Mula sa menu ng drawer sa kanang tuktok na menu';
-
-  @override
-  String get oGeceSokakLambalari =>
-      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati. Hindi ko alam kung ano ang naghihintay sa akin...';
-
-  @override
-  String get ingilizceEnglish => '🇬🇧 Ingles';
-
-  @override
-  String get goToProfileSettings1 =>
-      'Pumunta sa Profile > Settings > Account Management para permanenteng tanggalin ang iyong account. Kinakailangan ang pag-verify ng password. Hindi na mababawi ang pagkilos na ito at permanenteng aalisin ang lahat ng iyong kwento, komento, at data.';
-
-  @override
-  String get birDildeYazinTek =>
-      'Sumulat sa isang wika at awtomatiko itong isasalin sa lahat ng mga wika sa isang pag-click.';
-
-  @override
-  String get yourPremiumMembershipIs => 'Aktibo ang iyong premium membership!';
-
-  @override
-  String
-      diagnosticProfilecheckwrapperbuildUseruseruidisprofileloadedisprofileloaded(
-          Object isProfileLoaded, Object user, Object usuario, Object utente) {
-    return '🎨 [DIAGNOSTIC] ProfileCheckWrapper.build: user=$user?.uid, _isProfileLoaded=$user';
-  }
-
-  @override
-  String profilResmiSecmeHatasi(Object e) {
-    return 'Error sa pagpili ng larawan sa profile: $e';
-  }
-
-  @override
-  String get editorunSeckileri => 'Mga Pinili ng Editor';
-
-  @override
-  String get begeniOrani => 'Tulad ng Rate';
-
-  @override
-  String get someChaptersInOriginal =>
-      'Maaaring naka-lock ang ilang kabanata sa Orihinal na mga kwento ng serye. Maaari mong i-unlock ang mga ito sa pamamagitan ng paggastos ng mga barya. Kapag nag-tap ka ng naka-lock na kabanata, ipapakita ang kinakailangang halaga ng barya. Kung hindi mo';
-
-  @override
-  String get kaderiniSec => 'PILIIN MO ANG IYONG DESTINY';
-
-  @override
-  String bildirimKaydetmeHatasiE(Object e) {
-    return 'Error sa pag-save ng notification: $e';
-  }
-
-  @override
-  String get yazarBulunamadi => 'Hindi nahanap ang may-akda.';
-
-  @override
-  String get diplomatikBirSekildeCozum =>
-      'Hahanap ako ng solusyon sa diplomatikong paraan';
-
-  @override
-  String userProfileSyncError(Object e) {
-    return '❌ Error sa pag-sync ng profile ng user: $e';
-  }
-
-  @override
-  String get hizliEmojiEkle => 'Magdagdag ng Mabilis na Emoji:';
-
-  @override
-  String get latestversion => 'pinakabagongBersyon';
-
-  @override
-  String get buKanalUygulamaIci =>
-      'Ang channel na ito ay para sa mga in-app na alerto.';
-
-  @override
-  String get kilicDogrudanVeGuclu => 'Espada — direkta at makapangyarihan';
-
-  @override
-  String errorLoadingUserProfile(Object e) {
-    return '❌ Error sa paglo-load ng profile ng user: $e';
-  }
-
-  @override
-  String get suresiz => 'Walang katiyakan';
-
-  @override
-  String get duyurular => 'MGA ANUNSYO';
-
-  @override
-  String get bilinmeyenYazar => 'Hindi Kilalang May-akda';
-
-  @override
-  String get profilSayfanizdanVeyaKesfet =>
-      'Maaari kang lumikha ng mga listahan ng pagbabasa mula sa iyong pahina ng profile o sa seksyong Mag-explore. Maaari kang maghanda ng mga pampakay na listahan at ibahagi ang mga ito sa ibang mga user (hal.';
-
-  @override
-  String get gizliSehir => 'Lihim na Lungsod';
-
-  @override
-  String get toUpdateYourUsername =>
-      'upang i-update ang iyong username, bio, larawan sa profile, at larawan sa pabalat.';
-
-  @override
-  String calculatedpriceperchapterwithdiscountCoin(
-      Object Precio,
-      Object Prezzo,
-      Object calculadoPricePerChapterWithDiscount,
-      Object calculatedPricePerChapterWithDiscount) {
-    return '~$calculatedPricePerChapterWithDiscount Coin';
-  }
-
-  @override
-  String get agaclarinArasindanGelenTuhaf =>
-      'Nakakatakot sa iyo ang mga kakaibang tunog na nagmumula sa mga puno. ano gagawin mo';
-
-  @override
-  String get kesfetCodex => 'Tuklasin - Codex';
-
-  @override
-  String get cevriliyor => 'Nagsasalin...';
-
-  @override
-  String rawcoinsearnedCoins(Object rawCoins, Object rawCoinsEarned,
-      Object rawCoinsMoedas, Object rawCoinsVerdiente) {
-    return '$rawCoinsEarned Barya';
-  }
-
-  @override
-  String fiyatCurrencysym1(String currencySym) {
-    return 'Presyo ($currencySym)';
-  }
-
-  @override
-  String get grossCoins => 'gross na barya';
-
-  @override
-  String get linkDeRedefinicoEnviado =>
-      'Link de redefinição enviado para sa email. I-verify o spam.';
-
-  @override
-  String get sevdikleriyleHuzurluBirYasamla =>
-      'Isang mapayapang buhay kasama ang mga mahal sa buhay';
-
-  @override
-  String get immersifKaydirma => 'Immersive Shift';
-
-  @override
-  String get platformPayi30 => 'Bahagi ng Platform (30%)';
-
-  @override
-  String vcurrentversionVlatestversion(
-      String currentVersion, String latestVersion) {
-    return 'v$currentVersion → v$currentVersion';
-  }
-
-  @override
-  String l10nfirstappearanceFirstappearance(
-      Object firstAppearance, Object l10n) {
-    return '$l10n.unang Hitsura: $l10n';
-  }
-
-  @override
-  String get issizSahil => 'Deserted Shore';
-
-  @override
-  String profilepiccurrentuserid(Object currentUserId) {
-    return 'profile_pic_$currentUserId';
-  }
-
-  @override
-  String get kagit => '📄 Papel';
-
-  @override
-  String get ozetHizliAksiyon => 'Buod at Mabilis na Aksyon';
-
-  @override
-  String get profilEkraninizda => 'Sa screen ng iyong profile';
-
-  @override
-  String get enCokBegeniAlan => 'PINAKA GUSTO NG MGA AUTHOR';
-
-  @override
-  String hivecacheservicekeyprofilecurrentuserid(
-      Object HiveCacheService, Object currentUserId) {
-    return '$HiveCacheService.keyProfile$HiveCacheService';
-  }
-
-  @override
-  String get topluMesaj => 'Maramihang Mensahe';
-
-  @override
-  String get ask => '#pagmamahal';
-
-  @override
-  String titleYonetCodex(Object title, Object titolo) {
-    return '$title - Pamahalaan - Codex';
-  }
-
-  @override
-  String get silindi => ']!) (Tinanggal)';
-
-  @override
-  String get etkilesim => 'INTERAKSIYON';
-
-  @override
-  String valtrimKesfetCodex(Object val) {
-    return '$val.trim() - Discover - Codex';
-  }
-
-  @override
-  String get matchprofile => 'matchProfile';
-
-  @override
-  String get yayinlanmisBirHikayenizBulunmuyor =>
-      'Wala kang nai-publish na kuwento. Nagsasarili rin si Cody';
-
-  @override
-  String get butonunuKullanarakDilediginizYazari =>
-      'Maaari kang mag-imbita ng sinumang may-akda na gusto mo sa pamamagitan ng paggamit ng button.';
-
-  @override
-  String get platformOzeti => 'BUOD NG PLATFORM';
-
-  @override
-  String get sessizOkumaOdasiSilent => 'Silent Reading Room (Silent Lounge)';
-
-  @override
-  String merhabaBenCharacternameBu(Object characterName) {
-    return 'Hello, ako si $characterName. Ito ang boses ko.';
-  }
-
-  @override
-  String get profilAyarlarDilBolumunden =>
-      'Maaari mong baguhin ang wika ng application sa pagitan ng Turkish, English o iba pang sinusuportahang wika sa seksyong Profile > Mga Setting > Wika.';
-
-  @override
-  String get kesifAkisi => 'Discovery Stream';
-
-  @override
-  String get str14GunlukOkumaGrafigi => '14 na Araw na Tsart ng Pagbasa';
-
-  @override
-  String get marsGunlukleri => 'Mars Chronicles';
-
-  @override
-  String get ruscaRu => 'Russian (RU)';
-
-  @override
-  String get str2534Yas => '25 - 34 Taon';
-
-  @override
-  String get sikSorulanSorular => 'Mga Madalas Itanong';
-
-  @override
-  String get sicakKumlarVeUcsuz =>
-      'Mainit na buhangin at walang katapusang dagat... May silhouette sa abot-tanaw.';
-
-  @override
-  String get toplamOkunma => 'Kabuuang nabasa';
-
-  @override
-  String genderprofiledata(Object profileData) {
-    return '- kasarian=$profileData![';
-  }
-
-  @override
-  String get yazaraAboneOlabilmekIcin =>
-      'Upang mag-subscribe sa may-akda, mangyaring mag-subscribe sa pamamagitan ng Codex mobile application.';
-
-  @override
-  String get tiktokKullaniciAdi => 'Username ng TikTok';
-
-  @override
-  String get kapali => 'sarado';
-
-  @override
-  String get kapakResmiIcin169 =>
-      'Para sa larawan sa pabalat, inirerekomenda na pumili ka ng isang larawang may mataas na resolution na may ratio na 16:9 (Widescreen) (Hal: 1920x1080px).';
-
-  @override
-  String get emelKadin => 'Emel (Babae)';
-
-  @override
-  String get esyazar => 'Kasamang May-akda';
-
-  @override
-  String get profilepic => 'profilePic';
-
-  @override
-  String failedToUpdateUser(Object e) {
-    return 'Nabigong i-update ang counter ng user sa CompleteProfileScreen: $e';
-  }
-
-  @override
-  String get onYourProfileScreen => 'Sa screen ng iyong profile, i-tap';
-
-  @override
-  String akisOnerisiOkurlarinCompletionrate(
-      Object completion,
-      Object completionPercentuale,
-      Object completionRate,
-      Object completionTasa,
-      Object completionTaux,
-      Object completionTaxa) {
-    return 'Rekomendasyon sa Pag-stream: %$completionRate ng mga mambabasa ang nagbasa ng aklat hanggang sa huli. Maaari mong palakasin ang cliffhanger (curiosity element) na mga rate sa mga unang kabanata.';
-  }
-
-  @override
-  String get yeniEklenenler => 'Bagong Idinagdag';
-
-  @override
-  String get insiraSeuEmailPara =>
-      'Ipasok ang e-mail para matanggap ang link ng muling pagtukoy.';
-
-  @override
-  String get authorsCanConvertA =>
-      'Maaaring i-convert ng mga may-akda ang isang bahagi ng kita ng barya mula sa kanilang mga naka-lock na kabanata sa totoong pera. Sa screen ng iyong Wallet, makikita mo ang iyong mga kabuuang kita, bawas sa buwis, at netong kita. Kapag naabot mo na ang minimum na threshold, maaari kang magsumite ng kahilingan sa pag-withdraw.';
-
-  @override
-  String get enCokYorumAlan => 'MGA MAY-AKDA NA MAY PINAKARAMING COMMENTS';
-
-  @override
-  String get abonelik => 'SUBSCRIPTION';
-
-  @override
-  String get tekrarGonderSecondss => 'Muling ipadala (segundo)';
-
-  @override
-  String get appleAppStoreGuvenli =>
-      'Apple App Store Secure Payment (StoreKit)';
-
-  @override
-  String get cince => '🇨🇳 Chinese (中文)';
-
-  @override
-  String tebriklerWidgetstorytitleHikayesininResmi(Object widget) {
-    return 'Binabati kita! Ikaw ay naging opisyal na Angel Investor ng $widget.storyTitle!';
-  }
-
-  @override
-  String get okumakIcinGirisYapin => 'Mag-login para Magbasa';
-
-  @override
-  String get yayindanAl => 'Kunin';
-
-  @override
-  String get oglu => 'anak';
-
-  @override
-  String get stratejikOyunlarOynarim =>
-      'Naglalaro ako ng mga madiskarteng laro';
-
-  @override
-  String tokenHatasiE(Object e) {
-    return 'Error sa token: $e';
-  }
-
-  @override
-  String coins(Object coins, Object moedas, Object monedas, Object monete) {
-    return '$coins';
-  }
-
-  @override
-  String get herKarakterIcinFarkli =>
-      'Pumili ng ibang boses para sa bawat karakter. Sa panahon ng pagbabasa ng TTS, awtomatikong mababasa ang mga diyalogo gamit ang ipinares na boses.';
-
-  @override
-  String get kizi => 'anak na babae';
-
-  @override
-  String get hazirDegradeTemalari => 'Ready Gradient na Mga Tema';
-
-  @override
-  String paragraphslengthParagraf(Object paragraphs) {
-    return '$paragraphs.haba ng talata';
-  }
-
-  @override
-  String kutuphaneIslemiHatasiE(Object e) {
-    return 'Error sa pagpapatakbo ng library: $e';
-  }
-
-  @override
-  String get ayarlarCodex => 'Mga Setting - Codex';
-
-  @override
-  String get eYukselterekNetGelirinizi =>
-      'Palakihin ang iyong netong kita ng 60% sa pamamagitan ng pagtaas';
-
-  @override
-  String get telifSecin => 'Pumili ng copyright';
-
-  @override
-  String get anaKategori => 'Pangunahing Kategorya';
-
-  @override
-  String l10nmarathonwords(Object l10n) {
-    return '$l10n.marathonWords';
-  }
-
-  @override
-  String get ornekYeniBolumlere1 =>
-      'Halimbawa: 1 linggong maagang pag-access sa mga bagong episode, ang karapatang pangalanan ang karakter...';
-
-  @override
-  String kurCekmeHatasiE(Object e) {
-    return 'Error sa withdrawal ng exchange rate: $e';
-  }
-
-  @override
-  String platformHatasiMuzikE(Object e) {
-    return 'Error sa platform (musika): $e';
-  }
-
-  @override
-  String get profilecheckwrapperInitializationTimedOut =>
-      '⏳ ProfileCheckWrapper: nag-time out ang initialization pagkatapos ng 15s';
-
-  @override
-  String get seceneginiKullaninEngellediginizKullanicilar =>
-      'Gamitin ang opsyon. Ang mga user na iyong na-block ay maaaring pamahalaan sa Mga Setting > Mga Naka-block na User.';
-
-  @override
-  String get okunmaOrani => 'Read Rate';
-
-  @override
-  String get brutKazanc => 'Gross na Kita';
-
-  @override
-  String get amerikaBirlesikDevletleri => 'Estados Unidos';
-
-  @override
-  String get kullaniciAdinizi2Haftada =>
-      'Maaari mong baguhin ang iyong username tuwing 2 linggo. Maaari mong ibalik ang iyong lumang pangalan sa loob ng 2 linggo.';
-
-  @override
-  String get cormorantGaramond => 'Cormorant Garamond';
-
-  @override
-  String bildirimServisiHatasiE(Object e) {
-    return 'Error sa serbisyo ng notification: $e';
-  }
-
-  @override
-  String get epostaBasariylaDogrulandi => 'Matagumpay na na-verify ang email!';
-
-  @override
-  String get kufur2 => 'pagmumura2';
-
-  @override
-  String get telifHakki => 'COPYRIGHT';
-
-  @override
-  String get konumSehir => 'Lokasyon / Lungsod';
-
-  @override
-  String get gorselYuklenemedi => 'Nabigong Mag-load ang Larawan';
-
-  @override
-  String get henuzYayinlanmisVeyaKayitli =>
-      'Wala pang mga episode na inilabas o naitala';
-
-  @override
-  String completeprofilescreenCheckRequirementsFailed(Object e) {
-    return '⏳ CompleteProfileScreen: nabigo o nag-time out ang mga kinakailangan sa pagsusuri: $e';
-  }
-
-  @override
-  String get tartismalarCodex => 'Mga Talakayan - Codex';
-
-  @override
-  String get yazarlikAraclari => 'MGA TOOL SA PAGSULAT';
-
-  @override
-  String get kapi => 'pinto';
-
-  @override
-  String get birArkadasinSeniHayal =>
-      'Binigo ka ng isang kaibigan. Kahit anong gawin mo?';
-
-  @override
-  String get okurunSecimineGoreVaracagi =>
-      'Sumulat ng 2 magkaibang wakas depende sa pinili ng mambabasa.';
-
-  @override
-  String get coinSales => 'Barya at Benta';
-
-  @override
-  String get ucretsizEser => 'Libreng Trabaho';
-
-  @override
-  String hataOlustuE1(Object e) {
-    return 'Nagkaroon ng error: $e';
-  }
-
-  @override
-  String get dahaSonraTekrarGorusmek => 'Magkita tayo ulit mamaya! 👋';
-
-  @override
-  String get iletisim => 'Makipag-ugnayan';
+  String get fotograf => 'larawan';
 
   @override
   String fotografYuklemeHatasiE(Object e) {
@@ -9826,336 +5910,343 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get telifHakkiLisansi => 'Lisensya sa Copyright';
+  String get fotografYuklenemediE => 'Nabigong i-load ang larawan';
 
   @override
-  String get muzikBittiVeDurdu => 'Natapos ang musika at huminto.';
+  String get founder => 'Miyembro ng Tagapagtatag';
 
   @override
-  String get altMenudeki => 'Sa submenu';
+  String get founderDesc => 'Isa sa unang 100 miyembro';
 
   @override
-  String heropremiumstoryid(Object historia, Object storia, Object story) {
-    return 'hero_premium_$story.id';
-  }
+  String get founderLabel => 'Tagapagtatag';
 
   @override
-  String get linkZumZurucksetzenAn =>
-      'I-link ang Zurücksetzen sa isang email na ipinadala. Bitte Spam-Ordner prüfen.';
+  String get francais => 'Français';
 
   @override
-  String get bilinmeyenKullanici => 'Hindi Kilalang User';
-
-  @override
-  String get seninleEtkilesimeGecti => 'nakipag-ugnayan sa iyo';
-
-  @override
-  String tarihformatdatedata1(Object formatDate) {
-    return 'PETSA: $formatDate(data[';
-  }
-
-  @override
-  String get str1317Yas => '13 - 17 Taon';
-
-  @override
-  String get butonunaTiklayarakHikayeyiKutuphanenize =>
-      'Maaari mong idagdag ang kuwento sa iyong library sa pamamagitan ng pag-click sa button. Ang iyong library ay binubuo ng dalawang bahagi: Reading List (mga kwentong na-save mo) at Mga Download (mga kwentong na-download mo para sa offline na pagbabasa).';
-
-  @override
-  String get paraCekmeTalepleri => 'Mga Kahilingan sa Pag-withdraw';
-
-  @override
-  String get silver1 => 'pilak';
-
-  @override
-  String get basliksiz => 'WALANG PAMAGAT';
-
-  @override
-  String get enCokBegenilenler => 'PINAKA GUSTO';
-
-  @override
-  String magazaHatasiResponseerror(Object response) {
-    return 'Error sa tindahan: $response.error';
-  }
-
-  @override
-  String get tanitimlar => '🎬 Mga promosyon';
-
-  @override
-  String get ortakYazarAraEkle => 'Maghanap at Magdagdag ng Mga Co-Authors';
-
-  @override
-  String get yazarlikStudyosu => 'Studio ng Pagsusulat';
-
-  @override
-  String get durumuDiplomatikCozmeyeCalisirim =>
-      'Susubukan kong lutasin ang sitwasyon sa diplomatikong paraan.';
-
-  @override
-  String get ozelLinkBasligi => 'Pamagat ng Custom na Link';
-
-  @override
-  String get okuyucuReaksiyonlariDuygu => 'MGA REAKSYON NG READER (EMOTION)';
-
-  @override
-  String profileInitErrorE(Object e) {
-    return 'Error sa profile init: $e';
-  }
-
-  @override
-  String get sponsorlukIslemiTamamlanamadiYetersiz =>
-      'Hindi makumpleto ang proseso ng pag-sponsor. Maaaring walang sapat na pondo.';
-
-  @override
-  String get hikayeyiYayinla => 'I-publish ang Kwento';
-
-  @override
-  String durdurmaHatasiE(Object e) {
-    return 'Error sa paghinto: $e';
-  }
-
-  @override
-  String get yazarTavsiyesi => 'Rekomendasyon ng May-akda';
-
-  @override
-  String get henuzBirOrtakYazar => 'Wala pang naidagdag na co-authors.';
-
-  @override
-  String get abonelikAppStoreUzerinden =>
-      'Ang subscription ay pinamamahalaan sa pamamagitan ng App Store. Awtomatiko itong magre-renew maliban kung kinansela nang hindi bababa sa 24 na oras bago ang petsa ng pag-expire.';
-
-  @override
-  String get maraton => 'marathon';
-
-  @override
-  String get characterdescription => 'karakterPaglalarawan';
-
-  @override
-  String get karakterEskiSatoyaGirmeli =>
-      'Dapat bang pumasok ang karakter sa lumang kastilyo o tumakas sa kagubatan?';
-
-  @override
-  String get ilkMesajiGondererekSohbeti =>
-      'Simulan ang pag-uusap sa pamamagitan ng pagpapadala ng unang mensahe!';
-
-  @override
-  String get uykudanOnceSurukleyiciGizem =>
-      'Nakaka-engganyong misteryo at nakakakilig na kwento bago matulog';
-
-  @override
-  String get yayinlananHikayeler => 'Nai-publish na Mga Kuwento';
-
-  @override
-  String get newprofileimage => 'bagongProfileImage';
-
-  @override
-  String adimcurrentstep13(Object currentStep) {
-    return 'Hakbang $currentStep + 1 / 3';
-  }
-
-  @override
-  String get seceneginiKullaninAlintinizHikaye =>
-      'Gamitin ang opsyon. Gagawin ang iyong quote bilang isang naka-istilong visual na may cover ng kuwento at maaari mo itong ibahagi sa social media.';
-
-  @override
-  String get cokDilliDuyuruSistemi => 'Multilingual Announcement System';
-
-  @override
-  String get okumaDeneyiminiziBirUst =>
-      'Dalhin ang iyong karanasan sa pagbabasa sa susunod na antas';
-
-  @override
-  String storiesHikayefmtfollowersTakipci(Object fmt, Object stories) {
-    return '$stories Story • $stories(followers) Followers';
-  }
-
-  @override
-  String get hizliAtlanan => '⚡ Mabilis na Laktawan';
-
-  @override
-  String get profilCodex => 'Profile - Codex';
-
-  @override
-  String get estetikOkumaTemalariPastel =>
-      'Aesthetic Reading Theme at Pastel Mode';
-
-  @override
-  String usernameprofiledata(Object profileData) {
-    return '- username=$profileData![';
-  }
-
-  @override
-  String get eserUcretlendirmeAyarlari =>
-      'Mga Setting ng Pagpepresyo sa Trabaho';
-
-  @override
-  String get askinBinbirTonu => 'Isang Thousand Shades of Love';
+  String get francais1 => 'French';
 
   @override
   String get fransizcaFr => 'Pranses (FR)';
 
   @override
-  String get kaldir => 'Alisin';
+  String get fransizcaFrancais => '🇫🇷 Pranses (Français)';
 
   @override
-  String selectedlanguageVitrindekiKitapSayisi(String lang, int count) {
-    return '[$lang] Showcase: $lang / 5';
+  String get freeChapters => 'Libreng mga Kabanata';
+
+  @override
+  String get freeChaptersCount => 'Bilang ng Libreng Kabanata';
+
+  @override
+  String get freeChaptersCountLabel => 'Bilang ng Libreng Kabanata';
+
+  @override
+  String get freeCoin => 'Libreng Barya';
+
+  @override
+  String get french => 'Pranses';
+
+  @override
+  String get freshAuthors => 'MGA FRESH AUTHORS 🌟';
+
+  @override
+  String get fromCharacter => 'Mula sa';
+
+  @override
+  String get fromYourVoice => 'Mula sa Iyong Boses';
+
+  @override
+  String get full5of5 => 'BUONG (5/5)';
+
+  @override
+  String get fullName => 'Buong Pangalan';
+
+  @override
+  String get fullyLinked => 'Ganap na Naka-link';
+
+  @override
+  String get galeriyiAc => 'Buksan ang Gallery';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get geceOkumalari => 'Mga Pagbabasa sa Gabi';
+
+  @override
+  String get gecersizDugum => 'Di-wastong Node!';
+
+  @override
+  String get gecersizGorselUrl => '⚠️ Di-wastong URL ng Larawan';
+
+  @override
+  String get gecmisinGolgeleriPesimiziBirakmiyor =>
+      'Sinusundan tayo ng mga anino ng nakaraan...';
+
+  @override
+  String get gecmistenSil => 'Tanggalin sa History';
+
+  @override
+  String get gelir => 'KITA';
+
+  @override
+  String gelirOnerisiDonusumOraniniz(Object conversionRate) {
+    return 'Income Tip: Your conversion rate is at $conversionRate.toStringAsFixed(1)%! Coin cost per episode: 5';
   }
 
   @override
-  String get premiumprovider => 'premiumProvider';
+  String get gelismisDuzenleyici => 'Advanced na Editor';
 
   @override
-  String get secenekA => 'Pagpipilian A';
+  String get gelismisOzellikler => 'MGA ADVANCED NA TAMPOK';
 
   @override
-  String get incele => 'Balik-aral';
+  String get gemiSeniFarkEtti =>
+      'Napansin ka ng barko! Nakasama mong muli ang iyong pamilya at tahanan nang ligtas.';
 
   @override
-  String get enviamosUmLinkDe =>
-      'Enviamos um link de verificação para sa email. I-verify ito sa pamamagitan ng pagpasok sa entrada (e mga pasta ng spam) at i-click ang walang link.';
+  String get gencKizEdebiyati => 'Panitikan ng Young Girls';
 
   @override
-  String get tartismalarToplulukUyelerininHikayeler =>
-      'Ang mga talakayan ay isang lugar ng forum kung saan maaaring mag-post ang mga miyembro ng komunidad tungkol sa mga kuwento o pangkalahatang paksa. Maaari kang lumikha ng mga post, magkomento, mag-like at sumali sa mga post ng iba.';
+  String get gender => 'Kasarian';
 
   @override
-  String get haftaninEnIyileri => 'PINAKAMAHUSAY NG LINGGO';
+  String genderprofiledata(Object profileData) {
+    return '- gender=$profileData![';
+  }
 
   @override
-  String get acikTema => 'Buksan ang Tema';
+  String get genel => 'Heneral';
 
   @override
-  String get turkiye => 'Turkey';
+  String get genelBakis => 'PANGKALAHATANG-IDEYA';
 
   @override
-  String get sesli => 'MALIGAY';
+  String get general => 'Heneral';
 
   @override
-  String get tuzagaDustugunuSanmistinAma =>
-      'Akala mo ay nakulong ka, ngunit natagpuan mo ang iyong sarili sa isang advanced underground city...';
+  String get generalChannel => 'Pangkalahatan (Lahat ay maaaring mag-post)';
 
   @override
-  String get ispremiumonly => 'ayPremiumOnly';
+  String generalError(String message) {
+    return 'Pangkalahatang Error: $message';
+  }
 
   @override
-  String get enAktifAksam => 'Pinaka Aktibo: Gabi';
+  String get generalFeedback => 'Pangkalahatang Feedback';
+
+  @override
+  String get generalStats => 'PANGKALAHATANG STATS';
+
+  @override
+  String get generalStatus => 'PANGKALAHATANG STATUS';
+
+  @override
+  String generationLevel(int level) {
+    return 'Henerasyon $level';
+  }
+
+  @override
+  String get genrePersonalGrowth => 'Personal na Paglago';
+
+  @override
+  String get genrePsychology => 'Sikolohiya';
+
+  @override
+  String get genreTraveler => 'Genre traveler';
+
+  @override
+  String get genreTravelerDesc => 'Basahin sa 5 iba\'t ibang genre';
+
+  @override
+  String get genresCountSuffix => 'Genre';
+
+  @override
+  String get geri => 'Bumalik';
+
+  @override
+  String get geriBildirimlerIletisim => 'Feedback at Contact';
+
+  @override
+  String get german => 'Aleman';
+
+  @override
+  String gettiercoinsselectedtierCodexCoinIle(Object getTierCoins) {
+    return '$getTierCoins(_selectedTier) Maging Supporter gamit ang Codex Coin';
+  }
 
   @override
   String get gezinmekIcinYonTuslari =>
       'Mga Arrow Key / Spacebar para Mag-navigate';
 
   @override
-  String get narrationBasariylaYuklendi =>
-      'Matagumpay na na-upload ang pagsasalaysay!';
+  String get gider => 'GASTOS';
 
   @override
-  String userprofilescurrentuseriddatetimenowmillisecondssinceepochjpg(
-      Object DateTime, Object currentUserId_) {
-    return 'user_profiles/$currentUserId_$currentUserId_.now().millisecondsSinceEpoch.jpg';
+  String get gift => 'Regalo';
+
+  @override
+  String get giftAlreadyOwned =>
+      'Pagmamay-ari na ng user na ito ang kabanatang ito';
+
+  @override
+  String get giftAndSales => 'Mga Regalo at Benta ng Kabanata';
+
+  @override
+  String giftChapterNotifBody(String sender, String chapterTitle) {
+    return 'Nagbigay sa iyo ng ${sender}ang kabanata na \"$chapterTitle\"!';
   }
 
   @override
-  String gorselSecmeHatasiE(Object e) {
-    return 'Error sa pagpili ng larawan: $e';
+  String get giftChapterPrice => 'Para sa 5 barya';
+
+  @override
+  String get giftChapterTitle => '🎁 Regalo sa Episode!';
+
+  @override
+  String get giftItemCoffee => 'Coffee Coffee Coffee';
+
+  @override
+  String get giftItemCrown => 'Crown ng Korona';
+
+  @override
+  String get giftItemDiamond => 'Diamond';
+
+  @override
+  String get giftItemHeart => 'Ang Puso Heart';
+
+  @override
+  String get giftItemRocket => 'Rocket';
+
+  @override
+  String giftItemSentOverlay(String giftName) {
+    return '${giftName}Nagpadala!';
   }
 
   @override
-  String get topluSistemMesaji1 => 'BULK SYSTEM MESSAGE';
+  String get giftItemStar => 'Star';
 
   @override
-  String paragraphslastactiveparagraphdropoffs(Object lastActiveParagraph) {
-    return 'mga talata.$lastActiveParagraph.dropOffs';
+  String get giftItemTreasure => 'Kayamanan';
+
+  @override
+  String get giftItemUnicorn => 'Unicorn';
+
+  @override
+  String get giftLabel => 'Label ng Regalo';
+
+  @override
+  String get giftLoginRequired =>
+      'Kailangan mong mag-log in para magpadala ng regalo.';
+
+  @override
+  String get giftNotEnoughCoins => 'Hindi sapat ang mga barya';
+
+  @override
+  String giftNotifBody(String sender, String chapter) {
+    return 'Nagbigay sa iyo ng ${sender}ang kabanata na \"$chapter\"!';
   }
 
   @override
-  String get zamanyolculugu => 'TimeTravel';
+  String get giftNotifTitle => '🎁 Regalo sa Kabanata!';
 
   @override
-  String configDinlemeHatasiE(Object e) {
-    return 'Error sa pakikinig ng configuration: $e';
+  String giftReceivedBody(String senderName, String storyTitle, int amount) {
+    return 'Nagpadala sa iyo ng ${senderName}ang ${amount}Coins para sa \' $storyTitle\'!';
   }
 
   @override
-  String markerEklendiformattimerecordingseconds(Object formatTime) {
-    return 'Idinagdag ang marker: $formatTime(_recordingSeconds)';
+  String get giftReceivedTitle => 'Regalo Natanggap! 🎁';
+
+  @override
+  String get giftSearchUser => 'Maghanap ng user...';
+
+  @override
+  String get giftSendBtn => 'Ipadala 🎁';
+
+  @override
+  String giftSent(String name) {
+    return 'Naipadala ang regalo kay: $name';
   }
 
   @override
-  String get diagnosticProfilecheckwrapperReturningLoading =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Nagbabalik na Naglo-load ng Scaffold';
-
-  @override
-  String get kullaniciDilDagilimi => '🌐 DISTRIBUTION NG WIKA NG USER';
-
-  @override
-  String get hikayeninBirSonrakiBolumunde =>
-      'Ano ang susunod na mangyayari sa kwento?';
-
-  @override
-  String get yazarAbonelikSistemineKatilip =>
-      'Maaari kang sumali sa sistema ng subscription ng may-akda at isumite ang iyong aplikasyon upang makakuha ng suporta mula sa iyong mga mambabasa. Ang iyong aplikasyon ay susuriin ng mga administrator.';
-
-  @override
-  String get bagimsizCody => 'Malayang Cody';
-
-  @override
-  String konumHatasiE(Object e) {
-    return 'Error sa lokasyon: $e';
+  String giftSentBody(String authorName, int amount) {
+    return 'Nagpadala ka ng ${amount}Coins sa may-akda ng $authorName.';
   }
 
   @override
-  String get isiHaritasiIcinHenuz =>
-      'Wala pang naka-publish na seksyon para sa heat map.';
-
-  @override
-  String get sifreSifirlamaBaglantisiEmail =>
-      'Ang link sa pag-reset ng password ay naipadala sa email. Suriin ang iyong inbox at spam folder.';
-
-  @override
-  String get yazmayaDevamEtmekIcin => 'I-click upang magpatuloy sa pagsusulat';
-
-  @override
-  String get yorumunuBegendi => 'nagustuhan ang iyong komento.';
-
-  @override
-  String get studyoAraclari => 'Mga Tool sa Studio';
-
-  @override
-  String get karanlikYaklasiyorHazirlikliOlmalisin =>
-      'Darating ang dilim, dapat handa ka.';
-
-  @override
-  String get turkce => '🇹🇷 Turkish';
-
-  @override
-  String get yeniKoleksiyonOlustur => 'Gumawa ng Bagong Koleksyon';
-
-  @override
-  String get tebriklerOrmaninDerinliklerindeKayip =>
-      'Binabati kita! Natagpuan mo ang nawalang kayamanan sa malalim na kagubatan at yumaman ka.';
-
-  @override
-  String get yazarAbonesi => 'AUTHOR SUBSCRIBER';
-
-  @override
-  String get engellemekIstediginizKullanicininProfil =>
-      'Pumunta sa pahina ng profile ng user na gusto mong i-block at mula sa menu';
-
-  @override
-  String get ozelLinkUrl => 'Custom na Link URL';
-
-  @override
-  String kutuphaneKontrolHatasiE(Object e) {
-    return 'Error sa pagsusuri sa library: $e';
+  String giftSentError(String error) {
+    return 'Nabigong magpadala ng regalo: $error';
   }
 
   @override
-  String get str1Bolum1 => 'Bahagi 1';
+  String giftSentSuccess(int amount) {
+    return '$amount Mga barya na ipinadala sa may-akda! Salamat 🎉';
+  }
 
   @override
-  String get firebaseBaslatilamadiAuthAtlaniyor =>
-      'Nabigong simulan ang Firebase - Nilaktawan ang Auth';
+  String get giftSentThanks => 'Salamat sa iyong suporta! 🎁';
+
+  @override
+  String get giftSentTitle => 'Ipinadala ang Regalo ✅';
+
+  @override
+  String girdiDosyasiBulunamadiInputpath(Object inputPath) {
+    return 'Hindi nahanap ang input file: $inputPath';
+  }
+
+  @override
+  String get girisYapKayitOl => 'Mag-login / Mag-sign Up';
+
+  @override
+  String get girisYapmalisiniz => 'Dapat kang mag-log in.';
+
+  @override
+  String get girisYapmanizGerekiyor => 'Kailangan mong mag-log in';
+
+  @override
+  String get gizemliAdaIlkAdim => 'Mahiwagang Isla: Unang Hakbang';
+
+  @override
+  String get gizliGucSessizceHallederim =>
+      'Hidden power - Hinahawakan ko ito ng tahimik';
+
+  @override
+  String get gizliSehir => 'Lihim na Lungsod';
+
+  @override
+  String get globalFeed => 'Global Global Global';
+
+  @override
+  String get globalPaymentInfo => 'Swift / Payoneer / Wallet ID';
+
+  @override
+  String get globalRanking => 'Global ranking';
+
+  @override
+  String get glossaryTab => 'Talasalitaan';
+
+  @override
+  String get goBack => 'Bumalik ka';
+
+  @override
+  String get goToProfileSettings =>
+      'Pumunta sa Profile > Mga Setting > Wika upang lumipat sa pagitan ng Turkish, English, at iba pang sinusuportahang wika.';
+
+  @override
+  String get goToProfileSettings1 =>
+      'Pumunta sa Profile > Settings > Account Management para permanenteng tanggalin ang iyong account. Kinakailangan ang pag-verify ng password. Hindi na mababawi ang pagkilos na ito at permanenteng aalisin ang lahat ng iyong kwento, komento, at data.';
+
+  @override
+  String get goToStore => 'Pumunta sa Store';
+
+  @override
+  String get goldTier => 'ginto';
+
+  @override
+  String get golgeSehir => 'Shadow city';
 
   @override
   String gonderiniAlintiladiContent(Object content) {
@@ -10163,724 +6254,132 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get arabulucuHerkesMutluOlsun =>
-      'Tagapamagitan - nawa\'y maging masaya ang lahat';
+  String get gonderiniYenidenPaylasti => 'Ibinahagi muli ni ] ang iyong post.';
 
   @override
-  String get turkceAhmetemel => 'Turkish (Ahmet/Emel)';
+  String get google => 'Google';
 
   @override
-  String get codexKullanimKosullariVe =>
-      'Mga tuntunin ng paggamit ng Codex at mga alituntunin ng komunidad.';
+  String get googleAccountRestored =>
+      'Matagumpay na naibalik ang lumang account.';
 
   @override
-  String get coinGelir => 'Barya at Kita';
-
-  @override
-  String get devamEtmekIcinRecord => 'Record\\upang magpatuloy.';
-
-  @override
-  String get hazirlaniyor => 'Naghahanda...';
-
-  @override
-  String get moderasyonBasvuru => 'MODERATION at APPLICATION';
-
-  @override
-  String get codexAiLetsYou =>
-      'Hinahayaan ka ng Codex AI na makipag-chat sa mga character ng kuwento gamit ang artificial intelligence. Ang modelo ng AI (Codex AI 2B) ay ganap na tumatakbo sa iyong device, hindi nangangailangan ng internet, at hindi umaalis sa iyong telepono ang iyong data. I-access ang chat ng character mula sa pahina ng detalye ng kuwento.';
-
-  @override
-  String get iniKesfet => 'Tuklasin';
-
-  @override
-  String get platformIstatistikleri => 'Mga Istatistika ng Platform';
-
-  @override
-  String get charactername => 'characterName';
-
-  @override
-  String get hesabiniziKaliciOlarakSilin =>
-      'Permanenteng tanggalin ang iyong account. Ang pagkilos na ito ay hindi maaaring i-undo.';
-
-  @override
-  String get sadeceAbonelerIcin => 'Para sa mga Subscriber Lang';
-
-  @override
-  String get buyuBilgiGuctur => 'Magic — ang kaalaman ay kapangyarihan';
-
-  @override
-  String get originalSerisiHikayelerindeBazi =>
-      'Maaaring naka-lock ang ilang kabanata sa orihinal na mga kwento ng serye. Maaari mong buksan ang mga seksyong ito sa pamamagitan ng paggastos ng mga barya. Kapag nag-click ka sa isang naka-lock na seksyon, ang kinakailangang halaga ng mga barya ay ipapakita. Kung wala kang sapat na pondo, bisitahin ang Coin Store\\';
-
-  @override
-  String get ilgiAlanlariTurler => 'Mga Interes at Genre';
-
-  @override
-  String get ozelAbonelikSistemiIle =>
-      'Magsimulang kumita gamit ang isang espesyal na sistema ng subscription.';
-
-  @override
-  String storytitleCodexIleOlusturuldu(Object storyTitle) {
-    return '📖 $storyTitle — Ginawa gamit ang Codex';
+  String googleGirisHatasiE(Object e) {
+    return 'Google login error: $e';
   }
 
   @override
-  String toplamSortedentrieslengthFarkliDil(Object sortedEntries) {
-    return 'Kabuuan $sortedEntries.haba Iba\'t ibang Wika';
+  String get googlePlayPackages => 'Mga Pakete ng Google Play';
+
+  @override
+  String get googlePlayStoreGuvenli =>
+      'Secure na Pagbabayad sa Google Play Store';
+
+  @override
+  String get googlePlayUzerinden => 'sa pamamagitan ng Google Play';
+
+  @override
+  String get googleUser => 'Gumagamit ng Google';
+
+  @override
+  String get gorsel => 'Imahe';
+
+  @override
+  String get gorselAfisUrlIstege =>
+      'URL ng Larawan / Banner (Opsyonal - Karaniwan)';
+
+  @override
+  String get gorselDegradeTasarimi => '4. Visual at Gradient na Disenyo';
+
+  @override
+  String get gorselEkle => 'Magdagdag ng Larawan';
+
+  @override
+  String get gorselGonder => 'Magpadala ng Larawan';
+
+  @override
+  String get gorselIipucu => 'Tip sa Larawan';
+
+  @override
+  String gorselSecmeHatasiE(Object e) {
+    return 'Error sa pagpili ng larawan: $e';
   }
 
   @override
-  String get firstappearance => 'unang Hitsura';
+  String get gorselYuklenemedi => 'Nabigong Mag-load ang Larawan';
 
   @override
-  String get kalabaliklaraIlhamVerdigini => 'Nagbibigay inspirasyon sa mga tao';
+  String get goruntulenmeStat => 'Mga view';
 
   @override
-  String get toplamOkunma1 => 'KABUUANG NABASA';
+  String get gotItClose => 'Nakuha ko, malapit na';
 
   @override
-  String get secenekEklenmemisYolKesik =>
-      'Walang Idinagdag na Opsyon (Dead End)';
+  String get gozDinlendirmeMaviIsik => '👁 eye rest (blue light filter)';
 
   @override
-  String get oGeceSokakLambalari1 =>
-      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati.';
-
-  @override
-  String get ask1 => 'pag-ibig';
-
-  @override
-  String get hikayenizeCarpiciBirIsim =>
-      'Bigyan ang iyong kuwento ng isang kapansin-pansing pangalan';
-
-  @override
-  String usernameIcinOzelMesaj(Object userName) {
-    return 'ESPESYAL NA MENSAHE PARA kay $userName';
-  }
-
-  @override
-  String get henuzBirBolumYok => 'Wala pang mga kabanata';
-
-  @override
-  String l10narabic(Object l10n) {
-    return '🇸🇦 $l10n.arabic';
-  }
-
-  @override
-  String get mesajlarCodex => 'Mga Mensahe - Codex';
-
-  @override
-  String get kullaniciAdiHandle => 'Username (@handle)';
-
-  @override
-  String get appStoreUzerinden => 'sa pamamagitan ng App Store';
-
-  @override
-  String get anaKarakterler => 'PANGUNAHING TAUHAN';
-
-  @override
-  String selectedgiftcostCoin(Object selectedGift) {
-    return '$selectedGift!.cost Coin';
-  }
-
-  @override
-  String get baslik => 'TITLE *';
-
-  @override
-  String yazarSonrakiBolumuEn(Object poll) {
-    return 'Isusulat ng may-akda ang susunod na kabanata ayon sa opsyon na may pinakamaraming boto! ($poll.totalVotes votes cast)';
-  }
-
-  @override
-  String get efektlerUygulaniyor => 'Inilapat ang mga epekto...';
-
-  @override
-  String get muzikManuelOlarakDurduruldu =>
-      'Ang musika ay pinahinto nang manu-mano.';
-
-  @override
-  String get okuyuculariCezbedecekKisaBir =>
-      'Sumulat ng isang maikling paglalarawan na makaakit ng mga mambabasa. Ito ang showcase text para sa iyong kwento...';
-
-  @override
-  String get hikayeTaslagaAlindi => 'Na-draft ang kwento';
-
-  @override
-  String hataEmessage(Object e) {
-    return 'Error: $e.mensahe';
-  }
-
-  @override
-  String get motorBaslatilamadi => '(Nabigong simulan ang makina)';
-
-  @override
-  String get icgudumeGuvenirim => 'Nagtitiwala ako sa aking instinct';
-
-  @override
-  String coincostCoinIleKilidi(Object coinCost) {
-    return 'I-unlock gamit ang $coinCost Coin';
-  }
-
-  @override
-  String get kahramaninZihninden => 'MULA SA ISIP NG BAYANI';
-
-  @override
-  String get enCokOkunanlar => 'PINAKABASA';
-
-  @override
-  String get birKullanici => 'isang gumagamit';
-
-  @override
-  String get evetYazarOlarakBolumlerinize =>
-      'Oo! Bilang isang may-akda, maaari kang magdagdag ng mga tala ng boses sa iyong mga kabanata. Maaaring makinig ang mga mambabasa sa voice note ng may-akda habang binabasa ang kabanata. Ang tampok na ito ay nagpapatibay sa ugnayan ng mambabasa-manunulat.';
-
-  @override
-  String get fransizcaFrancais => '🇫🇷 Pranses (Français)';
-
-  @override
-  String configYuklemeHatasiE(Object e) {
-    return 'Error sa pag-load ng config: $e';
-  }
-
-  @override
-  String get populerYazarlar => 'Mga sikat na May-akda';
-
-  @override
-  String get yeniKurgulariniYazBolumlerini =>
-      'Sumulat ng bagong fiction, direktang mga kabanata, at palaguin ang iyong mambabasa.';
-
-  @override
-  String yorumHatasiE(Object e) {
-    return 'Error sa komento: $e';
-  }
-
-  @override
-  String get tutkuluAsklarUnutulmazKarsilasmalar =>
-      'Mga madamdaming pag-ibig, hindi malilimutang pagtatagpo at matinding damdamin';
-
-  @override
-  String get premiumOnly => 'Premium Lang';
-
-  @override
-  String get seniEnIyiTanimlayan =>
-      'Aling feature ang pinakamahusay na tumutukoy sa iyo?';
-
-  @override
-  String get uyeliginizAktif => 'Aktibo ang iyong Membership';
-
-  @override
-  String get cografiKonum => 'HEOGRAPIKAL NA LOKASYON';
-
-  @override
-  String get kararNoktasi => 'PUNTO NG DESISYON';
-
-  @override
-  String get example1WeekEarly =>
-      'Halimbawa: 1 linggong maagang pag-access sa mga kabanata, mga karapatan sa pagpapangalan ng karakter...';
-
-  @override
-  String get mesajlasmayaBaslamakVeyaYeni =>
-      'Gamitin ang kaliwang panel upang simulan ang pagmemensahe o magbukas ng bagong pag-uusap.';
-
-  @override
-  String get editorunVitrini => 'SHOWCASE NG EDITOR';
-
-  @override
-  String get paylastiginBirSeyiBegendi =>
-      'nagustuhan ang isang bagay na ibinahagi mo';
-
-  @override
-  String get buKullaniciylaEtkilesimeGecemezsiniz =>
-      'Hindi ka maaaring makipag-ugnayan sa user na ito.';
-
-  @override
-  String get str0Coin => '] ?? 0 BARYA';
-
-  @override
-  String countKullaniciPercentagetostringasfixed1(
-      Object conta, Object contar, Object count, Object percentage) {
-    return '$count user (%$count.toStringAsFixed(1))';
-  }
-
-  @override
-  String get yardimCagir => 'tumawag ng tulong';
-
-  @override
-  String get buyuluKralliklarEjderhalarVe =>
-      'Mga mahiwagang kaharian, dragon at maalamat na paglalakbay';
-
-  @override
-  String get bolumBitirmeOrani => 'Rate ng Pagkumpleto ng Kagawaran';
-
-  @override
-  String get yetersiz => 'HINDI SAPAT';
-
-  @override
-  String get alintiBegeni => 'Quote / Like';
-
-  @override
-  String get sonAktiviteler => 'PINAKABAGONG GAWAIN';
-
-  @override
-  String get codexOrijinal => 'CODEX ORIGINAL';
-
-  @override
-  String get ingiltere => 'england';
-
-  @override
-  String get dogrulanmisYazarRozetiAlarak =>
-      'Palakihin ang iyong kredibilidad sa pamamagitan ng pagkuha ng na-verify na author badge.';
-
-  @override
-  String get gunlukOkuma => 'Araw-araw na Pagbasa';
-
-  @override
-  String get kullanicilariUygulamayaCekmekIcin =>
-      'Magpadala ng mga nakakaengganyong notification gamit ang mga emojis para maakit ang mga user sa app.';
-
-  @override
-  String get bolumSonunaOkuyucularinOy =>
-      'Magdagdag ng poll sa dulo ng seksyon kung saan maaaring bumoto ang mga mambabasa.';
-
-  @override
-  String metinCikarmaHatasiE(Object e) {
-    return 'Error sa pagkuha ng text: $e';
-  }
-
-  @override
-  String cikisHatasiE(Object e) {
-    return 'Error sa output: $e';
-  }
-
-  @override
-  String get yasDagilimi => '🎂 DISTRIBUTION NG EDAD';
-
-  @override
-  String gelirOnerisiDonusumOraniniz(Object conversionRate) {
-    return 'Tip sa Kita: Ang iyong rate ng conversion ay nasa $conversionRate.toStringAsFixed(1)%! Gastos ng barya bawat episode: 5';
-  }
-
-  @override
-  String premiumStatusCheckFailed(Object e) {
-    return 'Nabigo ang pagsusuri sa katayuan ng premium: $e';
-  }
-
-  @override
-  String get cinsiyetDagilimi1 => '👥 DISTRIBUTION NG KASARIAN';
-
-  @override
-  String get birKullanici1 => 'Isang Gumagamit';
-
-  @override
-  String get henuzBirMesajlasmaGecmisi => 'Wala pang history ng pagmemensahe.';
-
-  @override
-  String fcmListenerHatasiE(Object e) {
-    return 'Error sa tagapakinig ng FCM: $e';
-  }
-
-  @override
-  String get normalBolumUcreti => 'Normal na Bayad sa Seksyon';
-
-  @override
-  String get hikayeAciklamasiHenuzEklenmemis =>
-      'Ang paglalarawan ng kuwento ay hindi pa naidagdag.';
-
-  @override
-  String get sesNetlestirme => 'Paglilinaw ng Boses';
-
-  @override
-  String kapakResmiSecmeHatasi(Object e) {
-    return 'Error sa pagpili ng larawan sa cover: $e';
-  }
-
-  @override
-  String selectedcollectionslengthKoleksiyonaEkle(Object selectedCollections) {
-    return '$selectedCollections.haba Idagdag sa Koleksyon';
-  }
-
-  @override
-  String widgetgiftnameGonderildi(Object widget) {
-    return '$widget.gift.name Naipadala!';
-  }
-
-  @override
-  String get seviyeAtladin => 'NAG LEVEL UP KA! 🎉';
-
-  @override
-  String get birGruptaHangiRolu =>
-      'Anong papel ang ginagampanan mo sa isang grupo?';
-
-  @override
-  String get finansMagaza => 'PANANALAPI at TINDAHAN';
-
-  @override
-  String get sagUstMenudekiCekmece1 =>
-      'Maaari kang lumipat sa pagitan ng Night Mode at Day Mode gamit ang theme toggle switch mula sa drawer menu sa kanang itaas na menu.';
-
-  @override
-  String get enCokTakipciliYazarlar => 'PINAKASINUSUNOD NA MGA AUTHOR';
-
-  @override
-  String
-      applocalizationsofcontextparagraphParagraphindex1Applocalizationsofcontextvoicenoteslabel(
-          Object AppLocalizations, Object paragraphIndex) {
-    return '$AppLocalizations.ng(konteksto)!.talata $AppLocalizations! + 1 - $AppLocalizations.of(context)!.voiceNotesLabel';
-  }
-
-  @override
-  String get bolumunuHediyeEtti => 'Regalo niya ang kanyang bahagi!';
-
-  @override
-  String get firtinaHerSeyiYok =>
-      'Sinira ng bagyo ang lahat. Ikaw na ngayon ang bagong pinuno ng islang ito...';
-
-  @override
-  String buHarikaInteraktifHikayeyi(Object storyTitle) {
-    return 'Basahin ang magandang interactive na kwentong ito sa Codex app: $storyTitle';
-  }
-
-  @override
-  String get akisKayip => 'Daloy at Pagkawala';
-
-  @override
-  String trendGetirmeHatasiE(Object e) {
-    return 'Error sa Pagkuha ng Trend: $e';
-  }
-
-  @override
-  String get henuzBirBiyografiEklenmemis =>
-      'Wala pang talambuhay na naidagdag.';
-
-  @override
-  String get coinprice => 'coinPrice';
-
-  @override
-  String get sonYildizGemisi => 'Ang Huling Starship';
-
-  @override
-  String get iyiBirBaslikVe =>
-      'Ang isang magandang pamagat at buod ay umaakit sa iyong mambabasa ng 60% higit pa. Sumulat ng maikli at nakakaengganyo.';
-
-  @override
-  String get profileimg => 'profileImg';
-
-  @override
-  String get ozgurluk => 'kalayaan';
-
-  @override
-  String get cikarsanizKaydinizSilinecekEmin =>
-      'Kung aalis ka, tatanggalin ang iyong pagpaparehistro. Sigurado ka ba?';
-
-  @override
-  String get profilinizdeVeYorumlarinizdaOzel =>
-      'Lumalabas ang espesyal na premium na badge sa iyong profile at mga komento.';
-
-  @override
-  String get isvicre => 'Switzerland';
-
-  @override
-  String bolumDocid(Object doc) {
-    return 'Seksyon $doc.id';
-  }
-
-  @override
-  String get enCokYorumlananlar => 'PINAKA-COMMENTED';
-
-  @override
-  String get kizilGezegendeYasaminIlk =>
-      'Ang mga unang hakbang ng buhay sa pulang planeta.';
-
-  @override
-  String get azaz09cgiosucgiosu => '#[a-zA-Z0-9çğıöşüÇĞİÖŞÜ]+';
-
-  @override
-  String chatOlusturmaHatasiE(Object e) {
-    return 'Error sa paglikha ng chat: $e';
-  }
-
-  @override
-  String get buBolgeHakkindaHenuz =>
-      'Wala pang detalyadong salaysay o paliwanag tungkol sa rehiyong ito.';
-
-  @override
-  String get yukle => 'Mag-upload';
-
-  @override
-  String get efsaneOlarakHatirlananBir =>
-      'Sa isang bayani na naaalala bilang isang alamat';
-
-  @override
-  String get hataOlustu1 => 'Nagkaroon ng error:';
-
-  @override
-  String get sifirdanBaslayabilirVeyaHazir =>
-      'Maaari kang magsimula sa simula o i-set up ang iyong kuwento sa ilang segundo gamit ang aming yari na template.';
-
-  @override
-  String get girisYapKayitOl => 'Mag-login / Mag-sign Up';
-
-  @override
-  String onPlandaMesajAlindi(Object message) {
-    return 'Natanggap ang mensahe sa foreground: $message.notification?.title';
-  }
-
-  @override
-  String get odayiYenidenAdlandir => 'Palitan ang pangalan ng Kwarto';
-
-  @override
-  String get onemliBilgilendirme => '⚠️ MAHALAGANG IMPORMASYON';
-
-  @override
-  String get isimsizDugum => 'Walang Pamagat na Node';
-
-  @override
-  String diffindays30AyOnce(Object diff) {
-    return '$diff.inDays ~/ 30 buwan ang nakalipas';
-  }
-
-  @override
-  String get hesapSifreniziGuvenliBir =>
-      'I-update ang password ng iyong account nang secure.';
-
-  @override
-  String get henuzOkumaGecmisinizYoknbir =>
-      'Wala ka pang history ng pagbabasa.\\nSimulan mong magbasa ng kwento!';
-
-  @override
-  String bolumI11(Object i) {
-    return 'Seksyon $i + 1';
-  }
-
-  @override
-  String get riskliTerkNoktasi => 'RISKY ABANDONMENT POINT';
-
-  @override
-  String get gizliGucSessizceHallederim =>
-      'Hidden power - Hinahawakan ko ito ng tahimik';
+  String get gozlerimiOndanAlamiyordumYagmur =>
+      'Hindi ko maalis ang tingin ko sa kanya. Kaming dalawa lang ang nasa ulanan at parang huminto ang oras.';
 
   @override
   String get gozleriniActigindaKendiniTanimadigin =>
       'Nang imulat mo ang iyong mga mata, natagpuan mo ang iyong sarili sa isang hindi pamilyar na isla. May dalawang landas sa harap mo...';
 
   @override
-  String hosGeldinUsername(String userName) {
-    return 'Maligayang pagdating, $userName';
-  }
+  String get gozleriniKapattigindaDuydugunSes =>
+      'Ang tunog na maririnig mo kapag nakapikit ka ay talagang tahimik na sigaw ng nakaraan.';
 
   @override
-  String googleGirisHatasiE(Object e) {
-    return 'Google Login Error: $e';
-  }
+  String get gradientPresets => 'Gradient Preset';
 
   @override
-  String get cikVeSil => 'Mag-quit at Magtanggal';
+  String get grossCoins => 'gross na barya';
 
   @override
-  String get codexIkiAnaHikaye =>
-      'Nag-aalok ang Codex ng dalawang pangunahing format ng kuwento:\\n\\n• Normal na Kuwento: Pagsusulat ng mga kabanata sa tradisyonal na istilo ng aklat.\\n• Kwento ng Chat: Pagkukuwento sa format ng pagmemensahe (Istilo ng Whatsapp na dialogue).\\n\\nMaaari kang magdagdag, mag-edit at mag-publish ng mga kabanata sa parehong mga format.';
+  String get grossEarnings => 'Gross na Kita:';
 
   @override
-  String get codexPremiumMonthlySubscription =>
-      'Ang buwanang subscription ng Codex Premium ay nagbibigay ng:\\n\\n• Karanasan na walang ad\\n• 45 Codex Coins bawat buwan\\n• Ang eksklusibong premium na badge sa iyong profile at mga komento\\n\\nPinamamahalaan ang subscription sa pamamagitan ng Google Play.';
+  String get gumus => 'pilak';
 
   @override
-  String get twitterXKullaniciAdi => 'Twitter/X Username';
+  String get gunBatimi => 'paglubog ng araw';
 
   @override
-  String get bolumSayisi => 'Bilang ng mga Episode';
+  String get guncellendi => 'Na-update';
 
   @override
-  String get kitaplikta => 'sa library';
+  String get gundemdekiKonular => 'Mga Trending na Paksa';
 
   @override
-  String get okurunYapabilecegi2Farkli =>
-      'Maglista ng 2 magkakaibang desisyon na maaaring gawin ng mambabasa.';
+  String get gunlukOkuma => 'Araw-araw na Pagbasa';
 
   @override
-  String get yazarOnaylariMaviTik => 'Pag-apruba ng May-akda (Blue Tick)';
+  String get gununAktifOkumaSaatleri => 'AKTIBONG ORAS NG PAGBASA NG ARAW';
 
   @override
-  String get yayinlananHikaye => 'PUBLISHED STORY';
+  String get guvendigimInsanlaraSorarim =>
+      'Tanong ko sa mga taong pinagkakatiwalaan ko';
 
   @override
-  String get uygulamayiAcanKullanicilaraOzel =>
-      'Mag-click sa itaas upang magpakita ng espesyal na anunsyo sa mga user na nagbubukas ng application.';
+  String get haftalikLiderlikTablosu => 'Lingguhang Leaderboard';
 
   @override
-  String get yayinlaniyor => 'Pina-publish...';
+  String get haftaninEnIyileri => 'PINAKAMAHUSAY NG LINGGO';
 
   @override
-  String priceCoinay(Object precio, Object preis, Object prezzo, Object price) {
-    return '$price Coin/buwan';
-  }
+  String get haftaninYazarlari => 'Mga Manunulat ng Linggo';
 
   @override
-  String get farkliHesaplaGirisYap =>
-      'Mag-log In/Mag-log Out Gamit ang Iba\'t ibang Account';
+  String get hakkimizda => 'Tungkol sa amin';
 
   @override
-  String get buMesajPlatformdakiIstisnasiz =>
-      'Ipapadala ang mensaheng ito sa lahat ng user sa platform nang walang pagbubukod. Mangyaring gamitin nang mabuti.';
+  String get harikaBirHikayeYaz => 'Sumulat ng isang Mahusay na Kuwento!';
 
   @override
-  String get zamanDaraliyorGercegiBulabilecek =>
-      'Ubos na ang oras. Mahahanap ba natin ang katotohanan?';
+  String get harikaExclamation => 'Kahanga-hanga!';
 
   @override
-  String get yazarStudyosu1 => 'WRITER STUDIO';
-
-  @override
-  String get secki => 'PAGPILI';
-
-  @override
-  String get danismanPlanYaparim => 'Consultant — Gumagawa ako ng mga plano';
-
-  @override
-  String get evreninSonKiyisindaDurdugumda1 =>
-      'Nang tumayo ako sa huling gilid ng uniberso, wala nang natitira pang lingunin. Isang bulong lang at nagniningning na alaala.';
-
-  @override
-  String sesliNotYuklemeHatasi(Object e) {
-    return 'Error sa pag-upload ng voice memo: $e';
-  }
-
-  @override
-  String get herTurluSoruVe => 'Para sa anumang mga katanungan at mungkahi';
-
-  @override
-  String get sessizOdadakiOkurlarlaSenkronize =>
-      'Mahina na ulan at lofi na ritmo na kasabay ng mga mambabasa sa tahimik na silid';
-
-  @override
-  String get profilCodex1 => '- Profile - Codex';
-
-  @override
-  String muzikCalmaHatasiE(Object e) {
-    return 'Error sa pag-playback ng musika: $e';
-  }
-
-  @override
-  String get tapTheCommentIcon =>
-      'I-tap ang icon ng komento sa ibaba ng screen ng pagbabasa upang magsulat ng komento tungkol sa kabanata. Maaari ka ring pumili ng talata upang direktang mag-iwan ng inline na komento sa partikular na seksyong iyon.';
-
-  @override
-  String dunDateformathmformatdate(Object DateFormat) {
-    return 'Kahapon $DateFormat.Hm().format(petsa)';
-  }
-
-  @override
-  String get gozDinlendirmeMaviIsik => '👁 Eye Rest (Blue Light Filter)';
-
-  @override
-  String get podcastTarzi => 'istilo ng podcast';
-
-  @override
-  String get tumHikayeler => 'Lahat ng Kuwento';
-
-  @override
-  String get baslangic => 'Magsimula';
-
-  @override
-  String get kararAnketiEkle => 'Magdagdag ng Desisyon Survey';
-
-  @override
-  String get buttonInTheBottom =>
-      'button sa ibabang menu upang lumikha ng bagong kuwento. Magdagdag ng pamagat, larawan sa pabalat, kategorya, mga tag, at impormasyon ng karakter. Pagkatapos ay pumili sa pagitan';
-
-  @override
-  String get dileGoreBildirimGonder =>
-      'MAGPADALA NG NOTIFICATION SA PAMAMAGITAN NG WIKA';
-
-  @override
-  String get anaSayfadaVeyaKesfet =>
-      'Mag-click ng kuwento sa home page o sa seksyong Mag-explore. Sa pahina ng detalye ng kwento';
-
-  @override
-  String get oGeceSokakLambalari2 =>
-      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati...';
-
-  @override
-  String get interaktif => 'interactive';
-
-  @override
-  String get codexYazari => 'May-akda ng Codex';
-
-  @override
-  String matchserviceSwipesOkumaHatasi(Object e) {
-    return 'MatchService: Error sa pagbabasa ng Mga Swipe (Suriin ang Mga Panuntunan): $e';
-  }
-
-  @override
-  String get buYazaraAboneOlarak =>
-      'Sa pamamagitan ng pag-subscribe sa may-akda na ito, makakakuha ka ng access sa mga eksklusibong yugto, nilalaman sa likod ng mga eksena, at mga pribilehiyo ng komunidad ng may-akda.';
-
-  @override
-  String diffinhourssOnce(Object diff) {
-    return '$diff.inHours ago';
-  }
-
-  @override
-  String get comez => 'baguhan';
-
-  @override
-  String get introduceTuCorreoPara =>
-      'Introduce tu correo para recibir un enlace de restablecimiento.';
-
-  @override
-  String get dileGoreBildirim => 'Abiso ayon sa Wika';
-
-  @override
-  String get topluAlimdaBolumUcreti =>
-      'Bayad sa Seksyon para sa Maramihang Pagbili';
-
-  @override
-  String get fotograf => 'larawan';
-
-  @override
-  String get donusumOrani => 'Rate ng Conversion';
-
-  @override
-  String get kategoriSecin => 'Pumili ng kategorya';
-
-  @override
-  String get netGelirYazaraKalan => 'Netong Kita (Natitira sa May-akda)';
-
-  @override
-  String get sesliAnlatimaSahipBolumlerde =>
-      'Sa mga kabanata na may audio narration, magbubukas ang isang premium na audio player. Nag-aalok ito ng mga feature tulad ng karaoke-style na text tracking, equalizer, bookmark, speed control, sleep timer at mga download.';
-
-  @override
-  String get geceOkumalari => 'Mga Pagbabasa sa Gabi';
-
-  @override
-  String get ahmetYilmaz => 'Ahmet Yilmaz';
-
-  @override
-  String get anExclusiveBadgeAppears =>
-      'May lalabas na eksklusibong badge sa iyong profile at mga komento.';
-
-  @override
-  String get profileimageurl => 'profileImageUrl';
-
-  @override
-  String get thisStoryIsFree =>
-      'Ang kwentong ito ay libre. Baguhin ang mga opsyon sa pagpepresyo sa mga setting para magsimulang kumita ng mga barya.';
-
-  @override
-  String get kullaniciDuzeltildi => '] naitama ng user.';
-
-  @override
-  String get buradaHerSeyGorundugunden =>
-      'Ang lahat dito ay ibang-iba kaysa sa tila...';
-
-  @override
-  String get genelBakis => 'PANGKALAHATANG-IDEYA';
-
-  @override
-  String countKisi(int count) {
-    return '$count tao';
-  }
+  String get hataE => 'Error';
 
   @override
   String hataE1(Object e) {
@@ -10888,613 +6387,466 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get secenekB => 'Pagpipilian B';
-
-  @override
-  String get sdedidiyesordubagirdifisildadisoyledisw =>
-      '»]\\s*(?:sabi|tanong niya|sigaw|pabulong|sabi)\\s+(\\w+)';
-
-  @override
-  String get codexCoin1 => '] CODEX COIN';
-
-  @override
-  String get codexCoinsAreThe =>
-      'Ang Codex Coins ay ang in-app na virtual na pera. Makukuha mo ang mga ito sa pamamagitan ng:\\n\\n• Pang-araw-araw na pag-log in\\n• Pagbabasa ng mga kwento\\n• Pag-alis\\n• Pagkuha ng mga achievement badge\\n• Pag-rank ng mataas sa Leaderboard\\n\\nMaaari ka ring bumili ng mga coin mula sa Coin Store sa pamamagitan ng Google Play.';
-
-  @override
-  String get yonetDuzenle => 'Pamahalaan at I-edit';
-
-  @override
-  String get sonSoruSeninHikyen =>
-      'Huling tanong: Paano dapat magtapos ang iyong kwento?';
-
-  @override
-  String get butonunaBasarakOkumayaBaslayabilirsiniz =>
-      'Maaari mong simulan ang pagbabasa sa pamamagitan ng pagpindot sa pindutan. Maaari mong baguhin ang laki ng text, font, line spacing at tema ng pagbabasa (Light, Dark, Sepia, Paper) sa reading screen.';
-
-  @override
-  String get tamamlandi1 => 'natapos';
-
-  @override
-  String get takipciler => 'mga tagasunod';
-
-  @override
-  String get dugum => 'Node';
-
-  @override
-  String get kendiHikayeniYazmakToplulukla =>
-      'Samahan kami na magsulat ng sarili mong kwento, makipag-usap sa komunidad at higit pa.';
-
-  @override
-  String get premiumEserinizBulunmuyor => 'Wala kang Premium na Trabaho';
-
-  @override
-  String get huzun => '#kalungkutan';
-
-  @override
-  String get buyukSavaslarVeZaferler => 'Mahusay na laban at tagumpay';
-
-  @override
-  String get diagnosticProfilecheckwrapperReturningCompleteprofilescreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Nagbabalik ng CompleteProfileScreen';
-
-  @override
-  String get takipEt => 'SUNDIN';
-
-  @override
-  String get noPremiumStoriesYet => 'Wala pang Premium na Kuwento';
-
-  @override
-  String get turkceTr => 'Turkish (TR)';
-
-  @override
-  String get islemler => 'Mga transaksyon';
-
-  @override
-  String get dengeliOkuma => 'BALANCED NA PAGBASA';
-
-  @override
-  String get gecmisinGolgeleriPesimiziBirakmiyor =>
-      'Sinusundan tayo ng mga anino ng nakaraan...';
-
-  @override
-  String get ortKalmaSuresi => 'Avg. Tagal ng Pananatili';
-
-  @override
-  String get kufur1 => 'pagmumura1';
-
-  @override
-  String bolumOptiontext(
-      Object optionText, Object optionTexte, Object opzioneTesto) {
-    return 'Seksyon: $optionText';
+  String hataEmessage(Object e) {
+    return 'Error: $e.message';
   }
 
   @override
-  String get buYazariDestekleyerekDaha =>
-      'Tulungan ang may-akda na ito na gumawa ng mas magagandang kwento at lumikha ng mga bagong mundo sa pamamagitan ng pagsuporta sa kanya! 🌟';
-
-  @override
-  String get iniziYayinlanmisBirHikayenizle =>
-      'I-link ang sa iyo sa isang nai-publish na kuwento mo.';
-
-  @override
-  String get aktifKullanicilarGorecek => 'Aktibo (Makikita ng mga gumagamit)';
-
-  @override
-  String activereadersOkurBuBolumde(Object activeReaders) {
-    return 'Mababasa ang $activeReaders sa seksyong ito';
+  String hataLogsnfailstacktrace(Object failStackTrace, Object logs) {
+    return 'Error: $logs\\n $failStackTrace';
   }
 
   @override
-  String queryKesfetCodex(Object query) {
-    return '$query - Tuklasin - Codex';
+  String get hataNexterror => 'Error: next.error';
+
+  @override
+  String hataOlustu(String error) {
+    return 'Nagkaroon ng error: $error';
   }
 
   @override
-  String get butonunaTiklayin => 'I-click ang button.';
+  String get hataOlustu1 => 'Nagkaroon ng error:';
 
   @override
-  String get sanaAnlatmamGerekenBuyuk =>
-      'May malaking sikreto akong sasabihin sayo... 🤫';
+  String get hataOlustuE => 'Nagkaroon ng error';
 
   @override
-  String suAndaSeninleBirlikte(Object widget) {
-    return '$widget.readerCount people are currently reading this story with you';
+  String hataOlustuE1(Object e) {
+    return 'Nagkaroon ng error: $e';
   }
 
   @override
-  String titleTartismalarCodex(Object title) {
-    return '$title - Mga Talakayan - Codex';
-  }
+  String get hataSnapshoterror => 'Error: snapshot.error';
 
   @override
-  String get channelNameOnProfile => 'Pangalan ng Channel sa Profile';
+  String get haveAccountLogin => 'Mayroon ka nang account? Mag-login';
 
   @override
-  String initialMessageHatasiE(Object e) {
-    return 'Error sa paunang mensahe: $e';
-  }
+  String get hayattaEnOnemliDegerin =>
+      'Ano ang iyong pinakamahalagang halaga sa buhay?';
 
   @override
-  String get gununAktifOkumaSaatleri => 'AKTIBONG ORAS NG PAGBASA NG ARAW';
+  String get hayir => 'Hindi';
 
   @override
-  String get profilimCodex => 'Aking Profile - Codex';
+  String get hazirDegradeTemalari => 'Ready Gradient na Mga Tema';
 
   @override
-  String get secenegineTiklayarakOkudugunuzTum =>
-      'Sa pamamagitan ng pag-click sa , makikita mo ang lahat ng kwentong nabasa mo, ang huling episode na iyong iniwan at ang oras ng iyong pagbabasa.';
+  String get hazirlaniyor => 'Naghahanda...';
 
   @override
-  String get diagnosticProfilecheckwrapperReturningMainscreen =>
-      '🎨 [DIAGNOSTIC] ProfileCheckWrapper -> Bumabalik na MainScreen!';
+  String get heatmapAvgDurationShort => 'Avg. time';
 
   @override
-  String get bunuOkuyanlarSunuDa =>
-      'Binabasa din ito ng mga taong nagbabasa nito';
+  String get heatmapClimaxLegend => '✨ climax / peak';
 
   @override
-  String get kullanicilarUygulamayiVeyaWeb =>
-      'Pamahalaan ang mga anunsyo na lumalabas kapag binuksan ng mga user ang application o website, ang kanilang tagal at mga rate ng view/click dito.';
+  String get heatmapDropOffShort => 'Paghinto';
 
   @override
-  String get banaGercektenGuveniyorMusun => 'May tiwala ka ba talaga sa akin?';
-
-  @override
-  String get yazaski => 'SummerLove';
-
-  @override
-  String get kagit1 => 'papel';
-
-  @override
-  String get chaptersWithAudioNarration =>
-      'Ang mga kabanata na may audio narration ay nagbubukas ng isang premium na audio player na nagtatampok ng karaoke-style na pagsubaybay sa teksto, isang equalizer, pag-bookmark, kontrol sa bilis, sleep timer, at mga opsyon sa pag-download.';
-
-  @override
-  String get isimsizEser => 'Walang Pamagat na Gawain';
-
-  @override
-  String get henuzHikayeBulunamadi => 'Wala pang nahanap na kwento';
-
-  @override
-  String categoryKesfetCodex(Object categoria, Object category) {
-    return '$category - Mag-explore - Codex';
-  }
-
-  @override
-  String get gozleriniKapattigindaDuydugunSes =>
-      'Ang tunog na maririnig mo kapag nakapikit ka ay talagang tahimik na sigaw ng nakaraan.';
-
-  @override
-  String get kullaniciYok => 'Walang gumagamit!';
-
-  @override
-  String get str1824Yas => '18 - 24 Taon';
-
-  @override
-  String get yorumOrani => 'Rate ng Komento';
-
-  @override
-  String get isimsizKitap => 'Walang Pamagat na Aklat';
-
-  @override
-  String get muzikJustaudioIleBaslatildi =>
-      'Nagsimula ang musika sa just_audio.';
-
-  @override
-  String get terkNoktasi => '🔴 Punto ng Pag-abandona';
-
-  @override
-  String get italya => 'Italya';
-
-  @override
-  String calculatedpriceperchapterwithdiscountCoins(
-      Object Precio,
-      Object Prezzo,
-      Object calculadoPricePerChapterWithDiscount,
-      Object calculatedPricePerChapterWithDiscount) {
-    return '~$calculatedPricePerChapterWithDiscount Barya';
-  }
-
-  @override
-  String get sistemYapilandirma => 'SYSTEM & CONFIGURATION';
-
-  @override
-  String diffinminutesDkOnce(Object diff) {
-    return '$diff.inMinutes minuto ang nakalipas';
-  }
-
-  @override
-  String get bosZamanlarindaNeYaparsin =>
-      'Ano ang ginagawa mo sa iyong bakanteng oras?';
-
-  @override
-  String get ara => 'Hanapin...';
-
-  @override
-  String diffinhoursSaatOnce(Object diff) {
-    return '$diff.inOras oras ang nakalipas';
-  }
-
-  @override
-  String netearnedCoins(Object netEarned, Object netMoedas) {
-    return '$netEarned Barya';
-  }
-
-  @override
-  String get acilisPopupDuyurulari => 'Pagbubukas ng Mga Anunsyo ng Pop-up';
-
-  @override
-  String get zorBirKararVermek =>
-      'Kailangan mong gumawa ng isang mahirap na desisyon. Kahit anong gawin mo?';
-
-  @override
-  String get paylastiginBirSeyiBegendi1 =>
-      'Nagustuhan ni ] ang isang bagay na ibinahagi mo.';
-
-  @override
-  String get profilepicurl => 'profilePicUrl';
-
-  @override
-  String get satodakiGizliKapiyiAcsin =>
-      'Hayaang buksan niya ang sikretong pinto sa kastilyo';
-
-  @override
-  String get sistemMesaji => 'Mensahe ng System';
-
-  @override
-  String get codex => 'Codex ✨';
+  String get heatmapNoData =>
+      'Walang pagbabasa ng parapo analytics na nakarekord para sa kabanata na ito pa rin';
 
   @override
   String get hedefDil => 'Target na Wika';
 
   @override
-  String get ozet => 'BUOD';
+  String get hedefDil1 => 'Hedef dil:';
 
   @override
-  String get satislar => 'BENTA';
+  String get hedefKitle => 'Ang target na madla ay ang target na madla.';
 
   @override
-  String get odemeler => 'MGA BAYAD';
+  String get hedefKitleLabel => 'Target na Audience';
 
   @override
-  String get magaza => 'TINDAHAN';
+  String get hedefKitleyiSecin => 'Pumili ng target na madla';
 
   @override
-  String get belirtmekIstemiyorum => 'Mas Gustong Hindi Sabihin';
+  String get hediye => 'Regalo';
 
   @override
-  String get sohbetEt => 'Chat';
+  String helpEmailBodyGreeting(String version) {
+    return 'Hello, App version: $version';
+  }
 
   @override
-  String get begeni => 'Parang';
+  String get helpEmailSubject => 'Codex App - request ng suporta';
 
   @override
-  String get yeniYanit => 'Bagong Tugon';
+  String get helpFaq01A =>
+      'Sa pahina ng detalye ng kwento, pindutin ang \"Basahin\" upang simulan ang pagbabasa. Sa pagbabasa screen, maaari mong ipasadya ang laki ng font, uri ng font, line spacing, at pagbabasa tema (Light, Dark, Sepia, Paper).';
 
   @override
-  String get konumIzniReddedildi => 'Tinanggihan ang pahintulot sa lokasyon';
+  String get helpFaq01Q => 'Paano ko mabasa ang isang kuwento?';
 
   @override
-  String get harikaBirHikayeYaz => 'Sumulat ng isang Mahusay na Kuwento!';
+  String get helpFaq02A =>
+      'Sa pagbabasa screen, tap ang speaker icon sa toolbar upang i-activate ang Text-to-Speech mode. ang app ay magbasa ng kabanata nang malakas sa iyo. maaari mong i-adjust ang bilis ng pagbabasa at boses. ang iyong pag-unlad ay awtomatikong nai-save.';
 
   @override
-  String get paylas => 'Ibahagi';
+  String get helpFaq02Q => 'Paano gumagana ang text-to-speech (TTS)?';
 
   @override
-  String get yolunSonuBelirsiz => 'Ang dulo ng landas ay hindi tiyak...';
+  String get helpFaq03A =>
+      'Tapin ang icon ng komento sa ibaba ng screen ng pagbabasa upang magsulat ng isang komento tungkol sa kabanata. maaari mo ring pumili ng isang parapo upang mag-iwan ng isang inline na komento direktang sa partikular na seksyon.';
 
   @override
-  String get paraKazanmaSatinAlmaVeSorumluluklar =>
-      'Kumita, pagbili at mga responsibilidad';
+  String get helpFaq03Q => 'Paano ko magkomento sa isang kabanata?';
 
   @override
-  String get codexWrapped1 => 'Nakabalot ang Codex';
+  String get helpFaq04A =>
+      'I-long-press upang pumili ng isang teksto na bahagi sa screen ng pagbabasa, pagkatapos ay piliin ang \"Share Quote\". ang iyong quote ay maganda na inilarawan kasama ang cover ng kwento at maaaring ibinahagi sa social media.';
 
   @override
-  String get memberAddedSuccessfully => 'Matagumpay na naidagdag ang miyembro!';
+  String get helpFaq04Q => 'Paano ko ibahagi ang isang quote?';
 
   @override
-  String get addMember => 'Magdagdag ng Miyembro';
+  String get helpFaq05A =>
+      'Tap ang pindutan ng \"Sulat\" sa ibaba na menu upang lumikha ng isang bagong kuwento. magdagdag ng isang pamagat, larawan ng cover, kategorya, mga tag, at impormasyon sa character. Pagkatapos ay piliin sa pagitan ng format na \"Normal Story\" o \"Chat Story\" at magsimula sa pagsulat ng iyong mga kabanata.';
 
   @override
-  String get searchByUsername => 'Maghanap sa pamamagitan ng username...';
+  String get helpFaq05Q => 'Paano ko isusulat ang isang kuwento?';
 
   @override
-  String get shareChannel => 'Ibahagi ang Channel';
+  String get helpFaq06A =>
+      'Nag-aalok ang Codex ng dalawang pangunahing format ng kwento:\n\n• Normal Story: Isulat ang mga kabanata sa tradisyonal na format ng libro-style.\n• Chat Story: Tell your story in messaging format (WhatsApp-style dialogue).';
 
   @override
-  String get addMembers1 => 'Magdagdag ng mga Miyembro';
+  String get helpFaq06Q => 'Anong mga format ng kwento ang magagamit?';
 
   @override
-  String get editChannel1 => 'I-edit ang Channel';
+  String get helpFaq07A =>
+      'Oo! bilang isang may-akda, maaari mong magdagdag ng mga tinig sa iyong mga kabanata. ang mga mambabasa ay maaaring makinig sa tinig ng tinig ng may-akda habang binabasa. ang tampok na ito ay nagpapahintulot sa koneksyon ng mambabasa-pangulo.';
 
   @override
-  String get deleteChannel => 'Tanggalin ang Channel';
+  String get helpFaq07Q =>
+      'Maaari ba akong magdagdag ng mga talata sa aking kuwento?';
 
   @override
-  String get thisActionCannotBeUndone =>
-      'Ang pagkilos na ito ay hindi maaaring i-undo';
+  String get helpFaq08A =>
+      'Ang World World ay isang espesyal na seksyon na nagbibigay-daan sa iyo na mag-iulat ng mga detalye ng isang uniberso ng kuwento.May tatlong mga tab ito:\n\n• Mga character: Mga profile ng character, mga katangian, at mga relasyon.\n• World & Glossary: Mga termino, lokasyon, at konsepto ng kuwento.\n• Timeline: Chronological ordering ng mga kaganapan.\n\nAccess ito sa pamamagitan ng pindutan na \"Explore Story World\" sa pahina ng kuwento ng kuwento.';
 
   @override
-  String get deleteChannel1 => 'Tanggalin ang Channel?';
+  String get helpFaq08Q => 'Ano ang story world?';
 
   @override
-  String get leaveChannel => 'Umalis sa Channel';
+  String helpFaq09A(String store) {
+    return 'Ang Codex Coin ay ang in-app virtual currency. Maaari mong kumita sa kanila sa pamamagitan ng:\n\n• Daily login\n• Pagbabasa ng mga kuwento\n• Pagbibigyan ng mga komento\n• Pagkakaroon ng mga badge ng tagumpay\n• Pag-rank sa mataas na Leaderboard\n\nMaaari mo ring bumili ng mga sinulid mula sa Coin Store sa pamamagitan ng $store.';
+  }
 
   @override
-  String get youWillNoLongerReceiveMessages =>
-      'Hindi ka na makakatanggap ng mga mensahe';
+  String get helpFaq09Q => 'Ano ang Codex Coin s at paano ko ito gagamitin?';
 
   @override
-  String get leaveChannel1 => 'Umalis sa Channel?';
+  String get helpFaq10A =>
+      'Maaaring naka-lock ang ilang kabanata sa mga kwento ng Original series. Maaari mong i-unlock ang mga ito sa pamamagitan ng paggastos ng mga barya. Kapag nag-tap ka ng isang naka-lock na kabanata, ipinapakita ang kinakailangang halaga ng barya. kung hindi ka sapat, ikaw ay ipinapadala sa Coin Store.';
 
   @override
-  String get inviteOthersToJoin => 'Anyayahan ang iba na sumali';
+  String get helpFaq10Q => 'Paano ko unlock na naka-lock na mga kabanata?';
 
   @override
-  String get channelId => 'Channel ID';
+  String get helpFaq11A =>
+      'Maaari ng mga may-akda na i-convert ang isang bahagi ng kita ng mga sinasabing pera mula sa kanilang mga naka-lock na kabanata sa totoong pera.Sa iyong wallet screen, makikita mo ang iyong gross earnings, tax deductions, at net earnings.';
 
   @override
-  String get channelIdCopiedToClipboard =>
-      'Nakopya ang Channel ID sa clipboard';
+  String get helpFaq11Q => 'Paano kumikita ng mga may-akda ng pera?';
 
   @override
-  String get channelOwner => 'MAY-ARI NG CHANNEL';
+  String get helpFaq12A =>
+      'Oo! tap ang icon ng \"Gift\" sa screen ng pagbabasa upang magpadala ng tip ng pera sa may-akda. ito ay isang mahusay na paraan upang ipakita ang iyong pagpapahalaga at suporta.';
 
   @override
-  String get roomManagement => 'PAMAMAHALA NG KWARTO';
+  String get helpFaq12Q => 'Maaari ba akong magbigay ng tip sa isang may-akda?';
 
   @override
-  String get changePassword1 => 'Baguhin ang Password';
+  String get helpFaq13A =>
+      'Sa pahina ng detalye ng isang kuwento, pindutin ang pindutan na \"Add to Library\" upang i-save ito.Ang iyong library ay may dalawang seksyon: Reading List (na-save na kuwento) at Downloads (kuwento na nai-save para sa offline na pagbabasa).';
 
   @override
-  String get detayPaneli => 'Panel ng Detalye';
+  String get helpFaq13Q =>
+      'Paano ko maipapasok ang isang kuwento sa aking librarya?';
 
   @override
-  String get dilLanguage => 'Wika';
+  String get helpFaq14A =>
+      'Tap ang button ng download sa pahina ng detalye ng kwento upang i-save ito sa iyong aparato. ang mga nai-download na kwento ay maaaring basahin nang walang koneksyon sa internet.';
 
   @override
-  String get hedefDil1 => 'Hedef Dil:';
+  String get helpFaq14Q => 'Paano gumagana ang offline reading?';
 
   @override
-  String get sistemiOnar => 'Sistema ng Pag-aayos';
+  String get helpFaq15A =>
+      'Buksan ang menu ng drawer (sa itaas-hakyat) at pindutin ang \"Reading History\" upang makita ang lahat ng mga kuwento na nabasa mo, ang huling kabanata na nasa iyo, at kung kailan mo ito binasa.';
 
   @override
-  String get okuyucularinDikkatiniCekecekVurucuBirCumle =>
-      'Sumulat ng isang kapansin-pansing pangungusap o quote upang maakit ang mga mambabasa.';
+  String get helpFaq15Q =>
+      'Saan ko makikita ang aking kasaysayan ng pagbabasa?';
 
   @override
-  String get kisaBirAltNotVeyaBaglam =>
-      'Maaari kang magdagdag ng maikling subtitle o konteksto.';
+  String get helpFaq16A =>
+      'Ang Podcast Studio ay isang propesyonal na tool na nagbibigay-daan sa iyo na i-record ang audio narration para sa iyong mga kuwento. maaari mong i-record, magpa-pause, magdagdag ng mga marker, mag-adjust ng bilis, at i-edit ang iyong mga recordings. ang nai-save na audio ay maaaring mai-attach sa iyong mga kabanata ng kuwento bilang narration.';
 
   @override
-  String get ozelBirArkaPlanFotografiYukleyin =>
-      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
+  String get helpFaq16Q => 'Ano ang podcast studio?';
 
   @override
-  String get hikayenizeCarpiciBirIsimVerin =>
-      'Bigyan ang iyong kuwento ng isang kapansin-pansing pangalan';
+  String get helpFaq17A =>
+      'Ang mga kabanata na may audio narration ay nagbukas ng isang premium na audio player na nagtatampok ng karaoke-style text tracking, isang equalizer, bookmarking, speed control, sleep timer, at mga pagpipilian sa pag-download.';
 
   @override
-  String get buHikayeninTelifHaklariBanaAittir =>
-      'Pagmamay-ari ko ang copyright ng kwentong ito.';
+  String get helpFaq17Q => 'Paano ko makikinig sa mga audio narration?';
 
   @override
-  String get buHikayeYetiskinIcerikBarindirir =>
-      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
+  String get helpFaq18A =>
+      'Ang Match ay isang social feature na nakikipag-ugnayan sa iyo sa mga mambabasa na nagbabahagi ng katulad na gusto sa pagbabasa. sa pamamagitan ng paggamit ng isang Tinder-like swipe interface, maaari kang magustuhan o lumampas sa iba pang mga gumagamit. kapag pareho silang gumagamit ng gusto sa isa\'t isa, ito ay isang tugma at maaari kang magsimula sa pag-chat. gamitin ang mga setting ng filter upang itakda ang iyong mga paboritong genre at wika na pamantayan.';
 
   @override
-  String get codexOriginals1 => 'Mga Orihinal na Codex';
+  String get helpFaq18Q => 'Ano ang sistema ng Match?';
 
   @override
-  String get toplulugunEnCokOkuduguVeKonustugu =>
-      'Karamihan sa mga kuwentong binabasa at tinatalakay ng komunidad';
+  String get helpFaq19A =>
+      'Ang Discussions ay isang community forum kung saan ang mga miyembro ay maaaring mag-post tungkol sa mga kuwento o pangkalahatang paksa. maaari kang lumikha ng mga post, magkomento, mag-like, at makibahagi sa nilalaman ng iba.';
 
   @override
-  String get enCokOkunan10Hikaye =>
-      'Nangungunang 10 Pinakamaraming Nabasang Kwento';
+  String get helpFaq19Q => 'Ano ang seksyon ng mga Diskulasyon?';
 
   @override
-  String get buyuMaceraOkulVeSurukleyiciEvrenler =>
-      'Magic, adventure, paaralan at immersive universe';
+  String get helpFaq20A =>
+      'Maaari kang lumikha ng mga listahan ng pagbabasa mula sa iyong profile o sa Explore section.';
 
   @override
-  String get yuksekPuanliKesfedilmeyiBekleyenGizliInciler =>
-      'Mataas ang rating, mga nakatagong hiyas na naghihintay na matuklasan';
+  String get helpFaq20Q => 'Paano gumagana ang mga listahan ng pagbabasa?';
+
+  @override
+  String get helpFaq21A =>
+      'Maaari kang magkaroon ng one-on-one chats sa iba pang mga gumagamit gamit ang tampok na pag-messaging sa loob ng app. maaari mo ring sumali sa mga Channel ng komunidad para sa mga pag-uusap ng grupo na inorganisa sa paligid ng mga tiyak na paksa.';
+
+  @override
+  String get helpFaq21Q => 'Paano gumagana ang chat/messaging?';
+
+  @override
+  String get helpFaq22A =>
+      'Ang Leaderboard ay nag-range ng mga may-akda sa pamamagitan ng iba\'t ibang mga metrics:\n\n• Word count\n• Number of works\n• Read count\n• Chapter count\n• Rating score\n• Comment count\n• Follower count\n\nYou can filter by different metrics.';
+
+  @override
+  String get helpFaq22Q => 'Paano gumagana ang Leaderboard?';
+
+  @override
+  String get helpFaq23A =>
+      'Pinapayagan ka ng Codex AI na makipag-chat sa mga character ng kwento gamit ang artificial intelligence.Ang modelo ng AI (Codex AI) ay tumatakbo nang buong-buo sa iyong aparato, hindi nangangailangan ng internet, at ang iyong data ay hindi kailanman umalis sa iyong telepono.';
+
+  @override
+  String get helpFaq23Q => 'Ano ang Codex AI?';
+
+  @override
+  String helpFaq24A(String store) {
+    return 'Ang Codex Premium buwanang subscription ay nagbibigay ng:\n\n• Ad-free experience\n• 45 Codex Coin s bawat buwan\n• Exclusive premium badge sa iyong profile at komento\n\n\nSubscription ay pinamamahalaan sa pamamagitan ng $store.';
+  }
+
+  @override
+  String get helpFaq24Q =>
+      'Ano ang mga benepisyo ng Premium membership na inaalok?';
+
+  @override
+  String get helpFaq25A =>
+      'Sa iyong profile screen, pindutin ang \"Edit Profile\" upang mag-update ng iyong username, bio, profile photo, at cover image.';
+
+  @override
+  String get helpFaq25Q => 'Paano ko i-edit ang aking profile?';
+
+  @override
+  String get helpFaq26A =>
+      'Pumunta sa Profile > Settings > Language upang mag switch sa pagitan ng Turkish, English, at iba pang suportadong mga wika.';
+
+  @override
+  String get helpFaq26Q => 'Paano ko ba mababago ang wika ng app?';
+
+  @override
+  String get helpFaq27A =>
+      'Gamitin ang theme toggle switch sa drawer menu (top-right) upang mag switch sa pagitan ng Dark Mode at Light Mode.';
+
+  @override
+  String get helpFaq27Q =>
+      'Paano ko i-switch sa pagitan ng madilim at liwanag na mode?';
+
+  @override
+  String get helpFaq28A =>
+      'Tap ang icon ng bell sa itaas na bar upang ma-access ang iyong mga notification. makakakuha ka ng mga notification para sa mga bagong tagasunod, mga likes ng kabanata, mga komento, at mga tugma.';
+
+  @override
+  String get helpFaq28Q => 'Paano ko pinamamahalaan ang mga notification?';
+
+  @override
+  String get helpFaq29A =>
+      'Pumunta sa profile ng gumagamit at piliin ang \"Block\" mula sa menu. Maaari mong pamahalaan ang mga naka-block na gumagamit mula sa Mga setting > Mga naka-block na gumagamit.';
+
+  @override
+  String get helpFaq29Q => 'Paano ko mapigil ang isang gumagamit?';
+
+  @override
+  String get helpFaq30A =>
+      'Pumunta sa Profile > Settings > Account Management upang permanenteng tanggalin ang iyong account. kinakailangan ang pag-verify ng password. Hindi maaaring mabawi ang pagkilos na ito at permanenteng kukuha ang lahat ng iyong mga kuwento, komento, at data.';
+
+  @override
+  String get helpFaq30Q => 'Paano ko mapupuksa ang aking account?';
+
+  @override
+  String get helpSupport => 'Tulong at Suporta';
+
+  @override
+  String get hemenBaslayalim => 'Magsimula Na Natin!';
+
+  @override
+  String get hemenHareketeGecerim => 'Aaksyunan ko agad';
+
+  @override
+  String get henriFrancais => 'Henri (Français)';
+
+  @override
+  String get henuzAbonenizBulunmuyor => 'Wala ka pang mga subscriber.';
+
+  @override
+  String get henuzAktifOkurVerisi => 'Wala pang aktibong data ng mambabasa.';
+
+  @override
+  String get henuzAktifVeyaKayitli =>
+      'Wala pang aktibo o nakarehistrong anunsyo';
+
+  @override
+  String get henuzBirBiyografiEklenmemis =>
+      'Wala pang talambuhay na naidagdag.';
+
+  @override
+  String get henuzBirBolumYok => 'Wala pang mga kabanata';
+
+  @override
+  String get henuzBirMesajlasmaGecmisi => 'Wala pang history ng pagmemensahe.';
+
+  @override
+  String get henuzBirOrtakYazar => 'Wala pang naidagdag na co-authors.';
+
+  @override
+  String get henuzBolumEklenmemis => 'Wala pang naidagdag na mga kabanata.';
+
+  @override
+  String get henuzCinsiyetVerisiBulunmuyor => 'Wala pang data ng kasarian.';
+
+  @override
+  String get henuzCody => 'Cody pa';
+
+  @override
+  String get henuzHicbirYazaraAboneDegilsiniz =>
+      'Wala ka pang mga subscription.';
+
+  @override
+  String get henuzHikayeBulunamadi => 'Wala pang nahanap na kwento';
+
+  @override
+  String get henuzKullaniciDilVerisi => 'Wala pang data ng user language.';
+
+  @override
+  String get henuzMesajinizYok => 'Wala ka pang mensahe';
+
+  @override
+  String get henuzOkumaGecmisinizYoknbir =>
+      'Wala ka pang history ng pagbabasa.\\nSimulan mong magbasa ng kwento!';
+
+  @override
+  String get henuzOkurKarariEklemediniznen =>
+      'Hindi ka pa nagdaragdag ng desisyon ng mambabasa.\\nMaaari kang magdagdag ng maximum na 2 magkaibang paraan.';
+
+  @override
+  String get henuzTartismaBulunmuyor => 'Wala pang diskusyon.';
+
+  @override
+  String get henuzYasVerisiBulunmuyor => 'Wala pang data ng edad.';
+
+  @override
+  String get henuzYayinlanmisVeyaKayitli =>
+      'Wala pang mga episode na inilabas o naitala';
+
+  @override
+  String get henuzYeniBirAktivite => 'Wala pang bagong aktibidad.';
+
+  @override
+  String get henuzYorumYoknilkYorumu =>
+      'Wala pang komento.\\nMauna kang magkomento!';
+
+  @override
+  String get herAyHesabinizaOtomatik =>
+      '45 Codex Coins ay awtomatikong idinaragdag sa iyong account bawat buwan.';
+
+  @override
+  String get herKarakterIcinFarkli =>
+      'Pumili ng ibang boses para sa bawat karakter. Sa panahon ng pagbabasa ng TTS, awtomatikong mababasa ang mga diyalogo gamit ang ipinares na boses.';
+
+  @override
+  String get herTurluSoruVe => 'Para sa anumang mga katanungan at mungkahi';
+
+  @override
+  String get herkeseGonder => 'IPADALA SA LAHAT';
+
+  @override
+  String get heroes => 'MGA BAYANI';
+
+  @override
+  String heropremiumstoryid(Object story) {
+    return 'hero_premium_$story.id';
+  }
+
+  @override
+  String get hesabinizdanCikisYapmakIstediginize =>
+      'Sigurado ka bang gusto mong mag-log out sa iyong account?';
+
+  @override
+  String get hesabiniziKaliciOlarakSilin =>
+      'Permanenteng tanggalin ang iyong account. Ang pagkilos na ito ay hindi maaaring i-undo.';
+
+  @override
+  String get hesapGuvenligiVeKullanici =>
+      'Pamahalaan ang seguridad ng iyong account at mga kagustuhan ng user.';
 
   @override
   String get hesapGuvenligiVeKullaniciTercihleriniziYonetin =>
       'Pamahalaan ang seguridad ng iyong account at mga kagustuhan ng user.';
 
   @override
-  String get eserlerinizdenKazancEldeEdinYazarStatunuzu =>
-      'Kumita mula sa iyong mga gawa, i-upgrade ang iyong katayuan ng may-akda at sumali sa mga kaganapan.';
+  String get hesapSifreniziGuvenliBir =>
+      'I-update ang password ng iyong account nang secure.';
 
   @override
-  String get toplulukEtkinlikler => 'Komunidad at Mga Kaganapan';
+  String get hiddenGems => 'Mga Hidden Gems';
 
   @override
-  String get platformKurallariKullanimKosullariVeGizlilik =>
-      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
+  String get hiddenGemsDesc => 'Naghihintay na matuklasan';
 
   @override
-  String get sistemYonetimiModerasyonFinansVeVitrin =>
-      'I-access ang system management, moderation, finance at showcase na mga tool.';
+  String get hiddenGemsWaitingToBeDiscovered =>
+      'Mga nakatagong perlas na may matataas na marka na naghihintay na matuklasan';
 
   @override
-  String get kutuphane => 'Aklatan';
+  String get hiddenItems => 'Mga Nakatagong Item';
 
   @override
-  String get romanVeyaOykuKurgusuOlusturun =>
-      'Gumawa ng nobela o kwentong kathang-isip';
+  String get hideItem => 'Magtago';
 
   @override
-  String get bolumHediyesi => '🎁 Bölüm Hediyesi!';
+  String get hikayeAciklamasiHenuzEklenmemis =>
+      'Ang paglalarawan ng kuwento ay hindi pa naidagdag.';
 
   @override
-  String get buKanalUygulamaIciUyarilarIcindir =>
-      'Ang channel na ito ay para sa mga in-app na alerto.';
+  String get hikayeAraHint => 'Hanapin ang pamagat ng kwento o may-akda...';
 
   @override
-  String get codexPremium1 => 'Codex Premium';
-
-  @override
-  String get kullanicilarinCihazDilineGoreEmojiliCicekli =>
-      'Nagpapadala ng mga notification ng emoji batay sa wika ng device.';
-
-  @override
-  String get addPeopleToRoom => 'Magdagdag ng Mga Tao sa Kwarto';
-
-  @override
-  String get searchMembers1 => 'Maghanap ng mga miyembro';
-
-  @override
-  String get noAccessibleMembersFound =>
-      'Walang nakitang naa-access na mga miyembro.';
-
-  @override
-  String get roomName => 'Pangalan ng Kwarto';
-
-  @override
-  String get categoryName => 'Pangalan ng Kategorya';
-
-  @override
-  String get voiceRoomFree => 'Voice Room (Libre)';
-
-  @override
-  String get imageUrlOptional => 'URL ng Larawan (Opsyonal)';
-
-  @override
-  String get perdePitch => 'Pitch';
-
-  @override
-  String get syncStats => 'I-sync ang Stats';
-
-  @override
-  String get shareToChannel => 'Ibahagi sa Channel';
-
-  @override
-  String commentCountYorum(int count) {
-    return '$count Mga Komento';
+  String hikayeAramaHatasiE(Object e) {
+    return 'Error sa Paghahanap ng Kwento: $e';
   }
 
   @override
-  String storiesHikayeTakipci(String stories, String followers) {
-    return '$stories Mga Kuwento • $stories Mga Tagasubaybay';
-  }
+  String get hikayeAyarlariMetaVerileri => 'Mga Setting ng Kwento at Metadata';
 
   @override
-  String codexIleOlusturuldu(String storyTitle) {
-    return '📖 $storyTitle — Ginawa gamit ang Codex';
-  }
-
-  @override
-  String priceCoinAy(String price) {
-    return '$price Barya/buwan';
-  }
-
-  @override
-  String sleepTimerDk(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String wordCountKelime(int count) {
-    return '$count Mga Salita';
-  }
-
-  @override
-  String durumStatus(String status) {
-    return 'STATUS: $status';
-  }
-
-  @override
-  String logoBoyutu(int size) {
-    return 'LAKI NG LOGO: ${size}px';
-  }
-
-  @override
-  String tarihFormatted(String date) {
-    return 'PETSA: $date';
-  }
-
-  @override
-  String get etiketYazipEnterBasin => 'Mag-type ng tag at pindutin ang Enter';
-
-  @override
-  String get karakterAdiYazipEnterBasin =>
-      'Mag-type ng pangalan ng character at pindutin ang Enter';
-
-  @override
-  String get yalnizaCodexteOkuyabilecaginizSeriler =>
-      'Eksklusibong serye mababasa mo lang sa Codex';
-
-  @override
-  String codexWrappedYear(String year) {
-    return 'Binalot ng Codex $year';
-  }
-
-  @override
-  String codexWrappedYearEmoji(String year) {
-    return '🎉 Nakabalot ang Codex $year';
-  }
-
-  @override
-  String storyTitleAuthorName(String storyTitle, String authorName) {
-    return '📖 $storyTitle — $storyTitle';
-  }
-
-  @override
-  String markerIndex(int index) {
-    return 'Marker $index';
-  }
-
-  @override
-  String benCharacterName(String name, String description) {
-    return 'Ako ay $name! $name';
-  }
-
-  @override
-  String sistemOnarildi(String result) {
-    return '✅ Inayos ang System: $result';
-  }
-
-  @override
-  String get varsayilan => 'DEFAULT';
-
-  @override
-  String get ornBolum4tenDiyalog =>
-      'Hal., Isang di-malilimutang dialogue mula sa Kabanata 4...';
-
-  @override
-  String get profilFotografiSubtitle =>
-      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
-
-  @override
-  String get kapakFotografiSubtitle =>
-      'Malapad na visual na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
-
-  @override
-  String bolumHediyesiBody(String senderName, String chapterTitle) {
-    return 'Niregaluhan ka ni $senderName ng chapter na \"$senderName\"!';
-  }
-
-  @override
-  String get birOkur => 'Isang Mambabasa';
-
-  @override
-  String get codysStudyo => 'CODY\'S STUDIO';
-
-  @override
-  String get yeniCodysTeaserOlustur => 'Gumawa ng Bagong Teaser ni Cody';
-
-  @override
-  String get codysYayinla => 'I-publish ang Cody\'s';
-
-  @override
-  String get codysTeaseriniKesfetteYayinla =>
-      'I-publish ang Teaser ni Cody sa Explore';
+  String get hikayeBagla => 'Ilakip ang Kwento';
 
   @override
   String get hikayeBaglantisiIstegeBagli => '1. Story Connection (Opsyonal)';
@@ -11504,42 +6856,436 @@ class AppLocalizationsFil extends AppLocalizations {
       'I-link ang teaser ng iyong Cody sa isa sa iyong mga na-publish na kwento.';
 
   @override
-  String get alintiTeaserMetni => '2. Quote at Teaser Text';
+  String get hikayeBasariylaSilindi => 'Ang kwento ay matagumpay na natanggal.';
 
   @override
-  String get yazarNotuAciklama =>
-      '3. Tala ng May-akda / Paglalarawan (Opsyonal)';
+  String get hikayeBasariylaYayinlandi =>
+      'Matagumpay na nai-publish ang kwento!';
 
   @override
-  String get gorselDegradeTasarimi => '4. Visual at Gradient na Disenyo';
+  String get hikayeBasligi => 'Pamagat ng Kwento';
 
   @override
-  String get bagimsizCodys => 'Independent Cody\'s';
+  String get hikayeBulunamadi => 'Walang nakitang kwento.';
 
   @override
-  String get yayinlanmisHikayeYokBagimsiz =>
-      'Wala kang anumang nai-publish na mga kuwento. Maaari mo ring i-publish ang Cody\'s nang nakapag-iisa.';
+  String get hikayeDallanmaHaritasi => 'Story branching map';
 
   @override
-  String get codysPaylasmakIcinGirisYapmalisiniz =>
-      'Dapat kang mag-log in upang ibahagi ang isang Cody\'s.';
+  String get hikayeDetaySayfasindakiIndirme =>
+      'Maaari mong i-save ang kuwento sa iyong device sa pamamagitan ng pag-click sa button ng pag-download sa page ng detalye ng kuwento. Mababasa ang mga nai-download na kwento nang walang koneksyon sa internet. Maa-access mo ang lahat ng kwentong na-download mo mula sa tab na Library > Mga Download.';
 
   @override
-  String get codysBasariylaYayinlandi =>
-      'Matagumpay na nai-publish si Cody! 🎉';
+  String get hikayeDiliniSecin => 'Pumili ng wika ng kuwento';
 
   @override
-  String get codysOlusturCodex => 'Lumikha ng Cody\'s - Codex';
+  String get hikayeDunyasiBirHikayenin =>
+      'Ang Story World ay isang espesyal na seksyon na nagbibigay-daan sa iyong i-detalye ang uniberso ng isang kuwento. Mayroon itong tatlong tab:\\n\\n• Mga Tauhan: Mga profile, katangian at relasyon ng mga tauhan sa kuwento.\\n• Mundo at Diksyunaryo: Mga tuntunin, lugar at konseptong partikular sa kuwento.\\n• Timeline: Kronolohikal na pagkakasunud-sunod ng mga pangyayari sa kuwento.\\n\\nSa pahina ng detalye ng kuwento.';
 
   @override
-  String dugumuSilmekIstediginizeEminMisiniz(String title) {
-    return 'Sigurado ka bang gusto mong tanggalin ang node na \"$title\"?';
+  String get hikayeHakkinda => 'Tungkol sa Kwento';
+
+  @override
+  String get hikayeOzeti => 'BUOD NG KWENTO';
+
+  @override
+  String get hikayeSayfasindaki => '👑 Sa pahina ng kwento';
+
+  @override
+  String get hikayeSec => 'Pumili ng Kwento';
+
+  @override
+  String get hikayeSonuUst => 'WAKAS NG KWENTO';
+
+  @override
+  String get hikayeTamamlandiMi => 'Kumpleto na ba ang Kwento?';
+
+  @override
+  String get hikayeTaslagaAlindi => 'Na-draft ang kwento';
+
+  @override
+  String get hikayeYayinlansinMi => 'I-publish ang Kwento?';
+
+  @override
+  String get hikayelerinEnCarpiciAlintilarini =>
+      'Panoorin at pakinggan ang pinakakapansin-pansing mga quote at audio trailer ng mga kuwento sa format na reels.';
+
+  @override
+  String get hikayeleriniKesfetYazVe =>
+      'Tuklasin, isulat at ibahagi ang iyong mga kwento.';
+
+  @override
+  String get hikayelerinizdeVeYorumlarinizdaGorunecek =>
+      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
+
+  @override
+  String get hikayeninBirSonrakiBolumunde =>
+      'Ano ang susunod na mangyayari sa kwento?';
+
+  @override
+  String get hikayeninBuKisminiHenuz =>
+      'Hindi mo pa naisusulat ang bahaging ito ng kwento...';
+
+  @override
+  String get hikayeninMelekYatirimcilariPatron =>
+      'Ang mga angel investor ng kwento (boss wall)';
+
+  @override
+  String get hikayenizOkuyucularaGorunurHale =>
+      'Ang iyong kwento ay makikita ng mga mambabasa. Gusto mo bang magpatuloy?';
+
+  @override
+  String get hikayenizTamamlandiysaBuSecenegi =>
+      'Kung kumpleto na ang iyong kwento, i-on ang opsyong ito.';
+
+  @override
+  String get hikayenizeCarpiciBirIsim =>
+      'Bigyan ang iyong kuwento ng isang kapansin-pansing pangalan';
+
+  @override
+  String get hikayenizeCarpiciBirIsimVerin =>
+      'Bigyan ang iyong kuwento ng isang kapansin-pansing pangalan';
+
+  @override
+  String get hikayeniziBirlikteYazabileceginizVeya =>
+      'Magdagdag ng mga kasamang may-akda kung kanino mo maaaring magsulat o mag-edit ng iyong kuwento.';
+
+  @override
+  String get hikayeniziDetaylandirinVeDunyayla =>
+      'Idetalye ang iyong kwento at ibahagi ito sa mundo';
+
+  @override
+  String get hikayenizinTemelBilgileriniBelirleyin =>
+      'Tukuyin ang pangunahing impormasyon ng iyong kuwento';
+
+  @override
+  String get hikayeyiErkenAsamadaDestekle =>
+      'Suportahan ang kuwento sa isang maagang yugto at makakuha ng mga espesyal na pribilehiyo!';
+
+  @override
+  String get hikayeyiGoruntule => 'Tingnan ang Kwento';
+
+  @override
+  String get hikayeyiSil => 'Tanggalin ang Kwento';
+
+  @override
+  String get hikayeyiSil1 => 'I-DELETE ANG STORY';
+
+  @override
+  String get hikayeyiYayinla => 'I-publish ang Kwento';
+
+  @override
+  String get hindi => 'Hindi Hindi Hindi';
+
+  @override
+  String get hintComment => 'Sumulat ng komento...';
+
+  @override
+  String get hintReply => 'Sumulat ng tugon...';
+
+  @override
+  String hivecacheservicekeyprofilecurrentuserid(
+      Object HiveCacheService, Object currentUserId) {
+    return '$HiveCacheService.keyProfile$currentUserId';
   }
 
   @override
-  String dugumSilindi(String title) {
-    return '\"$title\" ay tinanggal.';
+  String hivecacheservicekeypublicprofilewidgetuserid(
+      Object HiveCacheService, Object widget) {
+    return '$HiveCacheService.keyPublicProfile$widget.userId';
   }
+
+  @override
+  String hivecacheservicekeyuserprofilecurrentuserid(
+      Object HiveCacheService, Object currentUserId) {
+    return '$HiveCacheService.keyUserProfile$currentUserId';
+  }
+
+  @override
+  String get hizSpeed => 'Bilis';
+
+  @override
+  String get hizliAtlanan => '⚡ Mabilis na Laktawan';
+
+  @override
+  String get hizliEmojiEkle => 'Magdagdag ng Mabilis na Emoji:';
+
+  @override
+  String get hizliGecildi => 'Mabilis na skimmed';
+
+  @override
+  String get home => 'Bahay';
+
+  @override
+  String homeEditorialChapterSuffix(String chapters) {
+    return '${chapters}Ch';
+  }
+
+  @override
+  String get homeGenreFiction => 'Kathang-isip';
+
+  @override
+  String get homeTab => 'Bahay';
+
+  @override
+  String get homeViewFictionAndText => 'Fiction & text';
+
+  @override
+  String hosGeldinUsername(String userName) {
+    return 'Maligayang pagdating, $userName';
+  }
+
+  @override
+  String get hour => 'oras';
+
+  @override
+  String get howToWriteInteractive => 'Paano Sumulat ng Interactive Story?';
+
+  @override
+  String get howToWriteStep1Desc =>
+      'Ang unang node na idaragdag mo ay nagiging entry point ng kuwento.';
+
+  @override
+  String get howToWriteStep1Title => 'Lumikha ng Start Node';
+
+  @override
+  String get howToWriteStep2Desc =>
+      'Isulat ang mga talata na makikita ng mambabasa sa loob ng node.';
+
+  @override
+  String get howToWriteStep2Title => 'Sumulat ng Teksto ng Kwento';
+
+  @override
+  String get howToWriteStep3Desc =>
+      'Magdagdag ng mga button tulad ng \'Go left\', \'Go right\' para sa mambabasa.';
+
+  @override
+  String get howToWriteStep3Title => 'Magdagdag ng mga Opsyon sa Desisyon';
+
+  @override
+  String get howToWriteStep4Desc =>
+      'Piliin kung saang node hahantong ang bawat desisyon.';
+
+  @override
+  String get howToWriteStep4Title => 'Mag-link ng mga Node';
+
+  @override
+  String get howToWriteStep5Desc =>
+      'Markahan ang mga node kung saan nagtatapos ang kuwento bilang \'End Point\'.';
+
+  @override
+  String get howToWriteStep5Title => 'Itakda ang Mga End Point';
+
+  @override
+  String get huzun => '#kalungkutan';
+
+  @override
+  String get iban => 'IBAN';
+
+  @override
+  String get icebreakerPrompt =>
+      'Icebreaker: Tanungin sila:\n\"Ano ang higit na nagbibigay inspirasyon sa iyo kapag nagsusulat?\" ✍️';
+
+  @override
+  String get icerikBos => 'Walang laman ang nilalaman...';
+
+  @override
+  String get icgudumeGuvenirim => 'Nagtitiwala ako sa aking instinct';
+
+  @override
+  String get iconInTheReading =>
+      'icon sa screen ng pagbabasa upang magpadala ng tip sa barya sa may-akda. ito\\';
+
+  @override
+  String get ikonunaTiklayarakYazaraCoin =>
+      'Maaari kang magpadala ng coin tip sa may-akda sa pamamagitan ng pag-click sa icon. Ito ay isang mahusay na paraan upang suportahan ang may-akda.';
+
+  @override
+  String get ileri => 'Pasulong';
+
+  @override
+  String get iletisim => 'Makipag-ugnayan';
+
+  @override
+  String get ilgiAlanlariTurler => 'Mga Interes at Genre';
+
+  @override
+  String get ilkBolumeTiklaVe =>
+      'Mag-click sa unang kabanata at simulan ang pagsasabi ng iyong kuwento.';
+
+  @override
+  String get ilkBolumuYaz => 'Isulat ang Unang Kabanata';
+
+  @override
+  String get ilkHikayeniziOlusturmakIcin =>
+      'Upang lumikha ng iyong unang kuwento';
+
+  @override
+  String get ilkMesajiGondererekSohbeti =>
+      'Simulan ang pag-uusap sa pamamagitan ng pagpapadala ng unang mensahe!';
+
+  @override
+  String get ilkTartismayiSenBaslat =>
+      'Wala pang nabubuksang paksa dito. Maging una sa pagsisimula ng talakayan!';
+
+  @override
+  String get ilkYorumuSenYaz => 'Maunang magkomento! ✨';
+
+  @override
+  String get imageAndGradientDesign => '4. Visual at Gradient na Disenyo';
+
+  @override
+  String get imageUploadError => 'Error sa pag-upload ng larawan.';
+
+  @override
+  String get imageUrlOptional => 'URL ng larawan (Optional)';
+
+  @override
+  String get immersifKaydirma => 'Automatic scrolling';
+
+  @override
+  String get immersiveStories => 'IMMERSIVE NA KWENTO 😲';
+
+  @override
+  String get inLibrary => 'Nasa Library';
+
+  @override
+  String get incele => 'Balik-aral';
+
+  @override
+  String get inceleAction => 'Tingnan';
+
+  @override
+  String get inceleDetay => 'Galugarin';
+
+  @override
+  String get inceleniyor => 'SINASABI';
+
+  @override
+  String get incomeHeader => 'KITA';
+
+  @override
+  String get incomeSection => 'Kita';
+
+  @override
+  String get incorrectPassword => 'Maling Password';
+
+  @override
+  String get independentPost => 'Independent post';
+
+  @override
+  String get ingilizceEn => 'English English (ingles)';
+
+  @override
+  String get ingilizceEnglish => '🇬🇧 Ingles';
+
+  @override
+  String get ingiltere => 'England ang England';
+
+  @override
+  String get iniKesfet => 'Tuklasin';
+
+  @override
+  String get initialMatchMessage => 'Ito ay isang tugma! sabihin hello';
+
+  @override
+  String initialMessageHatasiE(Object e) {
+    return 'Error sa paunang mensahe: $e';
+  }
+
+  @override
+  String get iniziYayinlanmisBirHikayenizle =>
+      'I-link ang sa iyo sa isang nai-publish na kuwento mo.';
+
+  @override
+  String get inlineCommentSaved => 'Na-save ang inline na komento!';
+
+  @override
+  String get inlineComments => 'Mga Inline na Komento';
+
+  @override
+  String get insanSesiniOnPlana => 'Dinadala ang boses ng tao sa unahan';
+
+  @override
+  String get insiraSeuEmailPara =>
+      'I-enter ang iyong email upang makatanggap ng isang reset link.';
+
+  @override
+  String get instagramKullaniciAdi => 'Instagram username';
+
+  @override
+  String get insufficientBalance => 'HINDI SAPAT NA BALANSE';
+
+  @override
+  String get insufficientCoins => 'Hindi sapat na mga barya';
+
+  @override
+  String get insufficientCoinsBody =>
+      'Wala kang sapat na balanse. Pumunta sa tindahan?';
+
+  @override
+  String get insufficientCoinsForSuperLike =>
+      'Hindi sapat na mga barya para sa Editor\'s Choice!';
+
+  @override
+  String get insufficientCoinsSub =>
+      'Hindi Sapat na Balanse. Pumunta sa tindahan?';
+
+  @override
+  String get insufficientLimit => 'Hindi Sapat na Limitasyon';
+
+  @override
+  String get interactiveRootLabel => 'ROOT';
+
+  @override
+  String get interactiveStoriesBadge => 'Ang iyong pagpipilian';
+
+  @override
+  String get interactiveStoriesSubtitle =>
+      'I-form ang pagtatapos ng iyong mga pagpipilian';
+
+  @override
+  String get interactiveStoriesTitle => 'Interactive stories';
+
+  @override
+  String get interactiveStoryDesc =>
+      'Gumawa ng interactive na fiction na may mga sumasanga na landas at iba\'t ibang mga pagtatapos batay sa mga pagpipilian ng mambabasa.';
+
+  @override
+  String get interactiveStudioSubtitle => 'Branching graph studio';
+
+  @override
+  String get interactiveTplEnd1Title => 'Legendary treasure';
+
+  @override
+  String get interactiveTplEnd4Title => 'Na-stranded sa isla';
+
+  @override
+  String get interactiveTplOptEnterForest => 'Sumulod sa kagubatan';
+
+  @override
+  String get interactiveTplOptFollowSound => 'Sundin ang tunog';
+
+  @override
+  String get interactiveTplOptGoBeach => 'Lumuwid sa baybayin';
+
+  @override
+  String get interactiveTplOptTakeBoat => 'Dalhin mo ang bangka';
+
+  @override
+  String get interactiveTplPath1Title => 'Deep forest';
+
+  @override
+  String get interactiveTutorialStep1Title => 'Magsimula dito';
+
+  @override
+  String get interactiveTutorialStep2Title => 'Isulat ang mga pagpipilian';
+
+  @override
+  String get interactiveTutorialStep3Title => 'Set endings';
+
+  @override
+  String get interaktif => 'interactive';
 
   @override
   String interaktifHikayePaylasMetni(String storyTitle) {
@@ -11547,291 +7293,637 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get okuyuculariCezbedecekKisaBirAciklamaYazin =>
-      'Sumulat ng isang maikling paglalarawan upang maakit ang mga mambabasa. Ito ang showcase text para sa iyong kwento...';
-
-  @override
-  String sifreOlusturulamadi(String error) {
-    return 'Hindi malikha ang password: $error';
-  }
-
-  @override
-  String get buradanBaslaUst => '1. MAGSIMULA DITO';
-
-  @override
-  String get hikayeSonuUst => 'WAKAS NG KWENTO';
-
-  @override
-  String get kararNoktasiUst => 'PUNTO NG DESISYON';
-
-  @override
-  String get son => 'Tapusin';
-
-  @override
-  String get eksik => 'Nawawala';
-
-  @override
-  String get baslikZorunlu => 'TITLE *';
-
-  @override
-  String get kategoriZorunlu => 'CATEGORY *';
-
-  @override
-  String get dilZorunlu => 'WIKA *';
-
-  @override
-  String get hedefKitle => 'TARGET AUDIENCE';
-
-  @override
-  String get kapakResmiUst => 'LARAWAN NG PANTAkip';
-
-  @override
-  String get orijinal => 'Orihinal';
-
-  @override
-  String get isimsizHikaye => 'Walang Pamagat na Kwento';
-
-  @override
-  String get azOnce => 'Ngayon lang';
-
-  @override
-  String get begen => 'Parang';
-
-  @override
-  String get yorum => 'Magkomento';
-
-  @override
-  String get hediye => 'Regalo';
-
-  @override
-  String get geri => 'Bumalik';
-
-  @override
-  String get yetiskin => 'Mature';
-
-  @override
-  String get karakterler => 'Mga tauhan';
-
-  @override
-  String get evet => 'Oo';
-
-  @override
-  String get hayir => 'Hindi';
-
-  @override
-  String get genel => 'Heneral';
-
-  @override
-  String get detaylar => 'Mga Detalye';
-
-  @override
-  String get ayarlar => 'Mga setting';
-
-  @override
-  String get yeniHikayeOlustur => 'Gumawa ng Bagong Kwento';
-
-  @override
-  String get hikayenizinTemelBilgileriniBelirleyin =>
-      'Tukuyin ang pangunahing impormasyon ng iyong kuwento';
-
-  @override
-  String get anonim => 'Anonymous';
-
-  @override
-  String get bolumlerUpper => 'MGA KABANATA';
-
-  @override
-  String get yazarUpper => 'AUTHOR';
-
-  @override
-  String get yorumlarUpper => 'MGA KOMENTO';
-
-  @override
-  String get duetBadge => 'DUET';
+  String get interaktifHikayelerdeOkurlarYaptiklari =>
+      'Sa mga interactive na kwento, tinutukoy ng mga mambabasa ang takbo ng kuwento sa mga pagpipiliang kanilang gagawin.';
 
   @override
   String get interaktifUpper => 'INTERACTIVE';
 
   @override
-  String get goruntulenmeStat => 'Mga view';
+  String get introCreated => 'Nagawa ang intro! ✨';
 
   @override
-  String get begeniStat => 'Mga gusto';
+  String get introHint => 'Ipakilala sa madaling sabi ang iyong kwento...';
 
   @override
-  String get yorumStat => 'Mga komento';
+  String get introduceTuCorreoPara =>
+      'Isulat ang iyong email address upang makatanggap ng isang reset link.';
+
+  @override
+  String get invalidEmail => 'Naglagay ka ng di-wastong email address.';
+
+  @override
+  String get invalidFeaturedCleared =>
+      'Nalinis ang mga di-wastong itinatampok na entry.';
+
+  @override
+  String get invalidImageFileError =>
+      'Walang bakas na file ng imahe na napili.';
+
+  @override
+  String get invalidImageUrlWarning => '⚠️ Di-wastong URL ng Larawan';
+
+  @override
+  String get inviteOthersToJoin => 'Anyayahan ang iba na sumali';
+
+  @override
+  String get iptal => 'Kanselahin';
+
+  @override
+  String get isStoryPaidQuestion => 'Mababayaran ba ang kwentong ito?';
+
+  @override
+  String get isaret => 'tanda';
+
+  @override
+  String get isaretledigimizYerlereDokunarakHemen =>
+      'Maaari kang magsimulang magsulat kaagad sa pamamagitan ng pagpindot sa mga lugar na minarkahan namin!';
+
+  @override
+  String get isiHaritasi => 'Heatmap';
+
+  @override
+  String get isiHaritasiIcinHenuz =>
+      'Wala pang naka-publish na seksyon para sa heat map.';
+
+  @override
+  String get isimsiz => 'Walang pamagat';
+
+  @override
+  String get isimsizDugum => 'Walang Pamagat na Node';
+
+  @override
+  String get isimsizEser => 'Walang Pamagat na Gawain';
+
+  @override
+  String get isimsizHikaye => 'Walang Pamagat na Kwento';
+
+  @override
+  String get isimsizKitap => 'Walang Pamagat na Aklat';
+
+  @override
+  String get islemIptalEdildi => 'Kinansela ang transaksyon.';
+
+  @override
+  String get islemYapiliyor => 'Kasalukuyang Transaksyon...';
+
+  @override
+  String get islemler => 'Mga transaksyon';
+
+  @override
+  String get isminiSuAnGeri => 'Maaari mong ibalik ang iyong pangalan ngayon.';
+
+  @override
+  String get ispanya => 'Espanya';
+
+  @override
+  String get ispanyolcaEs => 'Espanyol (ES)';
+
+  @override
+  String get ispanyolcaEspaol => '🇪🇸 Espanyol (Español)';
+
+  @override
+  String get ispremium => 'isPremium';
+
+  @override
+  String get ispremiumonly => 'isPremiumOnly';
+
+  @override
+  String get isprofilesetupdone => 'isProfileSetupDone';
+
+  @override
+  String isprofilesetupdoneprofiledata(Object profileData) {
+    return '- isProfileSetupDone=$profileData![';
+  }
+
+  @override
+  String get issizSahil => 'Deserted shore';
+
+  @override
+  String get istatistik => 'STATISTICS';
+
+  @override
+  String get istatistiklerPerformans => 'Mga Istatistika at Pagganap';
+
+  @override
+  String get istatistiklerSatislarParaCekme =>
+      'I-access ang lahat ng mga tool na pang-administratibo kabilang ang mga istatistika, mga benta, mga kahilingan sa pag-withdraw, mga pagkumpirma ng may-akda, storefront at mga setting ng system.';
+
+  @override
+  String get istatistiklerSifirlandi => 'Na-reset ang mga istatistika.';
+
+  @override
+  String get isvicre => 'Switzerland';
+
+  @override
+  String get italian => 'Italyano';
+
+  @override
+  String get italya => 'Italya';
+
+  @override
+  String get italyancaIt => 'Italyano (IT)';
+
+  @override
+  String itemremainingdaysGun(Object item) {
+    return '$item.remainingDays days';
+  }
+
+  @override
+  String get itsAMatch => 'Ito ay isang labanan!';
+
+  @override
+  String get iyiBirBaslikVe =>
+      'Ang isang magandang pamagat at buod ay umaakit sa iyong mambabasa ng 60% higit pa. Sumulat ng maikli at nakakaengganyo.';
+
+  @override
+  String get japanese => 'Hapon';
+
+  @override
+  String get jetonPaketleri => 'Mga Package ng Barya';
+
+  @override
+  String get join => 'Sumali';
+
+  @override
+  String get joinChannel => 'Sumali sa Channel';
+
+  @override
+  String get joinRoom => 'Join room';
+
+  @override
+  String get joined => 'Sumali';
+
+  @override
+  String get joinedAt => 'Sumali Sa';
+
+  @override
+  String justAudioPluginBulunamadi(Object e) {
+    return 'Hindi nahanap ang Audio plugin lang: $e';
+  }
+
+  @override
+  String get kaderiniSec => 'PILIIN MO ANG IYONG DESTINY';
+
+  @override
+  String get kagit => '📄 Papel';
+
+  @override
+  String get kagit1 => 'papel';
+
+  @override
+  String get kahramaninZihninden => 'MULA SA ISIP NG BAYANI';
+
+  @override
+  String get kalabaliklaraIlhamVerdigini => 'Nagbibigay inspirasyon sa mga tao';
+
+  @override
+  String get kalbimeDanisirim => 'Kinunsulta ko ang aking puso';
+
+  @override
+  String get kaldiginYerdenDevamEt => 'Magpatuloy Kung Saan Ka Huminto';
+
+  @override
+  String get kaldir => 'Alisin';
+
+  @override
+  String get kalin => 'Matapang';
+
+  @override
+  String get kalkisaSonOnSaniye =>
+      'Sampung segundo bago lumipad. Hindi ako lumingon hanggang sa ang mundo ay naging isang maliit na asul na tuldok sa ibaba. Kami ang huling taong nabuhay.';
+
+  @override
+  String get kalpCarpintisi => 'Mga Palpitations sa Puso';
+
+  @override
+  String get kanalBulunamadi => 'Hindi nahanap ang channel.';
+
+  @override
+  String get kanalaHenuzMesajGonderilmemis =>
+      'Wala pang mensaheng naipadala sa channel.';
+
+  @override
+  String get kanallar => 'Mga channel';
+
+  @override
+  String get kanallardaAra => 'Maghanap sa mga channel...';
+
+  @override
+  String get kapagiDegistir => 'Palitan ang Cover';
+
+  @override
+  String get kapakFotografi => 'Larawan sa Pabalat';
+
+  @override
+  String get kapakFotografiGuncellendi => 'Na-update ang cover photo!';
+
+  @override
+  String get kapakFotografiSubtitle =>
+      'Malapad na visual na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
+
+  @override
+  String get kapakResmi => 'LARAWAN NG PANTAkip';
+
+  @override
+  String get kapakResmiIcin169 =>
+      'Para sa larawan sa pabalat, inirerekomenda na pumili ka ng isang larawang may mataas na resolution na may ratio na 16:9 (Widescreen) (Hal: 1920x1080px).';
+
+  @override
+  String get kapakResmiSec => 'Piliin ang Cover Image';
+
+  @override
+  String kapakResmiSecmeHatasi(Object e) {
+    return 'Error sa pagpili ng larawan sa cover: $e';
+  }
+
+  @override
+  String get kapakResmiUst => 'LARAWAN NG PANTAkip';
+
+  @override
+  String get kapali => 'sarado';
+
+  @override
+  String get kapi => 'pinto';
+
+  @override
+  String get kapiCalma => 'Kumakatok ng Pinto';
+
+  @override
+  String get kapsamliSistemOnarimi => 'Comprehensive system repair';
+
+  @override
+  String get karakterAdiYazipEnter =>
+      'I-type ang pangalan ng character at Enter';
+
+  @override
+  String get karakterAdiYazipEnterBasin =>
+      'Mag-type ng pangalan ng character at pindutin ang Enter';
+
+  @override
+  String get karakterAnalizi => 'Pagsusuri ng Karakter';
+
+  @override
+  String get karakterEskiSatoyaGirmeli =>
+      'Dapat bang pumasok ang karakter sa lumang kastilyo o tumakas sa kagubatan?';
+
+  @override
+  String get karakterler => 'Mga tauhan';
+
+  @override
+  String get karanlikOrmanaDogruKossun =>
+      'Hayaan siyang tumakbo patungo sa madilim na kagubatan';
+
+  @override
+  String get karanlikSular => 'Madilim na Tubig';
+
+  @override
+  String get karanlikYaklasiyorHazirlikliOlmalisin =>
+      'Darating ang dilim, dapat handa ka.';
+
+  @override
+  String get kararAnketiEkle => 'Magdagdag ng Desisyon Survey';
+
+  @override
+  String get kararNoktasi => 'PUNTO NG DESISYON';
+
+  @override
+  String get kararNoktasiUst => 'PUNTO NG DESISYON';
+
+  @override
+  String get kararSorusu => 'Tanong sa Desisyon';
+
+  @override
+  String get kararSorusuOrnek => 'hal. Dapat bang buksan ni Sarah ang pinto?';
+
+  @override
+  String get kararlilikVeGuc => 'Pagpapasiya at lakas';
+
+  @override
+  String get kategori => 'Kategorya';
+
+  @override
+  String get kategori1 => '*Kategoriya';
+
+  @override
+  String get kategoriOlustur => 'Lumikha ng Kategorya';
+
+  @override
+  String get kategoriSecin => 'Pumili ng kategorya';
+
+  @override
+  String get kategoriZorunlu => '*Kategoriya';
+
+  @override
+  String get kategorilerVeKanallar => 'Mga Kategorya at Channel';
+
+  @override
+  String get kategorisiz => 'Walang Kategorya';
+
+  @override
+  String get kategoriyiYenidenAdlandir => 'Palitan ang Pangalan ng Kategorya';
+
+  @override
+  String get katiliSimdiAnladim => 'Naiintindihan ko na ngayon ang pumatay';
+
+  @override
+  String get kaydetVeUygula => 'MAG-IPON AT MAG-APPLY';
+
+  @override
+  String get kaydirarakHikayeKesfet =>
+      'Tuklasin ang Mga Kuwento sa pamamagitan ng Pag-swipe';
+
+  @override
+  String get kayitSirasiVerileriniOnarir =>
+      'Ang pag-aayos ay nagse-save ng data ng sequence.';
+
+  @override
+  String get kayitliKitaplar => 'Mga Na-save na Kwento';
+
+  @override
+  String get keepSharingStoriesCta =>
+      'Magpatuloy sa pagbabahagi ng iyong mga kuwento at maabot ang higit pang mga mambabasa!';
+
+  @override
+  String get keepSwiping => 'Patuloy na Mag-swipe';
 
   @override
   String get kelimeStat => 'Mga salita';
 
   @override
-  String get okumaStat => 'Oras ng Pagbasa';
-
-  @override
-  String get yayinTarihiLabel => 'Petsa ng Na-publish';
-
-  @override
-  String get durumLabel => 'Katayuan';
-
-  @override
-  String get dilLabel => 'Wika';
-
-  @override
-  String get telifLabel => 'Copyright';
-
-  @override
-  String get hedefKitleLabel => 'Target na Audience';
-
-  @override
   String get kelimeSuffix => 'mga salita';
 
   @override
-  String get dakikaSuffix => 'min';
+  String get kelimelerDiplomasiEnIyi =>
+      'Mga salita — ang diplomasya ang pinakamahusay na sandata';
 
   @override
-  String get saatSuffix => 'h';
+  String get kendiHikayeniYazmakToplulukla =>
+      'Samahan kami na magsulat ng sarili mong kwento, makipag-usap sa komunidad at higit pa.';
 
   @override
-  String bolumParam(Object number) {
-    return 'Kabanata $number';
+  String get kendiHikayenizeHediyeGonderemezsiniz =>
+      'Hindi ka maaaring magpadala ng mga regalo sa iyong sariling kuwento!';
+
+  @override
+  String get kesfet => 'Galugarin';
+
+  @override
+  String get kesfetCodex => 'Tuklasin - Codex';
+
+  @override
+  String kesfetHatasiE(Object e) {
+    return 'Error sa Discover: $e';
   }
 
   @override
-  String get badgeOriginal => 'ORIHINAL';
+  String get kesifAkisi => 'Ang stream ng Discovery Discovery stream';
 
   @override
-  String get readsCountSuffix => 'Nagbabasa';
+  String get kesifAkisindaAlintiPaylasin =>
+      'Magbahagi ng mga quote sa discovery feed';
 
   @override
-  String get likesCountSuffix => 'Mga gusto';
+  String get kick => 'Sipa';
 
   @override
-  String get collectionNightReadsTitle => 'Mga Pagbabasa sa Gabi';
+  String get kilicDogrudanVeGuclu => 'Espada — direkta at makapangyarihan';
 
   @override
-  String get collectionNightReadsSubtitle =>
-      'Nakaka-engganyong misteryo at nakakakilig na kwento bago matulog';
+  String get kirpBaslangic => 'Trim start';
 
   @override
-  String get collectionEpicWorldsTitle => 'Mga Epikong Mundo';
+  String get kirpBitisSil => 'Trim End (Tanggalin)';
 
   @override
-  String get collectionEpicWorldsSubtitle =>
-      'Mga mahiwagang kaharian, dragon, at maalamat na paglalakbay';
+  String get kisaAciklamaSinopsisBlurb =>
+      'Maikling Paglalarawan (Synopsis / Blurb)';
 
   @override
-  String get collectionHeartbeatTitle => 'Tibok ng puso';
+  String get kisaBirAltNot =>
+      'Maaari kang magdagdag ng maikling footnote o konteksto.';
 
   @override
-  String get collectionHeartbeatSubtitle =>
-      'Mga madamdaming romansa, hindi malilimutang pagtatagpo, at matinding emosyon';
+  String get kisaBirAltNotVeyaBaglam =>
+      'Maaari kang magdagdag ng maikling subtitle o konteksto.';
 
   @override
-  String get tagTrailers => '🎬 Mga trailer';
+  String get kitapKulubu => 'Klab ng Libro';
 
   @override
-  String get tagAudio => '🎙️ Audio';
+  String get kitapOkurArastirmaYaparim =>
+      'Nagbabasa ako ng mga libro at nagsasaliksik.';
 
   @override
-  String get tagNewDiscoveries => '✨ Mga Bagong Tuklas';
+  String get kitaplar => 'MGA LIBRO';
 
   @override
-  String get startCodysFeed => 'Simulan ang Feed ni Cody';
+  String get kitaplikta => 'sa library';
 
   @override
-  String get firstChapter => 'Kabanata 1';
+  String get kizi => 'anak na babae';
 
   @override
-  String get untitledBook => 'Walang Pamagat na Aklat';
+  String get kizilGezegendeYasaminIlk =>
+      'Ang mga unang hakbang ng buhay sa pulang planeta.';
 
   @override
-  String get tagGlobal => 'Global';
+  String get km => 'Km';
 
   @override
-  String get enYeni => 'Pinakabago';
+  String get kod => 'Code Code Code';
 
   @override
-  String get sonuc => 'Mga resulta';
+  String get koleksiyonAdi => 'Pangalan ng koleksyon...';
 
   @override
-  String get aboutUs => 'Tungkol sa Amin';
+  String get koleksiyonOlusturuldu => 'Nagawa ang koleksyon!';
 
   @override
-  String get rules => 'Mga Panuntunan ng Komunidad';
+  String get konumAlinamadiE => 'Nabigong makuha ang lokasyon';
 
   @override
-  String get contact => 'Makipag-ugnayan at Suporta';
+  String konumHatasiE(Object e) {
+    return 'Error sa lokasyon: $e';
+  }
 
   @override
-  String get legalNotice => 'Legal na Paunawa';
+  String get konumIzniReddedildi => 'Tinanggihan ang pahintulot sa lokasyon';
 
   @override
-  String get aboutUsTitle => 'Tungkol sa Codex';
+  String get konumSehir => 'Lokasyon / Lungsod';
 
   @override
-  String get aboutUsContent =>
-      'WELCOME TO CODEX - ANG KINABUKASAN NG DIGITAL STORYTELLING\n\n1. SINO TAYO\nAng Codex ay isang susunod na henerasyong interactive na story reading at creative writing platform na idinisenyo para sa mga mambabasa at may-akda sa buong mundo. Pinagsasama namin ang nakaka-engganyong visual na disenyo, mga mekanika ng pagpili ng pagsasalaysay na nakabatay sa sangay, mga talakayan sa komunidad, at monetization ng creator sa isang tuluy-tuloy na karanasan sa cross-platform na available sa Web, iOS, at Android.\n\n2. INTERACTIVE READING EXPERIENCE\n- Mga Pagpipilian sa Mambabasa: Hugis ang storyline sa mga pangunahing junction point at galugarin ang mga alternatibong pagtatapos.\n- Cody Maikling Quote: Tuklasin ang mapang-akit na mga sandali ng kuwento, quote, at teaser na ginawa gamit ang mga custom na gradient card.\n- Audio at Pagsasalaysay: Makinig sa mga kwentong may masaganang pagsasalaysay na audio at nakaka-engganyong pag-playback ng soundtrack.\n- Mga Live na Talakayan at In-Line na Komento: Kumonekta sa mga kapwa mambabasa sa loob mismo ng mga talata ng kabanata.\n\n3. PARA SA MGA MANUNULAT at CREATOR\n- Monetization ng Creator: Kumita ng kita mula sa iyong mga kwento sa pamamagitan ng mga premium na chapter lock, reader tipping, at eksklusibong mga subscription sa may-akda.\n- Creator Studio: Mag-draft ng mga kuwento, pamahalaan ang mga character sheet, magtakda ng mga node ng sangay, subaybayan ang analytics, at i-customize ang pagpepresyo sa pag-unlock ng kabanata.\n- Mga Badge ng Na-verify na May-akda: Bumuo ng reputasyon, makakuha ng kakayahang matuklasan sa mga nagte-trend na billboard, at direktang mag-withdraw ng mga kita sa iyong bank account.\n\n4. GLOBAL ACCESSIBILITY\nNa-localize ang Codex sa 60 pandaigdigang wika na may agarang pagsasalin at tumutugon na disenyo ng web, na nagbibigay-kapangyarihan sa mga storyteller at mambabasa sa bawat kontinente.\n\nMisyon: Upang bigyan ng kapangyarihan ang bawat boses na sabihin ang kanilang kuwento at bigyan ang mga mambabasa ng walang hanggan na nakaka-engganyong mundo.';
+  String get korean => 'Koreano';
 
   @override
-  String get communityRulesTitle =>
-      'Mga Alituntunin ng Komunidad at Mga Panuntunan sa Nilalaman';
+  String get kucult => 'bawasan';
 
   @override
-  String get communityRulesContent =>
-      'CODEX COMMUNITY GUIDELINES & CONTENT POLICIES\nHuling Na-update: 2026\n\n1. RESPETO AT KALIGTASAN\nAng Codex ay isang malugod na komunidad para sa malikhaing pagpapahayag. Pinapanatili namin ang zero tolerance para sa:\n- Panliligalig, pananakot, pagbabanta, o mapoot na salita na nagta-target ng lahi, etnisidad, relihiyon, kapansanan, kasarian, o oryentasyong sekswal.\n- Doxxing, pagbabahagi ng mga pribadong personal na detalye, o pagpapanggap bilang ibang indibidwal o creator.\n\n2. INTELLECTUAL PROPERTY & ORIHINAL NA GAWA\n- Pinapanatili mo ang 100% ng iyong mga karapatan sa intelektwal na ari-arian para sa mga orihinal na kwentong na-publish sa Codex.\n- Mahigpit na ipinagbabawal ang plagiarism, pagkopya, pagsasalin nang walang tahasang pahintulot, o pag-upload ng mga naka-copyright na gawa.\n- Ang paulit-ulit na paglabag sa copyright ay nagreresulta sa permanenteng pagsususpinde ng account at pag-aalis ng nilalaman.\n\n3. MATURE & SENSITIVE CONTENT\n- Ang mga kwentong naglalaman ng mga mature na tema (karahasan, tahasang pag-iibigan, psychological thriller) ay dapat na maayos na na-tag ng 18+ Mature na label sa oras na ma-publish.\n- Ang walang label na tahasang nilalaman o nilalamang kinasasangkutan ng pinsala sa mga menor de edad ay permanenteng tatanggalin kaagad.\n\n4. PATAS NA PAGGAMIT at PAG-UUGALI NG KOMUNIDAD\n- Huwag mag-spam ng mga seksyon ng komento, mga discussion board, o mga listahan ng pagbabasa na may mga link na pang-promosyon o walang kaugnayang nilalaman.\n- Mahigpit na ipinagbabawal ang pagmamanipula ng mga sukatan sa pagbabasa, pagpapalakas ng artipisyal na boto, o pagbo-bot.';
+  String get kufur1 => 'pagmumura1';
 
   @override
-  String get contactUsTitle => 'Contact at Help Center';
+  String get kufur2 => 'pagmumura2';
 
   @override
-  String get contactUsContent =>
-      'KAILANGAN NG TULONG O MAY MGA TANONG? NANDITO KAMI PARA SAYO\n\n1. OPISYAL NA SUPPORT EMAIL\nPara sa teknikal na tulong, mga katanungan sa account, mga tanong sa pagbabayad/wallet, o pangkalahatang feedback:\n- Email: hello@codexstories.com\n- Karaniwang Oras ng Pagtugon: Sa loob ng 24-48 oras ng negosyo.\n\n2. SUPPORTA NG MAY-AKDA at PAG-VERIFICATION\nKung ikaw ay isang manunulat na nag-a-apply para sa na-verify na status ng badge, pakikipagsosyo sa kita ng subscription, o mga katanungan sa kontrata:\n- Prefix ng linya ng paksa: [Suporta sa May-akda] o [Kahilingan sa Pag-verify]\n- Ipadala sa: hello@codexstories.com\n\n3. COPYRIGHT & DMCA TAKEDOWN NOTICES\nKung naniniwala kang ang nilalaman sa Codex ay lumalabag sa iyong copyright, mangyaring magbigay ng:\n- Pagkilala sa naka-copyright na gawa.\n- URL/Link ng lumalabag na materyal.\n- Katibayan ng pagmamay-ari at impormasyon sa pakikipag-ugnayan.\n- Ipadala sa: hello@codexstories.com na may paksa [Abiso ng DMCA].\n\n4. PANLIPUNAN at KOMUNIDAD\nSundin ang aming mga opisyal na channel para sa mga update sa platform, mga paligsahan sa pagsusulat, at mga hamon sa pagbabasa.';
+  String kullaniciAdiDegisikligiKisitli(Object days) {
+    return 'Pinaghihigpitan ang mga pagbabago sa username. Pagkatapos ng $days maaari kang pumili ng bagong pangalan.';
+  }
 
   @override
-  String get legalDisclosureFullContent =>
-      'LEGAL NA IMPORMASYON, MONETISATION POLICY & DISCLAIMER\nHuling Na-update: 2026\n\n1. DIGITAL COIN ECONOMY\n- Ang mga barya na binili sa loob ng Codex ay mga virtual na in-app na produkto na eksklusibong ginagamit upang i-unlock ang mga premium na kabanata, mga may-akda ng tip, at i-access ang eksklusibong nilalaman.\n- Ang mga virtual na barya ay walang katumbas na pera at hindi maibabalik o mailipat sa labas ng platform.\n\n2. MGA KITA NG MANUNULAT & WITDRAWALS\n- Ang mga na-verify na manunulat na kumikita ng mga barya sa pamamagitan ng mga naka-lock na kabanata, subscriber pass, at mga tip ay maaaring humiling ng mga fiat na payout sa pamamagitan ng Writer Wallet.\n- Ang mga kahilingan sa pagbabayad ay napapailalim sa mga minimum na limitasyon ng withdrawal, karaniwang pag-verify sa pagproseso, at mga regulasyon sa buwis sa rehiyon.\n\n3. BAYAD SA PLATFORM AT MGA GASTOS SA OPERATING\n- Ang Codex ay nagpapanatili ng isang karaniwang bayad sa platform upang masakop ang imprastraktura ng server, cloud data storage, mga komisyon sa processor ng pagbabayad, at patuloy na pagpapanatili ng tampok.\n\n4. DISCLAIMER NG PANANAGUTAN\n- Ang lahat ng mga kwento, komento, at talakayan na binuo ng gumagamit ay kumakatawan lamang sa mga pananaw ng kani-kanilang mga may-akda.\n- Hindi ginagarantiyahan ng Codex na ang serbisyo ay hindi maaantala o walang error, ngunit nagsusumikap para sa maximum na pagiging maaasahan at integridad ng data.';
+  String get kullaniciAdiHandle => 'Username (@handle)';
 
   @override
-  String get webGuestBannerText =>
-      'Mangyaring mag-log in upang basahin ang mga kuwento at mga kabanata sa Codex.';
+  String get kullaniciAdinizi2Haftada =>
+      'Maaari mong baguhin ang iyong username tuwing 2 linggo. Maaari mong ibalik ang iyong lumang pangalan sa loob ng 2 linggo.';
 
   @override
-  String get storyPricingSettings => 'Mga Setting ng Pagpepresyo ng Kwento';
+  String get kullaniciDilDagilimi => '🌐 DISTRIBUTION NG WIKA NG USER';
 
   @override
-  String get manageStory => 'Pamahalaan';
+  String get kullaniciDuzeltildi => '] naitama ng user.';
 
   @override
-  String get notificationsSeoDesc => 'Codex Notifications and Feedback Center.';
+  String kullaniciPostlariGetirmeHatasi(Object e) {
+    return 'Error sa Pagkuha ng Mga Post ng User: $e';
+  }
 
   @override
-  String get notificationsSubtitle =>
-      'Aktibidad sa iyong mga kwento, pakikipag-ugnayan sa pagbabasa, at mga anunsyo ng komunidad';
+  String get kullaniciYok => 'Walang gumagamit!';
 
   @override
-  String get markAllReadSuccess =>
-      'Lahat ng notification ay minarkahan bilang nabasa na.';
+  String get kullanicilarUygulamayiVeyaWeb =>
+      'Pamahalaan ang mga anunsyo na lumalabas kapag binuksan ng mga user ang application o website, ang kanilang tagal at mga rate ng view/click dito.';
 
   @override
-  String get supportAndFeedback => 'Suporta at Feedback';
+  String get kullanicilaraGosterilecekDuyuruMetni =>
+      'Text ng anunsyo na ipapakita sa mga user...';
 
   @override
-  String get noNotificationsYet => 'Wala pang notification.';
+  String get kullanicilariUygulamayaCekmekIcin =>
+      'Magpadala ng mga nakakaengganyong notification gamit ang mga emojis para maakit ang mga user sa app.';
 
   @override
-  String get contactCodexTeam => 'Makipag-ugnayan sa Koponan ng Codex';
+  String get kullanicilarinCihazDilineGore =>
+      'Nagpapadala ito ng mga notification ng emoji flower ayon sa wika ng device ng mga user.';
 
   @override
-  String get contactCodexTeamDesc =>
-      'Ibahagi sa amin ang iyong feedback, mga ideya sa feature, o teknikal na isyu.';
+  String get kullanicilarinCihazDilineGoreEmojiliCicekli =>
+      'Nagpapadala ng mga notification ng emoji batay sa wika ng device.';
 
   @override
-  String get feedbackSentSuccess =>
-      'Ang iyong feedback ay matagumpay na naipadala. salamat po!';
+  String kurCekmeHatasiE(Object e) {
+    return 'Error sa withdrawal ng exchange rate: $e';
+  }
 
   @override
-  String get loginToViewNotifications =>
-      'Mag-log in para tingnan ang iyong mga notification';
+  String get kuslar => 'mga ibon';
+
+  @override
+  String get kutuphane => 'Aklatan';
+
+  @override
+  String kutuphaneIslemiHatasiE(Object e) {
+    return 'Error sa pagpapatakbo ng library: $e';
+  }
+
+  @override
+  String kutuphaneKontrolHatasiE(Object e) {
+    return 'Error sa pagsusuri sa library: $e';
+  }
+
+  @override
+  String get kutuphanemdeAraHint =>
+      'Maghanap sa library (pamagat, may-akda)...';
+
+  @override
+  String l10narabic(Object l10n) {
+    return '$l10n.arabic';
+  }
+
+  @override
+  String l10nfirstappearanceFirstappearance(
+      Object firstAppearance, Object l10n) {
+    return '$l10n.firstAppearance: $firstAppearance';
+  }
+
+  @override
+  String l10nmarathonwords(Object l10n) {
+    return '$l10n.marathonWords';
+  }
+
+  @override
+  String get langNameArabicCode => 'Arabic (ar)';
+
+  @override
+  String get langNameAzerbaijaniCode => 'Azerbaijani (az)';
+
+  @override
+  String get langNameChineseCode => 'Chinese (zh)';
+
+  @override
+  String get langNameEnglishCode => 'English (ingles)';
+
+  @override
+  String get langNameFrenchCode => 'Pranses (fr)';
+
+  @override
+  String get langNameGermanCode => '🇪 Aleman (de)';
+
+  @override
+  String get langNameHindiCode => 'Hindi (hi)';
+
+  @override
+  String get langNameItalianCode => 'Italian (it)';
+
+  @override
+  String get langNameJapaneseCode => 'Hapon (ja)';
+
+  @override
+  String get langNameKazakhCode => 'Kazakh (pa)';
+
+  @override
+  String get langNameKoreanCode => 'Korean (ko)';
+
+  @override
+  String get langNamePortugueseCode => 'Portuges (pt)';
+
+  @override
+  String get langNameRussianCode => 'Russian (ru)';
+
+  @override
+  String get langNameSpanishCode => '🇪 Spanish (es)';
+
+  @override
+  String get langNameTurkishCode => 'Turkish (tr)';
+
+  @override
+  String get langNameUzbekCode => 'Uzbek (uz)';
+
+  @override
+  String get languageLabel => 'Ang wika Language';
+
+  @override
+  String get languageSpecificBulkNotification =>
+      'Bulk Notification na Partikular sa Wika';
+
+  @override
+  String get languagesselectedlanguageDilindekiCountKullaniciya =>
+      '✅ Naipadala ang notification para mabilang ang user sa mga wika[selectedLanguage]!';
+
+  @override
+  String lastSeen(String time) {
+    return 'Huling nakita: $time';
+  }
+
+  @override
+  String get lastTransactions => 'Mga Huling Transaksyon';
+
+  @override
+  String get latestversion => 'latestVersion';
+
+  @override
+  String get leaderboard => 'Leaderboard';
 
   @override
   String get leaderboardSeoDesc =>
@@ -11842,757 +7934,2129 @@ class AppLocalizationsFil extends AppLocalizations {
       'Mga nangungunang manunulat, nagte-trend na mga gawa, at pinaka-aktibong mambabasa sa Codex';
 
   @override
-  String get metricReads => 'Nagbabasa';
+  String get leaveChannel => 'Umalis sa Channel';
+
+  @override
+  String get leaveChannel1 => 'Umalis sa Channel?';
+
+  @override
+  String get leaveChannelConfirm =>
+      'Sigurado ka bang gusto mong umalis sa channel na ito?';
+
+  @override
+  String get legalAndDisclaimer => 'Legal at disclaimer';
+
+  @override
+  String get legalCommissionContent =>
+      'Ang Codex platform ay tumatanggap ng komisyon mula sa mga sumusunod na transaksyon:\n\n• Mula sa mga naka-lock na benta ng kabanata: 30%\n• Mula sa mga tip/kinikita ng regalo: 30%\n• Maaaring magbago ang mga rate na ito (ang mga gumagamit ay pababakunahan nang maaga).\n\n2.';
+
+  @override
+  String get legalCommissionTitle => 'Platform commission ng platform';
+
+  @override
+  String get legalDisclaimerContent =>
+      'PANANGGAWAYAN NG PANANGGANGANG\n\nAng mga may-akda ay nagpapahayag na sila ay may-ari ng mga copyright sa mga nilalaman na kanilang iniagawa.\n• Nagtatrabaho lamang bilang isang INTERMEDIARY platform sa pagitan ng mga gumagamit.\n• Ay hindi responsable para sa mga nilalaman na ginawa ng mga gumagamit.\n• Ay hindi responsable para sa mga nilalaman na ginawa ng mga gumagamit.\n• Nagbibigay lamang ng teknikal na imprastraktura para sa mga pinansiyal na transaksyon sa pagitan ng mga gumagamit.\n2. CONTENT RESPONSIBILITY\n\n• Ang mga may-ari ay nag-iipon ng mga copyright sa mga nilalaman na kanilang iniagawa.\n• Codex ay responsable para sa mga nilalaman na sumisira sa copyright.\n• Ang naiulat na nilalaman ay binasahin at tinanggal kung kinakailangan.\n3. PAYMENT at FINANCIAL RESPONSIBILITY INTERX\n\n• Ang mga gumagamit ng platform ng third-party ay maaaring maging responsable sa mga pagbabayad ng mga serbisyo sa mga termino ng pagbabayad ng serbisyo sa\n4. • Ang mga gumagamit ng mga serbisyo ng\nay maaaring hindi mag-suporta ng mga serbisyo sa pagbabayad ng mga serbisyo sa\n4. • XBR1 ay maaaring hindi mag-suporta ng mga serbisyo sa mga serbisyo sa\n4. •\n.';
+
+  @override
+  String get legalDisclaimerTitle => 'Pagtatanggi';
+
+  @override
+  String get legalDisclosure => 'Legal na Pagbubunyag at Karapatang-ari / DMCA';
+
+  @override
+  String get legalDisclosureFullContent =>
+      'LEGAL NA IMPORMASYON, MONETISATION POLICY & DISCLAIMER\nHuling Na-update: 2026\n\n1. DIGITAL COIN ECONOMY\n- Ang mga barya na binili sa loob ng Codex ay mga virtual na in-app na produkto na eksklusibong ginagamit upang i-unlock ang mga premium na kabanata, mga may-akda ng tip, at i-access ang eksklusibong nilalaman.\n- Ang mga virtual na barya ay walang katumbas na pera at hindi maibabalik o mailipat sa labas ng platform.\n\n2. MGA KITA NG MANUNULAT & WITDRAWALS\n- Ang mga na-verify na manunulat na kumikita ng mga barya sa pamamagitan ng mga naka-lock na kabanata, subscriber pass, at mga tip ay maaaring humiling ng mga fiat na payout sa pamamagitan ng Writer Wallet.\n- Ang mga kahilingan sa pagbabayad ay napapailalim sa mga minimum na limitasyon ng withdrawal, karaniwang pag-verify sa pagproseso, at mga regulasyon sa buwis sa rehiyon.\n\n3. BAYAD SA PLATFORM AT MGA GASTOS SA OPERATING\n- Ang Codex ay nagpapanatili ng isang karaniwang bayad sa platform upang masakop ang imprastraktura ng server, cloud data storage, mga komisyon sa processor ng pagbabayad, at patuloy na pagpapanatili ng tampok.\n\n4. DISCLAIMER NG PANANAGUTAN\n- Ang lahat ng mga kwento, komento, at talakayan na binuo ng gumagamit ay kumakatawan lamang sa mga pananaw ng kani-kanilang mga may-akda.\n- Hindi ginagarantiyahan ng Codex na ang serbisyo ay hindi maaantala o walang error, ngunit nagsusumikap para sa maximum na pagiging maaasahan at integridad ng data.';
+
+  @override
+  String get legalDisclosureTitle => 'Legal na impormasyon at disclaimer';
+
+  @override
+  String get legalEarningMechContent =>
+      'Bilang isang may-akda sa platform ng Codex, maaari kang kumita ng kita sa pamamagitan ng mga sumusunod na pamamaraan:\n\n• Locked Chapters: Maaari kang mag-mark ng ilang mga kabanata ng iyong kuwento bilang premium na nilalaman. Nagbabayad ang mga mambabasa ng mga Coins upang basahin ang mga kabanata na ito.\n\n• Mga Tip/Gifts: Maaaring magpadala ang mga mambabasa sa iyo ng mga Coins direktang kung sila ay nagustuhan ang iyong kuwento.\n\n• Subscription Revenue: Codex Mga may-akda ng subscription ay nag-enjoy ng mga benepisyo at nakatanggap ng mas mataas na bahagi ng kita.\n\n2. IMPORTANT NOTICES\n\n• Ang iyong mga kita ay kinakalkula pagkatapos na ang komisyon ay na-deprove.';
+
+  @override
+  String get legalEarningMechTitle => 'Ang mekanismo ng pag-aari';
+
+  @override
+  String get legalFooterText =>
+      'Ang legal na impormasyon na ito ay nagpapaliwanag sa iyong mga karapatan at pananagutan at sa platform ng platform habang gumagamit ng platform ng Codex. Kung mayroon kang anumang mga katanungan o pag-aalala, mangyaring makipag-ugnay sa aming koponan ng suporta.';
+
+  @override
+  String get legalGiftSystemContent =>
+      'Paano gumagana ang Gifts System\n• Ang mga mambabasa ay maaaring suportahan ang kanilang mga paboritong may-akda sa pamamagitan ng pagpapadala ng mga Coins:\n• Minimum 1 Coin ay maaaring maipadala.\n• Walang maximum na limitasyon ng regalo.\n• Walang maximum na regalo.\n• Ang mga nagpadala na regalo ay NON-REFUNDABLE.\n• Para sa mga may-akda ng\n• 30% komisyon ng platform ay nababawi mula sa mga regalo na natatanggap mo.\n• Ang natitirang halaga ay ipinapakita sa iyong wallet.\n• Maaari mong magsimula ng isang pag-alis mula sa iyong wallet.\n• Para sa mga mambabasa\n\n• Mga refund ng Coin pagkatapos ng pagpapadala ng isang regalo.';
+
+  @override
+  String get legalGiftSystemTitle => 'Gift and tipping system';
+
+  @override
+  String get legalHeaderWarning =>
+      'Basahin ang legal na impormasyon na ito nang mabuti bago gamitin ang Codex platform. * Siguraduhin na maunawaan mo ang lahat ng iyong mga karapatan at pananagutan bago makisali sa pag-monetize, pagbibigay ng regalo, pagbili, at mga aktibidad sa subscription sa platform.';
+
+  @override
+  String get legalLastUpdated => 'Huling Na-update: Disyembre 2026';
+
+  @override
+  String get legalLockedContentContent =>
+      'Ang mga may-akda ay maaaring mag-sign ng ilang mga kabanata ng kanilang mga kuwento bilang \' Codex Original\'. Ang mga kabanata na ito:\n\n• Naghahanap ng mga mambabasa na magbayad ng mga Coins upang i-unlock.\n• Karaniwan nang nagkakahalaga ng 5 Coins bawat kabanata (magagamit ng may-akda).\n• Permanent na magagamit kapag naka-unlock.\n\n2. PURCHASE RULES\n\n• Ang mga naka-lock na kabanata ay hindi maaaring maibalik pagkatapos ng pagbili.\n• Mayroon kang walang limitasyong access sa nilalaman.\n• Makipag-ugnay sa suporta sa koponan kung mayroon kang mga teknikal na problema.\n\n3. COININ USAGE\n\n• PONUSANCE section ay hindi agad na binabawas sa iyong balanse ng mga Coinbase.\nTransaction • Hindi kumpleto ang pag-report ng mga reklamo sa kwarto ng nilalaman na ginawa ng\n. • Maaari kang tanggalin ang mga reklamo ng mga reklamo ng\n4.';
+
+  @override
+  String get legalLockedContentTitle =>
+      'Ang mga locked na nilalaman at patakaran sa pagbili ay nagmumula sa mga pagbili';
+
+  @override
+  String get legalNotice => 'Legal na Paunawa';
+
+  @override
+  String get legalRefundContent =>
+      'GERAL REFUND POLICY\n\n️ VERY IMPORTANT: ang mga COINS at digital na nilalaman na binili sa platform ng Codex ay NON-REFUNDABLE.\n\nReasons:\n• Instant delivery of digital content\n• Pag-iimbak ng digital na nilalaman\n• Pag-iimbak ng nilalaman ng\n• Pag-iimbak ng nilalaman ng platform sa operating sustainability\n2.';
+
+  @override
+  String get legalRefundTitle => 'Mga patakaran sa pagbabayad ng buwis';
+
+  @override
+  String get legalSection => 'Legal Legal Legal';
+
+  @override
+  String get legalSubscriptionContent =>
+      '• Gagamitin upang i-unlock ang naka-lock na nilalaman.\n• Gagamitin upang i-send mga tip sa mga may-akda.\n• Mga pagbili ng Coin ay NON-REFUNDABLE.\n\n2. PURCHASING COINS\n\n• Gamitin sa pamamagitan ng Google Play Store o App Store.\n• Pagbabayad sa mobile, credit card, o iba pang mga paraan ng pagbabayad ay maaaring magamit.\n• Ginamitin ng mga pinalabasan na Coins ay agad na nai-load sa iyong account.\n\n3. SUBSCRIBYON SYSTEM (FOR AUTHORS) Mga subscriber ng account ng\nAUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUTHORS AUT';
+
+  @override
+  String get legalSubscriptionTitle => 'Subscription at coin system';
+
+  @override
+  String get legalTableOfContents => 'Table of contents';
+
+  @override
+  String get legalTaxContent =>
+      'MAKALANG: Ang pananagutan sa buwis sa lahat ng kita na kumikita mo sa pamamagitan ng Codex platform ay nasa iyo.\n\n• Hindi nag-file ng mga return ng buwis ang platform sa iyong pangalan.\n• Dapat mong ideklarar ang iyong kita ayon sa iyong lokal na batas ng buwis.\n• Hindi nagbibigay ng mga serbisyo ng pagkonsulta sa buwis.\n\n2. INCOME DOCUMENTS\n\n• Maaari mong i-download ang iyong kasaysayan ng transaksyon mula sa iyong wallet screen.\n• Ang mga dokumento na ito ay maaaring magamit para sa iyong deklarasyon ng buwis.\n• Makipag-ugnay sa suporta sa team para sa mas detalyadong mga kahilingan.\n3.';
+
+  @override
+  String get legalTaxTitle => 'Ang pananagutan sa buwis';
+
+  @override
+  String get legalUserRightsContent =>
+      '• Ang iyong personal na data ay naka-encrypt na\n• Hindi ibinabahagi sa mga third party nang walang pahintulot\n• Na-imbak sa mga ligtas na server\n\n2.';
+
+  @override
+  String get legalUserRightsTitle =>
+      'Mga karapatan ng gumagamit at privacy ng data';
+
+  @override
+  String get level => 'Antas';
+
+  @override
+  String get librarian => 'LIBRARIAN';
+
+  @override
+  String get library => 'Aklatan';
+
+  @override
+  String get libraryChapterShortPrefix => 'Ch.';
+
+  @override
+  String get libraryDeleteAllOfflineConfirm =>
+      'I-delete ang lahat ng offline na na-download na mga kabanata?';
+
+  @override
+  String libraryDownloadedSummary(String count, String size) {
+    return '${count}downloaded • $size';
+  }
+
+  @override
+  String get libraryEmpty =>
+      'Walang laman ang library.\nMagdagdag ng mga kwento mula sa Explore!';
+
+  @override
+  String get libraryNav => 'aklatan';
+
+  @override
+  String get libraryNoHistoryShort => 'Walang kasaysayan ng pagbabasa pa.';
+
+  @override
+  String get libraryNoun => 'Aklatan';
+
+  @override
+  String get libraryTab => 'LIBRARY';
+
+  @override
+  String get libraryWorm => 'Uod sa Aklatan';
+
+  @override
+  String get libraryWormDesc => 'Nagdagdag ng 20 aklat sa library';
+
+  @override
+  String get liderBenYonetirim => 'Pinuno - pinamumunuan ko';
+
+  @override
+  String get liderlikTablosuYazarlariCesitli =>
+      'Niraranggo ng Leaderboard ang mga may-akda ayon sa iba\'t ibang sukatan:\\n\\n• Bilang ng mga salita\\n• Bilang ng mga gawa\\n• Bilang ng mga nabasa\\n• Bilang ng mga kabanata\\n• Marka ng pagsusuri\\n• Bilang ng mga komento\\n• Bilang ng mga tagasubaybay\\n\\nMaaari kang mag-filter sa pamamagitan ng pagpili ng iba\'t ibang sukatan. Ang nangungunang 3 user ay espesyal na itinampok sa podium.';
+
+  @override
+  String get like => 'Parang';
+
+  @override
+  String get likeLoginRequired => 'Kailangan mong mag-log in para magustuhan.';
+
+  @override
+  String get likeVerb => 'Parang';
+
+  @override
+  String likedStoryNotif(String name, String storyTitle) {
+    return '${name}like your story: $storyTitle';
+  }
+
+  @override
+  String get likedYourPost => 'Gustung-gusto ang iyong post';
+
+  @override
+  String get likes => 'Mga gusto';
+
+  @override
+  String get likesCountSuffix => 'Mga gusto';
+
+  @override
+  String get likesLabel => 'parang';
+
+  @override
+  String get likesNoun => 'Mga gusto';
+
+  @override
+  String get linkCopied => 'Nakopya ang link sa clipboard';
+
+  @override
+  String get linkDeRedefinicoEnviado =>
+      'I-reset ang link na ipinadala sa email.';
+
+  @override
+  String get linkZumZurucksetzenAn =>
+      'I-reset ang link na ipinadala sa email.Palitan mo na tingnan ang iyong spam folder.';
+
+  @override
+  String get listNameHint => 'Pangalan ng Listahan (Hal: Mga Sad Stories)';
 
   @override
   String get liste => 'Listahan';
 
   @override
-  String get alinti => 'Quote';
+  String get listeSilindi => 'Tinanggal ang listahan.';
 
   @override
-  String get kategorilerVeKanallar => 'Mga Kategorya at Channel';
+  String get listenAuthorNote => 'Makinig sa Author Note';
 
   @override
-  String get tartismaBaslatAciklama =>
-      'Ibahagi ang iyong mga saloobin sa komunidad, magtanong o talakayin ang mga teorya.';
+  String get listenNow => 'Makinig Ngayon';
 
   @override
-  String get reklamKoduHtmlScript => 'Ad Code (HTML / Script / Google AdSense)';
+  String get listeyiSil => 'Tanggalin ang Listahan';
 
   @override
-  String get yayinlaKisaYol => 'para mabilis na mai-publish';
+  String get liveChatHint => 'Mag-type ng mensahe...';
 
   @override
-  String get gundemdekiKonular => 'Mga Trending na Paksa';
+  String get liveLabel => 'LIVE';
 
   @override
-  String get ilkTartismayiSenBaslat =>
-      'Wala pang nabubuksang paksa dito. Maging una sa pagsisimula ng talakayan!';
+  String get liveListeners => 'mga tagapakinig';
 
   @override
-  String get etiketEkleHint =>
-      'Magdagdag ng mga tag (hal. #fantasy, #characters)...';
+  String get liveListening => 'Nakikinig';
 
   @override
-  String get tartismaIcerigi => 'Nilalaman ng Talakayan';
+  String get livePreview => 'Live preview ng live na preview';
 
   @override
-  String get hikayeBagla => 'Ilakip ang Kwento';
+  String get liveReading => 'Nagbabasa ka';
 
   @override
-  String get reklamKoduHint =>
-      'I-paste ang iyong <script>...</script> o <ins class=\'adsbygoogle\'>...</ins> code dito';
+  String get liveReadingTitle => 'Live na Pagbasa';
 
   @override
-  String get inceleDetay => 'Galugarin';
+  String get liveSessionEnded => 'Natapos ang session';
 
   @override
-  String get sohbetlerdeAra => 'Maghanap sa mga chat...';
+  String get liveWriteMsg => 'Sumulat ng mensahe...';
 
   @override
-  String get bannerBaslik => 'Pamagat ng Banner';
+  String get liveYouAreListening => 'Nakikinig';
 
   @override
-  String get reklamlariEtkinlestirAciklama =>
-      'Pinapagana ang native at script na mga placement ng ad sa buong website.';
+  String get liveYouAreReading => 'Nagbabasa ka';
 
   @override
-  String get saatOnce => 'oras ang nakalipas';
+  String get llBeDirectedTo => 'Ididirekta sa Coin Store.';
+
+  @override
+  String get loadMore => 'Mag-load ng Higit Pa';
+
+  @override
+  String get loading => 'Naglo-load...';
+
+  @override
+  String get localAiAnalyzing => 'Ang on-device AI model ay nag-aaralan...';
+
+  @override
+  String localpriceCoin(String localPrice) {
+    return '$localPrice';
+  }
+
+  @override
+  String localpriceCoins(Object localPrice) {
+    return '$localPrice Barya';
+  }
+
+  @override
+  String get location => 'LOKASYON';
+
+  @override
+  String get locationHint => 'Lungsod, Bansa';
+
+  @override
+  String get locked => 'NAKA-LOCK';
+
+  @override
+  String get lockedChannel => 'Naka-lock na Channel (Naka-encrypt)';
+
+  @override
+  String get lockedChapter => 'Naka-lock na Kabanata';
+
+  @override
+  String get lockedContentWarning =>
+      'Ito ay isang orihinal na nilalaman ng Codex. Dapat mong i-unlock para mabasa.';
+
+  @override
+  String get logOut => 'LOGOUT';
+
+  @override
+  String get login => 'Mag-login';
+
+  @override
+  String loginFailed(String error) {
+    return 'Nabigo ang pag-log in: $error';
+  }
+
+  @override
+  String get loginNeededSubtitle =>
+      'Kailangan mong mag-log in upang maisagawa ang pagkilos na ito.';
+
+  @override
+  String get loginNeededTitle => 'Kinakailangan ang Pag-login';
+
+  @override
+  String get loginRequired => 'Mangyaring mag-login';
+
+  @override
+  String get loginToViewNotifications =>
+      'Mag-log in para tingnan ang iyong mga notification';
+
+  @override
+  String logoBoyutu(int size) {
+    return 'LAKI NG LOGO: ${size}px';
+  }
+
+  @override
+  String get logoReset => 'I-RESET SA DEFAULT LOGO.';
+
+  @override
+  String logoSize(int size) {
+    return 'LAKI NG LOGO: ${size}px';
+  }
+
+  @override
+  String get logoUpdated => 'NA-UPDATE ANG LOGO!';
+
+  @override
+  String get logout => 'LOGOUT';
+
+  @override
+  String get logoutConfirmation => 'Sigurado ka bang gusto mong mag-logout?';
+
+  @override
+  String get longestChapter => 'PINAKAMAHABANG KABANATA';
+
+  @override
+  String get lookNow => 'Suriin Ngayon';
+
+  @override
+  String get lordOfWords => 'Panginoon ng mga Salita';
+
+  @override
+  String get lordOfWordsDesc => 'Sumulat ng higit sa 100,000 salita';
+
+  @override
+  String get loyalReader => 'Tapat na Mambabasa';
+
+  @override
+  String get loyalReaderDesc => 'Naka-log in nang 7 araw na sunud-sunod';
+
+  @override
+  String get lutfenBirAlintiVeya =>
+      'Mangyaring maglagay ng quote o teaser text.';
+
+  @override
+  String get lutfenBirAlintiVeya1 =>
+      'Mangyaring sumulat ng isang quote o blurb.';
 
   @override
   String get lutfenBirBaslikGirin => 'Mangyaring maglagay ng pamagat';
 
   @override
-  String get sponsorlu => 'Naka-sponsor';
-
-  @override
-  String get sponsorluIcerik => 'Naka-sponsor na Nilalaman';
-
-  @override
-  String get gorsel => 'Imahe';
-
-  @override
-  String get kanallardaAra => 'Maghanap sa mga channel...';
-
-  @override
-  String get sen => 'Ikaw';
-
-  @override
-  String get tartismaBasariylaOlusturuldu =>
-      'Matagumpay na nai-publish ang talakayan!';
-
-  @override
-  String get oku => 'Basahin';
-
-  @override
-  String get tartismaIcerikHint =>
-      'Ano ang iyong mga iniisip? Isulat ang mga detalye dito...';
-
-  @override
-  String get hikayeSec => 'Pumili ng Kwento';
-
-  @override
-  String get tartismaBasligiHint =>
-      'Sumulat ng isang nakakahimok na pamagat na nagbubuod sa pangunahing paksa...';
-
-  @override
-  String get sponsorluIcerikAciklama =>
-      'Mga na-curate na rekomendasyon at mga anunsyo ng publisher para sa aming komunidad.';
-
-  @override
-  String get baglantiPanoyaKopyalandi => 'Nakopya ang link sa clipboard!';
-
-  @override
-  String get haftaninYazarlari => 'Mga Manunulat ng Linggo';
-
-  @override
-  String get egik => 'Italic';
-
-  @override
-  String get birHataOlustu => 'May naganap na error';
-
-  @override
-  String get teoriVeInceleme => 'Teorya at Pagsusuri';
-
-  @override
-  String get yenile => 'I-refresh';
-
-  @override
-  String get gorselEkle => 'Magdagdag ng Larawan';
-
-  @override
-  String get ayarlarBasariylaKaydedildi =>
-      'Matagumpay na na-save ang mga setting!';
+  String get lutfenBirHikayeSecin => 'Mangyaring pumili ng isang kuwento.';
 
   @override
   String get lutfenBirIcerikGirin => 'Pakipasok ang nilalaman ng talakayan';
 
   @override
-  String get yazarlarYukleniyor => 'Naglo-load ng mga manunulat...';
+  String get lutfenEnAzBir =>
+      'Mangyaring punan ang pamagat at teksto ng anunsyo sa hindi bababa sa isang wika.';
 
   @override
-  String get ozelSponsorBannerAyarlari =>
-      'Mga Setting ng Custom na Sponsor / Promotion Banner';
+  String get lutfenOnceBirDilde =>
+      'Pakisulat muna ang pamagat at mensahe sa isang wika, pagkatapos ay awtomatikong isalin.';
 
   @override
-  String get sonucBulunamadi => 'Walang nakitang resulta';
+  String get maceraVeKesif => 'Pakikipagsapalaran at paggalugad';
+
+  @override
+  String get magarayaSaklan => 'Magtago ka sa lungib';
+
+  @override
+  String get magaza => 'TINDAHAN';
+
+  @override
+  String magazaHatasiResponseerror(Object response) {
+    return 'Store error: $response.error';
+  }
+
+  @override
+  String get magazaUrunId => 'Ang ID ng produkto ng tindahan';
+
+  @override
+  String get magazaUrunIdSku => 'ID ng produkto ng tindahan (sku)';
+
+  @override
+  String get magicAdventureSchoolUniverses =>
+      'Magic, adventure, paaralan at immersive universe';
+
+  @override
+  String get maincharacters => 'mainCharacters';
+
+  @override
+  String get male => 'Lalaki';
+
+  @override
+  String get man => 'Lalaki';
+
+  @override
+  String get manageAccountSecurityPreferences =>
+      'Pamahalaan ang seguridad ng iyong account at mga kagustuhan ng user.';
+
+  @override
+  String get manageStory => 'Pamahalaan';
+
+  @override
+  String get manageSubscription => 'Pamahalaan ang Subscription';
+
+  @override
+  String get mapAllLocations => 'Lahat ng Lokasyon';
+
+  @override
+  String get mapCartographyPanel => 'Ang panel ng cartography';
+
+  @override
+  String get mapLoadError => 'Hindi ma-load ang mapa (CORS / Network)';
+
+  @override
+  String get mapNoLocationsFound => 'Walang nakitang lokasyon.';
+
+  @override
+  String get mapPinCastle => 'Castle / stronghold';
+
+  @override
+  String get mapPinCity => 'Lungsod / Settlement';
+
+  @override
+  String get mapPinDefault => 'Pamantayang Punto';
+
+  @override
+  String get mapPinDungeon => 'Piitan / Cellar';
+
+  @override
+  String get mapPinForest => 'Kagubatan / Rehiyon';
+
+  @override
+  String get mapPinLocationType => 'Uri ng Lokasyon';
+
+  @override
+  String get mapPinTemple => 'Templo / Sagradong Lugar';
+
+  @override
+  String get mapTab => 'Mapa';
+
+  @override
+  String get marathonActiveEvents => 'Mga Aktibong Kaganapan';
+
+  @override
+  String get marathonComingSoon =>
+      'Magsisimula ang malaking marathon sa Nobyembre!';
+
+  @override
+  String get marathonJoin => 'Sumali';
+
+  @override
+  String get marathonJoined => 'Sumali ka sa marathon! ✍️';
+
+  @override
+  String get marathonLeaderboard => 'Leaderboard';
+
+  @override
+  String get marathonNoEvents => 'Walang aktibong kaganapan sa ngayon';
+
+  @override
+  String get marathonRunner => 'Marathon runner';
+
+  @override
+  String get marathonRunnerDesc => 'Magbasa ng 3 oras na walang tigil';
+
+  @override
+  String get marathonStyle => 'Nanowrimo style';
+
+  @override
+  String marathonTarget(int count) {
+    return 'Target: $count salita';
+  }
+
+  @override
+  String marathonTargetWords(int target) {
+    return 'Target: $target salita';
+  }
+
+  @override
+  String get marathonTitle => 'Pagsusulat ng Marathon';
+
+  @override
+  String marathonWordCount(int count) {
+    return '$count salita';
+  }
+
+  @override
+  String get marathonWords => 'mga salita';
+
+  @override
+  String get maraton => 'Marathon marathon';
+
+  @override
+  String get markAllRead => 'Markahan ang lahat bilang nabasa na';
+
+  @override
+  String get markAllReadSuccess =>
+      'Lahat ng notification ay minarkahan bilang nabasa na.';
+
+  @override
+  String get markAsCompleted => 'Markahan bilang Nakumpleto';
+
+  @override
+  String get markAsOngoing => 'Markahan bilang Ongoing';
+
+  @override
+  String markerEklendiformattimerecordingseconds(Object formatTime) {
+    return 'Idinagdag ang marker: $formatTime(_recordingSeconds)';
+  }
+
+  @override
+  String markerIndex(int index) {
+    return 'Marker ng $index';
+  }
+
+  @override
+  String get marsGunlukleri => 'Mars chronicles';
+
+  @override
+  String get masterWriter => 'Master writer';
+
+  @override
+  String get matchBenzerOkumaZevklerine =>
+      'Ang tugma ay isang social feature na nagbibigay-daan sa iyong tumugma sa iba pang mga mambabasa na may katulad na panlasa sa pagbabasa. Maaari mong i-like o ipasa ang iba pang mga user gamit ang Tinder-like swipe interface. Kung may mutual like, ikaw ay mapapantayan at maaari kang magsimula ng chat nang direkta. Maaari mong tukuyin ang iyong gustong genre at pamantayan ng wika gamit ang mga setting ng filter.';
+
+  @override
+  String get matchBio => 'Biography';
+
+  @override
+  String get matchBioHint =>
+      'Isulat ang isang maikling bio para sa iyong profile ng match...';
+
+  @override
+  String get matchEveryone => 'lahat';
+
+  @override
+  String get matchFound => '🔥 Natagpuan ang tugma!';
+
+  @override
+  String get matchModeClosed => 'Isinara ang Match Mode';
+
+  @override
+  String get matchModeDesc =>
+      'Paganahin ang sistema ng pagtutugma upang matugunan ang mga taong nagbabasa ng mga aklat na katulad mo.\n\nAng iyong mga larawan at interes ay magsisilbing iyong card.';
+
+  @override
+  String get matchProfilePreviewReason => 'Preview ng Profile ✨';
+
+  @override
+  String matchScore(int score) {
+    return '%$score Tugma';
+  }
+
+  @override
+  String matchScoreCommon(String common) {
+    return 'Karaniwan: $common';
+  }
+
+  @override
+  String get matchScreenTitle => 'Matching screen';
+
+  @override
+  String matchedWith(String name) {
+    return 'Nagtugma ka sa $name!';
+  }
+
+  @override
+  String get matches => 'Mga tugma';
+
+  @override
+  String get matchprofile => 'matchProfile';
+
+  @override
+  String matchprofilesuseridfilenamejpg(Object fileName, Object userId) {
+    return 'match_profiles/$userId/$fileName.jpg';
+  }
+
+  @override
+  String matchserviceSwipesOkumaHatasi(Object e) {
+    return 'MatchService: Error sa pagbabasa ng Mga Swipe (Suriin ang Mga Panuntunan): $e';
+  }
+
+  @override
+  String get matureContent18 => 'Pang-adultong Nilalaman (18+)';
+
+  @override
+  String get matureContentInfo =>
+      'Naglalaman ba ang kuwentong ito ng mature na content (karahasan, slang, o sekswalidad)?';
+
+  @override
+  String get max5GenresError =>
+      'Maaari mong piliin ang hanggang sa 5 mga genre';
+
+  @override
+  String get maxDistance => 'Max Distansya';
+
+  @override
+  String maxRecordingTime(String time) {
+    return 'Max $time';
+  }
+
+  @override
+  String get memberAddedSuccessfully => 'Matagumpay na naidagdag ang miyembro!';
+
+  @override
+  String memberCount(int count) {
+    return '$count Mga Miyembro';
+  }
+
+  @override
+  String get memberDeleteConfirm =>
+      'Sigurado ka bang gusto mong tanggalin ang miyembrong ito?';
+
+  @override
+  String get memberName => 'Pangalan';
+
+  @override
+  String get memberNameHint => 'Ilagay ang pangalan ng tao';
+
+  @override
+  String get members => 'MGA MIYEMBRO';
+
+  @override
+  String get mentionedYou => 'Binanggit ka ng mga tao.';
+
+  @override
+  String merhabaBenCharacternameBu(Object characterName) {
+    return 'Hello, ako si $characterName. Ito ang boses ko.';
+  }
+
+  @override
+  String get mesajIcerigi => 'Nilalaman ng Mensahe';
+
+  @override
+  String get mesajiniz => 'Ang iyong mensahe...';
+
+  @override
+  String get mesajlar => 'Mga mensahe';
+
+  @override
+  String get mesajlarCodex => 'Mga Mensahe - Codex';
+
+  @override
+  String get mesajlasmayaBaslamakVeyaYeni =>
+      'Gamitin ang kaliwang panel upang simulan ang pagmemensahe o magbukas ng bagong pag-uusap.';
+
+  @override
+  String get message => 'Mensahe';
+
+  @override
+  String get messageDeleted => 'Ang mensaheng ito ay tinanggal';
+
+  @override
+  String get messageEdited => '(na-edit)';
+
+  @override
+  String messageInRoomHint(String roomName) {
+    return 'Mensahe sa $roomName...';
+  }
+
+  @override
+  String get messagePinned => 'Naka-pin ang mensahe';
+
+  @override
+  String get messageUnpinned => 'Na-unpin ang mensahe';
+
+  @override
+  String get messages => 'Mga mensahe';
+
+  @override
+  String get messagesTab => 'Mga mensahe';
+
+  @override
+  String metinCikarmaHatasiE(Object e) {
+    return 'Error sa pagkuha ng text: $e';
+  }
+
+  @override
+  String get metinKopyalandi => 'Kinopya ang text';
+
+  @override
+  String get metricFollower => 'Tagasunod';
+
+  @override
+  String get metricRating => 'Rating';
+
+  @override
+  String get metricReads => 'Nagbabasa';
+
+  @override
+  String get metricWord => 'salita';
+
+  @override
+  String get micPermissionRequired =>
+      'Kinakailangan ang pahintulot sa mikropono';
+
+  @override
+  String get micSettings => 'Mga Setting ng Mic';
+
+  @override
+  String get microphonePermissionRequired =>
+      'Kinakailangan ang pahintulot sa mikropono';
+
+  @override
+  String get minWithdrawLimit => 'Minimum na limitasyon sa pag-withdraw';
+
+  @override
+  String get minWithdrawLimitShort => 'Min. Mag-withdraw';
+
+  @override
+  String get minute => 'Mga minuto Minuto';
+
+  @override
+  String get minutes => 'Mga minuto';
+
+  @override
+  String get minutesAbbr => 'Mga minuto Minuto';
+
+  @override
+  String minutesLabel(int minutes) {
+    return '$minutes minuto';
+  }
+
+  @override
+  String missingFieldsListMsg(String fields) {
+    return 'Missing fields: $fields';
+  }
+
+  @override
+  String get missingLink => 'Nawawalang Link';
+
+  @override
+  String get moderasyonBasvuru => 'MODERATION at APPLICATION';
+
+  @override
+  String get moderationSettings => 'Mga Setting ng Moderation';
+
+  @override
+  String get monetizationAndResponsibilities =>
+      'Kumita ng pera, pagbili at mga responsibilidad';
+
+  @override
+  String get monospaceFont => 'Monospace';
+
+  @override
+  String get monthlyRank => 'Buwanang Ranggo';
+
+  @override
+  String get monthlySubscriptionFeeCodex =>
+      'Buwanang Bayarin sa Subscription (Codex Coin):';
+
+  @override
+  String monthlySupportCoins(int price) {
+    return 'Bilang-bulan na suporta: $price Codex coins';
+  }
+
+  @override
+  String get months => 'buwan';
+
+  @override
+  String monthsSubscribedOther(String months) {
+    return '$months buwan na naka-subscribe';
+  }
+
+  @override
+  String monthsSubscribedSelf(String months) {
+    return '$months buwan na naka-subscribe';
+  }
+
+  @override
+  String get moodExciting => 'Nakatutuwa';
+
+  @override
+  String get moodFunny => 'Nakakatuwa';
+
+  @override
+  String get moodMysterious => 'Mahiwaga';
+
+  @override
+  String get moodRelaxing => 'Nakakarelax';
+
+  @override
+  String get moodRomantic => 'Romantiko';
+
+  @override
+  String get moodSad => 'Malungkot';
+
+  @override
+  String get moodScary => 'Nakakatakot';
+
+  @override
+  String get moodTagAction => '#action';
+
+  @override
+  String get moodTagCalm => '#calm';
+
+  @override
+  String get moodTagComedy => '#comedy';
+
+  @override
+  String get moodTagHorror => '#horror';
+
+  @override
+  String get moodTagMystery => '#mystery';
+
+  @override
+  String get moodTagRomance => '#romance';
+
+  @override
+  String get moodTagSad => '#sad';
+
+  @override
+  String get morRuya => 'Purple dream';
+
+  @override
+  String get moreFamilyTrees => 'Higit pa';
+
+  @override
+  String get mostActive => 'PINAKA AKTIBO';
+
+  @override
+  String get mostCommentedChapter => 'Most commented chapter';
+
+  @override
+  String get mostLikedChapter => 'Most liked chapter';
+
+  @override
+  String get mostPopularWork => 'Pinakatanyag na Trabaho';
+
+  @override
+  String get mostRatedChapter => 'PINAKA RATE CHAPTER';
+
+  @override
+  String get mostReadAndDiscussedStories =>
+      'Ang mga kuwentong pinakanabasa at pinag-uusapan ng komunidad';
+
+  @override
+  String get motorBaslatilamadi => '(Nabigong simulan ang makina)';
+
+  @override
+  String munakasaAramaHatasiE(Object e) {
+    return 'Error sa Paghahanap ng Argumento: $e';
+  }
+
+  @override
+  String get murdum => 'Plum';
+
+  @override
+  String get mustLogin => 'Dapat kang Mag-login';
+
+  @override
+  String get muteNotifications => 'I-mute ang Mga Notification';
+
+  @override
+  String get muteUser => 'I-mute';
+
+  @override
+  String get mutluDonus => 'Maligayang Pagbabalik';
+
+  @override
+  String get muzikBittiVeDurdu => 'Natapos ang musika at huminto.';
+
+  @override
+  String muzikCalmaHatasiE(Object e) {
+    return 'Error sa pag-playback ng musika: $e';
+  }
+
+  @override
+  String get muzikJustaudioIleBaslatildi =>
+      'Nagsimula ang musika sa just_audio.';
+
+  @override
+  String get muzikManuelOlarakDurduruldu =>
+      'Ang musika ay pinahinto nang manu-mano.';
+
+  @override
+  String get muzikServisiKullanilamiyorAtlaniyor =>
+      'Hindi available ang serbisyo ng musika - nilaktawan.';
+
+  @override
+  String get muzikZatenCaliyor => 'Tumutugtog na ang musika.';
+
+  @override
+  String get myCollections => 'Aking Mga Koleksyon';
+
+  @override
+  String get myLibrary => 'AKING LIBRARY';
+
+  @override
+  String get myPosts => 'Aking Mga Post';
+
+  @override
+  String get myProfile => 'Aking Profile';
+
+  @override
+  String get mySubscribers => 'Aking mga Subscriber';
+
+  @override
+  String get mySubscribersDesc => 'Tingnan ang iyong mga subscriber';
+
+  @override
+  String get mySubscriptionsTitle => 'Aking Mga Subscription';
+
+  @override
+  String nameProfilCodex(Object name) {
+    return '$name- Profile -Codex';
+  }
+
+  @override
+  String get narrationBasariylaYuklendi =>
+      'Matagumpay na na-upload ang pagsasalaysay!';
+
+  @override
+  String get narrationPublishedDesc => 'Narration published description';
+
+  @override
+  String get narrationPublishedTitle => 'Nai-publish ang pagsasalaysay';
+
+  @override
+  String narrationShareAtPosition(
+      String storyTitle, String chapterTitle, String position, String link) {
+    return '$storyTitle-$chapterTitle\nListen from $position:\n$link';
+  }
+
+  @override
+  String get narrationUploadError => 'Nabigo ang pag-upload';
+
+  @override
+  String get narrationUploadSuccess => 'Matagumpay na na-upload!';
+
+  @override
+  String get narrationUploading => 'Ina-upload ang pagsasalaysay...';
+
+  @override
+  String narratorLabel(String name) {
+    return 'Narrator: $name';
+  }
+
+  @override
+  String get nasilYapilir => 'Paano?';
+
+  @override
+  String get nearby => 'Malapit';
+
+  @override
+  String get net => 'Net net net';
+
+  @override
+  String get netEarnings => 'Mga Net na Kita:';
+
+  @override
+  String get netGelirYazaraKalan => 'Netong Kita (Natitira sa May-akda)';
+
+  @override
+  String get netKazanc => 'Mga Net na Kita';
+
+  @override
+  String get netProfit => 'Net profit';
+
+  @override
+  String netearnedCoins(Object netEarned) {
+    return '$netEarned Barya';
+  }
+
+  @override
+  String get newAdult => 'Bagong Matanda';
+
+  @override
+  String get newAudioChapter => 'Bagong Audio Chapter';
+
+  @override
+  String get newAudioChapterTitle => 'Bagong Audio Chapter';
+
+  @override
+  String get newBadge => 'BAGO';
+
+  @override
+  String get newChapter => 'Bagong Kabanata';
+
+  @override
+  String newChapterNotif(String storyTitle) {
+    return 'Bagong Kabanata';
+  }
+
+  @override
+  String get newChapterPrefix => 'Bagong Kabanata:';
+
+  @override
+  String get newDiscussion => 'BAGONG TALAKAYAN';
+
+  @override
+  String get newEntry => 'Bagong Entry';
+
+  @override
+  String get newFollower => 'Bagong Tagasubaybay 🎉';
+
+  @override
+  String newFollowerNotif(String name) {
+    return 'Nagsimulang sundan ka ni $name.';
+  }
+
+  @override
+  String get newInlineCommentTitle => 'Bagong Inline na Komento 💬';
+
+  @override
+  String get newLabel => 'BAGO';
+
+  @override
+  String get newLikeTitle => 'Bagong Like!';
+
+  @override
+  String get newMatchGreeting => 'Ito ay isang Tugma! Kamusta 👋';
+
+  @override
+  String get newNotif => 'Bago';
+
+  @override
+  String get newPassword => 'Bagong Password';
+
+  @override
+  String get newPopupAnnouncement => 'Bagong Popup Announcement';
+
+  @override
+  String get newProfileFrameUnlocked =>
+      'Na-unlock ang bagong frame ng profile!';
+
+  @override
+  String get newReadingListTitle => 'Bagong listahan ng pagbabasa';
+
+  @override
+  String get newReleases => 'Mga Bagong Labas';
+
+  @override
+  String get newReplyLabel => 'Bagong Tugon';
+
+  @override
+  String get newShiningAuthorsOfCommunity =>
+      'Mga bagong kumikinang na manunulat ng komunidad';
+
+  @override
+  String get newStory => 'Bagong Kwento';
+
+  @override
+  String get newprofileimage => 'newProfileImage';
+
+  @override
+  String get nextBook => 'Susunod na Aklat';
+
+  @override
+  String get nextChapter => 'SUSUNOD NA KABANATA';
+
+  @override
+  String get nextUpper => 'NEXT';
+
+  @override
+  String get nightMode => 'Ang mode ng gabi';
+
+  @override
+  String get nightTheme => 'Gabi';
+
+  @override
+  String get no => 'Hindi';
+
+  @override
+  String get noAccessibleMembersFound =>
+      'Walang nakitang naa-access na mga miyembro.';
+
+  @override
+  String get noAccountSignup => 'Walang account? Mag-sign Up';
+
+  @override
+  String get noAudienceData => 'Hindi sapat na data ng audience.';
+
+  @override
+  String get noBadgesYet => 'Wala pang badge na nakuha.';
+
+  @override
+  String get noBioYet => 'Walang biograpiya na idinagdag pa.';
+
+  @override
+  String get noBlockedUsers => 'Walang mga naka-block na user.';
+
+  @override
+  String get noBookmarks => 'Wala pang bookmark.';
+
+  @override
+  String get noChannels => 'Wala pang channel. Lumikha ng isa!';
+
+  @override
+  String get noChapters => 'Wala pang chapters.';
+
+  @override
+  String get noChaptersAdded => 'WALANG CHAPTERS ADDED PA.';
+
+  @override
+  String get noCharactersYet => 'Wala pang mga character na naidagdag.';
+
+  @override
+  String get noChatHistory => 'Walang kasaysayan. kamustahin! 👋';
+
+  @override
+  String get noChoiceNodes => 'Walang Pagpipilian';
+
+  @override
+  String get noCoAuthorsYet => 'Wala pang co-authors.';
+
+  @override
+  String get noCollectionsYet => 'Wala pang mga koleksyon.';
+
+  @override
+  String get noComments => 'Wala pang komento.';
+
+  @override
+  String get noCommentsYet => 'Wala pang komento.';
+
+  @override
+  String get noCompletedStories => 'Wala ka pang nakumpletong kwento.';
+
+  @override
+  String get noContentYet => 'Wala pang naidagdag na nilalaman.';
+
+  @override
+  String get noDailyData => 'Wala pang pang-araw-araw na data.';
+
+  @override
+  String get noData => 'Walang Data';
+
+  @override
+  String get noDataFound => 'Walang nakitang data.';
+
+  @override
+  String get noDelete => 'Hindi, Tanggalin';
+
+  @override
+  String get noDescription => 'Walang paglalarawan.';
+
+  @override
+  String get noDiscoverContent => 'Wala pang content na matutuklasan.';
+
+  @override
+  String get noDiscussionFound => 'Walang nakitang katugmang talakayan.';
+
+  @override
+  String get noDiscussions => 'Tahimik dito. Basagin ang katahimikan!';
+
+  @override
+  String get noDrafts => 'Walang nakitang draft.';
+
+  @override
+  String get noEmail => 'WALANG EMAIL';
+
+  @override
+  String get noEntriesYet => 'Wala pang entry.';
+
+  @override
+  String get noEventsYet => 'Wala pang kaganapan.';
+
+  @override
+  String get noFactionsYet => 'Wala pang mga paksyon na idinagdag.';
+
+  @override
+  String get noFamilyTreesYet => 'Wala pang nagagawang family tree.';
+
+  @override
+  String get noFeedback => 'Wala pang mensahe.';
+
+  @override
+  String get noInlineComments =>
+      'Wala pang inline na komento. Pumili ng teksto upang magdagdag ng isa!';
+
+  @override
+  String get noInternetOrStoryNotFound =>
+      'Walang internet o kwentong hindi nahanap.';
+
+  @override
+  String get noListsYet => 'Wala ka pang listahan.';
+
+  @override
+  String get noMapYet => 'Wala pang na-upload na mapa ng mundo.';
+
+  @override
+  String noMatchesFilter(String gender) {
+    return 'Walang tugma sa $gender';
+  }
+
+  @override
+  String get noMatchesLeft => 'Wala nang Tugma';
+
+  @override
+  String get noMatchesYet => 'Wala pang tugma.';
+
+  @override
+  String get noMatchingChapters =>
+      'Walang tumutugma na mga kabanata na natagpuan';
+
+  @override
+  String get noMembers => 'Walang nakitang miyembro';
+
+  @override
+  String get noMembersYet =>
+      'Wala pang miyembro sa punong ito.\nMagsimula sa pamamagitan ng pagdaragdag ng tagapagtatag.';
+
+  @override
+  String get noMessagesYet => 'Wala pang mensahe.';
+
+  @override
+  String get noNarrations => 'Wala pang narration';
+
+  @override
+  String get noNotifications => 'Wala pang notification.';
+
+  @override
+  String get noNotificationsToDelete =>
+      'Walang mga notification na tatanggalin.';
+
+  @override
+  String get noNotificationsYet => 'Wala pang notification.';
+
+  @override
+  String noOneInCat(String category) {
+    return 'Walang natagpuan sa $category.';
+  }
+
+  @override
+  String get noOneLeft => 'Walang natitira sa ngayon.';
+
+  @override
+  String get noOptionForReader =>
+      'Walang idinagdag na opsyon para sa mambabasa dito.';
+
+  @override
+  String get noOptions => 'Walang Opsyon';
+
+  @override
+  String get noPackagesAdd => 'WALANG PACKAGES. ADD (+)';
+
+  @override
+  String get noPendingNarrations => 'Walang nakabinbing mga pagsasalaysay';
+
+  @override
+  String get noPendingRequests => 'WALANG NABIBIBING Apela.';
+
+  @override
+  String get noPinnedMessages => 'Walang naka-pin na mensahe.';
+
+  @override
+  String get noPinsYet => 'Wala pang idinagdag na pin.';
+
+  @override
+  String get noPlaylists => 'Wala kang mga listahan.';
+
+  @override
+  String get noPremiumStoriesYet => 'Wala pang Premium na Kuwento';
+
+  @override
+  String get noPublicPlaylists =>
+      'Walang pampublikong listahan para sa user na ito.';
+
+  @override
+  String get noPublicReadingLists =>
+      'Walang pampublikong listahan para sa user na ito.';
+
+  @override
+  String get noReadingData => 'Wala pang nagbabasa ng data.';
+
+  @override
+  String get noReadingLists => 'Wala pang nagagawang reading list.';
+
+  @override
+  String get noReadingListsCreated =>
+      'Hindi ka pa nakakagawa ng anumang mga listahan.';
+
+  @override
+  String get noRecommendations => 'Wala pang rekomendasyon.';
+
+  @override
+  String get noRecordFound => 'WALANG RECORD Natagpuan.';
+
+  @override
+  String get noRelationsYet => 'Wala pang idinagdag na ugnayan ng karakter.';
+
+  @override
+  String get noRequests => 'WALANG Apela.';
+
+  @override
+  String get noResults => 'Walang resulta.';
+
+  @override
+  String noResultsFor(String query) {
+    return 'Walang mga resulta para sa \"$query\"';
+  }
+
+  @override
+  String get noResultsFound => 'Walang nakitang resulta';
+
+  @override
+  String get noSavedTeasers => 'Hindi ka pa nagse-save ng anumang mga post.';
+
+  @override
+  String get noStories => 'Wala pang kwento.';
+
+  @override
+  String get noStoriesFound => 'Walang nakitang kwento.';
+
+  @override
+  String noStoriesInCat(String category) {
+    return 'Walang kwento sa \'$category\'.';
+  }
+
+  @override
+  String get noStoriesYet => 'Wala ka pang kwento.';
+
+  @override
+  String get noStoryNeeded =>
+      'Hindi mo kailangang i-link ang iyong post sa isang kuwento.';
+
+  @override
+  String get noSummary => 'Walang buod.';
+
+  @override
+  String get noTransactions => 'Wala pang transaksyon.';
+
+  @override
+  String get noTrending => 'Wala pang trending';
+
+  @override
+  String get noTrendingTags => 'Wala pang trending na tag';
+
+  @override
+  String get noUsersFound => 'Walang nakitang mga user.';
+
+  @override
+  String get noVoiceNotes => 'Wala pang voice notes';
+
+  @override
+  String get noWorksYet => 'Wala pang naibahaging gawa.';
+
+  @override
+  String get nodeContent => 'Nilalaman ng Kwento';
+
+  @override
+  String get nodeContentHint =>
+      'Ano ang nangyayari sa bahaging ito ng kuwento? Ilarawan ang eksena...';
+
+  @override
+  String get nodeEditor => 'Editor ng Node';
+
+  @override
+  String get nodeIsEnd => 'Ito ba ay isang END point?';
+
+  @override
+  String get nodeIsEndDesc =>
+      'Kung pipiliin, walang mga pagpipilian na ibibigay at ang kuwento ay nagtatapos dito.';
+
+  @override
+  String nodeOptions(int count) {
+    return 'Mga Pagpipilian: $count';
+  }
+
+  @override
+  String get nodeStartStart => 'Magsimulang Muli';
+
+  @override
+  String get nodeTitle => 'Pamagat ng Node';
+
+  @override
+  String get nodeTitleHint => 'Hal: Ang Madilim na Kagubatan';
+
+  @override
+  String nodeTransitions(int count) {
+    return 'Hakbang $count';
+  }
+
+  @override
+  String get nodes => 'Mga node';
+
+  @override
+  String get noiseReduction => 'Pagbawas ng Ingay';
+
+  @override
+  String get nope => 'Hindi';
+
+  @override
+  String get normalBolumUcreti => 'Normal na Bayad sa Seksyon';
+
+  @override
+  String get notEnoughChaptersForAnalysis =>
+      'Hindi sapat ang mga kabanata para sa pagsusuri.';
+
+  @override
+  String get notSet => 'Hindi Nakatakda';
+
+  @override
+  String get notSignedInError => 'Hindi nakasign sa';
+
+  @override
+  String get notSpecified => 'Hindi Tinukoy';
+
+  @override
+  String get notifChannelMessagesDesc =>
+      'High-priority channel para sa mga bagong private message alerts.';
+
+  @override
+  String get notifChannelMessagesTitle =>
+      'Message notifications ng mga mensahe';
+
+  @override
+  String get notifMentionedTitle => 'Ikaw ay binanggit';
+
+  @override
+  String notifNewChapterBody(String chapterTitle) {
+    return 'Ang ${chapterTitle}ay lumabas ngayon!';
+  }
+
+  @override
+  String notifNewChapterTitle(String storyTitle) {
+    return '$storyTitle- bagong kabanata!';
+  }
+
+  @override
+  String notifNewStoryBody(String author, String storyTitle) {
+    return 'Ang ${author}ay nag-publish ng isang bagong kwento: $storyTitle';
+  }
+
+  @override
+  String notifNewStoryTitle(String storyTitle) {
+    return 'Bagong kuwento: $storyTitle';
+  }
+
+  @override
+  String get notificationSettings => 'Mga Setting ng Notification';
+
+  @override
+  String get notifications => 'Mga abiso';
+
+  @override
+  String notificationsDeletedSuccess(int count) {
+    return '$count na mga notification ay tinanggal.';
+  }
+
+  @override
+  String get notificationsSeoDesc => 'Codex notification and feedback center.';
+
+  @override
+  String get notificationsSubtitle =>
+      'Aktibidad sa iyong mga kwento, pakikipag-ugnayan sa pagbabasa, at mga anunsyo ng komunidad';
+
+  @override
+  String get notificationsTitle => 'Mga abiso';
+
+  @override
+  String get nowPlaying => 'NAGLALARO NGAYON';
+
+  @override
+  String get oGeceSokakLambalari =>
+      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati. Hindi ko alam kung ano ang naghihintay sa akin...';
+
+  @override
+  String get oGeceSokakLambalari1 =>
+      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati.';
+
+  @override
+  String get oGeceSokakLambalari2 =>
+      'Hindi namamatay ang mga ilaw sa kalye noong gabing iyon. Ngunit ang kadiliman ay mas matalas kaysa dati...';
+
+  @override
+  String get odayiYenidenAdlandir => 'Palitan ang pangalan ng Kwarto';
+
+  @override
+  String get odemeler => 'MGA BAYAD';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String get offlineMode => 'Offline na Mode';
+
+  @override
+  String get offlineSelectChapter =>
+      'Offline Mode: Mangyaring pumili ng isang kabanata.';
+
+  @override
+  String get offlineStatus => 'Offline';
+
+  @override
+  String get offlineSyncError => 'Nabigo ang pag-sync ng offline na data.';
+
+  @override
+  String get offlineWarning => 'Walang internet at kwentong hindi na-download.';
+
+  @override
+  String get ogle => 'Afternoon';
+
+  @override
+  String get oglu => 'anak';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
+  String get oku => 'Basahin';
+
+  @override
+  String get okumaAlaniGenisligi => 'Lapad ng Lugar ng Pagbasa';
+
+  @override
+  String get okumaDeneyiminiziBirUst =>
+      'Dalhin ang iyong karanasan sa pagbabasa sa susunod na antas';
+
+  @override
+  String get okumaEkranindaAracCubugundaki =>
+      'Maaari mong i-on ang Reading Aloud mode sa pamamagitan ng pag-click sa icon ng speaker sa toolbar sa screen ng pagbabasa. Binabasa ng app ang seksyon nang malakas sa iyo. Maaari mong ayusin ang bilis at volume ng pagbabasa. Awtomatikong nase-save ang iyong pag-unlad.';
+
+  @override
+  String get okumaEkranindaBirMetin =>
+      'Sa screen ng pagbabasa, pumili ng isang piraso ng text sa pamamagitan ng pagpindot dito nang matagal, pagkatapos';
+
+  @override
+  String get okumaEkranininAltKismindaki =>
+      'Maaari kang magkomento sa episode sa pamamagitan ng pag-click sa icon ng komento sa ibaba ng screen ng pagbabasa. Maaari ka ring pumili ng isang talata sa teksto at mag-iwan ng inline na komento nang direkta sa seksyong iyon.';
+
+  @override
+  String get okumaHizi => 'Bilis ng Pagbasa';
+
+  @override
+  String get okumaModuTercihi => 'Pag-aari ng mode ng pagbabasa';
+
+  @override
+  String get okumaStat => 'Oras ng Pagbasa';
+
+  @override
+  String get okumakIcinGirisYapin => 'Mag-login para Magbasa';
+
+  @override
+  String get okumayaHazirMisin => 'Handa Ka Na Bang Magbasa?';
+
+  @override
+  String get okunmaOrani => 'Read rate';
+
+  @override
+  String get okur => 'Mambabasa';
+
+  @override
+  String get okurunSecimineGoreVaracagi =>
+      'Sumulat ng 2 magkaibang wakas depende sa pinili ng mambabasa.';
+
+  @override
+  String get okurunYapabilecegi2Farkli =>
+      'Maglista ng 2 magkakaibang desisyon na maaaring gawin ng mambabasa.';
+
+  @override
+  String get okuyucuKitleniziEtkilesimleriVe =>
+      'Suriin ang iyong pagiging mambabasa, mga pakikipag-ugnayan, at ang tsart ng paglago ng iyong kuwento.';
+
+  @override
+  String get okuyucuReaksiyonlariDuygu => 'MGA REAKSYON NG READER (EMOTION)';
+
+  @override
+  String get okuyucuSayfasi => 'Pahina ng Mambabasa';
+
+  @override
+  String get okuyucuSeviyeGruplariRpg =>
+      'Mga grupo sa antas ng mambabasa (rpg)';
+
+  @override
+  String get okuyuculariCezbedecekKisaBir =>
+      'Sumulat ng isang maikling paglalarawan na makaakit ng mga mambabasa. Ito ang showcase text para sa iyong kwento...';
+
+  @override
+  String get okuyuculariCezbedecekKisaBirAciklamaYazin =>
+      'Sumulat ng isang maikling paglalarawan upang maakit ang mga mambabasa. Ito ang showcase text para sa iyong kwento...';
+
+  @override
+  String get okuyucularinDikkatiniCekecekVurucu =>
+      'Sumulat ng isang sunud-sunod na pangungusap o quote na kukuha ng atensyon ng mga mambabasa.';
+
+  @override
+  String get okuyucularinDikkatiniCekecekVurucuBirCumle =>
+      'Sumulat ng isang kapansin-pansing pangungusap o quote upang maakit ang mga mambabasa.';
+
+  @override
+  String get oldPassword => 'Lumang Password';
+
+  @override
+  String get oldumSenHangiKaraktersin =>
+      'naging ] ako! Aling karakter ka? #Codex';
+
+  @override
+  String get onDeviceAiSummary => 'on-device AI summary';
+
+  @override
+  String onPlandaMesajAlindi(Object message) {
+    return 'Message received in foreground: $message.notification?.title';
+  }
+
+  @override
+  String get onYourProfileScreen => 'Sa screen ng iyong profile, i-tap';
+
+  @override
+  String get onayladiginizdaBelirtilenMiktarCuzdaninizdan =>
+      'Kapag nakumpirma mo, ang tinukoy na halaga ay ibabawas sa iyong wallet. Direktang nakarating sa may-akda ang iyong suporta!';
+
+  @override
+  String get onceAnalizEderim => 'Analyze ko muna';
+
+  @override
+  String get onceki => 'Nakaraang';
+
+  @override
+  String get oneLastStep => 'Isang huling hakbang! 🎉';
+
+  @override
+  String get oneWay => 'Isang Daan';
+
+  @override
+  String get onemliBilgilendirme => '⚠️ MAHALAGANG IMPORMASYON';
+
+  @override
+  String get ongoing => 'Patuloy';
+
+  @override
+  String get onizleTest => 'Preview (Pagsusulit)';
+
+  @override
+  String get online => 'ONLINE';
+
+  @override
+  String get onlineNow => 'Online';
+
+  @override
+  String get onlineStatus => 'Online';
+
+  @override
+  String get onlyAdminsCanPost => 'Mga admin lang ang makakapagpost.';
+
+  @override
+  String get onlyAdminsCanPostInRoom =>
+      'Mga admin lang ang makakapag-post sa kwartong ito.';
+
+  @override
+  String get openAction => 'Buksan';
+
+  @override
+  String get optionNotLinked =>
+      'Ang opsyong ito ay hindi pa naka-link sa anumang node!';
+
+  @override
+  String get optionTextHint => 'Hal: Pumunta sa mas malalim na kagubatan';
+
+  @override
+  String get options => 'Mga pagpipilian';
+
+  @override
+  String get or => 'o';
+
+  @override
+  String get originalSerisiHikayelerindeBazi =>
+      'Maaaring naka-lock ang ilang kabanata sa orihinal na mga kwento ng serye. Maaari mong buksan ang mga seksyong ito sa pamamagitan ng paggastos ng mga barya. Kapag nag-click ka sa isang naka-lock na seksyon, ang kinakailangang halaga ng mga barya ay ipapakita. Kung wala kang sapat na pondo, bisitahin ang Coin Store\\';
+
+  @override
+  String get orijinal => 'Orihinal';
+
+  @override
+  String get ornBolum4 => 'Hal: Kabanata 4';
+
+  @override
+  String get ornBolum4tenDiyalog =>
+      'Hal., Isang di-malilimutang dialogue mula sa Kabanata 4...';
+
+  @override
+  String get ornCodex32Buyuk => 'Hal: Codex 3.2 Major Update!';
+
+  @override
+  String get ornHarikaHaber => 'Hal: Magandang Balita! 🌸';
+
+  @override
+  String get ornIncele => 'Hal: Balik-aral';
+
+  @override
+  String get ornYeniBolumYayinlandi =>
+      'Hal: Ang bagong episode ay inilabas na, basahin ito ngayon! 📖✨';
+
+  @override
+  String get ornekAlintiEkle => '🎲 Magdagdag ng Sample Quote';
 
   @override
   String get ornekBannerAciklama =>
       'hal.: Tuklasin ang aming bagong fantasy series ngayon!';
 
   @override
-  String get yeniBirTartismaBaslat => 'Magsimula ng Bagong Talakayan';
-
-  @override
-  String get iptal => 'Kanselahin';
-
-  @override
-  String get dakikaOnce => 'minuto ang nakalipas';
-
-  @override
-  String get mesajlar => 'Mga mensahe';
-
-  @override
-  String get toplulukKurallariKisa =>
-      'Gumamit ng magalang na pananalita, magbabala tungkol sa mga spoiler, at igalang ang copyright.';
-
-  @override
   String get ornekBannerBaslik => 'hal.: Itinatampok na Aklat ng Linggo';
 
   @override
-  String get birKanalSecin => 'Pumili ng Channel';
+  String get ornekYeniBolumlere1 =>
+      'Halimbawa: 1 linggong maagang pag-access sa mga bagong episode, ang karapatang pangalanan ang karakter...';
 
   @override
-  String get reklamAyarlariniKaydet => 'I-save ang Mga Setting ng Ad';
+  String get ortKalmaSuresi => 'Avg. dwell time';
 
   @override
-  String get bannerHedefBaglanti => 'Banner Target Link (URL)';
+  String get ortakYazarAraEkle => 'Maghanap at Magdagdag ng Mga Co-Authors';
 
   @override
-  String get kanallar => 'Mga channel';
+  String get ortakliktanCikar => 'Lumabas sa Partnership';
 
   @override
-  String get reklamlariEtkinlestir => 'Paganahin ang Mga Ad';
+  String get ortalamaBegeniHikaye => 'AVERAGE NA LIKE / STORIES';
 
   @override
-  String get tartismaBasligi => 'Pamagat ng Talakayan';
+  String get ortalamaOkumaSuresi => 'AVERAGE NA ORAS NG PAGBASA';
 
   @override
-  String get kalin => 'Matapang';
+  String get ortalamaOkunmaHikaye => 'AVERAGE NA PAGBASA / KWENTO';
 
   @override
-  String get hikayeAraHint => 'Hanapin ang pamagat ng kwento o may-akda...';
+  String get other => 'Iba pa';
 
   @override
-  String get bagliHikaye => 'Kalakip na Kwento';
+  String get otherLoginOptions => 'Iba pang Mga Opsyon sa Pag-login';
 
   @override
-  String get yeniBirSohbetBaslatin =>
-      'Maghanap o gamitin ang button ng bagong mensahe upang magsimulang makipag-chat sa isang mambabasa o manunulat.';
+  String get otomatikTaslakOlusturur => 'Awtomatikong gumagawa ng mga draft';
 
   @override
-  String get tartismayiYayinla => 'I-publish ang Talakayan';
+  String get overview => 'Pangkalahatang-ideya';
 
   @override
-  String get profil => 'Profile';
+  String get owner => 'May-ari';
 
   @override
-  String get yazarlikTavsiyesi => 'Payo sa Pagsulat';
+  String get oynatilacakDosyaBulunamadi => 'Walang nakitang file na ipe-play';
 
   @override
-  String get kod => 'Code';
+  String get oynatmaHatasiE => 'Error sa pag-playback';
 
   @override
-  String get reklamYonetimi => 'Pamamahala ng Ad';
+  String get oyunuzBasariylaKaydedildiHikayenin =>
+      'Ang iyong boto ay matagumpay na nairehistro! Ang kapalaran ng kuwento ay tinutukoy.';
 
   @override
-  String get dusunceleriniTopluluklaPaylas =>
-      'Ibahagi ang iyong mga saloobin, teorya, o tanong sa komunidad...';
+  String get ozelAbonelikSistemiIle =>
+      'Magsimulang kumita gamit ang isang espesyal na sistema ng subscription.';
 
   @override
-  String get reklamYonetimiAciklama =>
-      'I-configure ang mga puwang ng ad at sponsor sa buong website.';
+  String get ozelBirArkaPlan =>
+      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
 
   @override
-  String get toplulukKurallari => 'Mga Alituntunin ng Komunidad';
+  String get ozelBirArkaPlanFotografiYukleyin =>
+      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
 
   @override
-  String get hikayeHakkinda => 'Tungkol sa Kwento';
+  String get ozelKoleksiyonlar => 'Mga Espesyal na Koleksyon';
 
   @override
-  String get bannerAciklama => 'Paglalarawan ng Banner';
+  String get ozelLinkBasligi => 'Pamagat ng Custom na Link';
 
   @override
-  String get bannerGorselUrl => 'URL ng Larawan ng Banner';
+  String get ozelLinkUrl => 'Custom na Link URL';
 
   @override
-  String get direktMesajlar => 'Mga Direktang Mensahe';
+  String get ozelLinkUrlHttps => 'Custom na Link URL (https://...)';
 
   @override
-  String get kesfet => 'Galugarin';
+  String get ozelSponsorBannerAyarlari =>
+      'Mga Setting ng Custom na Sponsor / Promotion Banner';
 
   @override
-  String get birSohbetSecin => 'Pumili ng Chat';
+  String get ozet => 'BUOD';
 
   @override
-  String get pulseSixtyLanguagesLiterature => 'Panitikan sa 60 Wika';
+  String get ozetBlurb => 'BUOD / BLURB';
 
   @override
-  String get pulseAudioStoriesAndNarration => 'Mga Kwentong Audio at Salaysay';
+  String get ozetHizliAksiyon => 'Buod at Mabilis na Aksyon';
 
   @override
-  String get pulseInteractiveAndCoAuthored =>
-      'Interactive at Maramihang May-akda';
+  String get ozgurluk => 'kalayaan';
 
   @override
-  String get pulseWriterAndReaderClubs =>
-      'Mga Samahan ng Manunulat at Mambabasa';
+  String get packageDeleteWarning => 'ANG PACKAGE NA ITO AY ALIS SA TINDAHAN.';
 
   @override
-  String get appleSignInAdminTitle => 'Mag-sign in gamit ang Apple';
+  String get paidRequests => 'BAYAD NA KAHILINGAN';
 
   @override
-  String get appleSignInAdminSubtitle =>
-      'Ipakita o itago ang opsyong Mag-sign in gamit ang Apple para sa mga gumagamit sa web at mobile.';
+  String get paraCekmeTalepleri => 'Mga Kahilingan sa Pag-withdraw';
 
   @override
-  String get secureAuthNote =>
-      'Ligtas at naka-encrypt na pag-login • Protektado ang iyong privacy';
+  String get paraKazanmaSatinAlma =>
+      'Kumita ng pera, pagbili at mga responsibilidad';
 
   @override
-  String get kitapKulubu => 'Klab ng Libro';
+  String get paraKazanmaSatinAlmaVeSorumluluklar =>
+      'Kumita, pagbili at mga responsibilidad';
 
   @override
-  String get yazarlikTavsiyeleri => 'Payo sa Pagsusulat';
-
-  @override
-  String get karakterAnalizi => 'Pagsusuri ng Karakter';
-
-  @override
-  String get evrenTasarimi => 'Pagbuo ng Mundo';
-
-  @override
-  String get sesliHikayeler => 'Mga Kwentong Audio';
-
-  @override
-  String get codexUyesi => 'Miyembro ng Codex';
-
-  @override
-  String get tartisma => 'Talakayan';
-
-  @override
-  String get tumAkis => 'Lahat ng Feed';
-
-  @override
-  String get populerVeTrend => 'Sikat at Trending';
-
-  @override
-  String get benimBasliklarim => 'Aking mga Paksa';
-
-  @override
-  String get okur => 'Mambabasa';
-
-  @override
-  String get anladim => 'NAINTINDIHAN';
-
-  @override
-  String get baglantiyiKopyala => 'Kopyahin ang Link';
-
-  @override
-  String get tartisBaglantiKopyalandi =>
-      'Nakopya ang link ng diskusyon sa clipboard!';
-
-  @override
-  String get buYorumuSilmekIstediginize =>
-      'Sigurado ka bang gusto mong tanggalin ang komentong ito?';
-
-  @override
-  String get yorumuSil => 'Tanggalin ang Komento';
-
-  @override
-  String get userProfileNotFoundDesc =>
-      'Ang profile ng user na hinahanap mo ay hindi umiiral o tinanggal na.';
-
-  @override
-  String get accountDeleted => 'Tinanggal ang Account';
-
-  @override
-  String get accountDeletedDesc =>
-      'Tinanggal ng user na ito ang kanilang account o hindi na aktibo ang account.';
-
-  @override
-  String get yazaraAboneOl => 'Mag-subscribe sa May-akda';
-
-  @override
-  String get jetonPaketleri => 'Mga Package ng Barya';
-
-  @override
-  String get codyBaglantisiKopyalandi =>
-      'Nakopya ang link ng Cody\'s sa clipboard!';
-
-  @override
-  String get seckinIcerik => 'Premium na Nilalaman';
-
-  @override
-  String get yazarProfilineGit => 'PUMUNTA SA PROFILE';
-
-  @override
-  String get kayitliKitaplar => 'Mga Na-save na Kwento';
-
-  @override
-  String get kutuphanemdeAraHint =>
-      'Maghanap sa library (pamagat, may-akda)...';
-
-  @override
-  String get sonEklenenler => 'Kamakailang Idinagdag';
-
-  @override
-  String get sonOkunanlar => 'Kamakailang Nabasa';
-
-  @override
-  String get dilVeBolge => 'Wika at Rehiyon';
-
-  @override
-  String get gorselIipucu => 'Tip sa Larawan';
-
-  @override
-  String get galeriyiAc => 'Buksan ang Gallery';
-
-  @override
-  String get versiyon => 'Bersyon';
-
-  @override
-  String get bugunKatildin => 'Sumali ngayon';
-
-  @override
-  String get bugunKatildi => 'Sumali ngayon';
-
-  @override
-  String get henuzHicbirYazaraAboneDegilsiniz =>
-      'Wala ka pang mga subscription.';
-
-  @override
-  String get sevdiginizYazarlariDesteklemekIcin =>
-      'Maaari kang mag-subscribe sa iyong mga paboritong manunulat upang suportahan sila.';
-
-  @override
-  String get toplamAbonelik => 'Kabuuang Mga Subscription';
-
-  @override
-  String get sizeOzelAvantajlar => 'Ang Iyong Mga Eksklusibong Benepisyo:';
-
-  @override
-  String get bolumOkundu => 'kabanata ang nabasa';
-
-  @override
-  String get kararSorusu => 'Tanong sa Desisyon';
-
-  @override
-  String get kararSorusuOrnek => 'hal. Dapat bang buksan ni Sarah ang pinto?';
-
-  @override
-  String get henuzAbonenizBulunmuyor => 'Wala ka pang mga subscriber.';
-
-  @override
-  String get satinAlAction => 'BUMILI';
-
-  @override
-  String get tumunuSatinAl => 'Bilhin ang Lahat ng Kabanata';
-
-  @override
-  String get tumBolumleriTekSeferdeAc =>
-      'I-unlock ang lahat ng mga kabanata nang sabay-sabay';
-
-  @override
-  String get tumBolumlerAcildi => 'Na-unlock ang lahat ng mga kabanata! 🎉';
-
-  @override
-  String get fiyatlandirmaGuncellendi =>
-      'Matagumpay na na-update ang pagpepresyo! 🎉';
-
-  @override
-  String get premiumBolumlerUcretDuzenle =>
-      'Magtakda ng custom na kabanata at maramihang pag-unlock ng pagpepresyo';
-
-  @override
-  String get yetersizBakiyeHata => 'Kulang ang balanse o nagkaroon ng error.';
-
-  @override
-  String get readAction => 'Basahin';
-
-  @override
-  String get inceleAction => 'Tingnan';
-
-  @override
-  String get yeniListeOlustur => 'Lumikha ng Bagong Listahan';
-
-  @override
-  String get koleksiyonOlusturuldu => 'Nagawa ang koleksyon!';
-
-  @override
-  String get listeyiSil => 'Tanggalin ang Listahan';
-
-  @override
-  String get listeSilindi => 'Tinanggal ang listahan.';
-
-  @override
-  String get inLibrary => 'Nasa Library';
-
-  @override
-  String get addToLibrary => 'Idagdag sa Library';
-
-  @override
-  String get harikaExclamation => 'Kahanga-hanga!';
-
-  @override
-  String get abonelereSunulanAvantajlar =>
-      'Mga Benepisyo para sa mga Subscriber:';
-
-  @override
-  String get toplamAbone => 'Kabuuang Mga Subscriber';
-
-  @override
-  String get communityNewsHeadline => 'Pulso ng Komunidad';
-
-  @override
-  String get communityLiveBadge => 'LIVE';
-
-  @override
-  String communityUserJoined(String name) {
-    return 'Sumali si $name sa Codex! Maligayang pagdating! 🎉';
+  String paragrafIndex1(int index) {
+    return 'Talata #$index';
   }
 
   @override
-  String communityFirstStoryPublished(String name, String title) {
-    return 'Inilathala ni $name ang kanyang unang libro: «$title» 📚';
+  String get paragraph => 'Talata';
+
+  @override
+  String paragraphRecordingLabel(int index) {
+    return 'Pag-record ng boses para sa talata $index';
   }
 
   @override
-  String communityNewStoryPublished(String name, String title) {
-    return 'Nagbahagi si $name ng bagong kuwento: «$title» ✨';
+  String get paragraphindex => 'paragraphIndex';
+
+  @override
+  String paragraphsidxtotaldwell(Object idx) {
+    return 'paragraphs.$idx.totalDwell';
   }
 
   @override
-  String communityStoryTrending(String title) {
-    return 'Nagti-trend ang «$title» ngayon! 🔥';
+  String paragraphsidxviews(Object idx) {
+    return 'paragraphs.$idx.views';
   }
 
   @override
-  String get communityJustNow => 'Kani-kanina lang';
-
-  @override
-  String get communityViewAction => 'Tingnan';
-
-  @override
-  String get differentExperiences => 'Unique Experiences';
-
-  @override
-  String get interactiveStoriesTitle => 'Interactive Stories';
-
-  @override
-  String get interactiveStoriesSubtitle => 'Shape the ending with your choices';
-
-  @override
-  String get interactiveStoriesBadge => 'Your Choice';
-
-  @override
-  String get duetStoriesTitle => 'Duet Stories';
-
-  @override
-  String get duetStoriesSubtitle => 'Two authors, one epic tale';
-
-  @override
-  String get duetStoriesBadge => 'Co-written';
-
-  @override
-  String dailyReadingStreak(int count) {
-    return '$count Day Reading Streak';
+  String paragraphslastactiveparagraphdropoffs(Object lastActiveParagraph) {
+    return 'paragraphs.$lastActiveParagraph.dropOffs';
   }
 
   @override
-  String dailyGoalProgress(int current, int target) {
-    return 'Read $current/$target min today • You\'re doing great!';
+  String paragraphslengthParagraf(Object paragraphs) {
+    return '$paragraphs.length paragraph';
   }
 
   @override
-  String get dailyQuoteTitle => 'QUOTE OF THE DAY';
+  String get parazitFiltresi => 'Filter ng Ingay';
 
   @override
-  String get quoteSampleText =>
-      '“Words are like stars in the sky; alone they shine, but together they create a universe.”';
+  String get pasif => 'BALINTIYAK';
 
   @override
-  String get quoteAuthor => 'Codex Literary Club';
+  String get password => 'Password';
 
   @override
-  String get quoteStory => 'Whisper of the Stars';
+  String get passwordLengthError => 'Hindi bababa sa 6 na character.';
 
   @override
-  String shareProfileMessage(String name, String username, String url) {
-    return 'Check out $name\'s (@$username) profile on Codex:\n$url';
+  String get passwordMismatch => 'Hindi tugma ang mga password';
+
+  @override
+  String get passwordRequired => 'Kinakailangan ang password';
+
+  @override
+  String get passwordUpdated => 'Matagumpay na na-update ang password';
+
+  @override
+  String get passwordWrong => 'Maling password';
+
+  @override
+  String get passwordsDoNotMatch => 'Hindi tugma ang mga password.';
+
+  @override
+  String get patron => 'Boss';
+
+  @override
+  String get patronDesc =>
+      'Sinuportahan ang isang may-akda gamit ang mga barya';
+
+  @override
+  String get pay => 'Magbayad';
+
+  @override
+  String get payAction => 'MAGBAYAD';
+
+  @override
+  String get paylas => 'Ibahagi';
+
+  @override
+  String paylasimHatasiE(Object e) {
+    return 'Error sa pagbabahagi: $e';
   }
 
   @override
-  String get channelTitle => 'Channel';
-
-  @override
-  String monthlySupportCoins(int price) {
-    return 'Monthly Support: $price Codex Coins';
+  String paylasiminaYorumYaptiCommenttext(Object commentText) {
+    return '] nagkomento sa kanyang post: $commentText';
   }
 
   @override
-  String get confirmUpper => 'CONFIRM';
+  String get paylastiginBirSeyiBegendi =>
+      'nagustuhan ang isang bagay na ibinahagi mo';
 
   @override
-  String get newReadingListTitle => 'New Reading List';
+  String get paylastiginBirSeyiBegendi1 =>
+      'Nagustuhan ni ] ang isang bagay na ibinahagi mo.';
 
   @override
-  String get enterListNameHint => 'Enter list name...';
+  String get paymentError => 'Error sa pagbabayad';
 
   @override
-  String get addFirstBoardPhoto => 'Add Your First Board Photo';
+  String get paymentFailed => 'Nabigo ang pagbabayad.';
 
   @override
-  String get codysTeasersTitle => 'CODYS TEASERS';
+  String get paymentMethodHint => 'Pumili o magdagdag ng paraan ng pagbabayad';
 
   @override
-  String get followingStatus => 'Following';
+  String get paymentMethodInfo => 'Impormasyon sa Paraan ng Pagbabayad';
 
   @override
-  String get followAction => 'Follow';
+  String get paymentSuccess => 'MATAGUMPAY ANG PAGBAYAD.';
 
   @override
-  String get ratingUpper => 'RATING';
+  String get payments => 'MGA BAYAD';
 
   @override
-  String get savedUpper => 'SAVED';
+  String get pdfExportDesc => 'Basahin ang kwento offline';
 
   @override
-  String get authorsNoteUpper => 'AUTHOR\'S NOTE';
+  String get pdfExportTitle => 'I-download bilang PDF';
 
   @override
-  String get showLess => 'Show Less';
+  String get pdfGenerateError => 'Hindi makabuo ng PDF';
 
   @override
-  String get readMore => 'Read More';
+  String get pdfGenerating => 'Bumubuo ng PDF...';
 
   @override
-  String charactersCountNoun(int count) {
-    return '$count characters';
+  String get pendingNarrationsEmpty => 'Walang nakabinbing mga pagsasalaysay';
+
+  @override
+  String percentValueLabel(String percent) {
+    return '$percent%';
   }
 
   @override
-  String get vibeDarkAtmosphere => 'Dark Atmosphere';
+  String get perdePitch => 'Pitch';
 
   @override
-  String get vibeTimeTravel => 'Time Travel';
-
-  @override
-  String get vibeEmotionalDepth => 'Emotional Depth';
-
-  @override
-  String get vibeMysteryIntrigue => 'Mystery & Intrigue';
-
-  @override
-  String get vibeFastPaced => 'Fast Paced';
-
-  @override
-  String get vibeEpicMagic => 'Epic Magic';
-
-  @override
-  String get vibeImmersiveStory => 'Immersive Story';
-
-  @override
-  String get vibeUniqueWorld => 'Unique World';
-
-  @override
-  String get storyVibesUpper => 'STORY VIBES';
-
-  @override
-  String get characterThoughtsUpper => 'CHARACTER THOUGHTS';
-
-  @override
-  String get tableOfContentsUpper => 'TABLE OF CONTENTS';
-
-  @override
-  String get searchChaptersTooltip => 'Search Chapters';
-
-  @override
-  String get sortNewestFirst => 'Newest First';
-
-  @override
-  String get sortOldestFirst => 'Oldest First';
-
-  @override
-  String get searchChapterHint => 'Search chapter name or number...';
-
-  @override
-  String get noMatchingChapters => 'No matching chapters found';
-
-  @override
-  String get audioUpper => 'AUDIO';
-
-  @override
-  String get nextUpper => 'NEXT';
-
-  @override
-  String readingTimeRemaining(int minutes) {
-    return '$minutes min reading left';
-  }
-
-  @override
-  String get bookCompletedMessage => 'Book completed! 🎉';
-
-  @override
-  String get readingProgressUpper => 'READING PROGRESS';
-
-  @override
-  String reviewsCount(int count) {
-    return '$count reviews';
-  }
-
-  @override
-  String get rateAndReview => 'Rate & Review';
-
-  @override
-  String get rateAndReviewUpper => 'RATE & REVIEW';
-
-  @override
-  String get rateAndReviewDesc =>
-      'Share your thoughts about the story with readers.';
-
-  @override
-  String get writeReviewHint => 'Write your review here...';
-
-  @override
-  String get reviewSharedSuccess => 'Review shared successfully!';
-
-  @override
-  String get submitReviewUpper => 'SUBMIT REVIEW';
-
-  @override
-  String get reReadUpper => 'RE-READ';
-
-  @override
-  String continueFromChapter(int chapter, int pct) {
-    return 'CONTINUE FROM CH. $chapter ($pct%)';
-  }
-
-  @override
-  String get readersAlsoRead => 'Readers Also Read';
-
-  @override
-  String angelInvestorSuccess(String title) {
-    return 'Congratulations! You became the official Angel Investor of $title!';
-  }
-
-  @override
-  String get angelInvestorFailed =>
-      'Sponsorship could not be completed. You may have insufficient balance.';
-
-  @override
-  String get tierGold => 'Gold';
-
-  @override
-  String get perkPatronWall =>
-      'Permanent name on the \'Patron Wall\' of the story page';
-
-  @override
-  String get perkSecretEpilogue =>
-      'Access to author\'s exclusive \'Secret Epilogue / Behind the Scenes\'';
+  String get performansMetrikleri => 'MGA SUKAT NG PAGGANAP';
 
   @override
   String get perkPatronBadge =>
-      'Exclusive Patron Badge glowing in comments and profile';
+      'Exclusive Patron Badge na sumisikat sa mga komento at profile';
 
   @override
-  String becomePatronWithCoins(int coins) {
-    return 'Become a Patron with $coins Codex Coins';
+  String get perkPatronWall =>
+      'Permanent na pangalan sa \'Patron Wall\' ng story page';
+
+  @override
+  String get perkSecretEpilogue =>
+      'Pag-access sa eksklusibong \'Secret Epilogue / Behind the Scenes\' ng may-akda';
+
+  @override
+  String get personalityTraits => 'Mga Katangian ng Pagkatao';
+
+  @override
+  String get phenomenon => 'PENOMENA';
+
+  @override
+  String get photoDeleted => 'Na-delete ang larawan.';
+
+  @override
+  String get photoMessage => '📷 Larawan';
+
+  @override
+  String get photoMessage2 => '📸 Larawan';
+
+  @override
+  String get photoSent => '📸 Naipadala ang larawan';
+
+  @override
+  String photoUploadError(String error) {
+    return 'Photo upload error: $error';
   }
 
   @override
-  String get exploreSubtitle => 'Tuklasin ang mga kwento, uniberso at may-akda';
+  String get photosMax5 => 'Mga Larawan (Max 6)';
 
   @override
-  String get popularGenres => 'Mga Popular na Genre';
+  String get pickCategory => 'Pumili ng Kategorya';
 
   @override
-  String get genresCountSuffix => 'Genre';
+  String get pickClubStoryOptional => 'Pumili ng kuwento ng club (optional)';
 
   @override
-  String get curatedBadge => 'Pinili';
+  String get pickColor => 'Pumili ng Kulay';
 
   @override
-  String get topTenBadge => 'TOP 10';
+  String get pinDescription => 'Paglalarawan ng Lokasyon';
 
   @override
-  String get trendingRankBadge => 'TRENDING';
+  String get pinMessage => 'Pin message';
 
   @override
-  String get storyCountUnit => 'akda';
+  String get pinTitle => 'Pangalan ng Lokasyon';
 
   @override
-  String get codexOriginalBadge => 'CODEX ORIGINAL';
+  String pinnedBy(String senderName) {
+    return 'Na-pin ni $senderName';
+  }
 
   @override
-  String get newReleases => 'Mga Bagong Labas';
+  String get pinnedMessages => 'Mga Naka-pin na Mensahe';
 
   @override
-  String get popularAuthors => 'Mga Popular na May-akda';
+  String get pioneerBadge => 'Pioneer';
 
   @override
-  String get anonymousUser => 'Hindi kilala';
+  String get pioneerBadgeDesc => 'Maagang miyembro ng Codex';
 
   @override
-  String get newBadge => 'BAGO';
+  String platformHatasiMuzikE(Object e) {
+    return 'Error sa platform (musika): $e';
+  }
 
   @override
-  String get chapterDecisionPoll => 'POLL NG PAGPAPASYA SA DULO NG KABANATA';
+  String get platformIstatistikleri => 'Mga Istatistika ng Platform';
+
+  @override
+  String get platformKurallariKullanimKosullari =>
+      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
+
+  @override
+  String get platformKurallariKullanimKosullariVeGizlilik =>
+      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
+
+  @override
+  String get platformOzeti => 'BUOD NG PLATFORM';
+
+  @override
+  String get platformPayi30 => 'Bahagi ng Platform (30%)';
+
+  @override
+  String get platformRulesTermsPrivacy =>
+      'Mga panuntunan sa platform, tuntunin ng paggamit at mga patakaran sa privacy.';
+
+  @override
+  String platformfeeCoins(Object platformFee) {
+    return '-$platformFee Barya';
+  }
+
+  @override
+  String get playAgainDiff => 'Maglaro Muli gamit ang Iba\'t ibang Pagpipilian';
+
+  @override
+  String playerDisposeHatasiE(Object e) {
+    return 'Error sa pagtatapon ng manlalaro: $e';
+  }
+
+  @override
+  String get playlistNameHint =>
+      'Pangalan ng Listahan (Hal: Pinakamahusay na Kwentong Horror)';
+
+  @override
+  String get pleaseEnterChapterTitle => 'Pakilagay ang pamagat ng kabanata';
+
+  @override
+  String get pleaseLogin => 'Mangyaring mag-login.';
+
+  @override
+  String get pleaseRecordAudio => 'Mangyaring mag-record ng audio';
+
+  @override
+  String get pleaseSelectAChannel => 'Mangyaring pumili ng larawan ng channel';
+
+  @override
+  String get podcastAudioStudioHeader => 'Audio studio // rec';
+
+  @override
+  String podcastDefaultAudioTitle(String title) {
+    return 'Audio na kabanata: $title';
+  }
+
+  @override
+  String get podcastDefaultRecordingName => 'Pag-recording ng audio';
+
+  @override
+  String get podcastPauseAction => 'Pause';
+
+  @override
+  String get podcastRecBadge => 'REC';
+
+  @override
+  String get podcastStudio => 'Podcast studio ng podcast';
+
+  @override
+  String get podcastStudyosuHikayeniziSesli =>
+      'Ang Podcast Studio ay isang propesyonal na tool na nagbibigay-daan sa iyong i-record ang iyong kuwento gamit ang audio. Maaari kang mag-record ng audio, i-pause ito, magdagdag ng mga marker, ayusin ang bilis at i-edit ang iyong pag-record. Maaaring idagdag ang mga na-record na tunog sa mga bahagi ng iyong kuwento bilang pagsasalaysay ng boses.';
+
+  @override
+  String get podcastTarzi => 'istilo ng podcast';
+
+  @override
+  String get points => 'MGA PUNTOS';
+
+  @override
+  String get pollBadge => 'Poll';
 
   @override
   String get pollClosed => 'Nagsara na';
+
+  @override
+  String pollOptionNumbered(String number) {
+    return 'Opsion $number';
+  }
 
   @override
   String pollSubtitleDesc(int count) {
@@ -12605,109 +10069,10376 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get endOfChapterPollTitle =>
-      'Poll ng Pagpapasya / Hula sa Dulo ng Kabanata';
+  String get popularAuthors => 'Mga Popular na May-akda';
 
   @override
-  String get addEndOfChapterPoll => 'Magdagdag ng Poll sa Dulo ng Kabanata';
+  String get popularFeed => 'Popular feed';
 
   @override
-  String get endOfChapterPollDesc =>
-      'Maaaring bumoto ang mga mambabasa sa mga pagpipilian ng kwento sa dulo ng kabanata.';
+  String get popularGenres => 'Mga Popular na Genre';
+
+  @override
+  String get popularSearches => 'Mga Patok na Paghahanap';
+
+  @override
+  String get popularTags => 'Mga Sikat na Tag';
+
+  @override
+  String get popularTopics => 'Mga Popular na Paksa';
+
+  @override
+  String get popularTrend => 'SIKAT at NAG-TRENDING';
+
+  @override
+  String get populer => 'SIKAT';
+
+  @override
+  String populerAkisHatasiE(Object e) {
+    return 'Popular stream error: $e';
+  }
+
+  @override
+  String get populerVeTrend => 'Sikat at Trending';
+
+  @override
+  String get populerYazarlar => 'Mga sikat na May-akda';
+
+  @override
+  String get popupActionUrl => 'Link ng Aksyon (URL - Opsyonal)';
+
+  @override
+  String get popupActiveDays => 'Tagal ng Display';
+
+  @override
+  String get popupAllPlatforms => 'Lahat ng Platform';
+
+  @override
+  String get popupAnnouncements => 'Mga Popup na Anunsyo';
+
+  @override
+  String get popupAnnouncementsDesc =>
+      'Pamahalaan ang mga popup ng custom na anunsyo na ipinapakita sa mga user sa paglulunsad ng app at web.';
+
+  @override
+  String get popupAutoTranslateAll => 'Isalin sa Lahat ng Wika';
+
+  @override
+  String get popupAutoTranslateSuccess =>
+      '✨ Matagumpay na awtomatikong naisalin sa 13 wika! Suriin ang mga tab upang suriin.';
+
+  @override
+  String get popupButtonText => 'Teksto ng Pindutan';
+
+  @override
+  String get popupClicks => 'Mga pag-click';
+
+  @override
+  String get popupCtr => 'Ang click-through rate (ctr)';
+
+  @override
+  String get popupDeleteConfirm =>
+      'Sigurado ka bang gusto mong tanggalin ang anunsyo na ito?';
+
+  @override
+  String get popupImageUrl => 'URL ng Larawan ng Banner (Opsyonal)';
+
+  @override
+  String get popupInspectNow => 'Siyasatin Ngayon';
+
+  @override
+  String get popupMessage => 'Mensahe ng Anunsyo';
+
+  @override
+  String get popupNewUpdateUpper => 'Bagong update';
+
+  @override
+  String popupNewUpdateWithVersion(String version) {
+    return 'NEW UPDATE · v $version';
+  }
+
+  @override
+  String get popupNoAnnouncements =>
+      'Wala pang naidagdag na mga anunsyo ng popup.';
+
+  @override
+  String get popupOnlyMobile => 'Mobile lang';
+
+  @override
+  String get popupOnlyWeb => 'Lamang Web';
+
+  @override
+  String get popupPlatform => 'Target na Platform';
+
+  @override
+  String get popupPreview => 'Silipin';
+
+  @override
+  String get popupPreviewMode => 'Preview mode (admin test)';
+
+  @override
+  String get popupPublishNow => 'I-publish Ngayon';
+
+  @override
+  String get popupRemainingDays => 'Natitirang Tagal';
+
+  @override
+  String get popupResetStats => 'I-reset ang Mga Istatistika';
+
+  @override
+  String get popupResetStatsConfirm =>
+      'Sigurado ka bang gusto mong i-reset ang mga istatistikal na counter?';
+
+  @override
+  String get popupStatistics => 'Mga istatistika';
+
+  @override
+  String get popupStoreTestLabel => 'pagsubok sa tindahan:';
+
+  @override
+  String get popupTitle => 'Pamagat ng Anunsyo';
+
+  @override
+  String get popupUnlimited => 'Walang limitasyon / Walang Katiyakan';
+
+  @override
+  String get popupViews => 'Mga view';
+
+  @override
+  String get portuguese => 'Portuges';
+
+  @override
+  String get postSaved => 'Na-save ang post!';
+
+  @override
+  String get postUnsaved => 'Inalis ang post mula sa na-save.';
+
+  @override
+  String get postUpdated => 'Na-update ang post!';
+
+  @override
+  String get poweredByCodex => 'Pinapatakbo ng Codex';
+
+  @override
+  String get preferNotToSay => 'Mas piniling hindi sabihin';
+
+  @override
+  String get premium => 'Premium ang mga ito.';
+
+  @override
+  String get premiumActivated => 'Na-activate na ang premium membership! 🎉';
+
+  @override
+  String get premiumActive => 'AKTIVE';
+
+  @override
+  String get premiumActiveBody =>
+      'Matagumpay na na-activate ang iyong membership sa Codex Premium. Salamat!';
+
+  @override
+  String get premiumActiveTitle => 'Premium active!';
+
+  @override
+  String get premiumAvantajlari => 'Mga Premium na Benepisyo';
+
+  @override
+  String get premiumBenefit => 'Walang limitasyong pagbabasa at pagsusulat';
+
+  @override
+  String get premiumBenefits => 'Mga Premium na Benepisyo';
+
+  @override
+  String get premiumBolumlerUcretDuzenle =>
+      'Magtakda ng custom na kabanata at maramihang pag-unlock ng pagpepresyo';
+
+  @override
+  String get premiumCTA => 'Tingnan mo ito';
+
+  @override
+  String get premiumEserinizBulunmuyor => 'Wala kang Premium na Trabaho';
+
+  @override
+  String premiumExpiryDate(String date) {
+    return 'Mag-e-expire: $date';
+  }
+
+  @override
+  String get premiumFeatureBadge => 'Eksklusibong premium na badge';
+
+  @override
+  String get premiumFeatureMonthlyCoins => '45 Codex Coins bawat buwan';
+
+  @override
+  String get premiumFeatureNoAds => 'Karanasan na walang ad';
+
+  @override
+  String get premiumListening => 'Premium na Pakikinig';
+
+  @override
+  String get premiumMembership => 'Premium na membership';
+
+  @override
+  String get premiumOnly => 'Premium Lang';
+
+  @override
+  String premiumStatusCheckFailed(Object e) {
+    return 'Nabigo ang pagsusuri sa katayuan ng premium: $e';
+  }
+
+  @override
+  String get premiumSubscription => 'Codex premium';
+
+  @override
+  String get premiumSubscriptionProductNot =>
+      'Hindi nakita ang produktong premium na subscription';
+
+  @override
+  String get premiumUyeliginizAktif => 'Aktibo ang iyong premium membership!';
+
+  @override
+  String get premiumexpirydate => 'premiumExpiryDate';
+
+  @override
+  String get premiumprovider => 'premiumProvider';
+
+  @override
+  String get prevChapter => 'DATING KABANATA';
+
+  @override
+  String get previewAction => 'Silipin';
+
+  @override
+  String get price => 'Presyo';
+
+  @override
+  String priceCoinAy(String price) {
+    return '$price Barya/buwan';
+  }
+
+  @override
+  String priceCoinay(Object price) {
+    return '$price Coin/buwan';
+  }
+
+  @override
+  String get priceHint => 'Ang presyo (tl) (ex: 39.99)';
+
+  @override
+  String pricingApproxDiscountCoins(String price) {
+    return '${price}Coins ~';
+  }
+
+  @override
+  String pricingBulkDiscountBadge(String discount) {
+    return '$discount% bulk';
+  }
+
+  @override
+  String pricingCoinsLower(String price) {
+    return '${price}Coins';
+  }
+
+  @override
+  String pricingCoinsPerChapterBadge(String price) {
+    return '${price}COINS / CH';
+  }
+
+  @override
+  String pricingCoinsUpper(String price) {
+    return '${price}coins';
+  }
+
+  @override
+  String get pricingOriginalCatalog => 'Ang orihinal na katalogo';
+
+  @override
+  String get primaryColor => 'Pangunahing Kulay';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicyContent =>
+      'PATAKARAN SA PRIVACY AT PROTEKSYON SA DATA\nHuling Na-update: Disyembre 27, 2026\n\n1. PANIMULA\nAng Codex (\"Application\", \"Kami\"), ay nakatuon sa pagprotekta sa privacy ng aming mga user (\"User\", \"Ikaw\"). Ang Patakaran sa Privacy na ito ay nagpapaliwanag nang detalyado kung paano kinokolekta, pinoproseso, iniimbak, at ibinabahagi ang iyong personal na data kapag ginamit mo ang aming mobile application.\n\n2. NAKOLEKTA NG DATOS\nUpang maibigay at mapabuti ang aming mga serbisyo, kinokolekta namin ang mga sumusunod na uri ng data:\n\nA. Impormasyong Ibinibigay Mo:\n• Impormasyon ng Account: Email address, Username, Password (naka-encrypt), at Profile Photo na ibinigay habang nagpaparehistro.\n• Nilalaman ng User (UGC): Mga kwentong isinulat, mga aklat, nilalaman ng kabanata, mga komento, mga inline na komento, at mga listahan ng babasahin na ginawa.\n• Komunikasyon: Pakikipag-ugnayan sa aming team ng suporta.\n\nB. Awtomatikong Kinokolektang Impormasyon:\n• Impormasyon ng Device: Modelo ng device, bersyon ng operating system, mga natatanging identifier ng device (Device ID), IP address.\n• Data ng Paggamit: Tagal ng pagbabasa, mga page na tiningnan, mga pag-click, mga pakikipag-ugnayan, at in-app na navigation history.\n• Data ng Lokasyon: Maaaring gamitin ang pangkalahatang data ng lokasyon (antas ng bansa/lungsod) para sa analytics (walang tumpak na pagsubaybay sa GPS).\n\n3. LAYUNIN NG PAGGAMIT NG DATA\nGinagamit namin ang nakolektang data para sa mga sumusunod na layunin:\n• Paglalaan ng Serbisyo: Upang magbigay ng mga pangunahing tampok (pagbabasa/pagsusulat ng mga kuwento).\n• Pag-personalize: Upang magrekomenda ng mga aklat na angkop sa iyong mga interes at magpakita ng mga nauugnay na ad.\n• Seguridad: Upang maiwasan ang panloloko, i-block ang nilalamang spam, at i-secure ang access sa account.\n• Analytics: Upang sukatin ang pagganap ng application at ayusin ang mga bug.\n• Mga Legal na Obligasyon: Upang tumugon sa mga legal na kahilingan.\n\n4. THIRD-PARTY SERVICES & SHARING\nMaaaring ibahagi ang iyong data sa mga sumusunod na pinagkakatiwalaang third-party na service provider para sa pagpapatakbo ng application:\n\n• Google Firebase:\n  - Authentication: Para sa secure na identity authentication.\n  - Firestore at Storage: Upang iimbak ang iyong data at mga larawan sa cloud.\n  - Analytics: Upang masuri nang hindi nagpapakilala ang mga istatistika ng paggamit.\n  - Crashlytics: Upang suriin ang mga ulat ng pag-crash ng application.\n\n• Google AdMob:\n  - Gumagamit ng mga identifier ng device (Advertising ID) para maghatid ng mga personalized na ad sa app.\n\n5. SEGURIDAD NG DATA\nAng iyong data ay pinoprotektahan ng pamantayang pang-industriya na mga protocol ng seguridad (SSL/TLS encryption) at nakaimbak sa mga secure na server ng Firebase. Gayunpaman, walang pagpapadala sa internet ang matitiyak na 100% ligtas.\n\n6. PRIVACY NG MGA BATA\nAng aming aplikasyon ay hindi inilaan para sa mga batang wala pang 13 taong gulang. Kung matuklasan namin na sadyang nakolekta namin ang personal na data mula sa isang batang wala pang 13 taong gulang, tatanggalin namin ito kaagad.\n\n7. DATA DELETION (ACCOUNT DELETION)\nMaaaring permanenteng tanggalin ng mga user ang kanilang account at lahat ng personal na data anumang oras gamit ang opsyong \"Delete Account\" sa Mga Setting. Ang proseso ng pagtanggal ay hindi maibabalik, at lahat ng nilalaman (mga kwento, komento) ay tinanggal mula sa database o hindi nagpapakilala.\n\n8. CONTACT US\nKung mayroon kang mga tanong tungkol sa patakarang ito, mangyaring makipag-ugnayan sa amin:\nEmail: hello@codexstories.com';
+
+  @override
+  String get privacyPolicyTitle => 'Patakaran sa Privacy';
+
+  @override
+  String get privateList => 'Pribadong Listahan';
+
+  @override
+  String get proLabel => 'PRO';
+
+  @override
+  String get processing => 'Pinoproseso...';
+
+  @override
+  String get productNotFound => 'Hindi nahanap ang produkto.';
+
+  @override
+  String get profil => 'Profile';
+
+  @override
+  String get profilAyarlarDilBolumunden =>
+      'Maaari mong baguhin ang wika ng application sa pagitan ng Turkish, English o iba pang sinusuportahang wika sa seksyong Profile > Mga Setting > Wika.';
+
+  @override
+  String get profilAyarlarHesapYonetimi =>
+      'Maaari mong permanenteng tanggalin ang iyong account mula sa Profile > Mga Setting > Pamamahala ng Account. Kinakailangan ang pag-verify ng password para sa pagtanggal. Hindi na mababawi ang pagkilos na ito at permanenteng ide-delete ang lahat ng iyong kwento, komento, at data.';
+
+  @override
+  String get profilBasariylaTamamlandi =>
+      'Matagumpay na nakumpleto ang profile!';
+
+  @override
+  String get profilCodex => 'Profile -Codex';
+
+  @override
+  String get profilCodex1 => 'profile -Codex- profile -Codex';
+
+  @override
+  String get profilEkraninizda => 'Sa screen ng iyong profile';
+
+  @override
+  String get profilFotografi => 'Larawan sa Profile';
+
+  @override
+  String get profilFotografiGuncellendi => 'Na-update ang larawan sa profile!';
+
+  @override
+  String get profilFotografiSubtitle =>
+      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
+
+  @override
+  String profilResmiSecmeHatasi(Object e) {
+    return 'Error sa pagpili ng larawan sa profile: $e';
+  }
+
+  @override
+  String get profilSayfanizdanVeyaKesfet =>
+      'Maaari kang lumikha ng mga listahan ng pagbabasa mula sa iyong pahina ng profile o sa seksyong Mag-explore. Maaari kang maghanda ng mga pampakay na listahan at ibahagi ang mga ito sa ibang mga user (hal.';
+
+  @override
+  String profilYuklemeHatasiE(Object e) {
+    return 'Error sa paglo-load ng profile: $e';
+  }
+
+  @override
+  String get profildekiKanalAdi => 'Pangalan ng Channel sa Profile';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get profileDefaultName => 'Pangalan';
+
+  @override
+  String get profileInfoMissing =>
+      'Nawawala ang impormasyon ng profile. Error sa pagpaparehistro ng notification.';
+
+  @override
+  String profileInitErrorE(Object e) {
+    return 'Error sa profile init: $e';
+  }
+
+  @override
+  String get profilePhotoDesc =>
+      'Pabilog na avatar na lalabas sa iyong mga kwento at komento.';
+
+  @override
+  String get profilePhotoLabel => 'Larawan sa Profile';
+
+  @override
+  String get profileSavedSuccess => 'Profile saved successfully';
+
+  @override
+  String get profileTab => 'PRO FILE';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileUpdated => 'Matagumpay na na-update ang profile!';
+
+  @override
+  String
+      profilecheckwrapperDebugProviderdatacurrentuserproviderdatamappPprovideridtolist(
+          Object currentUser) {
+    return '🔍 ProfileCheckWrapper Debug: providerData=$currentUser?.providerData.map((p) => p.providerId).toList()';
+  }
+
+  @override
+  String profilecheckwrapperDebugUidcurrentuseruid(Object currentUser) {
+    return '🔍 ProfileCheckWrapper Debug: uid=$currentUser?.uid';
+  }
+
+  @override
+  String get profilecheckwrapperInitializationTimedOut =>
+      '⏳ ProfileCheckWrapper: initialization timed out after 15s';
+
+  @override
+  String get profileimageurl => 'profileImageUrl';
+
+  @override
+  String get profileimg => 'profileImg';
+
+  @override
+  String get profilepic => 'profilePic';
+
+  @override
+  String profilepiccurrentuserid(Object currentUserId) {
+    return 'profile_pic_$currentUserId';
+  }
+
+  @override
+  String get profilepicurl => 'profilePicUrl';
+
+  @override
+  String profilepicuserid(Object userId) {
+    return 'profile_pic_$userId';
+  }
+
+  @override
+  String get profiliGor => 'Tingnan ang Profile';
+
+  @override
+  String get profiliGoruntule => 'Tingnan ang Profile';
+
+  @override
+  String get profilimCodex => 'Aking Profile - Codex';
+
+  @override
+  String get profilinizdeVeYorumlarinizdaOzel =>
+      'Lumalabas ang espesyal na premium na badge sa iyong profile at mga komento.';
+
+  @override
+  String get profilinizinUstKismindaGorunecek =>
+      'Malaking larawan na lalabas sa itaas ng iyong profile. Inirerekomenda: 1500x500px';
+
+  @override
+  String get promoteToAdmin => 'I-promote sa Admin';
+
+  @override
+  String get providerTipFailed => 'Hindi ko kayang magpadala ng tip.';
+
+  @override
+  String get publicDomain => 'Pampublikong Domain';
+
+  @override
+  String get publicDomainDesc =>
+      'Ang gawaing ito ay walang mga paghihigpit sa copyright. Maaaring gamitin, baguhin, at ipamahagi ito ng sinuman.';
+
+  @override
+  String get publicList => 'Pampubliko';
+
+  @override
+  String get publish => 'I-publish';
+
+  @override
+  String get publishNow => 'I-publish Ngayon';
+
+  @override
+  String get publishNowDesc => 'Ang kabanata ay makikita kaagad.';
+
+  @override
+  String get publishToAddChapters =>
+      'I-PUBLISH MUNA ANG STORY PARA MAGDAGDAG NG MGA CHAPTER.';
+
+  @override
+  String get published => 'NA-publish';
+
+  @override
+  String get publishedANewChapter => 'naglathala ng bagong kabanata';
+
+  @override
+  String get publishedANewStory => 'naglathala ng bagong kwento';
+
+  @override
+  String get publishing => 'Pina-publish...';
+
+  @override
+  String get publishingOptions => 'Mga Opsyon sa Pag-publish';
+
+  @override
+  String get pulseAudioStoriesAndNarration => 'Mga Kwentong Audio at Salaysay';
+
+  @override
+  String get pulseInteractiveAndCoAuthored =>
+      'Interactive at Maramihang May-akda';
+
+  @override
+  String get pulseSixtyLanguagesLiterature => 'Panitikan sa 60 Wika';
+
+  @override
+  String get pulseWriterAndReaderClubs =>
+      'Mga Samahan ng Manunulat at Mambabasa';
+
+  @override
+  String get purchaseButton => 'Bumili';
+
+  @override
+  String purchaseBuyAll(int price) {
+    return 'Bilhin Lahat ($price coin)';
+  }
+
+  @override
+  String purchaseBuyAllConfirm(int price) {
+    return 'I-unlock ang lahat ng kabanata para sa $price na mga barya? (20% na diskwento!)';
+  }
+
+  @override
+  String get purchaseBuyAllDesc =>
+      'I-unlock ang lahat ng mga kabanata nang sabay-sabay';
+
+  @override
+  String get purchaseBuyAllTitle => 'Bilhin ang Lahat ng Kabanata';
+
+  @override
+  String get purchaseBuyBtn => 'BUMILI';
+
+  @override
+  String get purchaseSuccess => 'Na-unlock ang lahat ng mga kabanata! 🎉';
+
+  @override
+  String queryKesfetCodex(Object query) {
+    return '$query - Tuklasin - Codex';
+  }
+
+  @override
+  String get quickActions => 'Mabilis na Aksyon';
+
+  @override
+  String get quickLook => 'Mabilis na Tumingin';
+
+  @override
+  String get quickSearch => 'Mabilis na Paghahanap';
+
+  @override
+  String get quizAddCharsPrompt =>
+      'Magdagdag ng hindi bababa sa 2 character para sa mga resulta ng quiz.';
+
+  @override
+  String get quizAddPlusBtn => 'Magdagdag ng +';
+
+  @override
+  String get quizAddQuestionPlusBtn => '+ add question';
+
+  @override
+  String get quizAnswerOptionHint => 'Ang pagpipilian sa sagot...';
+
+  @override
+  String get quizCharPersonalityHint =>
+      'Ang maikling resulta ng personalidad na ipinapakita sa mga mambabasa...';
+
+  @override
+  String get quizCharRoleHint => 'Ang papel / archetype (hal. fearless leader)';
+
+  @override
+  String quizCharacterNumbered(String number) {
+    return 'Tauhan $number';
+  }
+
+  @override
+  String get quizCharactersSectionTitle => 'Mga character ng quiz';
+
+  @override
+  String get quizChatBtn => 'Chat';
+
+  @override
+  String get quizDesc => 'Kumuha ng pagsusulit sa personalidad!';
+
+  @override
+  String get quizHiddenFromReaders => 'Natago mula sa mga mambabasa';
+
+  @override
+  String get quizInvalidQuestionError =>
+      'Ang bawat tanong ay nangangailangan ng teksto at hindi bababa sa 2 na punong mga pagpipilian.';
+
+  @override
+  String quizMatchCharPrefix(String name) {
+    return 'Match: $name';
+  }
+
+  @override
+  String get quizNeedMin1QuestionError =>
+      'Magdagdag ng hindi bababa sa 1 tanong bago magbukas ng quiz sa mga mambabasa.';
+
+  @override
+  String get quizNeedMin2CharsError =>
+      'Magdagdag ng hindi bababa sa 2 character bago magbukas ng quiz sa mga mambabasa.';
+
+  @override
+  String get quizNewCharacterTitle => 'Bagong character quiz ng character';
+
+  @override
+  String get quizNotOpenYet =>
+      'Hindi pa naglikha at binuksan ng may-akda ang isang character quiz para sa kuwento na ito.';
+
+  @override
+  String get quizOpenToReaders => 'Bukas sa mga mambabasa';
+
+  @override
+  String quizOptionLetter(String letter) {
+    return 'Opsion $letter';
+  }
+
+  @override
+  String quizQuestionNumbered(String number) {
+    return 'Question $number';
+  }
+
+  @override
+  String get quizQuestionsSectionTitle => 'Mga tanong sa quiz';
+
+  @override
+  String get quizResultBioHint =>
+      'Resulta ng bio na ipinapakita sa mga nag-uugnay na mambabasa...';
+
+  @override
+  String quizSaveError(String error) {
+    return 'Error sa pag-save: $error';
+  }
+
+  @override
+  String get quizSavedDraftMsg =>
+      'Ang character quiz ay nai-save bilang draft.';
+
+  @override
+  String get quizSavedOpenMsg =>
+      'Ang character quiz na nai-save at binuksan sa mga mambabasa!';
+
+  @override
+  String get quizSavingBtn => 'Pag-iimbak ng...';
+
+  @override
+  String quizShareText(String name) {
+    return 'Nakakuha ako ng $name! Aling karakter ka? #Codex';
+  }
+
+  @override
+  String get quizTitle => 'Aling Character ka?';
+
+  @override
+  String get quizVisibilityHint =>
+      'Ang quiz ay nanatiling nakatago sa pahina ng kwento hanggang sa lumikha ka ng mga katanungan at i-enable ang switch na ito.';
+
+  @override
+  String get quizWriteQuestionHint =>
+      'Isulat ang tanong para sa iyong mga mambabasa...';
+
+  @override
+  String get quizYouAre => 'ikaw ay...';
+
+  @override
+  String get quote => 'Literary quote';
+
+  @override
+  String get quoteAuthor => 'Codex literary club';
+
+  @override
+  String get quoteCardTitle => 'quote card';
+
+  @override
+  String quoteCommentNotificationBody(String username, String comment) {
+    return '${username}commented on a quote: \"$comment\"';
+  }
+
+  @override
+  String quoteFromStory(String storyTitle) {
+    return 'Sipi mula kay $storyTitle...';
+  }
+
+  @override
+  String get quoteHint => 'Sumulat ng isang kapansin-pansing quote dito...';
+
+  @override
+  String get quoteSampleText =>
+      'Ang mga salita ay tulad ng mga bituin sa langit; nag-iisa sila ay nagsisiga, ngunit magkasama sila ay lumilikha ng isang uniberso.';
+
+  @override
+  String get quoteShare => 'Ibahagi';
+
+  @override
+  String get quoteShared => 'Ibinahagi ang quote!';
+
+  @override
+  String get quoteStory => 'Whisper ng mga bituin';
+
+  @override
+  String get quoteStudioShareBtn => 'Ibahagi';
+
+  @override
+  String get quoteStudioTitle => 'Studio ng Sipi';
+
+  @override
+  String get quoteSubtitle => 'Ibahagi sa komento';
+
+  @override
+  String get quoteTeaserTextTitle => '2. Quote at Teaser Text';
+
+  @override
+  String get quoteTemplateDustyRose => 'Dusty rose';
+
+  @override
+  String get quoteTemplateParchment => 'Paglagay ng papel sa papel';
+
+  @override
+  String get quotedLabel => 'Sinipi';
+
+  @override
+  String get rankColumn => 'Ranggo';
+
+  @override
+  String get rateAndReview => 'Rate & review';
+
+  @override
+  String get rateAndReviewDesc =>
+      'Ibahagi ang iyong mga iniisip tungkol sa kuwento sa mga mambabasa.';
+
+  @override
+  String get rateAndReviewUpper => 'Rate & review';
+
+  @override
+  String get ratingUpper => 'RATING';
+
+  @override
+  String rawcoinsearnedCoins(Object rawCoinsEarned) {
+    return '$rawCoinsEarned Barya';
+  }
+
+  @override
+  String get reReadUpper => 'BASAHIN MULI';
+
+  @override
+  String get reactionsLabel => 'Mga reaksyon';
+
+  @override
+  String get readAction => 'Basahin';
+
+  @override
+  String get readButton => 'BASAHIN';
+
+  @override
+  String get readDuration => 'DURATION NG PAGBASA';
+
+  @override
+  String get readMore => 'Magbasa nang higit pa';
+
+  @override
+  String get readNow => 'BASAHIN MO NA';
+
+  @override
+  String get readerLevelBookworm => 'Palabasa';
+
+  @override
+  String get readerLevelDiamond => 'Diamond';
+
+  @override
+  String get readerLevelGold => 'Ang Gold tier ay Gold tier.';
+
+  @override
+  String get readerLevelLegend => 'Ang pagbabasa ng kuwento';
+
+  @override
+  String get readerLevelMythic => 'Mythic rank';
+
+  @override
+  String readerLevelNextXp(String level, String xp) {
+    return 'Next: $level(${xp}XP)';
+  }
+
+  @override
+  String get readerLevelNovice => 'Beginner novice ang mga ito';
+
+  @override
+  String get readerLevelPlatinum => 'Platinum tier';
+
+  @override
+  String get readerLevelReader => 'Avid reader';
+
+  @override
+  String get readerLevelScholar => 'Literary scholar';
+
+  @override
+  String get readerLevelSilver => 'Ang Silver tier';
+
+  @override
+  String get readerRetention => 'Pagpapanatili ng Mambabasa';
+
+  @override
+  String get readersAlsoRead => 'Ang mga mambabasa ay nagbabasa din ng';
+
+  @override
+  String get readingBuddy => 'Nagbabasa Buddy';
+
+  @override
+  String get readingChallenges => 'Mga Hamon sa Pagbasa';
+
+  @override
+  String get readingChallengesDesc =>
+      'Itakda ang iyong mga layunin sa pagbabasa';
+
+  @override
+  String get readingConsistency => 'Consistency sa Pagbasa';
+
+  @override
+  String get readingDataDesc =>
+      'Lalabas ang graph habang binabasa ng mga mambabasa ang mga kabanata.';
+
+  @override
+  String get readingHistory => 'Kasaysayan ng Pagbasa';
+
+  @override
+  String get readingList => 'LISTAHAN NG PAGBASA';
+
+  @override
+  String get readingListCreated => 'Nagawa ang listahan ng babasahin';
+
+  @override
+  String get readingListDeleted => 'Tinanggal ang listahan ng babasahin';
+
+  @override
+  String readingListShareMessage(String listName, int count) {
+    return 'Tingnan ang listahan ng babasahin na \'$listName\' na ginawa ko sa Codex! May $count magagandang kuwento rito.';
+  }
+
+  @override
+  String readingListShareSubject(String listName) {
+    return 'Aking Codex Reading List: $listName';
+  }
+
+  @override
+  String get readingLists => 'MGA KOLEKSYON';
+
+  @override
+  String get readingLoginRequired =>
+      'Mangyaring mag-sign in upang basahin ang mga kuwento at kabanata sa Codex.';
+
+  @override
+  String get readingProgressUpper => 'Pagbabasa ng pag-unlad';
+
+  @override
+  String get readingStats => 'PAGBASA STATS';
+
+  @override
+  String get readingTime => 'min basahin';
+
+  @override
+  String readingTimeRemaining(int minutes) {
+    return '${minutes}min reading left';
+  }
+
+  @override
+  String get readingTtsNotLoaded =>
+      'Ang teksto ng kabanata ay pa rin nag-load.';
+
+  @override
+  String get readsCountSuffix => 'Nagbabasa';
+
+  @override
+  String get ready => 'handa na';
+
+  @override
+  String get readyToExploreWorld =>
+      'Handa nang galugarin ang mga bagong mundo?';
+
+  @override
+  String get readyToRecord => 'Handa nang i-record';
+
+  @override
+  String get readyToRecordLabel => 'Handa nang i-record';
+
+  @override
+  String get realReadingStats =>
+      'Mga istatistika ng totoong pagbasa ayon sa kabanata';
+
+  @override
+  String get reason => 'Dahilan...';
+
+  @override
+  String reasonCommonBooks(String books) {
+    return 'Mga karaniwang libro: $books';
+  }
+
+  @override
+  String reasonCommonGenres(String genres) {
+    return 'Mga karaniwang genres: $genres';
+  }
+
+  @override
+  String get reasonNewDiscovery => 'Maghanap ng bagong tao';
+
+  @override
+  String get reasonReadingSameBook => 'Pagbabasa ng parehong libro';
+
+  @override
+  String get reasonSameFavBook => 'Ang parehong paboritong libro!';
+
+  @override
+  String get recapUnderstood => 'Nakakuha ako nito, naaalala ko';
+
+  @override
+  String get recommendationsForYou => 'Mga Rekomendasyon para sa Iyo';
+
+  @override
+  String get recordAudio => 'Mag-record bilang audio';
+
+  @override
+  String get recordLabel => 'Itala';
+
+  @override
+  String get recordToCreateStory => 'Mag-record para makabuo ng kwento';
+
+  @override
+  String get recording => 'Pagre-record';
+
+  @override
+  String get recordingCompleteLabel => 'Kumpleto na ang pagre-record';
+
+  @override
+  String get recordingStatusLabel => 'Nagre-record...';
+
+  @override
+  String get reenviarEmailDeVerificaco => 'I-resend ang email ng verification';
+
+  @override
+  String registrationRank(int rank) {
+    return 'Ranggo ng Pagpaparehistro: $rank';
+  }
+
+  @override
+  String get reject => 'Tanggihan';
+
+  @override
+  String get reklamAyarlariniKaydet => 'I-save ang Mga Setting ng Ad';
+
+  @override
+  String get reklamKoduHint =>
+      'I-paste ang iyong <script>...</script> o <ins class=\'adsbygoogle\'>...</ins> code dito';
+
+  @override
+  String get reklamKoduHtmlScript =>
+      'Ang code ng ad (html / script / Google adsense)';
+
+  @override
+  String get reklamYonetimi => 'Pamamahala ng Ad';
+
+  @override
+  String get reklamYonetimiAciklama =>
+      'I-configure ang mga puwang ng ad at sponsor sa buong website.';
+
+  @override
+  String get reklamlariEtkinlestir => 'Paganahin ang Mga Ad';
+
+  @override
+  String get reklamlariEtkinlestirAciklama =>
+      'Pinapagana ang native at script na mga placement ng ad sa buong website.';
+
+  @override
+  String get reklamsizDeneyimOzelBolumler =>
+      'Mag-upgrade para sa karanasang walang ad, mga eksklusibong episode at higit pa.';
+
+  @override
+  String get relatedTo => 'Kaugnay Sa';
+
+  @override
+  String get relationAlly => '🤝 Kakampi';
+
+  @override
+  String get relationBetrayal => '💔 Pagkakanulo';
+
+  @override
+  String get relationDescription => 'Paglalarawan';
+
+  @override
+  String get relationDirection => 'Direksyon';
+
+  @override
+  String get relationEnemy => '⚔️ Kaaway';
+
+  @override
+  String get relationFamily => '👨‍👩‍👧 Pamilya';
+
+  @override
+  String get relationLabelHint => 'hal. Anak, Anak, Asawa, Apo...';
+
+  @override
+  String get relationLabelTitle => 'Relasyon';
+
+  @override
+  String get relationMapTab => 'Mapa ng Relasyon';
+
+  @override
+  String get relationMentor => 'Mentor';
+
+  @override
+  String get relationMysterious => '❓ Mahiwaga';
+
+  @override
+  String get relationNetworkView => 'Relasyon Network';
+
+  @override
+  String get relationPolitical => '🏛️ Pulitika';
+
+  @override
+  String get relationRival => '🔥 Karibal';
+
+  @override
+  String get relationRomantic => '❤️ Romantiko';
+
+  @override
+  String get relationServant => '🛡️ Lingkod';
+
+  @override
+  String get relationStrength => 'Lakas ng Relasyon';
+
+  @override
+  String get relationTreeView => 'Family tree';
+
+  @override
+  String get relationType => 'Uri';
+
+  @override
+  String get relationsTab => 'Relasyon';
+
+  @override
+  String get remove => 'Alisin';
+
+  @override
+  String get removeAdsDescription => 'Get Premium to remove ads!';
+
+  @override
+  String get removedFromCollection => 'Inalis sa koleksyon';
+
+  @override
+  String get removedFromFeatured => 'INALIS ANG LIBRO SA SHOWCASE!';
+
+  @override
+  String get removedFromLibrary => 'Inalis sa Library.';
+
+  @override
+  String get removedFromPlaylist => 'Inalis sa listahan';
+
+  @override
+  String get repairsRecordOrderData =>
+      'Ang pag-aayos ay nagse-save ng data ng sequence.';
+
+  @override
+  String get repliedToYourLine => 'sinagot sa iyong linya';
+
+  @override
+  String get repliedToYourPost => 'nag-reply sa iyong post';
+
+  @override
+  String get reply => 'Sumagot';
+
+  @override
+  String get replyMessage => 'Sumagot';
+
+  @override
+  String get replySent => 'Ipinadala ang tugon!';
+
+  @override
+  String replyingTo(String userName) {
+    return 'Sumasagot sa $userName';
+  }
+
+  @override
+  String get report => 'Ulat';
+
+  @override
+  String get reportPost => 'Ulat';
+
+  @override
+  String get reportReason => 'Iulat ang dahilan...';
+
+  @override
+  String get reportReasonDesc => 'Mangyaring sabihin ang iyong dahilan:';
+
+  @override
+  String get reportSent => 'Ipinadala ang ulat.';
+
+  @override
+  String get reportUser => 'Iulat ang User';
+
+  @override
+  String get repost => 'I-repost';
+
+  @override
+  String get reposted => 'Na-repost';
+
+  @override
+  String get repostedYourPost => 'ni-repost ang iyong post';
+
+  @override
+  String get requestReceived => 'Natanggap ang kahilingan sa withdrawal!';
+
+  @override
+  String get requestRejected => 'Rejected ang Request';
+
+  @override
+  String get requestVerification => 'HUMILING NG VERIFICATION';
+
+  @override
+  String get requests => 'Mga kahilingan';
+
+  @override
+  String get required => 'Kinakailangan';
+
+  @override
+  String get requiredField => 'Kinakailangan ang field na ito';
+
+  @override
+  String get rerecord => 'Rerecord';
+
+  @override
+  String get rerecordLabel => 'Re-record';
+
+  @override
+  String reservedUsernameReclaimNote(String username) {
+    return 'Tandaan: Maaari mo pa ring makuha ang \' $username\' sa ngayon.';
+  }
+
+  @override
+  String get reset => 'I-reset';
+
+  @override
+  String get resetHistory => 'I-reset ang Kasaysayan';
+
+  @override
+  String get resetHistoryRetry => 'I-reset ang Kasaysayan at Subukang Muli';
+
+  @override
+  String get resetToDefault => 'I-reset SA DEFAULT';
+
+  @override
+  String get restorePurchases => 'Ibalik ang Mga Pagbili';
+
+  @override
+  String restorePurchasesFailed(String error) {
+    return 'Hindi na nakapag-recover ng mga pagbili: $error';
+  }
+
+  @override
+  String get restoreThisVersion => 'Ibalik ang bersyon na ito';
+
+  @override
+  String get restoreVersionDialogDesc =>
+      'Ang teksto ng editor ay gagantian ng bersyon na ito. Hindi ito nai-publish; i-save kapag handa ka. ang pagbabago ay pinapanatili bilang isang bagong bersyon upang maibabalik ito.';
+
+  @override
+  String get restoreVersionDialogTitle => 'Ibalik ang bersyon na ito?';
+
+  @override
+  String get resume => 'Ipagpatuloy';
+
+  @override
+  String get retention => 'Pagpapanatili';
+
+  @override
+  String revenueTipYourConversion(Object conversionRate) {
+    return 'Revenue Tip: Your conversion rate is $conversionRate.toStringAsFixed(1)%! Consider adjusting chapter pricing from 5 to 8 Coins to boost net income by nearly 60%.';
+  }
+
+  @override
+  String get reverb => 'Reverb';
+
+  @override
+  String get reviewRecording => 'Pagre-record ng Review';
+
+  @override
+  String get reviewSharedSuccess =>
+      'Ang pagsusuri ay pinagbahagi nang matagumpay!';
+
+  @override
+  String reviewsCount(int count) {
+    return '${count}reviews';
+  }
+
+  @override
+  String get riskliTerkNoktasi => 'Risky abandonment point';
+
+  @override
+  String get roadmap => 'Roadmap';
+
+  @override
+  String get romanVeyaOykuKurgusu => 'Gumawa ng nobela o maikling kwento';
+
+  @override
+  String get romanVeyaOykuKurgusuOlusturun =>
+      'Gumawa ng nobela o kwentong kathang-isip';
+
+  @override
+  String get roomCapacity => 'Kapasidad ng Kwarto';
+
+  @override
+  String get roomFull => 'Puno ang Kwarto';
+
+  @override
+  String get roomManagement => 'PAMAMAHALA NG KWARTO';
+
+  @override
+  String get roomName => 'Pangalan ng Kwarto';
+
+  @override
+  String get rooms => 'Mga silid';
+
+  @override
+  String routeTo(String target) {
+    return 'Target: $target';
+  }
+
+  @override
+  String get rules => 'Mga Panuntunan ng Komunidad';
+
+  @override
+  String get rusca => 'Russian (Russian)';
+
+  @override
+  String get ruscaRu => '(ru) Russian';
+
+  @override
+  String get russian => 'Ruso';
+
+  @override
+  String get ruyalarindaNeGorursun => 'Ano ang nakikita mo sa iyong panaginip?';
+
+  @override
+  String get saatOnce => 'oras ang nakalipas';
+
+  @override
+  String get saatSuffix => 'h';
+
+  @override
+  String get sadeceAbonelerIcin => 'Para sa mga Subscriber Lang';
+
+  @override
+  String get sagUstMenudekiCekmece =>
+      'Mula sa menu ng drawer sa kanang tuktok na menu';
+
+  @override
+  String get sagUstMenudekiCekmece1 =>
+      'Maaari kang lumipat sa pagitan ng Night Mode at Day Mode gamit ang theme toggle switch mula sa drawer menu sa kanang itaas na menu.';
+
+  @override
+  String get sales => 'BENTA';
+
+  @override
+  String get salesHeader => 'Ibenta ang mga ito sa pagbebenta.';
+
+  @override
+  String get sameBookReason => 'Nagbabasa ng Parehong Aklat 📖';
+
+  @override
+  String get sanaAnlatmamGerekenBuyuk =>
+      'May malaking sikreto akong sasabihin sayo... 🤫';
+
+  @override
+  String get satinAlAction => 'BUMILI';
+
+  @override
+  String satinAlmalarGeriYuklenemedi(Object e) {
+    return 'Hindi maibalik ang mga binili: $e';
+  }
+
+  @override
+  String get satinAlmalarGeriYukleniyor => 'Nire-restore ang mga binili...';
+
+  @override
+  String get satirAraligi => 'Ang line spacing';
+
+  @override
+  String get satis => 'BENTA';
+
+  @override
+  String get satisRaporlari => 'Mga Ulat sa Pagbebenta';
+
+  @override
+  String get satislar => 'BENTA';
+
+  @override
+  String get satodakiGizliKapiyiAcsin =>
+      'Hayaang buksan niya ang sikretong pinto sa kastilyo';
+
+  @override
+  String get savastaHangiSilahiSecersin =>
+      'Aling armas ang pipiliin mo sa labanan?';
+
+  @override
+  String get save => 'I-save';
+
+  @override
+  String get saveChanges => 'I-save ang Mga Pagbabago';
+
+  @override
+  String get saveComment => 'I-save ang Komento';
+
+  @override
+  String get saveVoiceNote => 'I-save ang Voice Note';
+
+  @override
+  String get saved => 'Nai-save';
+
+  @override
+  String get savedTeasersSubtitle => 'Ang iyong mga naka-save na post';
+
+  @override
+  String get savedUpper => 'BINAGALA';
+
+  @override
+  String get saving => 'NAGTITIPON...';
+
+  @override
+  String get sceneCharacters => 'Mga Tauhan sa Eksena';
+
+  @override
+  String get sceneCharactersHint => 'Hal: Ahmed, Ayse...';
+
+  @override
+  String get sceneCreator => 'Tagalikha ng Eksena';
+
+  @override
+  String get sceneTopic => 'Eksena Paksa / Pangyayari';
+
+  @override
+  String get sceneTopicHint =>
+      'Hal: Nakahanap si Ahmed ng isang lumang dibdib...';
+
+  @override
+  String get schedulePublish => 'Mag-iskedyul ng Pag-publish';
+
+  @override
+  String get schedulePublishDesc => 'Mag-scroll upang pumili ng petsa at oras.';
+
+  @override
+  String get scheduled => 'Naka-iskedyul';
+
+  @override
+  String get scopeAnalysis => 'PAGSUSURI SA SAKLAW';
+
+  @override
+  String get scoreColumn => 'Puntos';
+
+  @override
+  String get script => 'Pagbabasa ng script';
+
+  @override
+  String get scriptReading => 'Nagbabasa';
+
+  @override
+  String get scriptWriting => 'Pagsusulat';
+
+  @override
+  String get scriptWritingHint => 'Pahiwatig sa Pagsulat ng Iskrip';
+
+  @override
+  String scrollspeedtostringasfixed1xHiz(Object scrollSpeed) {
+    return '$scrollSpeed.toStringAsFixed(1)x Speed';
+  }
+
+  @override
+  String get sdedidiyesordubagirdifisildadisoyledisw =>
+      '»]\\s*(?:sabi|tanong niya|sigaw|pabulong|sabi)\\s+(\\w+)';
+
+  @override
+  String get search => 'Maghanap';
+
+  @override
+  String get searchBook => 'Maghanap ng libro...';
+
+  @override
+  String get searchBookTitle => 'HANAPIN ANG PAMAGAT NG AKLAT...';
+
+  @override
+  String get searchByUsername => 'Maghanap sa pamamagitan ng username...';
+
+  @override
+  String get searchChannels => 'Maghanap ng Mga Channel';
+
+  @override
+  String get searchChapterHint =>
+      'Maghanap ng pangalan o numero ng kabanata...';
+
+  @override
+  String get searchChaptersTooltip => 'Mga kabanata ng paghahanap';
+
+  @override
+  String get searchChats => 'Maghanap ng mga chat o user...';
+
+  @override
+  String get searchDiscussionsHint => 'Maghanap ng mga talakayan...';
+
+  @override
+  String get searchForUsers => 'Mag-type para maghanap ng mga user...';
+
+  @override
+  String get searchFormatTextLabel => 'Text';
+
+  @override
+  String get searchFriend => 'Maghanap ng mga kaibigan...';
+
+  @override
+  String get searchHint => 'Maghanap ng libro, paksa o tag...';
+
+  @override
+  String get searchInStories => 'Maghanap sa mga kwento...';
+
+  @override
+  String get searchMembers => 'Maghanap ng mga Miyembro';
+
+  @override
+  String get searchMembers1 => 'Maghanap ng mga miyembro';
+
+  @override
+  String get searchMessagesHint => 'Maghanap sa mga mensahe...';
+
+  @override
+  String get searchNameOrEmail => 'HANAPIN ANG PANGALAN O EMAIL';
+
+  @override
+  String get searchPlaceholder => 'Maghanap ng libro o may-akda...';
+
+  @override
+  String get searchUser => 'Maghanap ng user...';
+
+  @override
+  String get searchUserHint => 'Maghanap gamit ang username...';
+
+  @override
+  String get searchWord => 'Maghanap ng Salita';
+
+  @override
+  String get secenegineTiklayarakOkudugunuzTum =>
+      'Sa pamamagitan ng pag-click sa , makikita mo ang lahat ng kwentong nabasa mo, ang huling episode na iyong iniwan at ang oras ng iyong pagbabasa.';
+
+  @override
+  String get seceneginiKullaninAlintinizHikaye =>
+      'Gamitin ang opsyon. Gagawin ang iyong quote bilang isang naka-istilong visual na may cover ng kuwento at maaari mo itong ibahagi sa social media.';
+
+  @override
+  String get seceneginiKullaninEngellediginizKullanicilar =>
+      'Gamitin ang opsyon. Ang mga user na iyong na-block ay maaaring pamahalaan sa Mga Setting > Mga Naka-block na User.';
+
+  @override
+  String get secenekA => 'Pagpipilian A';
+
+  @override
+  String get secenekB => 'Pagpipilian B';
+
+  @override
+  String get secenekEklenmemisYolKesik =>
+      'Walang Idinagdag na Opsyon (Dead End)';
+
+  @override
+  String get secenekI1Orn => 'Opsyon i + 1 (Hal: Lumipat pakaliwa)';
+
+  @override
+  String get secki => 'PAGPILI';
+
+  @override
+  String get seckinIcerik => 'Premium na Nilalaman';
+
+  @override
+  String get second => 'sec sec';
+
+  @override
+  String get secretReaderFallback => 'Sekreto na mambabasa';
+
+  @override
+  String get secureAuthNote =>
+      'Ligtas at naka-encrypt na pag-login • Protektado ang iyong privacy';
+
+  @override
+  String get securityCheck => 'PAGSUSURI NG SEGURIDAD';
+
+  @override
+  String get seeAll => 'Tingnan Lahat';
+
+  @override
+  String get seederSuccess => 'Matagumpay na nalikha ang data ng pagsubok!';
+
+  @override
+  String get seederWarning =>
+      'Magdaragdag ito ng 50 user at daan-daang kwento sa database. Magpatuloy?';
+
+  @override
+  String get seftali => 'Peach';
+
+  @override
+  String get sehirDagilimi => '🏙️ PAMAMAGITAN NG LUNGSOD';
+
+  @override
+  String get sehirVeUlkeDagilimi => '🏙️ PAMAMAGITAN NG LUNGSOD AT BANSA';
+
+  @override
+  String get sekmeBulunamadi => 'Hindi nahanap ang tab';
+
+  @override
+  String get select => 'Pumili';
+
+  @override
+  String get selectCategory => 'PUMILI NG KATEGORYA';
+
+  @override
+  String get selectCategorySingle => 'PUMILI NG KATEGORYA (1 LANG)';
+
+  @override
+  String get selectCharacter => 'Piliin ang Character';
+
+  @override
+  String get selectChatToStart =>
+      'Pumili ng isang pag-uusap mula sa listahan upang simulan ang pakikipag-chat.';
+
+  @override
+  String get selectColor => 'Piliin ang Kulay';
+
+  @override
+  String get selectCover => 'PUMILI NG COVER';
+
+  @override
+  String get selectDate => 'Piliin ang Petsa';
+
+  @override
+  String get selectDuration => 'Piliin ang tagal';
+
+  @override
+  String get selectFeedbackType => 'Pumili ng uri ng feedback';
+
+  @override
+  String get selectGift => 'Piliin ang Regalo';
+
+  @override
+  String get selectHint => 'Pumili...';
+
+  @override
+  String get selectMembers => 'Pumili ng Mga Miyembro';
+
+  @override
+  String get selectNarration => 'Piliin ang Narration';
+
+  @override
+  String get selectNone => 'Wala (Root Ancestor)';
+
+  @override
+  String get selectStory => 'Piliin ang Kwento';
+
+  @override
+  String get selectStoryOptional => '1. Piliin ang Kwento (Opsyonal)';
+
+  @override
+  String get selectTargetNode => 'Piliin ang Target na Node';
+
+  @override
+  String get selectTextFirst => 'Pumili muna ng text';
+
+  @override
+  String get selectTextToShare => 'Pumili ng text na ibabahagi';
+
+  @override
+  String get selected => 'Napili';
+
+  @override
+  String selectedcategorystorieslengthSonuc(
+      Object selectedCategory, Object stories) {
+    return '$selectedCategory ($stories.length Result)';
+  }
+
+  @override
+  String selectedcollectionslengthKoleksiyonaEkle(Object selectedCollections) {
+    return '$selectedCollections.length Add to Collection';
+  }
+
+  @override
+  String selectedcollectionslengthKoleksiyonaEklendi(
+      Object selectedCollections) {
+    return '$selectedCollections.length added to collection';
+  }
+
+  @override
+  String selectedgiftcostCoin(Object selectedGift) {
+    return '$selectedGift!.cost Coin';
+  }
+
+  @override
+  String selectedlanguageVitrindekiKitapSayisi(String lang, int count) {
+    return '$lang Showcase: $count/ 5';
+  }
+
+  @override
+  String get sen => 'Ikaw';
+
+  @override
+  String get send => 'Ipadala';
+
+  @override
+  String get sendAction => 'IPADALA';
+
+  @override
+  String get sendApplication => 'Isumite ang APPLICATION';
+
+  @override
+  String get sendFeedback => 'Magpadala ng Feedback';
+
+  @override
+  String get sendGift => 'Magpadala ng Regalo';
+
+  @override
+  String get sendMessage => 'Ipadala bilang Mensahe';
+
+  @override
+  String get sendTip => 'Magpadala ng Tip';
+
+  @override
+  String get sendToFriend => 'Ipadala sa Kaibigan';
+
+  @override
+  String get sending => 'Nagpadala ng...';
+
+  @override
+  String get sendsDecoratedNotificationsByLang =>
+      'Nagpapadala ito ng mga notification ng emoji flower ayon sa wika ng device ng mga user.';
+
+  @override
+  String get sendsNotificationToAllUsers =>
+      'Nagpapadala ng notification sa lahat ng user.';
+
+  @override
+  String get seniEnIyiTanimlayan =>
+      'Aling feature ang pinakamahusay na tumutukoy sa iyo?';
+
+  @override
+  String get seninleEtkilesimeGecti => 'nakipag-ugnayan sa iyo';
+
+  @override
+  String sentTo(String name) {
+    return 'Ipinadala sa $name';
+  }
+
+  @override
+  String get sentYouAGift => 'Nagpadala sa iyo ng isang regalo';
+
+  @override
+  String get sepiaTheme => 'Sepia';
+
+  @override
+  String get serifFont => 'Serif';
+
+  @override
+  String get sesDosyasiBasariylaYuklendi =>
+      'Matagumpay na na-upload ang audio file.';
+
+  @override
+  String get sesDosyasiSecilirkenHata => 'Error sa pagpili ng audio file';
+
+  @override
+  String get sesEsleme => 'Voice matching ang mga ito';
+
+  @override
+  String get sesEslemeleriKaydedildi => 'Nai-record ang mga voice match!';
+
+  @override
+  String get sesNetlestirme => 'Paglilinaw ng Boses';
+
+  @override
+  String get sesiTakipEt => 'sundin ang boses';
+
+  @override
+  String get sesli => 'MALIGAY';
+
+  @override
+  String get sesliAnlatimaSahipBolumlerde =>
+      'Sa mga kabanata na may audio narration, magbubukas ang isang premium na audio player. Nag-aalok ito ng mga feature tulad ng karaoke-style na text tracking, equalizer, bookmark, speed control, sleep timer at mga download.';
+
+  @override
+  String sesliBolumChaptertitle(Object chapterTitle) {
+    return 'Episode ng Audio: $chapterTitle ??';
+  }
+
+  @override
+  String sesliBolumtitlecontrollertextformattedtime(
+      Object formattedTime, Object titleController) {
+    return 'Audio Section: $titleController.text ($formattedTime)';
+  }
+
+  @override
+  String get sesliHikayeler => 'Mga Kwentong Audio';
+
+  @override
+  String get sesliHikayelerAnlatilar => '🎙️ Mga Audio na Kwento at Salaysay';
+
+  @override
+  String sesliNotYuklemeHatasi(Object e) {
+    return 'Error sa pag-upload ng voice memo: $e';
+  }
+
+  @override
+  String get sesliOkumaTts => 'Basahin nang malakas (TTS)';
+
+  @override
+  String get sessizOdadakiOkurlarlaSenkronize =>
+      'Mahina na ulan at lofi na ritmo na kasabay ng mga mambabasa sa tahimik na silid';
+
+  @override
+  String get sessizOkumaOdasiSilent => 'Silent reading room (silent lounge)';
+
+  @override
+  String get setCoverPic => 'Itakda ang Cover Picture';
+
+  @override
+  String get setProfilePic => 'Itakda ang Larawan sa Profile';
+
+  @override
+  String get settings => 'MGA SETTING';
+
+  @override
+  String get settingsDeleteReauthApple =>
+      'Pamatud-i ang iyong Apple ID upang permanenteng tanggalin ang iyong account.';
+
+  @override
+  String get settingsDeleteReauthGoogle =>
+      'Papatunayan ang iyong Google account upang permanenteng tanggalin ang iyong account.';
+
+  @override
+  String get settingsDeleteStoreNote =>
+      'Tandaan: Kung mayroon kang aktibong App Store o Google Play subscription, ang pag-delete ng iyong account ay hindi awtomatikong mag-cancel nito.';
+
+  @override
+  String get settingsLibrary => 'Aklatan';
+
+  @override
+  String settingsVerificationDeleteFailed(String error) {
+    return 'Nagkapakyas ang pag-verify o pag-delete: $error';
+  }
+
+  @override
+  String get sevdiginizYazarlariDesteklemekIcin =>
+      'Maaari kang mag-subscribe sa iyong mga paboritong manunulat upang suportahan sila.';
+
+  @override
+  String get sevdikleriyleHuzurluBirYasamla =>
+      'Isang mapayapang buhay kasama ang mga mahal sa buhay';
+
+  @override
+  String get seviyeAtladin => 'NAG LEVEL UP KA! 🎉';
+
+  @override
+  String get share => 'Ibahagi';
+
+  @override
+  String get shareApp => 'Ibahagi ang App';
+
+  @override
+  String get shareAppText =>
+      'Tumuklas ng mga kuwento, nobela, interactive at audio fiction sa 60 wika sa Codex! Magbasa at magsulat sa https://codexstories.com';
+
+  @override
+  String get shareAsDiscussionDescription =>
+      'Ibahagi bilang isang post sa mga talakayan';
+
+  @override
+  String get shareAsImage => 'Ibahagi bilang Larawan';
+
+  @override
+  String get shareAtTime => 'Ibahagi sa Oras';
+
+  @override
+  String get shareChannel => 'Ibahagi ang Channel';
+
+  @override
+  String get shareImage => 'Ibahagi ang Larawan';
+
+  @override
+  String shareImageText(String url) {
+    return 'Tingnan ito sa Codex app: $url';
+  }
+
+  @override
+  String get shareList => 'Listahan ng Ibahagi';
+
+  @override
+  String get shareOnInstagram => 'Ibahagi';
+
+  @override
+  String get sharePhoto => 'IBAHAGI ANG LARAWAN';
+
+  @override
+  String sharePlaylistMsg(String name, int count) {
+    return 'Tingnan ang listahan ng \' $name\'! naglalaman ng mga kwento ng $count.';
+  }
+
+  @override
+  String get sharePost => 'Ibahagi';
+
+  @override
+  String shareProfileMessage(String name, String username, String url) {
+    return 'Tingnan ang profile ng $name(@ $username) sa Codex:\n$url';
+  }
+
+  @override
+  String get shareQuote => 'Ibahagi ang Quote';
+
+  @override
+  String get shareQuoteInExploreFeed =>
+      'Magbahagi ng mga quote sa discovery feed';
+
+  @override
+  String get shareSelectedText => 'Ibahagi ang napiling teksto';
+
+  @override
+  String get shareStoryToFriendDescription =>
+      'Ipadala ang kwento bilang isang mensahe';
+
+  @override
+  String shareText(String content) {
+    return '$content \n\nIbinahagi sa Codex app.';
+  }
+
+  @override
+  String get shareToChannel => 'Ibahagi sa Channel';
+
+  @override
+  String get shareVideo => 'Ibahagi ang Video';
+
+  @override
+  String get sharedFictionTaste => 'Nakabahaging Fiction Taste ✍️';
+
+  @override
+  String sharedInterestWithEmoji(String genre, String emoji) {
+    return 'Naghahati ng interes: $genre $emoji';
+  }
+
+  @override
+  String sharedTeaser(String title) {
+    return 'Nagbahagi ng Cody: $title';
+  }
+
+  @override
+  String get sharer => 'Sharer';
+
+  @override
+  String get sharerDesc => 'Nagbahagi ng 10 kwento sa mga kaibigan';
+
+  @override
+  String get shortAndSweet => 'Maikli at Matamis';
+
+  @override
+  String get shortAndSweetDesc =>
+      'Mga kwentong maaari mong tapusin sa isang upuan';
+
+  @override
+  String get shortestChapter => 'PINAKA MAIKLING KABANATA';
+
+  @override
+  String get showAll => 'Lahat';
+
+  @override
+  String get showItem => 'Ipakita';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get showcase => 'SHOWCASE';
+
+  @override
+  String showcaseNumber(int number) {
+    return 'Numero ng Showcase: $number';
+  }
+
+  @override
+  String get siblings => 'Magkapatid';
+
+  @override
+  String get sicakKumlarVeUcsuz =>
+      'Mainit na buhangin at walang katapusang dagat... May silhouette sa abot-tanaw.';
+
+  @override
+  String get sifirdanBaslayabilirVeyaHazir =>
+      'Maaari kang magsimula sa simula o i-set up ang iyong kuwento sa ilang segundo gamit ang aming yari na template.';
+
+  @override
+  String get sifirlamaMailiGonderilemedi =>
+      'Nabigong magpadala ng reset email:';
+
+  @override
+  String sifreOlusturulamadi(String error) {
+    return 'Hindi malikha ang password: $error';
+  }
+
+  @override
+  String sifreOlusturulamadiE(Object e) {
+    return 'Hindi makalikha ng password: $e';
+  }
+
+  @override
+  String get sifreSifirlamaBaglantisiAlmak =>
+      'Ilagay ang iyong email address upang makatanggap ng link sa pag-reset ng password.';
+
+  @override
+  String get sifreSifirlamaBaglantisiEmail =>
+      'Ang link sa pag-reset ng password ay naipadala sa email. Suriin ang iyong inbox at spam folder.';
+
+  @override
+  String get sifremiUnuttum => 'Nakalimutan ang aking password?';
+
+  @override
+  String get signInWithApple => 'Mag-sign in gamit ang Apple';
+
+  @override
+  String get signInWithGoogle => 'Mag-sign in gamit ang Google';
+
+  @override
+  String get signature => 'Lagda';
+
+  @override
+  String get signup => 'Mag-sign Up';
+
+  @override
+  String get sihirbazMaceraniziHazirladi =>
+      'Inihanda ng wizard ang iyong pakikipagsapalaran!';
+
+  @override
+  String get sihirbazlaBaslaGiris2 => 'Magsimula sa Wizard (Intro + 2 Endings)';
+
+  @override
+  String get sikSorulanSorular => 'Mga Madalas Itanong';
+
+  @override
+  String silentSyncStatsError(Object e) {
+    return 'Error sa silent sync stats: $e';
+  }
+
+  @override
+  String get silindi => ']!) (Tinanggal)';
+
+  @override
+  String get silinecek => 'Matatanggal';
+
+  @override
+  String get silver => 'PILAK';
+
+  @override
+  String get silver1 => 'pilak';
+
+  @override
+  String get silverTier => 'pilak';
+
+  @override
+  String get simdiYukselt => 'MAG-UPGRADE NGAYON';
+
+  @override
+  String get siralama => 'Pag-aayos';
+
+  @override
+  String get siralamayiGuncelle => 'I-update ang Ranking';
+
+  @override
+  String get sirlar => 'mga sikreto';
+
+  @override
+  String get sistemDuyurusu => 'Ang system announcement';
+
+  @override
+  String get sistemMesaji => 'Mensahe ng System';
+
+  @override
+  String sistemOnarildi(String result) {
+    return '✅ Inayos ang System: $result';
+  }
+
+  @override
+  String get sistemOnarildiResult => '✅ System Repair: resulta[';
+
+  @override
+  String sistemOnarildiResult1(Object result) {
+    return '✅ Inayos ang System: $result[';
+  }
+
+  @override
+  String get sistemTemaAyarlari => 'Mga Setting ng System at Tema';
+
+  @override
+  String get sistemYapilandirma => 'System & configuration';
+
+  @override
+  String get sistemYonetimDenetlemeIstasyonu =>
+      'System Management at Control Station';
+
+  @override
+  String get sistemYonetimiModerasyonFinans =>
+      'I-access ang system administration, moderation, finance at showcase na mga tool.';
+
+  @override
+  String get sistemYonetimiModerasyonFinansVeVitrin =>
+      'I-access ang system management, moderation, finance at showcase na mga tool.';
+
+  @override
+  String get sistemiOnar => 'Sistema ng Pag-aayos';
+
+  @override
+  String get siteyeDon => 'Bumalik sa Site';
+
+  @override
+  String get sizeOzelAvantajlar => 'Ang Iyong Mga Eksklusibong Benepisyo:';
+
+  @override
+  String get sleepTimer => 'Ang sleep timer ay ang mga natutulog na timer.';
+
+  @override
+  String sleepTimerDk(int minutes) {
+    return '${minutes}min';
+  }
+
+  @override
+  String get slowMode => 'Mabagal na Mode';
+
+  @override
+  String slowModeActive(int seconds) {
+    return 'Aktibo ang slow mode. Mangyaring maghintay ${seconds}s.';
+  }
+
+  @override
+  String slowModeCooldownDesc(int seconds) {
+    return '${seconds}s oras ng paghihintay sa pagitan ng mga mensahe';
+  }
+
+  @override
+  String slowModeDesc(int seconds) {
+    return 'Maaaring magpadala ng mensahe ang mga miyembro bawat $seconds segundo.';
+  }
+
+  @override
+  String slowModeHint(int count) {
+    return 'Aktibo ang slow mode (${count}s)';
+  }
+
+  @override
+  String get smartRecapReminder => 'smart recap';
+
+  @override
+  String get smartRetentionChannelDesc =>
+      'Araw-araw na mga pagbabasa ng mga linya, hindi pa natapos na kuwento, at nakakaakit na literary hooks.';
+
+  @override
+  String get smartRetentionChannelName => 'Codex reading reminders & picks';
+
+  @override
+  String get smartRetentionStreakExpiringBody =>
+      'Mag-break ng 5 minuto sa kwento ngayon upang mapanatili ang iyong streak na buhay.';
+
+  @override
+  String get smartRetentionStreakExpiringTitle =>
+      '🔥 Ang iyong pagbabasa ng mga linya ay malapit nang matapos!';
+
+  @override
+  String get social => 'Sosyal';
+
+  @override
+  String socialCommentNotifBody(String name, String commentText) {
+    return 'Binanggit ng ${name}ang iyong post: \"$commentText\"';
+  }
+
+  @override
+  String get socialCommentNotifTitle => 'Bagong Tugon';
+
+  @override
+  String socialLikeNotifBody(String name, String postSnippet) {
+    return 'Gustung-gusto ng ${name}ang iyong post: \"$postSnippet\"';
+  }
+
+  @override
+  String get socialLikeNotifTitle => 'Bagong Like';
+
+  @override
+  String get socialMedia => 'Social media';
+
+  @override
+  String socialQuoteNotifBody(String name, String quoteText) {
+    return '${name}quoted your post: \"$quoteText\"';
+  }
+
+  @override
+  String get socialQuoteNotifTitle => 'Sinipi';
+
+  @override
+  String socialRepostNotifBody(String name) {
+    return '$name ni-repost ang iyong post.';
+  }
+
+  @override
+  String get socialRepostNotifTitle => 'Na-repost';
+
+  @override
+  String get sohbetEt => 'Chat';
+
+  @override
+  String get sohbetMotoruBaslatilamadiLutfen =>
+      'Nabigong magsimula ang chat engine. Pakisubukang muli sa pamamagitan ng pagsasara at pagbubukas ng application.';
+
+  @override
+  String get sohbetlerdeAra => 'Maghanap sa mga chat...';
+
+  @override
+  String get someChaptersInOriginal =>
+      'Maaaring naka-lock ang ilang kabanata sa Orihinal na mga kwento ng serye. Maaari mong i-unlock ang mga ito sa pamamagitan ng paggastos ng mga barya. Kapag nag-tap ka ng naka-lock na kabanata, ipapakita ang kinakailangang halaga ng barya. Kung hindi mo';
+
+  @override
+  String get son => 'Tapusin';
+
+  @override
+  String get sonAktiviteler => 'PINAKABAGONG GAWAIN';
+
+  @override
+  String get sonEklenenler => 'Kamakailang Idinagdag';
+
+  @override
+  String get sonGuncellenen => 'Huling Na-update';
+
+  @override
+  String get sonOkunanlar => 'Kamakailang Nabasa';
+
+  @override
+  String get sonSoruSeninHikyen =>
+      'Huling tanong: Paano dapat magtapos ang iyong kwento?';
+
+  @override
+  String get sonYildizGemisi => 'Ang Huling Starship';
+
+  @override
+  String get sonuc => 'Mga resulta';
+
+  @override
+  String get sonucBulunamadi => 'Walang nakitang resulta';
+
+  @override
+  String get sortNewestFirst => 'Newest first';
+
+  @override
+  String get sortOldestFirst => 'Ang pinakamatandang unang';
+
+  @override
+  String get sosyalMedyaBaglantilar => 'Social Media at Mga Link';
+
+  @override
+  String get soundEffects => 'Mga Sound Effect';
+
+  @override
+  String get spanish => 'Espanyol';
+
+  @override
+  String get speed => 'Bilis';
+
+  @override
+  String get speedReader => 'Speed reader';
+
+  @override
+  String get speedReaderDesc => 'Natapos ang isang libro sa isang araw';
+
+  @override
+  String get spirituel => 'espirituwal';
+
+  @override
+  String get spoilerLabel => '⚠️ Spoiler — I-tap para ipakita';
+
+  @override
+  String get spoilerProtection => 'Proteksyon ng Spoiler';
+
+  @override
+  String get sponsoredAd => 'Naka-sponsor na Ad';
+
+  @override
+  String get sponsorlu => 'Naka-sponsor';
+
+  @override
+  String get sponsorluIcerik => 'Naka-sponsor na Nilalaman';
+
+  @override
+  String get sponsorluIcerikAciklama =>
+      'Mga na-curate na rekomendasyon at mga anunsyo ng publisher para sa aming komunidad.';
+
+  @override
+  String get sponsorlukIslemiTamamlanamadiYetersiz =>
+      'Hindi makumpleto ang proseso ng pag-sponsor. Maaaring walang sapat na pondo.';
+
+  @override
+  String get spotlightAudioSubtitle => 'Makinig sa mga immersive audio tales';
+
+  @override
+  String get spotlightCompletedSubtitle =>
+      'Basahin ang mga kumpletong natapos na kuwento';
+
+  @override
+  String get spotlightHiddenGemsSubtitle =>
+      'Ang mga lumalagong gems na naghihintay para sa mga mambabasa';
+
+  @override
+  String get spotlightWeeklyBestBadge => 'pinakamahusay na Weekly';
+
+  @override
+  String get spotlightWeeklyBestSubtitle =>
+      'Karamihan sa mga binasa at minamahal sa linggo na ito';
+
+  @override
+  String get spouse => 'asawa';
+
+  @override
+  String get standardStoryDesc =>
+      'Tradisyunal na linear na karanasan sa pagbasa na nakasulat sa bawat kabanata.';
+
+  @override
+  String get startAiChat => 'Simulan ang AI Chat';
+
+  @override
+  String get startChatConversation =>
+      'Ipadala ang unang mensahe upang simulan ang pag-uusap.';
+
+  @override
+  String get startChatting => 'Simulan ang Chat';
+
+  @override
+  String get startChattingDesc =>
+      'Maaari kang magsimulang makipag-chat sa screen ng Mga Mensahe.';
+
+  @override
+  String get startCodysFeed => 'Simulan ang Feed ni Cody';
+
+  @override
+  String get startConversation => 'Simulan ang pag-uusap.';
+
+  @override
+  String get startDiscussion => 'Simulan ang Talakayan';
+
+  @override
+  String get startListening => 'MAGSIMULA NG PAKIKINIG';
+
+  @override
+  String get startMatching => 'Simulan ang Pagtutugma';
+
+  @override
+  String get startNarrationPrompt =>
+      'I-tap ang record button para simulan ang pagsasalaysay ng kabanata';
+
+  @override
+  String get startNewStory => 'Magsimula ng Bagong Kwento';
+
+  @override
+  String get startReading => 'Simulan ang Pagbasa';
+
+  @override
+  String get startRecordingActionLabel =>
+      'I-tap ang button para simulan ang pagre-record';
+
+  @override
+  String get startRecordingPrompt =>
+      'I-tap ang button para simulan ang pagre-record';
+
+  @override
+  String get startSubscription => 'SIMULAN ANG PAG-SUBSCRIPTION';
+
+  @override
+  String get startedFollowingYou => 'nagsimula kang sundan!';
+
+  @override
+  String get startingCharacterSession =>
+      '🤖 Sinisimulan ang Character Session...';
+
+  @override
+  String get status => 'Katayuan';
+
+  @override
+  String get statusAlive => 'Buhay';
+
+  @override
+  String get statusDead => 'Patay';
+
+  @override
+  String get statusMissing => 'Nawawala';
+
+  @override
+  String get statusUnknown => 'Hindi alam';
+
+  @override
+  String stopAfterMinutes(int minutes) {
+    return 'Huminto pagkatapos ng $minutes minuto';
+  }
+
+  @override
+  String get stopDownload => 'Itigil ang Pag-download';
+
+  @override
+  String get store => 'TINDAHAN';
+
+  @override
+  String get storeConnectionFailed => 'Nabigo ang koneksyon sa tindahan.';
+
+  @override
+  String get stories => 'MGA KWENTO';
+
+  @override
+  String storiesCount(int count) {
+    return '$count kwento';
+  }
+
+  @override
+  String storiesHikayeTakipci(String stories, String followers) {
+    return '${stories}Stories • ${followers}Followers';
+  }
+
+  @override
+  String storiesHikayefmtfollowersTakipci(Object fmt, Object stories) {
+    return '${stories}Story • $fmt(followers) Followers';
+  }
+
+  @override
+  String storiesInList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mga Kwento',
+      one: '1 Kwento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storiesOfTheDay => 'MGA KWENTO NG ARAW 📅';
+
+  @override
+  String get story => 'Story';
+
+  @override
+  String get storyAddCategoryLabel => 'Magdagdag ng kategorya';
+
+  @override
+  String get storyAllRightsReserved => 'Lahat ng Karapatan ay Nakalaan';
+
+  @override
+  String get storyAudienceAdult18 => '+18 Adult';
+
+  @override
+  String get storyAudienceAllAges => 'Lahat ng edad';
+
+  @override
+  String storyChapter(int num) {
+    return 'Kabanata $num';
+  }
+
+  @override
+  String get storyCompleted => 'Nakumpleto';
+
+  @override
+  String get storyCompletedMsg =>
+      'Ang kwento ay mamarkahan bilang KUMPLETO.\nIto ay nagpapakita na ang kuwento ay tapos na at walang bagong kabanata na darating.\n\nAng kwento ay lilipat sa tab na \'Nakumpleto\'.';
+
+  @override
+  String get storyCompletedSuccess => 'Kumpleto na ang kwento! 🎉';
+
+  @override
+  String get storyContainsMatureContent =>
+      'Ang kwentong ito ay naglalaman ng nilalamang pang-adulto.';
+
+  @override
+  String get storyContinued => 'Nagpatuloy ang kwento! ✨';
+
+  @override
+  String get storyContinuingMsg =>
+      'Ang kuwento ay mamarkahan bilang ONOING at ililipat sa \'Ongoing\' na tab.';
+
+  @override
+  String get storyCopyright => 'Copyright';
+
+  @override
+  String get storyCountUnit => 'akda';
+
+  @override
+  String get storyDnaSubtitle => 'Ang iyong mga gawi sa pagbabasa';
+
+  @override
+  String get storyDnaTitle => 'Iyong Story DNA';
+
+  @override
+  String get storyDownloadedOfflineMsg =>
+      'Ang kwentong ito ay na-download. Maaari mong simulan ang pagbabasa.';
+
+  @override
+  String get storyDownloading => 'Dina-download ang Kwento...';
+
+  @override
+  String get storyEditorExitZen => 'Ang Exit zen';
+
+  @override
+  String get storyEnd => 'ANG WAKAS';
+
+  @override
+  String get storyEndChoices =>
+      'Ang iyong mga pagpipilian ay humantong sa iyo sa pagtatapos na ito.';
+
+  @override
+  String storyEndSteps(int count) {
+    return 'Naabot mo ang pagtatapos na ito sa $count na mga hakbang!';
+  }
+
+  @override
+  String get storyFormat => 'Format ng Kwento';
+
+  @override
+  String get storyFormatLabel => 'Format';
+
+  @override
+  String get storyFormatTextNovel => 'Text / novel';
+
+  @override
+  String get storyGeneral => 'Heneral';
+
+  @override
+  String get storyIntroMax500 =>
+      'Ang intro ng kwento ay limitado sa 500 character.';
+
+  @override
+  String get storyLanguage => 'Wika ng Kwento';
+
+  @override
+  String get storyLikes => 'Mga gusto';
+
+  @override
+  String get storyLinkOptional => '1. Link ng Kwento (Opsyonal)';
+
+  @override
+  String get storyNotFound => 'Hindi nahanap ang kwento';
+
+  @override
+  String get storyOngoing => 'Patuloy';
+
+  @override
+  String get storyPatronageSupporters => 'Patronage & supporters';
+
+  @override
+  String get storyPricingSettings => 'Mga Setting ng Pagpepresyo ng Kwento';
+
+  @override
+  String get storyPublished => 'Nag-publish ang kwento!';
+
+  @override
+  String get storyPublishedSuccess => 'Nai-publish ang Kuwento!';
+
+  @override
+  String get storyReactivated => 'Muling na-activate ang kwento.';
+
+  @override
+  String get storyReviewSubmitHeader => 'Review // submit';
+
+  @override
+  String get storySendGiftToAuthor => 'Magpadala ng regalo sa may-akda';
+
+  @override
+  String get storySpecsHeading => 'Story specs ng kwento';
+
+  @override
+  String get storyStatus => 'Katayuan';
+
+  @override
+  String get storySummaryHint =>
+      'Sumulat ng isang maikling buod upang maakit ang mga mambabasa.';
+
+  @override
+  String get storySupport => 'Suporta sa kuwento';
+
+  @override
+  String get storyTargetAudience => 'Target na Audience';
+
+  @override
+  String get storyTip => 'Tip sa Kwento';
+
+  @override
+  String storyTitleAuthorName(String storyTitle, String authorName) {
+    return '📖 $storyTitle — $authorName';
+  }
+
+  @override
+  String get storyTitleHint => 'Bigyan ng pamagat ang iyong kwento...';
+
+  @override
+  String get storyTitleLabel => 'PAMAGAT NG KWENTO';
+
+  @override
+  String get storyVibesUpper => 'Ang mga vibes ng kuwento';
+
+  @override
+  String get storyViews => 'Mga view';
+
+  @override
+  String get storyWorld => 'Mundo ng Kwento';
+
+  @override
+  String get storyWorldTitle => 'Mundo ng Kwento';
+
+  @override
+  String storytitleCodexIleOlusturuldu(Object storyTitle) {
+    return '📖 $storyTitle — Ginawa gamit ang Codex';
+  }
+
+  @override
+  String storytitleYeniBolum(Object storyTitle) {
+    return '$storyTitle - Bagong Kabanata!';
+  }
+
+  @override
+  String get str0Bolum => '] ?? 0 Seksyon';
+
+  @override
+  String get str0Coin => '] ?? 0 BARYA';
+
+  @override
+  String get str10801620Onerilir => 'Inirerekomenda ang 1080×1620';
+
+  @override
+  String get str10Bolum => '10 episodes';
+
+  @override
+  String get str1317Yas => '13 - 17 Taon';
+
+  @override
+  String get str14Gun2Hafta => '14 na Araw (2 Linggo)';
+
+  @override
+  String get str14GunlukOkumaGrafigi => '14 na Araw na Tsart ng Pagbasa';
+
+  @override
+  String get str1824Yas => '18 - 24 Taon';
+
+  @override
+  String get str1Bolum => '1 episode';
+
+  @override
+  String get str1Bolum1 => 'Bahagi 1';
+
+  @override
+  String get str1BuradanBasla => '1. MAGSIMULA DITO';
+
+  @override
+  String get str1Gun => '1 Araw';
+
+  @override
+  String get str1HikayeBaglantisiIstege => '1. Link ng Kwento (Opsyonal)';
+
+  @override
+  String get str2026CodexTumHaklari =>
+      '© 2026 Codex. Lahat ng karapatan ay nakalaan.';
+
+  @override
+  String get str2534Yas => '25 - 34 Taon';
+
+  @override
+  String get str2AlintiTeaserMetni => '2. Quote at Teaser Text';
+
+  @override
+  String get str30Gun1Ay => '30 Araw (1 Buwan)';
+
+  @override
+  String get str3544Yas => '35 - 44 Taon';
+
+  @override
+  String get str365Gun1Yil => '365 Araw (1 Taon)';
+
+  @override
+  String get str3Gun => '3 Araw';
+
+  @override
+  String get str3YazarNotuAciklama =>
+      '3. Tala / Paglalarawan ng May-akda (Opsyonal)';
+
+  @override
+  String get str45CodexCoinsCredited =>
+      '45 Codex Coins awtomatikong na-credit sa iyong account bawat buwan.';
+
+  @override
+  String get str45Yas => 'Edad 45+';
+
+  @override
+  String get str4GorselDegradeTasarimi => '4. Visual at Gradient na Disenyo';
+
+  @override
+  String get str7Gun1Hafta => '7 Araw (1 Linggo)';
+
+  @override
+  String get str90Gun3Ay => '90 Araw (3 Buwan)';
+
+  @override
+  String get stratejikOyunlarOynarim =>
+      'Naglalaro ako ng mga madiskarteng laro';
+
+  @override
+  String get streak => 'BALITA';
+
+  @override
+  String get streakCalendar => 'Pagsusulat ng Kalendaryo';
+
+  @override
+  String get streakCatcher => 'Streak catcher';
+
+  @override
+  String get streakDailyGoal => 'Pang-araw-araw na Layunin';
+
+  @override
+  String streakDayShort(String count) {
+    return '${count}A';
+  }
+
+  @override
+  String get streakDaysInRow => 'sunud-sunod na araw';
+
+  @override
+  String get streakFreezing => 'Nagyeyelo ang streak!';
+
+  @override
+  String get streakFreezingDesc =>
+      'Hindi ka nagsulat ngayon. Iligtas ang iyong streak para sa 10 barya!';
+
+  @override
+  String get streakLessLabel => 'Mas kaunti';
+
+  @override
+  String streakLongest(int days) {
+    return 'Pinakamatagal: $days araw';
+  }
+
+  @override
+  String get streakMoreLabel => 'Higit pa';
+
+  @override
+  String get streakNotEnoughCoins => 'Hindi sapat ang mga barya';
+
+  @override
+  String get streakRecordStreak => 'Record streak';
+
+  @override
+  String get streakRescue => 'Pagsagip';
+
+  @override
+  String get streakRescued => 'Nailigtas si streak! 🔥';
+
+  @override
+  String get streakStatusResting => 'Pagpahinga';
+
+  @override
+  String get streakTitle => 'Writing streak';
+
+  @override
+  String get streakWords => 'Mga salita';
+
+  @override
+  String get studioAudioCleaning => 'Paglilinis ng Audio';
+
+  @override
+  String get studioDeleteSegment => 'Tanggalin ang Segment';
+
+  @override
+  String get studioEffectsLibrary => 'Library ng Effects';
+
+  @override
+  String get studioGain => 'Makakuha';
+
+  @override
+  String get studioNoiseReduction => 'Pagbawas ng Ingay';
+
+  @override
+  String get studioNoiseRemoval => 'Pag-alis ng Ingay';
+
+  @override
+  String get studioPaused => 'Naka-pause';
+
+  @override
+  String get studioRecording => 'Pagre-record';
+
+  @override
+  String get studioResume => 'Ipagpatuloy';
+
+  @override
+  String get studioReverb => 'Reverb';
+
+  @override
+  String get studioStop => 'Tumigil ka';
+
+  @override
+  String get studioTrimEnd => 'Trim end';
+
+  @override
+  String get studioTrimStart => 'Trim start';
+
+  @override
+  String get studyoAraclari => 'Mga Tool sa Studio';
+
+  @override
+  String get studyoMikseri => 'Mixer ng studio';
+
+  @override
+  String get studyoYankisi => 'Echo Studio ng Echo Studio';
+
+  @override
+  String get studyodanCik => 'Umalis sa Studio?';
+
+  @override
+  String suAndaSeninleBirlikte(Object widget) {
+    return '$widget.readerCount people are currently reading this story with you';
+  }
+
+  @override
+  String get submitApplication => 'Isumite ang APPLICATION';
+
+  @override
+  String get submitRequest => 'Isumite ang Kahilingan';
+
+  @override
+  String get submitReviewUpper => 'Magpadala ng pagsusuri';
+
+  @override
+  String get subscribe => 'MAG-SUBSCRIBE';
+
+  @override
+  String subscribeAuthorTitle(String name) {
+    return 'Mag-subscribe sa $name!';
+  }
+
+  @override
+  String get subscribeBenefit =>
+      'I-access ang eksklusibong nilalaman at suportahan ang iyong may-akda.';
+
+  @override
+  String get subscribeConfirm => 'Gusto mo bang mag-subscribe?';
+
+  @override
+  String subscribeDesc(String name, int amount) {
+    return 'Suportahan ang may-akda ng ${name}sa pamamagitan ng pag-subscribe sa buwanang.\n\nGastos: ${amount}Coins';
+  }
+
+  @override
+  String get subscribed => 'Naka-subscribe';
+
+  @override
+  String get subscriptionActive => 'Aktibo ang Subscription';
+
+  @override
+  String get subscriptionApply => 'Aplikasyon ng Subscriber Author';
+
+  @override
+  String get subscriptionDialogTitle => 'APLIKASYON NG SUBSCRIPTION';
+
+  @override
+  String get subscriptionEarnings => 'Mga Kita sa Subscription';
+
+  @override
+  String get subscriptionIncome => 'Kita sa Subscription';
+
+  @override
+  String subscriptionInfo(int amount) {
+    return 'Subscription: $amount Coin / Buwan';
+  }
+
+  @override
+  String get subscriptionMobileOnlyNotice =>
+      'Upang mag-subscribe sa may-akda at ma-access ang premium na nilalaman, mangyaring gamitin ang Codex mobile app.';
+
+  @override
+  String get subscriptionPending => 'Nakabinbin ang Aplikasyon ng Subscription';
+
+  @override
+  String get subscriptionRequiredNotice =>
+      'Ang aplikasyon sa subscription ay hindi naaprubahan o aktibo.';
+
+  @override
+  String get subscriptionRequirement1 =>
+      'Mag-publish ng hindi bababa sa 1 aklat';
+
+  @override
+  String get subscriptionRequirement2 => '10,000 kabuuang nabasa';
+
+  @override
+  String get subscriptionRequirementMsg =>
+      'Upang kumita ng kita at bukas na mga subscription, dapat mong matugunan ang:';
+
+  @override
+  String get subscriptionRevenue => 'Nakikinabang sa bentahe ng kita';
+
+  @override
+  String get subscriptionSuccess => 'Matagumpay na Naka-subscribe!';
+
+  @override
+  String get subscriptionpricecoins => 'subscriptionPriceCoins';
+
+  @override
+  String get success => 'TAGUMPAY!';
+
+  @override
+  String get summarizeAction => 'Summarize';
+
+  @override
+  String get summarizingChapter => 'Nagsasama ang kabanata...';
+
+  @override
+  String get summary => 'Buod';
+
+  @override
+  String get summaryCopied => 'Summary copied to clipboard!';
+
+  @override
+  String get summaryFailed => 'Hindi maaaring makabuo ng sumary.';
+
+  @override
+  String get summaryHint =>
+      'Sumulat ng intro o buod na umaakit sa mga mambabasa...';
+
+  @override
+  String get superLike => 'Super like';
+
+  @override
+  String get supportAndFeedback => 'Suporta at Feedback';
+
+  @override
+  String get supportAuthor => 'Suporta sa May-akda';
+
+  @override
+  String get supportAuthorBody =>
+      'Kung nagustuhan mo ang kwentong ito, maaari kang magpadala ng Coins upang suportahan ang may-akda.';
+
+  @override
+  String get supportButton => 'Suporta';
+
+  @override
+  String get supportConfirmMsg =>
+      'Gusto mo bang magpadala ng Coins para suportahan ang kwentong ito?';
+
+  @override
+  String get supportConfirmTitle => 'Suporta sa Manunulat';
+
+  @override
+  String get supportReply => 'Tugon sa Suporta';
+
+  @override
+  String get supportWriterDesc =>
+      'Magpadala ng mga barya upang pasalamatan ang may-akda.';
+
+  @override
+  String get supportWriterTitle => 'Support writer 🎁';
+
+  @override
+  String get supporter => 'Tagasuporta';
+
+  @override
+  String get suresiDoldu => 'EXPIRED';
+
+  @override
+  String get suresiz => 'Walang katiyakan';
+
+  @override
+  String get swipeLimitReached =>
+      'Naabot na ang pang-araw-araw na limitasyon sa pag-swipe!';
+
+  @override
+  String get swipeUpDiscover => 'Mag-swipe pataas para matuklasan';
+
+  @override
+  String get swipeUpForNextCody =>
+      'Mag-swipe pataas para sa susunod na Cody\'s';
+
+  @override
+  String get syncStats => 'I-sync ang Stats';
+
+  @override
+  String get synopsis => 'buod';
+
+  @override
+  String get system => 'Sistema';
+
+  @override
+  String get systemAndFeedback => 'Sistema';
+
+  @override
+  String get systemDeduction => 'Ang deduksiyon ng sistema';
+
+  @override
+  String get systemMessage => 'Mensahe ng System';
+
+  @override
+  String get tableOfContentsUpper => 'Table of contents';
+
+  @override
+  String get tagAudio => '️ Audio';
+
+  @override
+  String get tagGlobal => 'Global Global Global';
+
+  @override
+  String get tagNewDiscoveries => '✨ Mga Bagong Tuklas';
+
+  @override
+  String get tagTrailers => '🎬 Mga trailer';
+
+  @override
+  String get tags => 'Mga tag';
+
+  @override
+  String takipAkisiHatasiE(Object e) {
+    return 'Follow stream error: $e';
+  }
+
+  @override
+  String get takipEdiliyor => 'SUMUSUNOD';
+
+  @override
+  String get takipEt => 'SUNDIN';
+
+  @override
+  String get takipciler => 'mga tagasunod';
+
+  @override
+  String get tamamlandi => 'Tapos na!';
+
+  @override
+  String get tamamlandi1 => 'natapos';
+
+  @override
+  String get tanitimlar => '🎬 Mga promosyon';
+
+  @override
+  String get tapTheCommentIcon =>
+      'I-tap ang icon ng komento sa ibaba ng screen ng pagbabasa upang magsulat ng komento tungkol sa kabanata. Maaari ka ring pumili ng talata upang direktang mag-iwan ng inline na komento sa partikular na seksyong iyon.';
+
+  @override
+  String get tapToAddPin => 'Mag-tap sa mapa para magdagdag ng pin';
+
+  @override
+  String get tapToContinue => 'I-tap para magpatuloy';
+
+  @override
+  String get targetAudience => 'Ang target na madla ay ang target na madla.';
+
+  @override
+  String get targetAudienceLabel => 'Target na Audience';
+
+  @override
+  String get targetNodeNotFound => 'Hindi nakita ang target na node.';
+
+  @override
+  String get targetNodeNotSet => 'Hindi nakatakda ang target na node';
+
+  @override
+  String targetNodeSet(String target) {
+    return 'Target: $target';
+  }
+
+  @override
+  String tarihFormatted(String date) {
+    return 'PETSA: $date';
+  }
+
+  @override
+  String get tarihformatdatedata => 'Date: _formatdate(data[]';
+
+  @override
+  String tarihformatdatedata1(Object formatDate) {
+    return 'PETSA: $formatDate(data[';
+  }
+
+  @override
+  String get tartisBaglantiKopyalandi =>
+      'Nakopya ang link ng diskusyon sa clipboard!';
+
+  @override
+  String get tartisma => 'Talakayan';
+
+  @override
+  String get tartismaBasariylaOlusturuldu =>
+      'Matagumpay na nai-publish ang talakayan!';
+
+  @override
+  String get tartismaBaslatAciklama =>
+      'Ibahagi ang iyong mga saloobin sa komunidad, magtanong o talakayin ang mga teorya.';
+
+  @override
+  String get tartismaBasligi => 'Pamagat ng Talakayan';
+
+  @override
+  String get tartismaBasligiHint =>
+      'Sumulat ng isang nakakahimok na pamagat na nagbubuod sa pangunahing paksa...';
+
+  @override
+  String get tartismaCodex => 'Pagtalakay - Codex';
+
+  @override
+  String get tartismaIcerigi => 'Nilalaman ng Talakayan';
+
+  @override
+  String get tartismaIcerikHint =>
+      'Ano ang iyong mga iniisip? Isulat ang mga detalye dito...';
+
+  @override
+  String get tartismaKonusu => 'Paksa ng Talakayan';
+
+  @override
+  String get tartismalarCodex => 'Mga Talakayan - Codex';
+
+  @override
+  String get tartismalarToplulukUyelerininHikayeler =>
+      'Ang mga talakayan ay isang lugar ng forum kung saan maaaring mag-post ang mga miyembro ng komunidad tungkol sa mga kuwento o pangkalahatang paksa. Maaari kang lumikha ng mga post, magkomento, mag-like at sumali sa mga post ng iba.';
+
+  @override
+  String get tartismayiYayinla => 'I-publish ang Talakayan';
+
+  @override
+  String get teaserPaylas => 'Ibahagi ang Teaser';
+
+  @override
+  String get tebriklerOrmaninDerinliklerindeKayip =>
+      'Binabati kita! Natagpuan mo ang nawalang kayamanan sa malalim na kagubatan at yumaman ka.';
+
+  @override
+  String tebriklerWidgetstorytitleHikayesininResmi(Object widget) {
+    return 'Congratulations! You have become the official Angel Investor of $widget.storyTitle!';
+  }
+
+  @override
+  String get tekrarGonderSecondss => 'Muling ipadala (segundo)';
+
+  @override
+  String get telifHakki => 'Copyright';
+
+  @override
+  String get telifHakkiLisansi => 'Lisensya sa Copyright';
+
+  @override
+  String get telifLabel => 'Copyright';
+
+  @override
+  String get telifSecin => 'Pumili ng copyright';
+
+  @override
+  String get teoriVeInceleme => 'Teorya at Pagsusuri';
+
+  @override
+  String get terkNoktasi => '🔴 Punto ng Pag-abandona';
+
+  @override
+  String get terkSayisi => 'Ang drop-off count';
+
+  @override
+  String get termNameLabel => 'Pangalan ng Termino';
+
+  @override
+  String get termsOfUseContent =>
+      'MGA TUNTUNIN NG PAGGAMIT (EULA)\nHuling Na-update: Disyembre 27, 2026\n\n1. PARTIDO AT PAGTANGGAP\nAng Mga Tuntunin ng Paggamit na ito ay isang umiiral na kontrata sa pagitan ng sinumang magda-download at gumamit ng Codex application (\"User\") at Codex (\"Kumpanya\"). Sa paggamit ng application, sumasang-ayon ka sa mga tuntuning ito.\n\n2. SEGURIDAD NG ACCOUNT\n• Personal na responsable ang mga user para sa seguridad ng kanilang account.\n• Ang pagbabahagi ng password ay mahigpit na ipinagbabawal.\n• Ang paggawa ng mga account sa ngalan ng iba o mga account ng pagpapanggap ay hindi pinapayagan.\n\n3. PATAKARAN NG NILALAMAN at PAG-AAL NG USER (UGC)\nBinibigyang-daan ng Codex ang mga user na gumawa ng content. Ang mga sumusunod na aksyon ay MAHIGPIT na IPINAGBABAWAL at magreresulta sa permanenteng pagwawakas ng account (pagbabawal):\n\nA. Ipinagbabawal na Nilalaman:\n• Mapoot na Pagsasalita: Diskriminasyon at insulto batay sa lahi, relihiyon, kasarian, oryentasyong sekswal, o etnikong pinagmulan.\n• Karahasan at Pananakot: Mga pananakot, panliligalig, panghihikayat sa pagpapakamatay, o mga text na naglalaman ng matinding karahasan.\n• Pornograpiya: Mga tahasang sekswal na materyal at anumang nilalamang kinasasangkutan ng pang-aabuso sa bata.\n• Mga Ilegal na Aktibidad: Pagtutulak ng droga, pagbebenta ng armas, o pag-uudyok sa krimen.\n\nB. Spam at Pagmamanipula:\n• Mga paulit-ulit na komento, pekeng bilang ng nabasa, o pagmamanipula ng system.\n\n4. INTELLECTUAL PROPERTY & COPYRIGHT\n• Mga Karapatan ng May-akda: Ang copyright ng mga kuwento at aklat na nakasulat sa Codex ay 100% SA IYO. Hindi inaangkin ng Codex ang pagmamay-ari sa iyong trabaho.\n• License Grant: Sa pamamagitan ng pag-upload ng content sa app, binibigyan mo ang Codex ng pandaigdigang lisensyang walang royalty para ipakita, i-publish, i-promote, at iimbak ang content na ito sa loob ng app.\n• Paglabag sa Copyright: Ang pagkopya ng gawa ng ibang tao nang walang pahintulot (plagiarism) ay ipinagbabawal. Aalisin ang lumalabag na nilalaman, at isasara ang mga account ng umuulit na nagkasala.\n\n5. SUBSCRIPTION at VIRTUAL PRODUCTS (COIN)\n• Coin System: Ang \"mga barya\" na binili sa app ay mga virtual na produkto at hindi totoong pera.\n• Patakaran sa Refund: Dahil sa likas na katangian ng mga digital na produkto, ang mga pagbili ng Coin ay hindi maibabalik.\n• Modelo ng Mga Kita: Maaaring humiling ang mga may-akda ng mga payout na nakuha sa pamamagitan ng sistema ng subscription sa loob ng mga panuntunan at mga limitasyon na itinakda ng Codex.\n\n6. DISCLAIMER\nAng application ay ibinigay \"AS IS\". Hindi ginagarantiya ng Codex ang tuluy-tuloy o walang error na operasyon o proteksyon ng data laban sa lahat ng pagkalugi. Hindi mananagot ang Codex para sa nilalamang ibinahagi ng user.\n\n7. MGA PAGBABAGO\nInilalaan ng Codex ang karapatang i-update ang mga tuntuning ito anumang oras. Ang mga pangunahing pagbabago ay aabisuhan sa loob ng aplikasyon.';
+
+  @override
+  String get termsOfUseTitle => 'Mga Tuntunin sa Paggamit';
+
+  @override
+  String get textChannel => 'Text channel';
+
+  @override
+  String get textChannels => 'MGA TEXT CHANNELS';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeColors => 'MGA KULAY NG TEMA';
+
+  @override
+  String get themeDark => 'Madilim';
+
+  @override
+  String get themeLight => 'Liwanag';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String get thisActionCannotBeUndone =>
+      'Ang pagkilos na ito ay hindi maaaring i-undo';
+
+  @override
+  String get thisStoryIsFree =>
+      'Ang kwentong ito ay libre. Baguhin ang mga opsyon sa pagpepresyo sa mga setting para magsimulang kumita ng mga barya.';
+
+  @override
+  String get tierDiamond => 'Diamond';
+
+  @override
+  String get tierGold => 'Ang Gold tier ay Gold tier.';
+
+  @override
+  String get tiktokKullaniciAdi => 'Username ng TikTok';
+
+  @override
+  String timeDays(int count) {
+    return '$count araw ang nakalipas';
+  }
+
+  @override
+  String timeHours(int count) {
+    return '$count oras ang nakalipas';
+  }
+
+  @override
+  String get timeJustNow => 'Ngayon lang';
+
+  @override
+  String timeMinutes(int count) {
+    return '$count minuto ang nakalipas';
+  }
+
+  @override
+  String get timeline => 'Timeline';
+
+  @override
+  String get timelineDateLabel => 'Petsa / Oras';
+
+  @override
+  String get timelineTab => 'Timeline';
+
+  @override
+  String get tipFailed => 'Hindi maaaring maipadala ang tip.';
+
+  @override
+  String get tipSent => 'Naipadala ang Tip!';
+
+  @override
+  String get tipSentMsg => 'Naipadala ang Tip!';
+
+  @override
+  String get tipSentSuccess => 'Ang tip ay ipinadala!';
+
+  @override
+  String get tirnakIcineAl => '❝ Ilakip ito sa mga quote';
+
+  @override
+  String titleTartismalarCodex(Object title) {
+    return '$title - Mga Talakayan - Codex';
+  }
+
+  @override
+  String titleYonetCodex(Object title) {
+    return '$title - Pamahalaan - Codex';
+  }
+
+  @override
+  String get toCharacter => 'Upang';
+
+  @override
+  String get toUpdateYourUsername =>
+      'upang i-update ang iyong username, bio, larawan sa profile, at larawan sa pabalat.';
+
+  @override
+  String get today => 'Ngayong araw';
+
+  @override
+  String get tokenError => 'Hindi available ang impormasyon ng token.';
+
+  @override
+  String tokenHatasiE(Object e) {
+    return 'Error sa token: $e';
+  }
+
+  @override
+  String get top10Books => 'Mga Paboritong Libro';
+
+  @override
+  String get top10ReadStories =>
+      'Nangungunang 10 Pinakamaraming Nabasang Kwento';
+
+  @override
+  String get topReaders => 'Mga Nangungunang Mambabasa';
+
+  @override
+  String get topTenBadge => 'Ang Top 10';
+
+  @override
+  String get topWriters => 'Mga Nangungunang Manunulat';
+
+  @override
+  String get toplamAbone => 'Kabuuang Mga Subscriber';
+
+  @override
+  String get toplamAbonelik => 'Kabuuang Mga Subscription';
+
+  @override
+  String get toplamBegeni => 'Kabuuang Likes';
+
+  @override
+  String get toplamBolum => 'KABUUANG SEKSYON';
+
+  @override
+  String get toplamOkunma => 'Kabuuang nabasa';
+
+  @override
+  String get toplamOkunma1 => 'KABUUANG NABASA';
+
+  @override
+  String toplamSortedentrieslengthFarkliDil(Object sortedEntries) {
+    return 'Total $sortedEntries.length Different Language';
+  }
+
+  @override
+  String get topluAlimIndirimiTum =>
+      'Maramihang Diskwento sa Pagbili (Buong Aklat)';
+
+  @override
+  String get topluAlimdaBolumUcreti =>
+      'Bayad sa Seksyon para sa Maramihang Pagbili';
+
+  @override
+  String get topluBildirimGonder => 'MAGPADALA NG MASS NOTIFICATION';
+
+  @override
+  String topluBildirimSilmeHatasi(Object e) {
+    return 'Error sa pagtanggal ng maramihang notification (maaaring natanggal na ang ilan): \\$e';
+  }
+
+  @override
+  String get topluMesaj => 'Maramihang Mensahe';
+
+  @override
+  String get topluSistemMesaji => 'Bulk system message';
+
+  @override
+  String get topluSistemMesaji1 => 'Bulk system message';
+
+  @override
+  String get toplulugunEnCokOkudugu =>
+      'Ang mga kuwentong pinakanabasa at pinag-uusapan ng komunidad';
+
+  @override
+  String get toplulugunEnCokOkuduguVeKonustugu =>
+      'Karamihan sa mga kuwentong binabasa at tinatalakay ng komunidad';
+
+  @override
+  String get toplulugunYeniParlayanYazarlari =>
+      'Mga bagong kumikinang na manunulat ng komunidad';
+
+  @override
+  String get toplulukEtkinlikler => 'Komunidad at Mga Kaganapan';
+
+  @override
+  String get toplulukGundemi => 'Agenda ng Komunidad';
+
+  @override
+  String get toplulukKurallari => 'Mga Alituntunin ng Komunidad';
+
+  @override
+  String get toplulukKurallariKisa =>
+      'Gumamit ng magalang na pananalita, magbabala tungkol sa mga spoiler, at igalang ang copyright.';
+
+  @override
+  String get totalComments => 'KABUUANG KOMENTO';
+
+  @override
+  String get totalEarnings => 'Kabuuang Kita';
+
+  @override
+  String get totalExpense => 'KABUUANG GASTOS';
+
+  @override
+  String get totalLabel => 'kabuuan';
+
+  @override
+  String get totalLikes => 'Ang Total ng mga gusto';
+
+  @override
+  String get totalNodes => 'Kabuuang mga Node';
+
+  @override
+  String get totalPoints => 'Kabuuang Mga Puntos';
+
+  @override
+  String get totalRevenue => 'KABUUANG KITA';
+
+  @override
+  String get totalSales => 'KABUUANG BENTA';
+
+  @override
+  String get totalWords => 'KABUUANG MGA SALITA';
+
+  @override
+  String totallangsKayitliKullanici(Object totalLangs) {
+    return '$totalLangs Nakarehistrong User';
+  }
+
+  @override
+  String get traitName => 'Pangalan ng Katangian';
+
+  @override
+  String get traitNameHint => 'Hal: Lakas ng loob';
+
+  @override
+  String get traitValue => 'Halaga (1-10)';
+
+  @override
+  String get treble => 'Treble';
+
+  @override
+  String get treeEndNode => 'Tapusin ang Node';
+
+  @override
+  String get treeNormalNode => 'Regular na Node';
+
+  @override
+  String get treeStartNode => 'Simulan ang Node';
+
+  @override
+  String get treeWarning => 'Nawawala/Error';
+
+  @override
+  String trendGetirmeHatasiE(Object e) {
+    return 'Error sa Pagkuha ng Trend: $e';
+  }
+
+  @override
+  String get trending => 'Trending Trending';
+
+  @override
+  String get trendingRankBadge => 'TENDING';
+
+  @override
+  String get trendingStories => 'Mga Trending na Kwento 🔥';
+
+  @override
+  String get trendingTitle => 'Trending para sa Iyo';
+
+  @override
+  String get trimAudio => 'Trim audio';
+
+  @override
+  String get tumAkis => 'Lahat ng Feed';
+
+  @override
+  String get tumBolumlerAcildi => 'Na-unlock ang lahat ng mga kabanata! 🎉';
+
+  @override
+  String tumBolumleriPriceCoin(Object price) {
+    return 'Gusto mo bang i-unlock ang lahat ng kabanata gamit ang $price na mga barya? (20% diskwento!)';
+  }
+
+  @override
+  String get tumBolumleriTekSeferdeAc =>
+      'I-unlock ang lahat ng mga kabanata nang sabay-sabay';
+
+  @override
+  String get tumHayaletVerileriSiler =>
+      'Tinatanggal ang lahat ng ghost data at sini-sync ang mga counter sa totoong data.';
+
+  @override
+  String get tumHikayeler => 'Lahat ng Kuwento';
+
+  @override
+  String get tumKullanicilaraBasariylaIletildi =>
+      '✅ Matagumpay na naihatid sa lahat ng gumagamit.';
+
+  @override
+  String get tumKullanicilaraBildirimGonder =>
+      'MAGPADALA NG NOTIFICATION SA LAHAT NG USER';
+
+  @override
+  String get tumKullanicilaraBildirimGonderir =>
+      'Nagpapadala ng notification sa lahat ng user.';
+
+  @override
+  String get tumReklamlarKaldirilirKesintisiz =>
+      'Ang lahat ng mga ad ay inalis, walang patid na karanasan sa pagbabasa.';
+
+  @override
+  String get tumVerileriToplarim => 'Kinokolekta ko ang lahat ng data';
+
+  @override
+  String get tumunuGor => 'Tingnan Lahat >';
+
+  @override
+  String get tumunuSatinAl => 'Bilhin ang Lahat ng Kabanata';
+
+  @override
+  String get turkce => 'Turkish Turkish';
+
+  @override
+  String get turkceAhmetemel => 'Turkish (Ahmet/Emel)';
+
+  @override
+  String get turkceTr => 'Turkish (tr)';
+
+  @override
+  String get turkish => 'Turkish Turkish Turkish';
+
+  @override
+  String get turkiye => 'Turkey Turkey Turkey';
+
+  @override
+  String get tutkuluAsklarUnutulmazKarsilasmalar =>
+      'Mga madamdaming pag-ibig, hindi malilimutang pagtatagpo at matinding damdamin';
+
+  @override
+  String get tutorialChatNewMsgDesc => 'Magsimula ng bagong chat mula rito.';
+
+  @override
+  String get tutorialChatNewMsgTitle => 'Bagong Mensahe';
+
+  @override
+  String get tutorialChatSearchDesc =>
+      'Maghanap sa loob ng iyong mga kasalukuyang chat.';
+
+  @override
+  String get tutorialChatSearchTitle => 'Maghanap';
+
+  @override
+  String get tutorialCoinFreeDesc =>
+      'Makakuha ng mga libreng barya sa pamamagitan ng panonood ng mga ad o pang-araw-araw na bonus.';
+
+  @override
+  String get tutorialCoinFreeTitle => 'Libreng Barya';
+
+  @override
+  String get tutorialCoinPackagesDesc =>
+      'Kumuha ng mga barya para ma-access ang mga orihinal na kwento at suportahan ang mga manunulat.';
+
+  @override
+  String get tutorialCoinPackagesTitle => 'Mga Pakete ng Codex Coin';
+
+  @override
+  String get tutorialContinueReadingDesc =>
+      'Ipagpatuloy ang iyong mga kwento mula sa kung saan ka tumigil.';
+
+  @override
+  String get tutorialContinueReadingTitle => 'Magpatuloy sa Pagbabasa';
+
+  @override
+  String get tutorialCreateStoryCoverDesc =>
+      'Mag-upload ng kapansin-pansing larawan sa cover para mapabilib ang mga mambabasa.';
+
+  @override
+  String get tutorialCreateStoryCoverTitle => 'Pabalat ng Kwento';
+
+  @override
+  String get tutorialCreateStoryDetailsDesc =>
+      'Tukuyin ang iyong kuwento sa pamamagitan ng pagtatakda ng pamagat, buod at mga genre.';
+
+  @override
+  String get tutorialCreateStoryDetailsTitle => 'Mga Detalye ng Kwento';
+
+  @override
+  String get tutorialDiscussionAddDesc =>
+      'Gamitin ang button na ito upang simulan ang iyong sariling paksa ng talakayan.';
+
+  @override
+  String get tutorialDiscussionAddTitle => 'Buksan ang Bagong Paksa';
+
+  @override
+  String get tutorialDiscussionDesc =>
+      'Tingnan ang mga kasalukuyang talakayan kung saan maaari kang makipag-ugnayan sa komunidad.';
+
+  @override
+  String get tutorialDiscussionTitle => 'Mga Paksa ng Talakayan';
+
+  @override
+  String get tutorialHomeChatDesc =>
+      'Mensahe sa ibang mga manunulat at mambabasa.';
+
+  @override
+  String get tutorialHomeChatTitle => 'Mga mensahe';
+
+  @override
+  String get tutorialHomeForumDesc =>
+      'Gamitin dito upang makipag-ugnayan sa komunidad at talakayin ang mga paksa.';
+
+  @override
+  String get tutorialHomeForumTitle => 'Forum at Talakayan';
+
+  @override
+  String get tutorialHomeMatchDesc =>
+      'Gamitin ang button na ito para tumuklas at tumugma sa mga bagong manunulat! Subukan natin.';
+
+  @override
+  String get tutorialHomeMatchTitle => 'Tugma sa manunulat';
+
+  @override
+  String get tutorialHomeNotificationsDesc =>
+      'Makakuha ng mga agarang abiso tungkol sa iyong mga kwento at mga bagong tagasubaybay.';
+
+  @override
+  String get tutorialHomeNotificationsTitle => 'Mga abiso';
+
+  @override
+  String get tutorialHomeProfileDesc =>
+      'Pumunta dito para pamahalaan ang iyong mga kwento at mga setting ng profile.';
+
+  @override
+  String get tutorialHomeProfileTitle => 'Aking Profile';
+
+  @override
+  String get tutorialHomeWalletDesc =>
+      'Tingnan ang balanse ng iyong Codex Coin at bumili ng mga bagong barya mula sa tindahan.';
+
+  @override
+  String get tutorialHomeWalletTitle => 'Wallet at Tindahan';
+
+  @override
+  String get tutorialHomeWriteDesc =>
+      'I-click ang button na ito para gumawa ng sarili mong kwento at ipahayag ito sa mundo.';
+
+  @override
+  String get tutorialHomeWriteTitle => 'Sumulat ng Kwento';
+
+  @override
+  String get tutorialLeaderboardFiltersDesc =>
+      'Tingnan ang lingguhan, buwanan o lahat ng pinakamahusay na oras.';
+
+  @override
+  String get tutorialLeaderboardFiltersTitle => 'Mga Filter ng Ranggo';
+
+  @override
+  String get tutorialLeaderboardListDesc =>
+      'Tuklasin ang mga pinakasikat na manunulat at kwento ng app.';
+
+  @override
+  String get tutorialLeaderboardListTitle => 'Podium';
+
+  @override
+  String get tutorialLibraryDesc =>
+      'I-access ang iyong mga naka-save na kwento, pag-download at listahan ng pagbabasa dito.';
+
+  @override
+  String get tutorialLibraryTitle => 'Ang iyong Library';
+
+  @override
+  String get tutorialMatchCardDesc =>
+      'Tingnan ang mga profile ng manunulat at mga sikat na kwento dito.';
+
+  @override
+  String get tutorialMatchCardTitle => 'Mga Writer Card';
+
+  @override
+  String get tutorialMatchDislikeDesc =>
+      'Mag-swipe pakaliwa o pindutin ang button na ito kung hindi interesado.';
+
+  @override
+  String get tutorialMatchDislikeTitle => 'Ang Pass Pass';
+
+  @override
+  String get tutorialMatchLikeDesc =>
+      'Mag-swipe pakanan o pindutin ang button na ito para magustuhan ang manunulat.';
+
+  @override
+  String get tutorialMatchLikeTitle => 'Parang';
+
+  @override
+  String get tutorialMatchSuperLikeDesc =>
+      'Nagustuhan ng marami? Super Like para makakuha ng atensyon!';
+
+  @override
+  String get tutorialMatchSuperLikeTitle => 'Super like';
+
+  @override
+  String get tutorialMenuSettingsDesc =>
+      'Maghanap ng mga setting, mga opsyon sa tema, leaderboard at higit pa sa menu na ito.';
+
+  @override
+  String get tutorialMenuSettingsTitle => 'Menu at Mga Setting';
+
+  @override
+  String get tutorialProfileEditDesc =>
+      'I-update ang iyong bio, username at mga larawan sa profile dito.';
+
+  @override
+  String get tutorialProfileEditTitle => 'I-edit ang Profile';
+
+  @override
+  String get tutorialProfileSettingsDesc =>
+      'Pamahalaan ang mga kagustuhan sa app, mga setting ng privacy at tema dito.';
+
+  @override
+  String get tutorialProfileSettingsTitle => 'Mga setting';
+
+  @override
+  String get tutorialReadingLikeDesc =>
+      'I-like ang kwento para suportahan ang may-akda at ibahagi ang mga saloobin sa mga komento.';
+
+  @override
+  String get tutorialReadingLikeTitle => 'Like at Comment';
+
+  @override
+  String get tutorialReadingSettingsDesc =>
+      'Ayusin ang laki ng font, uri at kulay ng background ayon sa gusto mo.';
+
+  @override
+  String get tutorialReadingSettingsTitle => 'Mga Setting ng Hitsura';
+
+  @override
+  String get tutorialReadingTtsDesc =>
+      'Gusto mo bang makinig sa kwento? Simulan ang pagbabasa ng boses gamit ang button na ito.';
+
+  @override
+  String get tutorialReadingTtsTitle => 'Pagbasa ng Boses';
+
+  @override
+  String get tutorialSearchCategoriesDesc =>
+      'I-filter ang mga kwento sa pamamagitan ng pagpili ng mga genre na interesado ka.';
+
+  @override
+  String get tutorialSearchCategoriesTitle => 'Mga kategorya';
+
+  @override
+  String get tutorialSearchDesc =>
+      'Maghanap ayon sa pangalan ng kuwento, may-akda o mga keyword.';
+
+  @override
+  String get tutorialSearchTitle => 'Komprehensibong Paghahanap';
+
+  @override
+  String get tutorialSkip => 'Laktawan';
+
+  @override
+  String get tutorialStoryCardsDesc =>
+      'I-tap para simulan ang pagbabasa o makita ang mga detalye.';
+
+  @override
+  String get tutorialStoryCardsTitle => 'Mga Story Card';
+
+  @override
+  String get tutorialWelcomeDesc =>
+      'Ipakilala natin sa iyo ang app. Mag-tap kahit saan para magpatuloy o laktawan ang paglilibot.';
+
+  @override
+  String get tutorialWelcomeTitle => 'Maligayang pagdating sa Codex!';
+
+  @override
+  String get tutorialWriteCreateDesc =>
+      'Ilabas ang iyong imahinasyon! Gamitin ang button na ito para magsimulang magsulat ng bagong kwento.';
+
+  @override
+  String get tutorialWriteCreateTitle => 'Gumawa ng Bagong Kwento';
+
+  @override
+  String get tutorialWriteStatsDesc =>
+      'Subaybayan ang kabuuang mga nabasa, gusto at tagasubaybay ng iyong mga kwento dito.';
+
+  @override
+  String get tutorialWriteStatsTitle => 'Istatistika ng manunulat';
+
+  @override
+  String get tuzagaDustugunuSanmistinAma =>
+      'Akala mo ay nakulong ka, ngunit natagpuan mo ang iyong sarili sa isang advanced underground city...';
+
+  @override
+  String get twitterXKullaniciAdi => 'Twitter/x username';
+
+  @override
+  String get twoWay => 'Dalawang Daan';
+
+  @override
+  String get type => 'Uri';
+
+  @override
+  String get typeItem => 'item';
+
+  @override
+  String get typeLocation => 'Lokasyon';
+
+  @override
+  String get typeLocationLabel => 'Lokasyon';
+
+  @override
+  String get typeMagic => 'Salamangka';
+
+  @override
+  String get typeSomething => 'Mag-type ng isang bagay...';
+
+  @override
+  String get typeTerm => 'Termino';
+
+  @override
+  String get typeTermLabel => 'Termino';
+
+  @override
+  String get typeToSearch => 'Mag-type para maghanap';
+
+  @override
+  String get typeYourMessage => 'Mag-type ng mensahe...';
+
+  @override
+  String get typing => 'Nagta-type...';
+
+  @override
+  String get typingStatus => 'Nagta-type...';
+
+  @override
+  String get ucretlendirmeBasariylaGuncellendi =>
+      'Matagumpay na na-update ang pagpepresyo! 🎉';
+
+  @override
+  String get ucretliHikayeOlarakYayinlayin =>
+      'I-publish bilang isang bayad na kuwento';
+
+  @override
+  String get ucretsizEser => 'Libreng Trabaho';
+
+  @override
+  String get ulkeDagilimi => '🌍 PAHAGI NG BANSA';
+
+  @override
+  String get unblock => 'I-unblock';
+
+  @override
+  String get unblockSuccess => 'Na-unblock ang user.';
+
+  @override
+  String get unblockUser => 'I-unblock';
+
+  @override
+  String get unblockUserCapital => 'I-UNBLOCK';
+
+  @override
+  String get unfollow => 'UNFOLLOW UNFOLLOW';
+
+  @override
+  String get unknown => 'Hindi alam';
+
+  @override
+  String get unknownError => 'May naganap na error, pakisubukang muli.';
+
+  @override
+  String get unknownReader => 'Hindi kilalang Reader';
+
+  @override
+  String get unlimited => 'Walang limitasyon';
+
+  @override
+  String get unlinked => 'Na-unlink';
+
+  @override
+  String get unlinkedOptions => 'Na-unlink';
+
+  @override
+  String get unlock => 'I-unlock';
+
+  @override
+  String unlockAllChaptersFor(Object price) {
+    return 'I-unlock ang lahat ng kabanata para sa $price na mga barya? (20% na diskwento!)';
+  }
+
+  @override
+  String get unlockCost => 'Halaga: 5 barya';
+
+  @override
+  String get unlockWith5Coins => 'I-unlock gamit ang 5 Coins';
+
+  @override
+  String unlockWithCoincostCoins(Object coinCost) {
+    return 'I-unlock gamit ang $coinCost Coins';
+  }
+
+  @override
+  String get unmuteNotifications => 'I-unmute ang Mga Notification';
+
+  @override
+  String get unnamed => 'Walang pangalan';
+
+  @override
+  String get unnamedCoAuthor => 'Kasamang May-akda';
+
+  @override
+  String get unnamedStory => 'Kuwento na walang pangalan';
+
+  @override
+  String get unpinMessage => 'I-unpin ang Mensahe';
+
+  @override
+  String get untitled => 'WALANG PAMAGAT';
+
+  @override
+  String get untitledBook => 'Walang Pamagat na Aklat';
+
+  @override
+  String get untitledChapter => 'Walang Pamagat na Kabanata';
+
+  @override
+  String get untitledCollection => 'Walang Pamagat na Koleksyon';
+
+  @override
+  String get untitledList => 'Walang Pamagat na Listahan';
+
+  @override
+  String get untitledStory => 'Walang Pamagat';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get updateAvailableDesc =>
+      'I-download ang update para sa mas magandang karanasan at mga bagong feature.';
+
+  @override
+  String get updateAvailableTitle => 'Available ang Bagong Update!';
 
   @override
   String get updateChapterAndPollDesc =>
       'I-update ang mga pagbabago at setting ng poll.';
 
   @override
-  String get pollBadge => 'Poll';
+  String get updateFullStory => 'I-update ang Buong Kwento';
 
   @override
-  String get versionHistory => 'Version History';
+  String get updateLaterButton => 'Mamaya';
 
   @override
-  String get versionPreview => 'Version Preview';
+  String get updateNowButton => 'Update Ngayon';
 
   @override
-  String get restoreThisVersion => 'Restore this version';
+  String get updateRankings => 'I-update ang Ranking';
 
   @override
-  String get restoreVersionDialogTitle => 'Restore this version?';
+  String get updateRequiredDesc =>
+      'Dapat mong i-install ang update na ito upang magpatuloy sa paggamit ng app.';
 
   @override
-  String get restoreVersionDialogDesc =>
-      'The editor text will be replaced with this version. It is not published; save when you are ready. The change is kept as a new version so it can be undone.';
+  String get updateRequiredWarning => 'Kinakailangan ang update na ito';
 
   @override
-  String get versionSourceInitial => 'Original';
+  String get updated => 'Na-update!';
 
   @override
-  String get versionSourceRestore => 'Restored';
+  String get uploadAtLeastOnePhoto =>
+      'Dapat mong mag-upload ng hindi bababa sa 1 photo';
+
+  @override
+  String get uploadCustomBackgroundOrGradients =>
+      'Mag-upload ng custom na larawan sa background o i-customize ang mga gradient ng kulay.';
+
+  @override
+  String uploadFailed(String error) {
+    return 'Nagkapakyas ang pag-upload: $error';
+  }
+
+  @override
+  String get uploadLogo => 'MAG-UPLOAD NG LOGO';
+
+  @override
+  String get uploadMap => 'Mag-upload ng Mapa';
+
+  @override
+  String get uploadSuccess => 'Tagumpay sa Pag-upload';
+
+  @override
+  String get uploading => 'Ina-upload...';
+
+  @override
+  String get uploadingImage => 'Ina-upload ang larawan...';
+
+  @override
+  String get uploadingMedia => 'Nag-a-upload ng media...';
+
+  @override
+  String get useMobileForCoins =>
+      'Mangyaring gamitin ang aming mobile app upang bumili ng mga barya o manood ng mga ad.';
+
+  @override
+  String get user => 'Gumagamit';
+
+  @override
+  String get userBio => 'User bio';
+
+  @override
+  String get userBlocked => 'Naka-block ang User';
+
+  @override
+  String get userBlockedDescription =>
+      'Hindi mo matingnan ang profile na ito dahil na-block mo ang user na ito.';
+
+  @override
+  String get userBlockedYou => 'Hinarangan ka ng user na ito';
+
+  @override
+  String get userColumn => 'Gumagamit';
+
+  @override
+  String get userEmailNotFoundError =>
+      'Hindi natagpuan ang email ng gumagamit.';
+
+  @override
+  String userMutedFor(String duration) {
+    return 'Naka-mute ang user para sa $duration';
+  }
+
+  @override
+  String get userNotFound => 'Hindi nahanap ang user';
+
+  @override
+  String userProfileCachedCacheduserusername(Object cachedUser) {
+    return '👤 User profile cached: $cachedUser.username';
+  }
+
+  @override
+  String get userProfileNotFoundDesc =>
+      'Ang profile ng user na hinahanap mo ay hindi umiiral o tinanggal na.';
+
+  @override
+  String userProfileSyncError(Object e) {
+    return '❌ Error sa pag-sync ng profile ng user: $e';
+  }
+
+  @override
+  String get userProfileSynced => '👤 Naka-sync ang profile ng user';
+
+  @override
+  String get userProfileSynced1 => '✅ Naka-sync ang profile ng user';
+
+  @override
+  String get userUnblocked => 'Na-unblock ang user.';
+
+  @override
+  String get userVerified => 'NA-verify ng USER! BIGAY ANG BLUE TICK.';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get usernameAlreadyExists =>
+      'Nakuha na ang username, mangyaring sumubok ng isa pa.';
+
+  @override
+  String usernameChangeRestrictedDays(String days) {
+    return 'Ang pagbabago ng username ay limitado. Maaari mong piliin ang isang bagong pangalan sa ${days}araw.';
+  }
+
+  @override
+  String get usernameError =>
+      'Ang username ay dapat na hindi bababa sa 4 na character at walang mga puwang.';
+
+  @override
+  String get usernameHint => 'Hal: bookworm';
+
+  @override
+  String usernameIcinOzelMesaj(Object userName) {
+    return 'ESPESYAL NA MENSAHE PARA kay $userName';
+  }
+
+  @override
+  String get usernameLabel => 'USERNAME';
+
+  @override
+  String get usernameLengthError => 'Hindi bababa sa 4 na character.';
+
+  @override
+  String get usernameSpaceError => 'Hindi maaaring maglaman ng mga puwang.';
+
+  @override
+  String get usernameStreakGunSeri => '@username • 🔥 streak day serial • ⭐ xp';
+
+  @override
+  String usernameprofiledata(Object profileData) {
+    return '- username=$profileData![';
+  }
+
+  @override
+  String get userprofilepic => 'userProfilePic';
+
+  @override
+  String userprofilescurrentuseriddatetimenowmillisecondssinceepochjpg(
+      Object DateTime, Object currentUserId_) {
+    return 'user_profiles/$currentUserId_$DateTime.now().millisecondsSinceEpoch.jpg';
+  }
+
+  @override
+  String userprofileuserid(Object userId) {
+    return 'user_profile_$userId';
+  }
+
+  @override
+  String get users => 'Mga gumagamit';
+
+  @override
+  String usersCount(int count) {
+    return '$count Mga Gumagamit';
+  }
+
+  @override
+  String get ustCubuktakiZilIkonundan =>
+      'Maa-access mo ang iyong mga notification mula sa bell icon sa itaas na bar. Makakatanggap ka ng mga abiso ng mga kaganapan tulad ng mga bagong tagasubaybay, pag-like ng episode, komento at mga laban.';
+
+  @override
+  String get ustaSeslendirmenlerdenDinleyebileceginizBolumler =>
+      'Mga episode na maaari mong pakinggan mula sa mga master voice actor';
+
+  @override
+  String get uyariDallananHikayelerYazmak =>
+      'Babala: Ang pagsusulat ng mga sumasanga na kwento ay nangangailangan ng seryosong pagtuon at pagpaplano. Ito ay isang napakahirap na species. Inirerekomenda lamang para sa mga may karanasang manunulat.';
+
+  @override
+  String get uyeliginizAktif => 'Aktibo ang iyong Membership';
+
+  @override
+  String get uygulamaIciMesajlasmaIle =>
+      'Maaari kang makipag-chat nang one-on-one sa iba pang mga user sa pamamagitan ng in-app na pagmemensahe. Maaari ka ring lumahok sa mga panggrupong chat sa pamamagitan ng pagsali sa mga channel ng komunidad. Ang mga channel ay nakaayos ayon sa mga partikular na paksa.';
+
+  @override
+  String get uygulamayiAcanKullanicilaraOzel =>
+      'Mag-click sa itaas upang magpakita ng espesyal na anunsyo sa mga user na nagbubukas ng application.';
+
+  @override
+  String get uykudanOnceSurukleyiciGizem =>
+      'Nakaka-engganyong misteryo at nakakakilig na kwento bago matulog';
+
+  @override
+  String valtrimKesfetCodex(Object val) {
+    return '$val.trim() - Discover - Codex';
+  }
+
+  @override
+  String get varsayilan => 'Default';
+
+  @override
+  String get vazgec => 'Kanselahin';
+
+  @override
+  String vcurrentversionVlatestversion(
+      String currentVersion, String latestVersion) {
+    return 'v$currentVersion → v$latestVersion';
+  }
+
+  @override
+  String get verificationActive => 'Na-verify na Account';
+
+  @override
+  String get verificationApply => 'Aplikasyon sa Pag-verify ng Account';
+
+  @override
+  String get verificationPending => 'Nakabinbin ang Aplikasyon sa Pag-verify';
+
+  @override
+  String get verificationRequest => 'KAHILINGAN SA VERIFICATION';
+
+  @override
+  String get verificationRequestDesc =>
+      'Kinukumpirma mo ba na ang iyong account ay orihinal at kapansin-pansin?\n\nIsang kahilingan ang gagawin sa Admin Panel.';
+
+  @override
+  String get verificationRequirement3 => '1,000 Follower';
+
+  @override
+  String get verificationRequirementMsg =>
+      'Para sa Na-verify na Badge (Blue Tick), dapat mong matugunan ang:';
+
+  @override
+  String get verifiedAccount => 'Verified account';
+
+  @override
+  String get verifiedBadge => 'Na-verify';
+
+  @override
+  String get verifiedBadgeDesc => 'Na-verify na Manunulat';
+
+  @override
+  String get verilerinizinNasilIslendigiHakkinda =>
+      'Matuto tungkol sa kung paano pinoproseso ang iyong data.';
+
+  @override
+  String get versionHistory => 'history Version ng kasaysayan';
+
+  @override
+  String get versionLatest => 'Pinakabago';
+
+  @override
+  String get versionLoadFailed => 'Hindi ko na nai-load ang mga bersyon.';
+
+  @override
+  String get versionNoHistory =>
+      'Walang mga bersyon pa. sila ay lumitaw dito tuwing i-save mo.';
+
+  @override
+  String get versionNoText => 'Ang bersyon na ito ay walang teksto.';
+
+  @override
+  String get versionPreview => 'Preview Preview Version';
+
+  @override
+  String get versionRestoredSnackbar =>
+      'Ang bersyon ay na-restored. Ito ay ididagdag bilang isang bagong bersyon kapag nai-save mo ito.';
+
+  @override
+  String get versionSourceInitial => 'Original Original';
+
+  @override
+  String get versionSourceRestore => 'Na-restore ang mga ito.';
 
   @override
   String get versionSourceSave => 'Saved';
 
   @override
-  String get versionLatest => 'Latest';
+  String get versiyon => 'Bersyon';
 
   @override
-  String get versionNoText => 'This version has no text.';
+  String get vibeDarkAtmosphere => 'Dark na kapaligiran';
 
   @override
-  String get versionNoHistory =>
-      'No versions yet. They appear here each time you save.';
+  String get vibeEmotionalDepth => 'Emotional depth';
 
   @override
-  String get versionLoadFailed => 'Could not load versions.';
+  String get vibeEpicMagic => 'Epic magic';
 
   @override
-  String get versionRestoredSnackbar =>
-      'Version restored. It will be added as a new version when you save.';
+  String get vibeFastPaced => 'Mabilis na naglalakad';
 
   @override
-  String get wordsUnit => 'words';
+  String get vibeImmersiveStory => 'Immersive na kwento';
 
   @override
-  String get vsCurrentText => 'vs. current text';
+  String get vibeMysteryIntrigue => 'Misteryo & intriga';
 
   @override
-  String differingParagraphs(int count) {
-    return '$count differing paragraphs';
+  String get vibeTimeTravel => 'Ang pagbiyahe sa oras';
+
+  @override
+  String get vibeUniqueWorld => 'Unikong mundo';
+
+  @override
+  String videoInputFileMissing(String path) {
+    return 'Input file not found: $path';
   }
 
   @override
-  String get whatHappenedPreviously => 'What Happened in Previous Chapters?';
+  String get videoMessage => 'video ng video';
 
   @override
-  String get onDeviceAiSummary => '🤖 On-Device AI Summary';
+  String get viewProfile => 'Tingnan ang Profile';
 
   @override
-  String get smartRecapReminder => '📖 Smart Recap';
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tingnan ang $count tugon',
+      one: 'Tingnan ang 1 tugon',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get recapUnderstood => 'Got it, I remember';
+  String get viewTable => 'TINGNAN ANG TABLE';
 
   @override
-  String get summarizingChapter => 'Summarizing chapter...';
+  String get viewWorld => 'Tingnan ang Mundo';
 
   @override
-  String get localAiAnalyzing => 'On-device AI model is analyzing...';
+  String get views => 'mga pananaw';
 
   @override
-  String get chapterSummaryAiTitle => 'Chapter Summary (Codex AI)';
+  String get visibilitySettings => 'Mga Setting ng Visibility';
 
   @override
-  String get chapterSummaryTitle => 'Chapter Summary';
+  String get visibleAfterChapter => 'Makikita pagkatapos ng kabanata';
 
   @override
-  String get copySummary => 'Copy Summary';
+  String get visibleItems => 'Mga Nakikitang Item';
 
   @override
-  String get summaryCopied => 'Summary copied to clipboard!';
+  String get vitrinIcerik => 'SHOWCASE at NILALAMAN';
 
   @override
-  String get summarizeAction => 'Summarize';
+  String get voiceMappingInfo =>
+      'Pumili ng ibang boses para sa bawat karakter. Sa panahon ng pagbabasa ng TTS, babasahin ang mga diyalogo gamit ang nakamapang boses.';
 
   @override
-  String get summaryFailed => 'Could not generate summary.';
+  String get voiceMappingNarrator => 'Narrator';
+
+  @override
+  String get voiceMappingSave => 'I-save';
+
+  @override
+  String get voiceMappingSaved => 'Na-save ang mga voice mapping! 🎙️';
+
+  @override
+  String get voiceMappingTitle => 'Voice mapping';
+
+  @override
+  String get voiceMappingsSaved => 'Nai-record ang mga voice match!';
+
+  @override
+  String get voiceNote => 'Tala ng Boses';
+
+  @override
+  String get voiceNoteManagementDesc =>
+      'May voice note na nakakabit sa iyong kwento. Ano ang gusto mong gawin?';
+
+  @override
+  String get voiceNoteUploadError => 'Nabigo ang pag-upload ng voice note';
+
+  @override
+  String get voiceNotesLabel => 'Mga Tala ng Boses';
+
+  @override
+  String get voiceRoomFree => 'Voice Room (Libre)';
+
+  @override
+  String get vsCurrentText => 'Ang kasalukuyang teksto vs. current text';
+
+  @override
+  String get waitingForReply => 'Naghihintay ng tugon...';
+
+  @override
+  String get waitingToBeDiscovered => 'NAGHIHINTAY NA MATUKLA 💎';
+
+  @override
+  String walletAngelPatronLine(String supporter, String storyTitle) {
+    return '$supporter· Angel Supporter ($storyTitle)';
+  }
+
+  @override
+  String get walletInvalidTrIban =>
+      'I-enter ang isang valid 26-character IBAN na nagsisimula sa TR.';
+
+  @override
+  String get walletNotFound => 'Hindi nakita ang data ng pitaka.';
+
+  @override
+  String get walletWithdrawableShort => 'Pinapalabas na';
+
+  @override
+  String get watch => 'PANOORIN';
+
+  @override
+  String get watchAdEarnCoin => 'Manood ng Ad, Kumita ng 1 Coin!';
+
+  @override
+  String get waveform => 'Anyong alon';
+
+  @override
+  String get weakPassword => 'Masyadong mahina ang password.';
+
+  @override
+  String get webAReader => 'Isang Mambabasa';
+
+  @override
+  String get webAbout => 'Tungkol sa About';
+
+  @override
+  String get webAboutBadge => 'Ang platform ng CODEX';
+
+  @override
+  String get webAboutCard1Body =>
+      'Sa Limestone, Sepia at Obsidian themes, ang bawat aklat at kabanata ay madaling basahin sa pamamagitan ng mga direct shareable URL.';
+
+  @override
+  String get webAboutCard1Title => 'Focused reading room';
+
+  @override
+  String get webAboutCard2Body =>
+      'Maaari ng mga manunulat na mag-publish ng mga gawa, pamahalaan ang mga kabanata, at lumikha ng mga mundo ng kuwento at mga tala ng character.';
+
+  @override
+  String get webAboutCard3Body =>
+      'Automatically detects ang iyong browser language at switch ang buong interface sa loob ng ilang segundo.';
+
+  @override
+  String get webAboutCard3Title => 'Pag-access sa 60 wika';
+
+  @override
+  String get webAboutCard4Body =>
+      'Magpatuloy sa pakikipag-ugnayan sa pamamagitan ng mga book club, mga thread ng talakayan, mga channel ng pagmesej at mga lingguhang leaderboard.';
+
+  @override
+  String get webAboutCard4Title => 'Live community';
+
+  @override
+  String get webAboutHeadline =>
+      'Ang susunod na henerasyon ng literary space na nakikipag-ugnayan sa mga mambabasa at manunulat';
+
+  @override
+  String get webAboutIntro =>
+      'Ang Codex ay isang independiyenteng story platform na nagsasama ng mga nobela, maikling kuwento, audio narration at reader-writer discussions sa 60 wika.';
+
+  @override
+  String get webAboutMetaDesc =>
+      'Tungkol sa Codex story reading, novel writing at literary community.';
+
+  @override
+  String get webAcceptCopyrightRules =>
+      'Tinatanggap ko ang mga batas at patakaran ng copyright.';
+
+  @override
+  String get webAccountHolderPlaceholder =>
+      'Ang buong pangalan ng account holder';
+
+  @override
+  String get webActiveEvents => 'Active events';
+
+  @override
+  String get webActiveMarathonUpper => 'Active marathon';
+
+  @override
+  String webActiveSubscribersCount(String count) {
+    return '${count}mga aktibong subscriber';
+  }
+
+  @override
+  String get webActivityBadge => 'AKTIVITY';
+
+  @override
+  String get webAdArea => 'Ad space';
+
+  @override
+  String get webAdSponsoredUpper => 'PATALASTAS / SPONSORED';
+
+  @override
+  String get webAddCharacterNamePlaceholder =>
+      'Magdagdag ng pangalan ng character...';
+
+  @override
+  String get webAddChoiceBtn => 'Magdagdag ng pagpipilian';
+
+  @override
+  String get webAddCommentHint => 'Magdagdag ng komento...';
+
+  @override
+  String get webAddDiscussionOpinion =>
+      'I-add ang iyong mga iniisip sa talakayan...';
+
+  @override
+  String get webAddImage => 'Magdagdag ng imahe';
+
+  @override
+  String get webAddNewChapterBtn => 'Magdagdag ng bagong kabanata';
+
+  @override
+  String get webAddQuestionBtn => 'Magdagdag ng tanong';
+
+  @override
+  String get webAddQuizQuestionPlaceholder =>
+      'Magdagdag ng bagong tanong (hal. Ano ang iyong unang reaksyon sa panganib?)';
+
+  @override
+  String get webAddTagPlaceholder =>
+      'Magdagdag ng tag (hal. fantasy, adventure)...';
+
+  @override
+  String get webAdminAccessRequiredDesc =>
+      'Ang mga account lamang na may mga pahintulot ng admin ang maaaring mag-access sa pahina na ito.';
+
+  @override
+  String get webAdminAccessRequiredTitle => 'Kailangan ang pag-access ng admin';
+
+  @override
+  String get webAdminActivateBtn => 'I-activate';
+
+  @override
+  String get webAdminActivePopupsQuotesUpper => 'Active popups / quotes';
+
+  @override
+  String get webAdminAddPickBtn => 'Magdagdag ng pick Add pick';
+
+  @override
+  String get webAdminAddRemoveCoinsTitle => 'Magdagdag / alisin ng mga barya';
+
+  @override
+  String get webAdminAddRemovePickStories =>
+      'Magdagdag / alisin ng mga kuwento';
+
+  @override
+  String get webAdminAddToShowcaseBtn => 'Magdagdag sa pagpapakita';
+
+  @override
+  String get webAdminAllHomeSectionsHidden =>
+      'Lahat ng mga seksyon ng homepage ay nakatago.';
+
+  @override
+  String get webAdminAllHomeSectionsShown =>
+      'Lahat ng mga seksyon ng homepage ay naka-enabled.';
+
+  @override
+  String get webAdminApproveVerifyBtn => 'Approve verification';
+
+  @override
+  String get webAdminBadgeRequestsUpper => 'Mga kahilingan ng badge';
+
+  @override
+  String get webAdminBannedUpper => 'BANTAHAN';
+
+  @override
+  String get webAdminBulkMsgPlaceholder =>
+      'Isang mensahe ng pahibalo na ibigay sa lahat ng mga target na gumagamit...';
+
+  @override
+  String get webAdminBulkSystemNotifHeading =>
+      'Magpadala ng bulk system notification';
+
+  @override
+  String get webAdminCoinActionLabel => 'Pag-aayos ng Coin';
+
+  @override
+  String get webAdminConfigAdsEnabled => 'Ad slots active';
+
+  @override
+  String get webAdminConfigAiEnabled =>
+      'Ang mga tampok ng Codex AI ay aktibo sa Codex AI.';
+
+  @override
+  String get webAdminConfigGuestAccess => 'Guest reading access active';
+
+  @override
+  String get webAdminConfigMaintenanceMode =>
+      'Mode ng maintenance (restrict access)';
+
+  @override
+  String get webAdminConsoleBadge => 'Admin console';
+
+  @override
+  String get webAdminConsoleSummary =>
+      'Manage user moderation, financial reports, withdrawal approvals, badges, featured stories, announcements, daily quotes, at notifications.';
+
+  @override
+  String get webAdminContentLanguageDistTitle =>
+      'Pag-uugnay ng mga nilalaman sa wika ng pag-uugnay ng mga nilalaman';
+
+  @override
+  String get webAdminDailyQuotesTitle => 'Ang mga quote ng araw';
+
+  @override
+  String get webAdminDeactivateBtn => 'I-deactivate ang mga ito';
+
+  @override
+  String get webAdminDeleteUserConfirm =>
+      'Pananatili bang tanggalin ang data ng gumagamit?';
+
+  @override
+  String get webAdminDeleteUserTitle => 'I-delete ang user';
+
+  @override
+  String get webAdminEditorPicksTitle => 'Ang editor\'s pick collections';
+
+  @override
+  String get webAdminEnableAllBtn => 'I-enable ang lahat';
+
+  @override
+  String get webAdminFeaturedShowcaseDesc =>
+      'Curate showcase stories by language';
+
+  @override
+  String webAdminFeaturedShowcaseHeading(String lang, String count) {
+    return 'Featured Showcase ($lang· ${count}works)';
+  }
+
+  @override
+  String get webAdminFeaturedShowcaseTitle => 'Featured showcase';
+
+  @override
+  String get webAdminFilterAdmins => 'Mga Admin';
+
+  @override
+  String get webAdminFilterPinned => 'Naka-pin';
+
+  @override
+  String get webAdminFilterPioneers => 'Mga Tagapanguna (#1-1000)';
+
+  @override
+  String get webAdminFilterUsersPlaceholder =>
+      'Filter sa pamamagitan ng pangalan, username, email, o UID...';
+
+  @override
+  String get webAdminFilterVerified => 'Verified';
+
+  @override
+  String get webAdminHideAllBtn => 'Hide all';
+
+  @override
+  String get webAdminHomeSectionsTitle => 'Homepage showcase sections';
+
+  @override
+  String get webAdminInShowcaseRemoveBtn => 'Itinatampok (Alisin)';
+
+  @override
+  String get webAdminJoinIndexHelpLabel =>
+      'Pag-rehistro Rank (joinIndex first 1000 receive the Pioneer badge)';
+
+  @override
+  String get webAdminLangCodePlaceholder => 'Wika (tr, en, all...)';
+
+  @override
+  String get webAdminLoadError =>
+      'May isang error sa pagbabasa ng ilang mga koleksiyon ng admin.';
+
+  @override
+  String get webAdminMaintenanceConfigDesc =>
+      'Home sections at system switches';
+
+  @override
+  String get webAdminMaintenanceConfigTitle =>
+      'Maintenance mode & platform settings';
+
+  @override
+  String get webAdminMaintenanceMsgPlaceholder =>
+      'Mga mensahe sa maintenance mode...';
+
+  @override
+  String get webAdminMaintenanceMsgSaved =>
+      'Nag-save ang mensahe ng maintenance.';
+
+  @override
+  String get webAdminMakeActiveBtn => 'I-set na aktibong';
+
+  @override
+  String get webAdminMakeAdminBtn => 'Gumawa ng admin';
+
+  @override
+  String get webAdminMakeInactiveBtn => 'I-set na hindi aktibo';
+
+  @override
+  String get webAdminManageStoriesBtn => 'Manage stories';
+
+  @override
+  String get webAdminMessageBtn => 'Mensahe';
+
+  @override
+  String get webAdminMessageDefaultTitle => 'Codex admin message';
+
+  @override
+  String get webAdminMod97VerifiedUpper => 'Mod-97 verified';
+
+  @override
+  String get webAdminMostFollowedWriters =>
+      'Karamihan sa mga sumusunod na manunulat';
+
+  @override
+  String get webAdminMovePaidToVaultBtn =>
+      'I-move paid chapters to vault sa loob ng isang taon na ang nakalipas';
+
+  @override
+  String get webAdminNoFeedbackMessages => 'Walang mga mensahe ng feedback.';
+
+  @override
+  String get webAdminNoPendingApps => 'Walang mga application na namumulat.';
+
+  @override
+  String get webAdminNoWithdrawalsForFilter =>
+      'Walang mga kahilingan ng pag-withdraw para sa filter na ito.';
+
+  @override
+  String get webAdminNotifTitlePlaceholder => 'Titulo ng Notification';
+
+  @override
+  String get webAdminNotifyShortBtn => 'Abisuhan';
+
+  @override
+  String get webAdminPendingWithdrawalsUpper => 'NAKABINBING PAG-WITHDRAW';
+
+  @override
+  String get webAdminPinBtn => 'Pin to top';
+
+  @override
+  String get webAdminPinQuoteTooltip => 'Pin bilang homepage Quote of the Day';
+
+  @override
+  String get webAdminPinRankCheckbox =>
+      'Pin Rank (hindi nagbago sa panahon ng bulk updates)';
+
+  @override
+  String get webAdminPioneerRankLabel => 'Ang ranggo ng mga payunir';
+
+  @override
+  String get webAdminPioneerRankTitle => 'Pioneer rank (joinindex)';
+
+  @override
+  String get webAdminPlatformGeneralSettings =>
+      'Mga pangkalahatang setting ng platform';
+
+  @override
+  String get webAdminPlaylistTitlePlaceholder => 'Title ng koleksyon';
+
+  @override
+  String get webAdminPopularGenresTitle => 'Karamihan sa mga popular na genre';
+
+  @override
+  String get webAdminPopupMessagePlaceholder => 'Ang mensahe ng pagpapahayag';
+
+  @override
+  String get webAdminPopupsHeading => 'Platform announcements & popups';
+
+  @override
+  String get webAdminPublishAnnouncementBtn => 'Mag-publish ng announcement';
+
+  @override
+  String get webAdminPublishedStoriesUpper => 'Ang mga nai-publish na kwento';
+
+  @override
+  String get webAdminQuickActionsTitle => 'Admin admin Quick actions';
+
+  @override
+  String get webAdminQuoteAuthorPlaceholder => 'Ang may-akda / pinagmulan...';
+
+  @override
+  String get webAdminQuoteTextPlaceholder => 'Ang mga teksto ng quote...';
+
+  @override
+  String get webAdminRankBtn => 'Rank ng Rank';
+
+  @override
+  String get webAdminRefreshDataBtn => 'Mag-refresh ng data';
+
+  @override
+  String get webAdminRefreshDiscoveryBtn => 'Refresh discover feed';
+
+  @override
+  String get webAdminRegisteredUsersSampleUpper =>
+      'Nagrehistro na mga gumagamit (unang 300)';
+
+  @override
+  String get webAdminRemoveAdminBtn => 'Alisin ang admin';
+
+  @override
+  String get webAdminRemoveVerifyBtn => 'Alisin ang Beripikasyon';
+
+  @override
+  String get webAdminRepairLinksDataBtn => 'Repair links & data';
+
+  @override
+  String get webAdminReplyGivenPrefix => 'Sagot sa sent';
+
+  @override
+  String get webAdminSalesRecordsTitle => 'Mga talaan ng pagbebenta';
+
+  @override
+  String get webAdminSaveMaintenanceMsgBtn => 'I-save ang maintenance message';
+
+  @override
+  String get webAdminSearchBuyerPlaceholder =>
+      'Maghanap ng pangalan o email ng buyer...';
+
+  @override
+  String get webAdminSearchStoryTitlePlaceholder =>
+      'Maghanap ng pamagat ng kuwento...';
+
+  @override
+  String get webAdminSearchTitleOrAuthorPlaceholder =>
+      'Search story title or author...';
+
+  @override
+  String get webAdminSendBulkBtn => 'Magpadala ng bulk notification';
+
+  @override
+  String get webAdminSendBulkNotifCardDesc =>
+      'Maghatid ng mga instant system announcement sa mga mambabasa at manunulat';
+
+  @override
+  String get webAdminSendBulkNotifCardTitle =>
+      'Magpadala ng bulk / localized notification';
+
+  @override
+  String get webAdminSendNotificationBtn => 'Magpadala ng notification';
+
+  @override
+  String get webAdminSenderName => 'Codex management';
+
+  @override
+  String get webAdminStatsGenreLangDist => 'Genre & language distribution';
+
+  @override
+  String get webAdminStatsOverview =>
+      'pangkalahatang pananaw sa pangkalahatang pananaw';
+
+  @override
+  String get webAdminStatsPopularStories => 'Popular stories';
+
+  @override
+  String get webAdminStatsTopWriters => 'Ang mga nangungunang manunulat';
+
+  @override
+  String get webAdminSubAppsTitle =>
+      'Mga aplikasyon ng subscription ng manunulat';
+
+  @override
+  String get webAdminSupportMessagesUpper => 'Mga mensahe ng suporta';
+
+  @override
+  String get webAdminSuspendAccountTitle => 'Suspend account';
+
+  @override
+  String get webAdminSyncFeedsDesc =>
+      'I-index muli ang lahat ng mga kuwento at mag-refresh ng cache';
+
+  @override
+  String get webAdminSyncFeedsTitle => 'Sync discover feed & usernames';
+
+  @override
+  String get webAdminTabAnnouncements => 'Mga Panunungkulan at popups';
+
+  @override
+  String get webAdminTabDailyQuote => 'Quote ng araw';
+
+  @override
+  String get webAdminTabEditorPicks => 'Pinili ng Editor';
+
+  @override
+  String get webAdminTabFeatured => 'Itinatampok';
+
+  @override
+  String get webAdminTabFeedbackSupport => 'Notifications & support';
+
+  @override
+  String get webAdminTabSales => 'Sales Sales Sales';
+
+  @override
+  String get webAdminTabStats => 'Ang mga analytics at breakdown';
+
+  @override
+  String get webAdminTabSystemConfig => 'System & sections';
+
+  @override
+  String get webAdminTabUsers => 'Mga gumagamit';
+
+  @override
+  String get webAdminTabVerifications => 'Verification';
+
+  @override
+  String get webAdminTabWithdrawals => 'Pag-withdrawals';
+
+  @override
+  String get webAdminTargetLabel => 'Target';
+
+  @override
+  String get webAdminTotalCommentsUpper => 'Ang Total ng mga komento';
+
+  @override
+  String get webAdminTotalLikesUpper => 'Ang Total ng mga gusto';
+
+  @override
+  String get webAdminTotalReadsUpper => 'Ang Total reads';
+
+  @override
+  String get webAdminTotalSalesUpper => 'Ang Total ng mga benta';
+
+  @override
+  String get webAdminUnbanUserTitle => 'Hindi na ipinagbabawal ang lift';
+
+  @override
+  String get webAdminUserFeedbackTitle => 'User feedback';
+
+  @override
+  String get webAdminUserMessagePlaceholder => 'Mensahe sa gumagamit...';
+
+  @override
+  String get webAdminVerifiedAppsTitle => 'Verified writer applications';
+
+  @override
+  String get webAdminVerifyBadgeBtn => 'Verify';
+
+  @override
+  String get webAdminWithdrawalRequestsTitle =>
+      'Mga kahilingan ng pag-withdraw';
+
+  @override
+  String get webAdultCategoryAutoMatureNote =>
+      'Adult category selected: +18 marking ay naka-enabled na awtomatikong.';
+
+  @override
+  String get webAdultContentEnabledMsg => '+18 adult content ang ipapakita.';
+
+  @override
+  String get webAdultFilterEnabledMsg => '+18 content filter ay pinapayagan.';
+
+  @override
+  String webAgeYears(String age) {
+    return '${age}yrs';
+  }
+
+  @override
+  String get webAllCount26 => 'Lahat (26+)';
+
+  @override
+  String get webAllLanguagesOption => 'Lahat ng mga wika';
+
+  @override
+  String get webAnalyticsTab => 'Analytics';
+
+  @override
+  String get webAnnouncementDefaultTitle => 'Codex announcement ng Codex';
+
+  @override
+  String get webApplicationSendFailed =>
+      'Hindi maaaring mag-submit ng aplikasyon.';
+
+  @override
+  String get webApplicationSentBadge => 'Ang Application sent';
+
+  @override
+  String get webApplyBtn => 'Mag-apply';
+
+  @override
+  String webAskCharacterPlaceholder(String name) {
+    return 'Tanungin ang $name...';
+  }
+
+  @override
+  String get webAudioBadge => 'AUDIO';
+
+  @override
+  String get webAudioFormatHint =>
+      'Sa Audio Story mode, maaari mong i-record ang iyong sariling boses para sa bawat kabanata.';
+
+  @override
+  String get webAudioNarrationUploaded =>
+      'Audio chapter narration na nai-upload!';
+
+  @override
+  String get webAudioStoriesFeature => 'Audio stories';
+
+  @override
+  String get webAuthAppleDisabled =>
+      'Ang Apple Sign-In ay hindi pa naka-enabled sa mga setting ng Firebase Authentication.';
+
+  @override
+  String get webAuthApplePopupClosed =>
+      'Ang window ng Apple sign-in ay nasira.';
+
+  @override
+  String get webAuthDifferentCredential =>
+      'May isang account na mayroon nang email na ito gamit ang iba pang paraan ng pag-sign-in.';
+
+  @override
+  String get webAuthGooglePopupClosed =>
+      'Ang window ng pag-sign-in ng Google ay nasira.';
+
+  @override
+  String get webAuthMethodDisabled =>
+      'Ang pamamaraan na ito ng pag-sign-in ay hindi pinapayagan sa Firebase Console.';
+
+  @override
+  String get webAuthNetworkError =>
+      'Nagkapakyas ang koneksyon sa network.Palitan mo ang iyong koneksyon sa internet.';
+
+  @override
+  String get webAuthPopupBlocked =>
+      'Ang popup ay na-block ng iyong browser.Paliwanag na pahintulutan ang popups para sa site na ito.';
+
+  @override
+  String get webAuthPopupCancelled =>
+      'Ang nakaraang pag-sign-in popup ay inalis, mangyaring mag-click muli.';
+
+  @override
+  String webAuthUnauthorizedDomain(String host) {
+    return 'Ang domain na \"$host\" ay hindi nasa Firebase Authentication Authorized Domains. add it sa Firebase Console o test sa live domain.';
+  }
+
+  @override
+  String get webAuthorNameLabel => 'pangalan ng may-akda';
+
+  @override
+  String webAuthorProfileMeta(String name, String count) {
+    return '$name ${count}stories & Codex profile.';
+  }
+
+  @override
+  String get webAutoCompressionFormatsUpper => 'Auto compression · jpg/png';
+
+  @override
+  String get webAvatarAlt => 'Avatar';
+
+  @override
+  String get webAvatarUploadedSuccess =>
+      'Ang larawan ng profile ay pinatigas at nai-upload!';
+
+  @override
+  String get webBackToAllDiscussions => 'Bumalik sa lahat ng mga talakayan';
+
+  @override
+  String get webBackToExplore => 'Magbalik sa pagsasaliksik';
+
+  @override
+  String get webBackToHome => 'Bumalik sa Home';
+
+  @override
+  String get webBackToListBtn => 'Magbalik sa listahan';
+
+  @override
+  String get webBackToStory => 'Bumalik sa kuwento';
+
+  @override
+  String get webBackgroundImage => 'Ang larawan ng background';
+
+  @override
+  String get webBadgeBestSellerDesc =>
+      'Ang iyong bayad na mga benta ng kabanata o subscription sales';
+
+  @override
+  String get webBadgeCompletedUpper => 'KALUNGAN';
+
+  @override
+  String get webBadgeConsistencyKingDesc =>
+      'Unlocked ang isang 30+ araw na pagbabasa ng linya';
+
+  @override
+  String get webBadgeDraftUpper => 'DRAFT';
+
+  @override
+  String get webBadgeMarathonRunnerDesc =>
+      'Basahin ang 100+ kabanata sa buong Codex';
+
+  @override
+  String get webBadgePatronDesc =>
+      'Malakas na sinusuportahan ang mga manunulat sa pamamagitan ng patrocity o mga regalo';
+
+  @override
+  String get webBadgePublishedUpper => 'IPABILITA';
+
+  @override
+  String get webBadgeSpeedReaderDesc => 'Basahin ang 100,000+ salita sa Codex';
+
+  @override
+  String webBadgesUnlockedCount(String unlocked, String total) {
+    return '$unlocked/ ${total}Unlocked';
+  }
+
+  @override
+  String get webBirthDateLabel => 'Ang petsa ng kapanganakan';
+
+  @override
+  String get webBlockLabel => 'Block';
+
+  @override
+  String get webBlockedUsersDesc =>
+      'Tingnan at i-unblock ang mga gumagamit sa iyong listahan ng mga block';
+
+  @override
+  String get webBlockedUsersTitle => 'Blokado ang mga gumagamit';
+
+  @override
+  String get webBlurbPlaceholder =>
+      'Back cover blurb: hook ang mambabasa sa unang sentensiya...';
+
+  @override
+  String get webBlurbSummaryUpper => 'Blurb / summary';
+
+  @override
+  String get webBoardImageAlt => 'Image ng board';
+
+  @override
+  String get webBoardInputPlaceholder =>
+      'I-share ang isang palakasan ng board o larawan para sa iyong mga mambabasa...';
+
+  @override
+  String get webBoardLoginPrompt =>
+      'Dapat mong mag-sign in upang tingnan ang mga pahibalo ng board.';
+
+  @override
+  String get webBookClubs => 'Pagbabasa ng mga book club';
+
+  @override
+  String get webBookClubsCardDesc =>
+      'Botohan ang aklat ng linggo, sumali sa mga club, at talakayin.';
+
+  @override
+  String get webBranchingFictionUpper => 'Ang Branching fiction';
+
+  @override
+  String get webBreakBadge => 'BREAK';
+
+  @override
+  String get webBrowserLanguageAuto => 'Browser language (auto)';
+
+  @override
+  String get webBulkNotificationFailed =>
+      'Nagkapagod ang function ng notification.';
+
+  @override
+  String get webBulkNotificationSent =>
+      'Nagpadala ng bulk system notification.';
+
+  @override
+  String get webBulkUnlockDiscountLabel => 'Bulk unlock discount (%)';
+
+  @override
+  String get webCategoriesLabel => 'Ang mga kategorya ay';
+
+  @override
+  String get webCategoryLabel => 'Kategorya';
+
+  @override
+  String get webChallenges => 'Pagbabasa ng mga layunin';
+
+  @override
+  String get webChallengesCardDesc =>
+      'Subaybayan ang iyong araw-araw na pagsulat ng mga linya, marathon, at taunang layunin sa pagbabasa.';
+
+  @override
+  String get webChallengesLoginDesc =>
+      'Mag-log in upang pamahalaan ang iyong personal na mga layunin sa pagbabasa at pagsulat ng mga linya.';
+
+  @override
+  String get webChallengesPageTitle =>
+      'Mga layunin, pagsulat ng mga streak at marathon';
+
+  @override
+  String get webChallengesTitle =>
+      'Pagbabasa ng mga layunin & pagsulat ng mga streak';
+
+  @override
+  String get webChange => 'Pagbabago Pagbabago Pagbabago';
+
+  @override
+  String get webChangeCoverCompressed => 'Baguhin ang cover (compressed)';
+
+  @override
+  String get webChangeCoverUpper => 'Baguhin ang cover';
+
+  @override
+  String get webChangePasswordDesc =>
+      'Maligtas na i-update ang password ng iyong account';
+
+  @override
+  String get webChannelDefault => 'Ang Channel Channel';
+
+  @override
+  String get webChannelImageSelected => 'Ang larawan na pinili ay Channel';
+
+  @override
+  String get webChapterContentPlaceholder =>
+      'Isulat mo ang iyong teksto ng kabanata dito...';
+
+  @override
+  String get webChapterListTitle => 'Ang listahan ng mga kabanata';
+
+  @override
+  String get webChapterNotFound => 'Ang kabanata ay hindi natagpuan';
+
+  @override
+  String webChapterNumberDefault(String number) {
+    return 'Kapitulo $number';
+  }
+
+  @override
+  String get webChapterPollBadge => 'Ang isang kabanata poll';
+
+  @override
+  String get webChapterPriceCoinsLabel => 'Ang presyo ng kabanata (coin)';
+
+  @override
+  String get webChapterSavedMsg => 'Ang kabanata ay nai-save!';
+
+  @override
+  String get webChapterTitlePlaceholder =>
+      'Ang pangungunang pangungusap ng kabanata';
+
+  @override
+  String get webChapterUnlockFailed => 'Hindi maaaring maluksan ang kabanata.';
+
+  @override
+  String get webChaptersTab => 'Mga kabanata';
+
+  @override
+  String get webCharChatClue =>
+      'Tingnan ang mas malalim sa mga kabanata upang matuklasan ang higit pang mga alok!';
+
+  @override
+  String webCharChatGreeting(String name, String role, String storyTitle) {
+    return 'Hello! ako ay $name $role. ano ang nais mong tanungin sa akin tungkol sa mundo ng \"$storyTitle\"?';
+  }
+
+  @override
+  String get webCharacterQuizEditorTitle => 'Ang character quiz editor ay';
+
+  @override
+  String get webCharacterQuizSaved => 'Ang character quiz ay nai-save.';
+
+  @override
+  String get webCharacterQuizTab => 'Ang character quiz ay';
+
+  @override
+  String get webCharactersUpper => 'Ang mga character ay mga character.';
+
+  @override
+  String get webChatWithCharacter => 'Chat na may character';
+
+  @override
+  String get webCheckAccountHolderName =>
+      'Ang account holder full name validity ay ang account holder';
+
+  @override
+  String get webCheckIdentityEmail => 'Identity & email verification';
+
+  @override
+  String webCheckMinAndNetBalance(String min, String sym) {
+    return 'Minimum ($min $sym) & net balance check';
+  }
+
+  @override
+  String get webCheckPayoutDetails => 'Pagbabayad account details validation';
+
+  @override
+  String get webCheckTrIbanIso => 'TR IBAN ISO-13616 MOD-97 Validation';
+
+  @override
+  String get webChoiceTextExample =>
+      'Ang text ng pagpili (hal. Buksan ang pintuan)';
+
+  @override
+  String get webClearSearchAria => 'Clear search';
+
+  @override
+  String get webClubGoalHint => 'Layunin ng club at plano sa pagbabasa...';
+
+  @override
+  String get webClubNameHint => 'Club name';
+
+  @override
+  String get webClubsSubtitle =>
+      'Pumili ng aklat ng linggo, sumali sa mga club at basahin kasama ang iba pang mga mambabasa.';
+
+  @override
+  String get webCoAuthorsTab => 'Co-Authors';
+
+  @override
+  String get webCodexDiscussion => 'Codex discussion Codex pag-uusapan';
+
+  @override
+  String get webCodexPremiumBadge => 'Codex premium';
+
+  @override
+  String get webCodexPremiumBadgeDesc =>
+      'Pribilehiyong miyembro na may aktibong Codex Premium subscription.';
+
+  @override
+  String get webCodexSubscriberDefault => 'Codex subscriber ng Codex';
+
+  @override
+  String get webCodexSummaryLink => 'Codex summary';
+
+  @override
+  String get webCodexSupportSender => 'Suporta ng Codex Codexsupport';
+
+  @override
+  String get webCodexWriterCardBadge => 'CODEX writer card';
+
+  @override
+  String get webCodyComments => 'Ang mga komento ni Cody';
+
+  @override
+  String get webCodysBadge => '& teaser feed Quotes';
+
+  @override
+  String get webCodysSubtitle =>
+      'Nakakatakot na mga quote mula sa mga kuwento, maikling teaser at mga visual card.';
+
+  @override
+  String webCoinPoolSupporters(String pool, String count) {
+    return '$pool Coin Pool ($count Tagasuporta)';
+  }
+
+  @override
+  String webCoinsGrantedToUser(String amount, String name) {
+    return 'Nag-applied ${amount}Coins sa account ng $name.';
+  }
+
+  @override
+  String get webCollectionListBadge => 'Koleksyon / listahan';
+
+  @override
+  String get webCollectionsAndListsHeading =>
+      'Mga Koleksyon at listahan ng pagbabasa';
+
+  @override
+  String get webCommentDeleteError => 'Hindi maaaring ma-delete ang Comment.';
+
+  @override
+  String get webCommentSendError =>
+      'Hindi maaaring ipadala ang komento.Probar mong subukan muli.';
+
+  @override
+  String get webCommentStoryHint =>
+      'Ibahagi ang iyong mga iniisip tungkol sa kuwento...';
+
+  @override
+  String get webCommentsUpper => 'COMMENTS';
+
+  @override
+  String get webCommunityChannelsFeature => 'Mga channel ng komunidad';
+
+  @override
+  String get webCommunityUpper => 'KOMUNIDAD';
+
+  @override
+  String get webCompletedTab => 'Nakumpleto na kwento';
+
+  @override
+  String get webConfirmDeleteCody =>
+      'Gusto mo bang permanenteng tanggalin ang Cody na ito?';
+
+  @override
+  String get webConfirmDeleteDiscussion =>
+      'Gusto mo bang permanenteng tanggalin ang talakayan at lahat ng mga komento nito?';
+
+  @override
+  String get webConfirmDeleteInlineComment => 'I-delete this inline comment?';
+
+  @override
+  String get webConfirmDeleteReply =>
+      'Gusto mo bang tanggalin ang sagot na ito?';
+
+  @override
+  String get webConsecutiveDays => 'Mga araw nang sumunod';
+
+  @override
+  String get webContact => 'Kontak & suporta';
+
+  @override
+  String get webContactBugReport => 'Bug report';
+
+  @override
+  String get webContactCopyrightReport => 'Copyright / content report';
+
+  @override
+  String get webContactGeneralSupport => 'pangkalahatang suporta';
+
+  @override
+  String get webContactLoginRequired =>
+      'Mag-log in upang magpadala ng isang direktang tiket sa suporta.';
+
+  @override
+  String get webContactOfficialEmailLabel => 'Opisyal na email ng suporta:';
+
+  @override
+  String get webContentLabel => 'Nilalaman';
+
+  @override
+  String get webContentLanguageSaved =>
+      'Ang iyong gusto sa wika ng nilalaman ng kwento ay nai-save.';
+
+  @override
+  String get webContinueWritingUpper => 'Magpatuloy sa pagsulat';
+
+  @override
+  String get webCopyrightCcAttrTitle => 'Creative commons (attribution)';
+
+  @override
+  String get webCopyrightCcNcTitle => 'Creative commons (hindi komersyal)';
+
+  @override
+  String get webCorporateSupportLabel => 'Corporate & support';
+
+  @override
+  String get webCoverCompressedUpdated =>
+      'Ang cover ay pinatigas at na-update!';
+
+  @override
+  String get webCoverPreviewAlt => 'Preview ng Cover';
+
+  @override
+  String get webCoverUploadFailed => 'Hindi maaaring i-upload ang cover image.';
+
+  @override
+  String get webCreateAndOpenStudio => 'Maglikha at buksan sa studio';
+
+  @override
+  String get webCreateClub => 'Gumawa ng club Create club';
+
+  @override
+  String get webCreateNewClubTitle => 'Maglikha ng bagong book club';
+
+  @override
+  String get webCreateNewWorkBtn => 'Maglikha ng isang bagong trabaho';
+
+  @override
+  String get webCreateNewWorkUpper => 'Maglikha ng bagong trabaho';
+
+  @override
+  String get webCreateVerifiedWithdrawal =>
+      'Maglikha ng isang verified withdrawal request';
+
+  @override
+  String get webCreatingBtn => 'Ginagawa...';
+
+  @override
+  String get webCuratedStoryList => 'Piniling listahan ng kuwento sa Codex';
+
+  @override
+  String webCuratorStoriesCount(String curator, String count) {
+    return 'CURATOR: $curator· ${count}STORIES';
+  }
+
+  @override
+  String webCurrentBalance(String coins) {
+    return 'Current balance: ${coins}coin';
+  }
+
+  @override
+  String get webCurrentPasswordPlaceholder => 'Ang kasalukuyang password ay';
+
+  @override
+  String webCurrentWalletCoins(String count) {
+    return 'Current wallet: ${count}coins';
+  }
+
+  @override
+  String get webCustomLinkTitlePlaceholder =>
+      'Custom link title (e.g., personal na blog)';
+
+  @override
+  String get webCustomReadingThemes =>
+      'Ang mga tema ng pagbabasa na maaaring ipasadya';
+
+  @override
+  String get webCustomWebUrlPlaceholder => 'Custom web URL (https://...)';
+
+  @override
+  String get webDailyGoal => 'Araw-araw na layunin';
+
+  @override
+  String get webDailyQuotePinnedStatus =>
+      'Ang quote na pinpin bilang Quote ng Araw.';
+
+  @override
+  String get webDailyReadStatsTitle =>
+      'Ang mga kamakailan-lamang na araw-araw na datos sa pagbabasa';
+
+  @override
+  String get webDailyStreakUpper => 'Daily streak';
+
+  @override
+  String get webDarkBadge => 'DARK';
+
+  @override
+  String get webDarkThemeDesc =>
+      'Ang low-glare dark mode para sa pagbabasa sa gabi.';
+
+  @override
+  String get webDayFriShort => 'Ang mga ito ay may kaugnayan kay Fr.';
+
+  @override
+  String get webDayMonShort => 'Ang mga ito ay may mga katangian ng mga tao.';
+
+  @override
+  String get webDaySunShort => 'Su';
+
+  @override
+  String get webDayWedShort => 'Kami ay nag-aalaga sa mga ito.';
+
+  @override
+  String webDaysAgo(String count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String webDaysCount(String count) {
+    return '${count}days';
+  }
+
+  @override
+  String webDaysShortValue(String days) {
+    return '${days}days';
+  }
+
+  @override
+  String get webDefaultCharacterRole => 'Karakter';
+
+  @override
+  String get webDefaultGlossaryType => 'Term Term';
+
+  @override
+  String get webDefaultQuizChar1 => 'Ang pangunahing protagonist';
+
+  @override
+  String get webDefaultQuizChar2 => 'Isang matalino na mentor';
+
+  @override
+  String get webDefaultQuizOption1 => 'Magtakbo nang lakas ng loob sa harap';
+
+  @override
+  String get webDefaultQuizOption2 => 'Magplano ng isang estratehiya';
+
+  @override
+  String get webDeleteAccountConfirmDesc =>
+      'Kung mayroon kang aktibong App Store o Google Play subscription, dapat itong i-cancel nang hiwalay sa mga setting ng tindahan.';
+
+  @override
+  String get webDeleteAccountPermanently =>
+      'Permanent na tanggalin ang account';
+
+  @override
+  String get webDeleteAccountReauthFailed =>
+      'Hindi maaaring makumpleto ang pag-verify ng pagkakakilanlan para sa pag-aalis ng account.';
+
+  @override
+  String get webDeleteAccountShortDesc =>
+      'Palagi na tanggalin ang iyong account at lahat ng iyong data';
+
+  @override
+  String get webDeleteBoardPostTitle => 'I-delete ang mga post ng board';
+
+  @override
+  String get webDeleteChapterConfirm =>
+      'Gusto mo bang tanggalin ang kabanata na ito?';
+
+  @override
+  String get webDeleteCody => 'I-delete ang cody';
+
+  @override
+  String get webDeleteComment => 'I-delete ang comment';
+
+  @override
+  String get webDeleteDiscussionBtn => 'I-delete ang pag-uusap';
+
+  @override
+  String get webDeleteDiscussionError =>
+      'Hindi maaaring ma-delete ang Discussion.';
+
+  @override
+  String get webDeleteListTitle => 'Burahin ang listahan';
+
+  @override
+  String webDeleteStoryConfirm(String title) {
+    return 'Permanent na tanggalin ang \"$title\"? Hindi maaaring maibalita ang aksyon na ito.';
+  }
+
+  @override
+  String get webDeletingBtn => 'Paglipat ng...';
+
+  @override
+  String get webDescriptionPlaceholder => 'Deskripsyon...';
+
+  @override
+  String webDirectNotifSentToUser(String name) {
+    return 'Notification na ipinadala sa user $name.';
+  }
+
+  @override
+  String get webDirectTab => 'Direkta';
+
+  @override
+  String get webDiscoverClubs => 'Discover clubs';
+
+  @override
+  String get webDiscoverNewBooks => 'Maghanap ng mga bagong libro';
+
+  @override
+  String get webDiscoverNewWork => 'Maghanap ng bagong trabaho';
+
+  @override
+  String get webDiscussionCreateError =>
+      'Hindi ko na nakatakda ng talakayan.Probang ulit.';
+
+  @override
+  String get webDiscussionImageAlt => 'Larawan ng talakayan';
+
+  @override
+  String get webDiscussionNotFound => 'Discussion not found';
+
+  @override
+  String get webDiscussionsMetaDesc =>
+      'Mga pag-aaral ng libro, world building at pagsulat ng mga chat sa mga mambabasa at may-akda ng Codex.';
+
+  @override
+  String get webDiscussionsMetaTitle => 'Mga community discussions & book club';
+
+  @override
+  String get webDownloadPngBtn => 'I-download ang PNG (1080x1920)';
+
+  @override
+  String get webDraftCreatedOpening => 'Ang draft ay nilikha.';
+
+  @override
+  String get webDraftLabel => 'Draft Draft';
+
+  @override
+  String get webDraftsTab => 'Drafts';
+
+  @override
+  String webEarnedCoinsCount(String count) {
+    return '${count}earned coins';
+  }
+
+  @override
+  String get webEconomyRevenueBadge => 'Economy & revenue';
+
+  @override
+  String get webEditChapterHeading => 'I-edit ang kabanata';
+
+  @override
+  String get webEmailNotVerifiedNotice =>
+      'Hindi pa nakapermit ang iyong email address.';
+
+  @override
+  String get webEmailPlaceholder => 'Ang iyong email address';
+
+  @override
+  String get webEmailVerificationRequired =>
+      'Kinakailangan ang pag-verify ng email';
+
+  @override
+  String get webEmailVerifyBeforePayout =>
+      'Para sa seguridad ng payout, mangyaring suriin ang iyong email account bago humiling ng isang pag-withdraw.';
+
+  @override
+  String get webEmptyChapterBody =>
+      'Walang nilalaman ng teksto sa kabanata na ito pa.';
+
+  @override
+  String get webEnterPasswordToConfirm =>
+      'Ilagay ang iyong password upang kumpirma';
+
+  @override
+  String get webExampleEmail => 'example@codexstories.com';
+
+  @override
+  String get webExploreEmptyHint =>
+      'Subukan ang isang iba\'t ibang keyword o i-reset ang lahat ng mga kategorya upang mag-browse sa mga pinakabagong kuwento.';
+
+  @override
+  String get webExploreFeed => 'Discover feed';
+
+  @override
+  String get webExploreMetaDesc =>
+      'I-explore ang mga kuwento sa Codex library ayon sa kategorya, popularidad at keyword.';
+
+  @override
+  String get webExploreMetaTitle =>
+      'Pag-aralan ang mga kuwento, nobela at genre';
+
+  @override
+  String get webExploreStories => 'Mag-explore ng mga kuwento';
+
+  @override
+  String get webFactions => 'Mga Faction';
+
+  @override
+  String get webFanficBadgeUpper => 'Fan fiction ang mga ito';
+
+  @override
+  String get webFanficInspiredSubtitle => 'Inspirasyon ng ibang kuwento';
+
+  @override
+  String get webFanficOriginalPlaceholder =>
+      'Piliin / mag-type ng orihinal na kuwento...';
+
+  @override
+  String get webFanficQuestion => 'Fan fiction ba ito?';
+
+  @override
+  String get webFavoriteGenresLabel => 'Mga paboritong genre';
+
+  @override
+  String get webFeature1 =>
+      'Sumulat nang kumportable sa isang malaking screen — gamitin ang malawak na screen ng iyong desktop at buong keyboard upang maisulat ang iyong mga kwento nang mas mahusay.';
+
+  @override
+  String get webFeature2 =>
+      'Instant synchronization — lahat ng isinulat mo sa iyong telepono o web ay agad na lalabas sa kabilang platform.';
+
+  @override
+  String get webFeature3 =>
+      'Propesyonal na karanasan sa pagsusulat — dalhin ang iyong karanasan sa may-akda sa susunod na antas na may mas malawak na editor, advanced na toolbar, at interface na pinasadya sa desktop.';
+
+  @override
+  String webFeedsRebuiltStatus(String count) {
+    return 'Discover refreshed na index ng feed at writer username (${count}stories).';
+  }
+
+  @override
+  String get webFieldCategory => 'Kategorya';
+
+  @override
+  String get webFieldCopyrightAccept => 'Copyright confirmation';
+
+  @override
+  String get webFieldLanguage => 'Ang wika Language';
+
+  @override
+  String get webFieldTitle => 'Title';
+
+  @override
+  String get webFinalEndNodeLabel => 'Final / end node';
+
+  @override
+  String get webFindMyLocation => 'Maghanap ng lokasyon';
+
+  @override
+  String get webFollowersStatUpper => 'FOLLOWERS Mga tagasunod';
+
+  @override
+  String get webFollowingStatUpper => 'SINUSUNDAN';
+
+  @override
+  String get webFontBook => 'Literata (Book)';
+
+  @override
+  String get webFontLabel => 'FONT';
+
+  @override
+  String get webFontModern => 'Ang Outfit (Modern)';
+
+  @override
+  String get webForgotPasswordTitle => 'Nakalimutan ko ang password';
+
+  @override
+  String get webFormatAudioStory => 'Audio story';
+
+  @override
+  String get webFormatRecordAudioUpper => 'I-record ang audio';
+
+  @override
+  String get webFormatWriteTextUpper => 'Isulat ang teksto';
+
+  @override
+  String get webFormatWrittenStory => 'Written story';
+
+  @override
+  String get webFreeChaptersCountLabel => 'Free chapters count';
+
+  @override
+  String get webFreeOpeningChaptersLabel => 'Libre ang mga unang kabanata';
+
+  @override
+  String get webFullNameExample => 'Alex morgan';
+
+  @override
+  String get webGenresBadge => 'GENDERES';
+
+  @override
+  String get webGeoPermissionDenied =>
+      'Pinapagtatanggi ang pahintulot sa lokasyon.Palitan mo na lamang ang City, Country nang manual.';
+
+  @override
+  String get webGeoResolveFailed =>
+      'Hindi na matugunan ang pangalan ng lokasyon, mangyaring ipasok ang lungsod at bansa nang manual.';
+
+  @override
+  String get webGeoUnsupported =>
+      'Hindi suportado ng browser ang mga serbisyo sa lokasyon.';
+
+  @override
+  String get webGiftAngelSalesTitle => 'Gift, angel & sales';
+
+  @override
+  String get webGiftBtn => 'Gift';
+
+  @override
+  String get webGiftChapterFriendTitle => 'Gift chapter sa isang kaibigan';
+
+  @override
+  String webGiftCoinsBtn(String coins) {
+    return 'Gift (${coins}coins)';
+  }
+
+  @override
+  String get webGiftSendFailed => 'Hindi maaaring maipadala ang regalo.';
+
+  @override
+  String get webGiftToFriend => 'Regalo sa isang kaibigan';
+
+  @override
+  String get webGlossary => 'Glossary';
+
+  @override
+  String get webGoToMyLibrary => 'Pumunta sa aking librarya';
+
+  @override
+  String get webGoToTopic => 'Buksan ang thread →';
+
+  @override
+  String get webGoToWallet => 'Pumunta sa wallet';
+
+  @override
+  String get webGoalUpdated => 'Ang layunin ay na-update.';
+
+  @override
+  String get webGuestBannerText =>
+      'Mangyaring mag-log in upang basahin ang mga kuwento at mga kabanata sa Codex.';
+
+  @override
+  String get webHelpCenterBadge => 'Help center';
+
+  @override
+  String get webHelpFaq1A =>
+      'Pagkatapos mag-sign in, pumunta sa pahina ng Studio mula sa menu upang lumikha ng isang bagong kwento, magdagdag ng isang cover at mag-publish ng iyong mga kabanata.';
+
+  @override
+  String get webHelpFaq1Q =>
+      'Paano ko mai-start ang pagsulat ng isang kuwento?';
+
+  @override
+  String get webHelpFaq2A =>
+      'Oo, ang website at mobile apps ay tumatakbo sa parehong Firebase account at database; ang pag-sign in sa Google, Apple o email ay nag-sync sa lahat ng iyong data.';
+
+  @override
+  String get webHelpFaq2Q =>
+      'Nakikita ba sa web ang aking mobile app account at library?';
+
+  @override
+  String get webHelpFaq3A =>
+      'Sa site ay awtomatikong nakakakita ng iyong wika ng browser; maaari kang pumili ng alinman sa 60 suportadong wika mula sa itaas na menu ng wika o Mga setting > wika at rehiyon.';
+
+  @override
+  String get webHelpFaq3Q => 'Paano ko ba mababago ang wika ng site?';
+
+  @override
+  String get webHelpFaq4A =>
+      'Kapag ang iyong balanse sa pahina ng Author Wallet (/wallet) ay umabot sa minimum na hangganan, maaari kang mag-submit ng isang pag-iwan ng pag-iwan na may iyong IBAN o mga detalye ng pagbabayad.';
+
+  @override
+  String get webHelpFaq4Q =>
+      'Paano ko maiiwas ang aking kita sa aking bank account?';
+
+  @override
+  String get webHelpHeading => 'Mga madalas na tinatanong';
+
+  @override
+  String get webHelpMetaDesc => 'Codex platform help center at FAQs.';
+
+  @override
+  String get webHelpMetaTitle => 'Tulong & madalas na tinatanong';
+
+  @override
+  String get webHelpSendMessage => 'Message sa koponan';
+
+  @override
+  String get webHideReplies => 'Hide answers';
+
+  @override
+  String webHoursAgo(String count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String webHoursMinutesShort(String hours, String minutes) {
+    return '${hours}o ${minutes}m';
+  }
+
+  @override
+  String webHoursShort(String hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String get webImageAlt => 'Image';
+
+  @override
+  String get webImageLabel => 'Image';
+
+  @override
+  String get webImageLoadError => 'Ang imahe ay nabigo na mag-load';
+
+  @override
+  String get webImageSelected => 'Ang imahe ay napili';
+
+  @override
+  String get webInactiveLabel => 'Hindi aktibo';
+
+  @override
+  String get webInlineCommentPlaceholder =>
+      'Isulat ang isang inline na komento para sa parapo na ito...';
+
+  @override
+  String get webInlineCommentTooltip =>
+      'Magdagdag ng reaksyon o inline na komento';
+
+  @override
+  String get webInstagramPlaceholder => 'Instagram (@username)';
+
+  @override
+  String get webInsufficientCoinsDesc =>
+      'Ang iyong kasalukuyang balanse ng Codex Coin ay hindi sapat upang maluksan ang kabanata na ito.';
+
+  @override
+  String webInsufficientCoinsNeed(String coins) {
+    return 'Hindi sapat na balanse ng mga sinsilyo (mga sinsilyo ng ${coins}na kinakailangan).';
+  }
+
+  @override
+  String get webInsufficientCoinsTopUp =>
+      'Hindi sapat ang balanse ng Codex Coin. Maaari kang magdagdag ng mga Coins mula sa tindahan o app.';
+
+  @override
+  String get webInteractiveBranchOptions => 'Interactive branching choices';
+
+  @override
+  String get webInteractiveFormatDesc =>
+      'Sa mga interactive na kuwento, ang mga mambabasa ay nakakatukoy sa direksyon ng kuwento sa pamamagitan ng mga pagpipilian na kanilang ginagawa.';
+
+  @override
+  String get webInteractiveFormatWarning =>
+      'Pagbababala: Ang pagsulat ng mga kuwento na nag-uugnay sa mga sanga ay nangangailangan ng seryosong pag-focus at pagpaplano.';
+
+  @override
+  String get webInteractiveTool => 'Interaktibo';
+
+  @override
+  String get webInteractiveUpper => 'INTERAKTIBO';
+
+  @override
+  String get webIntlPayoutPlaceholder => 'SWIFT / PayPal email / Bank Info';
+
+  @override
+  String get webJoinClub => 'Makibahagi sa club';
+
+  @override
+  String get webJoinMarathon => 'Makilahok sa marathon';
+
+  @override
+  String get webJoinedClubs => 'Sumama sa mga clubs';
+
+  @override
+  String get webLanguageSectionDesc =>
+      'Ang website ay magbubukas sa iyong wika ng browser; maaari mong piliin ang anumang wika sa ibaba.';
+
+  @override
+  String get webLastReadPrefix => 'Sa kaliwa:';
+
+  @override
+  String get webLeaderboardCardDesc =>
+      'Hanapin ang mga pinaka-aktibo na mambabasa, manunulat, at top-read na kuwento.';
+
+  @override
+  String get webLeaderboardEmpty =>
+      'Walang nai-rank na data ang natagpuan para sa metric na ito.';
+
+  @override
+  String get webLeaderboardGoalsFeature => 'Leaderboard & reading goals';
+
+  @override
+  String get webLeaderboardLoginDesc =>
+      'Dahil sa mga patakaran sa seguridad, ang mga profile ng gumagamit ay nakalista para sa mga naka-sign-in na miyembro.';
+
+  @override
+  String get webLeaderboardLoginTitle =>
+      'Mag-sign in upang tingnan ang mga ranggo ng gumagamit';
+
+  @override
+  String get webLeaderboardSubtitle =>
+      'Ang mga pinaka-malaking may-akda at pinaka-aktibong mambabasa sa Codex sa 7 kategorya.';
+
+  @override
+  String get webLeaveClub => 'Ang leave club';
+
+  @override
+  String get webLegalModalPara1 =>
+      'Ang Codex ay isang platform ng pagho-host at pag-publish para sa mga user-generated (UGC) na literary works, mga kabanata, at mga talakayan. maliban kung hindi pa ipinapakita ang iba, ang mga karapatan sa intelektwal na pag-aari ng lahat ng kuwento ay nag-aari ng kanilang mga may-akda.';
+
+  @override
+  String get webLegalModalPara2AfterEmail =>
+      '[ na may DMCA Notice] sa linya ng paksa.';
+
+  @override
+  String get webLegalModalPara2BeforeEmail =>
+      'Para sa copyright infringement o DMCA takedown notices, maaari kang makipag-ugnay sa';
+
+  @override
+  String get webLegalModalPara3 =>
+      'Ang mga pagbili sa loob ng app at mga balanse ng mga pera ay nasasakop sa mga tuntunin ng respective digital store.';
+
+  @override
+  String get webLessLabel => 'Less';
+
+  @override
+  String get webLevelUpper => 'LEVEL';
+
+  @override
+  String webLibraryBooksSaved(String count) {
+    return '${count}books saved in your library';
+  }
+
+  @override
+  String get webLibraryEmptyDesc =>
+      'Ang mga kuwento na iyong ini-save ay makikita dito.';
+
+  @override
+  String get webLibraryEmptyTitle =>
+      'Ang iyong librarya ay walang laman pa rin';
+
+  @override
+  String get webLibraryLoginDesc =>
+      'Mag-sign in upang i-sync ang iyong listahan ng pagbabasa at mag-unlad sa mobile app.';
+
+  @override
+  String get webLibrarySyncedDesc =>
+      'Ang iyong mga nai-save na libro at mga huling binasa na kabanata ay direktang sinkronisado sa mobile.';
+
+  @override
+  String get webLibraryWaitingTitle => 'Ang iyong library ay naghihintay';
+
+  @override
+  String get webLibraryWorksUpper => 'Ang Library works';
+
+  @override
+  String get webLightBadge => 'LIGHT';
+
+  @override
+  String get webLightThemeDesc =>
+      'Ang mainit na ibabaw ng papel na may mataas na pagiging madaling basahin.';
+
+  @override
+  String get webLikesStatUpper => 'Ang mga gusto ay';
+
+  @override
+  String get webLinkCopied => 'Link copied';
+
+  @override
+  String get webLinkOptional => 'Link (Optional)';
+
+  @override
+  String get webLinkStory => 'Ang kwento ng Link story';
+
+  @override
+  String get webLinkedStoryUpper => 'Linked story';
+
+  @override
+  String get webListNameLabel => 'Pangalan ng listahan';
+
+  @override
+  String get webListNamePlaceholder =>
+      'Halimbawa, ang aking paboritong serye ng fantasy';
+
+  @override
+  String get webListNotFound => 'Ang listahan ay hindi natagpuan';
+
+  @override
+  String webListStoriesVisibilityCount(String count, String visibility) {
+    return '${count}stories · $visibility';
+  }
+
+  @override
+  String get webListsLoginPrompt =>
+      'Dapat mong mag-sign in upang tingnan ang mga listahan ng pagbabasa.';
+
+  @override
+  String get webLoadingPaidChapterText =>
+      'Nilo-load ang teksto ng bayad na kabanata...';
+
+  @override
+  String get webLoadingProfileInfo =>
+      'Nilo-load ang kasalukuyang impormasyon ng profile...';
+
+  @override
+  String get webLocating => 'Hinahanap ang lokasyon...';
+
+  @override
+  String get webLocationFieldLabel => 'Lokasyon / lungsod';
+
+  @override
+  String get webLocationPlaceholder => 'Halimbawa, Istanbul, Turkey';
+
+  @override
+  String get webLocations => 'Mga Location';
+
+  @override
+  String get webLoginToComment =>
+      'Mag-sign in sa iyong account upang mag-post ng isang komento.';
+
+  @override
+  String get webLoginToReplyDiscussion =>
+      'Mag-log in upang sagutin ang talakayan na ito.';
+
+  @override
+  String get webLogout => 'Mag-sign out ka';
+
+  @override
+  String get webLongestStreakUpper => 'Ang pinakamahabang linya';
+
+  @override
+  String webLongestStreakVal(String days) {
+    return 'Ang pinakamahabang: ${days}days';
+  }
+
+  @override
+  String get webMainCharacterRole => 'Ang pangunahing character';
+
+  @override
+  String get webMainCharactersLabel => 'Ang mga pangunahing character';
+
+  @override
+  String get webMainMenu => 'Main menu';
+
+  @override
+  String get webManageAndWrite => 'Manage & write';
+
+  @override
+  String get webMapUploadClickHint =>
+      'I-upload ang isang imahe ng mapa at i-click ito upang magdagdag ng isang pin ng lokasyon.';
+
+  @override
+  String get webMarathonLabel => 'Marathon';
+
+  @override
+  String get webMarathonStyleSubtitle => 'Nanowrimo style · sprint & race';
+
+  @override
+  String get webMarkCompletedBtn => 'Marking as completed';
+
+  @override
+  String get webMarkOngoingBtn => 'Mark bilang patuloy';
+
+  @override
+  String get webMatureWarningQuestion =>
+      'Naglalaman ba ang kuwento na ito ng matandang nilalaman (kagilitan, pang-aalinlangan, o sekswal na mga tema)?';
+
+  @override
+  String get webMatureWarningTitle => 'Mature content warning (+18)';
+
+  @override
+  String get webMaxLevelLabel => 'Maximum level';
+
+  @override
+  String get webMaxReaderRankReached =>
+      'Ang pinakamataas na ranggo ng mambabasa ay nakarating!';
+
+  @override
+  String get webMaxUpper => 'MAX';
+
+  @override
+  String get webMemberDefault => 'Ang Member Member';
+
+  @override
+  String get webMenu => 'Menu';
+
+  @override
+  String get webMessagesLoginPrompt =>
+      'Mag-sign in upang makipag-chat sa mga mambabasa at manunulat at sumali sa mga channel.';
+
+  @override
+  String get webMicPermissionDenied => 'Pinapagod ng pahintulot sa mikropono.';
+
+  @override
+  String get webMicRecordingUploaded =>
+      'Nag-upload ng recording ng microphone!';
+
+  @override
+  String get webMigratePaidFailed =>
+      'Hindi maaaring magpatakbo ng migratePaidChapterContent.';
+
+  @override
+  String get webMigratingPaidChapters =>
+      'Paglipat ng mga bayad na kabanata sa pribadong vault...';
+
+  @override
+  String webMigrationCompletedStatus(String stories, String chapters) {
+    return 'Nakumpleto: ${stories}Original stories scanned, ${chapters}paid chapters moved to private vault.';
+  }
+
+  @override
+  String webMinLimitInsufficient(String min, String sym) {
+    return 'Hindi matugunan ang minimum limit ($min $sym)';
+  }
+
+  @override
+  String webMinWithdrawLimitShort(String limit, String sym) {
+    return 'Min. limit: $limit $sym';
+  }
+
+  @override
+  String webMinutesAgo(String count) {
+    return '${count}m ang nakalipas';
+  }
+
+  @override
+  String webMinutesShortValue(String min) {
+    return '${min}min';
+  }
+
+  @override
+  String webMissingFieldsToContinue(String fields) {
+    return 'Kinakailangan upang magpatuloy: $fields';
+  }
+
+  @override
+  String get webMonthlyWriterSubFeeDesc =>
+      'Ang buwanang presyo para sa mga mambabasa na nais na mag-subscribe sa iyo mula sa iyong profile (min 10 Coins).';
+
+  @override
+  String get webMonthlyWriterSubFeeLabel =>
+      'Ang buwanang bayad sa subscription ng writer (coin)';
+
+  @override
+  String get webMonthsUnit =>
+      'Sa pamamagitan ng mga ito, maaari kang makakuha ng isang';
+
+  @override
+  String get webMoreLabel => 'More';
+
+  @override
+  String get webMySubscribersDesc =>
+      'Tingnan ang mga mambabasa na nag-subscribe sa iyo buwan-buwan.';
+
+  @override
+  String get webMySubscriptionsDesc =>
+      'Mga manunulat na iyong nasusubscribe at ang iyong mga subscription';
+
+  @override
+  String get webMyWithdrawalsTitle =>
+      'Ang aking mga kahilingan sa pag-withdraw ay';
+
+  @override
+  String get webNameLabel => 'Pangalan';
+
+  @override
+  String get webNewChapterNodeHeading => 'Bagong kabanata / node';
+
+  @override
+  String get webNewPasswordPlaceholder => 'Bagong Password (min 6 chars)';
+
+  @override
+  String get webNewTopicUpper => 'Bagong paksa';
+
+  @override
+  String webNextLevelRemaining(String rank, String xp) {
+    return 'Next level: $rank(${xp}XP left)';
+  }
+
+  @override
+  String get webNoActiveEvents => 'Walang mga aktibong kaganapan ngayon';
+
+  @override
+  String get webNoActiveSubscribersYet =>
+      'Wala pa kayong mga aktibong subscriber.';
+
+  @override
+  String get webNoActiveWriterSubs =>
+      'Wala kang mga aktibong subscription ng writer.';
+
+  @override
+  String get webNoChaptersStudioHint =>
+      'Walang mga kabanata na nakasulat pa. i-click ang pindutan na \"Add New Chapter\".';
+
+  @override
+  String get webNoClubsYet => 'Maging unang lumikha ng isang book club!';
+
+  @override
+  String get webNoCoAuthorsAdded => 'Walang co-authors na idinagdag pa.';
+
+  @override
+  String get webNoCoverSelected => 'Walang larawan ng cover na pinili';
+
+  @override
+  String get webNoDailyStatsYet => 'Walang araw-araw na data sa pagbabasa pa.';
+
+  @override
+  String get webNoMatchingStories => 'Walang tumutugma na kuwento.';
+
+  @override
+  String get webNoOneHereYet => 'Wala pa namang tao dito.';
+
+  @override
+  String get webNoPublishedChapters =>
+      'Walang nai-publish na mga kabanata sa kuwento na ito.';
+
+  @override
+  String get webNoPublishedStoriesInList =>
+      'Walang nai-publish na mga kuwento sa listahan na ito pa.';
+
+  @override
+  String get webNoRecordsFound => 'Walang mga talaan na natagpuan.';
+
+  @override
+  String get webNoSearchResults => 'Walang resulta na natagpuan.';
+
+  @override
+  String get webNoStoriesInTab => 'Walang mga kuwento sa tab na ito pa.';
+
+  @override
+  String get webNoStoryCommentsYet => 'Maging una kang mag-comment!';
+
+  @override
+  String get webNoSubscribersYet => 'Wala pa kayong subscribers.';
+
+  @override
+  String get webNoTransactionsYet => 'Walang mga transaksyon na nakarekord pa.';
+
+  @override
+  String get webNoWithdrawalsYet =>
+      'Wala kang mga hangarin na mag-withdraw pa.';
+
+  @override
+  String get webNodesTab => 'Mga Nodes';
+
+  @override
+  String get webNotificationSendFailed =>
+      'Hindi maaaring magpadala ng notification.';
+
+  @override
+  String get webNotificationsLoginPrompt =>
+      'Mag-sign in sa iyong account upang tingnan ang iyong mga notification at mga tugon sa suporta.';
+
+  @override
+  String get webOngoingTab => 'Ongoing story';
+
+  @override
+  String get webOpenAdminPanel => 'Buksan ang panel ng admin';
+
+  @override
+  String get webOpenBadgeArrow => 'Buksan ang mga ito →';
+
+  @override
+  String get webOperationErrorRetry => 'May error na, please try ulit.';
+
+  @override
+  String get webOptionalPollOptions =>
+      'Mga pagpipilian (comma-separated: oo, hindi)';
+
+  @override
+  String get webOptionalPollQuestion => 'Optional chapter poll question';
+
+  @override
+  String get webOriginalsFreeChaptersHint =>
+      'Para sa Codex Originals, inirerekomenda namin na iwanan ang hindi bababa sa 3 kabanata nang libre. Kung nagustuhan ng mga mambabasa ang mga unang kabanata, nais nilang bilhin ang natitirang kabanata.';
+
+  @override
+  String get webOriginalsSubtitle =>
+      'Ang mga orihinal na gawa ng aming mga may-akda ay nag-curat ng eksklusibo sa platform.';
+
+  @override
+  String get webParticipants =>
+      'Ang mga kalahok ay mga kalahok ng mga kalahok.';
+
+  @override
+  String get webPasswordChangeFailed =>
+      'Hindi maaaring suriin ang kasalukuyang password o hindi valid ang bagong password.';
+
+  @override
+  String webPasswordResetSent(String email) {
+    return 'Ang password reset link ay ipinadala sa $email. Suriin ang iyong inbox at spam folder.';
+  }
+
+  @override
+  String get webPasswordUpdatedSuccess => 'Ang iyong password ay na-update.';
+
+  @override
+  String get webPaymentCheckWithdrawTitle =>
+      'Pagbabayad check & withdrawal request';
+
+  @override
+  String get webPaymentNotSupported =>
+      'Hindi Sinusuportahan ang Pagbabayad sa Web';
+
+  @override
+  String webPendingWithdrawalLine(String pending, String sym, String total) {
+    return 'Pending Withdrawal: -$pending $sym(Total Net: $total $sym)';
+  }
+
+  @override
+  String webPercentRead(String pct) {
+    return '$pct% read';
+  }
+
+  @override
+  String get webPhotoLabel => 'Photo';
+
+  @override
+  String get webPhotoUploadFailed => 'Hindi maaaring i-upload ang larawan.';
+
+  @override
+  String get webPinnedLabel => 'Naka-pin';
+
+  @override
+  String webPioneerBadgeNumbered(String index) {
+    return 'Pioneer member (# $index)';
+  }
+
+  @override
+  String get webPioneerRankUpdated => 'Ang ranggo ng mga payunir ay na-update.';
+
+  @override
+  String get webPlatformLabel => 'PLATFORM';
+
+  @override
+  String get webPlus5Goal => '+5 goal';
+
+  @override
+  String get webPostComment => 'I-post ang isang komento';
+
+  @override
+  String get webPreferencesBadge => 'Ang mga preferensya ay';
+
+  @override
+  String get webPreparingBtn => 'Paghahanda ng...';
+
+  @override
+  String get webPreviewAlt => 'Preview';
+
+  @override
+  String get webPricingAndWritingDesc =>
+      'Manage chapter prices at free chapter count para sa iyong mga kuwento';
+
+  @override
+  String get webPricingAndWritingTitle => 'Story pricing & writing';
+
+  @override
+  String get webPrivacy => 'Privacy policy';
+
+  @override
+  String get webPrivacyAccountBody =>
+      'Ang iyong email address at mga tala ng pribadong account ay naka-save nang hiwalay mula sa mga dokumento ng pampublikong profile sa pribadong sub-koleksiyon at hindi nakikita sa publiko.';
+
+  @override
+  String get webPrivacyAccountTitle => 'Ang impormasyon sa account:';
+
+  @override
+  String get webPrivacyBadge => 'PRIVACY';
+
+  @override
+  String get webPrivacyCookiesBody =>
+      'Ang pagpili ng wika (codex_locale), kagustuhan ng tema (codex_theme) at mga setting ng hitsura ng pagbabasa ay naka-save sa iyong browser upang mapanatili ang iyong karanasan.';
+
+  @override
+  String get webPrivacyCookiesTitle => 'Cookies & local storage:';
+
+  @override
+  String get webPrivacyDeleteBody =>
+      'Maaari mong permanenteng tanggalin ang iyong account at lahat ng kaugnay na nilalaman sa anumang oras mula sa';
+
+  @override
+  String get webPrivacyDeleteTitle => 'karapatan na tanggalin ang account:';
+
+  @override
+  String get webPrivacyIntro =>
+      'Ang Codex platform ay ligtas na nagproseso ng pangunahing data ng platform tulad ng pagkakakilanlan ng account ng gumagamit, pinili na mga preferensya sa wika at mga listahan ng pagbabasa sa Firebase Authentication at Cloud Firestore infrastructure.';
+
+  @override
+  String get webPrivacyMetaDesc =>
+      'Codex personal data security at privacy policy.';
+
+  @override
+  String get webProcessing => 'Pagproseso...';
+
+  @override
+  String webProfileCoverAlt(String name) {
+    return '${name}cover image';
+  }
+
+  @override
+  String get webProfileLinkCopied => 'Na-copy ang link ng profile';
+
+  @override
+  String get webProfileSaveFailed => 'Error sa pag-save ng profile.';
+
+  @override
+  String get webProfileSupportTag => 'Suporta sa profile';
+
+  @override
+  String webProfileTipSent(String amount, String name) {
+    return 'Nagpadala ng ${amount}Coins tip sa $name!';
+  }
+
+  @override
+  String get webProfileTitleFieldLabel => 'Titulo / headline';
+
+  @override
+  String get webProfileTitlePlaceholder =>
+      'Halimbawa, isang magsusulat ng fantasy fiction.';
+
+  @override
+  String get webProfileUpdateFailed => 'Hindi maaaring ma-update ang profile.';
+
+  @override
+  String get webProgressMotivationBadge => 'Paglago & pagganyak';
+
+  @override
+  String get webPublishStoryBtn => 'Ang kuwento ay mag-publish';
+
+  @override
+  String get webPublishedDate => 'Ang petsa ng pag-publish';
+
+  @override
+  String get webPublishedLabel => 'Nailathala';
+
+  @override
+  String get webPurchaseError => 'May error sa panahon ng pagbili.';
+
+  @override
+  String webQuestionProgress(String current, String total) {
+    return 'Question $current/ $total';
+  }
+
+  @override
+  String get webQuickAccess => 'Mabilis na pag-access';
+
+  @override
+  String get webQuickSelect => 'Quick picks:';
+
+  @override
+  String get webQuizActiveLabel => 'Active ng Quiz';
+
+  @override
+  String get webQuizBadge => 'Anong character ka?';
+
+  @override
+  String get webQuoteCardStudioHeading => 'Studio ng Sipi';
+
+  @override
+  String get webQuoteCardTool => 'Studio ng Sipi';
+
+  @override
+  String get webQuoteCardUpper => 'Quote card';
+
+  @override
+  String get webQuoteDefaultStoryTitle => 'Codex story';
+
+  @override
+  String get webQuoteDefaultText =>
+      'Kapag nakasulat na ang mga salita, hindi sila kailanman malilimutan.';
+
+  @override
+  String get webQuoteDiscussionTitle => 'Quote discussion';
+
+  @override
+  String get webQuoteDownloaded => 'Ang quote card ay na-download (1080x1920).';
+
+  @override
+  String get webQuoteInputPlaceholder =>
+      'Isang di-malagang parirala mula sa iyong kuwento...';
+
+  @override
+  String get webQuoteRepost => 'Quote post';
+
+  @override
+  String get webQuoteSharedSuccess => 'Naibahagi ang sipi!';
+
+  @override
+  String get webQuoteStudioTitle => 'Studio ng Sipi';
+
+  @override
+  String get webQuoteStudioUpper => 'Quote studio';
+
+  @override
+  String get webQuoteText => 'Quote text';
+
+  @override
+  String get webQuoteTextUpper => 'Quote text';
+
+  @override
+  String get webQuoteThoughtsHint =>
+      'Ang iyong mga saloobin sa talakayan na ito...';
+
+  @override
+  String get webQuotedDiscussion =>
+      'Ang pag-uusapan ay binabanggit ng pag-uusap';
+
+  @override
+  String get webReadBadgeArrow => 'Basahin ang →';
+
+  @override
+  String webReadOnCodexMeta(String title, String author) {
+    return '$title· ${author}Basahin sa Codex.';
+  }
+
+  @override
+  String get webReaderComments => 'Mga komento ng mambabasa';
+
+  @override
+  String get webReaderPageLink => 'Ang pahina ng Reader';
+
+  @override
+  String get webReaderSpaceUpper => 'Reader space';
+
+  @override
+  String get webReadingContentPrefsTitle =>
+      'Pagbabasa & mga kagustuhan sa nilalaman';
+
+  @override
+  String get webReadingList => 'Pagbabasa ng listahan';
+
+  @override
+  String get webReadsStatUpper =>
+      'MABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA';
+
+  @override
+  String get webRebuildFeedsFailed =>
+      'Hindi maaaring magpatakbo ng rebuildDiscoveryFeedsNow.';
+
+  @override
+  String get webRecentReleasesHeading => 'Mga kamakailan-lamang na paglabas';
+
+  @override
+  String get webRecentRevenueTransactions =>
+      'Ang mga kamakailan-lamang na pag-transaksyon sa kita';
+
+  @override
+  String get webRecordAudioBtn => 'I-record ang audio';
+
+  @override
+  String get webRecordStreak => 'Record streak';
+
+  @override
+  String webRecordsCount(String count) {
+    return '${count}records';
+  }
+
+  @override
+  String get webRemoveBtn => 'I-remove ang pagtanggal';
+
+  @override
+  String get webRemoveFromLibrary => 'Alisin mula sa library';
+
+  @override
+  String webRemoveItemAria(String item) {
+    return 'Alisin ang $item';
+  }
+
+  @override
+  String get webRemoveRepost => 'Alisin ang repost';
+
+  @override
+  String get webRepairFailedStatus =>
+      'Hindi maaaring makumpleto ang pag-aayos.';
+
+  @override
+  String webRepairedLinksCountStatus(String count) {
+    return 'Nagrepair ng URL username field sa ${count}stories.';
+  }
+
+  @override
+  String get webRepairingLinksStatus =>
+      'Pag-repairing ng mga username at story URL links...';
+
+  @override
+  String get webRepliesAndComments => 'Mga sagot at komento';
+
+  @override
+  String get webReplyAction => 'Sagot';
+
+  @override
+  String get webReplyAndNotifyBtn => 'Reply & notify';
+
+  @override
+  String webReplyingToAuthor(String name) {
+    return 'Pagbibigay sagot sa $name';
+  }
+
+  @override
+  String get webReportInappropriateDefault => 'Inappropriate content';
+
+  @override
+  String get webReportReasonPrompt =>
+      'Magbigay ng maikling dahilan ng iyong pag-uulat:';
+
+  @override
+  String get webReported => 'Naiulat';
+
+  @override
+  String get webRepost => 'I-repost';
+
+  @override
+  String get webRequestSendFailed => 'Hindi maaaring ipadala ang kahilingan.';
+
+  @override
+  String get webRescueCoinsBtn => 'Rescue (10 coins)';
+
+  @override
+  String get webRetakeQuiz => 'Mag-re-take ng quiz';
+
+  @override
+  String get webRule1Body =>
+      'Ang mga pananalita ng pagmamahalan, pag-aabuso, pang-aatras at hindi awtorisadong pagbabahagi ng personal na impormasyon ay mahigpit na ipinagbabawal sa mga talakayan, komento at mga channel ng mensahe.';
+
+  @override
+  String get webRule1Title => '1. mapaggalang na komunikasyon & seguridad';
+
+  @override
+  String get webRule2Body =>
+      'Ang pag-copy ng mga gawa na nag-aari ng ibang mga may-akda nang walang pahintulot o pag-publish ng mga ito bilang iyong sariling ay magresulta sa pag-termination ng account.';
+
+  @override
+  String get webRule2Title => '2. copyright & original content';
+
+  @override
+  String get webRule3Body =>
+      'Ang pagpili ng matandang rating (+18) ay obligasyon para sa mga kuwento na naglalaman ng mga matanda o sensitibo na tema.';
+
+  @override
+  String get webRule3Title => '3. edad rating (+18) labeling';
+
+  @override
+  String get webRule4Body =>
+      'Ang awtomatikong paggamit ng bot, maling pakikipag-ugnayan, maling mga link at komersyal na spam ay maiiwas.';
+
+  @override
+  String get webRule4Title => '4. spam & manipulation';
+
+  @override
+  String get webRules => 'Mga gabay ng komunidad';
+
+  @override
+  String get webRulesBadge => 'Ang mga GUIDELINES';
+
+  @override
+  String get webRulesMetaDesc => 'Codex community standards at safety rules.';
+
+  @override
+  String get webSaveQuizBtn => 'Sa pamamagitan ng Save quiz';
+
+  @override
+  String get webSearchCoAuthorsPlaceholder => 'Search co-author...';
+
+  @override
+  String get webSearchLanguagePlaceholder =>
+      'Search language or code (tr, en, de, ja, ar...)';
+
+  @override
+  String get webSearchMyStoriesPlaceholder =>
+      'Maghanap sa iyong mga kuwento...';
+
+  @override
+  String get webSearchStoryOrAuthor => 'Search story or author...';
+
+  @override
+  String get webSearchUserHint => 'Search & message user...';
+
+  @override
+  String get webSelectBookOfWeekOptional =>
+      'Piliin ang aklat ng linggo (Optional)';
+
+  @override
+  String get webSelectCategoryRequired => 'Pumili ng kategorya (required)';
+
+  @override
+  String get webSelectChapter => 'Pumili ng kabanata';
+
+  @override
+  String get webSelectChatOrChannel =>
+      'Piliin ang isang chat o channel mula sa kaliwang listahan.';
+
+  @override
+  String get webSelectCover => 'Pumili ng cover';
+
+  @override
+  String get webSelectLanguage => 'wika & rehiyon';
+
+  @override
+  String get webSelectLanguageRequired => 'Pumili ng wika (required)';
+
+  @override
+  String get webSelectStory => 'Pumili ng kuwento';
+
+  @override
+  String get webSelectTargetNodeOption =>
+      'Piliin ang target na kabanata/nod...';
+
+  @override
+  String get webSelectedImageAlt => 'Pinili na imahe';
+
+  @override
+  String webSendCoinsTip(String amount) {
+    return 'Ipadala ang ${amount}coins tip';
+  }
+
+  @override
+  String get webSendFeedbackTitle =>
+      'Magpadala ng feedback o ulat ng bug sa koponan';
+
+  @override
+  String get webSendMessageAction => 'Magpadala ng mensahe';
+
+  @override
+  String get webSendNewMessage => 'Magpadala ng bagong mensahe';
+
+  @override
+  String get webSendReply => 'Magpadala ng sagot';
+
+  @override
+  String webSendTipAmount(String amount) {
+    return 'Ipadala ang ${amount}coin tip';
+  }
+
+  @override
+  String get webSendTipAuthor => 'Magpadala ng tip sa may-akda';
+
+  @override
+  String get webSendVerificationEmail => 'Magpadala ng email ng verification';
+
+  @override
+  String get webSendVerificationShort => 'Magpadala ng verification';
+
+  @override
+  String get webSending => 'Nagpadala ng...';
+
+  @override
+  String get webServer => 'Web server';
+
+  @override
+  String get webServerDesc =>
+      'Isulat ang iyong mga kuwento mula sa iyong desktop browser';
+
+  @override
+  String webServerRunning(String url) {
+    return 'Tumatakbo: $url';
+  }
+
+  @override
+  String get webSettingsLoginPrompt =>
+      'Mag-sign in upang pamahalaan ang mga setting ng iyong account, i-edit ang iyong profile, at tingnan ang iyong mga subscription.';
+
+  @override
+  String get webSettingsPricingTab => 'Mga setting & pricing';
+
+  @override
+  String get webShareErrorGeneric => 'May isang error sa pag-share.';
+
+  @override
+  String get webShareProfile => 'Ibahagi ang profile';
+
+  @override
+  String get webShareQuote => 'Ibahagi ang quote';
+
+  @override
+  String get webShareUnsupportedDownloaded =>
+      'Hindi suportado ang pagbabahagi; na-download ang card.';
+
+  @override
+  String get webSharing => 'Pagbabahagi...';
+
+  @override
+  String get webSharingBtn => 'Pagbabahagi...';
+
+  @override
+  String get webShowAdultContentDesc =>
+      'Kasama ang mga matandang-rated na gawa sa Discover at search';
+
+  @override
+  String get webShowAdultContentToggle => 'Ipakita +18 adult content';
+
+  @override
+  String get webShowPassword => 'Ipakita ang password';
+
+  @override
+  String get webShowPubliclyOnProfile => 'Ipakita sa publiko sa aking profile';
+
+  @override
+  String get webSidebarNav => 'Paglalakbay sa sidebar';
+
+  @override
+  String get webSiteDescription =>
+      'Codex: Hanapin ang libu-libong kuwento, nobela, kabanata at mga talakayan sa literatura, isulat ang iyong sariling kuwento at makipag-ugnayan sa mga mambabasa.';
+
+  @override
+  String get webSiteTitle =>
+      'Codex mga kuwento, nobela & pagsulat ng komunidad';
+
+  @override
+  String get webSizeLabel => 'Ang laki ng mga ito ay';
+
+  @override
+  String get webSocialMediaLinksTitle => 'Social media & links';
+
+  @override
+  String get webSortAria => 'Sort';
+
+  @override
+  String get webSortMostLiked => 'Most liked';
+
+  @override
+  String get webSortMostRead => 'Most read';
+
+  @override
+  String get webSortNewest => 'Ang pinakabagong';
+
+  @override
+  String get webSprintRaceUpper => 'Sprint & race';
+
+  @override
+  String get webStartChatAction => 'Magsimula ng chat';
+
+  @override
+  String get webStartConversationHint => 'Magsimula sa pag-chat...';
+
+  @override
+  String get webStartDiscussionTitle => 'Magsimula ng talakayan';
+
+  @override
+  String get webStartExploring => 'Magsimula sa pagsasaliksik';
+
+  @override
+  String get webStartFirstStoryDesc =>
+      'Maglikha ng iyong mundo, i-live ang iyong mga character, at maabot ang libu-libong mambabasa.';
+
+  @override
+  String get webStartFirstStoryTitle => 'Magsimula sa iyong unang kuwento';
+
+  @override
+  String get webStartNodeLabel => 'Magsimula ng node';
+
+  @override
+  String get webStatActiveDays => 'Active days';
+
+  @override
+  String get webStatChaptersRead => 'Ang mga kabanata ay binabasa';
+
+  @override
+  String get webStatCurrentStreak => 'Current streak ang kasalukuyang streak.';
+
+  @override
+  String get webStatFollowersLikes => 'Mga tagasunod / gusto';
+
+  @override
+  String get webStatMinutesRead => 'Minutes read';
+
+  @override
+  String get webStatShares => 'PAGBABAHAGI';
+
+  @override
+  String get webStatWordsRead => 'Ang mga salita ay binabasa';
+
+  @override
+  String get webStatWordsWritten => 'Mga salitang nakasulat';
+
+  @override
+  String get webStatsSyncError =>
+      'Hindi maaaring mapabagong-buhay ang mga estadistika.';
+
+  @override
+  String get webStatsSyncedSuccess =>
+      'Ang iyong mga istatistika ay sinkronisado sa iyong mga gawa.';
+
+  @override
+  String get webStatusApproved => 'Approved';
+
+  @override
+  String get webStatusLabel => 'Katayuan';
+
+  @override
+  String get webStatusPaid => 'Binayaran';
+
+  @override
+  String get webStatusPending => 'Nakabinbin';
+
+  @override
+  String get webStatusRejected => 'Tinatanggihan';
+
+  @override
+  String get webStopAndUploadRecording => 'Stop & upload recording';
+
+  @override
+  String webStoriesFound(String count) {
+    return '${count}stories found';
+  }
+
+  @override
+  String get webStoryContentLangPrefLabel =>
+      'Ang mga paboritong wika ng nilalaman ng kwento';
+
+  @override
+  String get webStoryCreateFailed => 'May isang error sa paglikha ng kwento.';
+
+  @override
+  String get webStoryDeleteFailed => 'May isang error sa pag-delete ng kwento.';
+
+  @override
+  String get webStoryDeletedSuccess => 'Ang kwento ay tinanggal.';
+
+  @override
+  String get webStoryDnaTitle => 'Story dna (gender affinity)';
+
+  @override
+  String get webStoryFormatLabel => 'Ang format ng kwento';
+
+  @override
+  String get webStoryInfoUpper => 'Story info';
+
+  @override
+  String get webStoryLanguageLabel => 'Ang wika ng kuwento';
+
+  @override
+  String get webStoryMovedToDraftMsg => 'Ang kuwento ay lumipat sa mga drafts.';
+
+  @override
+  String get webStoryNotFound => 'Hindi natagpuan ang kuwento';
+
+  @override
+  String webStoryPublishedMeta(String title, String author) {
+    return '${title}na nai-publish sa Codex by $author.';
+  }
+
+  @override
+  String get webStoryPublishedNotifMsg =>
+      'Nag-publish ang kwento! na nagpapahayag sa iyong mga tagasunod.';
+
+  @override
+  String get webStorySettingsPricingHeading => 'Work settings & pricing';
+
+  @override
+  String get webStorySettingsPricingUpdated =>
+      'Ang mga setting ng kwento at pag-aari ay na-update.';
+
+  @override
+  String get webStoryTitlePlaceholder =>
+      'Ibigay sa iyong gawaing isang hindi malilimutan na pamagat...';
+
+  @override
+  String get webStoryTitleUpper => 'Title ng kwento';
+
+  @override
+  String get webStoryWorldTab => 'Story world ng kwento';
+
+  @override
+  String get webStoryWorldTitle => 'Story world & encyclopedia';
+
+  @override
+  String get webStreakBadge => 'STREAK';
+
+  @override
+  String get webStreakFreezing => 'Ang Streak ay nag-freeze!';
+
+  @override
+  String get webStreakRescueMinCoins =>
+      'Kailangan ng hindi bababa sa 10 Coins upang iligtas ang iyong streak.';
+
+  @override
+  String get webStreakRescuePrompt =>
+      'Sa ngayon, hindi mo pa manulat, kaya\'t i-rescue mo ang iyong mga linya ng 10 Coins!';
+
+  @override
+  String get webStreakRescued =>
+      'Ang iyong pagsulat ng linya ay rescued sa 10 Coins!';
+
+  @override
+  String get webStudio => 'Writer studio';
+
+  @override
+  String get webStudioHeroSubtitle =>
+      'Ano ang nais mong lumikha ngayon sa iyong paglalakbay sa pagsulat?';
+
+  @override
+  String get webStudioHomeLink => 'home Studio ng studio';
+
+  @override
+  String get webStudioLoginPrompt =>
+      'Mag-sign in upang magsulat ng mga kuwento, pamahalaan ang iyong mga kabanata, bumuo ng iyong uniberso, at tingnan ang mga analytics ng mambabasa.';
+
+  @override
+  String get webSubPriceSaveFailed =>
+      'Hindi maaaring i-save ang bayad ng subscription.';
+
+  @override
+  String webSubPriceUpdated(String price) {
+    return 'Ang buwanang bayad ng subscription na updated sa ${price}Coins.';
+  }
+
+  @override
+  String get webSubscribeGenericError => 'May isang error sa pag-subscribe.';
+
+  @override
+  String get webSubscribeStartError =>
+      'Hindi ko na mai-start ang subscription.';
+
+  @override
+  String webSubscribeWriterConfirm(String name, String coins) {
+    return 'Gusto mo bang mag-subscribe sa ${name}para sa $coins Codex Coin s bawat buwan?';
+  }
+
+  @override
+  String get webSubscribedWritersTitle => 'Mga sumusulat na nag-subscribe';
+
+  @override
+  String get webSubscriptionsTab => 'Mga Subskripsyon';
+
+  @override
+  String get webSummaryMax500Hint =>
+      'Ang sumaryo ay maaaring maging hindi higit sa 500 character.';
+
+  @override
+  String get webSupportAuthorJoinWorld =>
+      'Suportahin ang may-akda at sumali sa mundo';
+
+  @override
+  String get webSupportInteractionUpper => 'Support & interaction';
+
+  @override
+  String get webSupportRequestRepliedTitle =>
+      'Ang iyong request ng suporta ay nasagot';
+
+  @override
+  String webSupportWithCoins(String coins) {
+    return 'Suporta sa $coins Codex coins';
+  }
+
+  @override
+  String get webSupporterShowcaseUpper => 'Ang showcase ng mga tagasuporta';
+
+  @override
+  String get webSurfaceLabel => 'SURFACE';
+
+  @override
+  String get webSyncStatsTooltip => 'I-sync stats sa iyong mga gawa';
+
+  @override
+  String get webSyncedTagline => '60 LANGUAGES · WEB & MOBILE SYNC';
+
+  @override
+  String get webSystemBadge => 'SISTEMA';
+
+  @override
+  String webSystemFeePct(String pct) {
+    return 'System fee ($pct%)';
+  }
+
+  @override
+  String get webSystemInfoTitle => 'Codex notification';
+
+  @override
+  String get webSystemThemeDesc =>
+      'Automatically adapts sa iyong device light/dark setting.';
+
+  @override
+  String get webTagline =>
+      'Ang Literature\'s Next-Generation Reading and Writing Platform ay nagsasaliksik ng mga bagong mundo, may-akda, at mga genre.';
+
+  @override
+  String get webTagsUpper => 'TAGS';
+
+  @override
+  String get webTakeCharacterQuiz => 'Anong character ka? take quiz';
+
+  @override
+  String webTargetValue(String target) {
+    return 'Target: $target';
+  }
+
+  @override
+  String webTargetWordsLabel(String target) {
+    return 'Target: ${target}words';
+  }
+
+  @override
+  String get webTemplateLabel => 'Template';
+
+  @override
+  String get webTerms => 'Mga Termino ng Serbisyo';
+
+  @override
+  String get webTermsBadge => 'LEGAL';
+
+  @override
+  String get webTermsLegalLinkTitle => 'Mga Terms of Service & Legal Notice';
+
+  @override
+  String get webTermsMetaDesc =>
+      'Codex mga tuntunin ng paggamit at paalala ng legal na pananagutan.';
+
+  @override
+  String get webTermsMetaTitle => 'Mga Terms of Service & Legal Notice';
+
+  @override
+  String get webTermsPara1 =>
+      'Sa pamamagitan ng paggamit ng website at mobile apps ng Codex, sumasang-ayon ka na sumunod sa lahat ng mga patakaran sa nilalaman, karapatan sa intelektwal na kabtangan, at mga panuntunan ng komunidad na nai-publish sa platform.';
+
+  @override
+  String get webTermsPara2 =>
+      'Ang mga kuwento, komento at pag-uusapan na ibinahagi sa platform ay responsibilidad ng kanilang mga may-akda.';
+
+  @override
+  String get webTermsPara3 =>
+      'Ang mga pagbili sa loob ng app (Coins / Subscriptions) ay pinamamahalaan ng mga tuntunin ng respective app store (App Store / Google Play).';
+
+  @override
+  String get webThemeModePrompt =>
+      'Piliin ang tema ng Kinetic Folio bilang sistema, liwanag, o madilim.';
+
+  @override
+  String get webTiktokPlaceholder => 'TikTok (@username)';
+
+  @override
+  String get webTimeline => 'Timeline';
+
+  @override
+  String webTipAuthorTitle(String author) {
+    return 'Magbigay ng tip kay $author';
+  }
+
+  @override
+  String get webTipLabel => 'Tip';
+
+  @override
+  String get webTipSendFailed => 'Hindi maaaring maipadala ang tip.';
+
+  @override
+  String webTipSentAuthor(String amount, String author) {
+    return 'Nagpadala ng ${amount}Coin tip sa $author!';
+  }
+
+  @override
+  String get webTitleOptional => 'Titulo (Optional)';
+
+  @override
+  String get webTopicHeadlineHint => 'Nakakaakit na pamagat ng paksa...';
+
+  @override
+  String get webTotalLabel => 'Total Total Total';
+
+  @override
+  String get webTotalReadingTimeUpper => 'Total na oras ng pagbabasa';
+
+  @override
+  String get webTwitterPlaceholder => 'X / Twitter (@username)';
+
+  @override
+  String get webTxDefault => 'Ang kita ng manunulat';
+
+  @override
+  String get webTxPatronage => 'Ang Angel investor support ay';
+
+  @override
+  String get webTxPurchase => 'Kapitulo / pagbebenta ng trabaho';
+
+  @override
+  String get webTxTip => 'Suporta sa Tip';
+
+  @override
+  String get webTxWriterSubscription => 'Writer subscription';
+
+  @override
+  String get webTypeAnnouncement => 'Pag-aari ng pagpapahayag';
+
+  @override
+  String get webTypeInfo => 'Ang impormasyon ay ang Info Info';
+
+  @override
+  String get webTypeWarning => 'Warning';
+
+  @override
+  String get webUnderReviewBadge => 'Sa ilalim ng pagsusuri';
+
+  @override
+  String get webUnderstoodBtn => 'Got it';
+
+  @override
+  String webUnlockAllChaptersDiscount(String discount) {
+    return 'Unlock all chapters ($discount% off)';
+  }
+
+  @override
+  String get webUnlockAllError =>
+      'Hindi ko na natapos ang pag-unlock ng lahat ng mga kabanata.';
+
+  @override
+  String webUnlockChapterPrice(String coins) {
+    return 'Unlock chapter (${coins}coins)';
+  }
+
+  @override
+  String get webUnlocking => 'Pagbubukas ng...';
+
+  @override
+  String get webUnpublishToDraftBtn => 'Pumunta sa draft';
+
+  @override
+  String get webUploadAudioBtn => 'I-upload ang audio';
+
+  @override
+  String get webUploadChannelImage => 'Mag-upload ng channel image';
+
+  @override
+  String get webUploadCoverImage => 'I-upload ang cover image';
+
+  @override
+  String get webUploadMapImage => 'I-upload ang larawan ng mapa';
+
+  @override
+  String get webUserDefault => 'User';
+
+  @override
+  String get webUserNoDiscussions =>
+      'Ang gumagamit na ito ay hindi pa nagbahagi ng anumang mga talakayan.';
+
+  @override
+  String get webUserNoPublishedStories =>
+      'Ang gumagamit na ito ay walang nai-publish na mga kuwento pa.';
+
+  @override
+  String webUserStartedFollowingYou(String name) {
+    return '${name}ay nagsimulang sumunod sa iyo';
+  }
+
+  @override
+  String get webVerificationBadge => 'VERIFICATION';
+
+  @override
+  String get webVerificationChecklistTitle => 'Security verification check';
+
+  @override
+  String get webVerificationEmailSent => 'Nagpadala ng email ng verification.';
+
+  @override
+  String get webVerifiedBadge => 'BERIPIKADO';
+
+  @override
+  String get webVerifiedBadgeApplicationTitle =>
+      'Verified writer badge application';
+
+  @override
+  String get webVerifiedBadgeApplyDesc =>
+      'Ipakita ang isang verified writer badge sa iyong profile.';
+
+  @override
+  String get webVerifyCheckBtn => 'I verified my email';
+
+  @override
+  String get webVerifyCheckFailed =>
+      'Hindi ko na maiiwasan ang status ng verification.';
+
+  @override
+  String webVerifyDesc(String email) {
+    return 'Nagpadala kami ng isang verification link sa $email. I-check ang iyong inbox at i-click ang link.';
+  }
+
+  @override
+  String get webVerifyEmail => 'Verify ang email mo';
+
+  @override
+  String get webVerifyNotYet =>
+      'Hindi pa rin nakikita ang email na pinasuri.Palitan mo ang link sa iyong inbox at subukan muli.';
+
+  @override
+  String get webVerifyResendBtn => 'I-resend ang email ng verification';
+
+  @override
+  String get webVerifyResendFailed =>
+      'Hindi ko na maipadala ang email ng verification.Palitan mo na lang at subukan ulit.';
+
+  @override
+  String webVerifyResendSec(String seconds) {
+    return 'Ipadala muli (${seconds}s)';
+  }
+
+  @override
+  String get webVerifyResent => 'Ang email ng pag-verify ay nasaktan.';
+
+  @override
+  String get webVerifySpamHint =>
+      'Kung hindi mo nakikita ang email sa iyong inbox, mangyaring suriin ang iyong Junk / Spam folder.';
+
+  @override
+  String get webVerifySuccess => 'Ang iyong email address ay nakumpirma!';
+
+  @override
+  String get webVerifyTitle => 'Verify your email';
+
+  @override
+  String get webVerifyingAndSubmitting => 'Pag-verify at pag-submit ng...';
+
+  @override
+  String get webVerifyingChapterAccess =>
+      'Pag-verify ng nilalaman ng sesyon at kabanata...';
+
+  @override
+  String get webVersionBeta => 'Web version (beta)';
+
+  @override
+  String get webVersionDesc =>
+      'Ang bersyon ng web ng Codex ay kasalukuyang nasa beta at nasa ilalim ng aktibong pagbuo. Ang tampok na ito ay eksklusibong magagamit sa mga may-akda gamit ang app.';
+
+  @override
+  String get webVersionTitle => 'Bersyon ng Codex Web';
+
+  @override
+  String get webViewNewestStories => 'Tingnan ang pinakabagong mga kuwento';
+
+  @override
+  String webViewRepliesCount(String count) {
+    return 'Tingnan ang mga sagot ng $count';
+  }
+
+  @override
+  String get webViewSubscribersBtn => 'Tingnan ang mga subscriber';
+
+  @override
+  String get webVisibilityPrivate => 'Private Private Private';
+
+  @override
+  String get webVisibilityPublic => 'Publiko';
+
+  @override
+  String get webWalletCoinsTitle => 'Writer wallet & coins';
+
+  @override
+  String get webWalletLoginPrompt =>
+      'Mag-sign in upang tingnan ang iyong balanse ng mga sinapupunan, kita, at mga subscription.';
+
+  @override
+  String get webWalletSubsTitle => 'Writer wallet & subscriptions';
+
+  @override
+  String get webWalletSummaryDesc =>
+      'Ang balanse ng mga barya, mga kita, mga kahilingan sa pag-withdraw ng bangko, at mga pakete';
+
+  @override
+  String get webWalletTab => 'Wallet';
+
+  @override
+  String webWeekNumberUpper(String week) {
+    return 'Linggo ng $week';
+  }
+
+  @override
+  String webWithdrawAmountPlaceholder(String sym) {
+    return 'Ang halaga ng pag-withdraw ($sym)';
+  }
+
+  @override
+  String get webWithdrawConfirmCheckboxRequired =>
+      'I-check ang check box ng confirmation ng verification at deduction upang magpatuloy.';
+
+  @override
+  String get webWithdrawConfirmCheckboxText =>
+      'Kinumpirma ko na ang mga detalye ng bangko na isinumite ay akin at humihingi ako ng payout mula sa aking net earnings.';
+
+  @override
+  String get webWithdrawCreateError =>
+      'May isang error sa paglikha ng kahilingan.';
+
+  @override
+  String get webWithdrawEmailVerifyRequired =>
+      'Para sa seguridad, dapat mong suriin ang iyong email address bago ka humingi ng isang pag-withdraw.';
+
+  @override
+  String webWithdrawInsufficientBalance(String available, String sym) {
+    return 'Ang pag-withdraw balance ay hindi sapat (Available: $available $sym).';
+  }
+
+  @override
+  String get webWithdrawInvalidIntlPayment =>
+      'I-enter ang mga wastong SWIFT / PayPal / impormasyon sa bank account.';
+
+  @override
+  String get webWithdrawInvalidName =>
+      'Isulat ang wastong Pangalan at Pangalan ng may-ari ng account.';
+
+  @override
+  String get webWithdrawInvalidTrIban =>
+      'I-enter ang isang matukoy na 26-karakter IBAN na nagsisimula sa TR.';
+
+  @override
+  String get webWithdrawInvalidTrIbanShort =>
+      'Isulat ang isang wastong 26-karakter IBAN na nagsisimula sa TR.';
+
+  @override
+  String webWithdrawMaxAmountError(String max, String sym) {
+    return 'Hindi mo maaaring lumampas ang iyong withdrawable balance (Max: $max $sym).';
+  }
+
+  @override
+  String webWithdrawMinAmountError(String min, String sym) {
+    return 'Ang minimum na halaga ng pag-withdraw ay $min $sym.';
+  }
+
+  @override
+  String get webWithdrawRequestSubmitted =>
+      'Ang iyong request ng pag-withdraw ay lumipas ng pag-verify at ipinadala para sa pag-apruba ng admin.';
+
+  @override
+  String get webWithdrawVerifyFailed => 'Hindi maaaring suriin ang kahilingan.';
+
+  @override
+  String get webWithdrawableBadge => 'Pinapalabas na';
+
+  @override
+  String get webWithdrawableNetBalanceLabel =>
+      'Ang mai-withdraw net balance ay maaaring mai-withdraw';
+
+  @override
+  String get webWithdrawalApprovedPaid =>
+      'Ang kahilingan ng pag-withdraw ay naaprubahan at pinirmahan bilang bayad.';
+
+  @override
+  String get webWithdrawalRejectedStatus =>
+      'Ang kahilingan ng pag-withdraw ay tinanggihan.';
+
+  @override
+  String get webWordsReadUpper => 'Ang mga salita ay binabasa';
+
+  @override
+  String get webWordsUpper => 'Ang mga salita ay';
+
+  @override
+  String get webWordsWrittenUpper => 'Mga salitang nakasulat';
+
+  @override
+  String webWorksCountShort(String count) {
+    return 'Gumagana ang $count';
+  }
+
+  @override
+  String get webWorksStatUpper => 'GAMBAGAGA';
+
+  @override
+  String get webWorldFactionLeaderLabel => 'Pangulo Pangulo Pangulo';
+
+  @override
+  String get webWorldFamilyTreeDefault => 'Family tree';
+
+  @override
+  String get webWorldMapPinTitleHint =>
+      'I-enter ang title ng pin at i-click ang mapa...';
+
+  @override
+  String get webWorldPlaceholderCharName => 'Ang pangalan ng character';
+
+  @override
+  String get webWorldPlaceholderCharRole =>
+      'Ang papel (pangunahan, antagonist...)';
+
+  @override
+  String get webWorldPlaceholderEventTitle => 'Pangalan ng pangyayari';
+
+  @override
+  String get webWorldPlaceholderFactionLeader => 'Pangulo Pangulo Pangulo';
+
+  @override
+  String get webWorldPlaceholderFactionName =>
+      'Pangalan ng kaharian / kaharian Komunidad';
+
+  @override
+  String get webWorldPlaceholderGlossaryType => 'Type (lokasyon, magic...)';
+
+  @override
+  String get webWorldPlaceholderShortDesc => 'Short description / motto...';
+
+  @override
+  String get webWorldPlaceholderTerm => 'Term Term';
+
+  @override
+  String get webWorldPlaceholderTimelineDate => 'Ang petsa / panahon';
+
+  @override
+  String get webWorldPlaceholderTreeName =>
+      'Pangalan ng Pamilya ng puno ng puno';
+
+  @override
+  String get webWorldTabCharacters => 'Ang mga character ay';
+
+  @override
+  String get webWorldTabFactions => 'Mga Faction';
+
+  @override
+  String get webWorldTabGlossary => 'Glossary';
+
+  @override
+  String get webWorldTabMap => 'World map';
+
+  @override
+  String get webWorldTabTimeline => 'Timeline';
+
+  @override
+  String get webWorldTabTrees => 'Mga family tree';
+
+  @override
+  String get webWrapped => 'Ang Codex ay nakabalot ng Codex';
+
+  @override
+  String get webWrappedCardDesc =>
+      'Tingnan ang iyong pagbabasa / pagsulat stats at achievements recap.';
+
+  @override
+  String get webWrappedCardTitle => 'Codex summary (wrapped)';
+
+  @override
+  String webWrappedJourneyTitle(String name) {
+    return '${name}your literary journey';
+  }
+
+  @override
+  String get webWrappedLoginDesc =>
+      'Mag-sign in upang tingnan ang iyong mga minuto ng pagbabasa, mga istatistika ng salita at mga paboritong genre.';
+
+  @override
+  String get webWrappedSubtitle =>
+      'Live summary ng lahat ng nabasa, nakasulat at natuklasan mo sa Codex ngayong taon.';
+
+  @override
+  String get webWriteFirstStoryAction => 'Isulat ang iyong unang kuwento';
+
+  @override
+  String webWriteReplyFor(String name) {
+    return 'Isulat ang iyong sagot para sa $name...';
+  }
+
+  @override
+  String get webWriteReplyPlaceholder => 'Isulat ang isang sagot...';
+
+  @override
+  String get webWriterBoardHeading => 'Writer board';
+
+  @override
+  String get webWriterDefault => 'Manunulat';
+
+  @override
+  String get webWriterReaderBadge => 'Writer & reader';
+
+  @override
+  String get webWriterStudioUpper => 'Writer studio';
+
+  @override
+  String get webWriterSubActivated =>
+      'Ang iyong buwanang subscription sa writer ay aktibo na ngayon!';
+
+  @override
+  String get webWriterSubSystemApplyDesc =>
+      'Mag-alok ng mga eksklusibo na buwanang subscription perks sa iyong mga mambabasa.';
+
+  @override
+  String get webWriterSubSystemApplyTitle =>
+      'Writer subscription system application';
+
+  @override
+  String get webWriterUpper => 'Ang manunulat';
+
+  @override
+  String get webWriterWalletCoinsStore => 'Writer wallet & coin Store';
+
+  @override
+  String get webWritingCalendar => 'Writing calendar';
+
+  @override
+  String get webWritingStreak => 'Writing streak';
+
+  @override
+  String get webWritingStyleFieldLabel => 'Writing style';
+
+  @override
+  String get webWritingStylePlaceholder =>
+      'Halimbawa, epic, fluent, descriptive';
+
+  @override
+  String get webYouBadge => 'Ikaw';
+
+  @override
+  String get webYouLabel => 'Ikaw';
+
+  @override
+  String get webYourMatchUpper => 'Your match';
+
+  @override
+  String get webYourMessage => 'Ang iyong mensahe';
+
+  @override
+  String get website => 'WEBSITE';
+
+  @override
+  String get websiteHint => 'Link sa website o social media';
+
+  @override
+  String get weeklyRank => 'Weekly rank';
+
+  @override
+  String welcomeToRoom(String roomName) {
+    return 'Welcome sa # $roomName room!';
+  }
+
+  @override
+  String welcomeUser(String name) {
+    return 'Maligayang pagdating, $name';
+  }
+
+  @override
+  String get wennSieDieEmail =>
+      'Kung hindi mo nakikita ang email sa iyong inbox, mangyaring suriin ang iyong **Spam/Junk** folder.';
+
+  @override
+  String get whatHappenedPreviously =>
+      'Ano ang nangyari sa mga nakaraang kabanata?';
+
+  @override
+  String get whatsYourMood => 'Ano ang iyong kalooban?';
+
+  @override
+  String get whereYouLeftOff => 'Kung Saan Ka Umalis';
+
+  @override
+  String get whoAreYouLookingFor => 'Sinong hinahanap mo?';
+
+  @override
+  String get whyWebVersion => 'Bakit Web Version?';
+
+  @override
+  String widgetgiftnameGonderildi(Object widget) {
+    return '$widget.gift.name Sent!';
+  }
+
+  @override
+  String
+      widgetstorytitleWidgetchaptertitlenformatdurationpositionDakikasindanDinlenlink(
+          Object formatDuration, Object link, Object widget) {
+    return 'Listen from $widget.storyTitle - $widget.chapterTitle\\n$formatDuration(_position):\\n$link';
+  }
+
+  @override
+  String get wirHabenEinenBesttigungslink =>
+      'Nagpadala kami ng isang link ng pagpapatunay sa iyong email.Palitan mo ang iyong inbox (at spam folder) at i-click ang link.';
+
+  @override
+  String get withdrawMoney => 'Mag-withdraw ng Pera';
+
+  @override
+  String withdrawableAmount(double amount) {
+    return 'Maaaring i-withdraw: $amount ₺';
+  }
+
+  @override
+  String withdrawableAmountCurrency(String amount, String currency) {
+    return 'Pag-withdraw: $amount $currency';
+  }
+
+  @override
+  String get withdrawalRequest => 'Kahilingan sa Pag-withdraw';
+
+  @override
+  String get woman => 'Babae';
+
+  @override
+  String wordCount(int count) {
+    return '$count Mga Salita';
+  }
+
+  @override
+  String get wordCountBonus => '🌟 1000+ salita! Mga puntos na nakuha.';
+
+  @override
+  String wordCountKelime(int count) {
+    return '$count Mga Salita';
+  }
+
+  @override
+  String get wordCountLabel => 'bilangin ang mga Salita';
+
+  @override
+  String get wordHunter => 'Word hunter';
+
+  @override
+  String get wordHunterDesc => 'Nakahanap ng 10,000 salita';
+
+  @override
+  String get wordWizard => 'Word wizard';
+
+  @override
+  String get words => 'MGA SALITA';
+
+  @override
+  String get wordsUnit => 'Mga salita';
+
+  @override
+  String get works => 'Gumagana';
+
+  @override
+  String get worldAndGlossary => 'Mundo at Glossary';
+
+  @override
+  String get worldBuilding => 'Gusali ng Mundo';
+
+  @override
+  String get worldMap => 'Mapa ng Daigdig';
+
+  @override
+  String get worldMapTab => 'Mapa ng Daigdig';
+
+  @override
+  String get worldStats => 'Ang mga stats ng mundo';
+
+  @override
+  String get wrappedAmongReaders => 'Sa mga mambabasa ng Codex';
+
+  @override
+  String get wrappedAuthorSoul => 'May-akda Soul';
+
+  @override
+  String get wrappedKeepExploring => 'Patuloy na mag-explore!';
+
+  @override
+  String get wrappedLoading => 'Pagbubuod ng iyong taon...';
+
+  @override
+  String get wrappedLongestStreak => 'Pinakamahabang Streak';
+
+  @override
+  String get wrappedLongestStreakDesc =>
+      'magkakasunod na araw ng pagsulat — kahanga-hanga!';
+
+  @override
+  String get wrappedNoData => 'Hindi pa sapat ang data';
+
+  @override
+  String get wrappedNoDataDesc =>
+      'Panatilihin ang pagbabasa at pagsusulat upang i-unlock ang iyong Codex Wrapped!';
+
+  @override
+  String wrappedPercentile(int percentile) {
+    return 'Ikaw ay nasa tuktok $percentile%!';
+  }
+
+  @override
+  String get wrappedPercentileDesc => 'Sa mga mambabasa ng Codex';
+
+  @override
+  String get wrappedReadHoursDesc => 'oras na sumisid sa mga kuwento';
+
+  @override
+  String get wrappedReadingTime => 'Kabuuang Oras ng Pagbasa';
+
+  @override
+  String get wrappedReadingTimeDesc =>
+      'oras na ginugol sa pagsisid sa mga kuwento';
+
+  @override
+  String get wrappedStoriesRead => 'mga kwentong binasa';
+
+  @override
+  String wrappedStreakDays(int days) {
+    return '$days araw';
+  }
+
+  @override
+  String get wrappedStreakDesc => 'nagsulat ng magkasunod — nakakamangha!';
+
+  @override
+  String get wrappedSwipe => 'Mag-swipe';
+
+  @override
+  String get wrappedTopGenre => 'Nangungunang Genre';
+
+  @override
+  String get wrappedTopGenreDesc => 'Ang genre na nagnakaw ng iyong puso';
+
+  @override
+  String wrappedTopPercentile(int percentile) {
+    return 'Nangungunang $percentile%';
+  }
+
+  @override
+  String get wrappedTotalReadTime => 'Kabuuang Oras ng Pagbasa';
+
+  @override
+  String get wrappedWordMarathon => 'Ang word marathon';
+
+  @override
+  String get wrappedWordsRead => 'Ang word marathon';
+
+  @override
+  String get wrappedWordsReadDesc => 'mga salitang binabasa';
+
+  @override
+  String get wrappedWordsWrittenDesc => 'mga salitang nakasulat';
+
+  @override
+  String get wrappedWriterSoul => 'Kaluluwa ng Manunulat';
+
+  @override
+  String get wrappedWriterSoulDesc => 'mga salitang nakasulat';
+
+  @override
+  String wrappedYourYear(int year) {
+    return '$year Ang Iyong Taon!';
+  }
+
+  @override
+  String get write => 'Sumulat';
+
+  @override
+  String get writeCatchySentenceOrQuote =>
+      'Sumulat ng isang sunud-sunod na pangungusap o quote na kukuha ng atensyon ng mga mambabasa.';
+
+  @override
+  String get writeChapterComment => 'Isulat ang iyong komento...';
+
+  @override
+  String get writeComment => 'Sumulat ng komento...';
+
+  @override
+  String get writeContinueWriting => 'Magpatuloy sa pagsulat';
+
+  @override
+  String get writeCreateNewWorkBtn => 'Maglikha ng isang bagong trabaho';
+
+  @override
+  String get writeDailyStreakUpper => 'Daily streak';
+
+  @override
+  String get writeDescription => 'Sumulat ng paglalarawan...';
+
+  @override
+  String get writeEmptyStartDesc =>
+      'Maglikha ng iyong mundo, i-live ang iyong mga character, at maabot ang libu-libong mambabasa.';
+
+  @override
+  String get writeEmptyStartTitle => 'Magsimula sa iyong unang kuwento';
+
+  @override
+  String get writeInspireQuote =>
+      'Ang mga salita, sa sandaling isulat, ay hindi kailanman malilimutan.';
+
+  @override
+  String get writeIntroWithAI => 'Sumulat ng Intro gamit ang AI';
+
+  @override
+  String get writeJourneyReady =>
+      'Ano ang maaari mong gawin ngayon sa iyong paglalakbay sa pag-akda?';
+
+  @override
+  String get writeMessage => 'Sumulat ng mensahe...';
+
+  @override
+  String get writeMessageBtn => 'Sumulat ng Mensahe';
+
+  @override
+  String get writeNewChapter => 'SUMULAT NG BAGONG KABANATA';
+
+  @override
+  String get writeNewStory => 'MAGSULAT NG BAGONG KWENTO';
+
+  @override
+  String get writeReply => 'Isulat ang iyong tugon...';
+
+  @override
+  String get writeReviewHint => 'Isulat ang iyong pagsusuri dito...';
+
+  @override
+  String get writeSomething => 'Sumulat ng isang bagay...';
+
+  @override
+  String get writeSortLastUpdated =>
+      'Last updated sa loob ng isang taon na ang nakalipas';
+
+  @override
+  String get writeSortTitleAZ => 'Title (a-z)';
+
+  @override
+  String get writeSprintRaceUpper => 'Sprint & race';
+
+  @override
+  String get writeTab => 'Sumulat';
+
+  @override
+  String get writeText => 'Sumulat bilang teksto';
+
+  @override
+  String get writeToCreateStory => 'Sumulat upang lumikha ng isang kuwento';
+
+  @override
+  String get writeYourOpinion => 'Isulat ang iyong opinyon...';
+
+  @override
+  String get writerFollowers => 'Mga tagasunod';
+
+  @override
+  String get writerPortal => 'PORTAL NG MANUNULAT';
+
+  @override
+  String get writerReads => 'Nagbabasa';
+
+  @override
+  String get writerStats => 'Istatistika ng manunulat';
+
+  @override
+  String get writerStories => 'Mga kwento';
+
+  @override
+  String get writerSubscription => 'Subscription ng Manunulat';
+
+  @override
+  String get writerWallet => 'Wallet ng Manunulat 💰';
+
+  @override
+  String get writersFlow => 'Daloy ng mga Manunulat';
+
+  @override
+  String get writersOfTheDay => 'Mga Manunulat ng Araw';
+
+  @override
+  String get writersOfTheWeek => 'Mga Manunulat ng Linggo';
+
+  @override
+  String get writersOfWeek => 'MGA MANUNULAT NG LINGGO';
+
+  @override
+  String get writingMarathon => 'Pagsusulat ng Marathon';
+
+  @override
+  String get writingMarathonDesc => 'NaNoWriMo-style na mga kaganapan';
+
+  @override
+  String get writingStreak => 'Writing streak';
+
+  @override
+  String get writingStreakDesc =>
+      'Subaybayan ang iyong pang-araw-araw na gawi sa pagsusulat';
+
+  @override
+  String get writingStyle => 'Estilo ng Pagsulat';
+
+  @override
+  String get writtenStory => 'Nakasulat na Kwento';
+
+  @override
+  String get wrongPassword => 'Ang kasalukuyang password ay mali.';
+
+  @override
+  String get yalnizaCodexteOkuyabilecaginizSeriler =>
+      'Eksklusibong serye mababasa mo lang sa Codex';
+
+  @override
+  String get yalnizcaCodex => 'Codex lang';
+
+  @override
+  String get yanitAlinamadi => 'Walang natanggap na tugon.';
+
+  @override
+  String get yapayZekaOzellikleriniTum =>
+      'I-on/i-off ang mga feature ng AI para sa lahat ng user.';
+
+  @override
+  String get yardimCagir => 'Tumawag ng tulong';
+
+  @override
+  String get yasDagilimi => '🎂 DISTRIBUTION NG EDAD';
+
+  @override
+  String get yasGruplari => 'MGA GRUPO NG EDAD';
+
+  @override
+  String get yasSiniri => 'Limitasyon ng Edad';
+
+  @override
+  String get yayinTarihiLabel => 'Petsa ng Na-publish';
+
+  @override
+  String get yayindanAl => 'Kunin';
+
+  @override
+  String get yayinlaKisaYol => 'para mabilis na mai-publish';
+
+  @override
+  String get yayinlananHikaye => 'Published story';
+
+  @override
+  String get yayinlananHikayeler => 'Nai-publish na Mga Kuwento';
+
+  @override
+  String get yayinlaniyor => 'Pina-publish...';
+
+  @override
+  String get yayinlanmisBirHikayenizBulunmuyor =>
+      'Wala kang nai-publish na kuwento. Nagsasarili rin si Cody';
+
+  @override
+  String get yayinlanmisHikayeYokBagimsiz =>
+      'Wala kang anumang nai-publish na mga kuwento. Maaari mo ring i-publish ang Cody\'s nang nakapag-iisa.';
+
+  @override
+  String get yazarAbonelikSistemineKatilip =>
+      'Maaari kang sumali sa sistema ng subscription ng may-akda at isumite ang iyong aplikasyon upang makakuha ng suporta mula sa iyong mga mambabasa. Ang iyong aplikasyon ay susuriin ng mga administrator.';
+
+  @override
+  String get yazarAbonesi => 'Autor subscriber';
+
+  @override
+  String get yazarAdiVeyaKullanici =>
+      'Ilagay ang pangalan ng may-akda o username';
+
+  @override
+  String get yazarBulunamadi => 'Hindi nahanap ang may-akda.';
+
+  @override
+  String get yazarNotuAciklama =>
+      '3. Tala ng May-akda / Paglalarawan (Opsyonal)';
+
+  @override
+  String get yazarOnaylariMaviTik => 'Pag-apruba ng May-akda (Blue Tick)';
+
+  @override
+  String get yazarProfilineGit => 'PUMUNTA SA PROFILE';
+
+  @override
+  String yazarSonrakiBolumuEn(Object poll) {
+    return 'The author will write the next chapter according to the option with the most votes! ($poll.totalVotes votes cast)';
+  }
+
+  @override
+  String get yazarStudyosu => 'Studio ng Manunulat';
+
+  @override
+  String get yazarStudyosu1 => 'Writer studio';
+
+  @override
+  String get yazarTavsiyesi => 'Rekomendasyon ng May-akda';
+
+  @override
+  String get yazarUpper => 'AUTHOR';
+
+  @override
+  String get yazarVeyaKullaniciAra => 'Maghanap ng may-akda o gumagamit...';
+
+  @override
+  String get yazaraAboneOl => 'Mag-subscribe sa May-akda';
+
+  @override
+  String get yazaraAboneOlabilmekIcin =>
+      'Upang mag-subscribe sa may-akda, mangyaring mag-subscribe sa pamamagitan ng Codex mobile application.';
+
+  @override
+  String get yazardanOzel => '📖 Espesyal mula sa may-akda';
+
+  @override
+  String get yazarinMelekYatirimcisiOl => 'Maging Angel Investor ng May-akda';
+
+  @override
+  String get yazarlar => 'Mga may-akda';
+
+  @override
+  String get yazarlarKilitliBolumlerindenElde =>
+      'Maaaring i-convert ng mga may-akda ang ilan sa kita ng barya mula sa kanilang mga naka-lock na seksyon sa totoong pera. Makikita mo ang iyong mga kabuuang kita, bawas sa buwis, at netong kita sa screen ng iyong wallet. Maaari kang lumikha ng kahilingan sa pag-withdraw kapag naabot mo ang pinakamababang halaga.';
+
+  @override
+  String get yazarlarYukleniyor => 'Naglo-load ng mga manunulat...';
+
+  @override
+  String get yazarlikAraclari => 'MGA TOOL SA PAGSULAT';
+
+  @override
+  String yazarlikRozetHatasiE(Object e) {
+    return 'Error sa authorship badge: $e';
+  }
+
+  @override
+  String get yazarlikStudyosu => 'Studio ng Pagsusulat';
+
+  @override
+  String get yazarlikStudyosuCodex => 'Writing studio -Codex';
+
+  @override
+  String get yazarlikTavsiyeleri => 'Payo sa Pagsusulat';
+
+  @override
+  String get yazarlikTavsiyesi => 'Payo sa Pagsulat';
+
+  @override
+  String get yazaski => 'SummerLove';
+
+  @override
+  String get yazili => 'nakasulat';
+
+  @override
+  String get yazmayaDevamEtmekIcin => 'I-click upang magpatuloy sa pagsusulat';
+
+  @override
+  String get yeniBirSohbetBaslatin =>
+      'Maghanap o gamitin ang button ng bagong mensahe upang magsimulang makipag-chat sa isang mambabasa o manunulat.';
+
+  @override
+  String get yeniBirTartismaBaslat => 'Magsimula ng Bagong Talakayan';
+
+  @override
+  String get yeniBolumOlusturVe => 'Paglikha at pag-link ng bagong kabanata';
+
+  @override
+  String get yeniBolumOlusturulduVe => 'Bagong seksyon na ginawa at naka-link';
+
+  @override
+  String get yeniBolumYaz => 'Sumulat ng Bagong Kabanata';
+
+  @override
+  String get yeniCodysTeaserOlustur => 'Gumawa ng Bagong Teaser ni Cody';
+
+  @override
+  String get yeniDuyuru => 'BAGONG ANNOUNCEMENT';
+
+  @override
+  String get yeniEklenenler => 'Bagong Idinagdag';
+
+  @override
+  String get yeniHikayeBaslat => 'Magsimula ng Bagong Kwento';
+
+  @override
+  String get yeniHikayeOlustur => 'Gumawa ng Bagong Kwento';
+
+  @override
+  String get yeniKesifler => '✨ Mga Bagong Tuklas';
+
+  @override
+  String get yeniKoleksiyonOlustur => 'Gumawa ng Bagong Koleksyon';
+
+  @override
+  String get yeniKurgulariniYazBolumlerini =>
+      'Sumulat ng bagong fiction, direktang mga kabanata, at palaguin ang iyong mambabasa.';
+
+  @override
+  String get yeniListeOlustur => 'Lumikha ng Bagong Listahan';
+
+  @override
+  String get yeniMesajYaz => 'Sumulat ng Bagong Mensahe';
+
+  @override
+  String get yeniPaketEkle => 'Magdagdag ng Bagong Package';
+
+  @override
+  String get yeniProfilCercevenAktif =>
+      'Aktibo ang iyong bagong profile frame!';
+
+  @override
+  String get yeniSohbetBaslat => 'Magsimula ng Bagong Chat';
+
+  @override
+  String get yeniYanit => 'Bagong Tugon';
+
+  @override
+  String get yeniYorum => 'Bagong Komento';
+
+  @override
+  String get yenile => 'I-refresh';
+
+  @override
+  String get yes => 'Oo';
+
+  @override
+  String get yesDelete => 'Oo, Tanggalin';
+
+  @override
+  String get yesLoad => 'Oo, Load';
+
+  @override
+  String get yesterday => 'Kahapon';
+
+  @override
+  String yesterdayAtTime(String time) {
+    return 'Yesterday $time';
+  }
+
+  @override
+  String get yetersiz => 'HINDI SAPAT';
+
+  @override
+  String get yetersizBakiyeHata => 'Kulang ang balanse o nagkaroon ng error.';
+
+  @override
+  String get yetersizBakiyeVeyaBir =>
+      'Hindi sapat ang pondo o may naganap na error.';
+
+  @override
+  String get yetersizCodexCoinBakiyesi =>
+      'Hindi sapat na balanse ng Codex Coin.';
+
+  @override
+  String get yetiskin => 'Mature';
+
+  @override
+  String get yetiskinIcerik18 => 'Pang-adultong Nilalaman (18+)';
+
+  @override
+  String get yetkisizErisim => '⛔ HINDI AUTHORIZED ACCESS';
+
+  @override
+  String get yildizTozuGunlukleri => 'Ang mga Stardust chronicles ay';
+
+  @override
+  String get yolunSonuBelirsiz => 'Ang dulo ng landas ay hindi tiyak...';
+
+  @override
+  String get yonet => 'Pamahalaan';
+
+  @override
+  String get yonetDuzenle => 'Pamahalaan at I-edit';
+
+  @override
+  String get yoneticiPaneliCodex => 'Admin panel -Codex';
+
+  @override
+  String get yoneticiPaneliYalnizcaSistem =>
+      'Ang admin panel ay magagamit lamang sa mga administrator ng system. Wala kang pahintulot na i-access ang pahinang ito.';
+
+  @override
+  String get yoneticiPaneliniAc => 'Buksan ang Admin Panel';
+
+  @override
+  String get yonetimMenusu => 'Ang menu ng Management';
+
+  @override
+  String get yonetimPaneli => 'Panel ng Administrasyon';
+
+  @override
+  String get yonlendirmeLinkiUrlTum =>
+      'Referral Link (URL - Karaniwan para sa Lahat ng Wika)';
+
+  @override
+  String get yorum => 'Magkomento';
+
+  @override
+  String get yorumBegenisi => 'Nagustuhan ng Comment';
+
+  @override
+  String get yorumGonderilemedi => 'Hindi maipadala ang komento.';
+
+  @override
+  String yorumHatasiE(Object e) {
+    return 'Error sa komento: $e';
+  }
+
+  @override
+  String get yorumOrani => 'Rate ng Komento';
+
+  @override
+  String get yorumStat => 'Mga komento';
+
+  @override
+  String get yorumlarUpper => 'MGA KOMENTO';
+
+  @override
+  String get yorumlardaVeProfildeParlayan =>
+      '💎 Espesyal na Boss Badge na kumikinang sa mga komento at profile';
+
+  @override
+  String get yorumuSil => 'Tanggalin ang Komento';
+
+  @override
+  String yorumunaYanitVerdiContent(Object content) {
+    return '] sumagot sa komento: $content';
+  }
+
+  @override
+  String get yorumunuBegendi => 'nagustuhan ang iyong komento.';
+
+  @override
+  String get yorumunuzGonderildi => 'Naipadala na ang iyong komento!';
+
+  @override
+  String get yorumunuzuYazin => 'Isulat ang iyong komento...';
+
+  @override
+  String get you => 'Ikaw';
+
+  @override
+  String youAreRanked(int rank) {
+    return 'NAKA-RANKE KA #$rank';
+  }
+
+  @override
+  String get youBlockedThisUser =>
+      'Hinarangan mo ang user na ito. Hindi makapagpadala ng mensahe.';
+
+  @override
+  String get youCanCreateReading =>
+      'Maaari kang lumikha ng mga listahan ng pagbabasa mula sa iyong profile o sa seksyong Mag-explore. Bumuo ng mga koleksyon na may temang ibabahagi sa ibang mga user (hal.,';
+
+  @override
+  String get youMayAlsoLike => 'Maaari mo ring magustuhan';
+
+  @override
+  String get youWillNoLongerReceiveMessages =>
+      'Hindi ka na makakatanggap ng mga mensahe';
+
+  @override
+  String get youngAdult => 'Ang mga bata na adulto ay may edad na gulang.';
+
+  @override
+  String get yourComment => 'Iyong Komento:';
+
+  @override
+  String get yourMessage => 'Iyong Mensahe';
+
+  @override
+  String get yourPremiumMembershipIs => 'Aktibo ang iyong premium membership!';
+
+  @override
+  String get yukle => 'Mag-upload';
+
+  @override
+  String get yuksekOnemliBildirimler => 'Mataas na Mahalagang Notification';
+
+  @override
+  String get yuksekPuanliKesfedilmeyiBekleyen =>
+      'Mga nakatagong perlas na may matataas na marka na naghihintay na matuklasan';
+
+  @override
+  String get yuksekPuanliKesfedilmeyiBekleyenGizliInciler =>
+      'Mataas ang rating, mga nakatagong hiyas na naghihintay na matuklasan';
+
+  @override
+  String get yuzlesirimDogrudanKonusurum =>
+      'Pagharap ko, diretso akong nagsasalita';
+
+  @override
+  String get zamanBirYanilsamaydiBiz =>
+      'Ang oras ay isang ilusyon; Dalawang kaluluwa kaming nawala sa ilusyon na iyon.';
+
+  @override
+  String get zamanDaraliyorGercegiBulabilecek =>
+      'Ubos na ang oras. Mahahanap ba natin ang katotohanan?';
+
+  @override
+  String get zamanyolculugu => 'Ang TimeTravel';
+
+  @override
+  String get zatenBirKanalinizVar =>
+      'May channel ka na. Maaari ka lang gumawa ng isang channel.';
+
+  @override
+  String get zirveOdakClimax => 'Summit focus (climax)';
+
+  @override
+  String get zorBirKararVermek =>
+      'Kailangan mong gumawa ng isang mahirap na desisyon. Kahit anong gawin mo?';
+
+  @override
+  String get platformMobile => 'Mobile';
+
+  @override
+  String get adminUsersFilterRegular => 'Regular (1001+)';
+
+  @override
+  String get adminUsersRankRegular => 'Regular';
+
+  @override
+  String adminUsersNoEmailId(String id) {
+    return 'Walang email ($id)';
+  }
+
+  @override
+  String get adminQuotePoolHeaderBadge => 'Live quote pool · auto-rotation';
+
+  @override
+  String get adminEditUpper => 'EDIT';
+
+  @override
+  String get adminStatsTabDemographics => 'Demograpiya & lokasyon';
+
+  @override
+  String get adminStatsTabPrivacy => 'Privacy & compliance';
+
+  @override
+  String get adminStatsTotalUsersUpper => 'Ang Total ng mga gumagamit';
+
+  @override
+  String adminStatsGenderRatioShort(String fCount, String eCount) {
+    return '$fCount B / $eCount L';
+  }
+
+  @override
+  String adminStatsActiveUserStat(String minutes, String xp) {
+    return '${minutes}min • ${xp}XP';
+  }
+
+  @override
+  String adminStatsPctCount(String count, String pct) {
+    return '$count ($pct%)';
+  }
+
+  @override
+  String get authorVoiceNote => 'Voice note mula sa may-akda';
+
+  @override
+  String get authors => 'Authors';
+
+  @override
+  String get bold => 'Bold lettering';
+
+  @override
+  String get bonus => 'Bonus';
+
+  @override
+  String get bookClubBookOfWeek => 'Ang aklat ng linggo';
+
+  @override
+  String get categories => 'Mga Kategorya';
+
+  @override
+  String get collections => 'Mga Koleksyon';
+
+  @override
+  String get copied => 'Na-copy sa clipboard';
+
+  @override
+  String get dismiss => 'Pinapalabas ng notice ng dismissal';
+
+  @override
+  String get draftSavedLocally => 'Nai-save ang draft sa device';
+
+  @override
+  String get finale => 'Katapusan';
+
+  @override
+  String get focusModeCompleted => 'Nakumpleto ang Focus timer!';
+
+  @override
+  String get focusModeSubtitle =>
+      'Piliin ang isang malalim na pagbabasa na intervalong walang mga pag-aalinlangan.';
+
+  @override
+  String get followingTab => 'Sinusundan';
+
+  @override
+  String get heading => 'Titulo ng seksyon';
+
+  @override
+  String get italic => 'Slanted lettering';
+
+  @override
+  String get listenBtn => 'Basahin ang teksto nang malakas';
+
+  @override
+  String get minutesShort => 'Mga minuto Minuto';
+
+  @override
+  String get mostPopular => 'Sikat';
+
+  @override
+  String get myPostsTab => 'Ang aking mga post';
+
+  @override
+  String get next => 'Next item';
+
+  @override
+  String get noDataYet => 'Walang miyembro ng pamilya na nabanggit pa.';
+
+  @override
+  String get premiumPerksBadge =>
+      'Special PRO badge across comments & club rooms';
+
+  @override
+  String get premiumPerksExclusive => 'Ang VIP & Pro Access exclusive chapters';
+
+  @override
+  String get premiumPerksNoAds => 'Ad-free reading sa lahat ng dako';
+
+  @override
+  String get previous => 'Previous item';
+
+  @override
+  String get purchaseAllSuccess => 'Ang buong aklat ay naka-unlock!';
+
+  @override
+  String get questions => 'Ang mga katanungan Mga katanungan';
+
+  @override
+  String get read => 'Basahin ang kuwento';
+
+  @override
+  String get signIn => 'Mag-sign in';
+
+  @override
+  String get sponsored => 'SPONSORED';
+
+  @override
+  String get upgradeToPro => 'Upgrade Upgrade';
+
+  @override
+  String get view => 'Tingnan ang mga detalye';
+
+  @override
+  String get webAdmin => 'Admin panel';
+
+  @override
+  String get webAdminPackageSaved => 'Nagdagdag ng package ng Coin.';
+
+  @override
+  String get webAdminPackagesSeeded =>
+      'Default store packages na sinkronisado.';
+
+  @override
+  String get webAdminSyncDefaultPackages =>
+      'i-set up ang default na mga package';
+
+  @override
+  String get webAudioSpotlightDesc =>
+      'Makinig sa mga talumpati na talumpati na kapitulo at mga audio na kwento ng may-akda.';
+
+  @override
+  String get webAudioTeleprompterTitle => 'teleprompter';
+
+  @override
+  String get webBinaryTemplateCreated =>
+      'Ang 7-node branching tree template ay idinagdag!';
+
+  @override
+  String get webBranchingRoadmapTitle => 'mapa ng mga pagpipilian sa kuwento';
+
+  @override
+  String get webChallengeChaptersRead => 'Ang mga kabanata ay binabasa';
+
+  @override
+  String get webChallengeGenresExplored => 'Mga Genres na nasusuri';
+
+  @override
+  String get webChallengeNewAuthors => 'Ang mga bagong may-akda ay natuklasan';
+
+  @override
+  String get webChallengeReadingHours => 'Mga oras ng pagbabasa';
+
+  @override
+  String get webChallengeYearlyBooks => 'Annual books read';
+
+  @override
+  String get webChapterPerformanceTitle =>
+      'Pag-uubos ng engagement sa kabanata';
+
+  @override
+  String get webCodyBannerDesc =>
+      'I-swipe ang mga mabilis na atmospheric story moments, quotes & voice clips mula sa mga may-akda.';
+
+  @override
+  String get webCodys => 'Cody\'s';
+
+  @override
+  String get webCurrentBalanceLabel => 'Ang iyong balanse ng CODEX';
+
+  @override
+  String get webDailyQuoteBadge => 'Quote ng araw';
+
+  @override
+  String get webDiscoverSwipe => 'Discover feed';
+
+  @override
+  String get webDownloadWrappedCard => 'I-download ang sumary card';
+
+  @override
+  String get webGenerateBinaryTreeBtn =>
+      'Maglikha ng 7-node branching story template';
+
+  @override
+  String get webGoBackChoice => 'Bumalik sa nakaraang pagpipilian';
+
+  @override
+  String get webGridView => 'Ang pagtingin ng grid';
+
+  @override
+  String get webHistoryEmptyTitle => 'Walang kasaysayan ng pagbabasa pa';
+
+  @override
+  String get webInteractiveSpotlightDesc =>
+      'I-shape ang plot na may mga pagpipilian sa mambabasa na may mga sanga at maraming mga pagtatapos.';
+
+  @override
+  String get webLeaderboard => 'Ang Leaderboard';
+
+  @override
+  String get webLoginApple => 'Mag-sign in ka sa Apple';
+
+  @override
+  String get webLoginGoogle => 'Mag-sign in sa Google';
+
+  @override
+  String get webMaintenanceFallbackDesc =>
+      'Ang Codex ay kasalukuyang nasa naka-scheduled maintenance.Palitan mo na lang agad.';
+
+  @override
+  String get webManageInApp => 'Manage plan';
+
+  @override
+  String get webMessages => 'Mga Mensahe at Channel';
+
+  @override
+  String get webMoodLabel => 'Pagbabasa mood';
+
+  @override
+  String get webNoChoicesAssigned => 'Walang outgoing choices';
+
+  @override
+  String get webNoFollowingPosts =>
+      'Walang mga pag-uusap mula sa mga taong sinusundan mo pa.';
+
+  @override
+  String get webNoNodesYetHint =>
+      'Magdagdag ng mga kabanata o lumikha ng 7-node starter template.';
+
+  @override
+  String get webNoSavedVersionsYet =>
+      'Walang mga nakaraang snapshot na nai-save pa.';
+
+  @override
+  String get webNotifications => 'Mga Notification';
+
+  @override
+  String get webOpenClubRoom => 'Club room';
+
+  @override
+  String get webOptionTextPlaceholder => 'Ang pagpipilian ng sagot...';
+
+  @override
+  String get webPathALabel => 'Story path A';
+
+  @override
+  String get webPathBLabel => 'Story path B';
+
+  @override
+  String get webQuestionPromptPlaceholder =>
+      'Isulat ang iyong tanong sa quiz...';
+
+  @override
+  String get webQuizEnabledLabel =>
+      'Ang quiz ay naka-enabled para sa mga mambabasa';
+
+  @override
+  String get webQuoteCardBtn => 'quote card';
+
+  @override
+  String get webQuoteTmplBurgundy => 'Ang Burgundy folio';
+
+  @override
+  String get webQuoteTmplEditorial => 'Editorial style';
+
+  @override
+  String get webQuoteTmplForest => 'Deep forest';
+
+  @override
+  String get webQuoteTmplMidnight => 'Velvet ng gabi Night velvet';
+
+  @override
+  String get webQuoteTmplObsidian => 'Obsidian';
+
+  @override
+  String get webQuoteTmplParchment => 'Paglagay ng papel sa papel';
+
+  @override
+  String get webQuoteTmplPetrol => 'Ang teal na gasolina';
+
+  @override
+  String get webQuoteTmplPolaroid => 'Polaroid frame';
+
+  @override
+  String get webQuoteTmplRose => 'Ang kulay ng rosewood';
+
+  @override
+  String get webQuoteTmplSunset => 'Ang mainit na sunset';
+
+  @override
+  String get webRankBookworm => 'Ang Bookworm';
+
+  @override
+  String get webRankDiamond => 'Diamond';
+
+  @override
+  String get webRankGold => 'Ang Gold tier ay Gold tier.';
+
+  @override
+  String get webRankLegend => 'Ang pagbabasa ng kuwento';
+
+  @override
+  String get webRankMythic => 'Mythic rank';
+
+  @override
+  String get webRankPlatinum => 'Platinum tier';
+
+  @override
+  String get webRankReader => 'Avid reader';
+
+  @override
+  String get webRankRookie => 'Beginner novice ang mga ito';
+
+  @override
+  String get webRankScholar => 'Literary scholar';
+
+  @override
+  String get webRankSilver => 'Ang Silver tier';
+
+  @override
+  String get webReadingStreakTitle => 'Araw-araw na layunin sa pagbabasa';
+
+  @override
+  String get webReelView => 'Vertical video reels';
+
+  @override
+  String get webRestoreDraftBtn => 'Restore draft';
+
+  @override
+  String get webSceneBreak => 'Ang linya ng pag-break ng eksena';
+
+  @override
+  String get webSelectCharacterPlaceholder => 'Target character';
+
+  @override
+  String get webSettings => 'Mga setting';
+
+  @override
+  String get webShortReadsCollection => 'Ang maikling pagbabasa';
+
+  @override
+  String get webSortLastUpdated =>
+      'Last updated sa loob ng isang taon na ang nakalipas';
+
+  @override
+  String get webSortTitleAZ => 'Title (a-z)';
+
+  @override
+  String get webStoreAppBillingNotice =>
+      'Para sa proteksyon ng account at pagsunod sa pagbuwis sa platform, ang mga packet ng Coin at mga membership ng Premium ay pinaproseso sa pamamagitan ng Google Play o ang Apple App Store sa iyong Codex mobile app at agad na sinkronisado sa web account na ito.';
+
+  @override
+  String get webStoreInstantSyncNote =>
+      'Ang anumang mga naka-unlock na kabanata, buong book bundles, at Coin balance ay awtomatikong nakikipag-sync sa Web, Android, at iOS.';
+
+  @override
+  String get webStoryRecapTitle => 'sumary ng kwento';
+
+  @override
+  String get webTeleprompterBtn => 'Pagbabasa ng script';
+
+  @override
+  String get webTierBronze => 'Bronze';
+
+  @override
+  String get webTierDiamond => 'Diamond';
+
+  @override
+  String get webTierGold => 'Ang Gold tier ay Gold tier.';
+
+  @override
+  String get webTierLocked => 'Locked Locked';
+
+  @override
+  String get webTierSilver => 'Ang Silver tier';
+
+  @override
+  String get webUnsavedLocalDraftFound =>
+      'Hindi na nakatagpuan ang lokal na draft na hindi na-save para sa kabanata na ito.';
+
+  @override
+  String get webVersionHistoryBtn => 'Ang mga naka-save na bersyon';
+
+  @override
+  String get webVersionHistoryTitle => 'Saved chapter snapshots';
+
+  @override
+  String get webVipProOnlyLabel => 'Maagang Pag-access ng CODEX PRO';
+
+  @override
+  String get webWallet => 'Wallet & coins';
+
+  @override
+  String get webWarmthLabel => 'Ang init ng screen';
+
+  @override
+  String webYourRatingLabel(Object stars) {
+    return 'Ang iyong rating: $stars★';
+  }
+
+  @override
+  String get webAudienceYoungAdult => 'Ang young adult fiction ay';
+
+  @override
+  String get webAudienceNewAdult => 'Bagong adult fiction para sa matatanda';
+
+  @override
+  String get webAudienceAdult => 'Adultong madla (+18)';
+
+  @override
+  String get webAudienceGeneral =>
+      'Ang pangkalahatang madla ng mga tagapakinig';
+
+  @override
+  String get webCopyrightAllRightsDesc =>
+      'Ang may-akda ay may-ari ng lahat ng mga karapatan sa gawaing ito, walang bahagi na maaaring kopyahin o ibalik nang walang pahintulot.';
+
+  @override
+  String get webCopyrightPublicDomainDesc =>
+      'Ang gawa na ito ay walang mga paghihigpit sa copyright at maaaring gamitin, baguhin, at i-distribute ito ng sinuman.';
+
+  @override
+  String get webCopyrightCcAttrDesc =>
+      'Ang iba ay maaaring ibahagi at alisin ang gawaing ito hangga\'t ang tamang pagkakakilanlan ay ibinigay sa may-akda.';
+
+  @override
+  String get webCopyrightCcNcDesc =>
+      'Ang iba ay maaaring ibahagi at ayusin ang gawaing ito lamang para sa mga di-komersiyal na layunin at may katumbas.';
+
+  @override
+  String get webAudioModeOnlyNotice =>
+      'Nagdaragdag ang pag-recording ng isang Author Voice Note lamang (ang mga mambabasa ay nakikinig sa loob ng kabanata nang hindi binabago ang aklat sa isang audiobook).';
+
+  @override
+  String get webAuthorVoiceNoteDesc =>
+      'Ang isang tinig na tinig ng may-akda para sa mga mambabasa';
+
+  @override
+  String get webAuthorVoiceNoteTitle => 'Ang tinig ng boses ng may-akda';
+
+  @override
+  String get webConvertToVoiceNoteBtn => 'I-convert sa voice note';
+
+  @override
+  String get webConvertedToVoiceNoteMsg =>
+      'Ang audio ng kabanata ay na-convert sa isang author voice note.';
+
+  @override
+  String get webRecordVoiceNoteBtn => 'Record voice note';
+
+  @override
+  String get webRemoveVoiceNoteBtn => 'Alisin ang isang talata ng boses';
+
+  @override
+  String get webStopAndSaveVoiceNoteBtn => 'Stop & save note';
+
+  @override
+  String get webUploadVoiceNoteBtn => 'I-upload ang isang tinig ng boses';
+
+  @override
+  String get webVoiceNoteRemovedMsg =>
+      'Ang tinig ng boses ng may-akda ay tinanggal.';
+
+  @override
+  String get webVoiceNoteSavedMsg =>
+      'Ang tinig ng boses ng may-akda ay nai-save sa kabanata na ito!';
+
+  @override
+  String get coAuthorShortBadge => 'KAPWA MAY-AKDA';
+
+  @override
+  String get coAuthorBadgeUpper => 'MAGKATUWANG NA AKDA';
+
+  @override
+  String get coAuthorLeadBadge => 'PUNO';
+
+  @override
+  String coAuthorInviteSent(Object name) {
+    return 'Naipadala ang imbitasyon bilang kapwa may-akda kay $name.';
+  }
+
+  @override
+  String get coAuthorInviteCancelled => 'Nakansela ang imbitasyon.';
+
+  @override
+  String get coAuthorLeaveTitle => 'Umalis sa Kuwentong Magkatuwang';
+
+  @override
+  String get coAuthorRemoveTitle => 'Alisin ang Kapwa May-akda';
+
+  @override
+  String get coAuthorLeaveConfirm =>
+      'Sigurado ka bang gusto mong umalis sa kuwentong magkatuwang na ito?';
+
+  @override
+  String get coAuthorRemoveConfirm =>
+      'Sigurado ka bang gusto mong alisin ang kapwa may-akdang ito sa kuwento?';
+
+  @override
+  String get coAuthorLeaveBtn => 'Umalis';
+
+  @override
+  String get coAuthorLeaveStoryBtn => 'Umalis sa Kuwento';
+
+  @override
+  String get coAuthorLeftSuccess => 'Umalis ka na sa kuwento.';
+
+  @override
+  String get coAuthorRemovedSuccess => 'Naalis ang kapwa may-akda.';
+
+  @override
+  String get coAuthorIntroDesc =>
+      'Mag-imbita ng kapwa may-akda; kapag tinanggap, magtatalaga ang system ng bukod-tanging kulay sa bawat may-akda upang makita ng mga mambabasa kung sino ang sumulat ng bawat talata.';
+
+  @override
+  String get coAuthorStudioIntroDesc =>
+      'Maaaring magtulungang mag-edit ng mga kabanata, Story World, at Character Quiz ang mga kapwa may-akda. Lalabas sa mga mambabasa ang mga talata ng bawat may-akda sa nakatalagang kulay nito.';
+
+  @override
+  String get coAuthorInviteBtn => 'Mag-imbita ng Kapwa May-akda';
+
+  @override
+  String get coAuthorRosterColorsUpper => 'MGA MAY-AKDA AT KULAY NG TEKSTO';
+
+  @override
+  String get coAuthorPendingInvitesUpper => 'MGA NAKABINBING IMBITASYON';
+
+  @override
+  String coAuthorPendingInvitesCount(Object count) {
+    return 'MGA IMBITASYON SA KAPWA MAY-AKDA ($count)';
+  }
+
+  @override
+  String coAuthorPendingInvitesTitle(Object count) {
+    return 'Mga Nakabinbing Imbitasyon sa Kapwa May-akda ($count)';
+  }
+
+  @override
+  String get coAuthorAwaitingAcceptance => 'Naghihintay ng pagtanggap...';
+
+  @override
+  String get coAuthorCancelInviteBtn => 'Kanselahin ang Imbitasyon';
+
+  @override
+  String get coAuthorInviteAccepted =>
+      'Tinanggap ang imbitasyon bilang kapwa may-akda!';
+
+  @override
+  String get coAuthorInviteDeclined =>
+      'Tinanggihan ang imbitasyon bilang kapwa may-akda.';
+
+  @override
+  String coAuthorInviteMessage(Object sender, Object title) {
+    return 'Inimbitahan ka ni $sender na maging kapwa may-akda sa \"$title\". Tanggapin upang makipagtulungan at magsulat ng mga talata sa nakatalagang kulay ng iyong panulat.';
+  }
+
+  @override
+  String coAuthorInvitedYouShort(Object sender) {
+    return 'Inimbitahan ka ni $sender bilang kapwa may-akda';
+  }
+
+  @override
+  String coAuthorInvitedToStoryLine(Object sender, Object title) {
+    return 'Inimbitahan ka ni $sender na maging kapwa may-akda sa \"$title\".';
+  }
+
+  @override
+  String coAuthorJoinedStory(Object title) {
+    return 'Sumali sa \"$title\" bilang kapwa may-akda!';
+  }
+
+  @override
+  String get coAuthorAcceptBtn => 'Tanggapin';
+
+  @override
+  String get coAuthorDeclineBtn => 'Tanggihan';
+
+  @override
+  String get coAuthorColorsUpper => 'MGA KULAY NG KAPWA MAY-AKDA';
+
+  @override
+  String get coAuthorColorsTitle => 'Mga Kulay ng Kapwa May-akda';
+
+  @override
+  String get coAuthorShowColors => 'Ipakita ang Mga Kulay';
+
+  @override
+  String get coAuthorHideColors => 'Itago ang Mga Kulay';
+
+  @override
+  String get coAuthorYourPenColor => 'Kulay ng iyong panulat:';
+
+  @override
+  String get coAuthorPenColorHint =>
+      'Ang mga talatang isusulat o ie-edit mo ay lalabas sa mga mambabasa sa kulay ng iyong may-akda.';
+
+  @override
+  String get coAuthorReaderTextColor => 'Kulay ng Teksto ng Mambabasa';
+
+  @override
+  String get coAuthorSettingsRestricted =>
+      'Bilang kapwa may-akda, maaari mong i-edit ang mga kabanata, Story World, at Character Quiz. Ang mga setting ng kuwento at presyo ay ang punong may-akda lamang ang makakapagbago.';
+
+  @override
+  String get coAuthorInviteFailed => 'Nabigong ipadala ang imbitasyon.';
+
+  @override
+  String get coAuthorRespondFailed => 'Hindi makatugon sa imbitasyon.';
+
+  @override
+  String get coAuthorActionFailed => 'Nabigo ang pagkilos.';
+
+  @override
+  String get coAuthorStoryBadge => 'Kuwentong Magkatuwang';
+
+  @override
+  String get coAuthorShortTag => 'CO';
+
+  @override
+  String get pricingRulesUpper => 'MGA PANUNTUNAN SA PRESYO NG KABANATA';
+
+  @override
+  String pricingMaxCoinsBadge(Object max) {
+    return 'MAX $max COINS';
+  }
+
+  @override
+  String pricingCoinLimitBadge(Object max, Object min) {
+    return 'LIMITASYON NA $min–$max COIN';
+  }
+
+  @override
+  String pricingRulesSummary(
+      Object coinPrice, Object max, Object min, Object payoutUnit) {
+    return 'Ang presyo ng kabanata ay dapat nasa pagitan ng $min at $max Codex Coins (1 Coin = $coinPrice · Netong kita ng may-akda 1 Earned Coin = $payoutUnit). Hindi pinapayagang lumagpas sa pinakamataas na limitasyon.';
+  }
+
+  @override
+  String pricingRulesShortSummary(Object coinPrice, Object max, Object min) {
+    return 'Ang presyo ng kabanata ay dapat nasa pagitan ng $min at $max Codex Coins (1 Coin = $coinPrice). Hindi pinapayagang lumagpas sa pinakamataas na limitasyon.';
+  }
+
+  @override
+  String pricingMaxCapWarning(Object max, Object maxCurrency) {
+    return 'Ang pinakamataas na pinapayagan ay $max Codex Coins (≈ $maxCurrency). Hindi pinapayagang lumagpas sa limitasyong ito.';
+  }
+
+  @override
+  String pricingNetPayoutLabel(Object share) {
+    return 'Iyong Netong Kita / Benta ($share%)';
+  }
+
+  @override
+  String pricingNetPayoutWithCoins(Object coins, Object share) {
+    return 'Iyong netong kita bawat benta ($share% bahagi · $coins Coins):';
+  }
+
+  @override
+  String pricingEarnedCoinsAmount(Object earned, Object netCurrency) {
+    return '$earned Kinitang Coins • $netCurrency';
+  }
+
+  @override
+  String pricingPayoutFootnote(Object payoutUnit, Object readerPrice) {
+    return '1 Earned Coin = $payoutUnit • Nagbabayad ang mambabasa ng ~$readerPrice bawat kabanata.';
+  }
+
+  @override
+  String pricingPayoutMaxFootnote(
+      Object max, Object maxCurrency, Object payoutUnit) {
+    return '1 Earned Coin = $payoutUnit · Pinakamataas na pinapayagang presyo: $max Coins (≈ $maxCurrency).';
+  }
+
+  @override
+  String get pricingSectionTitle => 'Presyo ng Kabanata at Kita';
+
+  @override
+  String pricingSettingsSubtitle(Object coinPrice, Object max, Object min) {
+    return 'Presyo bawat kabanata (limitasyong $min–$max Codex Coins · 1 Coin = $coinPrice) at maramihang diskwento';
+  }
+
+  @override
+  String get pricingStandardChapterReader =>
+      'Karaniwang Presyo ng Kabanata (Mambabasa):';
+
+  @override
+  String pricingBulkUnlockPerChapter(Object discount) {
+    return 'Maramihang Pag-unlock Bawat Kabanata ($discount% diskwento):';
+  }
+
+  @override
+  String pricingCoinsApprox(Object coins, Object price) {
+    return '$coins Coins (≈ $price)';
+  }
+
+  @override
+  String pricingCoinsApproxTilde(Object coins, Object price) {
+    return '~$coins Coins (≈ $price)';
+  }
+
+  @override
+  String subCoinsPerMonth(Object coins) {
+    return '$coins Codex Coins / buwan';
+  }
+
+  @override
+  String subNetPayoutLabel(Object share) {
+    return 'Iyong netong kita bawat subscriber ($share%):';
+  }
+
+  @override
+  String subNetPayoutWithCoins(Object coins, Object share) {
+    return 'Netong kita ng manunulat bawat subscriber ($share% · $coins Coins):';
+  }
+
+  @override
+  String subSafetyLimitNote(Object max, Object maxCurrency) {
+    return 'Limitasyon laban sa pang-aabuso: Max $max Codex Coins (≈ $maxCurrency). Hindi pinapayagang lumagpas sa limitasyong ito.';
+  }
+
+  @override
+  String subSafetyCapRange(Object max, Object maxCurrency, Object min) {
+    return '$min–$max Codex Coins (max $maxCurrency safety cap · bawal lumagpas)';
+  }
+
+  @override
+  String get subRenewPreservesDays =>
+      'Mananatili ang iyong natitirang mga araw at madadagdagan ng +30 araw.';
+
+  @override
+  String get subExtendedSuccess =>
+      'Nadagdagan ng +30 araw ang iyong subscription sa manunulat!';
+
+  @override
+  String get subAlreadyActiveError =>
+      'Mayroon ka nang aktibong subscription sa manunulat na ito.';
+
+  @override
+  String subPriceChangedError(Object price) {
+    return 'Nagbago ang presyo ng subscription sa manunulat ($price Coins). Paki-refresh at subukan muli.';
+  }
+
+  @override
+  String get subLoadError => 'Hindi ma-load ang mga subscription.';
+
+  @override
+  String get subEmptyOtherTitle => 'Walang aktibong subscription sa manunulat';
+
+  @override
+  String get subEmptyOtherDesc =>
+      'Lalabas dito ang mga manunulat na naka-subscribe ang miyembrong ito.';
+
+  @override
+  String get subEmptyPublicDesc =>
+      'Lalabas nang pampubliko rito sa profile ang mga sinu-subscribe na manunulat.';
+
+  @override
+  String subActiveHeaderCount(Object count) {
+    return 'MGA AKTIBONG SUBSCRIPTION ($count)';
+  }
+
+  @override
+  String get subActiveWriterLabel => 'Aktibong Subscription sa Manunulat';
+
+  @override
+  String get subActiveWritersListLabel =>
+      'Listahan ng aktibong subscription sa manunulat';
+
+  @override
+  String subSinceDate(Object date) {
+    return 'Naka-subscribe simula $date';
+  }
+
+  @override
+  String subDaysLeftShort(Object days) {
+    return '${days}a na lang';
+  }
+
+  @override
+  String get subBadgeUpper => 'NAKA-SUBSCRIBE';
+
+  @override
+  String get subYourSubscriberLabel => 'Iyong Subscriber';
+
+  @override
+  String get subYourSubscriberTooltip =>
+      'Aktibong naka-subscribe sa iyo ang mambabasang ito (ikaw lang ang nakakakita).';
+
+  @override
+  String get subProfileTabUpper => 'MGA SUBSCRIPTION';
+
+  @override
+  String get worldStatusDeceased => 'Pumanaw na';
+
+  @override
+  String get worldPinCastle => 'Kastilyo';
+
+  @override
+  String get worldPinDungeon => 'Piitan';
+
+  @override
+  String get worldPinTemple => 'Templo';
+
+  @override
+  String get worldRelAlly => 'Kaanib';
+
+  @override
+  String get worldRelFamily => 'Pamilya';
+
+  @override
+  String get worldRelMentor => 'Tagapayo';
+
+  @override
+  String get worldRelRival => 'Karibal';
+
+  @override
+  String get worldRelEnemy => 'Kaaway';
+
+  @override
+  String get worldTraitStrength => 'Lakas';
+
+  @override
+  String get worldTraitIntelligence => 'Talino';
+
+  @override
+  String get worldTraitCharisma => 'Karisma';
+
+  @override
+  String get worldTraitCourage => 'Tapang';
+
+  @override
+  String get worldTraitMagicSkill => 'Mahika / Kasanayan';
+
+  @override
+  String get worldTraitsRadarLabel => 'Mga Katangian ng Tauhan (Radar Chart)';
+
+  @override
+  String get worldTraitsHeadingUpper => 'MGA KATANGIAN NG TAUHAN';
+
+  @override
+  String get worldChangePortrait => 'Palitan ang Larawan';
+
+  @override
+  String get worldUploadPortrait => 'Mag-upload ng Larawan';
+
+  @override
+  String get worldSignatureQuoteOptional => 'Kilalang Linya (Opsyonal)';
+
+  @override
+  String get worldSignatureQuotePlaceholder => 'Kilalang linya...';
+
+  @override
+  String get worldHideFromReadersSpoiler =>
+      'Itago sa mga mambabasa (Spoiler guard)';
+
+  @override
+  String get worldHiddenBadge => 'Nakatago';
+
+  @override
+  String get worldAllMainCharsImported =>
+      'Na-import na ang lahat ng pangunahing tauhan.';
+
+  @override
+  String worldImportedMainCharsCount(Object count) {
+    return 'Na-import ang $count pangunahing tauhan.';
+  }
+
+  @override
+  String get worldCharUpdated => 'Na-update ang tauhan.';
+
+  @override
+  String get worldCharAdded => 'Naidagdag ang tauhan.';
+
+  @override
+  String get worldGlossarySaved => 'Nai-save ang entry sa talasalitaan.';
+
+  @override
+  String get worldTimelineSaved => 'Nai-save ang kaganapan sa timeline.';
+
+  @override
+  String get worldMapUploaded => 'Na-upload ang mapa ng mundo!';
+
+  @override
+  String get worldMapUploadFailed => 'Nabigo ang pag-upload ng mapa.';
+
+  @override
+  String get worldMapPinSaved => 'Nai-save ang pin sa mapa.';
+
+  @override
+  String get worldFamilyTreeCreated => 'Nagawa ang family tree.';
+
+  @override
+  String get worldFactionSaved => 'Nai-save ang paksyon.';
+
+  @override
+  String get worldFamilyRelationsTab => 'Family Tree at Relasyon';
+
+  @override
+  String worldEntriesCount(Object count) {
+    return '$count mga entry';
+  }
+
+  @override
+  String worldBibleTitleWithStory(Object title) {
+    return '$title — Lore at World Bible';
+  }
+
+  @override
+  String get worldBibleDefaultTitle => 'World Bible at Atlas';
+
+  @override
+  String get worldSearchPlaceholder => 'Maghanap sa mundo...';
+
+  @override
+  String get worldReaderViewBtn => 'View ng Mambabasa';
+
+  @override
+  String get worldEditWorldBtn => 'I-edit ang Mundo';
+
+  @override
+  String get worldImportMainCharsBtn => 'I-import ang Mga Pangunahing Tauhan';
+
+  @override
+  String get worldNoCharsEmpty => 'Wala pang naidaragdag na profile ng tauhan.';
+
+  @override
+  String get worldAddTermBtn => 'Magdagdag ng Termino';
+
+  @override
+  String get worldNoGlossaryEmpty => 'Wala pang entry sa talasalitaan.';
+
+  @override
+  String get worldTimelineSubtitle =>
+      'Kronolohikal na daloy ng mahahalagang pangyayari sa mundo ng iyong kuwento';
+
+  @override
+  String get worldNoTimelineEmpty =>
+      'Wala pang naidaragdag na pangyayari sa timeline.';
+
+  @override
+  String get worldZoomIn => 'I-zoom in';
+
+  @override
+  String get worldZoomOut => 'I-zoom out';
+
+  @override
+  String get worldClickOnMapHint => 'I-click sa Mapa...';
+
+  @override
+  String get worldReplaceMap => 'Palitan ang Mapa';
+
+  @override
+  String get worldNoMapEmpty =>
+      'Wala pang na-upload na mapa ng mundo para sa kuwentong ito.';
+
+  @override
+  String worldMapLocationsCount(Object count) {
+    return 'Mga Lokasyon sa Mapa ($count)';
+  }
+
+  @override
+  String get worldNoMapPinsEmpty => 'Wala pang nailalagay na pin sa mapa.';
+
+  @override
+  String get worldDeleteTreeTitle => 'Tanggalin ang Tree';
+
+  @override
+  String get worldNewTreePlaceholder => 'Pangalan ng bagong tree/angkan...';
+
+  @override
+  String get worldTreeShortBtn => 'Puno';
+
+  @override
+  String get worldNoTreesEmpty => 'Wala pang nagagawang family tree.';
+
+  @override
+  String get worldNoTreeMembersEmpty =>
+      'Wala pang miyembrong naidagdag sa family tree na ito.';
+
+  @override
+  String get worldCharRelationsHeading => 'Relasyon ng mga Tauhan';
+
+  @override
+  String get worldCharacterOne => 'Tauhan 1';
+
+  @override
+  String get worldCharacterTwo => 'Tauhan 2';
+
+  @override
+  String get worldRelNotePlaceholder => 'Tala (hal. Magkapatid)';
+
+  @override
+  String get worldLinkBtn => 'Iugnay';
+
+  @override
+  String get worldFactionsSubtitle =>
+      'Mga kaharian, guild, angkan, at lihim na samahan';
+
+  @override
+  String get worldNoFactionsEmpty => 'Wala pang naidaragdag na paksyon.';
+
+  @override
+  String get worldLeaderPrefix => 'Pinuno:';
+
+  @override
+  String get worldFirstAppearancePrefix => 'Unang Paglabas:';
+
+  @override
+  String get worldNewCharModalTitle => 'Bagong Tauhan';
+
+  @override
+  String get worldCharNameRequired => 'Pangalan ng Tauhan *';
+
+  @override
+  String get worldCharRolePlaceholder => 'Papel (hal. Bida)';
+
+  @override
+  String get worldCharBioPlaceholder => 'Talambuhay ng tauhan...';
+
+  @override
+  String get worldFirstAppPlaceholder => 'Unang paglabas (hal. Kabanata 1)';
+
+  @override
+  String get worldEditTermModalTitle => 'I-edit ang Termino sa Talasalitaan';
+
+  @override
+  String get worldNewTermModalTitle => 'Bagong Termino sa Talasalitaan';
+
+  @override
+  String get worldTermNameRequired => 'Pangalan ng termino *';
+
+  @override
+  String get worldDefinitionRequired => 'Kahulugan *';
+
+  @override
+  String get worldEditEventModalTitle => 'I-edit ang Pangyayari';
+
+  @override
+  String get worldNewEventModalTitle => 'Bagong Pangyayari sa Timeline';
+
+  @override
+  String get worldEventTitleRequired => 'Pamagat ng pangyayari *';
+
+  @override
+  String get worldDateEraPlaceholder =>
+      'Petsa / Panahon (hal. Ika-3 Panahon, 412)';
+
+  @override
+  String get worldEventDetailsPlaceholder => 'Mga detalye ng pangyayari...';
+
+  @override
+  String get worldEditPinModalTitle => 'I-edit ang Pin sa Mapa';
+
+  @override
+  String get worldNewPinModalTitle => 'Bagong Pin sa Mapa';
+
+  @override
+  String get worldLocationTitleRequired => 'Pangalan ng lokasyon *';
+
+  @override
+  String get worldLocationDescPlaceholder => 'Paglalarawan sa lokasyon...';
+
+  @override
+  String get worldEditMemberModalTitle => 'I-edit ang Miyembro ng Pamilya';
+
+  @override
+  String get worldAddMemberModalTitle => 'Magdagdag ng Miyembro ng Pamilya';
+
+  @override
+  String get worldMemberNameRequired => 'Pangalan ng miyembro *';
+
+  @override
+  String get worldRootFounderOption => 'Ugat / Tagapagtatag (Walang Magulang)';
+
+  @override
+  String get worldRelationLabelPlaceholder =>
+      'Relasyon (hal. Anak na lalaki, Anak na babae, Asawa)';
+
+  @override
+  String get worldEditFactionModalTitle => 'I-edit ang Paksyon';
+
+  @override
+  String get worldNewFactionModalTitle => 'Bagong Paksyon';
+
+  @override
+  String get worldFactionNameRequired => 'Pangalan ng paksyon *';
+
+  @override
+  String get worldSelectLeaderOptional => 'Pumili ng Pinuno (Opsyonal)';
+
+  @override
+  String get quizPreviousQuestion => 'Nakaraang Tanong';
+
+  @override
+  String get quizMatchBreakdownUpper => 'DETALYE NG PAGKAKATUGMA';
+
+  @override
+  String get quizMysteriousCharacter => 'Mahiwagang Tauhan';
+
+  @override
+  String quizShareResultWithStory(Object character, Object story) {
+    return 'Nakuha ko si $character sa \"$story\" character quiz! Sino ka sa kanila?';
+  }
+
+  @override
+  String get quizCopiedShort => 'Nakopya!';
+
+  @override
+  String get quizShareResultBtn => 'Ibahagi ang Resulta';
+
+  @override
+  String get quizNoWorldCharsError =>
+      'Wala pang tauhang nakita sa Story World.';
+
+  @override
+  String quizImportedWorldChars(Object count) {
+    return 'Na-import ang $count tauhan mula sa Story World.';
+  }
+
+  @override
+  String get quizAllWorldCharsExist =>
+      'Nasa quiz na ang lahat ng tauhan sa Story World (nadagdagan ang kulang na detalye).';
+
+  @override
+  String get quizLoadWorldCharsFailed =>
+      'Nabigong i-load ang mga tauhan sa Story World.';
+
+  @override
+  String get quizPortraitUploadFailed =>
+      'Nabigong i-upload ang larawan ng tauhan.';
+
+  @override
+  String get quizMinTwoCharsError =>
+      'Magdagdag ng hindi bababa sa 2 resultang tauhan bago paganahin ang quiz.';
+
+  @override
+  String get quizMinOneQuestionError =>
+      'Magdagdag ng hindi bababa sa 1 tanong bago paganahin ang quiz.';
+
+  @override
+  String get quizQuestionNeedsTwoOptions =>
+      'Ang bawat tanong ay dapat may tanong at hindi bababa sa 2 napunang pagpipilian.';
+
+  @override
+  String get quizSavedDraftSuccess =>
+      'Nai-save ang character quiz bilang draft.';
+
+  @override
+  String get quizSaveFailed => 'Nabigong i-save ang character quiz.';
+
+  @override
+  String get quizImportingBtn => 'Nag-i-import...';
+
+  @override
+  String get quizImportFromWorldBtn => 'I-import mula sa Story World';
+
+  @override
+  String get quizUploadingPortrait => 'Ina-upload ang larawan...';
+
+  @override
+  String get quizRemoveOptionTitle => 'Alisin ang Pagpipilian';
+
+  @override
+  String get leaderboardTopStories => 'Mga Nangungunang Kuwento';
+
+  @override
+  String get leaderboardTopAuthors => 'Mga Pinakabinabasang May-akda';
+
+  @override
+  String get leaderboardTopReaders => 'Mga Nangungunang Mambabasa';
+
+  @override
+  String get leaderboardWordsRead => 'Mga Salitang Nabasa';
+
+  @override
+  String get leaderboardWordsWritten => 'Mga Salitang Naisulat';
+
+  @override
+  String get leaderboardChaptersRead => 'Mga Kabanatang Nabasa';
+
+  @override
+  String get leaderboardCommunity => 'Komunidad';
+
+  @override
+  String get leaderboardChapterShort => 'kab';
+
+  @override
+  String get leaderboardLiveSubtitle =>
+      'Ang live na ranggo ay mahigpit na nakabatay sa mga beripikadong pagbasa, kuwento, salita, at pakikipag-ugnayan sa komunidad.';
+
+  @override
+  String get leaderboardUnitReads => 'basa';
+
+  @override
+  String get leaderboardUnitWords => 'salita';
+
+  @override
+  String get leaderboardUnitWorks => 'akda';
+
+  @override
+  String get leaderboardUnitChapters => 'kabanata';
+
+  @override
+  String get leaderboardUnitFollowers => 'tagasubaybay';
+
+  @override
+  String get leaderboardUnitActions => 'aksyon';
+
+  @override
+  String get challengeGrowthMotivationTitle => 'Paglago at Motibasyon';
+
+  @override
+  String get challengeLiveSubtitle =>
+      'Mga taunang layunin sa pagbabasa na naka-sync sa iyong live na aktibidad, araw-araw na streak sa pagsusulat, at mga marathon.';
+
+  @override
+  String get challengeReadingGoalsTab => 'Mga Layunin sa Pagbabasa';
+
+  @override
+  String get challengeTotalTimePrefix => 'Kabuuang oras:';
+
+  @override
+  String get challengeDecreaseTarget => 'Bawasan ang target';
+
+  @override
+  String get challengeGoalUnit => 'Layunin';
+
+  @override
+  String get durationMinShort => 'min';
+
+  @override
+  String get durationHourShort => 'o';
+
+  @override
+  String get durationDaysShort => 'araw';
+
+  @override
+  String wrappedExploredYearDesc(Object chapters, Object stories) {
+    return 'Ngayong taon, tinuklas mo ang $stories kuwento at $chapters kabanata.';
+  }
+
+  @override
+  String get wrappedNoLibraryBooks =>
+      'Wala pang aklat na naka-save sa iyong library';
+
+  @override
+  String wrappedReadThisYearStats(Object chapters, Object stories) {
+    return 'Nabasa ngayong taon: $stories kuwento · $chapters kabanata';
+  }
+
+  @override
+  String get wrappedReadingTimeUpper => 'ORAS NG PAGBABASA';
+
+  @override
+  String profileTopPercentXp(Object percent, Object xp) {
+    return 'Nangungunang $percent% • $xp XP';
+  }
+
+  @override
+  String get profileEarnXpForRank =>
+      'Kumita ng XP sa pamamagitan ng pagbabasa upang makapasok sa pandaigdigang ranggo';
+
+  @override
+  String get profileCalculatingRank => 'Kinakalkula ang ranggo...';
+
+  @override
+  String get profileGenresUnit => 'mga genre';
+
+  @override
+  String get profileCodysFeedLink => 'Feed ng Cody\'s →';
+
+  @override
+  String get profileReportFailed =>
+      'Hindi maisumite ang ulat. Pakisubukan muli.';
+
+  @override
+  String profileReportPrompt(Object name) {
+    return 'Bakit mo gustong i-report si $name?';
+  }
+
+  @override
+  String get reportReasonSpam => 'Spam o advertising';
+
+  @override
+  String get reportReasonHarassment => 'Panggigipit o mapoot na pananalita';
+
+  @override
+  String get reportReasonInappropriateProfile =>
+      'Hindi angkop na nilalaman ng profile';
+
+  @override
+  String get reportReasonImpersonation => 'Pagpapanggap';
+
+  @override
+  String get officialArchiveBadgeUpper => 'OPISYAL NA ARKIBO NG CODEX';
+
+  @override
+  String get officialArchiveTooltip => 'Opisyal na Arkibo ng System ng Codex';
+
+  @override
+  String get officialArchiveShortDesc =>
+      'Mga walang-kupas na klasikong akda ng mundo, mga piling editoryal, at mga opisyal na labas ng Codex.';
+
+  @override
+  String get officialArchiveFullDesc =>
+      'Mga walang-kupas na klasikong akda ng mundo, mga piling editoryal, at mga opisyal na labas ng Codex. Isang permanenteng piniling arkibo ng aklatan para sa lahat ng mambabasa.';
+
+  @override
+  String get officialArchiveShareBtn => 'Ibahagi ang Library';
+
+  @override
+  String get officialArchiveCatalogNote =>
+      'Opisyal na Arkibo ng System · Piniling Katalogo';
+
+  @override
+  String get officialArchiveCatalogTitle => 'Opisyal na Katalogo ng Aklatan';
+
+  @override
+  String get officialArchiveCatalogUpper => 'OPISYAL NA KATALOGO NG AKLATAN';
+
+  @override
+  String officialArchiveCatalogCount(Object shown, Object total) {
+    return 'Ipinapakita ang $shown sa $total piniling akda';
+  }
+
+  @override
+  String get officialArchiveSearchPlaceholder =>
+      'Maghanap ng mga akda sa katalogo...';
+
+  @override
+  String get officialArchiveNoMatch =>
+      'Walang akdang tumutugma sa iyong filter.';
+
+  @override
+  String get trendingTagsTitle => 'Mga Trending na Tag';
+
+  @override
+  String sleepTimerMinutesSet(Object minutes) {
+    return 'Hihinto ang pag-play sa loob ng $minutes minuto.';
+  }
+
+  @override
+  String get studioTitleAndCategoryRequired =>
+      'Kinakailangan ang pamagat at kahit 1 kategorya.';
+
+  @override
+  String get studioSaveSettingsFailed =>
+      'Nabigong i-save ang mga setting ng kuwento.';
+
+  @override
+  String studioDeleteStoryConfirm(Object title) {
+    return 'Permanenteng tanggalin ang \"$title\"? Hindi na mababawi ang pagkilos na ito.';
+  }
+
+  @override
+  String get studioMaxThreeCategories => 'Pumili ng hanggang 3 kategorya';
+
+  @override
+  String get adminSmartPushTitle =>
+      'Sistema ng Smart Curiosity Notification (Multilingual)';
+
+  @override
+  String get adminSmartPushTitleAuto =>
+      'Sistema ng Smart Curiosity Notification (Multilingual • Auto)';
+
+  @override
+  String adminSmartPushDesc(Object lastSent, Object totalSent) {
+    return 'Nagpapadala ng mga bago/trending na kuwento sa wika ng bawat user sa pagitan ng 11:00–22:59 tuwing 3 oras. Huling wave: $lastSent • Kabuuan: $totalSent';
+  }
+
+  @override
+  String get adminSmartPushWebDesc =>
+      'Tuwing 3 oras, nagpapadala ng mga bago at sumisikat na kuwento sa sariling wika ng bawat user na may larawan ng pabalat sa pagitan ng 11:00–22:59 lokal na oras.';
+
+  @override
+  String adminSmartIntervalChip(Object hours) {
+    return 'Tuwing ${hours}o';
+  }
+
+  @override
+  String get adminSmartIntervalLabel => 'Agwat ng Pagpadala:';
+
+  @override
+  String adminSmartHoursUnit(Object hours) {
+    return '$hours Oras';
+  }
+
+  @override
+  String adminSmartStatsLine(Object last, Object noToken, Object total) {
+    return 'Huling Wave: $last • Kabuuan: $total • Walang Token: $noToken';
+  }
+
+  @override
+  String get adminSmartTestPushBtn => 'Subukan ang Push sa Akin';
+
+  @override
+  String get adminSmartTestPushDiagBtn =>
+      'Magpadala ng Test Push sa Akin (Diagnostic)';
+
+  @override
+  String get adminSmartStoryTestBtn => 'Pagsubok sa Smart Story';
+
+  @override
+  String get adminSmartStoryTestSelfBtn =>
+      'Magpadala ng Smart Story Test sa Akin';
+
+  @override
+  String get adminSmartLaunchWaveBtn => 'Ilunsad ang Wave';
+
+  @override
+  String get adminSmartLaunchWaveAllBtn =>
+      'Ilunsad ang Smart Wave sa Lahat ng User';
+
+  @override
+  String adminSmartTestPushSent(Object sent, Object tokens) {
+    return 'Naipadala ang test push! ($sent/$tokens na device)';
+  }
+
+  @override
+  String adminSmartTestPushFailed(Object error, Object tokens) {
+    return 'Nabigo ang paghatid ng push (mga token: $tokens). $error';
+  }
+
+  @override
+  String adminSmartTestPushError(Object error) {
+    return 'Error sa test push: $error';
+  }
+
+  @override
+  String get adminSmartSelfStorySent =>
+      'Naipadala sa iyong device ang smart story notification!';
+
+  @override
+  String adminSmartNoFcmToken(Object noToken) {
+    return 'Hindi maihatid (walang FCM token: $noToken).';
+  }
+
+  @override
+  String adminSmartWaveCompleted(Object noToken, Object quiet, Object sent) {
+    return 'Nakumpleto ang smart wave: $sent user (tahimik na oras: $quiet, walang token: $noToken)';
+  }
+
+  @override
+  String adminSmartWaveCompletedFull(
+      Object cooldown, Object noToken, Object quiet, Object sent) {
+    return 'Nakumpleto ang smart wave: naipadala sa $sent user (tahimik na oras: $quiet, cooldown: $cooldown, walang token: $noToken).';
+  }
+
+  @override
+  String adminSmartError(Object error) {
+    return 'Error sa smart notification: $error';
+  }
+
+  @override
+  String get adminSmartSettingsSaved =>
+      'Nai-save ang mga setting ng smart notification.';
+
+  @override
+  String get adminSmartSettingsFailed =>
+      'Nabigong i-update ang mga setting ng smart notification.';
+
+  @override
+  String adminBulkNotifCounts(Object tokens, Object users) {
+    return '$users user • $tokens push token';
+  }
+
+  @override
+  String get adminEconTitle => 'Ekonomiya ng Codex Coin at Proteksyon sa Kita';
+
+  @override
+  String adminEconSafeMargin(Object margin) {
+    return 'IMPOSIBLENG MALUGI (+$margin%)';
+  }
+
+  @override
+  String adminEconRiskMargin(Object margin) {
+    return 'PANGANIB NG LUGI ($margin%)';
+  }
+
+  @override
+  String get adminEconOneEarnedCoinTL => '1 Kinitang Coin (₺)';
+
+  @override
+  String get adminEconOneEarnedCoinUSD => '1 Kinitang Coin (\$)';
+
+  @override
+  String get adminEconAuthorSharePct => 'Bahagi ng May-akda (%)';
+
+  @override
+  String get adminEconBonusSharePct => 'Bahagi ng Bonus Coin (%)';
+
+  @override
+  String get adminEconMinWithdrawTL => 'Min. na Pag-withdraw (₺)';
+
+  @override
+  String get adminEconMinWithdrawUSD => 'Min. na Pag-withdraw (\$)';
+
+  @override
+  String get adminEconMinChapterCoins => 'Min. na Kabanata (Coins)';
+
+  @override
+  String get adminEconMaxChapterCoins => 'Max. na Kabanata (Coins)';
+
+  @override
+  String get adminEconMinWriterSubCoins => 'Min. na Sub sa Manunulat (Coins)';
+
+  @override
+  String get adminEconMaxWriterSubTL =>
+      'Max. na Sub sa Manunulat (Limitasyong ₺)';
+
+  @override
+  String get adminEconMaxWriterSubCoins => 'Max. na Sub sa Manunulat (Coins)';
+
+  @override
+  String get adminEconSaveBtn => 'I-save ang Mga Setting ng Ekonomiya';
+
+  @override
+  String get adminEconSavedMsg =>
+      'Nai-save ang mga setting ng ekonomiya (naka-sync sa Mobile + Web + Functions).';
+
+  @override
+  String get adminEconSyncPackagesBtn => 'I-sync ang Mga Package sa Store';
+
+  @override
+  String get adminEconSyncPackagesSuccess =>
+      'Nai-sync sa Firestore ang mga package sa store at mga setting ng ekonomiya.';
+
+  @override
+  String get adminEconSyncPackagesFailed => 'Nabigo ang pag-sync ng package.';
+
+  @override
+  String adminEconDescLine(
+      Object coinTL, Object coinUSD, Object payTL, Object payUSD) {
+    return '1 Coin = $coinTL ₺ / \$$coinUSD • May-akda 1 Earned Coin = $payTL ₺ / \$$payUSD • Pinakamalalang netong margin ng tubo (20% VAT + 30% bayad sa store + pinakamurang pack):';
+  }
+
+  @override
+  String get adminActiveUpper => 'AKTIBO';
+
+  @override
+  String get adminInactiveUpper => 'HINDI AKTIBO';
+
+  @override
+  String addToCollectionsCount(Object count) {
+    return 'Idagdag sa $count Koleksyon';
+  }
+
+  @override
+  String get adminReceiptRefOptional => 'Resibo / Reference No. (Opsyonal)';
+
+  @override
+  String get adminRejectionReasonOptional => 'Dahilan ng Pagtanggi (Opsyonal)';
+
+  @override
+  String moreLanguagesCount(Object count) {
+    return '+$count Wika';
+  }
+
+  @override
+  String get preparingEllipsis => 'Inihahanda...';
+
+  @override
+  String channelFullCount(Object count) {
+    return 'PUNO ($count)';
+  }
+
+  @override
+  String channelMembersCountLabel(Object count) {
+    return '$count miyembro';
+  }
+
+  @override
+  String get noDescriptionProvided => 'Walang ibinigay na paglalarawan.';
+
+  @override
+  String get unnamedChannel => 'Walang Pangalang Channel';
+
+  @override
+  String get noDescriptionShort => 'Walang paglalarawan';
+
+  @override
+  String get chapterIndexPrefix => 'TALAAN';
+
+  @override
+  String get maxShortUpper => 'MAX';
+
+  @override
+  String get unknownAuthorFallback => 'Hindi Kilalang May-akda';
+
+  @override
+  String get subRenewBtn => 'I-renew';
+
+  @override
+  String get branchRootUpper => 'UGAT';
+
+  @override
+  String get branchEndUpper => 'WAKAS';
+
+  @override
+  String get storyDnaRadarAria => 'Tsart ng Radar ng DNA ng Kuwento';
+
+  @override
+  String ratingStarsAria(Object stars) {
+    return '$stars bituin';
+  }
+
+  @override
+  String get homeFreshlyUpdated => 'Bagong Update';
+
+  @override
+  String get homeFreshlyUpdatedSub => 'Mga bagong kabanatang kalalabas lang';
+
+  @override
+  String get homeBookOfTheWeek => 'Aklat ng Linggo';
+
+  @override
+  String get homeBookOfTheWeekBadge => 'TAMPOK NG EDITOR';
+
+  @override
+  String get homeDiscoverByMood => 'Tuklasin ayon sa Mood';
+
+  @override
+  String get homeDiscoverByMoodSub => 'Piliin ang vibe mo at magsimula agad';
+
+  @override
+  String get homeMoodActionTitle => 'Nakakapigil-Hiningang Aksyon';
+
+  @override
+  String get homeMoodActionSub =>
+      'Matitinding labanan at walang tigil na kilig';
+
+  @override
+  String get homeMoodMysteryTitle => 'Misteryo sa Hatinggabi';
+
+  @override
+  String get homeMoodMysterySub =>
+      'Madidilim na twist, sikreto at bakas ng detektib';
+
+  @override
+  String get homeMoodRomanceTitle => 'Taos-Pusong Romansa';
+
+  @override
+  String get homeMoodRomanceSub =>
+      'Di-malilimutang samahan at madamdaming paglalakbay';
+
+  @override
+  String get homeMoodFantasyTitle => 'Epikong Mundo';
+
+  @override
+  String get homeMoodFantasySub => 'Mga mahiwagang kaharian at dakilang alamat';
+
+  @override
+  String get homeMoodQuickTitle => 'Mabilis at Matindi';
+
+  @override
+  String get homeMoodQuickSub =>
+      'Maiikling kuwentong matatapos mo ngayong gabi';
+
+  @override
+  String get homeMoodAudioTitle => 'Makinig Kahit Saan';
+
+  @override
+  String get homeMoodAudioSub =>
+      'Nakaka-engganyong isinalaysay na audio stories';
+
+  @override
+  String get homeQuickReadsTitle => 'Mabilisang Basahin';
+
+  @override
+  String get homeQuickReadsSub => 'Tapusin sa isang upuan';
+
+  @override
+  String get homeAudioStudioTitle => 'Audio Stories Studio';
+
+  @override
+  String get homeAudioStudioSub => 'Isuot ang headphones mo at makinig';
+
+  @override
+  String get homeInteractiveShelfTitle => 'Piliin ang Iyong Landas';
+
+  @override
+  String get homeInteractiveShelfSub =>
+      'Mga interactive na kuwento kung saan mahalaga ang bawat desisyon';
+
+  @override
+  String get homeCodysReelsTitle => 'Mga Visual Quote ng Cody\'s';
+
+  @override
+  String get homeCodysReelsSub =>
+      'Mga swipeable na eksena ng kuwento mula sa komunidad';
+
+  @override
+  String get homeExploreAllTitle => 'Tuklasin ang Buong Katalogo';
+
+  @override
+  String get homeExploreAllSub =>
+      'Mag-browse, mag-filter at tumuklas ng mas maraming kuwento';
+
+  @override
+  String get homeLoadMoreStories => 'Mag-load pa ng Kuwento';
+
+  @override
+  String homeShowingStoriesCount(int count) {
+    return 'Ipinapakita ang $count kuwento';
+  }
+
+  @override
+  String get homeQuickSave => 'I-save';
+
+  @override
+  String get homeSavedToLibrary => 'Naka-save';
+
+  @override
+  String get homeTopTenStageSub => 'Pinakabinabasa sa buong Codex ngayon';
+
+  @override
+  String homeMoreInGenre(String genre) {
+    return 'Pinakamahusay sa $genre';
+  }
+
+  @override
+  String homeChaptersShort(int count) {
+    return '$count kab.';
+  }
+
+  @override
+  String get homeNoMoreStories => 'Nasa dulo ka na ng listahang ito';
+
+  @override
+  String get studioFormatTextStories => 'Mga Nakasulat na Kwento';
+
+  @override
+  String get studioFormatInteractiveStories => 'Mga Interaktibong Kwento';
+
+  @override
+  String get studioFormatAudioStories => 'Mga Audio na Kwento';
+
+  @override
+  String get studioTabScheduled => 'Naka-iskedyul';
+
+  @override
+  String get studioBadgeScheduledUpper => 'NAKA-ISKEDYUL';
+
+  @override
+  String get studioSchedulePublish => 'I-publish Mamaya';
+
+  @override
+  String get studioScheduleTitle => 'Iskedyul ng Pag-publish';
+
+  @override
+  String get studioScheduleDesc =>
+      'Pumili ng petsa at oras sa hinaharap upang awtomatikong i-publish ang kwentong ito.';
+
+  @override
+  String get studioScheduleDateTimeLabel => 'Petsa at Oras ng Pag-publish';
+
+  @override
+  String get studioScheduleConfirmBtn => 'I-iskedyul ang Pag-publish';
+
+  @override
+  String get studioScheduleCancelBtn => 'Kanselahin ang Iskedyul';
+
+  @override
+  String get studioScheduleEditBtn => 'I-reschedule';
+
+  @override
+  String get studioScheduleMustBeFuture =>
+      'Mangyaring pumili ng petsa at oras sa hinaharap.';
+
+  @override
+  String studioScheduledForLabel(String date) {
+    return 'Naka-iskedyul para sa $date';
+  }
+
+  @override
+  String studioScheduleSavedMsg(String date) {
+    return 'Naka-iskedyul ang kwento na i-publish sa $date.';
+  }
+
+  @override
+  String get studioScheduleCancelledMsg =>
+      'Nakansela ang nakaiskedyul na pag-publish.';
+
+  @override
+  String get studioPublishOptionDraft => 'I-save bilang Draft';
+
+  @override
+  String get studioPublishOptionSchedule => 'I-iskedyul para Mamaya';
+
+  @override
+  String get quoteStudioSubtitle =>
+      'Magdisenyo at magbahagi ng mga kaakit-akit na card ng sipi mula sa anumang kwento sa Codex.';
+
+  @override
+  String get quoteStudioSearchStoryLabel => 'Maghanap ng Kwentong Sisipiin';
+
+  @override
+  String get quoteStudioSearchPlaceholder =>
+      'Maghanap ng anumang kwento o may-akda sa Codex...';
+
+  @override
+  String get quoteStudioMyStoriesTab => 'Mga Kwento Ko';
+
+  @override
+  String get quoteStudioAllStoriesTab => 'Maghanap sa Codex';
+
+  @override
+  String get quoteStudioNoStoriesMatch => 'Walang nahanap na tugmang kwento.';
+
+  @override
+  String get quoteStudioSelectedStory => 'Napiling Kwento';
+
+  @override
+  String get splashTagline => 'Kung Saan Nabubuhay ang Bawat Kuwento';
+
+  @override
+  String get splashPreparingWorld =>
+      'Binubuksan ang iyong mundong pampanitikan...';
+
+  @override
+  String get authWelcomeBackTitle => 'Maligayang pagbabalik sa Codex';
+
+  @override
+  String get authWelcomeBackSub =>
+      'Mag-sign in upang magpatuloy sa pagbabasa, pagsusulat, at pagtuklas ng mga mundo.';
+
+  @override
+  String get authCreateAccountTitle => 'Simulan ang iyong kuwento sa Codex';
+
+  @override
+  String get authCreateAccountSub =>
+      'Gumawa ng libreng account upang maglathala ng mga kuwento, sumubaybay sa mga may-akda, at buuin ang iyong aklatan.';
+
+  @override
+  String get authEditorialBadge => 'CODEX LITERARY STUDIO';
+
+  @override
+  String get authShowcaseQuote =>
+      'Ang bawat di-malilimutang sansinukob ay nagsisimula sa isang pangungusap.';
+
+  @override
+  String get authShowcaseStats =>
+      '60 wika · Nakasulat, Interactive at Audio na Kuwento';
+
+  @override
+  String get authContinueWithGoogle => 'Magpatuloy gamit ang Google';
+
+  @override
+  String get authContinueWithApple => 'Magpatuloy gamit ang Apple';
+
+  @override
+  String get authOrContinueWithEmail => 'o magpatuloy gamit ang email';
+
+  @override
+  String get authPasswordStrengthWeak => 'Mahina';
+
+  @override
+  String get authPasswordStrengthFair => 'Katamtaman';
+
+  @override
+  String get authPasswordStrengthGood => 'Maayos';
+
+  @override
+  String get authPasswordStrengthStrong => 'Malakas';
+
+  @override
+  String get authAgreeLegalNotice =>
+      'Sa pagpapatuloy, sumasang-ayon ka sa aming Mga Tuntunin ng Serbisyo at Patakaran sa Privacy.';
+
+  @override
+  String get authConfirmPasswordLabel => 'Kumpirmahin ang Password';
+
+  @override
+  String get usernameChecking => 'Sinusuri kung available...';
+
+  @override
+  String get usernameAvailable => 'Available ang username';
+
+  @override
+  String get usernameTaken => 'Ginagamit na ang username na ito.';
+
+  @override
+  String get usernameReserved =>
+      'Nakareserba ang username na ito at hindi maaaring gamitin.';
+
+  @override
+  String get usernameFormatHint =>
+      '4–24 na character: maliliit na titik (a-z), numero, tuldok, o underscore.';
+
+  @override
+  String get usernameSuggestionsLabel => 'Subukan ang isa sa mga ito:';
+
+  @override
+  String get usernameCooldownError =>
+      'Maaari mong palitan ang iyong username nang isang beses kada 14 na araw.';
+
+  @override
+  String get step2ProgressBadge => 'HAKBANG 2 NG 2';
+
+  @override
+  String get step2HeroTitle => 'Kumpletuhin ang Iyong Profile';
+
+  @override
+  String get step2HeroSubtitle =>
+      'Piliin ang iyong natatanging handle at i-personalize ang iyong pagkakakilanlan sa Codex.';
+
+  @override
+  String get step2SwitchAccountBtn => 'Lumipat ng Account';
+
+  @override
+  String get step2OptionalPasswordTitle =>
+      'Magtakda ng Email Password (Opsyonal)';
+
+  @override
+  String get step2OptionalPasswordDesc =>
+      'Magdagdag ng password kung gusto mo ring mag-sign in gamit ang iyong email address sa hinaharap. Maaari mong laktawan ang hakbang na ito.';
+
+  @override
+  String get step2LocationOptionalHint => 'Lungsod, Bansa (Opsyonal)';
+
+  @override
+  String get step2FinishBtn => 'Simulang Tuklasin ang Codex';
+
+  @override
+  String get settingsAddPasswordTitle => 'Gumawa ng Password sa Pag-login';
+
+  @override
+  String get settingsAddPasswordDesc =>
+      'Mag-link ng password sa iyong social account upang makapag-sign in ka rin gamit ang email.';
+
+  @override
+  String get settingsAddPasswordSuccess =>
+      'Nai-link ang password sa iyong account.';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'Bersyon $version';
+  }
+
+  @override
+  String get webNotFoundTitle => 'Hindi Natagpuan ang Pahina';
+
+  @override
+  String get webNotFoundDesc =>
+      'Ang kuwento, profile, o pahinang hinahanap mo ay maaaring nailipat o naalis na.';
+
+  @override
+  String get authNameMinError =>
+      'Ilagay ang iyong buong pangalan (hindi bababa sa 2 character).';
+
+  @override
+  String get authBirthDateRequired => 'Piliin ang petsa ng iyong kapanganakan.';
+
+  @override
+  String get authResetPasswordDesc =>
+      'Ilagay ang iyong email address at padadalhan ka namin ng link para i-reset ang password.';
+
+  @override
+  String get authSendResetLink => 'Ipadala ang Link sa Pag-reset';
+
+  @override
+  String get authResetPasswordSent =>
+      'Naipadala na sa iyong email address ang link para i-reset ang password.';
+
+  @override
+  String get authTooManyRequests =>
+      'Masyadong maraming pagsubok. Maghintay sandali at subukang muli.';
+
+  @override
+  String get authRequiresRecentLogin =>
+      'Para sa iyong seguridad, mangyaring mag-sign in muli upang magpatuloy.';
+
+  @override
+  String get authProviderAlreadyLinked =>
+      'Nakakonekta na sa iyong account ang paraan ng pag-sign in na ito.';
+
+  @override
+  String get webTryAgainBtn => 'Subukan Muli';
+
+  @override
+  String get codexWebPromoTitle => 'Codex sa Web';
+
+  @override
+  String get codexWebPromoDesc =>
+      'Magbasa, magsulat, at tumuklas sa anumang browser sa codexstories.com';
+
+  @override
+  String get openOnWebBtn => 'Buksan sa codexstories.com';
+
+  @override
+  String get legalLastUpdated2026 => 'Huling Na-update: Disyembre 2026';
+
+  @override
+  String get webPrivacyAuthDataTitle =>
+      'Pag-sign In at Seguridad ng Pagkakakilanlan:';
+
+  @override
+  String get webPrivacyAuthDataBody =>
+      'Sinusuportahan ng Codex ang pag-sign in gamit ang Apple, Google Sign-In, at pagpapatotoo gamit ang Email/Password. Ang iyong email address at petsa ng kapanganakan (ginagamit lamang para sa pagberipika ng edad na 13+) ay nakahiwalay sa loob ng isang pribadong subcollection (private/account) na hindi maa-access ng ibang mga user o search engine. Ang mga username ay protektado ng isang natatanging rehistro sa buong mundo (@username) na may 14 na araw na cooldown sa pagpapalit.';
+
+  @override
+  String get webPrivacyContentSeoTitle =>
+      'Pampublikong Nilalaman kumpara sa Pribadong Draft at Search Engine:';
+
+  @override
+  String get webPrivacyContentSeoBody =>
+      'Ang mga nailathalang kuwento, pampublikong talakayan, book club, at pampublikong profile ng may-akda sa codexstories.com ay maaaring i-index ng mga search engine (Google, Bing, Yahoo, DuckDuckGo, Safari/Apple, Yandex) kabilang ang sa pamamagitan ng IndexNow. Ang mga hindi pa nailathalang draft, nakaiskedyul na kuwento bago ilabas, direktang mensahe, library, wallet, at setting ay mahigpit na protektado at minarkahang noindex.';
+
+  @override
+  String get webPrivacyRightsTitle =>
+      'Ang Iyong mga Karapatan (KVKK at GDPR) at Data Controller:';
+
+  @override
+  String get webPrivacyRightsBody =>
+      'Pinapatakbo ng Biyomedit Studio (codexstories.com). Sa ilalim ng KVKK at GDPR, may karapatan kang i-access, itama, i-export, o permanenteng burahin ang iyong personal na data anumang oras. Makipag-ugnayan sa hello@codexstories.com para sa anumang katanungan tungkol sa data.';
+
+  @override
+  String get webTermsPara4 =>
+      'Mga Tampok ng Platform at Natatanging Handle: Nagbibigay ang Codex ng mga Nakasulat na Kuwento, Interactive na Kuwentong may Sanga-sanga, Audio na Kuwento, Nakaiskedyul na Paglalathala, Quote Studio, mga visual teaser ng Cody\'s, Co-Author Duet Mode, at access sa 60 wika sa codexstories.com at mga mobile app. Mahigpit na ipinagbabawal ang pagpapanggap bilang opisyal na account (tulad ng @codex) o pagtatangkang manipulahin ang mga ranggo, coin, o pakikipag-ugnayan.';
+
+  @override
+  String get webTermsPara5 =>
+      'Kinakailangang Edad (13+) at Pakikipag-ugnayan: Dapat ay hindi bababa sa 13 taong gulang ka upang makagawa ng account. Para sa copyright (DMCA), legal na abiso, o suporta, makipag-ugnayan sa Biyomedit Studio sa hello@codexstories.com.';
+
+  @override
+  String get webRule5Title => '5. Pagpapanggap at Natatanging Pagkakakilanlan';
+
+  @override
+  String get webRule5Body =>
+      'Bawat miyembro ng Codex ay may hawak na natatanging @username. Ang pagpapanggap bilang ibang may-akda, kilalang tao, o opisyal na Codex account (@codex, @admin, @support) ay magreresulta sa agarang suspensyon.';
+
+  @override
+  String get webHelpFaq5Q =>
+      'Magagamit ko ba ang Quote Studio at Nakaiskedyul na Paglalathala?';
+
+  @override
+  String get webHelpFaq5A =>
+      'Oo! Buksan ang Quote Studio mula sa menu ng nabigasyon ng Explore upang magdisenyo ng mga maibabahaging quote card mula sa anumang nailathalang kuwento sa Codex. Sa Writer Studio, piliin ang \'Ilathala Mamaya\' upang iiskedyul ang mga kuwento para sa awtomatikong paglalathala sa napili mong petsa at oras.';
 }

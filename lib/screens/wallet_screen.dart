@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import '../services/currency_service.dart';
+import '../services/economy_config_service.dart';
 import '../services/wallet_service.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
@@ -19,15 +20,16 @@ class WalletScreen extends StatefulWidget {
 }
 
 class _WalletScreenState extends State<WalletScreen> {
-  final double coinToTLRate = 3.0; // 1 Coin = 3 TL
-  final double coinToUSDRate = 0.20; // 1 Coin = 0.20 USD
-  double usdRate = 34.0;
+  EconomyConfig _economy = EconomyConfigService.current;
+  double get coinToTLRate => _economy.coinPayoutTL; // 1 earnedCoin = 1.00 TL
+  double get coinToUSDRate => _economy.coinPayoutUSD; // 1 earnedCoin = $0.025
+  double get usdRate => _economy.effectiveUsdToTlRate; // 40.0 TL/USD parity
 
-  final double giftTax = 0.20; // %20 Kesinti
-  final double subTax = 0.30; // %30 Kesinti
+  double get giftTax => _economy.withdrawalTaxRate; // %0 ekstra çekim kesintisi (platform %30 satış anında alınır)
+  final double subTax = 0.30; // Legacy abonelik geliri gösterimi
 
-  final double minWithdrawTL = 200.0;
-  final double minWithdrawUSD = 25.0;
+  double get minWithdrawTL => _economy.minWithdrawTL;
+  double get minWithdrawUSD => _economy.minWithdrawUSD;
   final Map<String, String> _supporterNameCache = {};
 
   bool _isValidTurkishIban(String raw) {
@@ -50,6 +52,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<String> _resolveSupporterName(
     String? rawName,
     String? readerId,
+    String fallbackName,
   ) async {
     final clean = (rawName ?? '').trim();
     if (clean.isNotEmpty &&
@@ -59,7 +62,7 @@ class _WalletScreenState extends State<WalletScreen> {
       return clean;
     }
     final uid = (readerId ?? '').trim();
-    if (uid.isEmpty) return 'Bir Okur';
+    if (uid.isEmpty) return fallbackName;
     if (_supporterNameCache.containsKey(uid)) {
       return _supporterNameCache[uid]!;
     }
@@ -72,27 +75,30 @@ class _WalletScreenState extends State<WalletScreen> {
       final resolved = (uData?['name'] ?? uData?['username'] ?? '')
           .toString()
           .trim();
-      final finalName = resolved.isNotEmpty ? resolved : 'Bir Okur';
+      final finalName = resolved.isNotEmpty ? resolved : fallbackName;
       _supporterNameCache[uid] = finalName;
       return finalName;
     } catch (_) {
-      return 'Bir Okur';
+      return fallbackName;
     }
   }
 
-  bool get isLocalUser =>
-      WidgetsBinding.instance.platformDispatcher.locale.countryCode == 'TR';
+  bool get isLocalUser {
+    final loc = WidgetsBinding.instance.platformDispatcher.locale;
+    return loc.languageCode == 'tr' || loc.countryCode == 'TR';
+  }
   String get currencySym => isLocalUser ? "₺" : "\$";
 
   @override
   void initState() {
     super.initState();
-    _fetchUsdRate();
+    _loadEconomy();
   }
 
-  Future<void> _fetchUsdRate() async {
-    double rate = await CurrencyService.getUsdRate();
-    if (mounted) setState(() => usdRate = rate);
+  Future<void> _loadEconomy() async {
+    final cfg = await EconomyConfigService.load();
+    await CurrencyService.getUsdRate();
+    if (mounted) setState(() => _economy = cfg);
   }
 
   double _convertToLocale(double amountInTL) {
@@ -198,7 +204,10 @@ class _WalletScreenState extends State<WalletScreen> {
                               ),
                             ),
                             Text(
-                              "${l10n.withdrawableAmount}: ${maxWithdrawDisplay.toStringAsFixed(2)} $currencySym",
+                              l10n.withdrawableAmountCurrency(
+                                maxWithdrawDisplay.toStringAsFixed(2),
+                                currencySym,
+                              ),
                               style: FolioTypography.mono(
                                 fontSize: 11.5,
                                 color: t.inkSecondary,
@@ -260,7 +269,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ChoiceChip(
                           showCheckmark: false,
                           label: Text(
-                            "${maxWithdrawDisplay.toStringAsFixed(0)} $currencySym (MAX)",
+                            "${maxWithdrawDisplay.toStringAsFixed(0)} $currencySym (${AppLocalizations.of(context)!.maxShortUpper})",
                             style: FolioTypography.mono(
                               fontWeight: FontWeight.w700,
                               fontSize: 11.5,
@@ -485,7 +494,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Geçersiz TR IBAN numarası. TR ile başlayan 26 haneli geçerli IBAN girin.',
+                                    l10n.walletInvalidTrIban,
                                   ),
                                 ),
                               );
@@ -659,30 +668,37 @@ class _WalletScreenState extends State<WalletScreen> {
 
           final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
 
-          final int earnedCoins = stats['earnedCoins'] ?? 0;
-          final double subNetTL = (stats['subscriptionRevenue'] ?? 0).toDouble();
+          final double earnedCoins = (stats['earnedCoins'] as num?)?.toDouble() ?? 0.0;
+          final double subNetTL =
+              (stats['subscriptionRevenue'] as num?)?.toDouble() ?? 0.0;
+          final double withdrawnTL =
+              ((stats['withdrawnTL'] as num?)?.toDouble() ?? 0.0)
+                  .clamp(0.0, double.infinity);
+          final double pendingTL =
+              ((stats['pendingWithdrawalTL'] as num?)?.toDouble() ?? 0.0)
+                  .clamp(0.0, double.infinity);
 
-          double totalNetDisplay;
-          double coinGrossDisplay;
-          double coinNetDisplay;
-          if (isLocalUser) {
-            coinGrossDisplay = earnedCoins * coinToTLRate;
-            coinNetDisplay = coinGrossDisplay * (1 - giftTax);
-            totalNetDisplay = coinNetDisplay + subNetTL;
-          } else {
-            coinGrossDisplay = earnedCoins * coinToUSDRate;
-            coinNetDisplay = coinGrossDisplay * (1 - giftTax);
-            totalNetDisplay = coinNetDisplay + (subNetTL / usdRate);
-          }
+          final double coinGrossTL = earnedCoins * coinToTLRate;
+          final double coinNetTL = coinGrossTL * (1 - giftTax);
+          final double lifetimeNetTL = coinNetTL + subNetTL;
+          final double availableTL =
+              (lifetimeNetTL - withdrawnTL - pendingTL).clamp(0.0, double.infinity);
 
-          final double subGrossDisplay = isLocalUser
-              ? (subNetTL / (1 - subTax))
-              : ((subNetTL / usdRate) / (1 - subTax));
+          final double coinGrossDisplay = isLocalUser
+              ? coinGrossTL
+              : (earnedCoins * coinToUSDRate);
+          final double coinNetDisplay = coinGrossDisplay * (1 - giftTax);
+          final double subNetDisplay = isLocalUser ? subNetTL : (subNetTL / usdRate);
+          final double subGrossDisplay = subNetDisplay / (1 - subTax);
+          final double availableDisplay =
+              isLocalUser ? availableTL : (availableTL / usdRate);
+          final double pendingDisplay =
+              isLocalUser ? pendingTL : (pendingTL / usdRate);
+          final double withdrawnDisplay =
+              isLocalUser ? withdrawnTL : (withdrawnTL / usdRate);
 
-          final double totalNetTL =
-              isLocalUser ? totalNetDisplay : (totalNetDisplay * usdRate);
           final double minLimit = isLocalUser ? minWithdrawTL : minWithdrawUSD;
-          final bool canWithdraw = totalNetDisplay >= minLimit;
+          final bool canWithdraw = availableDisplay >= minLimit;
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -691,10 +707,12 @@ class _WalletScreenState extends State<WalletScreen> {
                 // — CODEX CREATOR CARD —
                 _buildCreatorCard(
                   l10n: l10n,
-                  totalNet: totalNetDisplay,
+                  availableNet: availableDisplay,
+                  pendingAmount: pendingDisplay,
+                  withdrawnAmount: withdrawnDisplay,
                   canWithdraw: canWithdraw,
                   minLimit: minLimit,
-                  authorName: data['name'] ?? user.displayName ?? "Yazar",
+                  authorName: data['name'] ?? user.displayName ?? l10n.author,
                 ),
 
                 const SizedBox(height: 8),
@@ -709,15 +727,16 @@ class _WalletScreenState extends State<WalletScreen> {
                   icon: Icons.card_giftcard_rounded,
                   accentColor: t.signalCoral,
                 ),
-                _buildEarningsDetail(
-                  title: l10n.subscriptionRevenue,
-                  gross: subGrossDisplay,
-                  tax: "%${(subTax * 100).toInt()}",
-                  taxAmount: subGrossDisplay * subTax,
-                  net: isLocalUser ? subNetTL : (subNetTL / usdRate),
-                  icon: Icons.auto_awesome_rounded,
-                  accentColor: t.petrolTeal,
-                ),
+                if (subNetTL > 0)
+                  _buildEarningsDetail(
+                    title: l10n.subscriptionRevenue,
+                    gross: subGrossDisplay,
+                    tax: "%${(subTax * 100).toInt()}",
+                    taxAmount: subGrossDisplay * subTax,
+                    net: subNetDisplay,
+                    icon: Icons.auto_awesome_rounded,
+                    accentColor: t.petrolTeal,
+                  ),
 
                 const SizedBox(height: 16),
 
@@ -735,12 +754,17 @@ class _WalletScreenState extends State<WalletScreen> {
                         ? FolioButtonVariant.primaryCoral
                         : FolioButtonVariant.tonalSurface,
                     onPressed: canWithdraw
-                        ? () => _showWithdrawalModal(context, totalNetTL, user.uid)
+                        ? () => _showWithdrawalModal(context, availableTL, user.uid)
                         : null,
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
+
+                // — WITHDRAWAL REQUESTS (ESCROW & PAYOUT STATUS) —
+                _buildWithdrawalHistorySection(user.uid, l10n),
+
+                const SizedBox(height: 16),
 
                 // — TRANSACTION HISTORY —
                 _buildTransactionHeader(l10n),
@@ -759,7 +783,9 @@ class _WalletScreenState extends State<WalletScreen> {
   // ═══════════════════════════════════════
   Widget _buildCreatorCard({
     required AppLocalizations l10n,
-    required double totalNet,
+    required double availableNet,
+    required double pendingAmount,
+    required double withdrawnAmount,
     required bool canWithdraw,
     required double minLimit,
     required String authorName,
@@ -849,9 +875,9 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
                 const SizedBox(height: 6),
 
-                // Big Balance
+                // Big Balance (Withdrawable)
                 Text(
-                  "${totalNet.toStringAsFixed(2)} $currencySym",
+                  "${availableNet.toStringAsFixed(2)} $currencySym",
                   style: FolioTypography.display(
                     color: t.contrastInk,
                     fontSize: 36,
@@ -859,6 +885,34 @@ class _WalletScreenState extends State<WalletScreen> {
                     letterSpacing: -0.8,
                   ),
                 ),
+                if (pendingAmount > 0 || withdrawnAmount > 0) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (pendingAmount > 0)
+                        FolioMonoBadge(
+                          label:
+                              "${l10n.webStatusPending.toUpperCase()}: ${pendingAmount.toStringAsFixed(2)} $currencySym",
+                          backgroundColor: Colors.orange.withValues(alpha: 0.2),
+                          textColor: Colors.orange.shade200,
+                          borderColor: Colors.orange.withValues(alpha: 0.4),
+                          fontSize: 10,
+                        ),
+                      if (withdrawnAmount > 0)
+                        FolioMonoBadge(
+                          label:
+                              "${l10n.webStatusPaid.toUpperCase()}: ${withdrawnAmount.toStringAsFixed(2)} $currencySym",
+                          backgroundColor:
+                              t.statusSuccess.withValues(alpha: 0.18),
+                          textColor: t.statusSuccess,
+                          borderColor: t.statusSuccess.withValues(alpha: 0.4),
+                          fontSize: 10,
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 18),
 
                 // Bottom Row: Author Name & Status Pill
@@ -909,7 +963,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           const SizedBox(width: 5),
                           Text(
                             canWithdraw
-                                ? "Çekilebilir"
+                                ? l10n.walletWithdrawableShort
                                 : "${l10n.minWithdrawLimit}: $minLimit $currencySym",
                             style: FolioTypography.mono(
                               color: canWithdraw
@@ -1035,6 +1089,186 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
+  Widget _buildWithdrawalHistorySection(String uid, AppLocalizations l10n) {
+    final t = context.folio;
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('withdrawal_requests')
+          .where('userId', isEqualTo: uid)
+          .limit(25)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final docs = List<QueryDocumentSnapshot>.from(snapshot.data!.docs)
+          ..sort((a, b) {
+            final ta = ((a.data() as Map)['requestedAt'] as Timestamp?)
+                    ?.millisecondsSinceEpoch ??
+                0;
+            final tb = ((b.data() as Map)['requestedAt'] as Timestamp?)
+                    ?.millisecondsSinceEpoch ??
+                0;
+            return tb.compareTo(ta);
+          });
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FolioSectionHeader(
+              title: l10n.webAdminWithdrawalRequestsTitle,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            ),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: docs.length,
+              itemBuilder: (context, index) {
+                final docSnap = docs[index];
+                final w = docSnap.data() as Map<String, dynamic>;
+                final status = (w['status'] ?? 'pending').toString();
+                final amt = (w['amount'] as num?)?.toDouble() ?? 0.0;
+                final cur = (w['currency'] ?? 'TL').toString();
+                final rawIban = (w['paymentInfo'] ?? w['iban'] ?? '').toString();
+                final maskedIban = rawIban.length > 10
+                    ? '${rawIban.substring(0, 6)}••••${rawIban.substring(rawIban.length - 4)}'
+                    : rawIban;
+                final transferRef = (w['transferRef'] ?? '').toString().trim();
+                final rejectReason =
+                    (w['rejectionReason'] ?? w['adminNote'] ?? '').toString().trim();
+                final ts = w['requestedAt'] as Timestamp?;
+                final dateStr = ts != null
+                    ? "${ts.toDate().day} ${_getMonthName(context, ts.toDate().month)} ${ts.toDate().hour}:${ts.toDate().minute.toString().padLeft(2, '0')}"
+                    : "";
+
+                final Color badgeColor = status == 'paid'
+                    ? t.statusSuccess
+                    : status == 'rejected' || status == 'cancelled'
+                        ? t.statusDanger
+                        : Colors.orange;
+                final String statusLabel = status == 'paid'
+                    ? l10n.webStatusPaid
+                    : status == 'rejected'
+                        ? l10n.webStatusRejected
+                        : status == 'cancelled'
+                            ? l10n.cancel
+                            : l10n.webStatusPending;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: FolioBentoCard(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "${amt.toStringAsFixed(2)} $cur",
+                                    style: FolioTypography.display(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: t.inkPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "$maskedIban · $dateStr",
+                                    style: FolioTypography.mono(
+                                      fontSize: 11,
+                                      color: t.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            FolioMonoBadge(
+                              label: statusLabel.toUpperCase(),
+                              backgroundColor: badgeColor.withValues(alpha: 0.14),
+                              textColor: badgeColor,
+                              borderColor: badgeColor.withValues(alpha: 0.4),
+                              fontSize: 10,
+                            ),
+                          ],
+                        ),
+                        if (transferRef.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            "Ref: $transferRef",
+                            style: FolioTypography.mono(
+                              fontSize: 11,
+                              color: t.statusSuccess,
+                            ),
+                          ),
+                        ],
+                        if (status == 'rejected' && rejectReason.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            rejectReason,
+                            style: FolioTypography.body(
+                              fontSize: 12,
+                              color: t.statusDanger,
+                            ),
+                          ),
+                        ],
+                        if (status == 'pending') ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                try {
+                                  await WalletService.cancelWithdrawalRequest(
+                                      docSnap.id);
+                                  if (mounted) {
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.success),
+                                        backgroundColor: t.statusSuccess,
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.error(e.toString())),
+                                        backgroundColor: t.statusDanger,
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              icon: Icon(Icons.close_rounded,
+                                  size: 16, color: t.statusDanger),
+                              label: Text(
+                                l10n.cancel,
+                                style: TextStyle(color: t.statusDanger),
+                              ),
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // ═══════════════════════════════════════
   //  TRANSACTION LIST
   // ═══════════════════════════════════════
@@ -1082,23 +1316,39 @@ class _WalletScreenState extends State<WalletScreen> {
           itemCount: txs.length,
           itemBuilder: (context, index) {
             final tx = txs[index].data() as Map<String, dynamic>;
-            final isSub = tx['type'].toString().contains('subscription');
-            final int? duration = tx['durationMonths'];
-            final double amt = (tx['amount'] as num).toDouble();
+            final txType = (tx['type'] ?? '').toString();
+            final isWithdrawal = txType == 'withdrawal_paid';
+            final isSub = txType.contains('subscription');
+            final isPurchase =
+                txType == 'purchase' || txType == 'full_purchase';
+            final int? duration = (tx['durationMonths'] as num?)?.toInt();
+            final double earnedUnit =
+                ((tx['netAmount'] ?? tx['amount'] ?? 0) as num).toDouble();
 
-            final double taxRate = isSub ? subTax : giftTax;
-            final double coinRate = isLocal ? coinToTLRate : coinToUSDRate;
-            final double grossAmt =
-                isSub ? (isLocal ? amt : amt / usdRate) : amt * coinRate;
-            final double netAmt = grossAmt * (1 - taxRate);
-            final double deduction = grossAmt * taxRate;
+            final double taxRate =
+                (isSub && tx['netAmount'] == null) ? subTax : giftTax;
+            final double txRateTL = (tx['payoutRateTL'] as num?)?.toDouble() ?? coinToTLRate;
+            final double txRateUSD = (tx['payoutRateUSD'] as num?)?.toDouble() ?? coinToUSDRate;
+            final double coinRate = isLocal ? txRateTL : txRateUSD;
+            final double grossAmt = isWithdrawal
+                ? ((tx['amount'] as num?)?.toDouble() ?? 0.0)
+                : (isSub && tx['netAmount'] == null
+                    ? (isLocal ? earnedUnit : earnedUnit / usdRate)
+                    : earnedUnit * coinRate);
+            final double netAmt =
+                isWithdrawal ? grossAmt : grossAmt * (1 - taxRate);
+            final double deduction = isWithdrawal ? 0.0 : grossAmt * taxRate;
 
-            final timestamp = tx['timestamp'] as Timestamp?;
+            final timestamp = (tx['timestamp'] ?? tx['createdAt']) as Timestamp?;
             final dateStr = timestamp != null
                 ? "${timestamp.toDate().day} ${_getMonthName(context, timestamp.toDate().month)} ${timestamp.toDate().hour}:${timestamp.toDate().minute.toString().padLeft(2, '0')}"
                 : "";
 
-            final Color txAccent = isSub ? t.petrolTeal : t.signalCoral;
+            final Color txAccent = isWithdrawal
+                ? Colors.blueAccent
+                : isSub
+                    ? t.petrolTeal
+                    : t.signalCoral;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -1120,9 +1370,13 @@ class _WalletScreenState extends State<WalletScreen> {
                         ),
                       ),
                       child: Icon(
-                        isSub
-                            ? Icons.auto_awesome_rounded
-                            : Icons.card_giftcard_rounded,
+                        isWithdrawal
+                            ? Icons.account_balance_rounded
+                            : isPurchase
+                                ? Icons.menu_book_rounded
+                                : isSub
+                                    ? Icons.auto_awesome_rounded
+                                    : Icons.card_giftcard_rounded,
                         color: txAccent,
                         size: 20,
                       ),
@@ -1132,33 +1386,54 @@ class _WalletScreenState extends State<WalletScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FutureBuilder<String>(
-                            future: _resolveSupporterName(
-                              tx['readerName']?.toString(),
-                              (tx['readerId'] ?? tx['userId'])?.toString(),
+                          if (isWithdrawal)
+                            Text(
+                              (tx['storyTitle'] ?? l10n.webStatusPaid)
+                                  .toString(),
+                              style: FolioTypography.display(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: t.inkPrimary,
+                              ),
+                            )
+                          else
+                            FutureBuilder<String>(
+                              future: _resolveSupporterName(
+                                tx['readerName']?.toString(),
+                                (tx['readerId'] ?? tx['userId'])?.toString(),
+                                l10n.birOkur,
+                              ),
+                              builder: (context, nameSnap) {
+                                final supporter = nameSnap.data ??
+                                    ((tx['readerName']
+                                                ?.toString()
+                                                .trim()
+                                                .isNotEmpty ??
+                                            false)
+                                        ? tx['readerName'].toString().trim()
+                                        : l10n.birOkur);
+                                final storyTitle =
+                                    (tx['storyTitle'] ?? '').toString().trim();
+                                final labelText = isSub
+                                    ? "$supporter - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
+                                    : isPurchase
+                                        ? "$supporter · ${storyTitle.isNotEmpty ? storyTitle : l10n.webTxPurchase}"
+                                        : txType == 'patronage'
+                                            ? l10n.walletAngelPatronLine(
+                                                supporter,
+                                                storyTitle,
+                                              )
+                                            : "$supporter ${l10n.tipSent}";
+                                return Text(
+                                  labelText,
+                                  style: FolioTypography.display(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.inkPrimary,
+                                  ),
+                                );
+                              },
                             ),
-                            builder: (context, nameSnap) {
-                              final supporter = nameSnap.data ??
-                                  ((tx['readerName']?.toString().trim().isNotEmpty ??
-                                          false)
-                                      ? tx['readerName'].toString().trim()
-                                      : 'Bir Okur');
-                              final txType = (tx['type'] ?? '').toString();
-                              final labelText = isSub
-                                  ? "$supporter - ${duration ?? 1} ${l10n.months} ${l10n.subscriptionActive}"
-                                  : txType == 'patronage'
-                                      ? "$supporter · Melek Destekçi (${tx['storyTitle'] ?? ''})"
-                                      : "$supporter ${l10n.tipSent}";
-                              return Text(
-                                labelText,
-                                style: FolioTypography.display(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: t.inkPrimary,
-                                ),
-                              );
-                            },
-                          ),
                           const SizedBox(height: 3),
                           Text(
                             dateStr,
@@ -1175,22 +1450,28 @@ class _WalletScreenState extends State<WalletScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          "+${netAmt.toStringAsFixed(2)} $currencySym",
+                          isWithdrawal
+                              ? "-${netAmt.toStringAsFixed(2)} ${tx['currency'] ?? currencySym}"
+                              : "+${netAmt.toStringAsFixed(2)} $currencySym",
                           style: FolioTypography.mono(
                             fontWeight: FontWeight.w700,
-                            color: isSub ? t.petrolTeal : t.statusSuccess,
+                            color: isWithdrawal
+                                ? Colors.blueAccent
+                                : (isSub ? t.petrolTeal : t.statusSuccess),
                             fontSize: 13.5,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          "-${deduction.toStringAsFixed(2)} $currencySym",
-                          style: FolioTypography.mono(
-                            fontSize: 10.5,
-                            color: t.statusDanger,
-                            fontWeight: FontWeight.w600,
+                        if (!isWithdrawal && deduction > 0) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            "-${deduction.toStringAsFixed(2)} $currencySym",
+                            style: FolioTypography.mono(
+                              fontSize: 10.5,
+                              color: t.statusDanger,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ],

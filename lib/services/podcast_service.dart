@@ -67,9 +67,21 @@ class PodcastService {
       if (kIsWeb) {
         final xfile = XFile(filePath);
         final bytes = await xfile.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'audio/m4a'));
+        await ref.putData(
+          bytes,
+          SettableMetadata(
+            contentType: 'audio/mp4',
+            cacheControl: 'public, max-age=31536000',
+          ),
+        );
       } else {
-        await ref.putFile(file);
+        await ref.putFile(
+          file,
+          SettableMetadata(
+            contentType: 'audio/mp4',
+            cacheControl: 'public, max-age=31536000',
+          ),
+        );
       }
       
       final url = await ref.getDownloadURL();
@@ -110,12 +122,23 @@ class PodcastService {
       final fileName = 'narrations/$storyId/$chapterId/${user.uid}_${DateTime.now().millisecondsSinceEpoch}.$extension';
       final ref = _storage.ref().child(fileName);
 
+      final mimeType = extension.toLowerCase() == 'mp3'
+          ? 'audio/mpeg'
+          : extension.toLowerCase() == 'wav'
+              ? 'audio/wav'
+              : extension.toLowerCase() == 'webm'
+                  ? 'audio/webm'
+                  : 'audio/mp4';
+      final metadata = SettableMetadata(
+        contentType: mimeType,
+        cacheControl: 'public, max-age=31536000',
+      );
       if (kIsWeb) {
         final xfile = XFile(audioPath);
         final bytes = await xfile.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'audio/$extension'));
+        await ref.putData(bytes, metadata);
       } else {
-        await ref.putFile(file);
+        await ref.putFile(file, metadata);
       }
       final audioUrl = await ref.getDownloadURL();
 
@@ -170,7 +193,8 @@ class PodcastService {
         if (!chapterDoc.exists) {
           // New chapter - add required fields including publishedDate
           chapterData['publishedDate'] = FieldValue.serverTimestamp();
-          chapterData['content'] = 'Sesli Bölüm: ${chapterTitle ?? "Ses Kaydı"}';
+          chapterData['content'] =
+              'Audio Chapter: ${chapterTitle ?? "Audio Recording"}';
           chapterData['wordCount'] = 0;
           chapterData['status'] = 'published';
           chapterData['likes'] = 0;
@@ -356,15 +380,37 @@ class PodcastService {
         
         debugPrint('🟣 [PodcastService] Starting recording at $_currentRecordingPath');
         
-        // Use safer settings for broader compatibility (esp. on some Androids/Emulators)
-        await _recorder.start(
-          const RecordConfig(
-            encoder: AudioEncoder.aacLc,
-            bitRate: 128000, // Reduced from 192k
-            sampleRate: 44100, // Standard 44.1k
-          ),
-          path: _currentRecordingPath!,
-        );
+        // Use mono 44.1kHz AAC with explicit mic source + legacy fallback for broad device compatibility
+        try {
+          await _recorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 128000,
+              sampleRate: 44100,
+              numChannels: 1,
+              androidConfig: AndroidRecordConfig(
+                audioSource: AndroidAudioSource.mic,
+              ),
+            ),
+            path: _currentRecordingPath!,
+          );
+        } catch (primaryErr) {
+          debugPrint(
+              '🟠 [PodcastService] Primary recorder failed ($primaryErr), retrying legacy...');
+          await _recorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 128000,
+              sampleRate: 44100,
+              numChannels: 1,
+              androidConfig: AndroidRecordConfig(
+                useLegacy: true,
+                audioSource: AndroidAudioSource.mic,
+              ),
+            ),
+            path: _currentRecordingPath!,
+          );
+        }
         
         _isRecording = true;
         debugPrint('🟢 [PodcastService] Recording started successfully');
@@ -573,11 +619,11 @@ class PodcastService {
     required String narrationId,
     Duration? timestamp,
   }) {
-    final baseUrl = 'https://codexstories.com/listen';
-    var link = '$baseUrl/$storyId/$chapterId/$narrationId';
+    final baseUrl = 'https://codexstories.com/read';
+    var link = '$baseUrl/$storyId/$chapterId?narration=$narrationId';
     if (timestamp != null) {
       final seconds = timestamp.inSeconds;
-      link += '?t=$seconds';
+      link += '&t=$seconds';
     }
     return link;
   }

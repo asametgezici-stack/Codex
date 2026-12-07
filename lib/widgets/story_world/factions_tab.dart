@@ -6,6 +6,22 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../services/story_world_service.dart';
 import '../../theme/app_theme.dart';
 
+Color _parseFactionColor(dynamic raw, {Color fallback = Colors.purple}) {
+  if (raw is int) return Color(raw);
+  if (raw is num) return Color(raw.toInt());
+  if (raw is String) {
+    final clean = raw.replaceAll('#', '').trim();
+    if (clean.length == 6) {
+      final parsed = int.tryParse('FF$clean', radix: 16);
+      if (parsed != null) return Color(parsed);
+    } else if (clean.length == 8) {
+      final parsed = int.tryParse(clean, radix: 16);
+      if (parsed != null) return Color(parsed);
+    }
+  }
+  return fallback;
+}
+
 class FactionsTab extends StatefulWidget {
   final String storyId;
   final bool isAuthor;
@@ -167,7 +183,7 @@ class _FactionsTabState extends State<FactionsTab> {
       BuildContext context, Map<String, dynamic> data, Map<String, Map<String, dynamic>> charactersMap) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final factionColor = Color(data['color'] ?? Colors.purple.toARGB32());
+    final factionColor = _parseFactionColor(data['color']);
 
     final membersIds = List<String>.from(data['members'] ?? []);
     final leaderId = data['leader'] as String?;
@@ -352,17 +368,25 @@ class _FactionsTabState extends State<FactionsTab> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: (leaderData['status'] == 'Alive' || leaderData['status'] == 'Yaşıyor')
+                                  color: (leaderData['status']?.toString().toLowerCase() == 'alive' || leaderData['status'] == 'Yaşıyor')
                                       ? Colors.green.withValues(alpha: 0.15)
                                       : Colors.red.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  leaderData['status'] ?? 'Alive',
+                                  () {
+                                    final raw = (leaderData['status'] ?? '').toString().trim();
+                                    final lower = raw.toLowerCase();
+                                    if (raw.isEmpty || lower == 'alive' || raw == 'Yaşıyor') return l10n.statusAlive;
+                                    if (lower == 'deceased' || lower == 'dead' || raw == 'Öldü') return l10n.statusDead;
+                                    if (lower == 'missing' || raw == 'Kayıp') return l10n.statusMissing;
+                                    if (lower == 'unknown' || raw == 'Bilinmiyor') return l10n.statusUnknown;
+                                    return raw;
+                                  }(),
                                   style: GoogleFonts.outfit(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: (leaderData['status'] == 'Alive' || leaderData['status'] == 'Yaşıyor')
+                                    color: (leaderData['status']?.toString().toLowerCase() == 'alive' || leaderData['status'] == 'Yaşıyor')
                                         ? Colors.green
                                         : Colors.red,
                                   ),
@@ -549,10 +573,19 @@ class _FactionsTabState extends State<FactionsTab> {
     final nameCtrl = TextEditingController(text: data?['name'] ?? '');
     final descCtrl = TextEditingController(text: data?['description'] ?? '');
     final mottoCtrl = TextEditingController(text: data?['motto'] ?? '');
-    int selectedColorValue = data?['color'] ?? Colors.purple.toARGB32();
-    String? selectedLeaderId = data?['leader'] as String?;
-    double powerValue = ((data?['power'] ?? 50.0) as num).toDouble();
-    double influenceValue = ((data?['influence'] ?? 50.0) as num).toDouble();
+    int selectedColorValue = _parseFactionColor(data?['color']).toARGB32();
+    final validCharIds = allCharacters.map((c) => c['id']?.toString() ?? '').toSet();
+    final rawLeader = data?['leader']?.toString();
+    String? selectedLeaderId =
+        (rawLeader != null && validCharIds.contains(rawLeader)) ? rawLeader : null;
+    final Set<String> selectedMemberIds = (data?['members'] is List)
+        ? (data!['members'] as List)
+            .map((e) => e.toString())
+            .where((id) => validCharIds.contains(id))
+            .toSet()
+        : <String>{};
+    double powerValue = ((data?['power'] ?? 50.0) as num).toDouble().clamp(0.0, 100.0);
+    double influenceValue = ((data?['influence'] ?? 50.0) as num).toDouble().clamp(0.0, 100.0);
 
     final colorOptions = [
       Colors.purple,
@@ -752,6 +785,47 @@ class _FactionsTabState extends State<FactionsTab> {
                   }).toList(),
                 ),
 
+                // Faction Members Multi-Select
+                if (allCharacters.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.currentMembers,
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white70 : Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: allCharacters.map((c) {
+                      final cid = c['id'].toString();
+                      final isSelected = selectedMemberIds.contains(cid);
+                      return FilterChip(
+                        label: Text(c['name']?.toString() ?? ''),
+                        selected: isSelected,
+                        selectedColor: Color(selectedColorValue).withValues(alpha: 0.25),
+                        checkmarkColor: Color(selectedColorValue),
+                        labelStyle: GoogleFonts.outfit(
+                          fontSize: 12,
+                          color: isDark ? Colors.white : Colors.black87,
+                        ),
+                        onSelected: (checked) {
+                          setSheetState(() {
+                            if (checked) {
+                              selectedMemberIds.add(cid);
+                            } else {
+                              selectedMemberIds.remove(cid);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+
                 const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
@@ -763,6 +837,7 @@ class _FactionsTabState extends State<FactionsTab> {
                         'motto': mottoCtrl.text.trim(),
                         'color': selectedColorValue,
                         'leader': selectedLeaderId,
+                        'members': selectedMemberIds.toList(),
                         'power': powerValue,
                         'influence': influenceValue,
                       };
@@ -879,7 +954,7 @@ class _FactionCardState extends State<_FactionCard> with SingleTickerProviderSta
     final name = widget.data['name'] ?? '';
     final motto = widget.data['motto'] ?? '';
     final description = widget.data['description'] ?? '';
-    final factionColor = Color(widget.data['color'] ?? Colors.purple.toARGB32());
+    final factionColor = _parseFactionColor(widget.data['color']);
     final members = List<String>.from(widget.data['members'] ?? []);
 
     final leaderId = widget.data['leader'] as String?;

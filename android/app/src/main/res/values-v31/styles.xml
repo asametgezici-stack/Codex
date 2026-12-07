@@ -9,9 +9,9 @@
         <!-- Edge-to-edge desteği için true yapıldı (Android 15+) -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:windowSplashScreenBackground">#ffffff</item>
+        <item name="android:windowSplashScreenBackground">#F2F2EE</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#ffffff</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#F2F2EE</item>
         <!-- Transparent system bars for edge-to-edge -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

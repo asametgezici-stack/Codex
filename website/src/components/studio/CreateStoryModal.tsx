@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp, Timestamp } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import {
   BookOpen,
+  CalendarClock,
   Check,
   Copyright,
   Globe,
@@ -19,81 +21,65 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/LocaleProvider";
 import { SafeImg } from "@/components/SafeImg";
-import { db } from "@/lib/firebase-client";
+import { db, functions } from "@/lib/firebase-client";
 import { generateKeywords } from "@/lib/auth-helpers";
+import { getAuthorNameDisplay, getTranslatedCategory, TranslateFn } from "@/lib/i18n/helpers";
+import { LANGUAGE_NAMES, SupportedLocale } from "@/lib/i18n/languages";
 import { uploadCompressedWebImage } from "@/lib/image-compression";
+import { ALL_STORY_CATEGORIES } from "@/lib/types";
 
 type StoryFormat = "text" | "audio" | "interactive";
 
-const STORY_CATEGORIES = [
-  "Aksiyon & Macera",
-  "Bilim Kurgu",
-  "Distopya",
-  "Edebi Kurgu",
-  "Fan Kurgu",
-  "Fantastik",
-  "Genç Kurgu",
-  "Genç Kız Edebiyatı",
-  "Gerilim",
-  "Gizem & Polisiye",
-  "Korku",
-  "Kurt Adam",
-  "Kurgu Olmayan",
-  "Mizah",
-  "Paranormal",
-  "Romantik",
-  "Spiritüel",
-  "Şiir",
-  "Tarihi Kurgu",
-  "Vampir",
-  "Genç Yetişkin",
-  "Yeni Yetişkin",
-  "Yetişkin",
-  "Dram",
-  "Fütüristik",
-  "Dünya Klasikleri",
-  "Biyografi",
-  "Felsefe",
-  "Novella",
-];
-
-const STORY_LANGUAGES = [
-  { code: "tr", flag: "🇹🇷", name: "Türkçe" },
-  { code: "en", flag: "🇬🇧", name: "İngilizce" },
-  { code: "hi", flag: "🇮🇳", name: "Hintçe" },
-  { code: "ja", flag: "🇯🇵", name: "Japonca" },
-  { code: "ko", flag: "🇰🇷", name: "Korece" },
-  { code: "pt", flag: "🇵🇹", name: "Portekizce" },
-  { code: "zh", flag: "🇨🇳", name: "Çince" },
-  { code: "ar", flag: "🇸🇦", name: "Arapça" },
-  { code: "ru", flag: "🇷🇺", name: "Rusça" },
-  { code: "de", flag: "🇩🇪", name: "Almanca" },
-  { code: "fr", flag: "🇫🇷", name: "Fransızca" },
-  { code: "es", flag: "🇪🇸", name: "İspanyolca" },
-  { code: "it", flag: "🇮🇹", name: "İtalyanca" },
+const STORY_LANGUAGES: Array<{ code: SupportedLocale; flag: string }> = [
+  { code: "tr", flag: "🇹🇷" },
+  { code: "en", flag: "🇬🇧" },
+  { code: "hi", flag: "🇮🇳" },
+  { code: "ja", flag: "🇯🇵" },
+  { code: "ko", flag: "🇰🇷" },
+  { code: "pt", flag: "🇵🇹" },
+  { code: "zh", flag: "🇨🇳" },
+  { code: "ar", flag: "🇸🇦" },
+  { code: "ru", flag: "🇷🇺" },
+  { code: "de", flag: "🇩🇪" },
+  { code: "fr", flag: "🇫🇷" },
+  { code: "es", flag: "🇪🇸" },
+  { code: "it", flag: "🇮🇹" },
 ];
 
 const COPYRIGHT_TYPES = [
   {
     id: "allRightsReserved",
-    title: "Tüm Hakları Saklıdır",
-    desc: "Yazar bu çalışmanın tüm haklarına sahiptir. İzin alınmadan hiçbir bölümü kopyalanamaz veya çoğaltılamaz.",
+    titleKey: "allRightsReserved",
+    defaultTitle: "All Rights Reserved",
+    descKey: "webCopyrightAllRightsDesc",
+    defaultDesc:
+      "The author holds all rights to this work. No part may be copied or reproduced without permission.",
   },
   {
     id: "publicDomain",
-    title: "Kamu Malı",
-    desc: "Bu çalışma telif hakkı kısıtlamalarından muaftır. Herkes kullanabilir, değiştirebilir ve dağıtabilir.",
+    titleKey: "publicDomain",
+    defaultTitle: "Public Domain",
+    descKey: "webCopyrightPublicDomainDesc",
+    defaultDesc:
+      "This work is free from copyright restrictions. Anyone may use, modify, and distribute it.",
   },
   {
     id: "creativeCommonsAttribution",
-    title: "Creative Commons (Atıf)",
-    desc: "Yazara uygun atıf yapıldığı sürece başkaları bu çalışmayı paylaşabilir ve uyarlayabilir.",
+    titleKey: "webCopyrightCcAttrTitle",
+    defaultTitle: "Creative Commons (Attribution)",
+    descKey: "webCopyrightCcAttrDesc",
+    defaultDesc:
+      "Others may share and adapt this work as long as proper attribution is given to the author.",
   },
   {
     id: "creativeCommonsNonCommercial",
-    title: "Creative Commons (Ticari Olmayan)",
-    desc: "Başkaları bu çalışmayı yalnızca ticari olmayan amaçlarla ve atıf yaparak paylaşabilir ve uyarlayabilir.",
+    titleKey: "webCopyrightCcNcTitle",
+    defaultTitle: "Creative Commons (Non-Commercial)",
+    descKey: "webCopyrightCcNcDesc",
+    defaultDesc:
+      "Others may share and adapt this work only for non-commercial purposes and with attribution.",
   },
 ];
 
@@ -141,6 +127,7 @@ function ChipInput({
   onRemove,
   placeholder,
   icon,
+  t,
   isTag = false,
 }: {
   items: string[];
@@ -148,6 +135,7 @@ function ChipInput({
   onRemove: (v: string) => void;
   placeholder: string;
   icon: React.ReactNode;
+  t: TranslateFn;
   isTag?: boolean;
 }) {
   const [value, setValue] = useState("");
@@ -181,7 +169,7 @@ function ChipInput({
           className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Ekle</span>
+          <span>{t("add", "Add")}</span>
         </button>
       </div>
       {items.length > 0 && (
@@ -193,7 +181,7 @@ function ChipInput({
                 type="button"
                 onClick={() => onRemove(item)}
                 className="cursor-pointer hover:opacity-70"
-                aria-label={`${item} kaldır`}
+                aria-label={t("webRemoveItemAria", "Remove {item}", { item })}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -217,6 +205,7 @@ export function CreateStoryModal({
   onCreated,
 }: CreateStoryModalProps) {
   const { user, profile } = useAuth();
+  const { t } = useI18n();
 
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -230,9 +219,12 @@ export function CreateStoryModal({
   const [fanficTitle, setFanficTitle] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [mainCharacters, setMainCharacters] = useState<string[]>([]);
+  const [targetAudience, setTargetAudience] = useState("Genç Kurgu");
   const [copyrightType, setCopyrightType] = useState("");
   const [copyrightAccepted, setCopyrightAccepted] = useState(false);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [publishMode, setPublishMode] = useState<"draft" | "schedule">("draft");
+  const [scheduledDateTime, setScheduledDateTime] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
@@ -248,11 +240,14 @@ export function CreateStoryModal({
 
   if (!user) return null;
 
+  const isAdminUser =
+    profile?.role === "admin" || profile?.isAdmin === true;
+
   const missingFields = [
-    ...(!title.trim() ? ["Başlık"] : []),
-    ...(!language ? ["Dil"] : []),
-    ...(!category ? ["Kategori"] : []),
-    ...(!copyrightAccepted ? ["Telif Onayı"] : []),
+    ...(!title.trim() ? [t("webFieldTitle", "Title")] : []),
+    ...(!language ? [t("webFieldLanguage", "Language")] : []),
+    ...(!category ? [t("webFieldCategory", "Category")] : []),
+    ...(!copyrightAccepted ? [t("webFieldCopyrightAccept", "Copyright Confirmation")] : []),
   ];
   const canCreate = missingFields.length === 0 && !creating;
 
@@ -264,6 +259,20 @@ export function CreateStoryModal({
 
   const handleCreate = async () => {
     if (!canCreate) return;
+    let scheduledTs: Timestamp | null = null;
+    if (publishMode === "schedule") {
+      const parsedMs = scheduledDateTime ? Date.parse(scheduledDateTime) : NaN;
+      if (!Number.isFinite(parsedMs) || parsedMs <= Date.now() + 60 * 1000) {
+        setError(
+          t(
+            "studioScheduleMustBeFuture",
+            "Please select a future date and time."
+          )
+        );
+        return;
+      }
+      scheduledTs = Timestamp.fromMillis(parsedMs);
+    }
     setCreating(true);
     setError("");
     try {
@@ -275,8 +284,6 @@ export function CreateStoryModal({
           preset: "cover",
         });
       }
-      const isAdminUser =
-        profile?.role === "admin" || profile?.isAdmin === true;
       const trimmedTitle = title.trim();
       const authorUsername = String(profile?.username || "")
         .trim()
@@ -290,7 +297,7 @@ export function CreateStoryModal({
         coverUrl,
         img: coverUrl,
         authorId: user.uid,
-        authorName: profile?.name || user.displayName || "Codex Yazarı",
+        authorName: getAuthorNameDisplay(profile?.name || user.displayName, t),
         authorUsername,
         authorImage: profile?.profilePic || user.photoURL || "",
         authorEmail: user.email || "",
@@ -299,7 +306,7 @@ export function CreateStoryModal({
         category,
         tags,
         mainCharacters,
-        targetAudience: null,
+        targetAudience,
         language: String(language || "tr").trim().toLowerCase() || "tr",
         storyFormat,
         isAudioStory: isAudio,
@@ -307,7 +314,7 @@ export function CreateStoryModal({
         podcast: { isEnabled: isAudio },
         isMature,
         isOriginal: isAdminUser ? isOriginal : false,
-        freeChapters,
+        freeChapters: Math.max(0, Math.min(50, freeChapters)),
         copyright: copyrightType || "allRightsReserved",
         isFanfic,
         originalStoryId: null,
@@ -315,6 +322,8 @@ export function CreateStoryModal({
         keywords: generateKeywords(trimmedTitle),
         isFeatured: false,
         isPublished: false,
+        isScheduled: Boolean(scheduledTs),
+        ...(scheduledTs ? { scheduledPublishAt: scheduledTs } : {}),
         isCompleted: false,
         patronagePool: 0,
         patronCount: 0,
@@ -328,7 +337,7 @@ export function CreateStoryModal({
           mainCharacters.map((charName) =>
             addDoc(collection(db, "stories", ref.id, "characters"), {
               name: charName,
-              role: "Ana Karakter",
+              role: t("character", "Character"),
               description: "",
               status: "alive",
               imageUrl: "",
@@ -338,10 +347,16 @@ export function CreateStoryModal({
           )
         );
       }
+      if (tags.length > 0) {
+        const incTag = httpsCallable(functions, "incrementHashtagCount");
+        Promise.all(tags.slice(0, 10).map((tg) => incTag({ tag: tg }).catch(() => {}))).catch(() => {});
+      }
       onCreated(ref.id);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Hikaye oluşturulurken bir hata oluştu."
+        err instanceof Error
+          ? err.message
+          : t("webStoryCreateFailed", "An error occurred while creating the story.")
       );
       setCreating(false);
     }
@@ -361,21 +376,38 @@ export function CreateStoryModal({
     title: string;
     subtitle: string;
   }> = [
-    { key: "text", icon: <BookOpen className="h-6 w-6" />, title: "Yazılı Hikaye", subtitle: "METİN YAZ" },
-    { key: "audio", icon: <Mic className="h-6 w-6" />, title: "Sesli Hikaye", subtitle: "SES KAYDET" },
-    { key: "interactive", icon: <GitBranch className="h-6 w-6" />, title: "İnteraktif", subtitle: "DALLANAN KURGU" },
+    {
+      key: "text",
+      icon: <BookOpen className="h-6 w-6" />,
+      title: t("webFormatWrittenStory", "Written Story"),
+      subtitle: t("webFormatWriteTextUpper", "WRITE TEXT"),
+    },
+    {
+      key: "audio",
+      icon: <Mic className="h-6 w-6" />,
+      title: t("webFormatAudioStory", "Audio Story"),
+      subtitle: t("webFormatRecordAudioUpper", "RECORD AUDIO"),
+    },
+    {
+      key: "interactive",
+      icon: <GitBranch className="h-6 w-6" />,
+      title: t("webInteractiveTool", "Interactive"),
+      subtitle: t("webBranchingFictionUpper", "BRANCHING FICTION"),
+    },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="folio-bento w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
-          <span className="folio-badge folio-badge-coral">YENİ ESER OLUŞTUR</span>
+          <span className="folio-badge folio-badge-coral">
+            {t("webCreateNewWorkUpper", "CREATE NEW WORK")}
+          </span>
           <button
             type="button"
             onClick={onClose}
             className="cursor-pointer text-ink-muted hover:text-ink-primary"
-            aria-label="Kapat"
+            aria-label={t("close", "Close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -388,19 +420,23 @@ export function CreateStoryModal({
               <div className="relative h-44 w-full">
                 <SafeImg
                   src={coverPreview}
-                  alt="Kapak önizleme"
+                  alt={t("webCoverPreviewAlt", "Cover preview")}
                   className="h-full w-full object-cover"
                   loading="eager"
                 />
                 <span className="absolute bottom-3 right-3 folio-badge folio-badge-coral">
-                  <ImageIcon className="h-3 w-3" /> KAPAĞI DEĞİŞTİR
+                  <ImageIcon className="h-3 w-3" /> {t("webChangeCoverUpper", "CHANGE COVER")}
                 </span>
               </div>
             ) : (
               <div className="flex h-44 w-full flex-col items-center justify-center gap-2 text-ink-muted">
                 <ImageIcon className="h-8 w-8 text-coral" />
-                <span className="text-sm font-semibold">Kapak Resmi Yükle</span>
-                <span className="folio-mono text-[10px]">OTOMATİK SIKISTIRMA · JPG/PNG</span>
+                <span className="text-sm font-semibold">
+                  {t("webUploadCoverImage", "Upload Cover Image")}
+                </span>
+                <span className="folio-mono text-[10px]">
+                  {t("webAutoCompressionFormatsUpper", "AUTO COMPRESSION · JPG/PNG")}
+                </span>
               </div>
             )}
             <input
@@ -415,7 +451,9 @@ export function CreateStoryModal({
           <div className="folio-bento-elevated p-4 space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="folio-badge folio-badge-coral !text-[10px]">HİKAYE BAŞLIĞI</span>
+                <span className="folio-badge folio-badge-coral !text-[10px]">
+                  {t("webStoryTitleUpper", "STORY TITLE")}
+                </span>
                 <span
                   className={`folio-badge !text-[10px] ${title.length >= 75 ? "folio-badge-coral" : ""}`}
                 >
@@ -427,13 +465,15 @@ export function CreateStoryModal({
                 maxLength={80}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Eserine unutulmaz bir başlık ver..."
+                placeholder={t("webStoryTitlePlaceholder", "Give your work an unforgettable title...")}
                 className="h-12 w-full rounded-[12px] border border-border-subtle bg-card px-3.5 folio-display text-lg font-bold outline-none focus:border-coral placeholder:font-normal placeholder:text-ink-muted"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="folio-badge folio-badge-petrol !text-[10px]">TANITIM / ÖZET</span>
+                <span className="folio-badge folio-badge-petrol !text-[10px]">
+                  {t("webBlurbSummaryUpper", "BLURB / SUMMARY")}
+                </span>
                 <span className={`folio-badge !text-[10px] ${summaryTone}`}>
                   {summaryLen} / 500
                 </span>
@@ -443,56 +483,65 @@ export function CreateStoryModal({
                 maxLength={500}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Arka kapak yazısı: okuru ilk cümlede yakala..."
+                placeholder={t("webBlurbPlaceholder", "Back cover blurb: hook the reader in the first sentence...")}
                 className="w-full rounded-[12px] border border-border-subtle bg-card p-3.5 text-sm leading-relaxed outline-none focus:border-coral placeholder:text-ink-muted"
               />
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
                 <Info className="h-3 w-3" />
-                Tanıtım yazısı en fazla 500 karakter olabilir.
+                {t("webSummaryMax500Hint", "The summary can be at most 500 characters.")}
               </p>
             </div>
           </div>
 
           {/* Settings */}
           <div>
-            <SectionTitle>Ayarlar</SectionTitle>
+            <SectionTitle>{t("settings", "Settings")}</SectionTitle>
             <div className="rounded-[14px] border border-border-subtle bg-card p-4 space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-coral/10 text-coral">
-                  <Copyright className="h-4.5 w-4.5" />
-                </span>
-                <div className="flex-1">
-                  <div className="text-sm font-bold">CODEX ORIGINALS</div>
-                  <div className="text-xs text-ink-secondary">Bu hikaye ücretli olacak mı?</div>
-                </div>
-                <ToggleSwitch checked={isOriginal} onChange={setIsOriginal} />
-              </div>
-              {isOriginal && (
-                <div className="space-y-3 border-t border-border-subtle pt-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm">Ücretsiz Bölüm Sayısı</span>
-                    <span className="folio-badge folio-badge-coral">{freeChapters}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    step={1}
-                    value={freeChapters}
-                    onChange={(e) => setFreeChapters(Number(e.target.value))}
-                    className="w-full accent-[var(--signal-coral)] cursor-pointer"
-                  />
-                  <div className="flex items-start gap-2.5 rounded-[10px] border border-petrol/35 bg-petrol/10 p-3 text-xs text-petrol">
-                    <Info className="h-4 w-4 shrink-0" />
-                    <span>
-                      Codex Originals içerikleri için en az 3 bölümü ücretsiz bırakmanızı
-                      öneririz. Okuyucular ilk bölümleri beğenirlerse hikayenin devamını
-                      satın almak isteyeceklerdir.
+              {isAdminUser && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-coral/10 text-coral">
+                      <Copyright className="h-4.5 w-4.5" />
                     </span>
+                    <div className="flex-1">
+                      <div className="text-sm font-bold">CODEX ORIGINALS</div>
+                      <div className="text-xs text-ink-secondary">
+                        {t("isStoryPaidQuestion", "Will this story be paid?")}
+                      </div>
+                    </div>
+                    <ToggleSwitch checked={isOriginal} onChange={setIsOriginal} />
                   </div>
-                </div>
+                  {isOriginal && (
+                    <div className="space-y-3 border-t border-border-subtle pt-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm">
+                          {t("webFreeChaptersCountLabel", "Free Chapters Count")}
+                        </span>
+                        <span className="folio-badge folio-badge-coral">{freeChapters}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={1}
+                        max={10}
+                        step={1}
+                        value={freeChapters}
+                        onChange={(e) => setFreeChapters(Number(e.target.value))}
+                        className="w-full accent-[var(--signal-coral)] cursor-pointer"
+                      />
+                      <div className="flex items-start gap-2.5 rounded-[10px] border border-petrol/35 bg-petrol/10 p-3 text-xs text-petrol">
+                        <Info className="h-4 w-4 shrink-0" />
+                        <span>
+                          {t(
+                            "webOriginalsFreeChaptersHint",
+                            "For Codex Originals, we recommend leaving at least 3 chapters free. If readers enjoy the opening chapters, they will want to purchase the rest."
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
-              <div className="flex items-center gap-3 border-t border-border-subtle pt-4">
+              <div className={`flex items-center gap-3 ${isAdminUser ? "border-t border-border-subtle pt-4" : ""}`}>
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-[10px] text-sm font-black ${
                     isMature
@@ -503,9 +552,14 @@ export function CreateStoryModal({
                   18+
                 </span>
                 <div className="flex-1">
-                  <div className="text-sm font-bold">Yetişkin İçerik Uyarısı (+18)</div>
+                  <div className="text-sm font-bold">
+                    {t("webMatureWarningTitle", "Mature Content Warning (+18)")}
+                  </div>
                   <div className="text-xs text-ink-secondary">
-                    Bu hikaye yetişkin içerik (şiddet, argo veya cinsellik) içeriyor mu?
+                    {t(
+                      "webMatureWarningQuestion",
+                      "Does this story contain mature content (violence, profanity, or sexual themes)?"
+                    )}
                   </div>
                 </div>
                 <ToggleSwitch checked={isMature} onChange={setIsMature} danger />
@@ -528,9 +582,11 @@ export function CreateStoryModal({
                 <BookOpen className="h-5 w-5" />
               </span>
               <div className="flex-1">
-                <div className="text-sm font-bold">Bu bir hayran kurgu mu?</div>
+                <div className="text-sm font-bold">
+                  {t("webFanficQuestion", "Is this fan fiction?")}
+                </div>
                 <div className="text-xs text-ink-secondary">
-                  Başka bir hikayeden ilham alındı
+                  {t("webFanficInspiredSubtitle", "Inspired by another story")}
                 </div>
               </div>
               <ToggleSwitch
@@ -547,11 +603,13 @@ export function CreateStoryModal({
                   type="text"
                   value={fanficTitle}
                   onChange={(e) => setFanficTitle(e.target.value)}
-                  placeholder="Orijinal hikayeyi seçin / yazın..."
+                  placeholder={t("webFanficOriginalPlaceholder", "Select / type the original story...")}
                   className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm outline-none focus:border-petrol placeholder:text-ink-muted"
                 />
                 {fanficTitle.trim() && (
-                  <span className="folio-badge folio-badge-petrol !text-[10px]">FAN KURGU</span>
+                  <span className="folio-badge folio-badge-petrol !text-[10px]">
+                    {t("webFanficBadgeUpper", "FAN FICTION")}
+                  </span>
                 )}
               </div>
             )}
@@ -559,7 +617,7 @@ export function CreateStoryModal({
 
           {/* Format */}
           <div>
-            <SectionTitle>Hikaye Formatı</SectionTitle>
+            <SectionTitle>{t("webStoryFormatLabel", "Story Format")}</SectionTitle>
             <div className="grid grid-cols-3 gap-1 rounded-[14px] border border-border-subtle bg-card p-1">
               {formatOptions.map((opt) => {
                 const selected = storyFormat === opt.key;
@@ -594,7 +652,9 @@ export function CreateStoryModal({
             {storyFormat === "audio" && (
               <div className="mt-3 flex items-start gap-2.5 rounded-[14px] border border-petrol/30 bg-petrol/8 p-3 text-xs text-petrol">
                 <Info className="h-4 w-4 shrink-0" />
-                <span>Sesli Hikaye modunda her bölüm için kendi sesini kaydedebilirsin.</span>
+                <span>
+                  {t("webAudioFormatHint", "In Audio Story mode, you can record your own voice for each chapter.")}
+                </span>
               </div>
             )}
             {storyFormat === "interactive" && (
@@ -602,16 +662,19 @@ export function CreateStoryModal({
                 <div className="flex items-start gap-2.5 text-xs text-ink-primary">
                   <Route className="h-4 w-4 shrink-0 text-coral" />
                   <span>
-                    İnteraktif hikayelerde okurlar yaptıkları seçimlerle hikayenin
-                    gidişatını kendileri belirler.
+                    {t(
+                      "webInteractiveFormatDesc",
+                      "In interactive stories, readers determine the story direction through the choices they make."
+                    )}
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs font-bold text-coral">
                   <TriangleAlert className="h-4 w-4 shrink-0" />
                   <span>
-                    Uyarı: Dallanan hikayeler yazmak ciddi bir odaklanma ve planlama
-                    gerektirir. Çok zor bir türdür. Sadece deneyimli yazarlara tavsiye
-                    edilir.
+                    {t(
+                      "webInteractiveFormatWarning",
+                      "Warning: Writing branching stories requires serious focus and planning. It is a challenging genre recommended for experienced writers."
+                    )}
                   </span>
                 </div>
               </div>
@@ -620,7 +683,7 @@ export function CreateStoryModal({
 
           {/* Language */}
           <div>
-            <SectionTitle>Hikaye Dili</SectionTitle>
+            <SectionTitle>{t("webStoryLanguageLabel", "Story Language")}</SectionTitle>
             <div className="relative">
               <Globe className="pointer-events-none absolute left-3 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-petrol" />
               <select
@@ -631,11 +694,11 @@ export function CreateStoryModal({
                 }`}
               >
                 <option value="" disabled>
-                  Dil seçin (zorunlu)
+                  {t("webSelectLanguageRequired", "Select language (required)")}
                 </option>
                 {STORY_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
-                    {l.flag} {l.name}
+                    {l.flag} {LANGUAGE_NAMES[l.code]}
                   </option>
                 ))}
               </select>
@@ -644,7 +707,7 @@ export function CreateStoryModal({
 
           {/* Category */}
           <div>
-            <SectionTitle>Kategori</SectionTitle>
+            <SectionTitle>{t("category", "Category")}</SectionTitle>
             <select
               value={category}
               onChange={(e) => handleCategoryChange(e.target.value)}
@@ -653,49 +716,69 @@ export function CreateStoryModal({
               }`}
             >
               <option value="" disabled>
-                Kategori seçin (zorunlu)
+                {t("webSelectCategoryRequired", "Select category (required)")}
               </option>
-              {STORY_CATEGORIES.map((c) => (
+              {ALL_STORY_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {getTranslatedCategory(c, t)}
                 </option>
               ))}
             </select>
             {category === "Yetişkin" && (
               <p className="mt-1.5 text-xs text-[var(--status-danger)]">
-                Yetişkin kategorisi seçildi: +18 işaretlemesi otomatik açıldı.
+                {t(
+                  "webAdultCategoryAutoMatureNote",
+                  "Adult category selected: +18 marking was enabled automatically."
+                )}
               </p>
             )}
           </div>
 
+          {/* Target Audience */}
+          <div>
+            <SectionTitle>{t("targetAudience", "Target Audience")}</SectionTitle>
+            <select
+              value={targetAudience}
+              onChange={(e) => setTargetAudience(e.target.value)}
+              className="h-12 w-full rounded-[14px] border border-border-subtle bg-card px-3 text-sm text-ink-primary outline-none focus:border-coral cursor-pointer"
+            >
+              <option value="Genel">{t("general", "General")}</option>
+              <option value="Genç Kurgu">{t("youngAdult", "Young Adult")}</option>
+              <option value="Yeni Yetişkin">{t("newAdult", "New Adult")}</option>
+              <option value="Yetişkin">{t("adult", "Adult")}</option>
+            </select>
+          </div>
+
           {/* Characters */}
           <div>
-            <SectionTitle>Ana Karakterler</SectionTitle>
+            <SectionTitle>{t("webMainCharactersLabel", "Main Characters")}</SectionTitle>
             <ChipInput
               items={mainCharacters}
               onAdd={(v) => setMainCharacters((prev) => [...prev, v])}
               onRemove={(v) => setMainCharacters((prev) => prev.filter((x) => x !== v))}
-              placeholder="Karakter adı ekle..."
+              placeholder={t("webAddCharacterNamePlaceholder", "Add character name...")}
               icon={<User className="h-4 w-4" />}
+              t={t}
             />
           </div>
 
           {/* Tags */}
           <div>
-            <SectionTitle>Etiketler</SectionTitle>
+            <SectionTitle>{t("tags", "Tags")}</SectionTitle>
             <ChipInput
               items={tags}
               onAdd={(v) => setTags((prev) => [...prev, v])}
               onRemove={(v) => setTags((prev) => prev.filter((x) => x !== v))}
-              placeholder="Etiket ekle (örn. fantastik, macera)..."
+              placeholder={t("webAddTagPlaceholder", "Add tag (e.g., fantasy, adventure)...")}
               icon={<Hash className="h-4 w-4" />}
+              t={t}
               isTag
             />
           </div>
 
           {/* Copyright */}
           <div>
-            <SectionTitle>Telif Hakları</SectionTitle>
+            <SectionTitle>{t("copyright", "Copyright")}</SectionTitle>
             <div className="space-y-2.5">
               {COPYRIGHT_TYPES.map((ct) => {
                 const selected = copyrightType === ct.id;
@@ -717,10 +800,10 @@ export function CreateStoryModal({
                     )}
                     <span className="flex-1">
                       <span className={`block folio-display text-sm font-bold ${selected ? "text-petrol" : ""}`}>
-                        {ct.title}
+                        {t(ct.titleKey, ct.defaultTitle)}
                       </span>
                       <span className="mt-0.5 block text-xs leading-relaxed text-ink-secondary">
-                        {ct.desc}
+                        {t(ct.descKey, ct.defaultDesc)}
                       </span>
                     </span>
                     {selected && <Check className="h-5 w-5 shrink-0 text-petrol" />}
@@ -735,17 +818,85 @@ export function CreateStoryModal({
                   className="h-4 w-4 accent-[var(--signal-coral)] cursor-pointer"
                 />
                 <span className="text-xs font-semibold">
-                  Telif haklarını ve kuralları kabul ediyorum.
+                  {t("webAcceptCopyrightRules", "I accept the copyright terms and rules.")}
                 </span>
               </label>
             </div>
+          </div>
+
+          {/* Publish Timing (Draft or Schedule for Later) */}
+          <div>
+            <SectionTitle>
+              {t("studioScheduleTitle", "Schedule Publication")}
+            </SectionTitle>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPublishMode("draft")}
+                className={`flex items-center gap-2.5 rounded-[14px] border p-3.5 text-left transition-colors cursor-pointer ${
+                  publishMode === "draft"
+                    ? "border-coral bg-coral/8"
+                    : "border-border-subtle bg-card hover:border-coral/50"
+                }`}
+              >
+                <BookOpen
+                  className={`h-4.5 w-4.5 shrink-0 ${
+                    publishMode === "draft" ? "text-coral" : "text-ink-muted"
+                  }`}
+                />
+                <span className="text-xs font-bold text-ink-primary">
+                  {t("studioPublishOptionDraft", "Save as Draft")}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPublishMode("schedule")}
+                className={`flex items-center gap-2.5 rounded-[14px] border p-3.5 text-left transition-colors cursor-pointer ${
+                  publishMode === "schedule"
+                    ? "border-amber-500 bg-amber-500/10"
+                    : "border-border-subtle bg-card hover:border-amber-500/50"
+                }`}
+              >
+                <CalendarClock
+                  className={`h-4.5 w-4.5 shrink-0 ${
+                    publishMode === "schedule"
+                      ? "text-amber-500"
+                      : "text-ink-muted"
+                  }`}
+                />
+                <span className="text-xs font-bold text-ink-primary">
+                  {t("studioPublishOptionSchedule", "Schedule for Later")}
+                </span>
+              </button>
+            </div>
+            {publishMode === "schedule" && (
+              <div className="mt-3 rounded-[14px] border border-amber-500/35 bg-amber-500/6 p-3.5 space-y-2">
+                <label className="block text-xs font-semibold text-ink-primary">
+                  {t("studioScheduleDateTimeLabel", "Publish Date & Time")}
+                </label>
+                <input
+                  type="datetime-local"
+                  value={scheduledDateTime}
+                  onChange={(e) => setScheduledDateTime(e.target.value)}
+                  className="h-11 w-full rounded-[12px] border border-border-subtle bg-card px-3 text-sm text-ink-primary outline-none focus:border-coral"
+                />
+                <p className="text-[11px] text-ink-secondary">
+                  {t(
+                    "studioScheduleDesc",
+                    "Choose a future date and time to automatically publish this story."
+                  )}
+                </p>
+              </div>
+            )}
           </div>
 
           {missingFields.length > 0 && (
             <div className="flex items-start gap-2 rounded-[14px] border border-coral/30 bg-coral/8 p-3">
               <Info className="h-4 w-4 shrink-0 text-coral" />
               <span className="folio-mono text-[11px] text-coral">
-                Devam etmek için: {missingFields.join(" · ")}
+                {t("webMissingFieldsToContinue", "Required to continue: {fields}", {
+                  fields: missingFields.join(" · "),
+                })}
               </span>
             </div>
           )}
@@ -758,7 +909,7 @@ export function CreateStoryModal({
 
         <div className="flex items-center justify-end gap-2 border-t border-border-subtle px-6 py-4">
           <button type="button" onClick={onClose} className="folio-btn folio-btn-outline">
-            İptal
+            {t("cancel", "Cancel")}
           </button>
           <button
             type="button"
@@ -767,7 +918,11 @@ export function CreateStoryModal({
             className={`folio-btn ${canCreate ? "folio-btn-coral" : "folio-btn-outline opacity-60"}`}
           >
             <Check className="h-4 w-4" />
-            <span>{creating ? "Oluşturuluyor..." : "Oluştur ve Stüdyoda Aç"}</span>
+            <span>
+              {creating
+                ? t("webCreatingBtn", "Creating...")
+                : t("webCreateAndOpenStudio", "Create & Open in Studio")}
+            </span>
           </button>
         </div>
       </div>

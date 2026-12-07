@@ -137,21 +137,21 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                    // Master Controls (Pitch & Speed)
-                  _buildSectionTitle('Temel Kontroller', Icons.settings_input_component),
+                  _buildSectionTitle(l10n.audioBasicControls, Icons.settings_input_component),
                   const SizedBox(height: 16),
                   _buildMasterControls(),
                   
                   const SizedBox(height: 32),
                   
                   // Professional Equalizer
-                  _buildSectionTitle('Profesyonel EQ (3-Bant)', Icons.equalizer),
+                  _buildSectionTitle(l10n.audioProEq, Icons.equalizer),
                   const SizedBox(height: 16),
                   _buildEqualizerControls(),
                   
                   const SizedBox(height: 32),
                   
                   // Professional Tools
-                  _buildSectionTitle('Stüdyo Araçları', Icons.auto_fix_high),
+                  _buildSectionTitle(l10n.studyoAraclari, Icons.auto_fix_high),
                   const SizedBox(height: 16),
                   _buildProfessionalTools(l10n),
                   
@@ -294,8 +294,8 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
       children: [
         _buildPowerTool(
           Icons.record_voice_over, 
-          'Ses Netleştirme', 
-          'İnsan sesini ön plana çıkarır', 
+          l10n.sesNetlestirme, 
+          l10n.insanSesiniOnPlana, 
           _voiceClarity, 
           (v) { 
             setState(() => _voiceClarity = v);
@@ -305,8 +305,8 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
         const SizedBox(height: 12),
         _buildPowerTool(
           Icons.noise_control_off, 
-          'Parazit Filtresi', 
-          'Arka plan dip sesini temizler', 
+          l10n.parazitFiltresi, 
+          l10n.audioNoiseFilterDesc, 
           _noiseReduction, 
           (v) {
              setState(() => _noiseReduction = v);
@@ -316,8 +316,8 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
         const SizedBox(height: 12),
          _buildPowerTool(
           Icons.waves_rounded, 
-          'Stüdyo Yankısı', 
-          'Derinlik ve dolgunluk katar', 
+          l10n.studyoYankisi, 
+          l10n.audioReverbDesc, 
           _reverb, 
           (v) {
              setState(() => _reverb = v);
@@ -418,15 +418,16 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
   }
 
   Future<void> _processAudio() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isProcessing = true;
-      _processingStatus = 'Hazırlanıyor...';
+      _processingStatus = l10n.hazirlaniyor;
     });
 
     try {
       String currentPath = widget.audioPath;
       
-      setState(() => _processingStatus = 'Efektler uygulanıyor...');
+      setState(() => _processingStatus = l10n.efektlerUygulaniyor);
       
       final result = await _processor.applyMultipleEffects(
         inputPath: currentPath,
@@ -445,12 +446,12 @@ class _AudioEditorPanelState extends State<AudioEditorPanel> {
         currentPath = result.outputPath!;
       }
       
-      setState(() => _processingStatus = 'Tamamlandı!');
+      setState(() => _processingStatus = l10n.tamamlandi);
       await Future.delayed(const Duration(milliseconds: 500));
       
       widget.onProcessed(currentPath);
     } catch (e) {
-      setState(() => _processingStatus = 'Hata: $e');
+      setState(() => _processingStatus = l10n.hataOlustu(e.toString()));
       await Future.delayed(const Duration(seconds: 2));
     } finally {
       if (mounted) {

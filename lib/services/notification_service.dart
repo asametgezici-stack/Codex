@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:app_badge_plus/app_badge_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -33,6 +34,10 @@ class NotificationService {
   static StreamSubscription<String>? _tokenRefreshSubscription;
   static String? _lastSavedUid;
   static String? _lastSavedToken;
+  static DateTime? _lastSavedAt;
+  static String? _subscribedLangTopic;
+  static bool _isInitialized = false;
+  static bool _localPluginInitialized = false;
   static void Function(Map<String, dynamic> data)? onNotificationTap;
 
   static const String _vapidWebKey =
@@ -51,45 +56,94 @@ class NotificationService {
   }
 
   static Future<void> initialize() async {
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    if (!_isInitialized) {
+      _isInitialized = true;
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-    if (_isApplePlatform) {
-      await _firebaseMessaging.setForegroundNotificationPresentationOptions(
+      if (_isApplePlatform) {
+        await _firebaseMessaging.setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      }
+
+      if (!kIsWeb) {
+        await _ensureLocalPluginInitialized();
+      }
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        debugPrint(
+            "Ön planda mesaj alındı: ${message.notification?.title ?? message.data['title']}");
+        if (message.notification != null || message.data.isNotEmpty) {
+          showForegroundNotification(message);
+        }
+      });
+    }
+
+    // Request OS notification permissions BEFORE saving token so Android 13+ and iOS
+    // always prompt in the right order and never skip token registration.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      final androidImpl = _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      try {
+        await androidImpl?.requestNotificationsPermission();
+      } catch (e) {
+        debugPrint('Android bildirim izni isteme hatası: $e');
+      }
+    }
+
+    try {
+      final NotificationSettings settings =
+          await _firebaseMessaging.requestPermission(
         alert: true,
         badge: true,
         sound: true,
+        provisional: false,
       );
+      debugPrint(
+          'Bildirim izin durumu: ${settings.authorizationStatus.name}');
+    } catch (e) {
+      debugPrint('FCM izin isteme hatası: $e');
     }
 
-    NotificationSettings settings = await _firebaseMessaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
-    );
+    // Always attempt to persist FCM token on mobile/web once permissions are checked.
+    // On Android, FCM token is issued regardless of dialog timing and will immediately
+    // receive pushes as soon as notifications are allowed.
+    await saveTokenToDatabase(force: true);
+  }
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized ||
-        settings.authorizationStatus == AuthorizationStatus.provisional) {
-      debugPrint('Bildirim izni verildi!');
-      await saveTokenToDatabase();
-    }
-
-    if (kIsWeb) {
-      return;
-    }
+  static Future<void> _ensureLocalPluginInitialized() async {
+    if (_localPluginInitialized || kIsWeb) return;
 
     const AndroidNotificationChannel highChannel = AndroidNotificationChannel(
       'high_importance_channel',
-      'Yüksek Önemli Bildirimler',
-      description: 'Bu kanal uygulama içi uyarılar içindir.',
+      'High Importance Notifications',
+      description: 'This channel is used for important notifications.',
       importance: Importance.max,
+      playSound: true,
+      enableVibration: true,
     );
 
     const AndroidNotificationChannel chatChannel = AndroidNotificationChannel(
       'chat_messages_channel',
-      'Mesaj Bildirimleri',
-      description: 'Yeni özel mesaj bildirimleri için yüksek öncelikli kanal.',
+      'Message Notifications',
+      description: 'High-priority channel for new private message alerts.',
       importance: Importance.max,
+      playSound: true,
+      enableVibration: true,
+    );
+
+    const AndroidNotificationChannel retentionChannel =
+        AndroidNotificationChannel(
+      'codex_retention_reminders',
+      'Codex Reading Reminders & Picks',
+      description:
+          'Daily reading streaks, unfinished stories, and engaging literary hooks.',
+      importance: Importance.high,
+      playSound: true,
+      enableVibration: true,
     );
 
     final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
@@ -99,11 +153,7 @@ class NotificationService {
     if (androidImplementation != null) {
       await androidImplementation.createNotificationChannel(highChannel);
       await androidImplementation.createNotificationChannel(chatChannel);
-      try {
-        await androidImplementation.requestNotificationsPermission();
-      } catch (e) {
-        debugPrint('Android bildirim izni isteme hatası: $e');
-      }
+      await androidImplementation.createNotificationChannel(retentionChannel);
     }
 
     const AndroidInitializationSettings androidSettings =
@@ -126,31 +176,133 @@ class NotificationService {
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         resetBadgeCount();
         final payload = response.payload;
-        if (payload != null && payload.isNotEmpty) {
-          try {
-            final decoded = jsonDecode(payload);
-            if (decoded is Map<String, dynamic>) {
-              onNotificationTap?.call(decoded);
-            } else if (decoded is Map) {
-              onNotificationTap?.call(Map<String, dynamic>.from(decoded));
-            }
-          } catch (e) {
-            debugPrint('Bildirim payload ayrıştırma hatası: $e');
+        if (payload == null || payload.isEmpty) return;
+
+        if (payload.startsWith('codex://story/')) {
+          final storyId = payload.replaceFirst('codex://story/', '').trim();
+          if (storyId.isNotEmpty) {
+            onNotificationTap?.call({
+              'type': 'smart_discovery',
+              'storyId': storyId,
+              'relatedId': storyId,
+            });
           }
+          return;
+        }
+        if (payload.startsWith('codex://')) {
+          onNotificationTap?.call({'type': 'system', 'route': payload});
+          return;
+        }
+
+        try {
+          final decoded = jsonDecode(payload);
+          if (decoded is Map<String, dynamic>) {
+            onNotificationTap?.call(decoded);
+          } else if (decoded is Map) {
+            onNotificationTap?.call(Map<String, dynamic>.from(decoded));
+          }
+        } catch (e) {
+          debugPrint('Bildirim payload ayrıştırma hatası: $e');
         }
       },
     );
+    _localPluginInitialized = true;
+  }
 
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint("Ön planda mesaj alındı: ${message.notification?.title ?? message.data['title']}");
-      if (message.notification != null || message.data.isNotEmpty) {
-        showForegroundNotification(message);
+  /// Displays a local smart-retention notification through the shared plugin
+  /// so tap callbacks are never overwritten.
+  static Future<void> showLocalRetentionNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (kIsWeb) return;
+    await _ensureLocalPluginInitialized();
+
+    final androidDetails = AndroidNotificationDetails(
+      'codex_retention_reminders',
+      'Codex Reading Reminders & Picks',
+      channelDescription:
+          'Daily reading streaks, unfinished stories, and engaging literary hooks.',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      icon: '@mipmap/ic_launcher',
+      styleInformation: BigTextStyleInformation(body),
+    );
+
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    await _localNotifications.show(
+      id,
+      title,
+      body,
+      NotificationDetails(android: androidDetails, iOS: iosDetails),
+      payload: payload,
+    );
+  }
+
+  static Future<String> _resolvePreferredLanguageCode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('codex.selectedLocale')?.trim().toLowerCase();
+      if (saved != null && saved.isNotEmpty) {
+        return saved.split(RegExp(r'[-_]')).first;
       }
-    });
+    } catch (_) {}
+    final sys = ui.PlatformDispatcher.instance.locale.languageCode
+        .trim()
+        .toLowerCase();
+    return sys.isNotEmpty ? sys : 'tr';
+  }
+
+  static Future<void> _syncTopicsForLanguage(String langCode) async {
+    if (kIsWeb) return;
+    final cleanLang = langCode.replaceAll(RegExp(r'[^a-z]'), '');
+    if (cleanLang.isEmpty) return;
+    try {
+      await _firebaseMessaging.subscribeToTopic('codex_all');
+      if (_subscribedLangTopic != null &&
+          _subscribedLangTopic != 'codex_lang_$cleanLang') {
+        await _firebaseMessaging.unsubscribeFromTopic(_subscribedLangTopic!);
+      }
+      final nextTopic = 'codex_lang_$cleanLang';
+      await _firebaseMessaging.subscribeToTopic(nextTopic);
+      _subscribedLangTopic = nextTopic;
+    } catch (e) {
+      debugPrint('FCM topic sync non-fatal: $e');
+    }
+  }
+
+  /// Syncs the user's selected app language to Firestore & FCM topic so smart push
+  /// notifications always arrive in their chosen language.
+  static Future<void> syncUserLanguage(String langCode) async {
+    final clean = langCode.trim().toLowerCase().split(RegExp(r'[-_]')).first;
+    if (clean.isEmpty) return;
+    await _syncTopicsForLanguage(clean);
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(uid).set(
+        {
+          'language': clean,
+          'deviceLanguage': clean,
+          'timezoneOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
+        },
+        SetOptions(merge: true),
+      );
+    } catch (e) {
+      debugPrint('Language sync error: $e');
+    }
   }
 
   static Future<void> _persistFcmToken(String userId, String token) async {
-    final langCode = ui.PlatformDispatcher.instance.locale.languageCode;
+    final langCode = await _resolvePreferredLanguageCode();
     await FirebaseFirestore.instance.collection('users').doc(userId).set(
       {
         'fcmToken': token,
@@ -158,12 +310,15 @@ class NotificationService {
         'deviceLanguage': langCode,
         'language': langCode,
         'devicePlatform': _platformLabel,
+        'timezoneOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
         'lastTokenUpdatedAt': FieldValue.serverTimestamp(),
       },
       SetOptions(merge: true),
     );
     _lastSavedUid = userId;
     _lastSavedToken = token;
+    _lastSavedAt = DateTime.now();
+    unawaited(_syncTopicsForLanguage(langCode));
   }
 
   static void _ensureTokenRefreshListener() {
@@ -213,7 +368,12 @@ class NotificationService {
         vapidKey: kIsWeb ? _vapidWebKey : null,
       );
       if (token != null && token.isNotEmpty) {
-        if (!force && _lastSavedUid == userId && _lastSavedToken == token) {
+        final recentlySaved = _lastSavedAt != null &&
+            DateTime.now().difference(_lastSavedAt!).inMinutes < 15;
+        if (!force &&
+            recentlySaved &&
+            _lastSavedUid == userId &&
+            _lastSavedToken == token) {
           return;
         }
         await _persistFcmToken(userId, token);
@@ -262,6 +422,7 @@ class NotificationService {
     } finally {
       _lastSavedUid = null;
       _lastSavedToken = null;
+      _lastSavedAt = null;
     }
   }
 
@@ -306,6 +467,7 @@ class NotificationService {
   static Future<void> showForegroundNotification(RemoteMessage message) async {
     // iOS/macOS displays foreground alerts via setForegroundNotificationPresentationOptions.
     if (_isApplePlatform || kIsWeb) return;
+    await _ensureLocalPluginInitialized();
 
     final RemoteNotification? notification = message.notification;
     final String? title =
@@ -321,7 +483,7 @@ class NotificationService {
     final String channelId =
         isChat ? 'chat_messages_channel' : 'high_importance_channel';
     final String channelName =
-        isChat ? 'Mesaj Bildirimleri' : 'Yüksek Önemli Bildirimler';
+        isChat ? 'Message Notifications' : 'High Importance Notifications';
 
     final Map<String, dynamic> payloadMap = {
       ...message.data,
@@ -337,7 +499,7 @@ class NotificationService {
         android: AndroidNotificationDetails(
           channelId,
           channelName,
-          channelDescription: 'Bu kanal uygulama içi uyarılar içindir.',
+          channelDescription: 'This channel is used for important notifications.',
           importance: Importance.max,
           priority: Priority.high,
           playSound: true,
@@ -635,8 +797,8 @@ class NotificationService {
           writes.add(
             notifRef.set({
               'senderId': currentUid,
-              'title': "Yeni Hikaye: $storyTitle",
-              'body': "$authorName yeni bir hikaye yayınladı: $storyTitle",
+              'title': "New Story: $storyTitle",
+              'body': "$authorName published a new story: $storyTitle",
               'type': 'new_story',
               'senderName': authorName,
               'senderImg': authorImg,
@@ -703,8 +865,8 @@ class NotificationService {
           writes.add(
             notifRef.set({
               'senderId': currentUid,
-              'title': "$storyTitle - Yeni Bölüm!",
-              'body': "$chapterTitle yayında! Hemen okumaya başla.",
+              'title': "$storyTitle - New Chapter!",
+              'body': "$chapterTitle is out now! Start reading.",
               'type': 'new_chapter',
               'senderName': authorName,
               'senderImg': authorImg,
@@ -763,9 +925,9 @@ class NotificationService {
 
           await sendInAppNotification(
             targetUserId: targetUserId,
-            title: "Bahsedildin",
+            title: "You were mentioned",
             body:
-                "$senderName senden bahsetti: ${content.length > 50 ? '${content.substring(0, 50)}...' : content}",
+                "$senderName mentioned you: ${content.length > 50 ? '${content.substring(0, 50)}...' : content}",
             type: "mention",
             senderName: senderName,
             senderImg: senderImg,

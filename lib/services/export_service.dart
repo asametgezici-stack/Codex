@@ -19,6 +19,7 @@ class ExportService {
     required String storyId,
     required String storyTitle,
     required String authorName,
+    String chapterLabel = 'Chapter',
   }) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -71,7 +72,7 @@ class ExportService {
         }
 
         exportableChapters.add({
-          'title': chapterData['title'] ?? 'Bölüm ${i + 1}',
+          'title': chapterData['title'] ?? '$chapterLabel ${i + 1}',
           'content': rawContent,
         });
       }
@@ -100,7 +101,8 @@ class ExportService {
       // Chapter pages
       for (int i = 0; i < exportableChapters.length; i++) {
         final chapterData = exportableChapters[i];
-        final title = chapterData['title']?.toString() ?? 'Bölüm ${i + 1}';
+        final title =
+            chapterData['title']?.toString() ?? '$chapterLabel ${i + 1}';
         final content = _extractPlainText(chapterData['content']);
 
         pdf.addPage(pw.MultiPage(

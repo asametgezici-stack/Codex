@@ -229,7 +229,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                           _blockedUsers!.insert(index, deletedUser);
                         });
                         scaffoldMessenger.showSnackBar(
-                          SnackBar(content: Text('Error: ${e.toString()}')),
+                          SnackBar(content: Text(l10n.error(e.toString()))),
                         );
                       }
                     }

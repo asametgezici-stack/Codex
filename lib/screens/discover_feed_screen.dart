@@ -37,25 +37,55 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
   final Map<int, BannerAd> _preloadedAds = {};
   final Set<int> _loadingAdIndices = {};
   VoidCallback? _cancelAdSdkListener;
+  ProviderSubscription<PremiumState>? _premiumSubscription;
+
+  bool get _canServeDiscoverAds {
+    if (kIsWeb || !AppConfig.adsEnabled) return false;
+    final p = ref.read(premiumProvider);
+    return !p.isLoading && !p.isActive;
+  }
+
+  void _disposeAllPreloadedAds() {
+    _cancelAdSdkListener?.call();
+    _cancelAdSdkListener = null;
+    for (var ad in _preloadedAds.values) {
+      ad.dispose();
+    }
+    _preloadedAds.clear();
+    _loadingAdIndices.clear();
+  }
 
   @override
   void initState() {
     super.initState();
     _fetchTeasers();
-    if (!kIsWeb &&
-        AppConfig.adsEnabled &&
-        !ref.read(premiumProvider).isActive) {
+    _premiumSubscription = ref.listenManual<PremiumState>(
+      premiumProvider,
+      (previous, next) {
+        if (!mounted) return;
+        if (next.isActive) {
+          _disposeAllPreloadedAds();
+          setState(() {});
+        } else if (!next.isLoading && _canServeDiscoverAds) {
+          _cancelAdSdkListener?.call();
+          _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
+            _cancelAdSdkListener = null;
+            if (mounted && _canServeDiscoverAds) _preloadAdForIndex(2);
+          });
+          setState(() {});
+        }
+      },
+    );
+    if (_canServeDiscoverAds) {
       _cancelAdSdkListener = AdHelper.runWhenSdkReady(adSdkReady, () {
         _cancelAdSdkListener = null;
-        if (mounted) _preloadAdForIndex(2);
+        if (mounted && _canServeDiscoverAds) _preloadAdForIndex(2);
       });
     }
   }
 
   void _preloadAdForIndex(int index) {
-    if (kIsWeb ||
-        !AppConfig.adsEnabled ||
-        ref.read(premiumProvider).isActive ||
+    if (!_canServeDiscoverAds ||
         !adSdkReady.value ||
         _preloadedAds.containsKey(index) ||
         _loadingAdIndices.contains(index)) {
@@ -73,9 +103,7 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           _loadingAdIndices.remove(index);
-          if (!mounted ||
-              !AppConfig.adsEnabled ||
-              ref.read(premiumProvider).isActive) {
+          if (!mounted || !_canServeDiscoverAds) {
             ad.dispose();
             return;
           }
@@ -113,12 +141,9 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
 
   @override
   void dispose() {
-    _cancelAdSdkListener?.call();
-    _cancelAdSdkListener = null;
-    for (var ad in _preloadedAds.values) {
-      ad.dispose();
-    }
-    _preloadedAds.clear();
+    _premiumSubscription?.close();
+    _premiumSubscription = null;
+    _disposeAllPreloadedAds();
     _pageController.dispose();
     super.dispose();
   }
@@ -370,10 +395,11 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
       body: Builder(
         builder: (context) {
           final premiumState = ref.watch(premiumProvider);
-          final bool isPremium = premiumState.isActive;
+          final bool hideAds =
+              kIsWeb || !AppConfig.adsEnabled || premiumState.isLoading || premiumState.isActive;
 
           final int organicCount = _teasers.length;
-          final int adCount = isPremium ? 0 : organicCount ~/ 2;
+          final int adCount = hideAds ? 0 : organicCount ~/ 2;
           final int totalItemCount = organicCount + adCount;
 
           return PageView.builder(
@@ -384,14 +410,14 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
               if (index >= totalItemCount - 3) {
                 _fetchTeasers(isInitial: false);
               }
-              if (isPremium || (index + 1) % 3 != 0) {
-                final organicIndex = isPremium ? index : index - (index ~/ 3);
+              if (hideAds || (index + 1) % 3 != 0) {
+                final organicIndex = hideAds ? index : index - (index ~/ 3);
                 if (organicIndex >= 0 && organicIndex < _teasers.length) {
                   ReadingHabitService.instance
                       .recordTeaserSeen(_teasers[organicIndex].id);
                 }
               }
-              if (!isPremium) {
+              if (!hideAds) {
                 _cleanupAds(index);
                 final nextAdIndex = index + (3 - (index % 3)) - 1;
                 if (nextAdIndex == index) {
@@ -402,10 +428,10 @@ class _DiscoverFeedScreenState extends ConsumerState<DiscoverFeedScreen> {
               }
             },
             itemBuilder: (context, index) {
-              if (!isPremium && (index + 1) % 3 == 0) {
+              if (!hideAds && (index + 1) % 3 == 0) {
                 return _buildAdPage(index, l10n);
               } else {
-                final organicIndex = isPremium ? index : index - (index ~/ 3);
+                final organicIndex = hideAds ? index : index - (index ~/ 3);
                 return DiscoverFeedItem(
                   teaser: _teasers[organicIndex],
                   isFirstItem: organicIndex == 0,

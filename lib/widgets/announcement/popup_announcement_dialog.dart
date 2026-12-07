@@ -66,8 +66,8 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
           ? "${l10n.popupPreview.toUpperCase()} (${effectiveLang.toUpperCase()})"
           : (isUpdate
               ? (versionText.isNotEmpty
-                  ? "YENİ GÜNCELLEME · v$versionText"
-                  : "YENİ GÜNCELLEME")
+                  ? l10n.popupNewUpdateWithVersion(versionText)
+                  : l10n.popupNewUpdateUpper)
               : l10n.popupAnnouncements.toUpperCase());
 
       return PopScope(
@@ -235,7 +235,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                                       size: 15, color: t.petrolTeal),
                                   const SizedBox(width: 8),
                                   Text(
-                                    "Mağaza Testi:",
+                                    l10n.popupStoreTestLabel,
                                     style: FolioTypography.body(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
@@ -277,9 +277,9 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                           if (hasImage) ...[
                             FolioMonoBadge(
                               label: isUpdate && versionText.isNotEmpty
-                                  ? "YENİ GÜNCELLEME · v$versionText"
+                                  ? l10n.popupNewUpdateWithVersion(versionText)
                                   : (isUpdate
-                                      ? "YENİ GÜNCELLEME"
+                                      ? l10n.popupNewUpdateUpper
                                       : l10n.popupAnnouncements.toUpperCase()),
                               backgroundColor: (isUpdate ? t.petrolTeal : t.signalCoral)
                                   .withValues(alpha: 0.12),
@@ -313,7 +313,7 @@ class _PopupAnnouncementDialogState extends State<PopupAnnouncementDialog> {
                               if (!isForced)
                                 Expanded(
                                   child: FolioTactileButton(
-                                    label: isUpdate ? "Daha Sonra" : l10n.close,
+                                    label: isUpdate ? l10n.updateLaterButton : l10n.close,
                                     height: 46,
                                     variant: FolioButtonVariant.outlineHairline,
                                     onPressed: () => Navigator.pop(context),

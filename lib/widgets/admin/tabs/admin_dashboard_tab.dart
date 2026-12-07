@@ -119,10 +119,10 @@ class AdminDashboardTab extends StatelessWidget {
             children: [
               _buildSmartQueueCard(
                 context,
-                label: 'Onay Bekleyen',
+                label: l10n.adminDashPendingApproval,
                 stream: FirebaseFirestore.instance
-                    .collection('verification_requests')
-                    .where('status', isEqualTo: 'pending')
+                    .collection('users')
+                    .where('verificationRequested', isEqualTo: true)
                     .snapshots(),
                 icon: Icons.verified_user_rounded,
                 color: Colors.orange,
@@ -130,7 +130,7 @@ class AdminDashboardTab extends StatelessWidget {
               ),
               _buildSmartQueueCard(
                 context,
-                label: 'Ödeme Talebi',
+                label: l10n.adminDashPayoutRequest,
                 stream: FirebaseFirestore.instance
                     .collection('withdrawal_requests')
                     .where('status', isEqualTo: 'pending')
@@ -141,10 +141,10 @@ class AdminDashboardTab extends StatelessWidget {
               ),
               _buildSmartQueueCard(
                 context,
-                label: 'Yazar Aboneliği',
+                label: l10n.writerSubscription,
                 stream: FirebaseFirestore.instance
-                    .collection('writer_subscriptions')
-                    .where('status', isEqualTo: 'pending')
+                    .collection('users')
+                    .where('subscriptionRequested', isEqualTo: true)
                     .snapshots(),
                 icon: Icons.workspace_premium_rounded,
                 color: Colors.purple,
@@ -152,9 +152,9 @@ class AdminDashboardTab extends StatelessWidget {
               ),
               _buildSmartQueueCard(
                 context,
-                label: 'Geri Bildirim',
+                label: l10n.feedbackTitle,
                 stream: FirebaseFirestore.instance
-                    .collection('feedbacks')
+                    .collection('user_feedback')
                     .limit(50)
                     .snapshots(),
                 icon: Icons.inbox_rounded,
@@ -163,7 +163,18 @@ class AdminDashboardTab extends StatelessWidget {
               ),
               _buildSmartQueueCard(
                 context,
-                label: 'Bildirim Kuyruğu',
+                label: l10n.report,
+                stream: FirebaseFirestore.instance
+                    .collection('reports')
+                    .where('status', isEqualTo: 'pending')
+                    .snapshots(),
+                icon: Icons.flag_rounded,
+                color: Colors.redAccent,
+                targetTabIndex: 13,
+              ),
+              _buildSmartQueueCard(
+                context,
+                label: l10n.adminDashNotifQueue,
                 stream: FirebaseFirestore.instance
                     .collection('notification_retry_queue')
                     .where('status', whereIn: ['pending', 'failed'])
@@ -176,7 +187,9 @@ class AdminDashboardTab extends StatelessWidget {
           const SizedBox(height: 20),
           StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
-                .collection('store_sales')
+                .collection('purchases')
+                .orderBy('createdAt', descending: true)
+                .limit(200)
                 .snapshots(),
             builder: (context, saleSnap) {
               double totalRevenue = 0;
@@ -184,7 +197,13 @@ class AdminDashboardTab extends StatelessWidget {
               if (saleSnap.hasData) {
                 for (var doc in saleSnap.data!.docs) {
                   final data = doc.data() as Map<String, dynamic>;
-                  totalRevenue += (data['priceTL'] as num?)?.toDouble() ?? 0;
+                  final explicitTL = (data['priceTL'] as num?)?.toDouble();
+                  if (explicitTL != null && explicitTL > 0) {
+                    totalRevenue += explicitTL;
+                  } else if (data['type'] == 'coins') {
+                    final coins = ((data['coinAmount'] ?? data['amount'] ?? 0) as num).toDouble();
+                    totalRevenue += coins * 3.0;
+                  }
                 }
                 totalTransactions = saleSnap.data!.docs.length;
               }
@@ -214,17 +233,17 @@ class AdminDashboardTab extends StatelessWidget {
                         childAspectRatio: 1.4,
                         children: [
                           AdminInfoCard(
-                              title: "GELİR",
+                              title: l10n.gelir,
                               value: "${totalRevenue.toStringAsFixed(0)} ₺",
                               color: Colors.green,
                               icon: Icons.trending_up),
                           AdminInfoCard(
-                              title: "GİDER",
+                              title: l10n.expenseHeader,
                               value: "${totalExpenses.toStringAsFixed(0)} ₺",
                               color: Colors.red,
                               icon: Icons.trending_down),
                           AdminInfoCard(
-                              title: "KÂR",
+                              title: l10n.netProfit,
                               value: "${netProfit.toStringAsFixed(0)} ₺",
                               color: Colors.blue,
                               icon: Icons.account_balance_wallet),
@@ -241,9 +260,8 @@ class AdminDashboardTab extends StatelessWidget {
                       const SizedBox(height: 16),
                       if (onRebuildDiscoveryFeeds != null)
                         AdminActionTile(
-                          title: "Keşfet ve Öneri Motorunu Güncelle",
-                          subtitle:
-                              "Alışkanlık skoru indekslerini ve dil bazlı ana akışı canlı olarak yeniler.",
+                          title: l10n.adminDashRefreshEngineTitle,
+                          subtitle: l10n.adminDashRefreshEngineDesc,
                           icon: Icons.auto_graph_rounded,
                           color: Colors.teal,
                           isLoading: isFixingData,
@@ -273,8 +291,7 @@ class AdminDashboardTab extends StatelessWidget {
                       ),
                       AdminActionTile(
                         title: l10n.kapsamliSistemOnarimi,
-                        subtitle:
-                            "Tüm hayalet verileri siler ve sayaçları gerçek verilere göre eşitler.",
+                        subtitle: l10n.deletesGhostDataAndSyncsCounters,
                         icon: Icons.health_and_safety,
                         color: Colors.green,
                         isLoading: isFixingData,
@@ -282,9 +299,8 @@ class AdminDashboardTab extends StatelessWidget {
                       ),
                       if (onRepairUserProfiles != null)
                         AdminActionTile(
-                          title: "Profil Onarımı (Auth Senkronizasyonu)",
-                          subtitle:
-                              "User_xxx kalan tüm kullanıcıların isimlerini Firebase Auth bilgileriyle eşleştirir.",
+                          title: l10n.adminDashRepairProfileTitle,
+                          subtitle: l10n.adminDashRepairProfileDesc,
                           icon: Icons.person_search,
                           color: Colors.deepPurple,
                           isLoading: isFixingData,

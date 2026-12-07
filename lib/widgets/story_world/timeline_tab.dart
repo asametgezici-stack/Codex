@@ -192,9 +192,13 @@ class _TimelineTabState extends State<TimelineTab> {
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
                 itemCount: docs.length,
                 onReorder: (oldIdx, newIdx) {
+                  if (widget.searchQuery.trim().isNotEmpty) return;
                   final list =
                       List<DocumentSnapshot>.from(snapshot.data!.docs);
                   if (oldIdx < newIdx) newIdx -= 1;
+                  if (oldIdx < 0 || oldIdx >= list.length || newIdx < 0 || newIdx > list.length) {
+                    return;
+                  }
                   final item = list.removeAt(oldIdx);
                   list.insert(newIdx, item);
                   _service.reorderTimeline(widget.storyId, list);
@@ -445,26 +449,34 @@ class _PremiumTimelineNode extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLeft = index % 2 == 0;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        // Left side
-        Expanded(
-          child: isLeft
-              ? _buildCardSection(context)
-              : _buildDateSection(),
-        ),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Left side
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: isLeft
+                  ? _buildCardSection(context)
+                  : _buildDateSection(),
+            ),
+          ),
 
-        // Timeline dot
-        _PulsingTimelineNode(isFirst: isFirst, isLast: isLast),
+          // Timeline dot
+          _PulsingTimelineNode(isFirst: isFirst, isLast: isLast),
 
-        // Right side
-        Expanded(
-          child: isLeft
-              ? _buildDateSection()
-              : _buildCardSection(context),
-        ),
-      ],
+          // Right side
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: isLeft
+                  ? _buildDateSection()
+                  : _buildCardSection(context),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

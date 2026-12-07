@@ -39,17 +39,26 @@ class _AdminSalesTabState extends State<AdminSalesTab> {
         Expanded(
           child: StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
-                .collection('store_sales')
-                .orderBy('timestamp', descending: true)
+                .collection('purchases')
+                .orderBy('createdAt', descending: true)
+                .limit(150)
                 .snapshots(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return const NotificationListSkeleton();
+              final q = _searchQuery.trim().toLowerCase();
               final filteredDocs = snapshot.data!.docs.where((doc) {
+                if (q.isEmpty) return true;
                 final data = doc.data() as Map<String, dynamic>;
-                final name = (data['userName'] ?? "").toString().toLowerCase();
-                final email = (data['userEmail'] ?? "").toString().toLowerCase();
-                return name.contains(_searchQuery.toLowerCase()) ||
-                    email.contains(_searchQuery.toLowerCase());
+                final fields = [
+                  data['userName'],
+                  data['userEmail'],
+                  data['userId'],
+                  data['productId'],
+                  data['storyTitle'],
+                  data['platform'],
+                  data['type'],
+                ].map((v) => (v ?? '').toString().toLowerCase());
+                return fields.any((f) => f.contains(q));
               }).toList();
               if (filteredDocs.isEmpty) return Center(child: Text(l10n.noRecordFound));
               return ListView.separated(
@@ -57,20 +66,47 @@ class _AdminSalesTabState extends State<AdminSalesTab> {
                 separatorBuilder: (c, i) => const Divider(),
                 itemBuilder: (context, index) {
                   final data = filteredDocs[index].data() as Map<String, dynamic>;
+                  final type = (data['type'] ?? 'coins').toString();
+                  final isStoryPurchase = type == 'full_purchase';
+                  final title = (data['storyTitle'] ??
+                          data['userName'] ??
+                          data['productId'] ??
+                          data['userId'] ??
+                          l10n.bilinmiyor)
+                      .toString();
+                  final platform = (data['platform'] ?? '').toString();
+                  final userLabel = (data['userEmail'] ?? data['userId'] ?? '').toString();
+                  final ts = (data['createdAt'] ?? data['timestamp']) as Timestamp?;
+                  final coins =
+                      ((data['coinAmount'] ?? data['amount'] ?? data['price'] ?? 0) as num)
+                          .toInt();
+                  final priceTL = (data['priceTL'] as num?)?.toDouble();
                   return ListTile(
-                    leading: const CircleAvatar(
-                        backgroundColor: Colors.green,
-                        child: Icon(Icons.shopping_cart, color: Colors.white)),
-                    title: Text(data['userName'] ?? "BİLİNMİYOR"),
-                    subtitle: Text("${data['userEmail']}\n${_formatDate(data['timestamp'])}"),
+                    leading: CircleAvatar(
+                        backgroundColor: isStoryPurchase ? Colors.indigo : Colors.green,
+                        child: Icon(
+                          isStoryPurchase ? Icons.menu_book_rounded : Icons.shopping_cart,
+                          color: Colors.white,
+                        )),
+                    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      "${platform.isNotEmpty ? '${platform.toUpperCase()} · ' : ''}$userLabel\n${_formatDate(ts)}",
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text("+${data['priceTL'] ?? 0} ${data['currencyCode'] ?? '₺'}",
-                            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
-                        Text("${data['coinAmount'] ?? 0} COIN",
-                            style: const TextStyle(color: Colors.orange, fontSize: 12)),
+                        if (priceTL != null && priceTL > 0)
+                          Text("+${priceTL.toStringAsFixed(0)} ${data['currencyCode'] ?? '₺'}",
+                              style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                        Text("$coins COIN",
+                            style: TextStyle(
+                              color: isStoryPurchase ? Colors.indigo : Colors.orange,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            )),
                       ],
                     ),
                   );

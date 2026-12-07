@@ -8,6 +8,19 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   static const String _prefsKey = 'codex_theme_mode';
   static ThemeMode initialMode = ThemeMode.system;
 
+  /// Preloads persisted [ThemeMode] before `runApp()` to eliminate launch theme flash.
+  static Future<void> preload() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefsKey);
+      if (saved != null) {
+        initialMode = _decode(saved);
+      }
+    } catch (_) {
+      // Ignore SharedPreferences errors safely
+    }
+  }
+
   @override
   ThemeMode build() {
     _hydrateFromPrefs();

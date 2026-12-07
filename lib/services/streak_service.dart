@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
@@ -104,44 +105,18 @@ class StreakService {
     }
   }
 
-  /// Rescue a frozen streak using coins
+  /// Rescue a frozen streak using coins (server-validated Cloud Function)
   Future<bool> rescueStreak({int coinCost = 10}) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return false;
 
     try {
-      return await _firestore.runTransaction((tx) async {
-        final userRef = _firestore.collection('users').doc(uid);
-        final userDoc = await tx.get(userRef);
-        if (!userDoc.exists) return false;
-
-        final data = userDoc.data()!;
-        final coins = (data['codexCoins'] as num?)?.toInt() ?? 0;
-        if (coins < coinCost) return false;
-
-        final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
-        final currentStreak = (stats['streak'] as num?)?.toInt() ?? 0;
-
-        // Deduct coins and restore streak
-        tx.update(userRef, {
-          'codexCoins': coins - coinCost,
-          'stats.streak': currentStreak,
-          'stats.last_write_date': _dateKey(DateTime.now()),
-          'stats.streak_rescued': FieldValue.increment(1),
-        });
-
-        // Record the rescue day
-        final today = _dateKey(DateTime.now());
-        final dayRef = userRef.collection('writing_days').doc(today);
-        tx.set(dayRef, {
-          'date': today,
-          'words': 0,
-          'rescued': true,
-          'createdAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-
-        return true;
-      });
+      final today = _dateKey(DateTime.now());
+      final res = await FirebaseFunctions.instance
+          .httpsCallable('rescueWritingStreak')
+          .call({'dateKey': today});
+      final data = res.data as Map?;
+      return data?['success'] == true;
     } catch (e) {
       debugPrint('StreakService rescueStreak error: $e');
       return false;

@@ -73,7 +73,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
           if (e.code == 'wrong-password') {
             _errorMessage = l10n.wrongPassword; // Ensure this key exists or use fallback
           } else {
-            _errorMessage = e.message ?? l10n.error("Hata oluştu");
+            _errorMessage = e.message ?? l10n.error(e.code);
           }
         });
       }

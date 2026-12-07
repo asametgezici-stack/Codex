@@ -12,6 +12,7 @@ import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/writer/cover_picker.dart';
 import '../widgets/writer/story_settings_section.dart';
 import '../widgets/writer/tag_and_character_input.dart';
+import '../services/user_session_stream.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreateStoryScreen extends ConsumerStatefulWidget {
@@ -41,10 +42,17 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   String? _copyrightType;
   String? _storyLanguage; // Null initially to enforce selection
 
+  bool get _isAdmin {
+    final u = UserSessionStream.instance.latestData;
+    return u?['isAdmin'] == true || u?['role'] == 'admin';
+  }
+
   String _storyFormat = 'text'; // 'text', 'audio', or 'interactive'
   bool _isFanfic = false;
   String? _originalStoryId;
   String? _originalStoryTitle;
+  bool _schedulePublish = false;
+  DateTime? _scheduledPublishAt;
 
   bool get _canCreate =>
       _copyrightAccepted &&
@@ -98,6 +106,55 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
         _charactersController.clear();
       });
     }
+  }
+
+  String _formatScheduleDateTime(DateTime dt) {
+    final d = dt.day.toString().padLeft(2, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final h = dt.hour.toString().padLeft(2, '0');
+    final min = dt.minute.toString().padLeft(2, '0');
+    return '$d.$m.${dt.year} $h:$min';
+  }
+
+  Future<void> _pickScheduleDateTime() async {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final initial = (_scheduledPublishAt != null &&
+            _scheduledPublishAt!.isAfter(now))
+        ? _scheduledPublishAt!
+        : now.add(const Duration(days: 1));
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (pickedDate == null || !mounted) return;
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+    );
+    if (pickedTime == null || !mounted) return;
+    final selected = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+    if (!selected.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.studioScheduleMustBeFuture),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _schedulePublish = true;
+      _scheduledPublishAt = selected;
+    });
   }
 
   void _showCategoryPicker(AppLocalizations l10n) {
@@ -239,13 +296,11 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
       },
     ];
 
-    final bool isTr = l10n.localeName == 'tr';
     final List<String> missingFields = [
-      if (_titleController.text.trim().isEmpty) isTr ? 'Başlık' : 'Title',
-      if (_storyLanguage == null) isTr ? 'Dil' : 'Language',
-      if (_selectedCategories.isEmpty) isTr ? 'Kategori' : 'Category',
-      if (!_copyrightAccepted)
-        isTr ? 'Telif Onayı' : 'Copyright Confirmation',
+      if (_titleController.text.trim().isEmpty) l10n.editorPicksTitleLabel,
+      if (_storyLanguage == null) l10n.dilLanguage,
+      if (_selectedCategories.isEmpty) l10n.kategori,
+      if (!_copyrightAccepted) l10n.webFieldCopyrightAccept,
     ];
 
     return Scaffold(
@@ -307,6 +362,17 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 : FolioButtonVariant.tonalSurface,
             onPressed: _canCreate
                 ? () {
+                    if (_schedulePublish &&
+                        (_scheduledPublishAt == null ||
+                            !_scheduledPublishAt!.isAfter(DateTime.now()))) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(l10n.studioScheduleMustBeFuture),
+                          backgroundColor: Colors.redAccent,
+                        ),
+                      );
+                      return;
+                    }
                     Navigator.pop(context, {
                       "title": _titleController.text,
                       "summary": _summaryController.text,
@@ -316,8 +382,8 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                       "targetAudience": _targetAudience,
                       "isMature": _isMature,
                       "isLocalImage": _selectedImage != null,
-                      "isOriginal": _isOriginal,
-                      "freeChapters": _freeChapters,
+                      "isOriginal": _isAdmin ? _isOriginal : false,
+                      "freeChapters": _freeChapters.clamp(0, 50),
                       "copyright": _copyrightType ?? 'allRightsReserved',
                       "mainCharacters": _mainCharacters,
                       "language": _storyLanguage ?? 'tr',
@@ -325,15 +391,17 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                       "storyFormat": _storyFormat,
                       "isFanfic": _isFanfic,
                       "originalStoryId": _originalStoryId,
+                      "isScheduled":
+                          _schedulePublish && _scheduledPublishAt != null,
+                      if (_schedulePublish && _scheduledPublishAt != null)
+                        "scheduledPublishAt": _scheduledPublishAt,
                     });
                   }
                 : () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          isTr
-                              ? 'Eksik alanlar: ${missingFields.join(", ")}'
-                              : 'Missing fields: ${missingFields.join(", ")}',
+                          l10n.missingFieldsListMsg(missingFields.join(", ")),
                         ),
                         backgroundColor: t.signalCoral,
                       ),
@@ -362,6 +430,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                   isOriginal: _isOriginal,
                   isMature: _isMature,
                   freeChapters: _freeChapters,
+                  canEditOriginal: _isAdmin,
                   primaryColor: t.signalCoral,
                   onOriginalChanged: (v) => setState(() => _isOriginal = v),
                   onMatureChanged: (v) => setState(() => _isMature = v),
@@ -398,6 +467,8 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                   onDelete: (v) => setState(() => _tags.remove(v)),
                   isTag: true,
                 ),
+                const SizedBox(height: 24),
+                _buildPublishScheduleSection(l10n),
                 const SizedBox(height: 24),
                 Divider(thickness: FolioMetrics.hairline, color: t.borderSubtle),
                 const SizedBox(height: 16),
@@ -441,9 +512,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            isTr
-                                ? 'Devam etmek için: ${missingFields.join(" · ")}'
-                                : 'Required: ${missingFields.join(" · ")}',
+                            l10n.webMissingFieldsToContinue(missingFields.join(" · ")),
                             style: FolioTypography.mono(
                               fontSize: 11.5,
                               color: t.signalCoral,
@@ -501,7 +570,6 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   Widget _buildTitleAndSummary(AppLocalizations l10n) {
     final l10n = AppLocalizations.of(context)!;
     final t = context.folio;
-    final isTr = Localizations.localeOf(context).languageCode == 'tr';
     return FolioBentoCard(
       padding: const EdgeInsets.all(16),
       borderRadius: FolioMetrics.outerRadius,
@@ -683,9 +751,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  isTr
-                      ? 'Tanıtım yazısı en fazla 500 karakter olabilir.'
-                      : 'Story intro is limited to 500 characters.',
+                  l10n.storyIntroMax500,
                   style: FolioTypography.body(
                     fontSize: 12,
                     color: t.inkMuted,
@@ -879,7 +945,7 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
                 formatKey: 'interactive',
                 icon: Icons.call_split_rounded,
                 title: l10n.formatInteractive,
-                subtitle: "${l10n.interactiveStoryDesc.substring(0, 15)}...",
+                subtitle: l10n.webBranchingFictionUpper,
               ),
             ],
           ),
@@ -1020,6 +1086,199 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  Widget _buildPublishScheduleSection(AppLocalizations l10n) {
+    final t = context.folio;
+    const amber = Color(0xFFD97706);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(l10n.studioScheduleTitle),
+        FolioBentoCard(
+          backgroundColor:
+              _schedulePublish ? amber.withValues(alpha: 0.08) : t.surfaceCard,
+          borderColor:
+              _schedulePublish ? amber.withValues(alpha: 0.45) : t.borderSubtle,
+          borderRadius: FolioMetrics.outerRadius,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() {
+                        _schedulePublish = false;
+                      }),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: !_schedulePublish
+                              ? t.contrastBlock
+                              : t.surfaceElevated,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: !_schedulePublish
+                                ? t.contrastBlock
+                                : t.borderSubtle,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.edit_note_rounded,
+                              size: 16,
+                              color: !_schedulePublish
+                                  ? t.contrastInk
+                                  : t.inkSecondary,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                l10n.studioPublishOptionDraft,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FolioTypography.body(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: !_schedulePublish
+                                      ? t.contrastInk
+                                      : t.inkSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _schedulePublish = true;
+                          _scheduledPublishAt ??= DateTime.now()
+                              .add(const Duration(days: 1))
+                              .copyWith(hour: 18, minute: 0, second: 0);
+                        });
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: _schedulePublish ? amber : t.surfaceElevated,
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: _schedulePublish ? amber : t.borderSubtle,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.schedule_send_rounded,
+                              size: 16,
+                              color: _schedulePublish
+                                  ? Colors.white
+                                  : t.inkSecondary,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                l10n.studioPublishOptionSchedule,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: FolioTypography.body(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _schedulePublish
+                                      ? Colors.white
+                                      : t.inkSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_schedulePublish) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.studioScheduleDesc,
+                  style: FolioTypography.body(
+                    fontSize: 12,
+                    color: t.inkSecondary,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                InkWell(
+                  onTap: _pickScheduleDateTime,
+                  borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: t.surfaceCard,
+                      borderRadius:
+                          BorderRadius.circular(FolioMetrics.midRadius),
+                      border: Border.all(color: amber.withValues(alpha: 0.45)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.event_available_rounded,
+                            size: 18, color: amber),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.studioScheduleDateTimeLabel,
+                                style: FolioTypography.mono(
+                                  fontSize: 10,
+                                  color: t.inkMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _scheduledPublishAt != null
+                                    ? _formatScheduleDateTime(
+                                        _scheduledPublishAt!)
+                                    : l10n.studioSchedulePublish,
+                                style: FolioTypography.display(
+                                  fontSize: 14,
+                                  color: t.inkPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.edit_calendar_rounded,
+                            size: 18, color: amber),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 

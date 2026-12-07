@@ -280,12 +280,17 @@ class ScriptEditorPanelState extends State<ScriptEditorPanel> with SingleTickerP
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                '${_textController.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length} kelime',
+                l10n.wordCountKelime(
+                  _textController.text
+                      .split(RegExp(r'\s+'))
+                      .where((w) => w.isNotEmpty)
+                      .length,
+                ),
                 style: GoogleFonts.poppins(color: Colors.white38, fontSize: 12),
               ),
               const SizedBox(width: 16),
               Text(
-                '${_paragraphs.length} paragraf',
+                '${_paragraphs.length} ${l10n.paragraph.toLowerCase()}',
                 style: GoogleFonts.poppins(color: Colors.white38, fontSize: 12),
               ),
             ],

@@ -1,3 +1,4 @@
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,6 +24,7 @@ class AdminUsersTab extends StatefulWidget {
 }
 
 class _AdminUsersTabState extends State<AdminUsersTab> {
+  AppLocalizations get l10n => AppLocalizations.of(context)!;
   final AdminService _adminService = AdminService();
   final TextEditingController _searchController = TextEditingController();
 
@@ -50,7 +52,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     final currentJoinIndex = data['joinIndex'];
     final bool isPinned = data['joinIndexPinned'] == true;
-    final userName = data['name'] ?? data['username'] ?? 'Kullanıcı';
+    final userName = data['name'] ?? data['username'] ?? l10n.user;
 
     final rankController = TextEditingController(
       text: currentJoinIndex != null ? currentJoinIndex.toString() : '',
@@ -78,7 +80,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Öncü Sırası Düzenle',
+                      l10n.adminUsersEditPioneerTitle,
                       style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
                     Text(
@@ -95,7 +97,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Kayıt Sırası (joinIndex):',
+                l10n.adminUsersJoinIndexColon,
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
               ),
               const SizedBox(height: 8),
@@ -104,19 +106,19 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                 keyboardType: TextInputType.number,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Örn: 3',
+                  hintText: l10n.adminUsersRankExample,
                   prefixIcon: const Icon(Icons.numbers_rounded, color: Colors.orange),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  helperText: 'İlk 1000 sıradaki kullanıcılara "Öncü" rozeti verilir.',
+                  helperText: l10n.adminUsersPioneerBadgeHelper,
                 ),
               ),
               const SizedBox(height: 16),
               CheckboxListTile(
                 value: shouldPin,
-                title: const Text('Bu Sırayı Sabitle / Kilitle (Pin)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                subtitle: const Text(
-                  'Toplu sıralama yeniden hesaplandığında bu kullanıcının sırası değişmez.',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                title: Text(l10n.adminUsersPinRankTitle, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                subtitle: Text(
+                  l10n.adminUsersPinRankDesc,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey),
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
@@ -130,14 +132,14 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('İptal'),
+              child: Text(l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () async {
                 final int? newRank = int.tryParse(rankController.text.trim());
                 if (newRank == null || newRank < 1) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Geçerli bir pozitif sayı giriniz.')),
+                    SnackBar(content: Text(l10n.adminUsersEnterValidPositive)),
                   );
                   return;
                 }
@@ -153,7 +155,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                   if (mounted) {
                     messenger.showSnackBar(
                       SnackBar(
-                        content: Text('✅ $userName için Öncü sırası #$newRank olarak güncellendi.'),
+                        content: Text(l10n.adminUsersRankUpdatedMsg(userName.toString(), newRank.toString())),
                         backgroundColor: Colors.green,
                       ),
                     );
@@ -161,7 +163,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                 } catch (e) {
                   if (mounted) {
                     messenger.showSnackBar(
-                      SnackBar(content: Text('Hata: $e'), backgroundColor: Colors.red),
+                      SnackBar(content: Text(l10n.hataE1(e)), backgroundColor: Colors.red),
                     );
                   }
                 } finally {
@@ -173,7 +175,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('Kaydet & Uygula'),
+              child: Text(l10n.adminUsersSaveApplyBtn),
             ),
           ],
         ),
@@ -186,21 +188,21 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Row(
-          children: const [
-            Icon(Icons.auto_awesome, color: Colors.amber),
-            SizedBox(width: 8),
-            Text('Akıllı Kronolojik Sıralama'),
+          children: [
+            const Icon(Icons.auto_awesome, color: Colors.amber),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.adminUsersSmartChronoTitle)),
           ],
         ),
-        content: const Text(
-          'Bu işlem tüm kullanıcıların en eski kayıt tarihlerini (createdAt, joinedAt, en eski hikaye tarihleri) tarar ve en eskiden en yeniye doğru 1-1000 arası Öncü rozetlerini ve tüm kayıt sıralarını kesin kronolojik olarak günceller.\n\nSabitlenmiş (pinned) kullanıcıların sıraları korunur.\n\nDevam etmek istiyor musunuz?',
+        content: Text(
+          l10n.adminUsersSmartChronoDesc,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
-            child: const Text('Sıralamayı Başlat'),
+            child: Text(l10n.adminUsersStartRankingBtn),
           ),
         ],
       ),
@@ -214,7 +216,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ $totalRanked kullanıcı başarıyla kronolojik olarak sıralandı.'),
+            content: Text(l10n.adminUsersRankedSuccess(totalRanked.toString())),
             backgroundColor: Colors.green,
           ),
         );
@@ -222,7 +224,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sıralama hatası: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.adminUsersRankingError(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -241,7 +243,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ $repairedCount kullanıcı profili ve kayıt sıraları onarıldı.'),
+            content: Text(l10n.adminUsersRepairedSuccess(repairedCount.toString())),
             backgroundColor: Colors.green,
           ),
         );
@@ -249,7 +251,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Onarım hatası: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.adminUsersRepairError(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -259,11 +261,11 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
 
   Future<void> _deleteSingleUser(DocumentSnapshot doc) async {
     final data = doc.data() as Map<String, dynamic>;
-    final name = (data['name'] as String?)?.trim() ?? 'Kullanıcı';
+    final name = (data['name'] as String?)?.trim() ?? l10n.user;
     final role = data['role'] as String?;
     if (role == 'admin') {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Yönetici hesapları silinemez.'), backgroundColor: Colors.red),
+        SnackBar(content: Text(l10n.adminUsersCannotDeleteAdmin), backgroundColor: Colors.red),
       );
       return;
     }
@@ -271,14 +273,14 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Kullanıcıyı Sil'),
-        content: Text('$name adlı hesabı veritabanından tamamen silmek istediğinize emin misiniz?'),
+        title: Text(l10n.adminUsersDeleteUserTitle),
+        content: Text(l10n.adminUsersDeleteUserConfirm(name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
-            child: const Text('Evet, Sil'),
+            child: Text(l10n.yesDelete),
           ),
         ],
       ),
@@ -291,13 +293,13 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
       await _adminService.deleteUser(doc.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('✅ $name hesabı silindi.'), backgroundColor: Colors.green),
+          SnackBar(content: Text(l10n.adminUsersDeletedSuccess(name)), backgroundColor: Colors.green),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Silme hatası: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.adminUsersDeleteError(e.toString())), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -331,7 +333,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
           final jIndex = data['joinIndex'];
           if (jIndex is int && jIndex > 0 && jIndex <= 1000) pioneersCount++;
           if (data['joinIndexPinned'] == true) pinnedCount++;
-          if (data['role'] == 'admin') adminsCount++;
+          if (data['role'] == 'admin' || data['isAdmin'] == true) adminsCount++;
         }
 
         // Filtreleme ve Arama
@@ -405,7 +407,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                               Icon(Icons.person_search_rounded, size: 64, color: isDark ? Colors.white24 : Colors.black26),
                               const SizedBox(height: 12),
                               Text(
-                                'Aramanıza uygun kullanıcı bulunamadı.',
+                                l10n.adminUsersNoSearchMatch,
                                 style: GoogleFonts.outfit(color: isDark ? Colors.white54 : Colors.black54),
                               ),
                             ],
@@ -425,19 +427,19 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
             if (_isLoading)
               Container(
                 color: Colors.black.withValues(alpha: 0.5),
-                child: const Center(
+                child: Center(
                   child: Card(
-                    color: Color(0xFF1B1B26),
+                    color: const Color(0xFF1B1B26),
                     child: Padding(
-                      padding: EdgeInsets.all(24.0),
+                      padding: const EdgeInsets.all(24.0),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(color: Colors.orange),
-                          SizedBox(height: 16),
+                          const CircularProgressIndicator(color: Colors.orange),
+                          const SizedBox(height: 16),
                           Text(
-                            'Kullanıcılar & Öncü Sıralamaları Hesaplanıyor...',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            l10n.adminUsersCalculatingRanks,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -467,7 +469,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'KULLANICILAR & ÖNCÜ ROZETİ',
+                  l10n.adminUsersHeaderUpper,
                   style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: 0.8),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -477,7 +479,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Kayıt sırası (joinIndex), Öncü rozeti (1-1000) ve kullanıcı profillerini canlı yönetin.',
+            l10n.adminUsersHeaderDesc,
             style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : Colors.black54),
           ),
           const SizedBox(height: 12),
@@ -488,7 +490,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
               ElevatedButton.icon(
                 onPressed: _isLoading ? null : _runSmartChronologicalRanking,
                 icon: const Icon(Icons.auto_awesome, size: 16),
-                label: const Text('Akıllı Kronolojik Sıralama'),
+                label: Text(l10n.adminUsersSmartChronoTitle),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber.shade700,
                   foregroundColor: Colors.white,
@@ -500,7 +502,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
               ElevatedButton.icon(
                 onPressed: _isLoading ? null : _runFullProfileRepair,
                 icon: const Icon(Icons.build_rounded, size: 16),
-                label: const Text('Tüm Profilleri Onar'),
+                label: Text(l10n.adminUsersRepairAllBtn),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.deepPurpleAccent,
                   foregroundColor: Colors.white,
@@ -517,13 +519,13 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildMiniKpi('TOPLAM ÜYE', '$total', Icons.groups_rounded, Colors.blue, isDark),
+                _buildMiniKpi(l10n.adminUsersKpiTotalUpper, '$total', Icons.groups_rounded, Colors.blue, isDark),
                 const SizedBox(width: 8),
-                _buildMiniKpi('ÖNCÜ (#1 - #1000)', '$pioneers', Icons.stars_rounded, Colors.amber, isDark),
+                _buildMiniKpi(l10n.adminUsersKpiPioneerUpper, '$pioneers', Icons.stars_rounded, Colors.amber, isDark),
                 const SizedBox(width: 8),
-                _buildMiniKpi('SABİTLENMİŞ SIRA', '$pinned', Icons.push_pin_rounded, Colors.purpleAccent, isDark),
+                _buildMiniKpi(l10n.adminUsersKpiPinnedUpper, '$pinned', Icons.push_pin_rounded, Colors.purpleAccent, isDark),
                 const SizedBox(width: 8),
-                _buildMiniKpi('YÖNETİCİ', '$admins', Icons.admin_panel_settings_rounded, Colors.redAccent, isDark),
+                _buildMiniKpi(l10n.adminUsersKpiAdminUpper, '$admins', Icons.admin_panel_settings_rounded, Colors.redAccent, isDark),
               ],
             ),
           ),
@@ -568,7 +570,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
             controller: _searchController,
             onChanged: (v) => setState(() => _searchQuery = v.trim()),
             decoration: InputDecoration(
-              hintText: 'İsim, @kullanıcıAdı, e-posta veya kayıt sırası ara (örn: #3, ahmet)...',
+              hintText: l10n.adminUsersSearchHint,
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -598,15 +600,15 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildFilterChip('Tümü', 'all', isDark),
+                _buildFilterChip(l10n.all, 'all', isDark),
                 const SizedBox(width: 6),
-                _buildFilterChip('🌟 Öncüler (1-1000)', 'pioneers', isDark),
+                _buildFilterChip(l10n.adminUsersFilterPioneers, 'pioneers', isDark),
                 const SizedBox(width: 6),
-                _buildFilterChip('Normal (1001+)', 'regular', isDark),
+                _buildFilterChip(l10n.adminUsersFilterRegular, 'regular', isDark),
                 const SizedBox(width: 6),
-                _buildFilterChip('👑 Yöneticiler', 'admins', isDark),
+                _buildFilterChip(l10n.adminUsersFilterAdmins, 'admins', isDark),
                 const SizedBox(width: 6),
-                _buildFilterChip('📌 Sabitlenmişler', 'pinned', isDark),
+                _buildFilterChip(l10n.adminUsersFilterPinned, 'pinned', isDark),
               ],
             ),
           ),
@@ -630,7 +632,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
 
   Widget _buildUserTile(DocumentSnapshot doc, bool isDark) {
     final data = doc.data() as Map<String, dynamic>;
-    final name = (data['name'] as String?)?.trim() ?? 'Okur';
+    final name = (data['name'] as String?)?.trim() ?? l10n.okur;
     final username = (data['username'] as String?)?.trim() ?? '';
     final email = (data['email'] as String?)?.trim() ?? '';
     final profilePic = (data['profilePic'] as String?)?.trim() ?? '';
@@ -706,7 +708,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                       ],
                     ),
                     Text(
-                      isPioneer ? 'Öncü' : (joinIndex != null ? 'Normal' : 'Sırasız'),
+                      isPioneer ? l10n.pioneerBadge : (joinIndex != null ? l10n.adminUsersRankRegular : l10n.adminUsersUnranked),
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
@@ -747,7 +749,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                               color: Colors.redAccent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text('ADMIN', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, color: Colors.redAccent)),
+                            child: Text(l10n.adminUsersKpiAdminUpper, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, color: Colors.redAccent)),
                           ),
                         ],
                         if (isPinned) ...[
@@ -758,12 +760,12 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                               color: Colors.purpleAccent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.push_pin_rounded, size: 9, color: Colors.purpleAccent),
-                                SizedBox(width: 2),
-                                Text('SABİT', style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.purpleAccent)),
+                                const Icon(Icons.push_pin_rounded, size: 9, color: Colors.purpleAccent),
+                                const SizedBox(width: 2),
+                                Text(l10n.adminUsersPinnedBadgeUpper, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.bold, color: Colors.purpleAccent)),
                               ],
                             ),
                           ),
@@ -785,7 +787,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                         ],
                         Expanded(
                           child: Text(
-                            email.isNotEmpty ? email : 'E-posta Yok (${doc.id.length > 8 ? '${doc.id.substring(0, 8)}...' : doc.id})',
+                            email.isNotEmpty ? email : l10n.adminUsersNoEmailId(doc.id.length > 8 ? '${doc.id.substring(0, 8)}...' : doc.id),
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 11, color: isDark ? Colors.white38 : Colors.black45),
                           ),
@@ -822,7 +824,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                   OutlinedButton.icon(
                     onPressed: () => _editUserRank(doc),
                     icon: const Icon(Icons.edit_rounded, size: 12),
-                    label: const Text('Sıra Düzenle'),
+                    label: Text(l10n.adminUsersEditRankBtn),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.orange,
                       side: const BorderSide(color: Colors.orange),
@@ -836,21 +838,21 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                   IconButton(
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Profili Görüntüle',
+                    tooltip: l10n.profiliGoruntule,
                     onPressed: () => _navigateToUserProfile(doc.id),
                   ),
                   if (widget.onShowNotification != null)
                     IconButton(
                       icon: const Icon(Icons.send_rounded, size: 16),
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Özel Bildirim Gönder',
+                      tooltip: l10n.adminUsersSendPrivateNotifTooltip,
                       onPressed: () => widget.onShowNotification!(doc.id, name),
                     ),
                   if (role != 'admin' && !isPinned)
                     IconButton(
                       icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent),
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Kullanıcıyı Sil',
+                      tooltip: l10n.adminUsersDeleteUserTitle,
                       onPressed: () => _deleteSingleUser(doc),
                     ),
                 ],

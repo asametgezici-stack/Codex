@@ -32,17 +32,31 @@ class WrappedService {
           .collection('library')
           .get();
 
-      // Count stories read this year
+      // Count stories read this year & explicitly saved library books separately
       int storiesRead = 0;
       int chaptersRead = 0;
-      
+      int savedBooksCount = 0;
+      final Map<String, int> authorReadCounts = {};
+
       for (final doc in librarySnap.docs) {
         final data = doc.data();
-        final lastReadAt = data['lastReadAt'] as Timestamp?;
-        if (lastReadAt != null && lastReadAt.toDate().year == targetYear) {
+        final isSaved = data['isSaved'] == true ||
+            (data['isSaved'] != false && data['addedAt'] != null);
+        if (isSaved) savedBooksCount++;
+
+        final readChapters = (data['readChapters'] as List?) ?? const [];
+        final lastReadAt =
+            (data['lastReadAt'] ?? data['updatedAt']) as Timestamp?;
+        final wasRead = readChapters.isNotEmpty ||
+            data['lastChapterId'] != null ||
+            lastReadAt != null;
+        if (wasRead && (lastReadAt == null || lastReadAt.toDate().year == targetYear)) {
           storiesRead++;
-          final readChapters = (data['readChapters'] as List?)?.length ?? 0;
-          chaptersRead += readChapters;
+          chaptersRead += readChapters.isNotEmpty ? readChapters.length : 1;
+          final aid = (data['authorId'] ?? '').toString().trim();
+          if (aid.isNotEmpty && aid != 'codex_library_official') {
+            authorReadCounts[aid] = (authorReadCounts[aid] ?? 0) + 1;
+          }
         }
       }
 
@@ -58,9 +72,10 @@ class WrappedService {
         }
       });
 
-      // 4. Calculate reading time
-      final totalReadMinutes = ((stats['total_read_minutes'] as num?) ?? 0).toDouble();
-      final totalReadHours = (totalReadMinutes / 60).round();
+      // 4. Calculate clean integer reading time (zero floating-point drift)
+      final totalReadMinutes =
+          ((stats['total_read_minutes'] as num?) ?? 0).toDouble().round().clamp(0, 10000000);
+      final totalReadHours = (totalReadMinutes / 60).floor();
 
       // 5. Calculate words read
       final wordsRead = ((stats['words'] as num?) ?? 0).toInt();
@@ -72,21 +87,32 @@ class WrappedService {
       final percentile = await _calculatePercentile(uid, wordsRead);
 
       // 8. Get streak info
-      final maxStreak = ((stats['max_streak'] as num?) ?? 0).toInt();
+      final maxStreak = ((stats['max_streak'] as num?) ?? (stats['streak'] as num?) ?? 0).toInt();
       final currentStreak = ((stats['streak'] as num?) ?? 0).toInt();
 
-      // 9. Get most read author
-      // We'll get this from the library stories
+      // 9. Resolve most-read author name from real reading history
       String? topAuthor;
+      if (authorReadCounts.isNotEmpty) {
+        final sortedAuthors = authorReadCounts.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+        final topAuthorId = sortedAuthors.first.key;
+        try {
+          final aDoc = await _firestore.collection('user_stats').doc(topAuthorId).get();
+          final resolved = (aDoc.data()?['name'] ?? aDoc.data()?['username'] ?? '').toString().trim();
+          if (resolved.isNotEmpty) topAuthor = resolved;
+        } catch (_) {}
+      }
 
       return WrappedData(
         year: targetYear,
         storiesRead: storiesRead,
         chaptersRead: chaptersRead,
+        savedBooksCount: savedBooksCount,
+        totalReadMinutes: totalReadMinutes,
         totalReadHours: totalReadHours,
         wordsRead: wordsRead,
         writtenWords: writtenWords,
-        topGenre: topGenre ?? 'Keşfetmeye devam!',
+        topGenre: topGenre ?? '',
         topAuthor: topAuthor,
         percentile: percentile,
         maxStreak: maxStreak,
@@ -137,6 +163,8 @@ class WrappedData {
   final int year;
   final int storiesRead;
   final int chaptersRead;
+  final int savedBooksCount;
+  final int totalReadMinutes;
   final int totalReadHours;
   final int wordsRead;
   final int writtenWords;
@@ -151,6 +179,8 @@ class WrappedData {
     required this.year,
     required this.storiesRead,
     required this.chaptersRead,
+    this.savedBooksCount = 0,
+    this.totalReadMinutes = 0,
     required this.totalReadHours,
     required this.wordsRead,
     required this.writtenWords,
@@ -161,6 +191,14 @@ class WrappedData {
     required this.currentStreak,
     required this.genreBreakdown,
   });
+
+  String get formattedReadDuration {
+    final hrs = totalReadMinutes ~/ 60;
+    final mins = totalReadMinutes % 60;
+    if (hrs <= 0) return '$totalReadMinutes dk';
+    if (mins == 0) return '$hrs sa';
+    return '$hrs sa $mins dk';
+  }
 
   List<WrappedCard> toCards(AppLocalizations l10n) {
     return [
@@ -173,14 +211,14 @@ class WrappedData {
       ),
       WrappedCard(
         title: l10n.wrappedTopGenre,
-        value: topGenre,
+        value: topGenre.isEmpty ? l10n.wrappedKeepExploring : topGenre,
         subtitle: l10n.wrappedTopGenreDesc,
         gradient: ['#f093fb', '#f5576c'],
         emoji: '💜',
       ),
       WrappedCard(
         title: l10n.wrappedTotalReadTime,
-        value: '$totalReadHours',
+        value: formattedReadDuration,
         subtitle: l10n.wrappedReadHoursDesc,
         gradient: ['#4facfe', '#00f2fe'],
         emoji: '⏳',

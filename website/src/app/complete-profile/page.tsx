@@ -1,656 +1,904 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   EmailAuthProvider,
   linkWithCredential,
   updateProfile,
 } from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import {
-  collection,
-  deleteField,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  serverTimestamp,
-  setDoc,
-  where,
-} from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import {
+  AlertCircle,
+  ArrowRight,
   AtSign,
   Calendar,
-  CheckCircle2,
-  LocateFixed,
+  Camera,
+  Check,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Loader2,
   Lock,
+  LogOut,
   MapPin,
   Sparkles,
   User as UserIcon,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useI18n } from "@/components/LocaleProvider";
+import { AppVersionBadge } from "@/components/AppVersionBadge";
 import { SafeImg } from "@/components/SafeImg";
-import {
-  baseUserStats,
-  calculateAgeFromBirthDate,
-  formatEmailToName,
-  generateKeywords,
-  isAgeAtLeast13,
-  normalizeUsernameSlug,
-} from "@/lib/auth-helpers";
-import { db, functions } from "@/lib/firebase-client";
+import { db } from "@/lib/firebase-client";
 import { uploadCompressedWebImage } from "@/lib/image-compression";
+import {
+  calculateAgeFromBirthDate,
+  computePasswordStrength,
+  formatFirebaseAuthError,
+  generateKeywords,
+  getMaxBirthDateIsoFor13Plus,
+  isAgeAtLeast13,
+} from "@/lib/auth-helpers";
+import {
+  checkUsernameAvailability,
+  claimUniqueUsername,
+  normalizeCanonicalUsernameSlug,
+  validateUsernameFormat,
+} from "@/lib/username-service";
 
 export default function CompleteProfilePage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
-  const { t, locale } = useI18n();
+  const { user, loading: authLoading, signOutUser } = useAuth();
+  const { t } = useI18n();
 
+  const [initialLoading, setInitialLoading] = useState(true);
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
-  const [location, setLocation] = useState("");
-  const [gender, setGender] = useState("");
+  const [gender, setGender] = useState("Belirtmek İstemiyorum");
   const [birthDate, setBirthDate] = useState("");
+  const [location, setLocation] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
-  const [needsPassword, setNeedsPassword] = useState(false);
+
+  // Optional password linking for Google / Apple users
+  const [canLinkPassword, setCanLinkPassword] = useState(false);
+  const [showPasswordAccordion, setShowPasswordAccordion] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [loadedUid, setLoadedUid] = useState<string | null>(null);
-  const [gettingLoc, setGettingLoc] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [statusMsg, setStatusMsg] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Live username availability
+  const [usernameStatus, setUsernameStatus] = useState<
+    "idle" | "checking" | "available" | "taken" | "reserved" | "invalid"
+  >("idle");
+  const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const usernameCheckReqId = useRef(0);
+  const hydratedRef = useRef(false);
+
+  const maxBirthDate = useMemo(() => getMaxBirthDateIsoFor13Plus(), []);
+  const passwordStrength = useMemo(
+    () => computePasswordStrength(password),
+    [password]
+  );
+
+  // Redirect unauthenticated visitors to /login
   useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
 
-    const hasPasswordProvider = user.providerData.some(
-      (p) => p.providerId === "password"
-    );
-    const isSocial = user.providerData.some(
-      (p) => p.providerId === "google.com" || p.providerId === "apple.com"
-    );
+  // Hydrate existing profile fields once before revealing editable form
+  useEffect(() => {
+    if (!user || hydratedRef.current) return;
+    let active = true;
 
-    Promise.all([
-      getDoc(doc(db, "users", user.uid)).catch(() => null),
-      getDoc(doc(db, "users", user.uid, "private", "account")).catch(() => null),
-    ]).then(([uSnap, pSnap]) => {
-      if (cancelled) return;
-      const d = (uSnap?.data() as Record<string, unknown>) || {};
-      const pd = (pSnap?.data() as Record<string, unknown>) || {};
+    const hydrate = async () => {
+      try {
+        const hasPwd = user.providerData.some(
+          (p) => p.providerId === "password"
+        );
+        const hasUsableEmail =
+          typeof user.email === "string" &&
+          user.email.includes("@") &&
+          !user.email.toLowerCase().endsWith("@privaterelay.appleid.com");
 
-      // 1. Resolve display name
-      let resName = String(d.name || "").trim();
-      if (
-        !resName ||
-        resName.toLowerCase() === "user" ||
-        resName.toLowerCase().startsWith("user_") ||
-        resName === "Okur"
-      ) {
-        resName = "";
-        const dn = user.displayName?.trim() || "";
-        if (dn && dn.toLowerCase() !== "user" && !dn.toLowerCase().startsWith("user_")) {
-          resName = dn;
+        if (active) {
+          setCanLinkPassword(!hasPwd && hasUsableEmail);
         }
-        if (!resName) {
-          for (const p of user.providerData) {
-            const pn = p.displayName?.trim() || "";
-            if (pn && pn.toLowerCase() !== "user" && !pn.toLowerCase().startsWith("user_")) {
-              resName = pn;
-              break;
-            }
-          }
+
+        const [userSnap, privSnap] = await Promise.all([
+          getDoc(doc(db, "users", user.uid)),
+          getDoc(doc(db, "users", user.uid, "private", "account")).catch(
+            () => null
+          ),
+        ]);
+        if (!active) return;
+
+        const data = userSnap.exists()
+          ? (userSnap.data() as Record<string, unknown>)
+          : {};
+        const priv = privSnap?.exists()
+          ? (privSnap.data() as Record<string, unknown>)
+          : {};
+
+        const rawName = String(data.name || user.displayName || "").trim();
+        if (
+          rawName &&
+          rawName.toLowerCase() !== "user" &&
+          !rawName.toLowerCase().startsWith("user_") &&
+          rawName !== "Okur" &&
+          rawName !== "Codex Üyesi"
+        ) {
+          setName(rawName);
         }
-        if (!resName && user.email) {
-          resName = formatEmailToName(user.email.split("@")[0] || "");
+
+        const rawUser = normalizeCanonicalUsernameSlug(
+          String(data.username_lowercase || data.username || "")
+        );
+        if (
+          rawUser &&
+          rawUser !== "okur" &&
+          rawUser !== "new_user" &&
+          !rawUser.includes("user_")
+        ) {
+          setUsername(rawUser);
         }
-      }
 
-      // 2. Resolve username slug (without @ for prefix field)
-      let resUser = String(d.username || "").trim();
-      if (
-        !resUser ||
-        resUser === "@new_user" ||
-        resUser === "@okur" ||
-        resUser.includes("user_")
-      ) {
-        if (user.email) {
-          resUser = user.email.split("@")[0].toLowerCase();
-        } else if (resName) {
-          resUser = resName.toLowerCase().replace(/\s+/g, "");
-        } else {
-          resUser = "";
+        const storedGender = String(data.gender || "").trim();
+        if (
+          storedGender === "Erkek" ||
+          storedGender === "Kadın" ||
+          storedGender === "Belirtmek İstemiyorum"
+        ) {
+          setGender(storedGender);
         }
-      } else {
-        resUser = resUser.replace(/^@+/, "");
-      }
 
-      // 3. Resolve photo
-      let resPhoto = String(d.profilePic || "").trim();
-      if (!resPhoto || resPhoto.includes("picsum.photos")) {
-        resPhoto = user.photoURL || "";
-        if (!resPhoto) {
-          for (const p of user.providerData) {
-            if (p.photoURL) {
-              resPhoto = p.photoURL;
-              break;
-            }
-          }
+        const storedBirth = String(priv.birthDate || data.birthDate || "").trim();
+        if (storedBirth) {
+          setBirthDate(storedBirth.slice(0, 10));
         }
-      }
 
-      // 4. Resolve location
-      let resLoc = String(d.location || d.city || "").trim();
-      if (resLoc === "Dünya" || resLoc === "World" || resLoc === "null") {
-        resLoc = "";
-      }
+        const storedLoc = String(data.location || "").trim();
+        if (storedLoc && storedLoc !== "World" && storedLoc !== "Dünya") {
+          setLocation(storedLoc);
+        }
 
-      // 5. Resolve gender
-      const rawGender = String(d.gender || pd.gender || "");
-      const validGenders = ["Kadın", "Erkek", "Belirtmek İstemiyorum"];
-      const resGender = validGenders.includes(rawGender) ? rawGender : "";
-
-      // 6. Resolve birthDate
-      const rawBd = String(pd.birthDate || d.birthDate || "");
-      let resBd = "";
-      if (rawBd) {
-        const parsed = new Date(rawBd);
-        if (!Number.isNaN(parsed.getTime())) {
-          resBd = parsed.toISOString().slice(0, 10);
+        const storedPhoto = String(data.profilePic || user.photoURL || "").trim();
+        if (storedPhoto) setPhotoUrl(storedPhoto);
+      } catch (err) {
+        console.warn("[Step2] Profile hydrate warning:", err);
+      } finally {
+        if (active) {
+          hydratedRef.current = true;
+          setInitialLoading(false);
         }
       }
+    };
 
-      setNeedsPassword(!hasPasswordProvider && !isSocial);
-      setName(resName);
-      setUsername(resUser);
-      setLocation(resLoc);
-      setGender(resGender);
-      setBirthDate(resBd);
-      setPhotoUrl(resPhoto);
-      setLoadedUid(user.uid);
-    });
-
+    hydrate();
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, [user]);
 
-  const handleGetLocation = () => {
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      setErrorMsg("Tarayıcı konum servisini desteklemiyor. Lütfen elle yazın.");
-      return;
+  // Live debounced username availability check
+  useEffect(() => {
+    if (!user || initialLoading) return;
+    const raw = username.trim();
+    const reqId = ++usernameCheckReqId.current;
+
+    if (!raw) {
+      const clearTimer = window.setTimeout(() => {
+        if (usernameCheckReqId.current !== reqId) return;
+        setUsernameStatus("idle");
+        setUsernameSuggestions([]);
+      }, 0);
+      return () => window.clearTimeout(clearTimer);
     }
-    setGettingLoc(true);
-    setErrorMsg("");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { latitude, longitude } = pos.coords;
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&accept-language=${encodeURIComponent(locale || "tr")}`
-          );
-          if (res.ok) {
-            const json = (await res.json()) as {
-              address?: {
-                town?: string;
-                district?: string;
-                county?: string;
-                city?: string;
-                province?: string;
-                state?: string;
-                country?: string;
-              };
-            };
-            const a = json.address || {};
-            const district = a.district || a.town || a.county || "";
-            const city = a.city || a.province || a.state || "";
-            const country = a.country || "";
-            const formatted =
-              district && city
-                ? `${district}, ${city}`
-                : city && country
-                  ? `${city}, ${country}`
-                  : city || country;
-            if (formatted) {
-              setLocation(formatted);
-            }
-          }
-        } catch {
-          setErrorMsg("Konum adı çözümlenemedi, lütfen şehir ve ülke bilgisini elle yaz.");
-        } finally {
-          setGettingLoc(false);
-        }
-      },
-      () => {
-        setGettingLoc(false);
-        setErrorMsg("Konum izni verilmedi. Lütfen Şehir, Ülke bilgisini elle yaz.");
-      },
-      { enableHighAccuracy: false, timeout: 10000 }
-    );
-  };
+
+    const format = validateUsernameFormat(raw);
+    if (!format.valid && format.reason !== "reserved") {
+      const invalidTimer = window.setTimeout(() => {
+        if (usernameCheckReqId.current !== reqId) return;
+        setUsernameStatus("invalid");
+        setUsernameSuggestions([]);
+      }, 0);
+      return () => window.clearTimeout(invalidTimer);
+    }
+
+    const timer = window.setTimeout(async () => {
+      if (usernameCheckReqId.current !== reqId) return;
+      setUsernameStatus("checking");
+      const res = await checkUsernameAvailability(raw, user.uid);
+      if (usernameCheckReqId.current !== reqId) return;
+      if (res.available) {
+        setUsernameStatus("available");
+        setUsernameSuggestions([]);
+      } else if (res.reason === "reserved") {
+        setUsernameStatus("reserved");
+        setUsernameSuggestions(res.suggestions || []);
+      } else if (res.reason === "taken") {
+        setUsernameStatus("taken");
+        setUsernameSuggestions(res.suggestions || []);
+      } else {
+        setUsernameStatus("invalid");
+        setUsernameSuggestions([]);
+      }
+    }, 320);
+
+    return () => window.clearTimeout(timer);
+  }, [username, user, initialLoading]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploadingPhoto(true);
+    setErrorMsg(null);
     try {
+      const storagePath = `user_profiles/${user.uid}_${Date.now()}.jpg`;
       const url = await uploadCompressedWebImage({
         file,
-        storagePath: `user_images/${user.uid}_avatar_${Date.now()}.webp`,
+        storagePath,
         preset: "avatar",
       });
       setPhotoUrl(url);
+    } catch {
+      setErrorMsg(
+        t("webPhotoUploadFailed", "Profile photo could not be uploaded.")
+      );
     } finally {
       setUploadingPhoto(false);
     }
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || saving) return;
-    setErrorMsg("");
-    setStatusMsg("");
+    setErrorMsg(null);
 
     const cleanName = name.trim();
-    const slug = normalizeUsernameSlug(username);
-    const cleanLoc = location.trim();
-
-    if (
-      cleanName.length < 2 ||
-      cleanName.toLowerCase() === "user" ||
-      cleanName.toLowerCase().startsWith("user_")
-    ) {
-      setErrorMsg(t("fillAllFields", "Lütfen geçerli bir Ad Soyad girin."));
+    if (cleanName.length < 2) {
+      setErrorMsg(t("authNameMinError", "Please enter your full name (min 2 characters)."));
       return;
     }
-    if (slug.length < 4 || username.includes(" ")) {
+
+    const uCheck = validateUsernameFormat(username);
+    if (!uCheck.valid) {
       setErrorMsg(
-        t(
-          "usernameError",
-          "Kullanıcı adı en az 4 karakter olmalı ve boşluk içermemelidir."
-        )
+        uCheck.reason === "reserved"
+          ? t("usernameReserved", "This username is reserved and cannot be used.")
+          : t(
+              "usernameFormatHint",
+              "4–24 characters: lowercase letters (a-z), numbers, dots, or underscores."
+            )
       );
       return;
     }
-    if (!cleanLoc) {
-      setErrorMsg(t("fillAllFields", "Lütfen konum bilgisini girin."));
-      return;
-    }
-    if (!gender || !birthDate) {
-      setErrorMsg(t("fillAllFields", "Lütfen tüm alanları doldurun."));
+
+    if (!birthDate) {
+      setErrorMsg(t("authBirthDateRequired", "Please select your birth date."));
       return;
     }
     if (!isAgeAtLeast13(birthDate)) {
       setErrorMsg(
         t(
           "ageRestrictionError",
-          "Uygulamayı kullanabilmek için en az 13 yaşında olmalısınız."
+          "You must be at least 13 years old to register on Codex."
         )
       );
       return;
     }
-    if (needsPassword) {
+
+    // Optional password check (only validate if user opted to enter one)
+    const wantsPassword =
+      canLinkPassword &&
+      (password.trim().length > 0 || confirmPassword.trim().length > 0);
+    if (wantsPassword) {
       if (password.length < 6) {
-        setErrorMsg(t("passwordLengthError", "Şifre en az 6 karakter olmalı."));
+        setErrorMsg(
+          t("passwordLengthError", "Password must be at least 6 characters.")
+        );
         return;
       }
       if (password !== confirmPassword) {
-        setErrorMsg(t("passwordsDoNotMatch", "Şifreler uyuşmuyor."));
+        setErrorMsg(t("passwordsDoNotMatch", "Passwords do not match."));
         return;
       }
     }
 
     setSaving(true);
     try {
-      const finalUsername = `@${slug}`;
+      // 1. Optional password link (safe, never crashes if user skipped or lacks email)
+      if (wantsPassword && user.email) {
+        try {
+          const cred = EmailAuthProvider.credential(user.email, password);
+          await linkWithCredential(user, cred);
+        } catch (linkErr: unknown) {
+          const code = (linkErr as { code?: string })?.code || "";
+          if (code !== "auth/provider-already-linked") {
+            const host =
+              typeof window !== "undefined" ? window.location.hostname : "";
+            setErrorMsg(formatFirebaseAuthError(linkErr, "email", host, t));
+            setSaving(false);
+            return;
+          }
+        }
+      }
 
-      // Check username uniqueness against other users
-      const dupSnap = await getDocs(
-        query(
-          collection(db, "users"),
-          where("username", "==", finalUsername),
-          limit(3)
-        )
-      ).catch(() => null);
-      if (dupSnap && dupSnap.docs.some((d) => d.id !== user.uid)) {
-        setErrorMsg(
-          t(
-            "usernameAlreadyExists",
-            "Bu kullanıcı adı zaten alınmış, lütfen başka bir tane deneyin."
-          )
-        );
+      // 2. Atomically claim globally unique username (`usernames/{slug}` + `users/{uid}` + `user_stats/{uid}`)
+      const claimRes = await claimUniqueUsername(user.uid, uCheck.slug);
+      if (!claimRes.ok) {
+        if (claimRes.reason === "taken") {
+          setUsernameStatus("taken");
+          setErrorMsg(t("usernameTaken", "This username is already taken."));
+        } else if (claimRes.reason === "reserved") {
+          setUsernameStatus("reserved");
+          setErrorMsg(
+            t("usernameReserved", "This username is reserved and cannot be used.")
+          );
+        } else {
+          setErrorMsg(
+            t(
+              "usernameFormatHint",
+              "4–24 characters: lowercase letters (a-z), numbers, dots, or underscores."
+            )
+          );
+        }
         setSaving(false);
         return;
       }
 
-      if (needsPassword && user.email) {
-        const cred = EmailAuthProvider.credential(user.email, password);
-        await linkWithCredential(user, cred);
-        await user.reload();
-      }
-
-      const ageNum = calculateAgeFromBirthDate(birthDate) ?? 18;
-      let city = cleanLoc;
-      let country = "Türkiye";
-      if (cleanLoc.includes(",")) {
-        const parts = cleanLoc.split(",");
-        city = parts[0].trim();
-        country = parts.slice(1).join(",").trim() || "Türkiye";
-      }
-
-      const userRef = doc(db, "users", user.uid);
-      const snap = await getDoc(userRef);
-      const existing = (snap.data() as Record<string, unknown>) || {};
-
-      const payload: Record<string, unknown> = {
-        name: cleanName,
-        name_lowercase: cleanName.toLowerCase(),
-        keywords: generateKeywords(cleanName),
-        username: finalUsername,
-        profilePic: photoUrl || "",
-        gender,
-        age: ageNum,
-        location: cleanLoc,
-        city,
-        country,
-        isDeleted: false,
-        isProfileSetupDone: true,
-        email: deleteField(),
-        birthDate: deleteField(),
-      };
-
-      if (!existing.bio) {
-        payload.bio = t("defaultBioReader", "Merhaba, ben yeni bir okurum!");
-      }
-      if (existing.coverPic === undefined) payload.coverPic = "";
-      if (!existing.role) payload.role = "user";
-      if (!existing.joinedAt) payload.joinedAt = serverTimestamp();
-      if (!existing.genres) payload.genres = ["Genel"];
-      if (existing.followerCount === undefined) payload.followerCount = 0;
-      if (!snap.exists()) payload.codexCoins = 0;
-      if (!existing.stats) payload.stats = baseUserStats();
-
-      await setDoc(userRef, payload, { merge: true });
+      // 3. Persist private/account (`birthDate`, `email`) BEFORE marking setup done
       await setDoc(
         doc(db, "users", user.uid, "private", "account"),
         {
-          email: user.email || "",
-          birthDate: new Date(birthDate).toISOString(),
+          birthDate,
+          ...(user.email ? { email: user.email.trim() } : {}),
+          updatedAt: serverTimestamp(),
         },
         { merge: true }
       );
 
-      if (!existing.joinIndex) {
-        try {
-          const allocateJoinIndex = httpsCallable(functions, "allocateJoinIndex");
-          await allocateJoinIndex({});
-        } catch {
-          // Non-fatal
-        }
+      // 4. Parse optional location cleanly ("City, Country" -> city + country; never hardcode Türkiye)
+      const locTrimmed = location.trim();
+      let city = "";
+      let country = "";
+      if (locTrimmed.includes(",")) {
+        const parts = locTrimmed
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        city = parts[0] || "";
+        country = parts[parts.length - 1] || "";
+      } else {
+        city = locTrimmed;
       }
 
+      // 5. Update Auth displayName & Firestore profile + mark `isProfileSetupDone: true`
       await updateProfile(user, {
         displayName: cleanName,
-        photoURL: photoUrl && !photoUrl.includes("picsum.photos") ? photoUrl : user.photoURL,
+        ...(photoUrl ? { photoURL: photoUrl } : {}),
       }).catch(() => {});
 
-      setStatusMsg(t("profilBasariylaTamamlandi", "Profil başarıyla tamamlandı!"));
+      await setDoc(
+        doc(db, "users", user.uid),
+        {
+          name: cleanName,
+          name_lowercase: cleanName.toLowerCase(),
+          keywords: generateKeywords(cleanName),
+          gender,
+          location: locTrimmed,
+          ...(city ? { city } : {}),
+          ...(country ? { country } : {}),
+          ...(photoUrl ? { profilePic: photoUrl } : {}),
+          isProfileSetupDone: true,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+      // 6. Mirror public profile onto user_stats/{uid}
+      await setDoc(
+        doc(db, "user_stats", user.uid),
+        {
+          name: cleanName,
+          username: claimRes.slug,
+          username_lowercase: claimRes.slug,
+          location: locTrimmed,
+          ...(photoUrl ? { profilePic: photoUrl } : {}),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ).catch(() => {});
+
       router.replace("/");
-      router.refresh();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "";
-      setErrorMsg(msg || "Profil kaydedilirken hata oluştu.");
+      const host =
+        typeof window !== "undefined" ? window.location.hostname : "";
+      setErrorMsg(formatFirebaseAuthError(err, "email", host, t));
     } finally {
       setSaving(false);
     }
   };
 
-  if (!authLoading && !user) {
+  if (authLoading || initialLoading || !user) {
     return (
-      <div className="mx-auto max-w-[540px] px-4 py-14">
-        <div className="folio-bento p-8 text-center space-y-4">
-          <Sparkles className="h-10 w-10 text-coral mx-auto" />
-          <h1 className="folio-display text-2xl font-bold">
-            {t("completeRegistration", "Kaydı Tamamla")}
-          </h1>
-          <p className="text-sm text-ink-secondary">
-            {t("loginNeededSubtitle", "Devam etmek için önce giriş yapmalısın.")}
-          </p>
-          <Link href="/login?next=%2Fcomplete-profile" className="folio-btn folio-btn-coral">
-            {t("login", "Giriş Yap")}
-          </Link>
+      <div className="min-h-[65vh] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-lg folio-card p-8 space-y-5 animate-pulse">
+          <div className="h-5 w-28 rounded-full bg-elevated mx-auto" />
+          <div className="h-8 w-56 rounded-lg bg-elevated mx-auto" />
+          <div className="h-24 w-24 rounded-full bg-elevated mx-auto" />
+          <div className="h-11 rounded-xl bg-elevated" />
+          <div className="h-11 rounded-xl bg-elevated" />
+          <div className="h-12 rounded-xl bg-elevated" />
         </div>
       </div>
     );
   }
 
   const calculatedAge = calculateAgeFromBirthDate(birthDate);
+  const initials = (name.trim() || user.email || "C")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const genderOptions = [
+    { value: "Erkek", label: t("male", "Male") },
+    { value: "Kadın", label: t("female", "Female") },
+    {
+      value: "Belirtmek İstemiyorum",
+      label: t("preferNotToSay", "Prefer Not to Say"),
+    },
+  ];
+
+  const strengthColors = [
+    "bg-border-subtle",
+    "bg-[var(--status-danger)]",
+    "bg-amber-500",
+    "bg-[var(--petrol-teal)]",
+    "bg-[var(--status-success)]",
+  ];
+  const strengthLabels = [
+    "",
+    t("authPasswordStrengthWeak", "Weak"),
+    t("authPasswordStrengthFair", "Fair"),
+    t("authPasswordStrengthGood", "Good"),
+    t("authPasswordStrengthStrong", "Strong"),
+  ];
 
   return (
-    <div className="mx-auto max-w-[780px] px-4 py-10 space-y-6">
-      {/* Contrast Identity Header Card */}
-      <section className="rounded-[22px] bg-[var(--contrast-block)] text-[var(--contrast-ink)] p-7 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-        <label className="relative h-24 w-24 rounded-full border-3 border-[var(--signal-coral)] bg-white/10 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer group">
-          <SafeImg
-            src={photoUrl}
-            alt={name || "Profil"}
-            loading="eager"
-            className="h-full w-full object-cover"
-            fallback={<UserIcon className="h-10 w-10 opacity-75" />}
-          />
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleAvatarUpload}
-            className="sr-only"
-          />
-          <span className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 text-[10px] font-bold text-white flex items-center justify-center transition-opacity">
-            {uploadingPhoto ? "..." : "Değiştir"}
-          </span>
-        </label>
-
-        <div className="space-y-2 text-center sm:text-left">
-          <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--signal-coral)] px-2.5 py-0.5 folio-mono text-[10px] font-bold text-white uppercase">
-            {t("completeRegistration", "KAYDI TAMAMLA")}
-          </span>
-          <h1 className="folio-display text-2xl sm:text-3xl font-bold">
-            {t("oneLastStep", "Son bir adım kaldı! 🎉")}
-          </h1>
-          <p className="text-sm opacity-80">
-            {t("completeInfoToContinue", "Devam etmek için bilgilerinizi tamamlayın.")}
-          </p>
-          {user?.email && (
-            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-0.5 folio-mono text-[11px]">
-              {user.email}
+    <div className="mx-auto max-w-xl px-4 py-8 sm:py-12">
+      <div className="folio-card overflow-hidden shadow-[0_24px_60px_-24px_rgba(18,16,14,0.18)]">
+        {/* Top Editorial Progress Header */}
+        <div className="relative bg-[#141312] text-white px-6 py-6 sm:px-8 overflow-hidden">
+          <div className="pointer-events-none absolute -top-16 -right-12 h-44 w-44 rounded-full bg-[var(--signal-coral)]/25 blur-3xl" />
+          <div className="relative z-10 flex items-center justify-between gap-3 mb-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--signal-coral)]/20 border border-[var(--signal-coral)]/40 px-3 py-1 folio-mono text-[10px] font-bold tracking-widest text-[#FF8C66]">
+              <Sparkles className="h-3 w-3" />
+              {t("step2ProgressBadge", "STEP 2 OF 2")}
             </span>
-          )}
-        </div>
-      </section>
 
-      {/* Form Bento Card */}
-      <form onSubmit={handleSaveProfile} className="folio-bento p-6 sm:p-8 space-y-5">
-        {!loadedUid && user && (
-          <div className="text-xs text-ink-muted">Mevcut profil bilgilerin yükleniyor...</div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-ink-secondary">
-              {t("fullName", "Ad Soyad")} *
-            </label>
-            <div className="relative">
-              <UserIcon className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-coral" />
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ahmet Yılmaz"
-                className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-ink-secondary">
-              {t("chooseUsername", "Kullanıcı Adı Seçin")} *
-            </label>
-            <div className="relative flex items-center">
-              <AtSign className="pointer-events-none absolute left-3.5 h-4 w-4 text-coral" />
-              <input
-                type="text"
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder={t("usernameHint", "kitapkurdu")}
-                className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-xs font-semibold text-ink-secondary">
-            {t("location", "Konum")} *
-          </label>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <MapPin className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-coral" />
-              <input
-                type="text"
-                required
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder={t("locationHint", "Şehir, Ülke")}
-                className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-              />
-            </div>
             <button
               type="button"
-              onClick={handleGetLocation}
-              disabled={gettingLoc}
-              className="folio-btn folio-btn-outline h-11 shrink-0 !text-xs"
+              onClick={async () => {
+                await signOutUser();
+                router.replace("/login");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 hover:bg-white/15 px-3 py-1 text-[11px] font-semibold text-white/85 transition-colors cursor-pointer"
             >
-              <LocateFixed className="h-4 w-4 text-coral" />
-              <span>{gettingLoc ? "Bulunuyor..." : "Konumumu Bul"}</span>
+              <LogOut className="h-3 w-3" />
+              <span>{t("step2SwitchAccountBtn", "Switch Account")}</span>
             </button>
+          </div>
+
+          {/* Slim 2-step progress indicator */}
+          <div className="relative z-10 grid grid-cols-2 gap-2 mb-4">
+            <div className="h-1 rounded-full bg-[var(--signal-coral)]" />
+            <div className="h-1 rounded-full bg-gradient-to-r from-[var(--signal-coral)] to-[var(--petrol-teal)]" />
+          </div>
+
+          <div className="relative z-10 space-y-1">
+            <h1 className="folio-display text-2xl font-extrabold text-white">
+              {t("step2HeroTitle", "Complete Your Profile")}
+            </h1>
+            <p className="text-xs sm:text-sm text-white/70">
+              {t(
+                "step2HeroSubtitle",
+                "Choose your unique handle and personalize your Codex identity."
+              )}
+            </p>
           </div>
         </div>
 
-        {needsPassword && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-ink-secondary">
-                {t("password", "Şifre")} *
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-coral" />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-                />
-              </div>
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+          {errorMsg && (
+            <div className="flex items-start gap-2.5 rounded-[14px] border border-[var(--status-danger)]/35 bg-[var(--status-danger)]/10 px-4 py-3 text-xs font-medium text-[var(--status-danger)]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-ink-secondary">
-                {t("confirmPassword", "Şifreyi Onayla")} *
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-coral" />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-        )}
+          )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-ink-secondary">
-              {t("gender", "Cinsiyet")} *
+          {/* Touch-Friendly Avatar Picker */}
+          <div className="flex flex-col items-center gap-2">
+            <label className="relative group cursor-pointer">
+              <div className="h-24 w-24 rounded-full overflow-hidden border-2 border-coral/40 bg-elevated flex items-center justify-center shadow-md">
+                {photoUrl ? (
+                  <SafeImg
+                    src={photoUrl}
+                    alt={name || "Codex"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="folio-display text-2xl font-extrabold text-coral">
+                    {initials}
+                  </span>
+                )}
+              </div>
+              <span className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-[var(--signal-coral)] text-white border-2 border-card flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                {uploadingPhoto ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Camera className="h-3.5 w-3.5" />
+                )}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                disabled={uploadingPhoto}
+                className="hidden"
+              />
             </label>
-            <select
-              required
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
-              className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm focus:border-coral focus:outline-none"
-            >
-              <option value="">{t("select", "Seçiniz...")}</option>
-              <option value="Kadın">{t("female", "Kadın")}</option>
-              <option value="Erkek">{t("male", "Erkek")}</option>
-              <option value="Belirtmek İstemiyorum">
-                {t("preferNotToSay", "Belirtmek İstemiyorum")}
-              </option>
-            </select>
           </div>
 
-          <div className="space-y-1">
+          {/* Name & Unique Username */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-ink-secondary">
+                {t("fullName", "Full Name")} *
+              </label>
+              <div className="relative">
+                <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  maxLength={48}
+                  placeholder={t("fullName", "Full Name")}
+                  className="w-full rounded-[12px] border border-border-subtle bg-elevated pl-10 pr-3.5 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-ink-secondary">
+                {t("usernameLabel", "Username")} *
+              </label>
+              <div className="relative">
+                <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) =>
+                    setUsername(
+                      e.target.value
+                        .toLowerCase()
+                        .replace(/^@+/, "")
+                        .replace(/\s+/g, "")
+                    )
+                  }
+                  required
+                  maxLength={24}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  placeholder="codex_reader"
+                  className={`w-full rounded-[12px] border bg-elevated pl-10 pr-9 py-2.5 text-sm text-ink-primary focus:outline-none ${
+                    usernameStatus === "available"
+                      ? "border-[var(--status-success)]"
+                      : usernameStatus === "taken" ||
+                          usernameStatus === "reserved" ||
+                          usernameStatus === "invalid"
+                        ? "border-[var(--status-danger)]"
+                        : "border-border-subtle focus:border-coral"
+                  }`}
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                  {usernameStatus === "checking" && (
+                    <Loader2 className="h-4 w-4 animate-spin text-ink-muted" />
+                  )}
+                  {usernameStatus === "available" && (
+                    <Check className="h-4 w-4 text-[var(--status-success)]" />
+                  )}
+                  {(usernameStatus === "taken" ||
+                    usernameStatus === "reserved" ||
+                    usernameStatus === "invalid") && (
+                    <X className="h-4 w-4 text-[var(--status-danger)]" />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {username.trim().length > 0 && (
+            <div className="-mt-2 space-y-1.5">
+              <p
+                className={`text-[11px] font-semibold ${
+                  usernameStatus === "available"
+                    ? "text-[var(--status-success)]"
+                    : usernameStatus === "checking"
+                      ? "text-ink-muted"
+                      : "text-[var(--status-danger)]"
+                }`}
+              >
+                {usernameStatus === "checking" &&
+                  t("usernameChecking", "Checking availability...")}
+                {usernameStatus === "available" &&
+                  t("usernameAvailable", "Username is available")}
+                {usernameStatus === "taken" &&
+                  t("usernameTaken", "This username is already taken.")}
+                {usernameStatus === "reserved" &&
+                  t(
+                    "usernameReserved",
+                    "This username is reserved and cannot be used."
+                  )}
+                {usernameStatus === "invalid" &&
+                  t(
+                    "usernameFormatHint",
+                    "4–24 characters: lowercase letters (a-z), numbers, dots, or underscores."
+                  )}
+              </p>
+
+              {usernameSuggestions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-ink-muted">
+                    {t("usernameSuggestionsLabel", "Try one of these:")}
+                  </span>
+                  {usernameSuggestions.map((sug) => (
+                    <button
+                      key={sug}
+                      type="button"
+                      onClick={() => setUsername(sug)}
+                      className="rounded-full border border-coral/35 bg-[var(--signal-coral)]/10 px-2.5 py-0.5 text-[11px] font-bold text-coral hover:bg-[var(--signal-coral)]/20 transition-colors cursor-pointer"
+                    >
+                      @{sug}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Birth Date */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-ink-secondary">
-                {t("birthDate", "Doğum Tarihi")} *
+              <label className="text-xs font-bold text-ink-secondary">
+                {t("birthDateLabel", "Birth Date")} *
               </label>
               {calculatedAge !== null && (
                 <span
-                  className={`folio-badge !text-[10px] ${
+                  className={`folio-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     calculatedAge >= 13
-                      ? "folio-badge-coral"
-                      : "!text-[var(--status-danger)]"
+                      ? "bg-[var(--status-success)]/12 text-[var(--status-success)]"
+                      : "bg-[var(--status-danger)]/12 text-[var(--status-danger)]"
                   }`}
                 >
-                  {calculatedAge} Yaş
+                  {calculatedAge}
                 </span>
               )}
             </div>
             <div className="relative">
-              <Calendar className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-coral" />
+              <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted pointer-events-none" />
               <input
                 type="date"
-                required
                 value={birthDate}
+                min="1900-01-01"
+                max={maxBirthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="h-11 w-full rounded-[12px] border border-border-subtle bg-canvas pl-10 pr-3 text-sm focus:border-coral focus:outline-none"
+                required
+                className="w-full rounded-[12px] border border-border-subtle bg-elevated pl-10 pr-3.5 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none"
               />
             </div>
           </div>
-        </div>
 
-        {errorMsg && (
-          <div className="rounded-[12px] border border-[var(--status-danger)]/35 bg-[var(--status-danger)]/10 px-4 py-3 text-xs font-medium text-[var(--status-danger)]">
-            {errorMsg}
+          {/* Gender Selector Pills */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-ink-secondary">
+              {t("gender", "Gender")} *
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {genderOptions.map((opt) => {
+                const active = gender === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setGender(opt.value)}
+                    className={`rounded-[11px] border px-2.5 py-2.5 text-xs font-bold transition-all cursor-pointer truncate ${
+                      active
+                        ? "border-coral bg-[var(--signal-coral)]/12 text-coral"
+                        : "border-border-subtle bg-elevated text-ink-secondary hover:text-ink-primary"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )}
-        {statusMsg && (
-          <div className="rounded-[12px] border border-[var(--status-success)]/35 bg-[var(--status-success)]/10 px-4 py-3 text-xs font-medium text-[var(--status-success)] flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{statusMsg}</span>
-          </div>
-        )}
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="folio-btn folio-btn-coral w-full h-11"
-        >
-          {saving ? "Kaydediliyor..." : t("completeRegistration", "Kaydı Tamamla →")}
-        </button>
-      </form>
+          {/* Optional Location */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-ink-secondary">
+              {t("step2LocationOptionalHint", "City, Country (Optional)")}
+            </label>
+            <div className="relative">
+              <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                maxLength={60}
+                placeholder={t(
+                  "step2LocationOptionalHint",
+                  "City, Country (Optional)"
+                )}
+                className="w-full rounded-[12px] border border-border-subtle bg-elevated pl-10 pr-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-coral focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Optional Email Password Accordion for Google / Apple Users */}
+          {canLinkPassword && (
+            <div className="rounded-[16px] border border-border-subtle bg-elevated/60 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowPasswordAccordion((v) => !v)}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer hover:bg-elevated transition-colors"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="h-8 w-8 rounded-[10px] bg-[var(--petrol-teal)]/12 text-petrol flex items-center justify-center shrink-0">
+                    <Lock className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-ink-primary truncate">
+                      {t(
+                        "step2OptionalPasswordTitle",
+                        "Set an Email Password (Optional)"
+                      )}
+                    </div>
+                    <div className="text-[11px] text-ink-muted truncate">
+                      {t(
+                        "step2OptionalPasswordDesc",
+                        "Add a password if you also want to sign in with your email address later. You can skip this step."
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 text-ink-muted shrink-0 transition-transform ${
+                    showPasswordAccordion ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showPasswordAccordion && (
+                <div className="px-4 pb-4 pt-1 space-y-3 border-t border-border-subtle">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-ink-secondary">
+                      {t("password", "Password")}
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="new-password"
+                        placeholder="••••••••"
+                        className="w-full rounded-[12px] border border-border-subtle bg-card pl-10 pr-10 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                    {password.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="grid grid-cols-4 gap-1">
+                          {[1, 2, 3, 4].map((s) => (
+                            <div
+                              key={s}
+                              className={`h-1.5 rounded-full ${
+                                passwordStrength >= s
+                                  ? strengthColors[passwordStrength]
+                                  : "bg-border-subtle"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[11px] font-semibold text-ink-muted">
+                          {strengthLabels[passwordStrength]}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-ink-secondary">
+                      {t("authConfirmPasswordLabel", "Confirm Password")}
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        autoComplete="new-password"
+                        placeholder="••••••••"
+                        className="w-full rounded-[12px] border border-border-subtle bg-card pl-10 pr-10 py-2.5 text-sm text-ink-primary focus:border-coral focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary cursor-pointer"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={
+              saving ||
+              usernameStatus === "taken" ||
+              usernameStatus === "reserved" ||
+              usernameStatus === "checking"
+            }
+            className="w-full folio-btn folio-btn-coral !py-3.5 !text-sm !rounded-[13px] cursor-pointer disabled:opacity-60"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>{t("saving", "Saving...")}</span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {t("step2FinishBtn", "Start Exploring Codex")}
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
+
+          <div className="flex justify-center pt-1">
+            <AppVersionBadge />
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

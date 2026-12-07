@@ -50,39 +50,109 @@ class RecommendationEngine {
         libraryStoryIds != null && libraryStoryIds.contains(storyId);
     final double libraryPenalty = isAlreadyInLibrary ? 0.35 : 1.0;
 
-    // --- A. Engagement & Completion Quality ---
+    // --- A. Sub-Linear Engagement, Bayesian Quality Rate & Craft Gate ---
     final stats = data['stats'] as Map<String, dynamic>? ?? {};
-    final int views = (stats['views'] as num?)?.toInt() ?? 0;
-    final int likes = (stats['likes'] as num?)?.toInt() ?? 0;
-    final int comments = (stats['comments'] as num?)?.toInt() ?? 0;
-    final int shares = (stats['shares'] as num?)?.toInt() ??
-        (data['shareCount'] as num?)?.toInt() ??
-        0;
-    final int completions = (stats['completions'] as num?)?.toInt() ?? 0;
+    final int views = max(0, (stats['views'] as num?)?.toInt() ?? 0);
+    final int likes = max(0, (stats['likes'] as num?)?.toInt() ?? 0);
+    final int comments = max(0, (stats['comments'] as num?)?.toInt() ?? 0);
+    final int libraryAdds = max(
+      0,
+      (stats['libraryAdds'] as num?)?.toInt() ??
+          (stats['bookmarks'] as num?)?.toInt() ??
+          0,
+    );
+    final int shares = max(
+      0,
+      (stats['shares'] as num?)?.toInt() ??
+          (data['shareCount'] as num?)?.toInt() ??
+          0,
+    );
+    final int completions = max(0, (stats['completions'] as num?)?.toInt() ?? 0);
     final double rating = (stats['rating'] as num?)?.toDouble() ??
         (data['rating'] as num?)?.toDouble() ??
         0.0;
-    final int ratingCount = (stats['ratingCount'] as num?)?.toInt() ?? 0;
+    final int ratingCount = max(0, (stats['ratingCount'] as num?)?.toInt() ?? 0);
 
-    double engagementScore = (views * 0.8) +
-        (likes * 8.0) +
-        (comments * 18.0) +
-        (shares * 24.0) +
-        (completions * 15.0);
+    // Sub-linear volume prevents old mega-view books from drowning out new writers
+    double engagementScore = 14.0 +
+        (log(views + 1) * 6.0) +
+        (log(likes + 1) * 14.0) +
+        (log(comments + 1) * 18.0) +
+        (log(libraryAdds + 1) * 16.0) +
+        (log(shares + 1) * 12.0) +
+        (log(completions + 1) * 20.0);
 
-    // Quality efficiency bonus (readers who start actually finish/engage)
-    if (views >= 15) {
-      final completionRatio = (completions / views).clamp(0.0, 1.0);
-      final interactionRatio = ((likes + comments * 2) / views).clamp(0.0, 1.0);
-      engagementScore *=
-          1.0 + (completionRatio * 0.55) + (interactionRatio * 0.45);
-    }
+    // Bayesian-smoothed conversion rate (rewards early reader love on new books)
+    final double weightedActions =
+        likes + (comments * 2.0) + (libraryAdds * 1.6) + (completions * 2.2);
+    final double bayesianRate =
+        ((weightedActions + 2.5) / (views + 25.0)).clamp(0.0, 0.85);
+    engagementScore += bayesianRate * 110.0;
 
     if (ratingCount > 0 && rating > 0) {
-      final ratingBoost = (rating - 3.1) * log(ratingCount + 1) * 18.0;
+      final ratingBoost = (rating - 3.0) * log(ratingCount + 1) * 12.0;
       engagementScore += ratingBoost;
     }
-    engagementScore = max(12.0, engagementScore);
+
+    // Craft/completeness gate (rewards real covers, summaries & chapters; suppresses shells)
+    final cover = (data['coverUrl'] ?? data['img'] ?? '').toString().trim();
+    final summary = (data['summary'] ?? '').toString().trim();
+    final int chapterCountForCraft =
+        (data['chapterCount'] as num?)?.toInt() ??
+            (stats['chapters'] as num?)?.toInt() ??
+            0;
+    final int wordsForCraft = (stats['totalWords'] as num?)?.toInt() ?? 0;
+    double craft = 0.40;
+    if (cover.length > 8 &&
+        !cover.contains('default') &&
+        !cover.contains('placeholder')) {
+      craft += 0.25;
+    }
+    if (summary.length >= 45) {
+      craft += 0.25;
+    } else if (summary.length >= 15) {
+      craft += 0.12;
+    }
+    if (wordsForCraft >= 1200 || chapterCountForCraft >= 3) {
+      craft += 0.30;
+    } else if (wordsForCraft >= 400 || chapterCountForCraft >= 2) {
+      craft += 0.20;
+    } else if (chapterCountForCraft >= 1) {
+      craft += 0.10;
+    }
+    engagementScore = max(12.0, engagementScore * craft.clamp(0.40, 1.25));
+
+    // New-Book Launch Incubator & Underdog Fair-Exposure Boost (Wattpad-style)
+    DateTime? createdDate;
+    final createdRef = data['createdAt'] ?? data['publishedDate'];
+    if (createdRef is Timestamp) {
+      createdDate = createdRef.toDate();
+    } else if (createdRef is String) {
+      createdDate = DateTime.tryParse(createdRef);
+    } else if (createdRef is int) {
+      createdDate = DateTime.fromMillisecondsSinceEpoch(createdRef);
+    }
+    final double bookAgeDays = createdDate != null
+        ? max(0.0, DateTime.now().difference(createdDate).inHours / 24.0)
+        : 999.0;
+    double discoveryLift = 1.0;
+    if (craft >= 0.72) {
+      if (bookAgeDays <= 3) {
+        discoveryLift *= 2.0;
+      } else if (bookAgeDays <= 7) {
+        discoveryLift *= 1.55;
+      } else if (bookAgeDays <= 14) {
+        discoveryLift *= 1.28;
+      }
+      if (views < 1500 && bayesianRate >= 0.12) {
+        discoveryLift *= 1.25;
+      }
+    }
+    final badge = (data['discoveryBadge'] ?? '').toString();
+    if (badge == 'rising' || badge == 'new_author') {
+      discoveryLift *= 1.15;
+    }
+    engagementScore *= discoveryLift;
 
     // --- B. Multi-Signal Habit Affinity (Genres + Tags + Authors + Searches) ---
     final Map<String, double> mergedGenres = {};
@@ -219,15 +289,21 @@ class RecommendationEngine {
 
     final double decay = calculateTimeDecay(
       timestamp: releaseDate,
-      gravity: 1.05,
-      offsetHours: 8,
+      gravity: 0.92,
+      offsetHours: 10,
     );
+
+    // Deterministic 6-hour rotation jitter [0.94, 1.06] keeps discovery fresh
+    final int bucket = DateTime.now().millisecondsSinceEpoch ~/ (6 * 3600000);
+    final int jitterHash = ('$storyId:$bucket').hashCode.abs() % 1000;
+    final double jitter = 0.94 + (jitterHash / 1000.0) * 0.12;
 
     return (engagementScore *
             affinityMultiplier *
             contextMultiplier *
             libraryPenalty) *
-        decay;
+        decay *
+        jitter;
   }
 
   /// Scores Cody's teasers (`story_teasers`) based on user's habit profile,
@@ -324,56 +400,75 @@ class RecommendationEngine {
     int limit = 15,
   }) {
     final Map<String, Map<String, dynamic>> seen = {};
+    final Map<String, int> authorCounts = {};
     final List<Map<String, dynamic>> result = [];
 
-    bool isUnique(Map<String, dynamic> s) {
+    bool canAdd(Map<String, dynamic> s, {int maxPerAuthor = 2}) {
       final id = (s['_id'] ?? s['id'] ?? '').toString();
       if (id.isEmpty || seen.containsKey(id)) return false;
+      final authorKey = (s['authorId'] ?? s['authorName'] ?? '').toString();
+      if (authorKey.isNotEmpty && (authorCounts[authorKey] ?? 0) >= maxPerAuthor) {
+        return false;
+      }
       return true;
+    }
+
+    void recordAdd(Map<String, dynamic> s) {
+      final id = (s['_id'] ?? s['id'] ?? '').toString();
+      final authorKey = (s['authorId'] ?? s['authorName'] ?? '').toString();
+      seen[id] = s;
+      if (authorKey.isNotEmpty) {
+        authorCounts[authorKey] = (authorCounts[authorKey] ?? 0) + 1;
+      }
+      result.add(s);
     }
 
     int affIdx = 0;
     int trendIdx = 0;
     int freshIdx = 0;
 
+    // Wattpad-style Exploration/Exploitation cadence:
+    // 2 personal affinity -> 1 rising/fresh book -> 1 trending hit (guarantees ~30% fresh discovery)
     while (result.length < limit &&
         (affIdx < affinityStories.length ||
             trendIdx < trendingStories.length ||
             freshIdx < freshStories.length)) {
+      int addedThisRound = 0;
       int addedAff = 0;
-      while (addedAff < 3 && affIdx < affinityStories.length) {
+      while (addedAff < 2 && affIdx < affinityStories.length && result.length < limit) {
         final item = affinityStories[affIdx++];
-        if (isUnique(item) && _passesDiversityCheck(result, item)) {
-          seen[(item['_id'] ?? item['id']).toString()] = item;
-          result.add(item);
+        if (canAdd(item) && _passesDiversityCheck(result, item)) {
+          recordAdd(item);
           addedAff++;
+          addedThisRound++;
         }
       }
 
-      if (trendIdx < trendingStories.length) {
-        final item = trendingStories[trendIdx++];
-        if (isUnique(item) && _passesDiversityCheck(result, item)) {
-          seen[(item['_id'] ?? item['id']).toString()] = item;
-          result.add(item);
-        }
-      }
-
-      if (freshIdx < freshStories.length) {
+      while (freshIdx < freshStories.length && result.length < limit) {
         final item = freshStories[freshIdx++];
-        if (isUnique(item) && _passesDiversityCheck(result, item)) {
-          seen[(item['_id'] ?? item['id']).toString()] = item;
-          result.add(item);
+        if (canAdd(item, maxPerAuthor: 1) && _passesDiversityCheck(result, item)) {
+          recordAdd(item);
+          addedThisRound++;
+          break;
         }
       }
 
-      if (addedAff == 0 &&
-          trendIdx >= trendingStories.length &&
-          freshIdx >= freshStories.length) {
-        while (result.length < limit && affIdx < affinityStories.length) {
-          final item = affinityStories[affIdx++];
-          if (isUnique(item)) {
-            seen[(item['_id'] ?? item['id']).toString()] = item;
-            result.add(item);
+      while (trendIdx < trendingStories.length && result.length < limit) {
+        final item = trendingStories[trendIdx++];
+        if (canAdd(item) && _passesDiversityCheck(result, item)) {
+          recordAdd(item);
+          addedThisRound++;
+          break;
+        }
+      }
+
+      if (addedThisRound == 0) {
+        for (final pool in [affinityStories, freshStories, trendingStories]) {
+          for (final item in pool) {
+            if (result.length >= limit) break;
+            if (canAdd(item, maxPerAuthor: 3)) {
+              recordAdd(item);
+            }
           }
         }
         break;

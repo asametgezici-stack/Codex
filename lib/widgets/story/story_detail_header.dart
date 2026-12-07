@@ -6,6 +6,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../theme/mobile_folio_theme.dart';
+import '../../utils/co_author_helper.dart';
+import '../../screens/public_profile_screen.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
 import '../user_badge_widget.dart';
@@ -25,6 +27,8 @@ class StoryDetailHeader extends StatefulWidget {
   final bool hasAudio;
   final bool isInteractive;
   final List<String>? coAuthorNames;
+  final List<String>? coAuthorIds;
+  final Map<String, String>? coAuthorColors;
   final VoidCallback onAddToList;
   final VoidCallback onAuthorTap;
   final VoidCallback? onGift;
@@ -50,6 +54,8 @@ class StoryDetailHeader extends StatefulWidget {
     this.hasAudio = false,
     this.isInteractive = false,
     this.coAuthorNames,
+    this.coAuthorIds,
+    this.coAuthorColors,
     required this.onAddToList,
     required this.onAuthorTap,
     this.onGift,
@@ -200,6 +206,12 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                   subject: widget.storyTitle,
                 ),
               );
+              final uid = FirebaseAuth.instance.currentUser?.uid;
+              if (uid != null && uid.isNotEmpty) {
+                FirebaseFirestore.instance.collection('users').doc(uid).set({
+                  'stats': {'shares_count': FieldValue.increment(1)},
+                }, SetOptions(merge: true)).catchError((_) {});
+              }
             },
             size: 38,
             backgroundColor: t.surfaceCard,
@@ -391,8 +403,11 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                             _buildBadgeHelper(l10n.badgeInteractive,
                                 Icons.account_tree_outlined, t.signalCoral),
                           if (widget.isDuet)
-                            _buildBadgeHelper(l10n.badgeDuet,
-                                Icons.people_outline_rounded, t.petrolTeal),
+                            _buildBadgeHelper(
+                              l10n.unnamedCoAuthor,
+                              Icons.people_outline_rounded,
+                              const Color(0xFF2563EB),
+                            ),
                           if (widget.isCompleted)
                             _buildBadgeHelper(
                                 l10n.completed,
@@ -449,6 +464,20 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                                     children: [
                                       _buildAuthorAvatar(
                                           userData, isOfficial, t, badgeAccent),
+                                      if (widget.isDuet) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: CoAuthorHelper.hexToColor(
+                                              widget.coAuthorColors?[widget.authorId] ??
+                                                  CoAuthorHelper.paletteHex[0],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                       const SizedBox(width: 8),
                                       ConstrainedBox(
                                         constraints:
@@ -558,6 +587,87 @@ class _StoryDetailHeaderState extends State<StoryDetailHeader> {
                           ],
                         ],
                       ),
+                      if (widget.isDuet &&
+                          ((widget.coAuthorNames?.isNotEmpty ?? false) ||
+                              (widget.coAuthorIds?.isNotEmpty ?? false))) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: List.generate(
+                            (widget.coAuthorIds?.isNotEmpty ?? false)
+                                ? widget.coAuthorIds!.length
+                                : (widget.coAuthorNames?.length ?? 0),
+                            (i) {
+                              final coUid = (widget.coAuthorIds != null &&
+                                      i < widget.coAuthorIds!.length)
+                                  ? widget.coAuthorIds![i]
+                                  : '';
+                              final coName = (widget.coAuthorNames != null &&
+                                      i < widget.coAuthorNames!.length)
+                                  ? widget.coAuthorNames![i]
+                                  : l10n.unnamedCoAuthor;
+                              final colorMap = widget.coAuthorColors;
+                              final String? mappedHex =
+                                  (coUid.isNotEmpty && colorMap != null)
+                                      ? colorMap[coUid]
+                                      : null;
+                              final coHex = mappedHex ??
+                                  CoAuthorHelper.paletteHex[
+                                      (i + 1) % CoAuthorHelper.paletteHex.length];
+                              final coColor = CoAuthorHelper.hexToColor(coHex);
+                              return GestureDetector(
+                                onTap: coUid.isNotEmpty
+                                    ? () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => PublicProfileScreen(
+                                              userId: coUid,
+                                            ),
+                                          ),
+                                        )
+                                    : null,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: coColor.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(
+                                        FolioMetrics.capsuleRadius),
+                                    border: Border.all(
+                                      color: coColor.withValues(alpha: 0.4),
+                                      width: FolioMetrics.hairline,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: coColor,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        coName,
+                                        style: FolioTypography.body(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: t.inkPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -466,7 +466,7 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
         setState(() => _studioState = StudioState.reviewing);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text("${l10n.uploadFailed}: $e"),
+              content: Text(l10n.uploadFailed(e.toString())),
               backgroundColor: Colors.red),
         );
       }
@@ -680,7 +680,7 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'AUDIO STUDIO // REC',
+                  l10n.podcastAudioStudioHeader,
                   style: FolioTypography.mono(
                     fontSize: 9.5,
                     color: _studioState == StudioState.recording
@@ -1007,14 +1007,14 @@ class _PodcastStudioScreenState extends State<PodcastStudioScreen>
             size: 48,
           ),
           _buildActionBtn(
-              'Düzenle', Icons.tune, t.signalCoral, _openAudioEditor),
+              l10n.edit, Icons.tune, t.signalCoral, _openAudioEditor),
           StreamBuilder<PlayerState>(
             stream: _audioPlayer.playerStateStream,
             builder: (context, snapshot) {
               final playerState = snapshot.data;
               final playing = playerState?.playing ?? false;
               return _buildActionBtn(
-                  playing ? 'Duraklat' : 'Önizle',
+                  playing ? l10n.podcastPauseAction : l10n.previewAction,
                   playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   t.petrolTeal,
                   _playPreview);

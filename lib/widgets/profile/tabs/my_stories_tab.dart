@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../mobile/folio_buttons.dart';
+import '../../../utils/co_author_helper.dart';
 import '../../poster_card.dart';
 import '../../../screens/story_detail_screen.dart';
 import '../../../screens/create_story_screen.dart';
@@ -24,8 +25,10 @@ class MyStoriesTab extends StatelessWidget {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('stories')
-          .where('authorId', isEqualTo: userId)
-          .where('isPublished', isEqualTo: true)
+          .where(Filter.or(
+            Filter('authorId', isEqualTo: userId),
+            Filter('coAuthorIds', arrayContains: userId),
+          ))
           .orderBy('publishedDate', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
@@ -33,7 +36,12 @@ class MyStoriesTab extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        final docs = (snapshot.data?.docs ?? []).where((doc) {
+          final data = doc.data() as Map<String, dynamic>?;
+          return data != null && data['isPublished'] == true;
+        }).toList();
+
+        if (docs.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24.0),
@@ -92,8 +100,6 @@ class MyStoriesTab extends StatelessWidget {
           );
         }
 
-        final docs = snapshot.data!.docs;
-
         final grid = LayoutBuilder(
           builder: (context, constraints) {
             int crossAxisCount = constraints.maxWidth > 900
@@ -150,11 +156,9 @@ class MyStoriesTab extends StatelessWidget {
                       isOriginal: data['isOriginal'] ?? false,
                       isCodexLibrary: data['isCodexLibrary'] ??
                           (data['authorId'] == 'codex_library_official'),
-                      isDuet: data['coAuthorIds'] != null &&
-                          data['coAuthorIds'] is List &&
-                          (data['coAuthorIds'] as List).isNotEmpty,
-                      coAuthorNames:
-                          List<String>.from(data['coAuthorNames'] ?? []),
+                      isDuet: CoAuthorHelper.isCoAuthored(data),
+                      coAuthorNames: CoAuthorHelper.parseCoAuthorNamesList(
+                          data['coAuthorNames']),
                       hasAudio: (data['podcast'] is Map)
                           ? (data['podcast']['isEnabled'] ?? false)
                           : false,

@@ -16,6 +16,7 @@ import '../../screens/chat/channels/channel_chat_screen.dart';
 import '../common/full_screen_image_viewer.dart';
 import 'reader_level_badge.dart';
 import '../../utils/category_helper.dart';
+import '../../utils/badge_helper.dart';
 
 class PublicProfileHeader extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -30,6 +31,7 @@ class PublicProfileHeader extends StatefulWidget {
   final List<dynamic> badges;
   final bool isWriterSubscribable;
   final bool isSubscribed;
+  final bool canRenewSubscription;
   final VoidCallback? onSubscribe;
   final VoidCallback? onTapStories;
   final VoidCallback? onTapReads;
@@ -48,6 +50,7 @@ class PublicProfileHeader extends StatefulWidget {
     this.badges = const [],
     this.isWriterSubscribable = false,
     this.isSubscribed = false,
+    this.canRenewSubscription = false,
     this.onSubscribe,
     this.onTapStories,
     this.onTapReads,
@@ -69,6 +72,305 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     final shareUrl = "https://codexstories.com/user/$shareId";
     SharePlus.instance.share(
       ShareParams(text: l10n.shareProfileMessage(name, cleanUsername, shareUrl)),
+    );
+  }
+
+  Widget _buildOfficialCodexHeader(
+    BuildContext context,
+    FolioTokens t,
+    AppLocalizations l10n,
+    Map<String, dynamic> stats,
+  ) {
+    final int worksCount = (stats['works'] as num?)?.toInt() ?? 0;
+    final int viewsCount = (stats['views'] as num?)?.toInt() ?? 0;
+    final double topPad = MediaQuery.of(context).padding.top;
+
+    return SliverToBoxAdapter(
+      child: Container(
+        margin: EdgeInsets.fromLTRB(14, topPad + 8, 14, 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF141413),
+          borderRadius: BorderRadius.circular(FolioMetrics.outerRadius + 4),
+          border: Border.all(
+            color: const Color(0xFFD9A441).withValues(alpha: 0.42),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Positioned(
+              top: -40,
+              right: -28,
+              child: Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: t.signalCoral.withValues(alpha: 0.16),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -50,
+              left: -30,
+              child: Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFD9A441).withValues(alpha: 0.12),
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top gold-coral hairline
+                Container(
+                  height: 3.5,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFFE84A27),
+                        Color(0xFFD9A441),
+                        Color(0xFF268B8A),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Navigation & Share row (NO Follow, NO Message, NO Block/Report!)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _buildGlassRoundButton(
+                            Icons.arrow_back_rounded,
+                            () => Navigator.pop(context),
+                          ),
+                          Row(
+                            children: [
+                              if (widget.onSync != null) ...[
+                                _buildGlassRoundButton(
+                                  Icons.sync_rounded,
+                                  widget.onSync!,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
+                              _buildGlassRoundButton(
+                                Icons.share_rounded,
+                                () => _shareProfile(context, widget.userData),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // Official Codex Crest
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 74,
+                                height: 74,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E1D1B),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFFD9A441)
+                                        .withValues(alpha: 0.6),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Image.asset(
+                                  "assets/images/logo1.png",
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              Positioned(
+                                bottom: -4,
+                                right: -4,
+                                child: Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    color: t.signalCoral,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFF141413),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.verified_rounded,
+                                    color: Colors.white,
+                                    size: 13,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 3.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFD9A441)
+                                        .withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(99),
+                                    border: Border.all(
+                                      color: const Color(0xFFD9A441)
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    l10n.officialArchiveBadgeUpper,
+                                    style: FolioTypography.mono(
+                                      color: const Color(0xFFF2C97D),
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Codex Library',
+                                  style: FolioTypography.display(
+                                    color: Colors.white,
+                                    fontSize: 23,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '@codex',
+                                  style: FolioTypography.mono(
+                                    color: Colors.white.withValues(alpha: 0.62),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.officialArchiveShortDesc,
+                        style: FolioTypography.body(
+                          color: const Color(0xFFD6D0C4),
+                          fontSize: 13,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      // Clean 2-Pillar Official Archive Metrics (NO Followers / Following!)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 11,
+                          horizontal: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.06),
+                          borderRadius:
+                              BorderRadius.circular(FolioMetrics.midRadius),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.12),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: widget.onTapStories,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      _formatNumber(worksCount),
+                                      style: FolioTypography.display(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      l10n.works.toUpperCase(),
+                                      style: FolioTypography.mono(
+                                        color: const Color(0xFFF2C97D),
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Container(
+                              height: 26,
+                              width: 1,
+                              color: Colors.white.withValues(alpha: 0.14),
+                            ),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: widget.onTapReads,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      _formatNumber(viewsCount),
+                                      style: FolioTypography.display(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      l10n.metricReads.toUpperCase(),
+                                      style: FolioTypography.mono(
+                                        color: const Color(0xFF8CE0DD),
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -176,8 +478,13 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
     final bool hasBanner = rawBanner.isNotEmpty &&
         (rawBanner.startsWith('http://') || rawBanner.startsWith('https://'));
 
-    final bool isOfficial = widget.userId == "codex_library_official";
-    final int userXp = (widget.userData['xp'] as num?)?.toInt() ?? 0;
+    final bool isOfficial = widget.userId == "codex_library_official" ||
+        rawUsername.toLowerCase().replaceAll('@', '') == 'codex';
+    if (isOfficial) {
+      return _buildOfficialCodexHeader(context, t, l10n, stats);
+    }
+
+    final int userXp = BadgeHelper.resolveXp(widget.userData, stats);
 
     final String rawBio =
         (widget.userData['bio'] ?? l10n.henuzBirBiyografiEklenmemis)
@@ -357,12 +664,21 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                                     widget.isSubscribed
                                         ? Icons.workspace_premium_rounded
                                         : Icons.workspace_premium_outlined,
-                                    widget.isSubscribed
-                                        ? l10n.subscribed
-                                        : l10n.subscribe,
+                                    widget.canRenewSubscription
+                                        ? (Localizations.localeOf(context)
+                                                    .languageCode ==
+                                                'tr'
+                                            ? 'Yenile'
+                                            : 'Renew')
+                                        : (widget.isSubscribed
+                                            ? l10n.subscribed
+                                            : l10n.subscribe),
                                     widget.onSubscribe!,
-                                    isPrimary: !widget.isSubscribed,
-                                    customColor: t.petrolTeal,
+                                    isPrimary: !widget.isSubscribed ||
+                                        widget.canRenewSubscription,
+                                    customColor: widget.canRenewSubscription
+                                        ? Colors.amber.shade700
+                                        : t.petrolTeal,
                                   ),
                               ],
                             ),
@@ -397,7 +713,11 @@ class _PublicProfileHeaderState extends State<PublicProfileHeader> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    UserBadgeWidget(userData: widget.userData, iconSize: 19),
+                    UserBadgeWidget(
+                      userData: widget.userData,
+                      userId: widget.userId,
+                      iconSize: 19,
+                    ),
                   ],
                 ),
                   const SizedBox(height: 3),

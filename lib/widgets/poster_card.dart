@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'common/codex_cached_image.dart';
 import '../utils/firestore_constants.dart';
 
@@ -190,27 +191,36 @@ class PosterCard extends StatelessWidget {
                             child: const Icon(Icons.account_tree_rounded,
                                 color: Colors.white, size: 14),
                           ),
-                        // Duet Badge
+                        // Co-Author Badge
                         if (isDuet)
                           Container(
-                            padding: const EdgeInsets.all(2), // Re-added padding
-                            width: 24, // Explicit size constraints
-                            height: 24,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Colors.purpleAccent.withValues(alpha: 0.8),
-                                  width: 1.2),
+                              color: const Color(0xFF2563EB),
+                              borderRadius: BorderRadius.circular(8),
                               boxShadow: [
                                 BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 4)
                               ],
                             ),
-                            child: ClipOval(
-                              child: Image.asset('assets/images/duet_badge_new.png',
-                                  fit: BoxFit.cover),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.people_alt_rounded,
+                                    color: Colors.white, size: 11),
+                                const SizedBox(width: 3),
+                                Text(
+                                  AppLocalizations.of(context)!.coAuthorShortBadge,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                       ],

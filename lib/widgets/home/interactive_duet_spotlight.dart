@@ -148,8 +148,6 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
     FolioTokens t,
     _SpotlightAvailability data,
   ) {
-    final bool isTr = l10n.localeName.toLowerCase().startsWith('tr');
-
     final interactiveOption = _ExperienceOption(
       title: l10n.interactiveStoriesTitle,
       subtitle: l10n.interactiveStoriesSubtitle,
@@ -172,10 +170,8 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
 
     final audioOption = _ExperienceOption(
       title: l10n.audioStory,
-      subtitle: isTr
-          ? 'Kulaklığını tak, anlatımla dinle'
-          : 'Listen to immersive audio tales',
-      badgeText: isTr ? 'SESLİ ANLATIM' : 'AUDIO',
+      subtitle: l10n.spotlightAudioSubtitle,
+      badgeText: folioUpper(context, l10n.audioUpper),
       icon: Icons.headphones_rounded,
       accentColor: t.signalCoral,
       searchQuery: 'format:audio',
@@ -194,10 +190,8 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
 
     final weeklyBestOption = _ExperienceOption(
       title: l10n.popularTrend,
-      subtitle: isTr
-          ? 'Bu hafta en çok okunan ve sevilenler'
-          : 'Most read and loved this week',
-      badgeText: isTr ? 'HAFTALIK TREND' : 'WEEKLY BEST',
+      subtitle: l10n.spotlightWeeklyBestSubtitle,
+      badgeText: l10n.spotlightWeeklyBestBadge,
       icon: Icons.local_fire_department_rounded,
       accentColor: t.petrolTeal,
       searchQuery: 'collection:weekly_best',
@@ -208,9 +202,7 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
         l10n.completedStoriesSection.replaceAll('✅', '').trim();
     final completedOption = _ExperienceOption(
       title: completedTitle.isNotEmpty ? completedTitle : l10n.completedStories,
-      subtitle: isTr
-          ? 'Finali hazır serileri kesintisiz oku'
-          : 'Read complete finished stories',
+      subtitle: l10n.spotlightCompletedSubtitle,
       badgeText: l10n.completed,
       icon: Icons.verified_rounded,
       accentColor: t.petrolTeal,
@@ -220,10 +212,8 @@ class _InteractiveDuetSpotlightState extends State<InteractiveDuetSpotlight> {
 
     final hiddenGemsOption = _ExperienceOption(
       title: l10n.waitingToBeDiscovered,
-      subtitle: isTr
-          ? 'Keşfedilmeyi bekleyen güçlü kalemler'
-          : 'Rising gems waiting for readers',
-      badgeText: isTr ? 'GİZLİ HAZİNE' : 'HIDDEN GEMS',
+      subtitle: l10n.spotlightHiddenGemsSubtitle,
+      badgeText: folioUpper(context, l10n.hiddenGems),
       icon: Icons.explore_rounded,
       accentColor: t.petrolTeal,
       searchQuery: 'collection:hidden_gems',

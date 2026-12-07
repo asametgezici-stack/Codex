@@ -48,12 +48,229 @@ service cloud.firestore {
       let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
       return isSignedIn() && (
         story.authorId == request.auth.uid ||
-        (story.keys().hasAll(['coAuthorIds']) && request.auth.uid in story.coAuthorIds)
+        (story.keys().hasAll(['coAuthorIds']) &&
+         story.coAuthorIds is list &&
+         request.auth.uid in story.coAuthorIds)
       );
+    }
+
+    function isValidUidListToggle(field, uid) {
+      let oldList = resource.data.get(field, []);
+      let newList = request.resource.data.get(field, null);
+      return field in request.resource.data &&
+        newList is list &&
+        oldList is list && (
+          (newList.size() == oldList.size() + 1 &&
+           newList.toSet().size() == oldList.toSet().size() + 1 &&
+           newList.hasAll(oldList) &&
+           !oldList.hasAny([uid]) &&
+           newList.hasAny([uid])) ||
+          (newList.size() == oldList.size() - 1 &&
+           newList.toSet().size() == oldList.toSet().size() - 1 &&
+           oldList.hasAll(newList) &&
+           oldList.hasAny([uid]) &&
+           !newList.hasAny([uid]))
+        );
+    }
+
+    // --- KULLANICI ADI DOĞRULAMA VE REZERVE İSİM YARDIMCILARI ---
+    // Assumed Data Model — usernames/{slug}:
+    //   Document ID: normalized lowercase slug (4..24 chars, [a-z0-9._], no leading/trailing [._], no '..')
+    //   Fields:
+    //     - uid: string (required, immutable, matches owner's Firebase Auth UID)
+    //     - username: string (required, immutable, exact '@' + slug)
+    //     - updatedAt: timestamp (optional, server timestamp)
+    //   PII: NONE. Single-doc `get` is public for pre-auth O(1) availability checks; `list` is denied.
+
+    function isValidUsernameSlug(slug) {
+      return slug is string &&
+        slug.size() >= 4 &&
+        slug.size() <= 24 &&
+        slug.matches('^[a-z0-9][a-z0-9._]{2,22}[a-z0-9]$') &&
+        !slug.matches('.*\\.\\..*');
+    }
+
+    function isReservedUsernameSlug(slug) {
+      return slug in [
+        'codex', 'codex_official', 'codexofficial', 'codexlibrary', 'codex_library',
+        'codexstories', 'codex_stories',
+        'admin', 'administrator', 'moderator', 'mod',
+        'support', 'destek', 'help', 'yardim',
+        'system', 'sistem', 'official', 'resmi', 'staff', 'root',
+        'deleted', 'okur', 'new_user', 'user',
+        'api', 'login', 'register', 'signup', 'signin',
+        'explore', 'studio', 'settings', 'wallet', 'messages', 'notifications',
+        'library', 'clubs', 'codys', 'leaderboard',
+        'quote-studio', 'quotestudio',
+        'about', 'privacy', 'terms', 'rules', 'contact', 'store',
+        'wrapped', 'challenges', 'discussions', 'discussion',
+        'story', 'stories', 'read', 'playlist'
+      ];
+    }
+
+    function extractSlugFromUserDoc(data) {
+      return ('username_lowercase' in data && data.username_lowercase is string && data.username_lowercase != '')
+        ? data.username_lowercase
+        : (('username' in data && data.username is string && data.username.size() > 1 && data.username[0:1] == '@')
+          ? data.username[1:data.username.size()].lower()
+          : (('username' in data && data.username is string) ? data.username.lower() : ''));
+    }
+
+    function isValidUsernameRegistryDoc(slug, data) {
+      return isValidUsernameSlug(slug) &&
+        !isReservedUsernameSlug(slug) &&
+        data.keys().hasOnly(['uid', 'username', 'updatedAt']) &&
+        data.keys().hasAll(['uid', 'username']) &&
+        data.uid is string &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username == '@' + slug &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isUserClaimingSlug(userData, slug) {
+      return userData.get('isDeleted', false) != true && (
+        userData.get('username_lowercase', '') == slug || (
+          userData.get('username', '') is string &&
+          userData.get('username', '').lower() == '@' + slug
+        )
+      );
+    }
+
+    function isUserNoLongerUsingSlug(userData, slug) {
+      return userData.get('isDeleted', false) == true || (
+        userData.get('username_lowercase', '') != slug && (
+          !(userData.get('username', '') is string) ||
+          userData.get('username', '').lower() != '@' + slug
+        )
+      );
+    }
+
+    function hasValidAtomicUsernameClaim(userId, data) {
+      return 'username' in data &&
+        'username_lowercase' in data &&
+        data.username is string &&
+        data.username_lowercase is string &&
+        isValidUsernameSlug(data.username_lowercase) &&
+        !isReservedUsernameSlug(data.username_lowercase) &&
+        data.username == '@' + data.username_lowercase &&
+        existsAfter(/databases/$(database)/documents/usernames/$(data.username_lowercase)) &&
+        getAfter(/databases/$(database)/documents/usernames/$(data.username_lowercase)).data.get('uid', '') == userId;
+    }
+
+    // --- 0. GLOBAL KULLANICI ADI KAYIT DEFTERİ (USERNAME REGISTRY) ---
+    match /usernames/{slug} {
+      // Kayıt ekranında giriş öncesi O(1) müsaitlik kontrolüne izin verilir; toplu tarama engellenir.
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if (isSignedIn() &&
+        isValidUsernameRegistryDoc(slug, request.resource.data) &&
+        !exists(/databases/$(database)/documents/usernames/$(slug)) &&
+        existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isUserClaimingSlug(
+          getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          slug
+        )) || isAdmin();
+
+      // Sahiplik değiştirilemez; kullanıcı adı değiştirmek için eski slug silinip yeni slug atomik işlemde oluşturulur.
+      allow update: if isAdmin();
+
+      allow delete: if (isSignedIn() &&
+        resource.data.get('uid', '') == request.auth.uid && (
+          !existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+          isUserNoLongerUsingSlug(
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+            slug
+          )
+        )) || isAdmin();
     }
 
     // --- 1. KULLANICILAR VE PROFİLLER ---
     match /users/{userId} {
+      function isEmptyUsernameFields(data) {
+        return (!('username' in data) || data.username == '') &&
+          (!('username_lowercase' in data) || data.username_lowercase == '');
+      }
+
+      function isSoftDeleteUsernameUpdate(oldData, newData) {
+        return newData.get('isDeleted', false) == true &&
+          newData.get('username', '') == '@deleted' && (
+            !('username_lowercase' in newData) ||
+            newData.username_lowercase == '' ||
+            newData.username_lowercase == 'deleted' ||
+            (('username_lowercase' in oldData) &&
+              newData.username_lowercase == oldData.username_lowercase)
+          );
+      }
+
+      function isInitialUsernameSetup(oldData) {
+        return oldData.get('isProfileSetupDone', false) == false ||
+          !(oldData.get('username', '') is string) ||
+          oldData.get('username', '') in ['', '@okur', '@new_user'];
+      }
+
+      function isUsernameCooldownSatisfied(oldData) {
+        return isInitialUsernameSetup(oldData) ||
+          !('usernameLastChangedAt' in oldData) ||
+          !(oldData.usernameLastChangedAt is timestamp) ||
+          request.time >= oldData.usernameLastChangedAt + duration.value(14, 'd');
+      }
+
+      function isSubsequentUsernameChangeTimestampValid(oldData, newData) {
+        let isSubsequentHandleChange = !isInitialUsernameSetup(oldData) && (
+          !(oldData.get('username', '') is string) ||
+          oldData.get('username', '').lower() != newData.username
+        );
+        return !isSubsequentHandleChange || (
+          'usernameLastChangedAt' in newData &&
+          newData.usernameLastChangedAt is timestamp &&
+          newData.usernameLastChangedAt >= request.time - duration.value(10, 'm') &&
+          newData.usernameLastChangedAt <= request.time + duration.value(10, 'm')
+        );
+      }
+
+      function isPreviousUsernameReleasedIfOwned(oldData, newData) {
+        let oldSlug = extractSlugFromUserDoc(oldData);
+        return oldSlug == '' ||
+          oldSlug == newData.username_lowercase ||
+          !isValidUsernameSlug(oldSlug) ||
+          !exists(/databases/$(database)/documents/usernames/$(oldSlug)) ||
+          get(/databases/$(database)/documents/usernames/$(oldSlug)).data.get('uid', '') != userId ||
+          !existsAfter(/databases/$(database)/documents/usernames/$(oldSlug));
+      }
+
+      function isValidOwnerUsernameOnCreate(data) {
+        return (!('usernameLastChangedAt' in data) || data.usernameLastChangedAt is timestamp) && (
+          isEmptyUsernameFields(data) ||
+          hasValidAtomicUsernameClaim(userId, data)
+        );
+      }
+
+      function isValidOwnerUsernameOnUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        let setupLockOk = !(
+          resource.data.get('isProfileSetupDone', false) == true &&
+          request.resource.data.get('isProfileSetupDone', false) != true
+        );
+        let unchangedCooldownProtected = !affected.hasAny(['usernameLastChangedAt']) || (
+          'usernameLastChangedAt' in resource.data &&
+          resource.data.usernameLastChangedAt is timestamp &&
+          'usernameLastChangedAt' in request.resource.data &&
+          request.resource.data.usernameLastChangedAt is timestamp &&
+          request.resource.data.usernameLastChangedAt >= resource.data.usernameLastChangedAt - duration.value(1, 's')
+        );
+        return setupLockOk && (
+          (!affected.hasAny(['username', 'username_lowercase']) && unchangedCooldownProtected) ||
+          (isSoftDeleteUsernameUpdate(resource.data, request.resource.data) && unchangedCooldownProtected) || (
+            hasValidAtomicUsernameClaim(userId, request.resource.data) &&
+            isUsernameCooldownSatisfied(resource.data) &&
+            isSubsequentUsernameChangeTimestampValid(resource.data, request.resource.data) &&
+            isPreviousUsernameReleasedIfOwned(resource.data, request.resource.data)
+          )
+        );
+      }
+
       // Kullanıcı profilleri giriş yapmış kullanıcılara açıktır; hassas alanlar (email/birthDate) private/account altındadır.
       allow read: if isSignedIn();
 
@@ -63,16 +280,25 @@ service cloud.firestore {
         (!('isPremium' in request.resource.data) || request.resource.data.isPremium == false) &&
         (!('isVerified' in request.resource.data) || request.resource.data.isVerified == false) &&
         (!('isFounder' in request.resource.data) || request.resource.data.isFounder == false) &&
+        (!('isSubscribedAuthor' in request.resource.data) || request.resource.data.isSubscribedAuthor == false) &&
         (!('codexCoins' in request.resource.data) || request.resource.data.codexCoins == 0) &&
+        (!('bonusCoins' in request.resource.data) || (request.resource.data.bonusCoins is int && request.resource.data.bonusCoins == 0)) &&
         (!('followerCount' in request.resource.data) || request.resource.data.followerCount == 0) &&
         (!('stats' in request.resource.data) || (
+          request.resource.data.stats is map &&
           request.resource.data.stats.get('earnedCoins', 0) == 0 &&
           request.resource.data.stats.get('subscriptionRevenue', 0) == 0 &&
+          request.resource.data.stats.get('subscriptionCoins', 0) == 0 &&
+          request.resource.data.stats.get('withdrawnTL', 0) == 0 &&
+          request.resource.data.stats.get('pendingWithdrawalTL', 0) == 0 &&
+          request.resource.data.stats.get('pendingWithdrawalCount', 0) == 0 &&
           request.resource.data.stats.get('totalCoinsPurchased', 0) == 0 &&
           request.resource.data.stats.get('adCoinsEarned', 0) == 0
         )) &&
         !request.resource.data.keys().hasAny(['email', 'birthDate']) &&
-        !request.resource.data.keys().hasAny(['premiumExpiryDate', 'subscriptionId', 'subscriptionPlatform']))
+        !request.resource.data.keys().hasAny(['premiumExpiryDate', 'subscriptionId', 'subscriptionPlatform']) &&
+        !request.resource.data.keys().hasAny(['subscriptionPrice', 'subscriptionPriceCoins', 'subscriptionBenefits', 'subscriptionBenefitsText']) &&
+        isValidOwnerUsernameOnCreate(request.resource.data))
         || isAdmin();
 
       allow update: if
@@ -86,21 +312,21 @@ service cloud.firestore {
           !request.resource.data.diff(resource.data).affectedKeys().hasAny([
             'isVerified', 'isFounder', 'isPremium', 'premiumExpiryDate',
             'subscriptionId', 'subscriptionPlatform', 'isAdmin',
-            'unlockedChapters', 'joinIndex', 'isSubscribedAuthor'
+            'unlockedChapters', 'joinIndex', 'isSubscribedAuthor',
+            'codexCoins', 'bonusCoins', 'subscriptionPrice',
+            'subscriptionPriceCoins', 'subscriptionBenefits',
+            'subscriptionBenefitsText'
           ]) &&
-          !(request.resource.data.diff(resource.data).affectedKeys().hasAny(['stats']) &&
-            request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasAny([
-              'earnedCoins', 'subscriptionRevenue', 'totalCoinsPurchased',
-              'adCoinsEarned', 'lastAdRewardAt', 'lastPurchaseAt',
-              'total_sales', 'gifts_sent'
-            ])) &&
-          (
-            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['codexCoins'])
-            ||
-            (request.resource.data.codexCoins is int && resource.data.codexCoins is int &&
-             request.resource.data.codexCoins >= 0 &&
-             request.resource.data.codexCoins < resource.data.codexCoins)
-          )
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['stats']) || (
+            request.resource.data.get('stats', {}) is map &&
+            !request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasAny([
+              'earnedCoins', 'subscriptionRevenue', 'subscriptionCoins',
+              'withdrawnTL', 'pendingWithdrawalTL', 'pendingWithdrawalCount',
+              'totalCoinsPurchased', 'adCoinsEarned', 'lastAdRewardAt',
+              'lastPurchaseAt', 'total_sales', 'gifts_sent'
+            ])
+          )) &&
+          isValidOwnerUsernameOnUpdate()
         )
         // Cross-user bildirim sayaçları (±1 adım)
         || (isSignedIn() &&
@@ -169,9 +395,35 @@ service cloud.firestore {
       }
 
       // -- Alt Koleksiyon: Panolar --
-      match /boards/{document=**} {
+      match /boards/{boardId} {
         allow read: if isSignedIn();
-        allow write: if isOwner(userId) || isAdmin();
+        allow create, delete: if isOwner(userId) || isAdmin();
+        allow update: if isOwner(userId) || isAdmin() || (
+          isSignedIn() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+          isValidUidListToggle('likes', request.auth.uid)
+        );
+
+        match /comments/{commentId} {
+          function isValidBoardComment(data) {
+            return data.userId == request.auth.uid &&
+              ('text' in data || 'content' in data) &&
+              (!('text' in data) || (data.text is string && data.text.size() > 0 && data.text.size() <= 2000)) &&
+              (!('content' in data) || (data.content is string && data.content.size() > 0 && data.content.size() <= 2000)) &&
+              (!('userName' in data) || (data.userName is string && data.userName.size() <= 120)) &&
+              (!('userPic' in data) || (data.userPic is string && data.userPic.size() <= 2048)) &&
+              (!('createdAt' in data) || data.createdAt is timestamp);
+          }
+
+          allow read: if isSignedIn();
+          allow create: if isSignedIn() && isValidBoardComment(request.resource.data);
+          allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isOwner(userId) || isAdmin();
+        }
+
+        match /likes/{likeUserId} {
+          allow read: if isSignedIn();
+          allow write: if isOwner(likeUserId);
+        }
       }
 
       // -- Alt Koleksiyon: Takipçiler --
@@ -237,8 +489,9 @@ service cloud.firestore {
       }
 
       // -- Alt Koleksiyon: Aktif Aboneliklerim (Sunucu/Admin tarafından yönetilir) --
+      // Public-safe subscription metadata only (writerId, writerName, writerPic, subscribedAt, expiryDate); never contains private payment details.
       match /activeSubscriptions/{writerId} {
-        allow read: if isOwner(userId) || isAdmin();
+        allow read: if true;
         allow write: if isAdmin();
       }
 
@@ -279,33 +532,390 @@ service cloud.firestore {
 
     // --- 1.1 KULLANICI İSTATİSTİKLERİ ---
     match /user_stats/{userId} {
+      function writerSubProtectedKeys() {
+        return [
+          'isSubscribedAuthor', 'subscriptionPrice', 'subscriptionPriceCoins',
+          'subscriptionBenefits', 'subscriptionBenefitsText'
+        ];
+      }
+
+      function isValidUserStatsUsernameAgainstUser(data, userDoc) {
+        let userHandle = userDoc.get('username', '');
+        let userSlug = userDoc.get('username_lowercase', '');
+        let validU = !('username' in data) || (
+          data.username is string &&
+          data.username.size() <= 25 && (
+            data.username == '' ||
+            (userHandle is string && userHandle != '' && (
+              data.username == userHandle ||
+              '@' + data.username == userHandle
+            )) ||
+            (userSlug is string && userSlug != '' && (
+              data.username == userSlug ||
+              data.username == '@' + userSlug
+            ))
+          )
+        );
+        let validUL = !('username_lowercase' in data) || (
+          data.username_lowercase is string &&
+          data.username_lowercase.size() <= 24 && (
+            data.username_lowercase == '' ||
+            (userSlug is string && userSlug != '' && data.username_lowercase == userSlug) ||
+            (userHandle is string && userHandle != '' && '@' + data.username_lowercase == userHandle.lower())
+          )
+        );
+        let checkSlug = ('username_lowercase' in data && data.username_lowercase is string && data.username_lowercase != '')
+          ? data.username_lowercase
+          : extractSlugFromUserDoc(data);
+        return validU && validUL && (
+          !isValidUsernameSlug(checkSlug) ||
+          !existsAfter(/databases/$(database)/documents/usernames/$(checkSlug)) ||
+          getAfter(/databases/$(database)/documents/usernames/$(checkSlug)).data.get('uid', '') == userId
+        );
+      }
+
+      function isValidUserStatsUsername(data) {
+        let hasU = 'username' in data && data.username != '';
+        let hasUL = 'username_lowercase' in data && data.username_lowercase != '';
+        return (!hasU && !hasUL &&
+          (!('username' in data) || data.username is string) &&
+          (!('username_lowercase' in data) || data.username_lowercase is string)
+        ) || (
+          existsAfter(/databases/$(database)/documents/users/$(userId)) &&
+          isValidUserStatsUsernameAgainstUser(
+            data,
+            getAfter(/databases/$(database)/documents/users/$(userId)).data
+          )
+        );
+      }
+
       allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) &&
+        !request.resource.data.keys().hasAny(writerSubProtectedKeys()) &&
+        isValidUserStatsUsername(request.resource.data)) || isAdmin();
+      allow update: if (isOwner(userId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(writerSubProtectedKeys()) && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'username_lowercase']) ||
+          isValidUserStatsUsername(request.resource.data)
+        )) || isAdmin();
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
     // --- 2. HİKAYELER (STORIES) ---
     match /stories/{storyId} {
+      function storyProtectedGovernanceKeys() {
+        return [
+          'authorId', 'isOriginal', 'isFeatured', 'patronagePool', 'patronCount',
+          'coAuthorIds', 'coAuthorNames', 'coAuthorList', 'coAuthorColors'
+        ];
+      }
+
+      function storyCoAuthorAllowedKeys() {
+        return [
+          'worldMapUrl', 'characterQuiz', 'mainCharacters', 'updatedAt', 'stats'
+        ];
+      }
+
+      function isValidStoryPricingOnCreate() {
+        return (!('customChapterPrice' in request.resource.data) || (
+            request.resource.data.customChapterPrice is number &&
+            request.resource.data.customChapterPrice >= 1 &&
+            request.resource.data.customChapterPrice <= 1000
+          )) &&
+          (!('freeChapters' in request.resource.data) || (
+            request.resource.data.freeChapters is int &&
+            request.resource.data.freeChapters >= 0 &&
+            request.resource.data.freeChapters <= 50
+          )) &&
+          (!('buyAllDiscount' in request.resource.data) || (
+            request.resource.data.buyAllDiscount is int &&
+            request.resource.data.buyAllDiscount >= 0 &&
+            request.resource.data.buyAllDiscount <= 50
+          ));
+      }
+
+      function isValidStoryPricingOnUpdate(affected) {
+        return (!affected.hasAny(['customChapterPrice']) || (
+            'customChapterPrice' in request.resource.data &&
+            request.resource.data.customChapterPrice is number &&
+            request.resource.data.customChapterPrice >= 1 &&
+            request.resource.data.customChapterPrice <= 1000
+          )) &&
+          (!affected.hasAny(['freeChapters']) || (
+            'freeChapters' in request.resource.data &&
+            request.resource.data.freeChapters is int &&
+            request.resource.data.freeChapters >= 0 &&
+            request.resource.data.freeChapters <= 50
+          )) &&
+          (!affected.hasAny(['buyAllDiscount']) || (
+            'buyAllDiscount' in request.resource.data &&
+            request.resource.data.buyAllDiscount is int &&
+            request.resource.data.buyAllDiscount >= 0 &&
+            request.resource.data.buyAllDiscount <= 50
+          ));
+      }
+
+      function isValidCoAuthorStatsDiff(oldStats, newStats) {
+        let statsAffected = newStats.diff(oldStats).affectedKeys();
+        return statsAffected.hasOnly(['chapters', 'totalWords']) &&
+          (!statsAffected.hasAny(['chapters']) || ('chapters' in newStats && newStats.chapters is int)) &&
+          (!statsAffected.hasAny(['totalWords']) || ('totalWords' in newStats && newStats.totalWords is int));
+      }
+
+      function isValidStoryStatsForCoAuthor() {
+        return 'stats' in request.resource.data &&
+          request.resource.data.stats is map && (
+            ('stats' in resource.data && resource.data.stats is map &&
+              isValidCoAuthorStatsDiff(resource.data.stats, request.resource.data.stats)) ||
+            (!('stats' in resource.data && resource.data.stats is map) &&
+              isValidCoAuthorStatsDiff({}, request.resource.data.stats))
+          );
+      }
+
+      function isValidPrimaryAuthorStoryUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return !affected.hasAny(storyProtectedGovernanceKeys()) &&
+          isValidStoryPricingOnUpdate(affected) &&
+          (!affected.hasAny(['stats']) || (
+            'stats' in request.resource.data &&
+            request.resource.data.stats is map && (
+              ('stats' in resource.data && resource.data.stats is map &&
+                !request.resource.data.stats.diff(resource.data.stats).affectedKeys().hasAny([
+                  'earnedCoins'
+                ])) ||
+              (!('stats' in resource.data && resource.data.stats is map) &&
+                !('earnedCoins' in request.resource.data.stats))
+            )
+          ));
+      }
+
+      function isValidCoAuthorStoryUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly(storyCoAuthorAllowedKeys()) &&
+          (!affected.hasAny(['worldMapUrl']) || (
+            'worldMapUrl' in request.resource.data &&
+            request.resource.data.worldMapUrl is string &&
+            request.resource.data.worldMapUrl.size() <= 2048 &&
+            (request.resource.data.worldMapUrl.size() == 0 ||
+             request.resource.data.worldMapUrl.matches('^https://.*') ||
+             request.resource.data.worldMapUrl.matches('^http://.*'))
+          )) &&
+          (!affected.hasAny(['characterQuiz']) || (
+            'characterQuiz' in request.resource.data &&
+            request.resource.data.characterQuiz is map &&
+            request.resource.data.characterQuiz.keys().hasOnly([
+              'enabled', 'characters', 'questions', 'updatedAt'
+            ]) &&
+            request.resource.data.characterQuiz.get('enabled', false) is bool &&
+            (!('characters' in request.resource.data.characterQuiz) || (
+              request.resource.data.characterQuiz.characters is list &&
+              request.resource.data.characterQuiz.characters.size() <= 100
+            )) &&
+            (!('questions' in request.resource.data.characterQuiz) || (
+              request.resource.data.characterQuiz.questions is list &&
+              request.resource.data.characterQuiz.questions.size() <= 100
+            )) &&
+            (!('updatedAt' in request.resource.data.characterQuiz) ||
+              request.resource.data.characterQuiz.updatedAt is timestamp)
+          )) &&
+          (!affected.hasAny(['mainCharacters']) || (
+            'mainCharacters' in request.resource.data &&
+            request.resource.data.mainCharacters is list &&
+            request.resource.data.mainCharacters.size() <= 100
+          )) &&
+          (!affected.hasAny(['updatedAt']) || (
+            'updatedAt' in request.resource.data &&
+            request.resource.data.updatedAt is timestamp
+          )) &&
+          (!affected.hasAny(['stats']) || isValidStoryStatsForCoAuthor());
+      }
+
+      function isValidStoryStatsCounterMap(oldStats, newStats) {
+        let statsAffected = newStats.diff(oldStats).affectedKeys();
+        return !statsAffected.hasAny(['chapters', 'totalWords', 'earnedCoins']) &&
+          statsAffected.hasOnly([
+            'views', 'likes', 'comments', 'totalReadSeconds', 'rating', 'ratingCount'
+          ]) &&
+          (!statsAffected.hasAny(['views']) || (
+            'views' in newStats &&
+            newStats.views is int &&
+            oldStats.get('views', 0) is int &&
+            newStats.views >= 0 &&
+            newStats.views == oldStats.get('views', 0) + 1
+          )) &&
+          (!statsAffected.hasAny(['likes']) || (
+            'likes' in newStats &&
+            newStats.likes is int &&
+            oldStats.get('likes', 0) is int &&
+            newStats.likes >= 0 &&
+            (newStats.likes == oldStats.get('likes', 0) + 1 ||
+             newStats.likes == oldStats.get('likes', 0) - 1)
+          )) &&
+          (!statsAffected.hasAny(['comments']) || (
+            'comments' in newStats &&
+            newStats.comments is int &&
+            oldStats.get('comments', 0) is int &&
+            newStats.comments >= 0 &&
+            (newStats.comments == oldStats.get('comments', 0) + 1 ||
+             newStats.comments == oldStats.get('comments', 0) - 1)
+          )) &&
+          (!statsAffected.hasAny(['totalReadSeconds']) || (
+            'totalReadSeconds' in newStats &&
+            newStats.totalReadSeconds is int &&
+            oldStats.get('totalReadSeconds', 0) is int &&
+            newStats.totalReadSeconds >= 0 &&
+            newStats.totalReadSeconds >= oldStats.get('totalReadSeconds', 0) + 1 &&
+            newStats.totalReadSeconds <= oldStats.get('totalReadSeconds', 0) + 300
+          )) &&
+          (!statsAffected.hasAny(['rating']) || (
+            'rating' in newStats &&
+            newStats.rating is number &&
+            newStats.rating >= 1 &&
+            newStats.rating <= 5
+          )) &&
+          (!statsAffected.hasAny(['ratingCount']) || (
+            'ratingCount' in newStats &&
+            newStats.ratingCount is int &&
+            oldStats.get('ratingCount', 0) is int &&
+            newStats.ratingCount >= 0 &&
+            (newStats.ratingCount == oldStats.get('ratingCount', 0) ||
+             newStats.ratingCount == oldStats.get('ratingCount', 0) + 1)
+          ));
+      }
+
+      function isValidPublicEngagementStatsUpdate() {
+        return 'stats' in request.resource.data &&
+          request.resource.data.stats is map && (
+            ('stats' in resource.data && resource.data.stats is map &&
+              isValidStoryStatsCounterMap(resource.data.stats, request.resource.data.stats)) ||
+            (!('stats' in resource.data && resource.data.stats is map) &&
+              isValidStoryStatsCounterMap({}, request.resource.data.stats))
+          );
+      }
+
+      function isValidSingleBucketIncrement(oldBucket, newBucket, key) {
+        let affected = newBucket.diff(oldBucket).affectedKeys();
+        return !affected.hasAny([key]) || (
+          key in newBucket &&
+          newBucket[key] is int &&
+          oldBucket.get(key, 0) is int &&
+          newBucket[key] >= 0 &&
+          newBucket[key] == oldBucket.get(key, 0) + 1
+        );
+      }
+
+      function isValidGenderBucket(oldGender, newGender) {
+        let affected = newGender.diff(oldGender).affectedKeys();
+        return newGender is map &&
+          affected.hasOnly(['female', 'male', 'other']) &&
+          isValidSingleBucketIncrement(oldGender, newGender, 'female') &&
+          isValidSingleBucketIncrement(oldGender, newGender, 'male') &&
+          isValidSingleBucketIncrement(oldGender, newGender, 'other');
+      }
+
+      function isValidAgeBucket(oldAge, newAge) {
+        let affected = newAge.diff(oldAge).affectedKeys();
+        return newAge is map &&
+          affected.hasOnly(['13-17', '18-24', '25-34', '35+']) &&
+          isValidSingleBucketIncrement(oldAge, newAge, '13-17') &&
+          isValidSingleBucketIncrement(oldAge, newAge, '18-24') &&
+          isValidSingleBucketIncrement(oldAge, newAge, '25-34') &&
+          isValidSingleBucketIncrement(oldAge, newAge, '35+');
+      }
+
+      function isValidDemographicsMapDiff(oldDem, newDem) {
+        let demAffected = newDem.diff(oldDem).affectedKeys();
+        return demAffected.hasOnly(['gender', 'age']) &&
+          (!demAffected.hasAny(['gender']) || (
+            'gender' in newDem && newDem.gender is map && (
+              ('gender' in oldDem && oldDem.gender is map && isValidGenderBucket(oldDem.gender, newDem.gender)) ||
+              (!('gender' in oldDem && oldDem.gender is map) && isValidGenderBucket({}, newDem.gender))
+            )
+          )) &&
+          (!demAffected.hasAny(['age']) || (
+            'age' in newDem && newDem.age is map && (
+              ('age' in oldDem && oldDem.age is map && isValidAgeBucket(oldDem.age, newDem.age)) ||
+              (!('age' in oldDem && oldDem.age is map) && isValidAgeBucket({}, newDem.age))
+            )
+          ));
+      }
+
+      function isValidPublicDemographicsUpdate() {
+        return 'demographics' in request.resource.data &&
+          request.resource.data.demographics is map && (
+            ('demographics' in resource.data && resource.data.demographics is map &&
+              isValidDemographicsMapDiff(resource.data.demographics, request.resource.data.demographics)) ||
+            (!('demographics' in resource.data && resource.data.demographics is map) &&
+              isValidDemographicsMapDiff({}, request.resource.data.demographics))
+          );
+      }
+
+      function isValidPublicStoryEngagementUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly([
+            'stats', 'demographics', 'views', 'likes', 'popularityScore'
+          ]) &&
+          (!affected.hasAny(['stats']) || isValidPublicEngagementStatsUpdate()) &&
+          (!affected.hasAny(['views']) || (
+            'views' in request.resource.data &&
+            request.resource.data.views is int &&
+            resource.data.get('views', 0) is int &&
+            request.resource.data.views >= 0 &&
+            request.resource.data.views == resource.data.get('views', 0) + 1
+          )) &&
+          (!affected.hasAny(['likes']) || (
+            'likes' in request.resource.data &&
+            request.resource.data.likes is int &&
+            resource.data.get('likes', 0) is int &&
+            request.resource.data.likes >= 0 &&
+            (request.resource.data.likes == resource.data.get('likes', 0) + 1 ||
+             request.resource.data.likes == resource.data.get('likes', 0) - 1)
+          )) &&
+          (!affected.hasAny(['popularityScore']) || (
+            'popularityScore' in request.resource.data &&
+            request.resource.data.popularityScore is number &&
+            resource.data.get('popularityScore', 0) is number &&
+            request.resource.data.popularityScore >= 0 &&
+            request.resource.data.popularityScore >= resource.data.get('popularityScore', 0) - 50 &&
+            request.resource.data.popularityScore <= resource.data.get('popularityScore', 0) + 50
+          )) &&
+          (!affected.hasAny(['demographics']) || isValidPublicDemographicsUpdate());
+      }
+
       allow read: if true;
       allow create: if (isSignedIn() &&
         request.resource.data.authorId == request.auth.uid &&
         request.resource.data.get('isOriginal', false) == false &&
         request.resource.data.get('isFeatured', false) == false &&
         request.resource.data.get('patronagePool', 0) == 0 &&
-        request.resource.data.get('patronCount', 0) == 0) || isAdmin();
+        request.resource.data.get('patronCount', 0) == 0 &&
+        (!('coAuthorIds' in request.resource.data) || (
+          request.resource.data.coAuthorIds is list &&
+          request.resource.data.coAuthorIds.size() == 0
+        )) &&
+        (!('coAuthorNames' in request.resource.data) ||
+         (request.resource.data.coAuthorNames is list && request.resource.data.coAuthorNames.size() == 0) ||
+         (request.resource.data.coAuthorNames is map && request.resource.data.coAuthorNames.size() == 0)) &&
+        (!('coAuthorList' in request.resource.data) || (
+          request.resource.data.coAuthorList is list &&
+          request.resource.data.coAuthorList.size() == 0
+        )) &&
+        (!('coAuthorColors' in request.resource.data) || (
+          request.resource.data.coAuthorColors is map &&
+          request.resource.data.coAuthorColors.size() == 0
+        )) &&
+        isValidStoryPricingOnCreate()) || isAdmin();
 
       allow update: if
-        (isStoryAuthorOrCoauthor(storyId) &&
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-            'authorId', 'isOriginal', 'isFeatured', 'patronagePool', 'patronCount'
-          ])) ||
         (isSignedIn() &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'stats', 'demographics', 'views', 'likes', 'popularityScore'
-          ]) &&
-          !(request.resource.data.diff(resource.data).affectedKeys().hasAny(['stats']) &&
-            request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasAny([
-              'chapters', 'totalWords', 'earnedCoins'
-            ]))) ||
+          resource.data.authorId == request.auth.uid &&
+          isValidPrimaryAuthorStoryUpdate()) ||
+        (isSignedIn() &&
+          resource.data.keys().hasAll(['coAuthorIds']) &&
+          resource.data.coAuthorIds is list &&
+          request.auth.uid in resource.data.coAuthorIds &&
+          isValidCoAuthorStoryUpdate()) ||
+        (isSignedIn() && isValidPublicStoryEngagementUpdate()) ||
         isAdmin();
 
       allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
@@ -386,30 +996,146 @@ service cloud.firestore {
         allow write: if isOwner(userId);
       }
 
+      match /ratings/{ratingId} {
+        function isValidStoryRating(data) {
+          return data.keys().hasOnly(['rating', 'updatedAt', 'createdAt', 'userId', 'timestamp']) &&
+            data.rating is number &&
+            data.rating >= 1 &&
+            data.rating <= 5 &&
+            (!('userId' in data) || data.userId == request.auth.uid) &&
+            (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+            (!('createdAt' in data) || data.createdAt is timestamp) &&
+            (!('timestamp' in data) || data.timestamp is timestamp);
+        }
+
+        allow read: if true;
+        allow create, update: if isOwner(ratingId) && isValidStoryRating(request.resource.data);
+        allow delete: if isOwner(ratingId) || isAdmin();
+      }
+
       // -- Alt Koleksiyon: Bölümler (Metadata + Paywall İzlencesi) --
       match /chapters/{chapterId} {
+        function isValidChapterIntStep(oldMap, newMap, key, allowDecrement) {
+          let affected = newMap.diff(oldMap).affectedKeys();
+          return !affected.hasAny([key]) || (
+            key in newMap &&
+            newMap[key] is int &&
+            oldMap.get(key, 0) is int &&
+            newMap[key] >= 0 && (
+              newMap[key] == oldMap.get(key, 0) + 1 ||
+              (allowDecrement && newMap[key] == oldMap.get(key, 0) - 1)
+            )
+          );
+        }
+
+        function isValidChapterStatsMap(oldStats, newStats) {
+          let statsAffected = newStats.diff(oldStats).affectedKeys();
+          return statsAffected.hasOnly(['views', 'likes', 'comments']) &&
+            isValidChapterIntStep(oldStats, newStats, 'views', false) &&
+            isValidChapterIntStep(oldStats, newStats, 'likes', true) &&
+            isValidChapterIntStep(oldStats, newStats, 'comments', true);
+        }
+
+        function isValidChapterStatsUpdate() {
+          return 'stats' in request.resource.data &&
+            request.resource.data.stats is map && (
+              ('stats' in resource.data && resource.data.stats is map &&
+                isValidChapterStatsMap(resource.data.stats, request.resource.data.stats)) ||
+              (!('stats' in resource.data && resource.data.stats is map) &&
+                isValidChapterStatsMap({}, request.resource.data.stats))
+            );
+        }
+
+        function isValidChapterReactionStatsMap(oldMap, newMap) {
+          let affected = newMap.diff(oldMap).affectedKeys();
+          return affected.hasOnly(['😍', '🔥', '😢', '😱', '❤️', '😂', '👏', '🤯']) &&
+            affected.size() <= 2 &&
+            isValidChapterIntStep(oldMap, newMap, '😍', true) &&
+            isValidChapterIntStep(oldMap, newMap, '🔥', true) &&
+            isValidChapterIntStep(oldMap, newMap, '😢', true) &&
+            isValidChapterIntStep(oldMap, newMap, '😱', true) &&
+            isValidChapterIntStep(oldMap, newMap, '❤️', true) &&
+            isValidChapterIntStep(oldMap, newMap, '😂', true) &&
+            isValidChapterIntStep(oldMap, newMap, '👏', true) &&
+            isValidChapterIntStep(oldMap, newMap, '🤯', true);
+        }
+
+        function isValidChapterReactionStatsUpdate() {
+          return 'reactionStats' in request.resource.data &&
+            request.resource.data.reactionStats is map && (
+              ('reactionStats' in resource.data && resource.data.reactionStats is map &&
+                isValidChapterReactionStatsMap(resource.data.reactionStats, request.resource.data.reactionStats)) ||
+              (!('reactionStats' in resource.data && resource.data.reactionStats is map) &&
+                isValidChapterReactionStatsMap({}, request.resource.data.reactionStats))
+            );
+        }
+
+        function isValidPublicChapterEngagementUpdate() {
+          let affected = request.resource.data.diff(resource.data).affectedKeys();
+          return affected.hasOnly([
+              'likes', 'views', 'comments', 'stats',
+              'reactionStats', 'totalReactions'
+            ]) &&
+            isValidChapterIntStep(resource.data, request.resource.data, 'views', false) &&
+            isValidChapterIntStep(resource.data, request.resource.data, 'likes', true) &&
+            isValidChapterIntStep(resource.data, request.resource.data, 'comments', true) &&
+            isValidChapterIntStep(resource.data, request.resource.data, 'totalReactions', true) &&
+            (!affected.hasAny(['stats']) || isValidChapterStatsUpdate()) &&
+            (!affected.hasAny(['reactionStats']) || isValidChapterReactionStatsUpdate());
+        }
+
         allow read: if true;
         allow create: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
 
         allow update: if
           isStoryAuthorOrCoauthor(storyId) ||
-          (isSignedIn() &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'likes', 'views', 'comments', 'stats', 'pollVotes',
-              'reactionStats', 'totalReactions'
-            ])) ||
+          (isSignedIn() && isValidPublicChapterEngagementUpdate()) ||
           isAdmin();
 
         allow delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
 
-        // Paywall Korumalı Bölüm İçeriği (Yazar, ücretsiz hikaye/bölüm, kilidi açmış kullanıcı veya Admin)
+        // Paywall Korumalı Bölüm İçeriği (Yazar, isPremiumOnly abonelik/PRO, Original kilit veya Admin)
         match /private/{docId} {
-          allow read: if isStoryAuthorOrCoauthor(storyId) ||
-            get(/databases/$(database)/documents/stories/$(storyId)).data.get('isOriginal', false) != true ||
-            (isSignedIn() && (
-              (storyId + '_' + chapterId) in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('unlockedChapters', {})
-            )) ||
-            isAdmin();
+          function hasActiveWriterSub(authorId) {
+            return authorId is string && authorId.size() > 0 &&
+              exists(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)) &&
+              get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.get('expiryDate', null) is timestamp &&
+              get(/databases/$(database)/documents/users/$(request.auth.uid)/activeSubscriptions/$(authorId)).data.expiryDate > request.time;
+          }
+
+          function hasActiveCodexPremium() {
+            let userData = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+            return userData.get('isPremium', false) == true && (
+              !('premiumExpiryDate' in userData) ||
+              userData.premiumExpiryDate == null ||
+              (userData.premiumExpiryDate is timestamp && userData.premiumExpiryDate > request.time)
+            );
+          }
+
+          function hasUnlockedChapter() {
+            let unlocked = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('unlockedChapters', {});
+            return unlocked is map && unlocked.get(storyId + '_' + chapterId, null) != null;
+          }
+
+          function canReadPrivateChapter() {
+            let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
+            let chapter = get(/databases/$(database)/documents/stories/$(storyId)/chapters/$(chapterId)).data;
+            let isPremiumOnly = chapter.get('isPremiumOnly', false) == true;
+            let isOriginal = story.get('isOriginal', false) == true;
+            let hasUserDoc = isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+            return (
+              !isPremiumOnly || (
+                isSignedIn() && (
+                  hasActiveWriterSub(story.get('authorId', '')) ||
+                  (hasUserDoc && hasActiveCodexPremium())
+                )
+              )
+            ) && (
+              !isOriginal || (hasUserDoc && hasUnlockedChapter())
+            );
+          }
+
+          allow read: if isStoryAuthorOrCoauthor(storyId) || isAdmin() || canReadPrivateChapter();
           allow write: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
         }
 
@@ -419,7 +1145,13 @@ service cloud.firestore {
           allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
           allow update: if (isSignedIn() && (
             resource.data.userId == request.auth.uid ||
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+             'likes' in request.resource.data &&
+             request.resource.data.likes is int &&
+             resource.data.get('likes', 0) is int &&
+             request.resource.data.likes >= 0 &&
+             (request.resource.data.likes == resource.data.get('likes', 0) + 1 ||
+              request.resource.data.likes == resource.data.get('likes', 0) - 1))
           )) || isAdmin();
           allow delete: if (isSignedIn() && resource.data.userId == request.auth.uid) || isStoryAuthorOrCoauthor(storyId) || isAdmin();
 
@@ -464,10 +1196,15 @@ service cloud.firestore {
             );
 
           allow update: if isSignedIn() && (
-            resource.data.narratorId == request.auth.uid ||
+            (resource.data.narratorId == request.auth.uid &&
+             !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+               'status', 'isOfficial', 'votes', 'narratorId'
+             ])) ||
             isStoryAuthorOrCoauthor(storyId) ||
             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes']) &&
+             'votes' in request.resource.data &&
              request.resource.data.votes is int &&
+             resource.data.get('votes', 0) is int &&
              request.resource.data.votes >= resource.data.get('votes', 0) - 2 &&
              request.resource.data.votes <= resource.data.get('votes', 0) + 2) ||
             isAdmin()
@@ -485,15 +1222,10 @@ service cloud.firestore {
           }
         }
 
-        // Bölüm Anketleri (hasAny -> hasOnly düzeltildi)
+        // Bölüm Anketleri (okuyucu oyları yalnızca castStoryPollVote Cloud Function üzerinden yazılır)
         match /polls/{pollId} {
           allow read: if true;
-          allow create, delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
-          allow update: if isStoryAuthorOrCoauthor(storyId) ||
-            (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'votesA', 'votesB', 'votesC', 'votesD', 'votes', 'totalVotes', 'userVotes'
-            ])) ||
-            isAdmin();
+          allow create, update, delete: if isStoryAuthorOrCoauthor(storyId) || isAdmin();
         }
 
         match /reactions/{reactionId} {
@@ -520,32 +1252,101 @@ service cloud.firestore {
       }
     }
 
+    // --- 2.1 ORTAK YAZAR DAVETLERİ (CO-AUTHOR INVITES) ---
+    // Oluşturma, yanıtlama ve kaldırma yalnızca sunucu Cloud Functions (inviteCoAuthor, respondToCoAuthorInvite, removeCoAuthor) üzerinden yapılır.
+    match /coauthor_invites/{inviteId} {
+      allow read: if isSignedIn() && (
+        resource.data.inviterId == request.auth.uid ||
+        resource.data.inviteeId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
     // --- 3. MÜNAKAŞALAR (DISCUSSIONS) ---
     match /discussions/{postId} {
+      function isValidDiscussionListToggle(field, uid) {
+        return isValidUidListToggle(field, uid);
+      }
+
+      function isValidDiscussionIntStep(field, allowDecrement) {
+        let oldVal = resource.data.get(field, 0);
+        let newVal = request.resource.data.get(field, null);
+        return field in request.resource.data &&
+          newVal is int &&
+          oldVal is int &&
+          newVal >= 0 && (
+            newVal == oldVal + 1 ||
+            (allowDecrement && newVal == oldVal - 1)
+          );
+      }
+
+      function isValidPublicDiscussionEngagementUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly(['likes', 'reposts', 'commentCount', 'popularityScore', 'views']) &&
+          (!affected.hasAny(['likes']) ||
+            isValidDiscussionListToggle('likes', request.auth.uid) ||
+            isValidDiscussionIntStep('likes', true)) &&
+          (!affected.hasAny(['reposts']) ||
+            isValidDiscussionListToggle('reposts', request.auth.uid) ||
+            isValidDiscussionIntStep('reposts', true)) &&
+          (!affected.hasAny(['commentCount']) ||
+            isValidDiscussionIntStep('commentCount', true)) &&
+          (!affected.hasAny(['views']) ||
+            isValidDiscussionIntStep('views', false)) &&
+          (!affected.hasAny(['popularityScore']) || (
+            'popularityScore' in request.resource.data &&
+            request.resource.data.popularityScore is number &&
+            resource.data.get('popularityScore', 0) is number &&
+            request.resource.data.popularityScore >= 0 &&
+            request.resource.data.popularityScore >= resource.data.get('popularityScore', 0) - 50 &&
+            request.resource.data.popularityScore <= resource.data.get('popularityScore', 0) + 50
+          ));
+      }
+
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
 
       allow update: if
         (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-        (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'reposts', 'commentCount', 'popularityScore', 'views'])) ||
+        (isSignedIn() && isValidPublicDiscussionEngagementUpdate()) ||
         isAdmin();
 
       allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      function isValidDiscussionCommentEngagementUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly(['likes', 'replyCount']) &&
+          (!affected.hasAny(['likes']) ||
+            isValidDiscussionListToggle('likes', request.auth.uid) ||
+            isValidDiscussionIntStep('likes', true)) &&
+          (!affected.hasAny(['replyCount']) ||
+            isValidDiscussionIntStep('replyCount', true));
+      }
+
+      function isValidDiscussionReplyEngagementUpdate() {
+        let affected = request.resource.data.diff(resource.data).affectedKeys();
+        return affected.hasOnly(['likes']) &&
+          (!affected.hasAny(['likes']) ||
+            isValidDiscussionListToggle('likes', request.auth.uid) ||
+            isValidDiscussionIntStep('likes', true));
+      }
 
       match /comments/{commentId} {
         allow read: if true;
         allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
         allow update: if
           (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-          (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'replyCount'])) ||
+          (isSignedIn() && isValidDiscussionCommentEngagementUpdate()) ||
           isAdmin();
         allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
 
         match /replies/{replyId} {
           allow read: if true;
           allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-          allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-            (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])) ||
+          allow update: if
+            (isSignedIn() && resource.data.authorId == request.auth.uid) ||
+            (isSignedIn() && isValidDiscussionReplyEngagementUpdate()) ||
             isAdmin();
           allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
         }
@@ -557,7 +1358,21 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid) ||
-        (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'viewsCount'])) ||
+        (isSignedIn() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'viewsCount']) &&
+         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['likesCount']) ||
+           ('likesCount' in request.resource.data &&
+            request.resource.data.likesCount is int &&
+            resource.data.get('likesCount', 0) is int &&
+            request.resource.data.likesCount >= 0 &&
+            (request.resource.data.likesCount == resource.data.get('likesCount', 0) + 1 ||
+             request.resource.data.likesCount == resource.data.get('likesCount', 0) - 1))) &&
+         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['viewsCount']) ||
+           ('viewsCount' in request.resource.data &&
+            request.resource.data.viewsCount is int &&
+            resource.data.get('viewsCount', 0) is int &&
+            request.resource.data.viewsCount >= 0 &&
+            request.resource.data.viewsCount == resource.data.get('viewsCount', 0) + 1))) ||
         isAdmin();
       allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
 
@@ -607,8 +1422,14 @@ service cloud.firestore {
         allow delete: if isSignedIn() && resource.data.senderId == request.auth.uid;
 
         allow update: if isSignedIn() && (
-          resource.data.senderId == request.auth.uid ||
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) ||
+          (resource.data.senderId == request.auth.uid &&
+           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['senderId'])) ||
+          (exists(/databases/$(database)/documents/chats/$(chatId)) &&
+           get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) is list &&
+           request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.get('participants', []) &&
+           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
+           'isRead' in request.resource.data &&
+           request.resource.data.isRead is bool) ||
           isAdmin()
         );
       }
@@ -672,17 +1493,31 @@ service cloud.firestore {
         allow write: if isChannelAdmin(channelId) || isChannelOwner(channelId);
       }
 
+      function isActiveChannelMember(channelId) {
+        return isSignedIn() &&
+          exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
+          !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid));
+      }
+
+      function isValidChannelReactionUpdate() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) &&
+          'reactions' in request.resource.data &&
+          request.resource.data.reactions is map &&
+          request.resource.data.reactions.size() <= 50 &&
+          (!(resource.data.get('reactions', {}) is map) ||
+            request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().size() <= 1);
+      }
+
       match /messages/{messageId} {
         allow read: if isSignedIn();
         allow create: if isSignedIn() && (
           (request.resource.data.senderId == request.auth.uid &&
-            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-            !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid))) ||
+            isActiveChannelMember(channelId)) ||
           (request.resource.data.senderId == 'system_bot' &&
             (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
         );
         allow update: if isSignedIn() && (
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) ||
+          (isActiveChannelMember(channelId) && isValidChannelReactionUpdate()) ||
           isOwner(resource.data.senderId) ||
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPinned']) &&
             (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
@@ -716,10 +1551,9 @@ service cloud.firestore {
         match /messages/{messageId} {
           allow read: if isSignedIn();
           allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid &&
-            exists(/databases/$(database)/documents/channels/$(channelId)/members/$(request.auth.uid)) &&
-            !exists(/databases/$(database)/documents/channels/$(channelId)/bans/$(request.auth.uid));
+            isActiveChannelMember(channelId);
           allow update: if isSignedIn() && (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']) ||
+            (isActiveChannelMember(channelId) && isValidChannelReactionUpdate()) ||
             isOwner(resource.data.senderId) ||
             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isPinned']) &&
               (isChannelOwner(channelId) || isChannelAdmin(channelId) || isAdmin()))
@@ -802,10 +1636,10 @@ service cloud.firestore {
     }
 
     // --- 8. FİNANS VE SİSTEM ---
+    // Para çekme talepleri (oluşturma, iptal, onay, ret) yalnızca Cloud Functions (Admin SDK) üzerinden yapılır.
     match /withdrawal_requests/{requestId} {
       allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAdmin();
+      allow create, update, delete: if false;
     }
 
     match /coin_packages/{packageId} {
@@ -968,8 +1802,9 @@ service cloud.firestore {
     // --- 18. HEDİYE İŞLEMLERİ ---
     match /gift_transactions/{txId} {
       allow read: if isSignedIn() && (
-        resource.data.senderId == request.auth.uid ||
-        resource.data.recipientId == request.auth.uid ||
+        resource.data.get('senderId', '') == request.auth.uid ||
+        resource.data.get('receiverId', '') == request.auth.uid ||
+        resource.data.get('recipientId', '') == request.auth.uid ||
         isAdmin()
       );
       allow create: if false;
@@ -994,11 +1829,20 @@ service cloud.firestore {
       allow read: if true;
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (
+        isSignedIn() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount', 'clickCount']) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['viewCount']) ||
-          request.resource.data.get('viewCount', 0) == resource.data.get('viewCount', 0) + 1) &&
+          ('viewCount' in request.resource.data &&
+           request.resource.data.viewCount is int &&
+           resource.data.get('viewCount', 0) is int &&
+           request.resource.data.viewCount >= 0 &&
+           request.resource.data.viewCount == resource.data.get('viewCount', 0) + 1)) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['clickCount']) ||
-          request.resource.data.get('clickCount', 0) == resource.data.get('clickCount', 0) + 1)
+          ('clickCount' in request.resource.data &&
+           request.resource.data.clickCount is int &&
+           resource.data.get('clickCount', 0) is int &&
+           request.resource.data.clickCount >= 0 &&
+           request.resource.data.clickCount == resource.data.get('clickCount', 0) + 1))
       );
     }
 

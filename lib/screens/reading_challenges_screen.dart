@@ -55,7 +55,7 @@ class _ReadingChallengesScreenState extends State<ReadingChallengesScreen> {
           children: [
             Flexible(
               child: FolioMonoBadge(
-                label: folioUpper(context, l10n.challengesTitle),
+                label: folioUpper(context, l10n.challengeGrowthMotivationTitle),
                 fontSize: 12.5,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,

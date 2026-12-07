@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/story_service.dart';
@@ -14,9 +15,6 @@ import '../widgets/skeleton/skeleton_loaders.dart';
 import 'story_dashboard_screen.dart';
 import 'interactive_story_dashboard_screen.dart';
 import 'create_story_screen.dart';
-import 'writing_streak_screen.dart';
-import 'writing_marathon_screen.dart';
-import 'quote_studio_screen.dart';
 import '../widgets/writer/author_story_card.dart';
 import '../widgets/writer/writer_stats_card.dart';
 import '../services/hive_cache_service.dart';
@@ -32,7 +30,8 @@ class WriteScreen extends ConsumerStatefulWidget {
 class _WriteScreenState extends ConsumerState<WriteScreen> {
   String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
   final _storyService = StoryService.instance;
-  String _selectedFilter = 'all'; // all, ongoing, completed, draft
+  String _selectedFormat = 'all'; // all, text, interactive, audio
+  String _selectedFilter = 'all'; // all, ongoing, draft, scheduled, completed
   String _sortBy = 'updatedAt'; // updatedAt, views, likes, title
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
@@ -160,10 +159,33 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           isPublished: isPublished);
 
       if (mounted) {
+        final bool wasScheduled =
+            !isPublished && storyData['isScheduled'] == true;
+        final rawScheduled = storyData['scheduledPublishAt'];
+        DateTime? scheduledDt;
+        if (rawScheduled is DateTime) {
+          scheduledDt = rawScheduled;
+        } else if (rawScheduled is Timestamp) {
+          scheduledDt = rawScheduled.toDate();
+        }
+        String scheduledLabel = '';
+        if (scheduledDt != null) {
+          final d = scheduledDt.day.toString().padLeft(2, '0');
+          final m = scheduledDt.month.toString().padLeft(2, '0');
+          final h = scheduledDt.hour.toString().padLeft(2, '0');
+          final min = scheduledDt.minute.toString().padLeft(2, '0');
+          scheduledLabel = '$d.$m.${scheduledDt.year} $h:$min';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(isPublished ? l10n.success : l10n.draftSaved),
-            backgroundColor: Colors.green,
+            content: Text(
+              isPublished
+                  ? l10n.success
+                  : (wasScheduled
+                      ? l10n.studioScheduleSavedMsg(scheduledLabel)
+                      : l10n.draftSaved),
+            ),
+            backgroundColor: wasScheduled ? const Color(0xFFD97706) : Colors.green,
           ),
         );
       }
@@ -203,13 +225,16 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
         SliverToBoxAdapter(
           child: WriterStatsCard(
             userId: currentUserId!,
-            onTapStories: () => setState(() => _selectedFilter = 'all'),
+            onTapStories: () => setState(() {
+              _selectedFormat = 'all';
+              _selectedFilter = 'all';
+            }),
           ),
         ),
 
-        // 3. Writer Studio Hub: Quick Creative Tools Rail
+        // 3. Pending Co-Author Invites Banner (Accept / Decline)
         SliverToBoxAdapter(
-          child: _buildWriterStudioRail(context, l10n),
+          child: _buildPendingCoAuthorInvitesBanner(context),
         ),
 
         // 4. Stories Stream & Content (Quick Draft Resume + Search + Filter + Story List)
@@ -348,140 +373,157 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     );
   }
 
-  // ─── 2. Writer Studio Quick Rail ──────────────────────────────────
-  Widget _buildWriterStudioRail(BuildContext context, AppLocalizations l10n) {
-    final t = context.folio;
-    final tools = [
-      _WriterStudioTool(
-        title: l10n.streakTitle,
-        subtitle: 'GÜNLÜK SERİ',
-        icon: Icons.local_fire_department_rounded,
-        color: t.signalCoral,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const WritingStreakScreen()),
-        ),
-      ),
-      _WriterStudioTool(
-        title: l10n.marathonTitle,
-        subtitle: 'SPRİNT & YARIŞ',
-        icon: Icons.timer_outlined,
-        color: t.petrolTeal,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const WritingMarathonScreen()),
-        ),
-      ),
-      _WriterStudioTool(
-        title: l10n.quoteStudioTitle,
-        subtitle: 'ALINTI KARTI',
-        icon: Icons.format_quote_rounded,
-        color: t.contrastBlock,
-        onTap: () {
-          final firstStory =
-              _cachedStories.isNotEmpty ? _cachedStories.first : null;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => QuoteStudioScreen(
-                quote: "Kelimeler bir kez yazıldığında asla unutulmazlar.",
-                storyTitle: firstStory?['title'] ?? 'Codex Hikayesi',
-                authorName: _cachedProfile?['name'] ?? l10n.author,
-                coverUrl: firstStory?['coverUrl'],
-              ),
-            ),
-          );
-        },
-      ),
-      _WriterStudioTool(
-        title: 'İnteraktif',
-        subtitle: 'DALLANAN KURGU',
-        icon: Icons.account_tree_rounded,
-        color: t.petrolTeal,
-        onTap: _openCreateStoryScreen,
-      ),
-    ];
+  bool _isStoryAudio(Map<String, dynamic> d) {
+    return d['hasAudio'] == true ||
+        d['isAudioStory'] == true ||
+        d['storyFormat'] == 'audio' ||
+        (d['podcast'] is Map && d['podcast']['isEnabled'] == true);
+  }
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 10, bottom: 8),
-      child: SizedBox(
-        height: 74,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          itemCount: tools.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 10),
-          itemBuilder: (context, index) {
-            final tool = tools[index];
-            final bool isContrast = tool.color == t.contrastBlock;
-            return SizedBox(
-              width: 152,
-              child: FolioBentoCard(
-                onTap: tool.onTap,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                borderRadius: FolioMetrics.midRadius,
-                child: Row(
+  bool _isStoryScheduled(Map<String, dynamic> d) {
+    if (d['isPublished'] == true) return false;
+    return d['isScheduled'] == true || d['scheduledPublishAt'] != null;
+  }
+
+  bool _matchesFormat(Map<String, dynamic> d, String fmt) {
+    if (fmt == 'all') return true;
+    if (fmt == 'interactive') return d['storyFormat'] == 'interactive';
+    if (fmt == 'audio') return _isStoryAudio(d);
+    return d['storyFormat'] != 'interactive' && !_isStoryAudio(d);
+  }
+
+  Widget _buildPendingCoAuthorInvitesBanner(BuildContext context) {
+    final uid = currentUserId;
+    if (uid == null || uid.isEmpty) return const SizedBox.shrink();
+    final t = context.folio;
+    final l10n = AppLocalizations.of(context)!;
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('coauthor_invites')
+          .where('inviteeId', isEqualTo: uid)
+          .snapshots(),
+      builder: (context, snap) {
+        final pending = (snap.data?.docs ?? []).where((d) {
+          final m = d.data() as Map<String, dynamic>?;
+          return m != null && m['status'] == 'pending';
+        }).toList();
+        if (pending.isEmpty) return const SizedBox.shrink();
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          child: FolioBentoCard(
+            padding: const EdgeInsets.all(14),
+            borderColor: const Color(0xFF2563EB).withValues(alpha: 0.45),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: isContrast
-                            ? t.contrastBlock
-                            : tool.color.withValues(alpha: 0.12),
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.innerRadius + 2),
-                        border: isContrast
-                            ? null
-                            : Border.all(
-                                color: tool.color.withValues(alpha: 0.25),
-                                width: FolioMetrics.hairline,
-                              ),
-                      ),
-                      child: Icon(
-                        tool.icon,
-                        size: 18,
-                        color: isContrast ? t.contrastInk : tool.color,
-                      ),
+                    FolioMonoBadge(
+                      icon: Icons.people_alt_rounded,
+                      label: l10n.coAuthorPendingInvitesCount(pending.length),
+                      backgroundColor: const Color(0xFF2563EB),
+                      textColor: Colors.white,
+                      borderColor: const Color(0xFF2563EB),
+                      fontSize: 9.5,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ...pending.map((doc) {
+                  final data = doc.data() as Map<String, dynamic>;
+                  final title = (data['storyTitle'] ?? l10n.untitled).toString();
+                  final inviter = (data['inviterName'] ?? l10n.author).toString();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: t.surfaceElevated,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: t.borderSubtle),
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            tool.title,
-                            style: FolioTypography.display(
-                              fontSize: 12.5,
-                              color: t.inkPrimary,
-                              height: 1.15,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: FolioTypography.display(
+                                    fontSize: 14,
+                                    color: t.inkPrimary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.coAuthorInvitedYouShort(inviter),
+                                  style: FolioTypography.body(
+                                    fontSize: 12,
+                                    color: t.inkSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            tool.subtitle,
-                            style: FolioTypography.mono(
-                              fontSize: 9.5,
-                              color: t.inkMuted,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 8),
+                          FolioTactileButton(
+                            label: l10n.coAuthorAcceptBtn,
+                            height: 34,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            variant: FolioButtonVariant.primaryCoral,
+                            onPressed: () async {
+                              try {
+                                await FirebaseFunctions.instance
+                                    .httpsCallable('respondToCoAuthorInvite')
+                                    .call({'inviteId': doc.id, 'accept': true});
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        l10n.coAuthorJoinedStory(title),
+                                      ),
+                                      backgroundColor: const Color(0xFF0F766E),
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(e.toString())),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          FolioIconButton(
+                            icon: Icons.close_rounded,
+                            size: 34,
+                            onPressed: () async {
+                              try {
+                                await FirebaseFunctions.instance
+                                    .httpsCallable('respondToCoAuthorInvite')
+                                    .call({'inviteId': doc.id, 'accept': false});
+                              } catch (_) {}
+                            },
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -526,16 +568,31 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           }).toList();
         }
 
-        // Calculate dynamic counts for tab badges
-        final totalCount = storiesData.length;
-        final ongoingCount = storiesData
+        // Calculate dynamic format counts
+        final allFormatCount = storiesData.length;
+        final textFormatCount =
+            storiesData.where((d) => _matchesFormat(d, 'text')).length;
+        final interactiveFormatCount =
+            storiesData.where((d) => _matchesFormat(d, 'interactive')).length;
+        final audioFormatCount =
+            storiesData.where((d) => _matchesFormat(d, 'audio')).length;
+
+        final storiesInFormat =
+            storiesData.where((d) => _matchesFormat(d, _selectedFormat)).toList();
+
+        // Calculate dynamic status counts inside selected format
+        final totalCount = storiesInFormat.length;
+        final ongoingCount = storiesInFormat
             .where((d) => d['isCompleted'] != true && d['isPublished'] == true)
             .length;
-        final completedCount = storiesData
+        final completedCount = storiesInFormat
             .where((d) => d['isCompleted'] == true && d['isPublished'] == true)
             .length;
-        final draftCount =
-            storiesData.where((d) => d['isPublished'] != true).length;
+        final scheduledCount =
+            storiesInFormat.where((d) => _isStoryScheduled(d)).length;
+        final draftCount = storiesInFormat
+            .where((d) => d['isPublished'] != true && !_isStoryScheduled(d))
+            .length;
 
         // Find last draft for quick resume card
         Map<String, dynamic>? lastDraft;
@@ -545,8 +602,8 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
           lastDraft = null;
         }
 
-        // Filter stories
-        var filteredStories = storiesData;
+        // Filter stories by status inside format
+        var filteredStories = storiesInFormat;
         if (_selectedFilter == 'ongoing') {
           filteredStories = filteredStories
               .where((data) =>
@@ -557,9 +614,13 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               .where((data) =>
                   data['isCompleted'] == true && data['isPublished'] == true)
               .toList();
+        } else if (_selectedFilter == 'scheduled') {
+          filteredStories =
+              filteredStories.where((data) => _isStoryScheduled(data)).toList();
         } else if (_selectedFilter == 'draft') {
           filteredStories = filteredStories
-              .where((data) => data['isPublished'] != true)
+              .where((data) =>
+                  data['isPublished'] != true && !_isStoryScheduled(data))
               .toList();
         }
 
@@ -612,7 +673,16 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                 child: Column(
                   children: [
                     _buildSearchBar(context, l10n),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
+                    _buildFormatSwitcherRow(
+                      context: context,
+                      l10n: l10n,
+                      allCount: allFormatCount,
+                      textCount: textFormatCount,
+                      interactiveCount: interactiveFormatCount,
+                      audioCount: audioFormatCount,
+                    ),
+                    const SizedBox(height: 8),
                     _buildFilterTabsWithSort(
                       context: context,
                       l10n: l10n,
@@ -620,6 +690,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                       ongoingCount: ongoingCount,
                       completedCount: completedCount,
                       draftCount: draftCount,
+                      scheduledCount: scheduledCount,
                     ),
                   ],
                 ),
@@ -738,9 +809,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                     icon: Icons.flash_on_rounded,
                     label: folioUpper(
                       context,
-                      AppLocalizations.of(context)!.localeName == 'tr'
-                          ? 'Yazmaya Devam Et'
-                          : AppLocalizations.of(context)!.continueReading,
+                      AppLocalizations.of(context)!.writeContinueWriting,
                     ),
                     backgroundColor: t.signalCoral.withValues(alpha: 0.2),
                     textColor: t.signalCoral,
@@ -807,7 +876,100 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     );
   }
 
-  // ─── 6. Filter Tabs with Sort Dropdown ────────────────────────────
+  // ─── 6. Format Category Switcher + Status Filter Tabs ─────────────
+  Widget _buildFormatSwitcherRow({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required int allCount,
+    required int textCount,
+    required int interactiveCount,
+    required int audioCount,
+  }) {
+    final t = context.folio;
+    final items = [
+      ('all', l10n.all, Icons.layers_rounded, allCount),
+      ('text', l10n.studioFormatTextStories, Icons.menu_book_rounded, textCount),
+      (
+        'interactive',
+        l10n.studioFormatInteractiveStories,
+        Icons.account_tree_rounded,
+        interactiveCount
+      ),
+      (
+        'audio',
+        l10n.studioFormatAudioStories,
+        Icons.headphones_rounded,
+        audioCount
+      ),
+    ];
+
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, idx) {
+          final item = items[idx];
+          final active = _selectedFormat == item.$1;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedFormat = item.$1),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: active ? t.signalCoral : t.surfaceCard,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: active ? t.signalCoral : t.borderSubtle,
+                  width: FolioMetrics.hairline,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    item.$3,
+                    size: 14.5,
+                    color: active ? Colors.white : t.signalCoral,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    item.$2,
+                    style: FolioTypography.body(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: active ? Colors.white : t.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? Colors.white.withValues(alpha: 0.22)
+                          : t.surfaceElevated,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '${item.$4}',
+                      style: FolioTypography.mono(
+                        fontSize: 10,
+                        color: active ? Colors.white : t.inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildFilterTabsWithSort({
     required BuildContext context,
     required AppLocalizations l10n,
@@ -815,6 +977,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
     required int ongoingCount,
     required int completedCount,
     required int draftCount,
+    required int scheduledCount,
   }) {
     return Row(
       children: [
@@ -826,9 +989,15 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               children: [
                 _buildTabItem(context, l10n.all, 'all', totalCount),
                 _buildTabItem(context, l10n.ongoing, 'ongoing', ongoingCount),
+                _buildTabItem(context, l10n.draft, 'draft', draftCount),
+                _buildTabItem(
+                  context,
+                  l10n.studioTabScheduled,
+                  'scheduled',
+                  scheduledCount,
+                ),
                 _buildTabItem(
                     context, l10n.completed, 'completed', completedCount),
-                _buildTabItem(context, l10n.draft, 'draft', draftCount),
               ],
             ),
           ),
@@ -907,7 +1076,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   size: 16,
                   color: _sortBy == 'updatedAt' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('Son Güncelleme',
+              Text(l10n.writeSortLastUpdated,
                   style: FolioTypography.body(
                       color: t.inkPrimary,
                       fontSize: 13,
@@ -925,7 +1094,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   size: 16,
                   color: _sortBy == 'views' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('En Çok Okunan',
+              Text(l10n.enCokOkunan,
                   style: FolioTypography.body(
                       color: t.inkPrimary,
                       fontSize: 13,
@@ -943,7 +1112,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   size: 16,
                   color: _sortBy == 'likes' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('En Çok Beğenilen',
+              Text(l10n.enCokBegenilen,
                   style: FolioTypography.body(
                       color: t.inkPrimary,
                       fontSize: 13,
@@ -961,7 +1130,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
                   size: 16,
                   color: _sortBy == 'title' ? t.signalCoral : t.inkMuted),
               const SizedBox(width: 8),
-              Text('Başlık (A-Z)',
+              Text(l10n.writeSortTitleAZ,
                   style: FolioTypography.body(
                       color: t.inkPrimary,
                       fontSize: 13,
@@ -1028,7 +1197,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'İlk Hikayeni Başlat',
+                AppLocalizations.of(context)!.writeEmptyStartTitle,
                 style: FolioTypography.display(
                   fontSize: 20,
                   color: t.inkPrimary,
@@ -1036,7 +1205,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Dünyanı yarat, karakterlerine hayat ver ve binlerce okura ulaş.',
+                AppLocalizations.of(context)!.writeEmptyStartDesc,
                 textAlign: TextAlign.center,
                 style: FolioTypography.body(
                   fontSize: 13.5,
@@ -1046,7 +1215,7 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
               ),
               const SizedBox(height: 22),
               FolioTactileButton(
-                label: 'Yeni Bir Eser Yarat',
+                label: AppLocalizations.of(context)!.writeCreateNewWorkBtn,
                 leadingIcon: Icons.create_rounded,
                 variant: FolioButtonVariant.primaryCoral,
                 onPressed: _openCreateStoryScreen,
@@ -1057,20 +1226,4 @@ class _WriteScreenState extends ConsumerState<WriteScreen> {
       ),
     );
   }
-}
-
-class _WriterStudioTool {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  _WriterStudioTool({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
 }

@@ -2,12 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import '../utils/firestore_constants.dart';
+import 'economy_config_service.dart';
 
 class WalletService {
-  static const double giftTax = 0.20; // 20% Tax
-  static const double subTax = 0.30; // 30% Tax
-  static const double coinToTLRate = 1.0; // 1 Coin = 1 TL
-  static const double coinToUSDRate = 0.02; // 1 Coin = 0.02 USD
+  // Seçenek A defaults (can be overridden by dynamic EconomyConfig from app_config/economy)
+  static const double giftTax = 0.0; // %30 platform payı satış anında kesilir (çifte kesinti yok)
+  static const double subTax = 0.30; // Legacy abonelik kesintisi
+  static const double coinToTLRate = 1.00; // 1 earnedCoin = 1.00 TL
+  static const double coinToUSDRate = 0.025; // 1 earnedCoin = $0.025
 
   static Future<void> createWallet(
       String uid, String email, String? name) async {
@@ -26,7 +28,7 @@ class WalletService {
     final effectiveName =
         (name != null && name.trim().isNotEmpty && name != 'User')
             ? name.trim()
-            : (data['name'] ?? 'Okur');
+            : (data['name'] ?? 'Reader');
     final effectiveUsername =
         data['username'] ?? FirestoreConstants.defaultUsername;
 
@@ -74,33 +76,68 @@ class WalletService {
     }, SetOptions(merge: true));
   }
 
-  static Future<void> submitWithdrawalRequest({
+  static Future<Map<String, dynamic>> submitWithdrawalRequest({
     required String uid,
     required String fullName,
     required String paymentInfo,
     required double amount,
     required String currency,
   }) async {
-    await FirebaseFirestore.instance.collection('withdrawal_requests').add({
-      'userId': uid,
-      'fullName': fullName,
-      'paymentInfo': paymentInfo,
-      'iban': paymentInfo,
+    final res = await FirebaseFunctions.instance
+        .httpsCallable('requestWithdrawal')
+        .call({
+      'fullName': fullName.trim(),
+      'paymentInfo': paymentInfo.trim(),
       'amount': amount,
       'currency': currency,
-      'status': 'pending',
-      'requestedAt': FieldValue.serverTimestamp(),
     });
+    return Map<String, dynamic>.from(res.data as Map? ?? {});
+  }
+
+  static Future<bool> cancelWithdrawalRequest(String requestId) async {
+    final res = await FirebaseFunctions.instance
+        .httpsCallable('cancelWithdrawalRequest')
+        .call({'requestId': requestId});
+    final data = res.data as Map?;
+    return data?['success'] == true;
   }
 
   static Map<String, double> calculateCoinEarnings(
-      int earnedCoins, bool isLocalUser) {
+      num earnedCoins, bool isLocalUser,
+      {EconomyConfig? config}) {
+    final cfg = config ?? EconomyConfigService.current;
     final double gross = isLocalUser
-        ? (earnedCoins * coinToTLRate)
-        : (earnedCoins * coinToUSDRate);
-    final double net = gross * (1 - giftTax);
-    final double taxAmount = gross * giftTax;
+        ? (earnedCoins * cfg.coinPayoutTL)
+        : (earnedCoins * cfg.coinPayoutUSD);
+    final double taxRate = cfg.withdrawalTaxRate;
+    final double net = gross * (1 - taxRate);
+    final double taxAmount = gross * taxRate;
     return {'gross': gross, 'net': net, 'taxAmount': taxAmount};
+  }
+
+  static Future<Map<String, dynamic>> subscribeToWriterDetailed({
+    required String readerId,
+    required String writerId,
+    required int expectedCoinPrice,
+  }) async {
+    if (readerId.isEmpty || writerId.isEmpty || readerId == writerId) {
+      return {'success': false, 'error': 'INVALID_ARGUMENT'};
+    }
+    try {
+      final result = await FirebaseFunctions.instance
+          .httpsCallable('subscribeToWriter')
+          .call({
+        'writerId': writerId,
+        'expectedCoinPrice': expectedCoinPrice,
+      });
+      return Map<String, dynamic>.from(result.data as Map? ?? {});
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint('subscribeToWriter error: ${e.code} ${e.message}');
+      return {'success': false, 'error': e.code, 'message': e.message};
+    } catch (e) {
+      debugPrint('subscribeToWriter error: $e');
+      return {'success': false, 'error': 'UNKNOWN'};
+    }
   }
 
   static Future<bool> subscribeToWriter({
@@ -108,21 +145,11 @@ class WalletService {
     required String writerId,
     required int coinPrice,
   }) async {
-    if (readerId.isEmpty || writerId.isEmpty || readerId == writerId) {
-      return false;
-    }
-    try {
-      final result = await FirebaseFunctions.instance
-          .httpsCallable('subscribeToWriter')
-          .call({
-        'writerId': writerId,
-        'coinPrice': coinPrice,
-      });
-      final data = result.data as Map?;
-      return data?['success'] == true;
-    } catch (e) {
-      debugPrint('subscribeToWriter error: $e');
-      return false;
-    }
+    final res = await subscribeToWriterDetailed(
+      readerId: readerId,
+      writerId: writerId,
+      expectedCoinPrice: coinPrice,
+    );
+    return res['success'] == true;
   }
 }

@@ -37,7 +37,23 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
   void initState() {
     super.initState();
     _likes = widget.voiceNote.likes;
+    _voiceNoteService.isPlayingNotifier.addListener(_onPlayingChanged);
     _checkIfLiked();
+  }
+
+  void _onPlayingChanged() {
+    if (!mounted) return;
+    final playing = _voiceNoteService.isPlayingNotifier.value;
+    if (_isPlaying != playing) {
+      setState(() => _isPlaying = playing);
+    }
+  }
+
+  @override
+  void dispose() {
+    _voiceNoteService.isPlayingNotifier.removeListener(_onPlayingChanged);
+    _voiceNoteService.dispose();
+    super.dispose();
   }
 
   Future<void> _checkIfLiked() async {

@@ -20,6 +20,7 @@ import '../widgets/search/user_search_item.dart';
 import '../widgets/search/explore_categories_grid.dart';
 import '../widgets/search/featured_collections_slider.dart';
 import '../widgets/search/mood_selector.dart';
+import '../widgets/search/trending_tags_rail.dart';
 import '../widgets/search/trending_preview_section.dart';
 import '../widgets/search/new_releases_section.dart';
 import '../widgets/search/popular_authors_section.dart';
@@ -29,6 +30,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/home_provider.dart';
 import '../services/reading_habit_service.dart';
 import '../services/recommendation_engine.dart';
+import '../services/user_service.dart';
+import '../utils/discovery_matcher.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   final String? initialCategory;
@@ -54,11 +57,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   String? _selectedCategory;
   String? _activeSmartFilterTitle;
   String _selectedFormat = 'all'; // 'all' | 'text' | 'audio' | 'interactive'
+  String _searchScope = 'all'; // 'all' | 'stories' | 'users'
   Timer? _searchTimer;
+  int _userSearchGeneration = 0;
 
   final List<String> _allCategories = CategoryHelper.allCategories;
 
   final Map<String, int> _categoryCounts = {};
+  final Map<String, int> _moodCounts = {};
+  List<TrendingTagItem> _trendingTags = const [];
   Map<String, dynamic> _userGenreAffinity = {};
   UserHabitProfile? _habitProfile;
   bool _isAdult = false;
@@ -67,12 +74,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final int _pageSize = 10;
   final ScrollController _mainScrollController = ScrollController();
 
-  List<DocumentSnapshot> _userResults = [];
+  List<Map<String, dynamic>> _userResults = [];
   List<DocumentSnapshot> _storyResults = [];
   bool _loadingMoreUsers = false;
   bool _loadingMoreStories = false;
 
-  DocumentSnapshot? _lastUserDocument;
   DocumentSnapshot? _lastStoryDocument;
   bool _hasMoreUsers = true;
   bool _hasMoreStories = true;
@@ -93,6 +99,147 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     _mainScrollController.addListener(_scrollListener);
     _loadCategoryCounts();
+    _loadExploreIndex();
+  }
+
+  Future<void> _loadExploreIndex() async {
+    // Always live-aggregate real user-added tags from published stories + hashtags collection
+    // so newly added tags appear right away and smashed category names never clutter Popular Tags.
+    try {
+      final results = await Future.wait([
+        FirebaseFirestore.instance
+            .collection('stories')
+            .where('isPublished', isEqualTo: true)
+            .orderBy('publishedDate', descending: true)
+            .limit(120)
+            .get()
+            .timeout(const Duration(seconds: 5))
+            .catchError((_) => FirebaseFirestore.instance
+                .collection('stories')
+                .where('isPublished', isEqualTo: true)
+                .limit(1)
+                .get()),
+        FirebaseFirestore.instance
+            .collection('stories')
+            .where('isPublished', isEqualTo: true)
+            .orderBy('stats.views', descending: true)
+            .limit(120)
+            .get()
+            .timeout(const Duration(seconds: 5))
+            .catchError((_) => FirebaseFirestore.instance
+                .collection('stories')
+                .where('isPublished', isEqualTo: true)
+                .limit(1)
+                .get()),
+        FirebaseFirestore.instance
+            .collection('hashtags')
+            .orderBy('count', descending: true)
+            .limit(30)
+            .get()
+            .timeout(const Duration(seconds: 4))
+            .catchError((_) => FirebaseFirestore.instance
+                .collection('hashtags')
+                .limit(1)
+                .get()),
+      ]);
+
+      final uniqueStories = <String, Map<String, dynamic>>{};
+      for (final d in [...results[0].docs, ...results[1].docs]) {
+        uniqueStories.putIfAbsent(d.id, () => d.data());
+      }
+
+      final blockedSlugs = {'novella', 'interactive', 'audio', 'genel'};
+      final categorySlugs = _allCategories
+          .map((c) => DiscoveryMatcher.normalizeTagSlug(c))
+          .where((s) => s.isNotEmpty)
+          .toSet();
+
+      final tagCounts = <String, int>{};
+      final tagLabelVotes = <String, Map<String, int>>{};
+      final moodCounts = <String, int>{
+        for (final m in DiscoveryMatcher.moodKeys) m: 0
+      };
+
+      for (final data in uniqueStories.values) {
+        if ((data['isMature'] ?? false) && !_isAdult) continue;
+        final rawTags =
+            (data['tags'] is List) ? (data['tags'] as List) : const [];
+        final seenForBook = <String>{};
+        for (final t in rawTags) {
+          final rawStr = t.toString().trim();
+          if (rawStr.isEmpty || rawStr.startsWith('__')) continue;
+          final slug = DiscoveryMatcher.normalizeTagSlug(rawStr);
+          if (slug.length < 2 ||
+              slug.length > 28 ||
+              seenForBook.contains(slug) ||
+              blockedSlugs.contains(slug)) {
+            continue;
+          }
+          seenForBook.add(slug);
+          tagCounts[slug] = (tagCounts[slug] ?? 0) + 1;
+          final lbl = DiscoveryMatcher.formatTagLabel(rawStr);
+          final votes = tagLabelVotes.putIfAbsent(slug, () => {});
+          final resolvedLbl = lbl.isNotEmpty ? lbl : slug;
+          votes[resolvedLbl] = (votes[resolvedLbl] ?? 0) + 1;
+        }
+        for (final m in DiscoveryMatcher.moodKeys) {
+          if (DiscoveryMatcher.moodScore(data, m) >= 24.0) {
+            moodCounts[m] = (moodCounts[m] ?? 0) + 1;
+          }
+        }
+      }
+
+      for (final hDoc in results[2].docs) {
+        final hData = hDoc.data();
+        final rawName =
+            (hData['name'] ?? hData['tag'] ?? hDoc.id).toString().trim();
+        final hCount = (hData['count'] as num?)?.toInt() ?? 0;
+        if (rawName.isEmpty || rawName.startsWith('__') || hCount <= 0) continue;
+        final slug = DiscoveryMatcher.normalizeTagSlug(rawName);
+        if (slug.length < 2 ||
+            slug.length > 28 ||
+            blockedSlugs.contains(slug) ||
+            categorySlugs.contains(slug)) {
+          continue;
+        }
+        if (hCount > (tagCounts[slug] ?? 0)) {
+          tagCounts[slug] = hCount;
+        }
+        tagLabelVotes.putIfAbsent(slug, () {
+          final lbl = DiscoveryMatcher.formatTagLabel(rawName);
+          return {lbl.isNotEmpty ? lbl : slug: 1};
+        });
+      }
+
+      final sorted = tagCounts.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      final multiUse = sorted.where((e) => e.value >= 2).toList();
+      final chosen = (multiUse.length >= 6 ? multiUse : sorted).take(12).toList();
+
+      final parsedTags = chosen.map((e) {
+        String bestLbl = e.key;
+        int bestVotes = -1;
+        final votes = tagLabelVotes[e.key];
+        if (votes != null) {
+          for (final v in votes.entries) {
+            if (v.value > bestVotes) {
+              bestVotes = v.value;
+              bestLbl = v.key;
+            }
+          }
+        }
+        return TrendingTagItem(slug: e.key, label: bestLbl, count: e.value);
+      }).toList();
+
+      if (mounted) {
+        setState(() {
+          _trendingTags = parsedTags;
+          _moodCounts
+            ..clear()
+            ..addAll(moodCounts);
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadHabitProfile() async {
@@ -234,18 +381,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _onSearchQueryChanged(String value) {
+    final trimmed = value.trim();
     setState(() {
       _searchQuery = value;
       _selectedCategory = null;
       _activeSmartFilterTitle =
           null; // Clear smart filter title on manual search
+      if (trimmed.startsWith('@')) {
+        _searchScope = 'users';
+      } else if (trimmed.isEmpty) {
+        _searchScope = 'all';
+      }
       _resetLists();
+      if (trimmed.isNotEmpty) {
+        _loadingMoreUsers = true;
+        if (_searchScope != 'users') {
+          _loadingMoreStories = true;
+        }
+      }
     });
 
     // Debounce search to prevent excessive Firestore hits (reduces connection drops)
     _searchTimer?.cancel();
-    if (value.isNotEmpty) {
-      _searchTimer = Timer(const Duration(milliseconds: 400), () {
+    if (trimmed.isNotEmpty) {
+      _searchTimer = Timer(const Duration(milliseconds: 350), () {
         if (mounted) _loadInitialSearchData();
       });
     }
@@ -287,9 +446,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   void _resetLists() {
+    _userSearchGeneration++;
     _userResults = [];
     _storyResults = [];
-    _lastUserDocument = null;
     _lastStoryDocument = null;
     _hasMoreUsers = true;
     _hasMoreStories = true;
@@ -299,7 +458,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _loadInitialSearchData() {
     _loadMoreUsers(isInitial: true);
-    _loadMoreStories(isInitial: true);
+    if (_searchScope != 'users') {
+      _loadMoreStories(isInitial: true);
+    }
   }
 
   void _loadCategoryStories() {
@@ -307,36 +468,47 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Future<void> _loadMoreUsers({bool isInitial = false}) async {
-    if (_loadingMoreUsers || !_hasMoreUsers) return;
-    if (!isInitial && mounted) setState(() => _loadingMoreUsers = true);
-    final cleanQuery = _searchQuery.trim().toLowerCase();
-    if (cleanQuery.isEmpty) {
-      if (mounted) setState(() => _loadingMoreUsers = false);
-      return;
-    }
-    Query query = FirebaseFirestore.instance
-        .collection('users')
-        .orderBy('name_lowercase')
-        .where('name_lowercase', isGreaterThanOrEqualTo: cleanQuery)
-        .where('name_lowercase', isLessThan: '$cleanQuery\uf8ff')
-        .limit(_pageSize);
-    if (_lastUserDocument != null) {
-      query = query.startAfterDocument(_lastUserDocument!);
-    }
-    try {
-      final snapshot = await query.get();
-      final newDocs =
-          snapshot.docs.where((doc) => doc.id != currentUserId).toList();
+    if (!isInitial && (_loadingMoreUsers || !_hasMoreUsers)) return;
+    final trimmed = _searchQuery.trim();
+    final lower = trimmed.toLowerCase();
+    if (trimmed.isEmpty ||
+        lower.startsWith('#') ||
+        lower.startsWith('mood:') ||
+        lower.startsWith('tag:') ||
+        lower.startsWith('collection:') ||
+        lower.startsWith('format:')) {
       if (mounted) {
         setState(() {
-          _userResults.addAll(newDocs);
-          if (snapshot.docs.isNotEmpty) _lastUserDocument = snapshot.docs.last;
-          if (snapshot.docs.length < _pageSize) _hasMoreUsers = false;
           _loadingMoreUsers = false;
+          _hasMoreUsers = false;
         });
       }
+      return;
+    }
+
+    final int requestGen = ++_userSearchGeneration;
+    if (mounted) {
+      setState(() => _loadingMoreUsers = true);
+    }
+    try {
+      final results = await UserService.instance.searchUsers(
+        trimmed,
+        limit: 30,
+      );
+      if (!mounted || requestGen != _userSearchGeneration) return;
+      setState(() {
+        _userResults = results;
+        _hasMoreUsers = false;
+        _loadingMoreUsers = false;
+      });
     } catch (e) {
-      if (mounted) setState(() => _loadingMoreUsers = false);
+      debugPrint('SearchScreen user search failed: $e');
+      if (mounted && requestGen == _userSearchGeneration) {
+        setState(() {
+          _loadingMoreUsers = false;
+          _hasMoreUsers = false;
+        });
+      }
     }
   }
 
@@ -401,46 +573,186 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         });
       }
       return;
-    } else if (_searchQuery.startsWith('#')) {
-      // Mood/Tag Search
-      // If it maps to a "Mood", we might want broader logic, but for now exact tag match + smart sorting
-      // Implementation below in 'else' block covers basic tag search.
-      // We can enhance it here to look for related categories.
-      String tag = _searchQuery.toLowerCase();
-      final List<String> relatedCategories = switch (tag) {
-        '#hüzün' || 'hüzünlü' || '#sad' => ['Dram', 'Şiir'],
-        '#aksiyon' || 'heyecanlı' || '#action' => ['Aksiyon & Macera', 'Gerilim'],
-        '#korku' || 'korkutucu' || '#horror' => ['Korku', 'Gerilim'],
-        '#aşk' || 'romantik' || '#romance' => ['Romantik'],
-        '#huzur' || 'rahatlatıcı' || '#calm' => ['Spiritüel', 'Mizah'],
-        '#gizem' || '#mystery' => ['Gizem & Polisiye'],
-        '#komedi' || 'komik' || '#comedy' => ['Mizah'],
-        _ => const [],
-      };
+    } else if (_searchQuery.startsWith('mood:') ||
+        (_searchQuery.startsWith('#') &&
+            DiscoveryMatcher.resolveMoodKey(_searchQuery) != null)) {
+      // Wattpad-grade Mood Matching: combines server-indexed `moods`, category affinity,
+      // explicit tag tropes, and title/summary semantic scoring across ALL published books.
+      final moodKey = DiscoveryMatcher.resolveMoodKey(_searchQuery);
+      if (moodKey != null) {
+        try {
+          final primaryCats = DiscoveryMatcher.primaryCategoriesForMood(moodKey);
+          final futures = <Future<QuerySnapshot>>[
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .where('moods', arrayContains: moodKey)
+                .limit(60)
+                .get()
+                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            if (primaryCats.isNotEmpty)
+              collectionRef
+                  .where('isPublished', isEqualTo: true)
+                  .where('categories', arrayContainsAny: primaryCats)
+                  .limit(60)
+                  .get(),
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('stats.views', descending: true)
+                .limit(100)
+                .get(),
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('publishedDate', descending: true)
+                .limit(80)
+                .get(),
+          ];
+          final snaps = await Future.wait(futures);
+          final uniqueDocs = <String, DocumentSnapshot>{};
+          for (final snap in snaps) {
+            for (final d in snap.docs) {
+              uniqueDocs.putIfAbsent(d.id, () => d);
+            }
+          }
 
-      if (relatedCategories.isNotEmpty) {
-        // Fetch by CATEGORY instead of just tag
-        final snapshot = await collectionRef
-            .where('isPublished', isEqualTo: true)
-            .where('categories', arrayContainsAny: relatedCategories)
-            .limit(30)
-            .get();
+          final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
+          final scored = <(DocumentSnapshot, double)>[];
+          for (final d in uniqueDocs.values) {
+            final data = Map<String, dynamic>.from(d.data() as Map<String, dynamic>)
+              ..['_id'] = d.id;
+            if (data['isPublished'] != true) continue;
+            if ((data['isMature'] ?? false) && !_isAdult) continue;
+            if (!_storyMatchesFormat(data, _selectedFormat)) continue;
 
-        // Sort by likes to show best of that mood
-        fetchedDocs = snapshot.docs;
-        fetchedDocs.sort((a, b) {
-          final da = a.data() as Map<String, dynamic>;
-          final db = b.data() as Map<String, dynamic>;
-          return (db['stats']?['likes'] ?? 0)
-              .compareTo(da['stats']?['likes'] ?? 0);
-        });
+            final mScore = DiscoveryMatcher.moodScore(data, moodKey);
+            if (mScore < 20.0) continue;
 
-        if (mounted) {
-          setState(() {
-            _storyResults = fetchedDocs;
-            _loadingMoreStories = false;
-            _hasMoreStories = false;
-          });
+            final quality = RecommendationEngine.calculateStoryScore(
+              data,
+              userGenreAffinity: _userGenreAffinity,
+              habitProfile: habit,
+              userRecentTags: habit.topTags(),
+            );
+            scored.add((d, mScore * 1.45 + quality * 0.75));
+          }
+          scored.sort((a, b) => b.$2.compareTo(a.$2));
+          final diversified = DiscoveryMatcher.diversifyByAuthor(
+            scored.map((e) => e.$1).toList(),
+            (d) => ((d.data() as Map<String, dynamic>)['authorId'] ?? '').toString(),
+            maxPerAuthor: 2,
+            limit: 40,
+          );
+
+          if (mounted) {
+            setState(() {
+              _storyResults = diversified;
+              _loadingMoreStories = false;
+              _hasMoreStories = false;
+            });
+          }
+        } catch (_) {
+          if (mounted) {
+            setState(() {
+              _loadingMoreStories = false;
+              _hasMoreStories = false;
+            });
+          }
+        }
+        return;
+      }
+    } else if (_searchQuery.startsWith('tag:') || _searchQuery.startsWith('#')) {
+      // Wattpad-grade Tag Matching: accent/case-insensitive across normalizedTags, raw tags,
+      // categories, and inline summary hashtags, ranked by tag relevance + discovery quality.
+      final rawTag = _searchQuery.startsWith('tag:')
+          ? _searchQuery.substring(4)
+          : _searchQuery.substring(1);
+      final slug = DiscoveryMatcher.normalizeTagSlug(rawTag);
+      final label = DiscoveryMatcher.formatTagLabel(rawTag);
+      if (slug.isNotEmpty) {
+        try {
+          final rawVariants = <String>{
+            rawTag.trim(),
+            rawTag.trim().toLowerCase(),
+            slug,
+            '#$slug',
+            if (label.isNotEmpty) label,
+            if (label.isNotEmpty) '#$label',
+          }.where((e) => e.isNotEmpty).take(10).toList();
+
+          final snaps = await Future.wait([
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .where('normalizedTags', arrayContains: slug)
+                .limit(60)
+                .get()
+                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            if (rawVariants.isNotEmpty)
+              collectionRef
+                  .where('isPublished', isEqualTo: true)
+                  .where('tags', arrayContainsAny: rawVariants)
+                  .limit(60)
+                  .get()
+                  .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('stats.views', descending: true)
+                .limit(100)
+                .get(),
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('publishedDate', descending: true)
+                .limit(80)
+                .get(),
+          ]);
+
+          final uniqueDocs = <String, DocumentSnapshot>{};
+          for (final snap in snaps) {
+            for (final d in snap.docs) {
+              uniqueDocs.putIfAbsent(d.id, () => d);
+            }
+          }
+
+          final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
+          final scored = <(DocumentSnapshot, double)>[];
+          for (final d in uniqueDocs.values) {
+            final data = Map<String, dynamic>.from(d.data() as Map<String, dynamic>)
+              ..['_id'] = d.id;
+            if (data['isPublished'] != true) continue;
+            if ((data['isMature'] ?? false) && !_isAdult) continue;
+            if (!_storyMatchesFormat(data, _selectedFormat)) continue;
+
+            final tScore = DiscoveryMatcher.tagMatchScore(data, slug);
+            if (tScore < 18.0) continue;
+
+            final quality = RecommendationEngine.calculateStoryScore(
+              data,
+              userGenreAffinity: _userGenreAffinity,
+              habitProfile: habit,
+              userRecentTags: habit.topTags(),
+            );
+            scored.add((d, tScore * 1.45 + quality * 0.75));
+          }
+          scored.sort((a, b) => b.$2.compareTo(a.$2));
+          final diversified = DiscoveryMatcher.diversifyByAuthor(
+            scored.map((e) => e.$1).toList(),
+            (d) => ((d.data() as Map<String, dynamic>)['authorId'] ?? '').toString(),
+            maxPerAuthor: 2,
+            limit: 40,
+          );
+
+          if (mounted) {
+            setState(() {
+              _storyResults = diversified;
+              _loadingMoreStories = false;
+              _hasMoreStories = false;
+            });
+          }
+        } catch (_) {
+          if (mounted) {
+            setState(() {
+              _loadingMoreStories = false;
+              _hasMoreStories = false;
+            });
+          }
         }
         return;
       }
@@ -468,18 +780,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             .replaceAll('I', 'ı')
             .toLowerCase()
             .replaceAll('\u0307', '');
-        final foldTr = (String s) => s
-            .replaceAll('İ', 'i')
-            .replaceAll('I', 'ı')
-            .toLowerCase()
-            .replaceAll('\u0307', '')
-            .replaceAll('ı', 'i')
-            .replaceAll('ş', 's')
-            .replaceAll('ğ', 'g')
-            .replaceAll('ü', 'u')
-            .replaceAll('ö', 'o')
-            .replaceAll('ç', 'c');
-        final foldedQuery = foldTr(_searchQuery.trim());
+        final foldedQuery = DiscoveryMatcher.foldText(_searchQuery.trim());
+        final slugQuery = DiscoveryMatcher.normalizeTagSlug(_searchQuery.trim());
         if (cleanQuery.isEmpty) {
           if (mounted) setState(() => _loadingMoreStories = false);
           return;
@@ -487,7 +789,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (isInitial && cleanQuery.length >= 2) {
           AppDatabase.addSearchToHistory(cleanQuery);
         }
-        // Search ALL stories (prefix + keywords + recent substring/author fallback)
+        // Multi-index search: title prefix + normalizedTags + searchKeywords + raw tags + recent/popular semantic scan
         Query titleQuery = collectionRef
             .where('isPublished', isEqualTo: true)
             .orderBy('title_lowercase')
@@ -497,49 +799,51 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (_lastStoryDocument != null) {
           titleQuery = titleQuery.startAfterDocument(_lastStoryDocument!);
         }
-        Query tagQuery = collectionRef
-            .where('isPublished', isEqualTo: true)
-            .where('tags', arrayContains: cleanQuery)
-            .limit(10);
-        Query keywordQuery = collectionRef
-            .where('isPublished', isEqualTo: true)
-            .where('keywords', arrayContains: cleanQuery)
-            .limit(15);
-        Query recentQuery = collectionRef
-            .where('isPublished', isEqualTo: true)
-            .orderBy('publishedDate', descending: true)
-            .limit(60);
         final results = await Future.wait([
           titleQuery.get(),
-          if (isInitial) tagQuery.get(),
-          if (isInitial) keywordQuery.get(),
-          if (isInitial) recentQuery.get(),
+          if (isInitial && slugQuery.isNotEmpty)
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .where('normalizedTags', arrayContains: slugQuery)
+                .limit(25)
+                .get()
+                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+          if (isInitial && slugQuery.isNotEmpty)
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .where('searchKeywords', arrayContains: slugQuery)
+                .limit(25)
+                .get()
+                .catchError((_) => collectionRef.where('isPublished', isEqualTo: true).limit(1).get()),
+          if (isInitial)
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .where('tags', arrayContains: cleanQuery)
+                .limit(15)
+                .get(),
+          if (isInitial)
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('publishedDate', descending: true)
+                .limit(90)
+                .get(),
+          if (isInitial)
+            collectionRef
+                .where('isPublished', isEqualTo: true)
+                .orderBy('stats.views', descending: true)
+                .limit(90)
+                .get(),
         ]);
         final titleSnap = results[0];
-        final tagSnap = (isInitial && results.length > 1) ? results[1] : null;
-        final keywordSnap = (isInitial && results.length > 2) ? results[2] : null;
-        final recentSnap = (isInitial && results.length > 3) ? results[3] : null;
         final Map<String, DocumentSnapshot> uniqueDocs = {};
         for (var doc in titleSnap.docs) {
           uniqueDocs[doc.id] = doc;
         }
-        if (tagSnap != null) {
-          for (var doc in tagSnap.docs) {
-            uniqueDocs.putIfAbsent(doc.id, () => doc);
-          }
-        }
-        if (keywordSnap != null) {
-          for (var doc in keywordSnap.docs) {
-            uniqueDocs.putIfAbsent(doc.id, () => doc);
-          }
-        }
-        if (recentSnap != null) {
-          for (var doc in recentSnap.docs) {
+        for (int rIdx = 1; rIdx < results.length; rIdx++) {
+          for (var doc in results[rIdx].docs) {
             final d = doc.data() as Map<String, dynamic>;
-            final t = foldTr((d['title'] ?? '').toString());
-            final a = foldTr((d['authorName'] ?? '').toString());
-            final s = foldTr((d['summary'] ?? '').toString());
-            if (t.contains(foldedQuery) || a.contains(foldedQuery) || s.contains(foldedQuery)) {
+            if (d['isPublished'] != true) continue;
+            if (DiscoveryMatcher.queryMatchScore(d, foldedQuery) >= 14.0) {
               uniqueDocs.putIfAbsent(doc.id, () => doc);
             }
           }
@@ -554,21 +858,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         return matureOk && _storyMatchesFormat(data, _selectedFormat);
       }).toList();
 
-      // Skorla ve kullanıcı okuma alışkanlıklarına + kaliteye göre sırala
+      // Score by query relevance (when searching) + Discovery quality + user habit affinity
       final habit = _habitProfile ?? await ReadingHabitService.instance.getProfile();
+      final bool hasQueryText = !isCategoryMode && _searchQuery.trim().isNotEmpty;
       if (filteredNewDocs.length > 1) {
         filteredNewDocs.sort((a, b) {
           final da = Map<String, dynamic>.from(a.data() as Map<String, dynamic>)
             ..['_id'] = a.id;
           final db = Map<String, dynamic>.from(b.data() as Map<String, dynamic>)
             ..['_id'] = b.id;
-          final scoreA = RecommendationEngine.calculateStoryScore(
+          final relA = hasQueryText
+              ? DiscoveryMatcher.queryMatchScore(da, _searchQuery) * 2.2
+              : 0.0;
+          final relB = hasQueryText
+              ? DiscoveryMatcher.queryMatchScore(db, _searchQuery) * 2.2
+              : 0.0;
+          final scoreA = relA + RecommendationEngine.calculateStoryScore(
             da,
             userGenreAffinity: _userGenreAffinity,
             habitProfile: habit,
             userRecentTags: habit.topTags(),
           );
-          final scoreB = RecommendationEngine.calculateStoryScore(
+          final scoreB = relB + RecommendationEngine.calculateStoryScore(
             db,
             userGenreAffinity: _userGenreAffinity,
             habitProfile: habit,
@@ -624,7 +935,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final String searchHint = _selectedCategory != null
         ? l10n.categorySearchHint(
             CategoryHelper.getTranslatedCategory(context, _selectedCategory!))
-        : l10n.searchHint;
+        : (_searchScope == 'users' ? l10n.searchByUsername : l10n.searchHint);
 
     return Scaffold(
       backgroundColor: t.bgCanvas,
@@ -772,6 +1083,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 _selectedCategory = null;
                                 _activeSmartFilterTitle = null;
                                 _selectedFormat = 'all';
+                                _searchScope = 'all';
                                 _resetLists();
                               });
                             },
@@ -917,6 +1229,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
               const SizedBox(height: 24),
 
+              if (_trendingTags.isNotEmpty) ...[
+                FolioSectionHeader(
+                  title: '#${l10n.trendingTagsTitle}',
+                  accentColor: t.signalCoral,
+                ),
+                const SizedBox(height: 10),
+                TrendingTagsRail(
+                  tags: _trendingTags,
+                  selectedTagSlug: _searchQuery.startsWith('tag:')
+                      ? _searchQuery.substring(4)
+                      : null,
+                  onTagSelected: _onSmartFilterSelected,
+                ),
+                const SizedBox(height: 22),
+              ],
+
               FolioSectionHeader(
                 title: l10n.whatsYourMood,
                 accentColor: t.petrolTeal,
@@ -924,6 +1252,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               const SizedBox(height: 12),
               MoodSelector(
                 onMoodSelected: _onSmartFilterSelected,
+                moodCounts: _moodCounts,
+                selectedMoodKey: _searchQuery.startsWith('mood:')
+                    ? _searchQuery.substring(5)
+                    : null,
               ),
 
               const SizedBox(height: 24),
@@ -949,23 +1281,115 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _buildSearchResults(AppLocalizations l10n) {
     final t = context.folio;
-    final isTr = l10n.localeName == 'tr';
-    final displayedStories =
-        _selectedFormat == 'all' || _searchQuery.startsWith('format:')
+    final displayedStories = _searchScope == 'users'
+        ? <DocumentSnapshot>[]
+        : (_selectedFormat == 'all' || _searchQuery.startsWith('format:')
             ? _storyResults
             : _storyResults.where((d) {
                 final data = d.data() as Map<String, dynamic>;
                 return _storyMatchesFormat(data, _selectedFormat);
-              }).toList();
+              }).toList());
+    final displayedUsers = _searchScope == 'stories'
+        ? <Map<String, dynamic>>[]
+        : _userResults;
+    final bool isManualTextQuery = _searchQuery.isNotEmpty &&
+        !_searchQuery.startsWith('#') &&
+        !_searchQuery.startsWith('mood:') &&
+        !_searchQuery.startsWith('tag:') &&
+        !_searchQuery.startsWith('collection:') &&
+        !_searchQuery.startsWith('format:');
 
     return Column(
       children: [
-        SearchCategoryList(
-          allCategories: _allCategories,
-          selectedCategory: _selectedCategory,
-          onCategorySelected: _onCategorySelected,
-        ),
-        if (!_searchQuery.startsWith('format:'))
+        if (isManualTextQuery)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Row(
+              children: [
+                for (final scope in [
+                  ('all', l10n.all, Icons.grid_view_rounded),
+                  ('stories', l10n.stories, Icons.menu_book_rounded),
+                  ('users', l10n.users, Icons.people_alt_rounded),
+                ])
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: scope.$1 == 'users' ? 0 : 8,
+                      ),
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _searchScope = scope.$1);
+                          if (scope.$1 != 'users' &&
+                              _storyResults.isEmpty &&
+                              !_loadingMoreStories) {
+                            _loadMoreStories(isInitial: true);
+                          }
+                          if (scope.$1 != 'stories' &&
+                              _userResults.isEmpty &&
+                              !_loadingMoreUsers) {
+                            _loadMoreUsers(isInitial: true);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _searchScope == scope.$1
+                                ? t.contrastBlock
+                                : t.surfaceCard,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(
+                              color: _searchScope == scope.$1
+                                  ? t.signalCoral
+                                  : t.borderSubtle,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                scope.$3,
+                                size: 13.5,
+                                color: _searchScope == scope.$1
+                                    ? t.signalCoral
+                                    : t.inkSecondary,
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  scope.$1 == 'users' && _userResults.isNotEmpty
+                                      ? '${scope.$2} (${_userResults.length})'
+                                      : scope.$2,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: FolioTypography.mono(
+                                    color: _searchScope == scope.$1
+                                        ? t.contrastInk
+                                        : t.inkPrimary,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (_searchScope != 'users')
+          SearchCategoryList(
+            allCategories: _allCategories,
+            selectedCategory: _selectedCategory,
+            onCategorySelected: _onCategorySelected,
+          ),
+        if (_searchScope != 'users' && !_searchQuery.startsWith('format:'))
           SizedBox(
             height: 44,
             child: ListView(
@@ -974,7 +1398,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               children: [
                 for (final entry in [
                   ('all', l10n.all),
-                  ('text', isTr ? 'Metin' : 'Text'),
+                  ('text', l10n.searchFormatTextLabel),
                   ('audio', l10n.audioStory),
                   ('interactive', l10n.formatInteractive),
                 ])
@@ -1025,24 +1449,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const BouncingScrollPhysics(),
             slivers: [
-              if (_userResults.isNotEmpty)
-                _buildSliverHeader(l10n.author.toUpperCase()),
-              if (_userResults.isNotEmpty)
+              if (displayedUsers.isNotEmpty)
+                _buildSliverHeader(
+                  '${folioUpper(context, l10n.users)} (${displayedUsers.length})',
+                ),
+              if (displayedUsers.isNotEmpty)
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => UserSearchItem(
-                      data: _userResults[index].data() as Map<String, dynamic>,
-                      userId: _userResults[index].id,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (c) => PublicProfileScreen(
-                            userId: _userResults[index].id,
+                    (context, index) {
+                      final userMap = displayedUsers[index];
+                      final uid = (userMap['uid'] ?? '').toString();
+                      return UserSearchItem(
+                        data: userMap,
+                        userId: uid,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (c) => PublicProfileScreen(
+                              userId: uid,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    childCount: _userResults.length,
+                      );
+                    },
+                    childCount: displayedUsers.length,
                   ),
                 ),
 
@@ -1082,9 +1512,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                 ),
 
-              if (_userResults.isEmpty &&
+              if (displayedUsers.isEmpty &&
                   displayedStories.isEmpty &&
-                  !_loadingMoreStories)
+                  !_loadingMoreStories &&
+                  !_loadingMoreUsers)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
@@ -1104,14 +1535,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 ),
                               ),
                               child: Icon(
-                                Icons.search_off_rounded,
+                                _searchScope == 'users'
+                                    ? Icons.person_search_rounded
+                                    : Icons.search_off_rounded,
                                 size: 30,
                                 color: t.signalCoral,
                               ),
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              l10n.noRecordFound,
+                              _searchScope == 'users'
+                                  ? l10n.userNotFound
+                                  : l10n.noRecordFound,
                               textAlign: TextAlign.center,
                               style: FolioTypography.display(
                                 color: t.inkSecondary,

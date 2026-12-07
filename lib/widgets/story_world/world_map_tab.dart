@@ -23,6 +23,7 @@ class WorldMapTab extends StatefulWidget {
 
 class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStateMixin {
   final TransformationController _transformCtrl = TransformationController();
+  final GlobalKey _mapCanvasKey = GlobalKey();
   final service = StoryWorldService();
   String? _worldMapUrl;
   bool _loading = true;
@@ -170,76 +171,100 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
 
         return Stack(
           children: [
-            // Interactive Map Viewer
-            InteractiveViewer(
-              transformationController: _transformCtrl,
-              minScale: 0.3,
-              maxScale: 5.0,
-              boundaryMargin: const EdgeInsets.all(300),
-              child: GestureDetector(
-                onTapUp: _addingPin ? (details) => _onMapTap(details, context) : null,
-                child: Stack(
-                  children: [
-                    // Map Background Image
-                    Image.network(
-                      _worldMapUrl!,
-                      fit: BoxFit.contain,
-                      width: double.infinity,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return const Center(child: CircularProgressIndicator());
-                      },
-                      errorBuilder: (context, error, stackTrace) {
-                        debugPrint("Map Image Load Error: $error");
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.broken_image_rounded,
-                                  size: 60, color: isDark ? Colors.white24 : Colors.black26),
-                              const SizedBox(height: 8),
-                              Text(
-                                l10n.mapLoadError,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12,
-                                  color: isDark ? Colors.white38 : Colors.black38,
+            // Interactive Map Viewer (Normalized 0..1 pin coordinates synced with Web!)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final mapWidth = constraints.maxWidth > 0 ? constraints.maxWidth : 360.0;
+                final mapHeight =
+                    constraints.maxHeight > 0 ? constraints.maxHeight : 480.0;
+                return InteractiveViewer(
+                  transformationController: _transformCtrl,
+                  minScale: 0.5,
+                  maxScale: 5.0,
+                  boundaryMargin: const EdgeInsets.all(200),
+                  child: Center(
+                    child: GestureDetector(
+                      onTapUp: _addingPin ? (details) => _onMapTap(details) : null,
+                      child: SizedBox(
+                        key: _mapCanvasKey,
+                        width: mapWidth,
+                        height: mapHeight,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Map Background Image
+                            Image.network(
+                              _worldMapUrl!,
+                              fit: BoxFit.contain,
+                              width: mapWidth,
+                              height: mapHeight,
+                              loadingBuilder: (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return const Center(child: CircularProgressIndicator());
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                debugPrint("Map Image Load Error: $error");
+                                return Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.broken_image_rounded,
+                                          size: 60, color: isDark ? Colors.white24 : Colors.black26),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        l10n.mapLoadError,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 12,
+                                          color: isDark ? Colors.white38 : Colors.black38,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Map Pins (supports canonical 0..1 ratio AND legacy pixel fallback)
+                            ...pins.map((pin) {
+                              final data = pin.data() as Map<String, dynamic>;
+                              final rawX = (data['x'] as num?)?.toDouble() ?? 0.5;
+                              final rawY = (data['y'] as num?)?.toDouble() ?? 0.5;
+                              final double normX = rawX > 1.0
+                                  ? (rawX / mapWidth).clamp(0.04, 0.96)
+                                  : rawX.clamp(0.02, 0.98);
+                              final double normY = rawY > 1.0
+                                  ? (rawY / mapHeight).clamp(0.04, 0.96)
+                                  : rawY.clamp(0.02, 0.98);
+                              final double px = normX * mapWidth;
+                              final double py = normY * mapHeight;
+                              final type = (data['type'] ?? 'default').toString();
+
+                              return Positioned(
+                                left: (px - 24).clamp(0.0, mapWidth - 48),
+                                top: (py - 36).clamp(0.0, mapHeight - 48),
+                                child: _MapPin(
+                                  data: data,
+                                  docId: pin.id,
+                                  isDark: isDark,
+                                  isAuthor: widget.isAuthor,
+                                  storyId: widget.storyId,
+                                  icon: _getPinIcon(type),
+                                  color: _getPinColor(type),
+                                  onTap: () {
+                                    _zoomToPin(px, py);
+                                    _showPinDetailSheet(context, data, pin);
+                                  },
+                                  onEdit: () => _showPinForm(context, x: normX, y: normY, doc: pin),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-
-                    // Map Pins
-                    ...pins.map((pin) {
-                      final data = pin.data() as Map<String, dynamic>;
-                      final x = (data['x'] as num?)?.toDouble() ?? 0;
-                      final y = (data['y'] as num?)?.toDouble() ?? 0;
-                      final type = data['type'] ?? 'default';
-
-                      return Positioned(
-                        left: x - 24, // Ortalamak için genişliğin yarısı kadar kaydırıyoruz
-                        top: y - 36, // Yükseklik hizalaması
-                        child: _MapPin(
-                          data: data,
-                          docId: pin.id,
-                          isDark: isDark,
-                          isAuthor: widget.isAuthor,
-                          storyId: widget.storyId,
-                          icon: _getPinIcon(type),
-                          color: _getPinColor(type),
-                          onTap: () {
-                            _zoomToPin(x, y);
-                            _showPinDetailSheet(context, data, pin.id);
-                          },
-                          onEdit: () => _showPinForm(context, x: x, y: y, doc: pin),
+                              );
+                            }),
+                          ],
                         ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
 
             // Sidebar: Location Drawer Control Panel
@@ -516,8 +541,16 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 dense: true,
                                 onTap: () {
-                                  _zoomToPin(x, y);
-                                  _showPinDetailSheet(context, data, doc.id);
+                                  final renderBox = _mapCanvasKey.currentContext
+                                      ?.findRenderObject() as RenderBox?;
+                                  final w = renderBox?.size.width ??
+                                      MediaQuery.of(context).size.width;
+                                  final h = renderBox?.size.height ??
+                                      MediaQuery.of(context).size.height;
+                                  final px = x <= 1.0 ? x * w : x;
+                                  final py = y <= 1.0 ? y * h : y;
+                                  _zoomToPin(px, py);
+                                  _showPinDetailSheet(context, data, doc);
                                 },
                               ),
                             ),
@@ -560,10 +593,18 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
     }
   }
 
-  void _onMapTap(TapUpDetails details, BuildContext context) {
-    final renderBox = context.findRenderObject() as RenderBox;
+  void _onMapTap(TapUpDetails details) {
+    final renderBox =
+        _mapCanvasKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null ||
+        renderBox.size.width <= 0 ||
+        renderBox.size.height <= 0) {
+      return;
+    }
     final localPos = renderBox.globalToLocal(details.globalPosition);
-    _showPinForm(context, x: localPos.dx, y: localPos.dy);
+    final normX = (localPos.dx / renderBox.size.width).clamp(0.02, 0.98);
+    final normY = (localPos.dy / renderBox.size.height).clamp(0.02, 0.98);
+    _showPinForm(context, x: normX, y: normY);
     setState(() => _addingPin = false);
   }
 
@@ -723,11 +764,12 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
     });
   }
 
-  void _showPinDetailSheet(BuildContext context, Map<String, dynamic> data, String docId) {
-    final type = data['type'] ?? 'default';
+  void _showPinDetailSheet(BuildContext context, Map<String, dynamic> data, DocumentSnapshot pinDoc) {
+    final docId = pinDoc.id;
+    final type = (data['type'] ?? 'default').toString();
     final pinColor = _getPinColor(type);
-    final title = data['title'] ?? '';
-    final description = data['description'] ?? '';
+    final title = (data['title'] ?? '').toString();
+    final description = (data['description'] ?? '').toString();
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
@@ -785,7 +827,12 @@ class _WorldMapTabState extends State<WorldMapTab> with SingleTickerProviderStat
                       icon: Icon(Icons.edit_rounded, color: Colors.blue.shade400),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        _showPinForm(context, x: data['x'] ?? 0.0, y: data['y'] ?? 0.0, doc: null); // doc can be loaded later or just map directly
+                        _showPinForm(
+                          context,
+                          x: (data['x'] as num?)?.toDouble() ?? 0.5,
+                          y: (data['y'] as num?)?.toDouble() ?? 0.5,
+                          doc: pinDoc,
+                        );
                       },
                     ),
                     IconButton(

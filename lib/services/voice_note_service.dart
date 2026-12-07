@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -14,39 +15,126 @@ class VoiceNoteService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
   final AudioRecorder _recorder = AudioRecorder();
-  final AudioPlayer _player = AudioPlayer();
-  
+  AudioPlayer? _player;
+  AudioPlayer get _audioPlayer => _player ??= AudioPlayer();
+
   bool _isRecording = false;
   bool _isPlaying = false;
+  final ValueNotifier<bool> isPlayingNotifier = ValueNotifier<bool>(false);
   String? _currentRecordingPath;
   String? _currentlyPlayingId;
+  String? lastError;
+  bool permissionPermanentlyDenied = false;
 
   bool get isRecording => _isRecording;
   bool get isPlaying => _isPlaying;
   String? get currentlyPlayingId => _currentlyPlayingId;
 
+  static String contentTypeForPath(String filePath) {
+    final lower = filePath.toLowerCase();
+    if (lower.endsWith('.webm')) return 'audio/webm';
+    if (lower.endsWith('.ogg') || lower.endsWith('.opus')) return 'audio/ogg';
+    if (lower.endsWith('.wav')) return 'audio/wav';
+    if (lower.endsWith('.mp3')) return 'audio/mpeg';
+    return 'audio/mp4';
+  }
+
   /// Start recording a voice note
   Future<bool> startRecording() async {
+    lastError = null;
+    permissionPermanentlyDenied = false;
     try {
-      if (await _recorder.hasPermission()) {
-        final dir = await getTemporaryDirectory();
-        _currentRecordingPath = '${dir.path}/voice_note_${DateTime.now().millisecondsSinceEpoch}.m4a';
-        
+      if (_isPlaying) {
+        await stopPlayback();
+      }
+
+      bool hasPerm = false;
+      if (kIsWeb) {
+        hasPerm = await _recorder.hasPermission();
+      } else {
+        final status = await Permission.microphone.request();
+        if (status.isPermanentlyDenied || status.isRestricted) {
+          permissionPermanentlyDenied = true;
+          lastError = 'microphone_permission_permanently_denied';
+          return false;
+        }
+        hasPerm = status.isGranted || await _recorder.hasPermission();
+      }
+
+      if (!hasPerm) {
+        lastError = 'microphone_permission_denied';
+        return false;
+      }
+
+      if (await _recorder.isRecording()) {
+        await _recorder.stop();
+      }
+
+      if (kIsWeb) {
+        _currentRecordingPath = '';
+        try {
+          await _recorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.opus,
+              bitRate: 96000,
+              numChannels: 1,
+            ),
+            path: '',
+          );
+        } catch (_) {
+          await _recorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.wav,
+              numChannels: 1,
+            ),
+            path: '',
+          );
+        }
+        _isRecording = true;
+        return true;
+      }
+
+      final dir = await getTemporaryDirectory();
+      _currentRecordingPath =
+          '${dir.path}/voice_note_${DateTime.now().millisecondsSinceEpoch}.m4a';
+
+      try {
         await _recorder.start(
           const RecordConfig(
             encoder: AudioEncoder.aacLc,
             bitRate: 128000,
             sampleRate: 44100,
+            numChannels: 1,
+            androidConfig: AndroidRecordConfig(
+              audioSource: AndroidAudioSource.mic,
+            ),
           ),
           path: _currentRecordingPath!,
         );
-        
-        _isRecording = true;
-        return true;
+      } catch (primaryErr) {
+        debugPrint(
+            'Primary AudioRecorder failed ($primaryErr), retrying with legacy MediaRecorder...');
+        await _recorder.start(
+          const RecordConfig(
+            encoder: AudioEncoder.aacLc,
+            bitRate: 128000,
+            sampleRate: 44100,
+            numChannels: 1,
+            androidConfig: AndroidRecordConfig(
+              useLegacy: true,
+              audioSource: AndroidAudioSource.mic,
+            ),
+          ),
+          path: _currentRecordingPath!,
+        );
       }
-      return false;
+
+      _isRecording = true;
+      return true;
     } catch (e) {
       debugPrint('Error starting recording: $e');
+      lastError = e.toString();
+      _isRecording = false;
       return false;
     }
   }
@@ -56,9 +144,24 @@ class VoiceNoteService {
     try {
       final path = await _recorder.stop();
       _isRecording = false;
-      return path;
+      final resolved = (path != null && path.isNotEmpty)
+          ? path
+          : _currentRecordingPath;
+      if (resolved == null || resolved.isEmpty) {
+        lastError = 'empty_recording_path';
+        return null;
+      }
+      if (!kIsWeb) {
+        final file = File(resolved);
+        if (!await file.exists() || await file.length() == 0) {
+          lastError = 'empty_recording_file';
+          return null;
+        }
+      }
+      return resolved;
     } catch (e) {
       debugPrint('Error stopping recording: $e');
+      lastError = e.toString();
       _isRecording = false;
       return null;
     }
@@ -98,17 +201,27 @@ class VoiceNoteService {
       final userDoc = await _firestore.collection('users').doc(user.uid).get();
       final userData = userDoc.data() ?? {};
 
-      // Upload to Storage
+      // Upload to Storage with explicit audio/* contentType so storage.rules accepts it
       final file = File(filePath);
-      final fileName = 'voice_notes/${storyId}/${chapterId}/${user.uid}_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final fileName = 'voice_notes/$storyId/$chapterId/${user.uid}_${DateTime.now().millisecondsSinceEpoch}.m4a';
       final ref = _storage.ref().child(fileName);
-      
+      final metadata = SettableMetadata(
+        contentType: contentTypeForPath(filePath),
+        cacheControl: 'public, max-age=31536000',
+      );
+
       if (kIsWeb) {
         final xfile = XFile(filePath);
         final bytes = await xfile.readAsBytes();
-        await ref.putData(bytes, SettableMetadata(contentType: 'audio/m4a'));
+        await ref.putData(
+          bytes,
+          SettableMetadata(
+            contentType: 'audio/webm',
+            cacheControl: 'public, max-age=31536000',
+          ),
+        );
       } else {
-        await ref.putFile(file);
+        await ref.putFile(file, metadata);
       }
       final audioUrl = await ref.getDownloadURL();
 
@@ -186,37 +299,61 @@ class VoiceNoteService {
             .toList());
   }
 
-  /// Play a voice note
-  Future<void> playVoiceNote(String noteId, String audioUrl) async {
+  /// Play a voice note (supports both remote URLs and local file paths)
+  Future<void> playVoiceNote(String noteId, String audioSource) async {
     try {
+      final player = _audioPlayer;
       if (_isPlaying && _currentlyPlayingId == noteId) {
-        await _player.pause();
+        await player.pause();
         _isPlaying = false;
+        isPlayingNotifier.value = false;
         return;
       }
 
+      final bool sameClipPaused =
+          _currentlyPlayingId == noteId &&
+          player.processingState != ProcessingState.idle &&
+          player.processingState != ProcessingState.completed;
+
       await _playerStateSub?.cancel();
-      _playerStateSub = _player.playerStateStream.listen((state) {
+      _playerStateSub = player.playerStateStream.listen((state) {
         if (state.processingState == ProcessingState.completed) {
           _isPlaying = false;
           _currentlyPlayingId = null;
+          isPlayingNotifier.value = false;
+        } else {
+          _isPlaying = state.playing;
+          isPlayingNotifier.value = state.playing;
         }
       });
 
-      await _player.setUrl(audioUrl);
-      await _player.play();
-      _isPlaying = true;
+      if (!sameClipPaused) {
+        final isRemote = audioSource.startsWith('http://') ||
+            audioSource.startsWith('https://') ||
+            audioSource.startsWith('blob:');
+        if (isRemote || kIsWeb) {
+          await player.setUrl(audioSource);
+        } else {
+          await player.setFilePath(audioSource);
+        }
+      }
       _currentlyPlayingId = noteId;
+      _isPlaying = true;
+      isPlayingNotifier.value = true;
+      await player.play();
     } catch (e) {
+      _isPlaying = false;
+      isPlayingNotifier.value = false;
       debugPrint('Error playing voice note: $e');
     }
   }
 
   /// Stop playback
   Future<void> stopPlayback() async {
-    await _player.stop();
+    await _player?.stop();
     _isPlaying = false;
     _currentlyPlayingId = null;
+    isPlayingNotifier.value = false;
   }
 
   /// Like a voice note
@@ -291,8 +428,9 @@ class VoiceNoteService {
 
   void dispose() {
     _playerStateSub?.cancel();
+    isPlayingNotifier.dispose();
     _recorder.dispose();
-    _player.dispose();
+    _player?.dispose();
   }
 }
 

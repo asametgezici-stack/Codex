@@ -141,11 +141,11 @@ class _KaraokeScriptViewState extends State<KaraokeScriptView> {
       child: Row(
         children: [
           // Theme toggle
-          _buildThemeButton(ScriptTheme.dark, Icons.dark_mode, 'Koyu'),
+          _buildThemeButton(ScriptTheme.dark, Icons.dark_mode, l10n.themeDark),
           const SizedBox(width: 8),
-          _buildThemeButton(ScriptTheme.sepia, Icons.wb_sunny, 'Sepia'),
+          _buildThemeButton(ScriptTheme.sepia, Icons.wb_sunny, l10n.sepiaTheme),
           const SizedBox(width: 8),
-          _buildThemeButton(ScriptTheme.light, Icons.light_mode, 'Açık'),
+          _buildThemeButton(ScriptTheme.light, Icons.light_mode, l10n.themeLight),
           
           const Spacer(),
           

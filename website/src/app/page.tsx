@@ -1,390 +1,316 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Compass,
-  Eye,
-  Heart,
-  MessageSquare,
-  Sparkles,
-} from "lucide-react";
-import { AdSenseSlot } from "@/components/AdSenseSlot";
-import { SafeImg } from "@/components/SafeImg";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { SectionHeader } from "@/components/SectionHeader";
 import { StoryCard } from "@/components/StoryCard";
-import { formatCompactNumber, formatRelativeTr, getStoryHref } from "@/lib/content-parser";
-import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
-import { getHomeFeedData } from "@/lib/public-data";
+import {
+  AdminBannerAdSlot,
+  CommunityActivityTicker,
+  ContinueReadingClient,
+  DailyQuoteInteractive,
+  HeroCarouselSlider,
+  HomeGenreChipsBar,
+  ReadingStreakClient,
+} from "@/components/home/HomeClientBlocks";
+import { HomeExploreGrid } from "@/components/home/HomeExploreGrid";
+import {
+  BookOfTheWeekSpotlight,
+  CodysReelsStrip,
+  CompactFreshAuthorsList,
+  EditorialSynopsisShelf,
+  FeaturedPlaylistsShelf,
+  FolioDispatchGrid,
+  HorizontalStoryShelf,
+  InteractiveSpotlightSection,
+  MoodDiscoverySection,
+  NumberedRankingShelf,
+  StaggeredDuoShowcase,
+  WritersOfTheDaySection,
+} from "@/components/home/HomeSections";
+import { ALL_CATEGORIES } from "@/lib/types";
+import { getExtendedHomeFeed } from "@/lib/home-feed";
+import { getTranslatedCategory } from "@/lib/i18n/helpers";
+import {
+  createServerTranslator,
+  getRequestLocaleAndDict,
+} from "@/lib/i18n/server";
 
 export const revalidate = 120;
 
-const QUICK_GENRES = [
-  "Fantastik",
-  "Bilim Kurgu",
-  "Romantik",
-  "Gerilim",
-  "Gizem & Polisiye",
-  "Tarihi Kurgu",
-  "Distopya",
-  "Edebi Kurgu",
-];
-
 export default async function HomePage() {
-  const [{ featured, popular, originals, recent, audioStories, discussions }, { dict }] =
-    await Promise.all([getHomeFeedData(), getRequestLocaleAndDict()]);
+  const { dict, locale } = await getRequestLocaleAndDict();
+  const feed = await getExtendedHomeFeed(locale);
   const t = createServerTranslator(dict);
-  const seeAllLabel = t("seeAll", "Tümünü Gör");
+  const seeAllLabel = t("seeAll", "See All");
 
-  const heroStory = featured[0] || popular[0] || recent[0] || null;
-  const secondaryHighlights = (featured.length > 1 ? featured.slice(1, 5) : recent.slice(0, 4)).slice(0, 4);
+  const isSecVisible = (key: string) => feed.homeSections[key] !== false;
+  const visibleCategories = ALL_CATEGORIES.filter((c) => c !== "Yetişkin");
+  const topCatalogCategories = [
+    ...feed.categoryShelves.map((s) => s.category),
+    ...visibleCategories.filter(
+      (c) =>
+        (feed.categoryCounts[c] || 0) > 0 &&
+        !feed.categoryShelves.some((s) => s.category === c)
+    ),
+  ].slice(0, 8);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8 space-y-14">
-      {/* ─── ASYMMETRIC BENTO HERO ─── */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Main Featured Story Showcase */}
-        <div className="lg:col-span-8 folio-bento p-6 sm:p-8 flex flex-col justify-between">
-          {heroStory ? (
-            <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
-              <Link
-                href={getStoryHref(heroStory)}
-                className="folio-cover-wrap w-44 sm:w-52 aspect-[2/3] shrink-0 mx-auto sm:mx-0 block group"
-              >
-                <SafeImg
-                  src={heroStory.coverUrl}
-                  alt={heroStory.title}
-                  loading="eager"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  fallback={
-                    <div className="flex h-full w-full items-center justify-center bg-elevated p-4">
-                      <BookOpen className="h-10 w-10 text-coral" />
-                    </div>
-                  }
-                />
-              </Link>
+    <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+      {/* 1. Above-the-Fold Cinematic Layered Hero Stage + Live Community Pulse */}
+      {isSecVisible("hero_slider") && (
+        <HeroCarouselSlider
+          featured={feed.featured}
+          discussions={feed.discussions}
+          teasers={feed.teasers}
+        />
+      )}
 
-              <div className="flex-1 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="folio-badge folio-badge-coral">
-                    <Sparkles className="h-3 w-3" />
-                    {t("editorsChoice", "EDİTÖRÜN SEÇİMİ")}
-                  </span>
-                  {heroStory.categories[0] && (
-                    <Link
-                      href={`/explore?category=${encodeURIComponent(heroStory.categories[0])}`}
-                      className="folio-badge hover:border-coral transition-colors"
-                    >
-                      {heroStory.categories[0]}
-                    </Link>
-                  )}
-                  {heroStory.isOriginal && (
-                    <span className="folio-badge folio-badge-petrol">ORIGINAL</span>
-                  )}
-                </div>
+      {/* 2. Quick Genre Navigation + Live Activity Ticker */}
+      <div className="space-y-3">
+        {isSecVisible("genre_chips") && <HomeGenreChipsBar />}
+        <CommunityActivityTicker
+          teasers={feed.teasers}
+          discussions={feed.discussions}
+        />
+      </div>
 
-                <h1 className="folio-display text-2xl sm:text-4xl font-bold leading-[1.12] text-ink-primary">
-                  <Link
-                    href={getStoryHref(heroStory)}
-                    className="hover:text-coral transition-colors"
-                  >
-                    {heroStory.title}
-                  </Link>
-                </h1>
+      {/* 3. Continue Reading Client Shelf (Signed-in Users) */}
+      {isSecVisible("continue_reading") && <ContinueReadingClient />}
 
-                <div className="flex flex-wrap items-center gap-4 text-sm text-ink-secondary">
-                  <span>
-                    {t("author", "Yazar")}:{" "}
-                    {heroStory.authorId ? (
-                      <Link
-                        href={`/user/${heroStory.authorId}`}
-                        className="font-semibold text-ink-primary hover:text-coral transition-colors"
-                      >
-                        {heroStory.authorName}
-                      </Link>
-                    ) : (
-                      <strong className="text-ink-primary">{heroStory.authorName}</strong>
-                    )}
-                  </span>
-                  <span className="folio-mono text-xs text-ink-muted inline-flex items-center gap-1">
-                    <Eye className="h-3.5 w-3.5" />
-                    {formatCompactNumber(heroStory.stats.views)} {t("views", "okunma")}
-                  </span>
-                  <span className="folio-mono text-xs text-ink-muted inline-flex items-center gap-1">
-                    <Heart className="h-3.5 w-3.5 text-coral" />
-                    {formatCompactNumber(heroStory.stats.likes)} {t("likes", "beğeni")}
-                  </span>
-                </div>
+      {/* 4. Dark Cinematic Top 10 Stage */}
+      {isSecVisible("numbered_ranking") && (
+        <NumberedRankingShelf
+          title={t("popularTrend", "POPULAR & TRENDING")}
+          stories={feed.popular}
+          actionHref="/explore?sort=popular"
+          t={t}
+        />
+      )}
 
-                {heroStory.summary && (
-                  <p className="text-sm sm:text-[15px] leading-relaxed text-ink-secondary line-clamp-4">
-                    {heroStory.summary}
-                  </p>
-                )}
+      {/* 5. Discover by Mood — 6 Atmospheric Visual Gradient Cards */}
+      <MoodDiscoverySection t={t} />
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
-                    href={getStoryHref(heroStory)}
-                    className="folio-btn folio-btn-coral"
-                  >
-                    <span>{t("startReading", "Okumaya Başla")}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="/explore"
-                    className="folio-btn folio-btn-outline"
-                  >
-                    <Compass className="h-4 w-4 text-coral" />
-                    <span>{t("explore", "Keşfet")}</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="py-12 text-center space-y-4">
-              <span className="folio-badge folio-badge-coral">CODEX WEB</span>
-              <h1 className="folio-display text-3xl font-bold">
-                {t("webTagline", "Edebiyatın Yeni Nesil Okuma Alanı")}
-              </h1>
-              <Link href="/explore" className="folio-btn folio-btn-coral">
-                {t("explore", "Hikayeleri Keşfet")}
-              </Link>
-            </div>
+      {/* 6. Freshly Updated / Newly Published Horizontal Shelf */}
+      <HorizontalStoryShelf
+        title={t("homeFreshlyUpdated", "Freshly Updated")}
+        subtitle={t("homeFreshlyUpdatedSub", "New chapters just dropped")}
+        stories={feed.latest}
+        actionHref="/explore?sort=newest"
+        accent="petrol"
+        t={t}
+      />
+
+      {/* 7. Book of the Week — Full-Width Editorial Magazine Spotlight */}
+      <BookOfTheWeekSpotlight story={feed.bookOfTheWeek} t={t} />
+
+      {/* 8. Writers of the Day */}
+      {isSecVisible("writers_of_the_day") && (
+        <WritersOfTheDaySection writers={feed.writers} t={t} />
+      )}
+
+      {/* 9. Codex Picks (Editorial Synopsis Dossier Shelf) */}
+      {isSecVisible("codex_picks") && (
+        <EditorialSynopsisShelf
+          title={t("codexPicks", "CODEX PICKS")}
+          stories={
+            feed.trendingNow.length > 0 ? feed.trendingNow : feed.featured
+          }
+          actionHref="/explore?sort=popular"
+          accent="coral"
+          t={t}
+        />
+      )}
+
+      {/* 10. Live Cody's 9:16 Visual Quote Mini-Reels Strip */}
+      {isSecVisible("cody_button") && (
+        <CodysReelsStrip teasers={feed.teasers} t={t} />
+      )}
+
+      {/* 11. Audio Stories Studio — Dark Petrol Contrast Band */}
+      {isSecVisible("interactive_duet") && feed.audioStories.length > 0 && (
+        <HorizontalStoryShelf
+          title={t("homeAudioStudioTitle", "Audio Stories Studio")}
+          subtitle={t(
+            "homeAudioStudioSub",
+            "Put on your headphones and listen"
           )}
+          stories={feed.audioStories}
+          actionHref="/explore?category=filter%3Aaudio"
+          variant="petrol"
+          t={t}
+        />
+      )}
 
-          {/* Bottom Micro-Carousel Strip */}
-          {secondaryHighlights.length > 0 && (
-            <div className="mt-6 pt-5 border-t border-border-subtle grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {secondaryHighlights.map((item) => (
-                <Link
-                  key={item.id}
-                  href={getStoryHref(item)}
-                  className="flex items-center gap-2.5 rounded-[12px] border border-border-subtle bg-canvas p-2 hover:border-coral transition-colors group"
-                >
-                  <div className="h-12 w-8 shrink-0 overflow-hidden rounded-[6px] border border-border-subtle bg-elevated flex items-center justify-center">
-                    <SafeImg
-                      src={item.coverUrl}
-                      alt={item.title}
-                      className="h-full w-full object-cover"
-                      fallback={<BookOpen className="h-3.5 w-3.5 text-coral" />}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-ink-primary group-hover:text-coral transition-colors">
-                      {item.title}
-                    </div>
-                    <div className="truncate text-[11px] text-ink-muted">
-                      {item.authorName}
-                    </div>
-                  </div>
-                </Link>
+      {/* 12. Choose Your Path — Interactive Stories Shelf (or Format Spotlight fallback) */}
+      {isSecVisible("interactive_duet") &&
+        (feed.interactiveStories.length > 0 ? (
+          <HorizontalStoryShelf
+            title={t("homeInteractiveShelfTitle", "Choose Your Path")}
+            subtitle={t(
+              "homeInteractiveShelfSub",
+              "Interactive branching stories where every choice counts"
+            )}
+            stories={feed.interactiveStories}
+            actionHref="/explore?format=interactive"
+            accent="coral"
+            t={t}
+          />
+        ) : (
+          <InteractiveSpotlightSection
+            interactiveStories={feed.interactiveStories}
+            audioStories={feed.audioStories}
+            t={t}
+          />
+        ))}
+
+      {/* 13. Quote of the Day & Banner Ad 1 */}
+      {isSecVisible("daily_quote") && feed.dailyQuote && (
+        <DailyQuoteInteractive quote={feed.dailyQuote} />
+      )}
+      {isSecVisible("banner_ad_1") && <AdminBannerAdSlot />}
+
+      {/* 14. Featured Curated Playlists */}
+      {feed.showEditorPicks && isSecVisible("featured_playlists") && (
+        <FeaturedPlaylistsShelf playlists={feed.playlists} t={t} />
+      )}
+
+      {/* 15. Stories of the Day (Editorial Synopsis Dossier Shelf) */}
+      {isSecVisible("stories_of_the_day") && (
+        <EditorialSynopsisShelf
+          title={t("storiesOfTheDay", "STORIES OF THE DAY")}
+          stories={feed.liked.length > 0 ? feed.liked : feed.latest}
+          actionHref="/explore?sort=likes"
+          accent="petrol"
+          t={t}
+        />
+      )}
+
+      {/* 16. Quick Reads — Finish in One Sitting */}
+      {feed.shortReads.length > 0 && (
+        <HorizontalStoryShelf
+          title={t("homeQuickReadsTitle", "Quick Reads")}
+          subtitle={t("homeQuickReadsSub", "Finish in one sitting")}
+          stories={feed.shortReads}
+          actionHref="/explore?sort=newest"
+          accent="coral"
+          t={t}
+        />
+      )}
+
+      {/* 17. Codex Originals — Staggered 1+2 Bento Duo Showcase */}
+      {isSecVisible("staggered_duo") && (
+        <StaggeredDuoShowcase
+          title={t("codexOriginals1", "Codex Originals")}
+          stories={
+            feed.originals.length > 0 ? feed.originals : feed.hiddenGems
+          }
+          actionHref="/explore?category=filter%3Aoriginal"
+          t={t}
+        />
+      )}
+
+      {/* 18. Auto-Generated Top Populated Genre Shelves */}
+      {feed.categoryShelves.map((shelf, idx) => (
+        <HorizontalStoryShelf
+          key={shelf.category}
+          title={t("homeMoreInGenre", "Best in {genre}", {
+            genre: getTranslatedCategory(shelf.category, t),
+          })}
+          stories={shelf.stories}
+          actionHref={`/explore?category=${encodeURIComponent(shelf.category)}`}
+          accent={idx % 2 === 0 ? "coral" : "petrol"}
+          variant={idx === 2 ? "dark" : "light"}
+          t={t}
+        />
+      ))}
+
+      {/* 19. Reading Streak Monolith & Banner Ad 2 */}
+      {isSecVisible("reading_streak") && <ReadingStreakClient />}
+      {isSecVisible("banner_ad_2") && <AdminBannerAdSlot />}
+
+      {/* 20. Completed Stories Expanded Dual-Deck Magazine Grid (12 cards) */}
+      {isSecVisible("completed_stories") && (
+        <FolioDispatchGrid
+          title={t("completedStories", "COMPLETED")}
+          stories={feed.completed}
+          actionHref="/explore?status=completed"
+          t={t}
+        />
+      )}
+
+      {/* 21. Fresh Authors Expanded 01-08 Compact Track List */}
+      {isSecVisible("fresh_authors") && (
+        <CompactFreshAuthorsList
+          title={t("freshAuthors", "FRESH AUTHORS")}
+          stories={
+            feed.freshAuthors.length > 0 ? feed.freshAuthors : feed.latest
+          }
+          actionHref="/explore?sort=newest"
+          t={t}
+        />
+      )}
+
+      {/* 22. Rising Stars & Hidden Gems Bento Grid (15 cards) */}
+      {(feed.risingStars.length > 0 || feed.hiddenGems.length > 0) && (
+        <section className="space-y-4">
+          <SectionHeader
+            title={t("waitingToBeDiscovered", "WAITING TO BE DISCOVERED")}
+            actionHref="/explore"
+            actionLabel={seeAllLabel}
+            accent="petrol"
+          />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {(feed.risingStars.length > 0 ? feed.risingStars : feed.hiddenGems)
+              .slice(0, 15)
+              .map((story) => (
+                <StoryCard key={story.id} story={story} />
               ))}
-            </div>
-          )}
+          </div>
+        </section>
+      )}
+
+      {/* 23. Interactive Full Catalog Explorer Grid with Genre/Sort Tabs & Load More */}
+      <HomeExploreGrid
+        initialStories={feed.catalogPool}
+        topCategories={topCatalogCategories}
+      />
+
+      {/* 24. Full Category Index Strip */}
+      <section className="folio-bento p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-5 w-5 text-coral" />
+            <h2 className="folio-display text-lg font-bold text-ink-primary">
+              {t("categories", "Categories")}
+            </h2>
+          </div>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-coral hover:underline"
+          >
+            <span>{seeAllLabel}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
-
-        {/* Right Side Bento Modules */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
-          {/* Contrast Dark/Light Community Pulse Module */}
-          <div className="rounded-[22px] bg-[var(--contrast-block)] text-[var(--contrast-ink)] p-6 flex-1 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--signal-coral)] px-2 py-1 folio-mono text-[10px] font-bold text-white uppercase">
-                  {t("tutorialHomeForumTitle", "Forum & Tartışma")}
-                </span>
-                <Link
-                  href="/discussions"
-                  className="text-xs font-semibold opacity-80 hover:opacity-100 inline-flex items-center gap-1"
-                >
-                  <span>{t("discussionsTab", "Forum")}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              <h2 className="folio-display text-lg font-bold">
-                {t("tutorialDiscussionTitle", "Son Tartışma Başlıkları")}
-              </h2>
-
-              <div className="space-y-2.5">
-                {discussions.slice(0, 3).map((post) => (
-                  <Link
-                    key={post.id}
-                    href={`/discussion/${post.id}`}
-                    className="block rounded-[12px] border border-white/15 bg-white/5 p-3 hover:border-[var(--signal-coral)] transition-colors"
-                  >
-                    <p className="text-xs sm:text-sm font-medium line-clamp-2 leading-snug">
-                      {post.title || post.content}
-                    </p>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] opacity-70 folio-mono">
-                      <span className="truncate max-w-[140px]">
-                        {post.authorName}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <MessageSquare className="h-3 w-3" />
-                        {post.commentCount}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Genre Quick Links */}
-          <div className="folio-bento p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="folio-badge folio-badge-petrol">TÜRLER</span>
+        <div className="flex flex-wrap gap-2">
+          {visibleCategories.map((cat) => {
+            const count = feed.categoryCounts[cat];
+            return (
               <Link
-                href="/explore"
-                className="text-xs font-semibold text-ink-secondary hover:text-coral transition-colors"
+                key={cat}
+                href={`/explore?category=${encodeURIComponent(cat)}`}
+                className="folio-badge hover:border-coral hover:text-coral transition-colors inline-flex items-center gap-1.5"
               >
-                Tümü (26+)
+                <span>{getTranslatedCategory(cat, t)}</span>
+                {typeof count === "number" && count > 0 && (
+                  <span className="opacity-60 folio-mono text-[10px]">
+                    {count}
+                  </span>
+                )}
               </Link>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_GENRES.map((genre) => (
-                <Link
-                  key={genre}
-                  href={`/explore?category=${encodeURIComponent(genre)}`}
-                  className="folio-badge hover:border-coral hover:text-coral transition-colors"
-                >
-                  {genre}
-                </Link>
-              ))}
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
-
-      {/* Popular & Top Ranked */}
-      {popular.length > 0 && (
-        <section className="space-y-5">
-          <SectionHeader
-            title={t("popularTrend", "Popüler ve En Çok Okunanlar")}
-            subtitle={t("editorsChoiceDesc", "Topluluğun en çok okuduğu ve beğendiği hikayeler.")}
-            actionHref="/explore?sort=popular"
-            actionLabel={seeAllLabel}
-          />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {popular.slice(0, 10).map((story, idx) => (
-              <StoryCard key={story.id} story={story} rank={idx + 1} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* AdSense Leaderboard Banner 1 */}
-      <AdSenseSlot variant="banner" />
-
-      {/* Codex Originals */}
-      {originals.length > 0 && (
-        <section className="space-y-5">
-          <SectionHeader
-            title="Codex Originals"
-            subtitle="Yazarlarımızın platforma özel seçkin özgün eserleri."
-            actionHref="/explore?category=filter%3Aoriginal"
-            actionLabel={seeAllLabel}
-            accent="petrol"
-          />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {originals.slice(0, 10).map((story) => (
-              <StoryCard key={story.id} story={story} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Recent Releases */}
-      {recent.length > 0 && (
-        <section className="space-y-5">
-          <SectionHeader
-            title={t("freshAuthors", "Yeni Yayınlanan Eserler")}
-            actionHref="/explore?sort=newest"
-            actionLabel={seeAllLabel}
-          />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {recent.slice(0, 6).map((story) => (
-              <StoryCard key={story.id} story={story} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Audio Stories */}
-      {audioStories.length > 0 && (
-        <section className="space-y-5">
-          <SectionHeader
-            title={t("audioStory", "Sesli Hikayeler ve Anlatılar")}
-            subtitle={t("audioStoryInfo", "Dinleyerek takip edebileceğin seslendirmeli eserler.")}
-            actionHref="/explore?category=filter%3Aaudio"
-            actionLabel={seeAllLabel}
-            accent="petrol"
-          />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {audioStories.slice(0, 5).map((story) => (
-              <StoryCard key={story.id} story={story} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* AdSense Leaderboard Banner 2 */}
-      <AdSenseSlot variant="banner" />
-
-      {/* Community Discussions */}
-      {discussions.length > 0 && (
-        <section className="space-y-5">
-          <SectionHeader
-            title={t("discussionTitle", "Topluluk Tartışmaları")}
-            subtitle={t("tutorialDiscussionDesc", "Kitap analizleri, yazarlık ipuçları ve okur paylaşımları.")}
-            actionHref="/discussions"
-            actionLabel={seeAllLabel}
-          />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {discussions.slice(0, 6).map((post) => (
-              <Link
-                key={post.id}
-                href={`/discussion/${post.id}`}
-                className="folio-bento folio-bento-interactive p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="folio-badge folio-badge-petrol">
-                      {post.category || "Genel"}
-                    </span>
-                    <span className="folio-mono text-[11px] text-ink-muted">
-                      {formatRelativeTr(post.timestamp)}
-                    </span>
-                  </div>
-                  {post.title && (
-                    <h3 className="folio-display text-base font-bold text-ink-primary line-clamp-2">
-                      {post.title}
-                    </h3>
-                  )}
-                  <p className="text-sm leading-relaxed text-ink-secondary line-clamp-3">
-                    {post.content}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-ink-muted">
-                  <span className="font-semibold text-ink-primary truncate max-w-[160px]">
-                    {post.authorName}
-                  </span>
-                  <div className="flex items-center gap-3 folio-mono">
-                    <span className="inline-flex items-center gap-1">
-                      <Heart className="h-3.5 w-3.5 text-coral" />
-                      {post.likes.length}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="h-3.5 w-3.5" />
-                      {post.commentCount}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

@@ -240,7 +240,7 @@ class _WritingMarathonScreenState extends State<WritingMarathonScreen> {
   Widget _buildLeaderRow(DocumentSnapshot doc, int index, FolioTokens t) {
     final l10n = AppLocalizations.of(context)!;
     final data = doc.data() as Map<String, dynamic>;
-    final name = data['name'] ?? data['displayName'] ?? 'Yazar';
+    final name = data['name'] ?? data['displayName'] ?? l10n.author;
     final words =
         ((data['stats'] as Map?)?['written_words'] as num?)?.toInt() ?? 0;
     final isMe = doc.id == uid;

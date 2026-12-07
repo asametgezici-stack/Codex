@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'user_session_stream.dart';
 
 /// XP actions and their point values
@@ -74,6 +75,34 @@ class ReaderLevel {
     return null;
   }
 
+  /// Localized display name for the current app locale
+  String localizedName(AppLocalizations l10n) {
+    switch (level) {
+      case 1:
+        return l10n.readerLevelNovice;
+      case 2:
+        return l10n.readerLevelReader;
+      case 3:
+        return l10n.readerLevelBookworm;
+      case 4:
+        return l10n.readerLevelScholar;
+      case 5:
+        return l10n.readerLevelSilver;
+      case 6:
+        return l10n.readerLevelGold;
+      case 7:
+        return l10n.readerLevelPlatinum;
+      case 8:
+        return l10n.readerLevelDiamond;
+      case 9:
+        return l10n.readerLevelLegend;
+      case 10:
+        return l10n.readerLevelMythic;
+      default:
+        return name;
+    }
+  }
+
   /// Progress to next level (0.0 - 1.0)
   static double progressToNext(int xp) {
     final current = fromXp(xp);
@@ -108,7 +137,9 @@ class XpService {
 
         final data = userDoc.data()!;
         final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
-        final currentXp = ((stats['xp'] as num?) ?? 0).toInt();
+        final statsXp = ((stats['xp'] as num?) ?? 0).toInt();
+        final topXp = ((data['xp'] as num?) ?? 0).toInt();
+        final currentXp = statsXp > topXp ? statsXp : topXp;
         final newXp = currentXp + action.points;
 
         final oldLevel = ReaderLevel.fromXp(currentXp);
@@ -116,6 +147,7 @@ class XpService {
         final leveledUp = newLevel.level > oldLevel.level;
 
         tx.update(userRef, {
+          'xp': newXp,
           'stats.xp': newXp,
           'stats.level': newLevel.level,
           'stats.levelName': newLevel.name,
@@ -160,7 +192,9 @@ class XpService {
       final cachedData = UserSessionStream.instance.latestData;
       if (cachedData != null && UserSessionStream.instance.activeUid == uid) {
         final stats = (cachedData['stats'] as Map<String, dynamic>?) ?? {};
-        final xp = ((stats['xp'] as num?) ?? 0).toInt();
+        final sXp = ((stats['xp'] as num?) ?? 0).toInt();
+        final tXp = ((cachedData['xp'] as num?) ?? 0).toInt();
+        final xp = sXp > tXp ? sXp : tXp;
         return XpInfo(
           totalXp: xp,
           level: ReaderLevel.fromXp(xp),
@@ -174,7 +208,9 @@ class XpService {
 
       final data = doc.data()!;
       final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
-      final xp = ((stats['xp'] as num?) ?? 0).toInt();
+      final sXp = ((stats['xp'] as num?) ?? 0).toInt();
+      final tXp = ((data['xp'] as num?) ?? 0).toInt();
+      final xp = sXp > tXp ? sXp : tXp;
 
       return XpInfo(
         totalXp: xp,
@@ -194,7 +230,9 @@ class XpService {
       if (!doc.exists || doc.data() == null) return null;
       final data = doc.data()!;
       final stats = (data['stats'] as Map<String, dynamic>?) ?? {};
-      final xp = ((stats['xp'] as num?) ?? 0).toInt();
+      final sXp = ((stats['xp'] as num?) ?? 0).toInt();
+      final tXp = ((data['xp'] as num?) ?? 0).toInt();
+      final xp = sXp > tXp ? sXp : tXp;
       return XpInfo(
         totalXp: xp,
         level: ReaderLevel.fromXp(xp),

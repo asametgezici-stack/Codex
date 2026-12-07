@@ -13,6 +13,7 @@ class ChapterListView extends StatefulWidget {
   final int freeChapters;
   final String authorId;
   final String currentUserId;
+  final bool isAuthorOrCoAuthor;
   final String storyId;
   final bool isDownloading;
   final bool isDownloaded;
@@ -20,6 +21,7 @@ class ChapterListView extends StatefulWidget {
   final Function(String chapterId, String title) onUnlockingChapter;
   final VoidCallback onDownloadTap;
   final bool isSubscribedToAuthor;
+  final bool hasActivePremium;
   final VoidCallback onPremiumLockedTap;
   final Color? dominantColor;
   final Color? vibrantColor;
@@ -33,6 +35,7 @@ class ChapterListView extends StatefulWidget {
     required this.freeChapters,
     required this.authorId,
     required this.currentUserId,
+    this.isAuthorOrCoAuthor = false,
     required this.storyId,
     required this.isDownloading,
     required this.isDownloaded,
@@ -40,6 +43,7 @@ class ChapterListView extends StatefulWidget {
     required this.onUnlockingChapter,
     required this.onDownloadTap,
     required this.isSubscribedToAuthor,
+    this.hasActivePremium = false,
     required this.onPremiumLockedTap,
     this.dominantColor,
     this.vibrantColor,
@@ -126,7 +130,7 @@ class _ChapterListViewState extends State<ChapterListView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "INDEX // ${totalChapters.toString().padLeft(2, '0')}",
+                  "${l10n.chapterIndexPrefix} // ${totalChapters.toString().padLeft(2, '0')}",
                   style: FolioTypography.mono(
                     color: t.signalCoral,
                     letterSpacing: 1.0,
@@ -281,21 +285,28 @@ class _ChapterListViewState extends State<ChapterListView> {
               final int minutes = (wordCount / 200).ceil();
               final bool isRead = widget.readChapters.contains(cId);
               final bool isNextToRead = originalIndex == firstUnreadIndex;
+              final String authorVoiceNoteUrl =
+                  (cData['authorNoteAudioUrl'] as String? ?? '').trim();
+              final bool hasAuthorVoiceNote = authorVoiceNoteUrl.isNotEmpty;
               final bool hasAudio = cData['isAudioChapter'] == true ||
-                  cData.containsKey('audioUrl');
+                  (cData['audioUrl'] as String? ?? '').trim().isNotEmpty;
 
               final bool isPremium = cData['isPremiumOnly'] == true;
               bool isLocked = false;
               bool isPremiumLocked = false;
 
+              final bool isStoryStaff =
+                  widget.isAuthorOrCoAuthor ||
+                      widget.authorId == widget.currentUserId;
               if (isPremium &&
-                  widget.authorId != widget.currentUserId &&
-                  !widget.isSubscribedToAuthor) {
+                  !isStoryStaff &&
+                  !widget.isSubscribedToAuthor &&
+                  !widget.hasActivePremium) {
                 isLocked = true;
                 isPremiumLocked = true;
               } else if (widget.isOriginal &&
                   originalIndex >= widget.freeChapters &&
-                  widget.authorId != widget.currentUserId) {
+                  !isStoryStaff) {
                 String unlockKey = "${widget.storyId}_$cId";
                 if (!widget.unlockedChapters.containsKey(unlockKey)) {
                   isLocked = true;
@@ -392,6 +403,16 @@ class _ChapterListViewState extends State<ChapterListView> {
                                     ),
                                   ),
                                 ),
+                                if (hasAuthorVoiceNote) ...[
+                                  const SizedBox(width: 6),
+                                  FolioMonoBadge(
+                                    label: l10n.webAuthorVoiceNoteTitle,
+                                    icon: Icons.mic_rounded,
+                                    backgroundColor:
+                                        t.signalCoral.withValues(alpha: 0.14),
+                                    textColor: t.signalCoral,
+                                  ),
+                                ],
                                 if (hasAudio) ...[
                                   const SizedBox(width: 6),
                                   FolioMonoBadge(

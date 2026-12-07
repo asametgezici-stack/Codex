@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../common/codex_cached_image.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../providers/audio_player_provider.dart';
 import '../../screens/narration_player_screen.dart';
 import '../../theme/mobile_folio_theme.dart';
@@ -108,7 +109,7 @@ class MiniPlayerWidget extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                audioState.chapterTitle ?? 'Audio',
+                                audioState.chapterTitle ?? AppLocalizations.of(context)!.audioStory,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: FolioTypography.display(

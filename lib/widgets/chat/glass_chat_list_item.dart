@@ -163,7 +163,11 @@ class GlassChatListItem extends ConsumerWidget {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
-                                        UserBadgeWidget(userData: userData, iconSize: 15),
+                                        UserBadgeWidget(
+                                          userData: userData,
+                                          userId: otherUserId,
+                                          iconSize: 15,
+                                        ),
                                       ],
                                     ),
                                   ),

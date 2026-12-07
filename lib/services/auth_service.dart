@@ -14,14 +14,60 @@ import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:crypto/crypto.dart';
 import 'firestore_helper.dart';
 import 'notification_service.dart';
+import 'username_service.dart';
 import 'user_repair_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  static const String _webClientId =
-      '643595869247-h3qn5d9resitkcsta0ucj0kt2aku8pk3.apps.googleusercontent.com';
+  // Active Web SDK Client ID configured in Firebase Authentication + auto-generated Firebase fallbacks.
+  static const String _primaryWebClientId =
+      '643595869247-i9v45e19s08gi1qc53otdt1d9biv20v2.apps.googleusercontent.com';
+  static const String _secondaryWebClientId =
+      '643595869247-e8abfonn6o4ulfpt43l2ivj0org7t9kc.apps.googleusercontent.com';
+  static const List<String?> _androidWebClientCandidates = [
+    _primaryWebClientId,
+    _secondaryWebClientId,
+  ];
+
+  static GoogleAuthProvider _buildGoogleAuthProvider() {
+    final provider = GoogleAuthProvider();
+    provider.addScope('email');
+    provider.addScope('profile');
+    return provider;
+  }
+
+  static bool _isUserCancellationCode(String code) {
+    return code == 'web-context-canceled' ||
+        code == 'canceled' ||
+        code == 'user-canceled' ||
+        code == 'cancelled-by-user' ||
+        code == 'popup-closed-by-user';
+  }
+
+  static bool _isGoogleConfigError(String code) {
+    return code == 'operation-not-allowed' ||
+        code == 'invalid-credential' ||
+        code == 'invalid-oauth-client-id' ||
+        code == 'invalid-cert-hash' ||
+        code == 'google-developer-error' ||
+        code == 'null-id-token';
+  }
+
+  static void _logJwtAudience(String? idToken) {
+    if (idToken == null || idToken.isEmpty) return;
+    try {
+      final parts = idToken.split('.');
+      if (parts.length < 2) return;
+      final normalized = base64Url.normalize(parts[1]);
+      final claims = jsonDecode(utf8.decode(base64Url.decode(normalized)));
+      if (claims is Map) {
+        debugPrint(
+            'Google idToken claims -> aud=${claims['aud']}, azp=${claims['azp']}, iss=${claims['iss']}');
+      }
+    } catch (_) {}
+  }
 
   // Singleton pattern
   static final AuthService instance = AuthService._();
@@ -33,7 +79,7 @@ class AuthService {
   // Lazy platform-aware GoogleSignIn (serverClientId causes an assertion on Web)
   GoogleSignIn get _googleSignIn => _googleSignInInstance ??= GoogleSignIn(
         scopes: ['email'],
-        serverClientId: kIsWeb ? null : _webClientId,
+        serverClientId: kIsWeb ? null : _primaryWebClientId,
       );
 
   /// Waits for an in-flight sign-in / initial profile creation to finish so
@@ -67,6 +113,8 @@ class AuthService {
   /// with non-empty [idToken], or `null` if the user cancelled.
   Future<OAuthCredential?> obtainGoogleCredential({
     bool clearCachedSession = true,
+    String? overrideServerClientId,
+    bool useDefaultClient = false,
   }) async {
     Future<GoogleSignInAccount?> tryInteractiveSignIn(GoogleSignIn client) async {
       if (clearCachedSession) {
@@ -77,50 +125,91 @@ class AuthService {
       return client.signIn();
     }
 
-    GoogleSignInAccount? googleUser;
-    try {
-      googleUser = await tryInteractiveSignIn(_googleSignIn);
-    } on PlatformException catch (e) {
-      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
-      // ApiException: 10 (DEVELOPER_ERROR) — retry once using default_web_client_id
-      if (!kIsWeb && (msg.contains('sign_in_failed') || msg.contains('apiexception: 10') || msg.contains(': 10'))) {
-        try {
-          final fallbackClient = GoogleSignIn(scopes: ['email']);
-          googleUser = await tryInteractiveSignIn(fallbackClient);
-        } on PlatformException catch (fallbackErr) {
-          throw FirebaseAuthException(
-            code: 'google-developer-error',
-            message:
-                'Google ile giriş yapılandırma hatası (ApiException: 10). '
-                'APK imzasının SHA-1 parmak izini Firebase Console > Android (com.codex.story.official) ile eşleştirin. '
-                'Detay: ${fallbackErr.message ?? e.message}',
-          );
-        }
-      } else {
-        rethrow;
+    if (kIsWeb) {
+      final googleUser = await tryInteractiveSignIn(_googleSignIn);
+      if (googleUser == null) return null;
+      final googleAuth = await googleUser.authentication;
+      if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
+        throw FirebaseAuthException(
+          code: 'null-id-token',
+          message: 'Failed to obtain Google ID Token.',
+        );
       }
-    }
-    if (googleUser == null) return null;
-
-    final GoogleSignInAuthentication googleAuth =
-        await googleUser.authentication;
-
-    debugPrint(
-        "Google Auth - idToken mevcut: ${googleAuth.idToken != null && googleAuth.idToken!.isNotEmpty}");
-    debugPrint(
-        "Google Auth - accessToken mevcut: ${googleAuth.accessToken != null && googleAuth.accessToken!.isNotEmpty}");
-
-    if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
-      throw FirebaseAuthException(
-        code: 'null-id-token',
-        message:
-            'Google kimlik doğrulama belirteci (ID Token) alınamadı. Lütfen internet bağlantınızı ve Firebase SHA/Client ID ayarlarını kontrol edin.',
+      return GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
       );
     }
 
-    return GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
+    if (useDefaultClient || overrideServerClientId != null) {
+      final client = GoogleSignIn(
+        scopes: ['email'],
+        serverClientId: useDefaultClient ? null : overrideServerClientId,
+      );
+      final googleUser = await tryInteractiveSignIn(client);
+      if (googleUser == null) return null;
+      final googleAuth = await googleUser.authentication;
+      if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
+        throw FirebaseAuthException(
+          code: 'null-id-token',
+          message: 'Failed to obtain Google ID Token.',
+        );
+      }
+      return GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+    }
+
+    final bool isAppleDevice = defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    final List<String?> candidates = isAppleDevice
+        ? [
+            _primaryWebClientId,
+            _secondaryWebClientId,
+            null,
+          ]
+        : _androidWebClientCandidates;
+
+    PlatformException? lastPlatformErr;
+    for (int i = 0; i < candidates.length; i++) {
+      final candidateId = candidates[i];
+      final client = GoogleSignIn(
+        scopes: ['email'],
+        serverClientId: candidateId,
+      );
+      try {
+        final googleUser = await tryInteractiveSignIn(client);
+        if (googleUser == null) return null;
+
+        final googleAuth = await googleUser.authentication;
+        debugPrint(
+            "Google Auth ($candidateId) - idToken mevcut: ${googleAuth.idToken != null && googleAuth.idToken!.isNotEmpty}");
+
+        if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
+          continue;
+        }
+        return GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+      } on PlatformException catch (e) {
+        lastPlatformErr = e;
+        final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+        final isDevConfigErr = msg.contains('sign_in_failed') ||
+            msg.contains('apiexception: 10') ||
+            msg.contains(': 10');
+        if (!isDevConfigErr) rethrow;
+        debugPrint('GoogleSignIn ApiException:10 with client=$candidateId, trying next candidate...');
+      }
+    }
+
+    throw FirebaseAuthException(
+      code: 'google-developer-error',
+      message:
+          'Google Sign-In configuration error (ApiException: 10). '
+          'Match the signing SHA-1 fingerprint in Firebase Console > Android (com.codex.story.official). '
+          'Detail: ${lastPlatformErr?.message ?? lastPlatformErr?.code ?? "unknown"}',
     );
   }
 
@@ -198,6 +287,13 @@ class AuthService {
         }
 
         return userCredential;
+      } on SignInWithAppleAuthorizationException catch (e) {
+        if (e.code == AuthorizationErrorCode.canceled) {
+          debugPrint("Apple Girişi kullanıcı tarafından iptal edildi.");
+          return null;
+        }
+        debugPrint("Apple Giriş Yetkilendirme Hatası: $e");
+        rethrow;
       } catch (e) {
         debugPrint("Apple Giriş Hatası: $e");
         rethrow;
@@ -205,21 +301,96 @@ class AuthService {
     });
   }
 
+  Future<UserCredential?> _signInWithGoogleHostedOAuth() async {
+    final googleProvider = _buildGoogleAuthProvider();
+    try {
+      return kIsWeb
+          ? await _auth.signInWithPopup(googleProvider)
+          : await _auth.signInWithProvider(googleProvider);
+    } on FirebaseAuthException catch (e) {
+      if (_isUserCancellationCode(e.code)) return null;
+      rethrow;
+    }
+  }
+
+  Future<UserCredential?> _signInWithNativeGoogleFallback() async {
+    OAuthCredential? credential;
+    try {
+      credential = await obtainGoogleCredential();
+    } on FirebaseAuthException catch (e) {
+      if (!_isGoogleConfigError(e.code)) rethrow;
+      debugPrint(
+          'Native Google credential failed (${e.code}), falling back to Firebase OAuth flow...');
+      return _signInWithGoogleHostedOAuth();
+    }
+
+    if (credential == null) return null;
+
+    try {
+      return await _auth.signInWithCredential(credential);
+    } on FirebaseAuthException catch (authErr) {
+      if (!_isGoogleConfigError(authErr.code)) rethrow;
+      _logJwtAudience(credential.idToken);
+      debugPrint(
+          'FirebaseAuth signInWithCredential failed (${authErr.code}), trying idToken-only & OAuth fallback...');
+
+      final String? rawIdToken = credential.idToken;
+      if (rawIdToken != null && rawIdToken.isNotEmpty) {
+        try {
+          return await _auth.signInWithCredential(
+            GoogleAuthProvider.credential(idToken: rawIdToken),
+          );
+        } on FirebaseAuthException catch (idOnlyErr) {
+          if (!_isGoogleConfigError(idOnlyErr.code)) rethrow;
+          debugPrint(
+              'idToken-only signInWithCredential failed (${idOnlyErr.code}), trying hosted OAuth...');
+        }
+      }
+
+      return _signInWithGoogleHostedOAuth();
+    }
+  }
+
+  /// Re-authenticates an existing Google user, falling back to Firebase hosted
+  /// OAuth if Play Services credential exchange hits a config mismatch.
+  Future<void> reauthenticateWithGoogle(User user) async {
+    final provider = _buildGoogleAuthProvider();
+    if (kIsWeb) {
+      await user.reauthenticateWithPopup(provider);
+      return;
+    }
+
+    OAuthCredential? credential;
+    try {
+      credential = await obtainGoogleCredential(clearCachedSession: false);
+    } on FirebaseAuthException catch (e) {
+      if (!_isGoogleConfigError(e.code)) rethrow;
+      await user.reauthenticateWithProvider(provider);
+      return;
+    }
+
+    if (credential == null) {
+      throw FirebaseAuthException(
+        code: 'cancelled-by-user',
+        message: 'Verification cancelled.',
+      );
+    }
+
+    try {
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (authErr) {
+      if (!_isGoogleConfigError(authErr.code)) rethrow;
+      await user.reauthenticateWithProvider(provider);
+    }
+  }
+
   Future<UserCredential?> signInWithGoogle(BuildContext context) async {
     return _runWithProfileSync(() async {
       try {
-        UserCredential? userCredential;
-
-        if (kIsWeb) {
-          final GoogleAuthProvider googleProvider = GoogleAuthProvider();
-          googleProvider.addScope('email');
-          googleProvider.addScope('profile');
-          userCredential = await _auth.signInWithPopup(googleProvider);
-        } else {
-          final OAuthCredential? credential = await obtainGoogleCredential();
-          if (credential == null) return null;
-          userCredential = await _auth.signInWithCredential(credential);
-        }
+        final UserCredential? userCredential = kIsWeb
+            ? await _signInWithGoogleHostedOAuth()
+            : await _signInWithNativeGoogleFallback();
+        if (userCredential == null) return null;
 
         final user = userCredential.user;
         if (user != null) {
@@ -329,41 +500,30 @@ class AuthService {
             }
           }
         }
-        // 4. Email'den türet
+        // 4. Email'den türet (Apple Private Relay rastgele dizelerini isim yapma)
         if (resolvedName.isEmpty && user.email != null && user.email!.isNotEmpty) {
-          final emailPart = user.email!.split('@').first;
-          if (emailPart.isNotEmpty) {
-            // "john.doe" → "John Doe"
-            final cleaned = emailPart.replaceAll(RegExp(r'[._\-+]'), ' ');
-            final words = cleaned.trim().split(RegExp(r'\s+'));
-            resolvedName = words
-                .where((w) => w.isNotEmpty)
-                .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
-                .join(' ');
+          final lowerEmail = user.email!.toLowerCase();
+          if (!lowerEmail.endsWith('@privaterelay.appleid.com')) {
+            final emailPart = user.email!.split('@').first;
+            if (emailPart.isNotEmpty) {
+              // "john.doe" → "John Doe"
+              final cleaned = emailPart.replaceAll(RegExp(r'[._\-+]'), ' ');
+              final words = cleaned.trim().split(RegExp(r'\s+'));
+              resolvedName = words
+                  .where((w) => w.isNotEmpty)
+                  .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+                  .join(' ');
+            }
           }
         }
-        if (resolvedName.isEmpty) resolvedName = 'Okur';
       }
 
-      // ─── USERNAME BELİRLE ───
+      // ─── USERNAME DURUMU ───
       final existingUsername = (existingData['username'] as String?)?.trim() ?? '';
       final bool hasValidUsername = existingUsername.isNotEmpty &&
           existingUsername != '@new_user' &&
           existingUsername != '@okur' &&
           !existingUsername.contains('user_');
-
-      String resolvedUsername = hasValidUsername ? existingUsername : '';
-      if (resolvedUsername.isEmpty) {
-        if (user.email != null && user.email!.isNotEmpty) {
-          resolvedUsername = '@${user.email!.split('@').first.toLowerCase()}';
-        } else {
-          resolvedUsername = '@${resolvedName.toLowerCase().replaceAll(' ', '')}';
-        }
-        if (resolvedUsername == '@') {
-          final suffixLen = min(4, user.uid.length);
-          resolvedUsername = '@okur${user.uid.substring(0, suffixLen)}';
-        }
-      }
 
       // ─── PROFİL FOTOĞRAFI BELİRLE ───
       final existingPhoto = (existingData['profilePic'] as String?)?.trim() ?? '';
@@ -403,11 +563,13 @@ class AuthService {
           'name': resolvedName,
           'name_lowercase': resolvedName.toLowerCase(),
           'keywords': FirestoreHelper.generateKeywords(resolvedName),
-          'username': resolvedUsername,
+          // Yeni OAuth hesaplarında kullanıcı adı boş bırakılır; Step 2'de benzersiz olarak seçilir
+          'username': '',
+          'username_lowercase': '',
           'profilePic': resolvedPhoto,
           'coverPic': '',
           'bio': 'Codex Okuru',
-          'location': 'Dünya',
+          'location': '',
           'role': 'user',
           'isAdmin': false,
           'isPremium': false,
@@ -427,21 +589,23 @@ class AuthService {
         // Dokümanı önce istemciden create kuralıyla aç, sonra sunucudan joinIndex ata
         await userRef.set(profileData, SetOptions(merge: true));
         await _writePrivateAccount(userRef, email: resolvedEmail);
-        final int nextIndex = await _getNextJoinIndex();
-        await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
+        await _getNextJoinIndex();
         debugPrint("✅ Yeni kullanıcı profili oluşturuldu ($provider): ${user.uid}");
       } else {
         // ─── MEVCUT KULLANICI: EKSİK ALANLARI GÜNCELLE & MİGRASYON ───
         final Map<String, dynamic> updates = {};
 
-        if (!hasValidName) {
+        if (!hasValidName && resolvedName.isNotEmpty) {
           updates['name'] = resolvedName;
           updates['name_lowercase'] = resolvedName.toLowerCase();
           updates['keywords'] = FirestoreHelper.generateKeywords(resolvedName);
         }
 
-        if (!hasValidUsername) {
-          updates['username'] = resolvedUsername;
+        // Not: Mevcut hesabı Step 2'den kaçırmak için asla otomatik username yazma!
+        if (hasValidUsername &&
+            (existingData['username_lowercase'] == null ||
+                existingData['username_lowercase'].toString().isEmpty)) {
+          // Sadece zaten geçerli username varsa arama alanı senkronu sunucuya bırakılır
         }
 
         if (!hasValidPhoto && resolvedPhoto.isNotEmpty) {
@@ -495,8 +659,8 @@ class AuthService {
         email: email, password: password);
   }
 
-  /// Atomically creates the Firebase Auth account and initial Firestore profile
-  /// under the profile-sync lock so authStateChanges() never reads an empty doc.
+  /// Atomically creates the Firebase Auth account, initial Firestore profile,
+  /// and globally unique `usernames/{slug}` lock under a single profile-sync lock.
   Future<UserCredential> registerWithEmail({
     required String email,
     required String password,
@@ -507,19 +671,47 @@ class AuthService {
     required String bio,
   }) async {
     return _runWithProfileSync(() async {
+      // 1. Pre-validate & pre-check global username availability BEFORE creating Auth account
+      final format = UsernameService.validateFormat(username);
+      if (!format.valid) {
+        throw FirebaseAuthException(
+          code: format.reason == 'reserved'
+              ? 'username-reserved'
+              : 'username-invalid',
+        );
+      }
+      final avail = await UsernameService.instance.checkAvailability(format.slug);
+      if (!avail.available) {
+        throw FirebaseAuthException(
+          code: avail.reason == 'reserved'
+              ? 'username-reserved'
+              : 'username-taken',
+        );
+      }
+
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
-      await createUserProfile(
-        uid: credential.user!.uid,
-        email: email,
-        name: name,
-        username: username,
-        gender: gender,
-        birthDate: birthDate,
-        bio: bio,
-      );
+
+      try {
+        await _createUserProfileInternal(
+          uid: credential.user!.uid,
+          email: email,
+          name: name,
+          username: format.slug,
+          gender: gender,
+          birthDate: birthDate,
+          bio: bio,
+        );
+      } catch (e) {
+        // Roll back orphaned Auth user if Firestore creation or atomic username claim fails
+        try {
+          await credential.user?.delete();
+        } catch (_) {}
+        rethrow;
+      }
+
       return credential;
     });
   }
@@ -533,75 +725,115 @@ class AuthService {
     required String birthDate,
     required String bio,
   }) async {
-    await _runWithProfileSync(() async {
-      final userRef = _firestore.collection('users').doc(uid);
+    await _runWithProfileSync(
+      () => _createUserProfileInternal(
+        uid: uid,
+        email: email,
+        name: name,
+        username: username,
+        gender: gender,
+        birthDate: birthDate,
+        bio: bio,
+      ),
+    );
+  }
 
-      String cleanName = name.trim();
-      if (cleanName.isEmpty || cleanName.toLowerCase() == 'user') {
-        String fallback = username.replaceAll('@', '').trim();
-        cleanName = fallback.isNotEmpty
-            ? (fallback[0].toUpperCase() +
-                (fallback.length > 1 ? fallback.substring(1) : ''))
-            : 'Okur';
-      }
+  Future<void> _createUserProfileInternal({
+    required String uid,
+    required String email,
+    required String name,
+    required String username,
+    required String gender,
+    required String birthDate,
+    required String bio,
+  }) async {
+    final userRef = _firestore.collection('users').doc(uid);
+    final slug = UsernameService.normalizeSlug(username);
 
-      // Profil fotoğrafını Firebase Auth'tan almayı dene
-      final currentUser = _auth.currentUser;
-      String profilePicUrl = '';
-      if (currentUser?.photoURL != null && currentUser!.photoURL!.isNotEmpty) {
-        profilePicUrl = currentUser.photoURL!;
-      } else {
-        for (final provider in (currentUser?.providerData ?? [])) {
-          if (provider.photoURL != null && provider.photoURL!.isNotEmpty) {
-            profilePicUrl = provider.photoURL!;
-            break;
-          }
+    String cleanName = name.trim();
+    if (cleanName.isEmpty || cleanName.toLowerCase() == 'user') {
+      cleanName = slug.isNotEmpty
+          ? (slug[0].toUpperCase() + (slug.length > 1 ? slug.substring(1) : ''))
+          : 'Okur';
+    }
+
+    final currentUser = _auth.currentUser;
+    String profilePicUrl = '';
+    if (currentUser?.photoURL != null && currentUser!.photoURL!.isNotEmpty) {
+      profilePicUrl = currentUser.photoURL!;
+    } else {
+      for (final provider in (currentUser?.providerData ?? [])) {
+        if (provider.photoURL != null && provider.photoURL!.isNotEmpty) {
+          profilePicUrl = provider.photoURL!;
+          break;
         }
       }
+    }
 
-      final Map<String, dynamic> profileData = {
-        'name': cleanName,
-        'name_lowercase': cleanName.toLowerCase(),
-        'keywords': FirestoreHelper.generateKeywords(cleanName),
-        'username': username,
-        'bio': bio,
-        'gender': gender,
-        'profilePic': profilePicUrl,
-        'coverPic': '',
-        'location': 'Dünya',
-        'role': 'user',
-        'isAdmin': false,
-        'isPremium': false,
-        'isVerified': false,
-        'isFounder': false,
-        'codexCoins': 0,
-        'followerCount': 0,
-        'createdAt': FieldValue.serverTimestamp(),
-        'joinedAt': FieldValue.serverTimestamp(),
-        'stats': _baseUserStats(),
-        'genres': ['Genel'],
-        'isDeleted': false,
-        'isProfileSetupDone': true,
-      };
+    // Create base profile with empty username first so firestore.rules create succeeds,
+    // then atomically claim `usernames/{slug}` + `users/{uid}.username`.
+    final Map<String, dynamic> profileData = {
+      'name': cleanName,
+      'name_lowercase': cleanName.toLowerCase(),
+      'keywords': FirestoreHelper.generateKeywords(cleanName),
+      'username': '',
+      'username_lowercase': '',
+      'bio': bio,
+      'gender': gender,
+      'profilePic': profilePicUrl,
+      'coverPic': '',
+      'location': '',
+      'role': 'user',
+      'isAdmin': false,
+      'isPremium': false,
+      'isVerified': false,
+      'isFounder': false,
+      'codexCoins': 0,
+      'followerCount': 0,
+      'authProvider': 'email',
+      'createdAt': FieldValue.serverTimestamp(),
+      'joinedAt': FieldValue.serverTimestamp(),
+      'stats': _baseUserStats(),
+      'genres': ['Genel'],
+      'isDeleted': false,
+      'isProfileSetupDone': false,
+    };
 
-      try {
-        await userRef.set(profileData, SetOptions(merge: true));
-      } catch (e) {
-        debugPrint(
-            "Warning: userRef.set failed with role in AuthService: $e, retrying without role...");
-        profileData.remove('role');
-        await userRef.set(profileData, SetOptions(merge: true));
-      }
+    try {
+      await userRef.set(profileData, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint(
+          "Warning: userRef.set failed with role in AuthService: $e, retrying without role...");
+      profileData.remove('role');
+      await userRef.set(profileData, SetOptions(merge: true));
+    }
 
-      await _writePrivateAccount(
-        userRef,
-        email: email,
-        birthDate: birthDate,
+    final claim = await UsernameService.instance.claimUsername(slug);
+    if (!claim.ok) {
+      throw FirebaseAuthException(
+        code: claim.reason == 'taken'
+            ? 'username-taken'
+            : (claim.reason == 'reserved'
+                ? 'username-reserved'
+                : 'username-invalid'),
       );
+    }
 
-      final int nextIndex = await _getNextJoinIndex();
-      await userRef.set({'joinIndex': nextIndex}, SetOptions(merge: true));
-    });
+    await _writePrivateAccount(
+      userRef,
+      email: email,
+      birthDate: birthDate,
+    );
+
+    await userRef.set({'isProfileSetupDone': true}, SetOptions(merge: true));
+
+    if (currentUser != null && cleanName.isNotEmpty) {
+      try {
+        await currentUser.updateDisplayName(cleanName);
+      } catch (_) {}
+    }
+
+    await _getNextJoinIndex();
   }
 
   String mapFirebaseError(String code, AppLocalizations l10n) {
@@ -617,7 +849,11 @@ class AuthService {
       case 'invalid-credential':
         return l10n.passwordWrong;
       case 'username-taken':
-        return l10n.usernameAlreadyExists;
+        return l10n.usernameTaken;
+      case 'username-reserved':
+        return l10n.usernameReserved;
+      case 'username-invalid':
+        return l10n.usernameFormatHint;
       default:
         return l10n.unknownError;
     }

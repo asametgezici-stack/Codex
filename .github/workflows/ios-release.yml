@@ -257,16 +257,30 @@ jobs:
           if "aps-environment" not in entitlements:
               print("WARNING: Provisioning profile is missing aps-environment (Push Notifications).")
 
+          ent_path = "ios/Runner/Runner.entitlements"
+          with open(ent_path, "rb") as f:
+              ent_plist = plistlib.load(f)
+          ent_changed = False
+
           aps_env = entitlements.get("aps-environment")
           if isinstance(aps_env, str) and aps_env:
-              ent_path = "ios/Runner/Runner.entitlements"
-              with open(ent_path, "rb") as f:
-                  ent_plist = plistlib.load(f)
               if ent_plist.get("aps-environment") != aps_env:
                   print(f"Syncing {ent_path} aps-environment: {ent_plist.get('aps-environment')} -> {aps_env}")
                   ent_plist["aps-environment"] = aps_env
-                  with open(ent_path, "wb") as f:
-                      plistlib.dump(ent_plist, f)
+                  ent_changed = True
+
+          if "com.apple.developer.associated-domains" in ent_plist and "com.apple.developer.associated-domains" not in entitlements:
+              print(
+                  "WARNING: Provisioning profile does not include com.apple.developer.associated-domains; "
+                  "removing it from Runner.entitlements for this build so signing succeeds. "
+                  "Enable Associated Domains on your App ID and update PROVISIONING_PROFILE_BASE64 to activate Universal Links."
+              )
+              del ent_plist["com.apple.developer.associated-domains"]
+              ent_changed = True
+
+          if ent_changed:
+              with open(ent_path, "wb") as f:
+                  plistlib.dump(ent_plist, f)
 
           team_ids = profile_data.get("TeamIdentifier") or []
           team_id = team_ids[0] if team_ids else "T7484L9YLH"

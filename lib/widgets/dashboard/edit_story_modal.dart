@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +8,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/utils/category_helper.dart';
 import '../../services/image_compression_service.dart';
+import '../../services/user_session_stream.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../mobile/folio_bento.dart';
 import '../mobile/folio_buttons.dart';
@@ -79,6 +81,11 @@ class _EditStoryModalState extends State<EditStoryModal> {
   ];
 
   List<String> get allCategories => CategoryHelper.allCategories;
+
+  bool get _isAdmin {
+    final u = UserSessionStream.instance.latestData;
+    return u?['isAdmin'] == true || u?['role'] == 'admin';
+  }
 
   @override
   void initState() {
@@ -164,9 +171,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
               child: FolioMonoBadge(
                 label: folioUpper(
                   ctx,
-                  l10n.localeName == 'tr'
-                      ? "Değişiklikleri Sil?"
-                      : "Discard Changes?",
+                  l10n.discardChangesTitle,
                 ),
                 backgroundColor: t.statusDanger.withValues(alpha: 0.14),
                 textColor: t.statusDanger,
@@ -178,9 +183,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
               ),
             ),
             content: Text(
-              l10n.localeName == 'tr'
-                  ? "Kaydedilmemiş değişiklikleriniz var. Çıkmak istediğinize emin misiniz?"
-                  : "You have unsaved changes. Are you sure you want to discard them?",
+              l10n.discardChangesMessage,
               style: FolioTypography.body(fontSize: 13.5, color: t.inkSecondary),
             ),
             actions: [
@@ -192,7 +195,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 onPressed: () => Navigator.pop(ctx, false),
               ),
               FolioTactileButton(
-                label: l10n.localeName == 'tr' ? "Vazgeç ve Çık" : "Discard",
+                label: l10n.discardActionShort,
                 variant: FolioButtonVariant.primaryCoral,
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -205,13 +208,11 @@ class _EditStoryModalState extends State<EditStoryModal> {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
-            l10n.localeName == 'tr' ? "Değişiklikleri Sil?" : "Discard Changes?",
+            l10n.discardChangesTitle,
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
           ),
           content: Text(
-            l10n.localeName == 'tr'
-                ? "Kaydedilmemiş değişiklikleriniz var. Çıkmak istediğinize emin misiniz?"
-                : "You have unsaved changes. Are you sure you want to discard them?",
+            l10n.discardChangesMessage,
             style: GoogleFonts.outfit(fontSize: 14),
           ),
           actions: [
@@ -228,7 +229,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                     borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
-                l10n.localeName == 'tr' ? "Vazgeç ve Çık" : "Discard",
+                l10n.discardActionShort,
               ),
             ),
           ],
@@ -257,8 +258,9 @@ class _EditStoryModalState extends State<EditStoryModal> {
     if (newCoverImageFile != null && widget.storyId != null) {
       setState(() => isUploadingCover = true);
       try {
+        final uid = FirebaseAuth.instance.currentUser?.uid ?? 'user';
         final storagePath =
-            "story_covers/${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
+            "story_covers/${uid}_${widget.storyId}_${DateTime.now().millisecondsSinceEpoch}.jpg";
         finalCoverUrl = await ImageCompressionService.uploadImage(
           file: newCoverImageFile!,
           storagePath: storagePath,
@@ -278,8 +280,8 @@ class _EditStoryModalState extends State<EditStoryModal> {
       "tags": tempTags,
       "targetAudience": tempTargetAudience,
       "isMature": tempIsMature,
-      "isOriginal": tempIsOriginal,
-      "freeChapters": tempFreeChapters,
+      if (_isAdmin) "isOriginal": tempIsOriginal,
+      "freeChapters": tempFreeChapters.clamp(0, 50),
       "copyright": tempCopyrightType,
       "mainCharacters": tempCharacters,
       "language": tempLanguage,
@@ -373,7 +375,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                     ),
                   ),
                   FolioTactileButton(
-                    label: l10n.localeName == 'tr' ? "Kaydet" : "Save",
+                    label: l10n.save,
                     height: 38,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     borderRadius: FolioMetrics.capsuleRadius,
@@ -415,24 +417,18 @@ class _EditStoryModalState extends State<EditStoryModal> {
                       maxLength: 500,
                       maxLines: 4,
                       accentColor: t.petrolTeal,
-                      helperNote: Localizations.localeOf(context).languageCode == 'tr'
-                          ? 'Tanıtım yazısı en fazla 500 karakter olabilir.'
-                          : 'Story intro is limited to 500 characters.',
+                      helperNote: l10n.storyIntroMax500,
                     ),
                     const SizedBox(height: 24),
                     FolioSectionHeader(
-                      title: l10n.localeName == 'tr'
-                          ? "Dil & Okuma Formatı"
-                          : "Language & Format",
+                      title: l10n.editStoryLanguageFormat,
                       padding: EdgeInsets.zero,
                     ),
                     const SizedBox(height: 12),
                     _buildFolioLanguageAndFormat(t, l10n),
                     const SizedBox(height: 24),
                     FolioSectionHeader(
-                      title: l10n.localeName == 'tr'
-                          ? "Kategoriler"
-                          : "Categories",
+                      title: l10n.tutorialSearchCategoriesTitle,
                       actionLabel: "${tempSelectedCategories.length}/3",
                       padding: EdgeInsets.zero,
                     ),
@@ -454,9 +450,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                     _buildFolioCharactersSection(t, l10n),
                     const SizedBox(height: 24),
                     FolioSectionHeader(
-                      title: l10n.localeName == 'tr'
-                          ? "Hedef Kitle & Durum"
-                          : "Audience & Status",
+                      title: l10n.editStoryAudienceStatus,
                       padding: EdgeInsets.zero,
                     ),
                     const SizedBox(height: 12),
@@ -472,9 +466,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                     _buildFolioCopyrightSelector(t, l10n),
                     const SizedBox(height: 28),
                     FolioTactileButton(
-                      label: l10n.localeName == 'tr'
-                          ? "Değişiklikleri Kaydet"
-                          : "Save Changes",
+                      label: l10n.saveChanges,
                       leadingIcon: Icons.check_rounded,
                       variant: FolioButtonVariant.primaryCoral,
                       phase: isSaving
@@ -572,9 +564,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.localeName == 'tr'
-                      ? "Hikaye Kapağı"
-                      : "Story Cover Image",
+                  l10n.tutorialCreateStoryCoverTitle,
                   style: FolioTypography.display(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -583,9 +573,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.localeName == 'tr'
-                      ? "Önerilen boyut: 600x900px (2:3 oran). Çekici bir kapak okuyucu sayısını %40 artırır."
-                      : "Recommended: 600x900px (2:3 ratio). An attractive cover boosts readership.",
+                  l10n.editStoryCoverRecommended,
                   style: FolioTypography.body(
                     fontSize: 12,
                     color: t.inkSecondary,
@@ -595,10 +583,8 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 const SizedBox(height: 10),
                 FolioTactileButton(
                   label: newCoverImageFile != null
-                      ? (l10n.localeName == 'tr' ? "Görsel Seçildi" : "Selected")
-                      : (l10n.localeName == 'tr'
-                          ? "Kapağı Değiştir"
-                          : "Change Cover"),
+                      ? l10n.editStorySelectedBadge
+                      : l10n.kapagiDegistir,
                   leadingIcon: Icons.photo_library_rounded,
                   variant: FolioButtonVariant.outlineHairline,
                   height: 36,
@@ -762,22 +748,21 @@ class _EditStoryModalState extends State<EditStoryModal> {
             _buildFolioFormatPill(
               t: t,
               formatId: 'text',
-              label: l10n.localeName == 'tr' ? "Metin / Roman" : "Text / Novel",
+              label: l10n.storyFormatTextNovel,
               icon: Icons.menu_book_rounded,
             ),
             const SizedBox(width: 8),
             _buildFolioFormatPill(
               t: t,
               formatId: 'audio',
-              label:
-                  l10n.localeName == 'tr' ? "Sesli / Podcast" : "Audio Story",
+              label: l10n.audioStory,
               icon: Icons.graphic_eq_rounded,
             ),
             const SizedBox(width: 8),
             _buildFolioFormatPill(
               t: t,
               formatId: 'interactive',
-              label: l10n.localeName == 'tr' ? "İnteraktif" : "Interactive",
+              label: l10n.webInteractiveTool,
               icon: Icons.alt_route_rounded,
             ),
           ],
@@ -873,7 +858,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
           ActionChip(
             avatar: Icon(Icons.add_rounded, size: 16, color: t.inkPrimary),
             label: Text(
-              l10n.localeName == 'tr' ? "Kategori Seç" : "Select Category",
+              l10n.pickCategory,
               style: FolioTypography.body(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -969,9 +954,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                       style:
                           FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: l10n.localeName == 'tr'
-                            ? "Kategori ara..."
-                            : "Search category...",
+                        hintText: l10n.editStorySearchCategoryHint,
                         hintStyle: FolioTypography.body(color: t.inkMuted),
                         prefixIcon:
                             Icon(Icons.search_rounded, color: t.inkSecondary),
@@ -1154,8 +1137,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
         ),
         const SizedBox(height: 10),
         Text(
-          (l10n.localeName == 'tr' ? "Popüler Etiketler:" : "Popular Tags:")
-              .toUpperCase(),
+          l10n.editStoryPopularTagsColon.toUpperCase(),
           style: FolioTypography.mono(
             fontSize: 10,
             color: t.inkMuted,
@@ -1384,11 +1366,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    tempIsCompleted
-                        ? (l10n.localeName == 'tr' ? "Tamamlandı" : "Completed")
-                        : (l10n.localeName == 'tr'
-                            ? "Devam Ediyor"
-                            : "Ongoing"),
+                    tempIsCompleted ? l10n.storyCompleted : l10n.storyOngoing,
                     style: FolioTypography.body(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -1434,39 +1412,41 @@ class _EditStoryModalState extends State<EditStoryModal> {
               hasChanges = true;
             }),
           ),
-          Divider(height: 1, color: t.borderSubtle),
-          SwitchListTile(
-            title: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    l10n.codexPremium,
-                    style: FolioTypography.body(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: t.inkPrimary,
+          if (_isAdmin) ...[
+            Divider(height: 1, color: t.borderSubtle),
+            SwitchListTile(
+              title: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.codexPremium,
+                      style: FolioTypography.body(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: t.inkPrimary,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                FolioMonoBadge(
-                  label: l10n.proLabel.toUpperCase(),
-                  backgroundColor: t.signalCoral.withValues(alpha: 0.14),
-                  textColor: t.signalCoral,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  FolioMonoBadge(
+                    label: l10n.proLabel.toUpperCase(),
+                    backgroundColor: t.signalCoral.withValues(alpha: 0.14),
+                    textColor: t.signalCoral,
+                  ),
+                ],
+              ),
+              subtitle: Text(
+                l10n.isStoryPaidQuestion,
+                style: FolioTypography.body(fontSize: 12, color: t.inkSecondary),
+              ),
+              value: tempIsOriginal,
+              activeThumbColor: t.signalCoral,
+              onChanged: (v) => setState(() {
+                tempIsOriginal = v;
+                hasChanges = true;
+              }),
             ),
-            subtitle: Text(
-              l10n.isStoryPaidQuestion,
-              style: FolioTypography.body(fontSize: 12, color: t.inkSecondary),
-            ),
-            value: tempIsOriginal,
-            activeThumbColor: t.signalCoral,
-            onChanged: (v) => setState(() {
-              tempIsOriginal = v;
-              hasChanges = true;
-            }),
-          ),
+          ],
           if (tempIsOriginal) ...[
             Divider(height: 1, color: t.borderSubtle),
             Padding(
@@ -1483,10 +1463,18 @@ class _EditStoryModalState extends State<EditStoryModal> {
                   ),
                   const Spacer(),
                   DropdownButton<int>(
-                    value: tempFreeChapters,
+                    value: ({0, 1, 2, 3, 5, 10, tempFreeChapters.clamp(0, 50)}
+                            .toList()
+                          ..sort())
+                        .contains(tempFreeChapters)
+                        ? tempFreeChapters
+                        : 3,
                     dropdownColor: t.surfaceCard,
                     style: FolioTypography.body(color: t.inkPrimary, fontSize: 13),
-                    items: [1, 2, 3, 5, 10].map((chapterCount) {
+                    items: ({1, 2, 3, 5, 10, tempFreeChapters.clamp(0, 50)}
+                            .toList()
+                          ..sort())
+                        .map((chapterCount) {
                       return DropdownMenuItem<int>(
                         value: chapterCount,
                         child: Text("$chapterCount ${l10n.chapter}"),
@@ -1495,7 +1483,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                     onChanged: (v) {
                       if (v != null) {
                         setState(() {
-                          tempFreeChapters = v;
+                          tempFreeChapters = v.clamp(0, 50);
                           hasChanges = true;
                         });
                       }
@@ -1689,9 +1677,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                           ),
                         ),
                         Text(
-                          l10n.localeName == 'tr'
-                              ? "Kapak, başlık, dil ve meta bilgileri"
-                              : "Cover, title, language & metadata",
+                          l10n.editStorySubtitleMeta,
                           style: GoogleFonts.outfit(
                             fontSize: 11,
                             color: isDark ? Colors.white54 : Colors.black45,
@@ -1718,7 +1704,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                               color: Color(0xFFFF9800),
                             ),
                           )
-                        : Text(l10n.localeName == 'tr' ? "Kaydet" : "Save"),
+                        : Text(l10n.save),
                   ),
                 ],
               ),
@@ -1761,9 +1747,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
 
                     // 3. Language & Reading Format Section
                     _buildSectionTitle(
-                      l10n.localeName == 'tr'
-                          ? "Dil & Okuma Formatı"
-                          : "Language & Format",
+                      l10n.editStoryLanguageFormat,
                       icon: Icons.tune_rounded,
                       isDark: isDark,
                     ),
@@ -1773,7 +1757,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
 
                     // 4. Categories Section
                     _buildSectionTitle(
-                      l10n.localeName == 'tr' ? "Kategoriler" : "Categories",
+                      l10n.tutorialSearchCategoriesTitle,
                       icon: Icons.category_rounded,
                       isDark: isDark,
                       trailing: "${tempSelectedCategories.length}/3",
@@ -1804,9 +1788,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
 
                     // 7. Audience & Story Status
                     _buildSectionTitle(
-                      l10n.localeName == 'tr'
-                          ? "Hedef Kitle & Durum"
-                          : "Audience & Status",
+                      l10n.editStoryAudienceStatus,
                       icon: Icons.flag_rounded,
                       isDark: isDark,
                     ),
@@ -1869,9 +1851,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                                     ),
                                   )
                                 : Text(
-                                    l10n.localeName == 'tr'
-                                        ? "Değişiklikleri Kaydet"
-                                        : "Save Changes",
+                                    l10n.saveChanges,
                                     style: GoogleFonts.outfit(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -2024,9 +2004,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.localeName == 'tr'
-                      ? "Hikaye Kapağı"
-                      : "Story Cover Image",
+                  l10n.tutorialCreateStoryCoverTitle,
                   style: GoogleFonts.outfit(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -2035,9 +2013,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.localeName == 'tr'
-                      ? "Önerilen boyut: 600x900px (2:3 oran). Çekici bir kapak okuyucu sayısını %40 artırır."
-                      : "Recommended: 600x900px (2:3 ratio). An attractive cover boosts readership.",
+                  l10n.editStoryCoverRecommended,
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     color: isDark ? Colors.white54 : Colors.black45,
@@ -2050,8 +2026,8 @@ class _EditStoryModalState extends State<EditStoryModal> {
                   icon: const Icon(Icons.photo_library_rounded, size: 16),
                   label: Text(
                     newCoverImageFile != null
-                        ? (l10n.localeName == 'tr' ? "Görsel Seçildi" : "Selected")
-                        : (l10n.localeName == 'tr' ? "Kapağı Değiştir" : "Change Cover"),
+                        ? l10n.editStorySelectedBadge
+                        : l10n.kapagiDegistir,
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFFF9800),
@@ -2223,21 +2199,21 @@ class _EditStoryModalState extends State<EditStoryModal> {
           children: [
             _buildFormatPill(
               formatId: 'text',
-              label: l10n.localeName == 'tr' ? "Metin / Roman" : "Text / Novel",
+              label: l10n.storyFormatTextNovel,
               icon: Icons.menu_book_rounded,
               isDark: isDark,
             ),
             const SizedBox(width: 8),
             _buildFormatPill(
               formatId: 'audio',
-              label: l10n.localeName == 'tr' ? "Sesli / Podcast" : "Audio Story",
+              label: l10n.audioStory,
               icon: Icons.graphic_eq_rounded,
               isDark: isDark,
             ),
             const SizedBox(width: 8),
             _buildFormatPill(
               formatId: 'interactive',
-              label: l10n.localeName == 'tr' ? "İnteraktif" : "Interactive",
+              label: l10n.webInteractiveTool,
               icon: Icons.alt_route_rounded,
               isDark: isDark,
             ),
@@ -2353,7 +2329,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                 avatar: const Icon(Icons.add_rounded,
                     size: 16, color: Color(0xFFFF9800)),
                 label: Text(
-                  l10n.localeName == 'tr' ? "Kategori Seç" : "Select Category",
+                  l10n.pickCategory,
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -2441,9 +2417,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                       style: GoogleFonts.outfit(
                           color: isDark ? Colors.white : Colors.black87),
                       decoration: InputDecoration(
-                        hintText: l10n.localeName == 'tr'
-                            ? "Kategori ara..."
-                            : "Search category...",
+                        hintText: l10n.editStorySearchCategoryHint,
                         prefixIcon: const Icon(Icons.search_rounded,
                             color: Color(0xFFFF9800)),
                         filled: true,
@@ -2630,7 +2604,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
 
         // Popular Suggestions Rail
         Text(
-          l10n.localeName == 'tr' ? "Popüler Etiketler:" : "Popular Tags:",
+          l10n.editStoryPopularTagsColon,
           style: GoogleFonts.outfit(
             fontSize: 11,
             color: isDark ? Colors.white54 : Colors.black45,
@@ -2898,9 +2872,7 @@ class _EditStoryModalState extends State<EditStoryModal> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    tempIsCompleted
-                        ? (l10n.localeName == 'tr' ? "Tamamlandı" : "Completed")
-                        : (l10n.localeName == 'tr' ? "Devam Ediyor" : "Ongoing"),
+                    tempIsCompleted ? l10n.storyCompleted : l10n.storyOngoing,
                     style: GoogleFonts.outfit(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -2954,56 +2926,58 @@ class _EditStoryModalState extends State<EditStoryModal> {
               hasChanges = true;
             }),
           ),
-          Divider(
-            height: 1,
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.06),
-          ),
-          SwitchListTile(
-            title: Row(
-              children: [
-                Text(
-                  l10n.codexPremium,
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    l10n.proLabel,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: Colors.orange,
+          if (_isAdmin) ...[
+            Divider(
+              height: 1,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.06)
+                  : Colors.black.withValues(alpha: 0.06),
+            ),
+            SwitchListTile(
+              title: Row(
+                children: [
+                  Text(
+                    l10n.codexPremium,
+                    style: GoogleFonts.outfit(
                       fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                   ),
-                ),
-              ],
-            ),
-            subtitle: Text(
-              l10n.isStoryPaidQuestion,
-              style: GoogleFonts.outfit(
-                fontSize: 12,
-                color: isDark ? Colors.white54 : Colors.black45,
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      l10n.proLabel,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.orange,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              subtitle: Text(
+                l10n.isStoryPaidQuestion,
+                style: GoogleFonts.outfit(
+                  fontSize: 12,
+                  color: isDark ? Colors.white54 : Colors.black45,
+                ),
+              ),
+              value: tempIsOriginal,
+              activeThumbColor: Colors.orange,
+              onChanged: (v) => setState(() {
+                tempIsOriginal = v;
+                hasChanges = true;
+              }),
             ),
-            value: tempIsOriginal,
-            activeThumbColor: Colors.orange,
-            onChanged: (v) => setState(() {
-              tempIsOriginal = v;
-              hasChanges = true;
-            }),
-          ),
+          ],
           if (tempIsOriginal) ...[
             Divider(
               height: 1,

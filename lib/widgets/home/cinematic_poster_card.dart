@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../common/codex_cached_image.dart';
 
@@ -21,6 +22,7 @@ class CinematicPosterCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool isCodexLibrary;
+  final bool isDarkSurface;
 
   const CinematicPosterCard({
     super.key,
@@ -38,6 +40,7 @@ class CinematicPosterCard extends StatelessWidget {
     this.isDuet = false,
     this.coAuthorNames,
     this.isCodexLibrary = false,
+    this.isDarkSurface = false,
     this.onTap,
     this.onLongPress,
   });
@@ -114,6 +117,15 @@ class CinematicPosterCard extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Row(
                           children: [
+                            if (chapterCount > 0) ...[
+                              _buildStatBadge(
+                                Icons.menu_book_rounded,
+                                AppLocalizations.of(context)!
+                                    .homeChaptersShort(chapterCount),
+                                color: const Color(0xFF3FA7B8),
+                              ),
+                              const SizedBox(width: 4),
+                            ],
                             _buildStatBadge(
                               Icons.visibility_rounded,
                               _formatNumber(viewCount),
@@ -124,12 +136,14 @@ class CinematicPosterCard extends StatelessWidget {
                               _formatNumber(voteCount),
                               color: t.signalCoral,
                             ),
-                            const SizedBox(width: 4),
-                            _buildStatBadge(
-                              Icons.mode_comment_rounded,
-                              _formatNumber(commentCount),
-                              color: t.petrolTeal,
-                            ),
+                            if (chapterCount <= 0) ...[
+                              const SizedBox(width: 4),
+                              _buildStatBadge(
+                                Icons.mode_comment_rounded,
+                                _formatNumber(commentCount),
+                                color: t.petrolTeal,
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -201,25 +215,29 @@ class CinematicPosterCard extends StatelessWidget {
                             ),
                           if (isDuet)
                             Container(
-                              padding: const EdgeInsets.all(2),
-                              width: 22,
-                              height: 22,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
-                                color: t.contrastBlock.withValues(alpha: 0.88),
+                                color: const Color(0xFF2563EB),
                                 borderRadius: BorderRadius.circular(
                                   FolioMetrics.innerRadius,
                                 ),
-                                border: Border.all(
-                                  color: t.petrolTeal,
-                                  width: 1.0,
-                                ),
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: Image.asset(
-                                  'assets/images/duet_badge_new.png',
-                                  fit: BoxFit.cover,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.people_alt_rounded,
+                                      color: Colors.white, size: 11),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    AppLocalizations.of(context)!.coAuthorShortBadge,
+                                    style: FolioTypography.mono(
+                                      fontSize: 8.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                         ],
@@ -240,7 +258,7 @@ class CinematicPosterCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: FolioTypography.display(
-                    color: t.inkPrimary,
+                    color: isDarkSurface ? Colors.white : t.inkPrimary,
                     fontSize: 13,
                     letterSpacing: -0.25,
                     height: 1.18,
@@ -252,7 +270,9 @@ class CinematicPosterCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: FolioTypography.body(
-                    color: t.inkSecondary,
+                    color: isDarkSurface
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : t.inkSecondary,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),

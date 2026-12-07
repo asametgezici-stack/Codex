@@ -58,7 +58,11 @@ class StoryDetails extends _$StoryDetails {
           .doc(storyId)
           .get();
       if (!ref.mounted) return;
-      inLibrary = doc.exists;
+      final data = doc.data();
+      inLibrary = doc.exists &&
+          data != null &&
+          (data['isSaved'] == true ||
+              (data['isSaved'] != false && data['addedAt'] != null));
     } catch (e) {
       debugPrint("Kütüphane kontrol hatası: $e");
     }
@@ -79,9 +83,27 @@ class StoryDetails extends _$StoryDetails {
 
     try {
       if (state.isInLibrary) {
-        await libraryRef.delete();
+        final curSnap = await libraryRef.get();
+        final curData = curSnap.data();
+        final hasHistory = curData != null &&
+            (curData['lastChapterId'] != null ||
+                curData['lastReadAt'] != null ||
+                ((curData['readChapters'] as List?)?.isNotEmpty ?? false));
+        if (hasHistory) {
+          await libraryRef.update({
+            'isSaved': false,
+            'addedAt': FieldValue.delete(),
+          });
+        } else {
+          await libraryRef.delete();
+        }
         if (!ref.mounted) return;
         await NotificationService.unsubscribeFromStory(storyId);
+        FirebaseFirestore.instance
+            .collection('users')
+            .doc(currentUserId)
+            .update({'stats.library_count': FieldValue.increment(-1)})
+            .catchError((_) {});
         if (!ref.mounted) return;
         state = state.copyWith(isInLibrary: false);
       } else {
@@ -89,10 +111,16 @@ class StoryDetails extends _$StoryDetails {
           'title': title,
           'coverUrl': coverUrl,
           'storyId': storyId,
+          'isSaved': true,
           'addedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
         if (!ref.mounted) return;
         await NotificationService.subscribeToStory(storyId);
+        FirebaseFirestore.instance
+            .collection('users')
+            .doc(currentUserId)
+            .update({'stats.library_count': FieldValue.increment(1)})
+            .catchError((_) {});
         if (!ref.mounted) return;
         state = state.copyWith(isInLibrary: true);
       }
@@ -109,6 +137,7 @@ class StoryDetails extends _$StoryDetails {
     required int freeChapters,
     required bool isOriginal,
     required String authorId,
+    String defaultChapterTitle = 'CHAPTER',
   }) async {
     state = state.copyWith(isDownloading: true);
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? "";
@@ -120,6 +149,13 @@ class StoryDetails extends _$StoryDetails {
           .get();
       final Map<String, dynamic> unlockedChapters =
           userDoc.data()?['unlockedChapters'] ?? {};
+      final storyDocSnap = await FirebaseFirestore.instance
+          .collection('stories')
+          .doc(storyId)
+          .get();
+      final coIds = storyDocSnap.data()?['coAuthorIds'];
+      final bool isCoAuthor =
+          coIds is List && coIds.contains(currentUserId);
 
       final chaptersSnapshot = await FirebaseFirestore.instance
           .collection('stories')
@@ -133,7 +169,10 @@ class StoryDetails extends _$StoryDetails {
         final data = doc.data();
 
         bool isChapterLocked = false;
-        if (isOriginal && i >= freeChapters && authorId != currentUserId) {
+        if (isOriginal &&
+            i >= freeChapters &&
+            authorId != currentUserId &&
+            !isCoAuthor) {
           String unlockKey = "${storyId}_${doc.id}";
           if (!unlockedChapters.containsKey(unlockKey)) {
             isChapterLocked = true;
@@ -157,7 +196,7 @@ class StoryDetails extends _$StoryDetails {
         await OfflineService.saveChapter(
           storyId: storyId,
           chapterId: doc.id,
-          title: data['title'] ?? "BÖLÜM",
+          title: data['title'] ?? defaultChapterTitle,
           content: chapterContent,
           isLocked: isChapterLocked,
         );
@@ -198,7 +237,7 @@ class StoryDetails extends _$StoryDetails {
     required String storyTitle,
   }) async {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
-    if (currentUserId == null) throw Exception("Oturum açılmadı");
+    if (currentUserId == null) throw Exception("NOT_SIGNED_IN");
     final response = await FirebaseFunctions.instance
         .httpsCallable('sendTip')
         .call({
@@ -208,9 +247,9 @@ class StoryDetails extends _$StoryDetails {
     });
     if (response.data is Map && response.data['success'] != true) {
       if (response.data['error'] == 'INSUFFICIENT_FUNDS') {
-        throw Exception("YETERSİZ BAKİYE");
+        throw Exception("INSUFFICIENT_BALANCE");
       }
-      throw Exception(response.data['message'] ?? "Bahşiş gönderilemedi.");
+      throw Exception(response.data['message'] ?? "TIP_FAILED");
     }
   }
 
@@ -232,7 +271,7 @@ class StoryDetails extends _$StoryDetails {
 
     if (result.data['success'] != true) {
       if (result.data['error'] == 'INSUFFICIENT_FUNDS') {
-        throw Exception("YETERSİZ BAKİYE");
+        throw Exception("INSUFFICIENT_BALANCE");
       } else {
         throw Exception(result.data['message']);
       }

@@ -24,18 +24,30 @@ class GiftItem {
 
   String localizedName(String localeName) =>
       localeName.startsWith('tr') ? name : nameEn;
+
+  String localizedTitle(AppLocalizations l10n) => switch (id) {
+        'coffee' => l10n.giftItemCoffee,
+        'heart' => l10n.giftItemHeart,
+        'star' => l10n.giftItemStar,
+        'crown' => l10n.giftItemCrown,
+        'rocket' => l10n.giftItemRocket,
+        'diamond' => l10n.giftItemDiamond,
+        'unicorn' => l10n.giftItemUnicorn,
+        'treasure' => l10n.giftItemTreasure,
+        _ => nameEn,
+      };
 }
 
 /// Predefined gift items
 const List<GiftItem> availableGifts = [
-  GiftItem(id: 'coffee', emoji: '☕', name: 'Kahve', nameEn: 'Coffee', cost: 5, color: Color(0xFF8B4513)),
-  GiftItem(id: 'heart', emoji: '❤️', name: 'Kalp', nameEn: 'Heart', cost: 10, color: Color(0xFFE91E63)),
-  GiftItem(id: 'star', emoji: '⭐', name: 'Yıldız', nameEn: 'Star', cost: 15, color: Color(0xFFFFD700)),
-  GiftItem(id: 'crown', emoji: '👑', name: 'Taç', nameEn: 'Crown', cost: 25, color: Color(0xFFFFD700)),
-  GiftItem(id: 'rocket', emoji: '🚀', name: 'Roket', nameEn: 'Rocket', cost: 50, color: Color(0xFF3F51B5)),
-  GiftItem(id: 'diamond', emoji: '💎', name: 'Elmas', nameEn: 'Diamond', cost: 100, color: Color(0xFF00BCD4)),
+  GiftItem(id: 'coffee', emoji: '☕', name: 'Coffee', nameEn: 'Coffee', cost: 5, color: Color(0xFF8B4513)),
+  GiftItem(id: 'heart', emoji: '❤️', name: 'Heart', nameEn: 'Heart', cost: 10, color: Color(0xFFE91E63)),
+  GiftItem(id: 'star', emoji: '⭐', name: 'Star', nameEn: 'Star', cost: 15, color: Color(0xFFFFD700)),
+  GiftItem(id: 'crown', emoji: '👑', name: 'Crown', nameEn: 'Crown', cost: 25, color: Color(0xFFFFD700)),
+  GiftItem(id: 'rocket', emoji: '🚀', name: 'Rocket', nameEn: 'Rocket', cost: 50, color: Color(0xFF3F51B5)),
+  GiftItem(id: 'diamond', emoji: '💎', name: 'Diamond', nameEn: 'Diamond', cost: 100, color: Color(0xFF00BCD4)),
   GiftItem(id: 'unicorn', emoji: '🦄', name: 'Unicorn', nameEn: 'Unicorn', cost: 200, color: Color(0xFFE040FB)),
-  GiftItem(id: 'treasure', emoji: '💰', name: 'Hazine', nameEn: 'Treasure', cost: 500, color: Color(0xFFFFD700)),
+  GiftItem(id: 'treasure', emoji: '💰', name: 'Treasure', nameEn: 'Treasure', cost: 500, color: Color(0xFFFFD700)),
 ];
 
 /// Animated Gift Selection Sheet
@@ -296,7 +308,7 @@ class _AnimatedGiftSheetState extends State<AnimatedGiftSheet>
             Text(gift.emoji, style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 4),
             Text(
-              gift.localizedName(AppLocalizations.of(context)!.localeName),
+              gift.localizedTitle(AppLocalizations.of(context)!),
               style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 2),
@@ -427,7 +439,11 @@ class _GiftAnimationOverlayState extends State<GiftAnimationOverlay>
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '${widget.gift.name} Gönderildi!',
+                        AppLocalizations.of(context)!.giftItemSentOverlay(
+                          widget.gift.localizedTitle(
+                            AppLocalizations.of(context)!,
+                          ),
+                        ),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,

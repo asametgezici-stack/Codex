@@ -16,7 +16,7 @@ class StorageService {
         storage: _storage,
       );
     } catch (e) {
-      throw Exception("Fotoğraf yükleme hatası: $e");
+      throw Exception("Photo upload error: $e");
     }
   }
 }

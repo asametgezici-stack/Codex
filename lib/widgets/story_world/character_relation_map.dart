@@ -740,7 +740,7 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
               style: GoogleFonts.outfit(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : Colors.white,
+                color: isDark ? Colors.white : const Color(0xFF1E1B18),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -753,10 +753,10 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
                 member.relationLabel,
                 style: GoogleFonts.outfit(
                   fontSize: 9,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: isDark
                       ? Colors.white70
-                      : Colors.white.withValues(alpha: 0.85),
+                      : const Color(0xFF3E3731),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -1271,7 +1271,15 @@ class _CharacterRelationMapState extends State<CharacterRelationMap>
         TextEditingController(text: editMember?.name ?? '');
     final relationCtrl =
         TextEditingController(text: editMember?.relationLabel ?? '');
-    String? parentId = editMember?.parentId;
+    final validParentIds = existingMembers
+        .where((m) => editMember == null || m.id != editMember.id)
+        .map((m) => m.id)
+        .toSet();
+    final rawParent = (editMember?.parentId ?? '').trim();
+    String? parentId =
+        (rawParent.isNotEmpty && validParentIds.contains(rawParent))
+            ? rawParent
+            : null;
 
     final isEditing = editMember != null;
     final isFirstMember = existingMembers.isEmpty;

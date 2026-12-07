@@ -274,7 +274,7 @@ class _ChannelsTabState extends State<ChannelsTab> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  data['name'] ?? 'Unnamed Channel',
+                  data['name'] ?? AppLocalizations.of(context)!.unnamedChannel,
                   style: FolioTypography.display(
                     color: t.inkPrimary,
                     fontSize: 17,
@@ -284,7 +284,7 @@ class _ChannelsTabState extends State<ChannelsTab> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  data['description'] ?? 'No description',
+                  data['description'] ?? AppLocalizations.of(context)!.noDescriptionShort,
                   style: FolioTypography.body(
                     color: t.inkSecondary,
                     fontSize: 13,

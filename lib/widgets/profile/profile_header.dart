@@ -14,10 +14,12 @@ import '../../screens/edit_profile_screen.dart';
 import '../../screens/settings_screen.dart';
 import '../../screens/admin_screen.dart';
 import '../../services/firestore_helper.dart';
+import '../../services/username_service.dart';
 import '../../screens/chat/channels/channel_chat_screen.dart';
 import '../common/full_screen_image_viewer.dart';
 import 'reader_level_badge.dart';
 import '../../utils/category_helper.dart';
+import '../../utils/badge_helper.dart';
 
 class ProfileHeader extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -130,7 +132,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
         (rawBanner.startsWith('http://') || rawBanner.startsWith('https://'));
 
     final bool isAdmin = widget.userData['role'] == 'admin';
-    final int userXp = (widget.userData['xp'] as num?)?.toInt() ?? 0;
+    final int userXp = BadgeHelper.resolveXp(widget.userData, stats);
 
     final String displayName = (widget.userData['name'] != null &&
             widget.userData['name'].toString().trim().isNotEmpty &&
@@ -774,6 +776,27 @@ class _ProfileHeaderState extends State<ProfileHeader> {
 
   void _openEditProfile(
       BuildContext context, Map<String, dynamic> userData) async {
+    final userRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(widget.currentUserId);
+
+    // Load authoritative birthDate from private/account so editing profile never wipes it
+    String resolvedBirthDate = (userData['birthDate'] ?? '').toString().trim();
+    try {
+      final privSnap =
+          await userRef.collection('private').doc('account').get();
+      if (privSnap.exists) {
+        final privBirth =
+            (privSnap.data()?['birthDate'] ?? '').toString().trim();
+        if (privBirth.isNotEmpty) {
+          resolvedBirthDate = privBirth;
+        }
+      }
+    } catch (_) {}
+
+    if (!context.mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -784,7 +807,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
           currentGenres:
               (userData['genres'] as List<dynamic>?)?.cast<String>() ?? [],
           currentLocation: userData['location'] ?? "",
-          currentBirthDate: userData['birthDate'] ?? "",
+          currentBirthDate: resolvedBirthDate,
           currentWritingStyle: userData['writingStyle'] ?? "",
           currentInstagram: userData['instagram'] ?? "",
           currentTwitter: userData['twitter'] ?? "",
@@ -804,11 +827,36 @@ class _ProfileHeaderState extends State<ProfileHeader> {
     );
     if (result == null) return;
 
-    Map<String, dynamic> updates = {
-      'name': result['name'],
-      'keywords': FirestoreHelper.generateKeywords(result['name']),
+    // 1. If username changed, atomically claim via UsernameService (globally unique + 14-day cooldown)
+    final oldSlug =
+        UsernameService.normalizeSlug((userData['username'] ?? '').toString());
+    final requestedSlug =
+        UsernameService.normalizeSlug((result['title'] ?? '').toString());
+    if (requestedSlug.isNotEmpty && requestedSlug != oldSlug) {
+      final claim = await UsernameService.instance.claimUsername(requestedSlug);
+      if (!claim.ok) {
+        if (context.mounted) {
+          final String msg = switch (claim.reason) {
+            'taken' => l10n.usernameTaken,
+            'reserved' => l10n.usernameReserved,
+            'cooldown' => l10n.usernameCooldownError,
+            _ => l10n.usernameFormatHint,
+          };
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg), backgroundColor: Colors.redAccent),
+          );
+        }
+        return;
+      }
+    }
+
+    // 2. Persist non-username profile fields safely
+    final cleanName = (result['name'] ?? '').toString().trim();
+    final Map<String, dynamic> updates = {
+      'name': cleanName,
+      'name_lowercase': cleanName.toLowerCase(),
+      'keywords': FirestoreHelper.generateKeywords(cleanName),
       'bio': result['bio'],
-      'username': result['title'],
       'genres': result['genres'],
       'location': result['location'],
       'writingStyle': result['writingStyle'],
@@ -820,6 +868,10 @@ class _ProfileHeaderState extends State<ProfileHeader> {
       'channelDisplayName': result['channelDisplayName'],
     };
 
+    if (result['latitude'] != null && result['longitude'] != null) {
+      updates['latitude'] = result['latitude'];
+      updates['longitude'] = result['longitude'];
+    }
     if (result['newProfileImage'] != null) {
       updates['profilePic'] = result['newProfileImage'];
     }
@@ -827,20 +879,14 @@ class _ProfileHeaderState extends State<ProfileHeader> {
       updates['bannerUrl'] = result['newCoverImage'];
       updates['coverPic'] = result['newCoverImage'];
     }
-    if (result['usernameLastChangedAt'] != null) {
-      updates['usernameLastChangedAt'] = result['usernameLastChangedAt'];
-    }
-    if (result.containsKey('reservedUsername')) {
-      updates['reservedUsername'] = result['reservedUsername'];
-    }
 
-    final userRef = FirebaseFirestore.instance
-        .collection('users')
-        .doc(widget.currentUserId);
     await userRef.update(updates);
-    if (result['birthDate'] != null) {
+
+    // Only write birthDate if non-empty (prevents blanking out stored birthDate!)
+    final newBirthDate = (result['birthDate'] ?? '').toString().trim();
+    if (newBirthDate.isNotEmpty) {
       await userRef.collection('private').doc('account').set({
-        'birthDate': result['birthDate'],
+        'birthDate': newBirthDate,
       }, SetOptions(merge: true));
     }
   }

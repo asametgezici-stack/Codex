@@ -1,7 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
+import '../../providers/premium_provider.dart';
+import '../../services/app_config_service.dart';
 import '../../services/discussion_service.dart';
 import '../../services/ad_helper.dart';
 import '../banner_ad_widget.dart';
@@ -20,7 +24,7 @@ class _CachedPost {
   const _CachedPost(this.id, this.data);
 }
 
-class FeedTab extends StatefulWidget {
+class FeedTab extends ConsumerStatefulWidget {
   final String feedType;
   final Future<List<DocumentSnapshot>> Function(
       {DocumentSnapshot? lastDoc, String? category}) fetchFunction;
@@ -48,10 +52,10 @@ class FeedTab extends StatefulWidget {
   });
 
   @override
-  State<FeedTab> createState() => _FeedTabState();
+  ConsumerState<FeedTab> createState() => _FeedTabState();
 }
 
-class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
+class _FeedTabState extends ConsumerState<FeedTab> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -185,8 +189,8 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
   static const int _trendingInsertAt = 3;
   static const int _spotlightInsertAt = 8;
 
-  int _calculateItemCount() {
-    final adCount = _posts.length ~/ _adInterval;
+  int _calculateItemCount({required bool showAds}) {
+    final adCount = showAds ? (_posts.length ~/ _adInterval) : 0;
     // Add 2 slots for discovery cards if we have enough posts
     int discoverySlots = 0;
     if (_posts.length > _trendingInsertAt) discoverySlots++;
@@ -194,12 +198,13 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
     return _posts.length + adCount + discoverySlots + (_hasMore ? 1 : 0);
   }
 
-  bool _isAdPosition(int index) {
-    if (_posts.isEmpty) return false;
+  bool _isAdPosition(int index, {required bool showAds}) {
+    if (!showAds || _posts.isEmpty) return false;
     return (index + 1) % (_adInterval + 1) == 0;
   }
 
-  int _getPostIndex(int index, int itemCount) {
+  int _getPostIndex(int index, int itemCount, {required bool showAds}) {
+    if (!showAds) return index;
     final adsBeforeThisIndex = (index + 1) ~/ (_adInterval + 1);
     return index - adsBeforeThisIndex;
   }
@@ -287,6 +292,11 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
     }
 
     final isCachedMode = _posts.isEmpty && _hasCachedPosts;
+    final premiumState = ref.watch(premiumProvider);
+    final bool showAds = !kIsWeb &&
+        AppConfig.adsEnabled &&
+        !premiumState.isLoading &&
+        !premiumState.isActive;
 
     final listView = ListView.builder(
       controller: (widget.shrinkWrap || widget.isNested) ? null : _scrollController,
@@ -294,7 +304,7 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
       physics: widget.physics ?? (widget.shrinkWrap ? const NeverScrollableScrollPhysics() : null),
       itemCount: isCachedMode
           ? _cachedPosts.length
-          : _calculateItemCount(),
+          : _calculateItemCount(showAds: showAds),
       padding: const EdgeInsets.only(bottom: 80, top: 4),
         itemBuilder: (context, index) {
           if (isCachedMode) {
@@ -320,7 +330,7 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
           final currentPosts = _posts;
 
           // Ad position
-          if (_isAdPosition(index)) {
+          if (_isAdPosition(index, showAds: showAds)) {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: BannerAdWidget(
@@ -330,7 +340,7 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
             );
           }
 
-          final postIndex = _getPostIndex(index, currentPosts.length);
+          final postIndex = _getPostIndex(index, currentPosts.length, showAds: showAds);
 
           // Insert Trending Topics discovery card after post index 3
           if (postIndex == _trendingInsertAt && currentPosts.length > _trendingInsertAt) {
@@ -514,7 +524,7 @@ class _FeedTabState extends State<FeedTab> with AutomaticKeepAliveClientMixin {
                 FolioMonoBadge(
                   label: folioUpper(
                     context,
-                    l10n.localeName == 'tr' ? 'İlk 5' : 'Top 5',
+                    l10n.discussionTop5Badge,
                   ),
                 ),
               ],

@@ -50,11 +50,11 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
   String _getCategoryLabel(String id, AppLocalizations l10n) {
     switch (id) {
       case 'all':
-        return l10n.localeName == 'tr' ? 'Sizin İçin' : 'For You';
+        return l10n.feedForYouTab;
       case 'popular':
         return l10n.populerVeTrend;
       case 'following':
-        return l10n.localeName == 'tr' ? 'Takip Edilenler' : 'Following';
+        return l10n.following;
       case 'my_posts':
         return l10n.benimBasliklarim;
       case 'Kitap Kulübü':
@@ -267,7 +267,7 @@ class _DiscussionScreenState extends ConsumerState<DiscussionScreen> {
           children: [
             AuthorAvatar(
               imageUrl: user?.photoURL ?? '',
-              name: user?.displayName ?? 'Okur',
+              name: user?.displayName ?? l10n.birOkur,
               radius: 16,
               showName: false,
             ),

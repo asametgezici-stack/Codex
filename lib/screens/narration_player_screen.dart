@@ -498,6 +498,7 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
   }
 
   void _shareAtTime() {
+    final l10n = AppLocalizations.of(context)!;
     final link = _podcastService.generateShareLink(
       storyId: widget.storyId,
       chapterId: widget.chapterId,
@@ -507,7 +508,12 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
     
     SharePlus.instance.share(
       ShareParams(
-        text: '${widget.storyTitle} - ${widget.chapterTitle}\n${_formatDuration(_position)} dakikasından dinle:\n$link',
+        text: l10n.narrationShareAtPosition(
+          widget.storyTitle,
+          widget.chapterTitle,
+          _formatDuration(_position),
+          link,
+        ),
         subject: widget.storyTitle,
       ),
     );
@@ -541,7 +547,7 @@ class _NarrationPlayerScreenState extends ConsumerState<NarrationPlayerScreen>
                   }
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("$min ${l10n.minutes} sonra duracak.")),
+                  SnackBar(content: Text(l10n.sleepTimerMinutesSet(min))),
                 );
               },
               trailing: _sleepTimerMinutes == min ? const Icon(Icons.check, color: Colors.orange) : null,

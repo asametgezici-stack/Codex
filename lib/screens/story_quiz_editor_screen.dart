@@ -148,7 +148,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
             ));
           }
           _questions.add(_EditableQuestion(
-            questionText: (qMap['question'] ?? '').toString(),
+            questionText: (qMap['question'] ?? qMap['stem'] ?? '').toString(),
             options: parsedOpts,
           ));
         }
@@ -182,7 +182,8 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
     );
   }
 
-  void _addCharacterDialog(bool isTr) {
+  void _addCharacterDialog() {
+    final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController();
     final roleCtrl = TextEditingController();
     final descCtrl = TextEditingController();
@@ -218,8 +219,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
               ),
               const SizedBox(height: 14),
               FolioMonoBadge(
-                label: folioUpper(
-                    context, isTr ? 'Yeni Test Karakteri' : 'New Quiz Character'),
+                label: folioUpper(context, l10n.quizNewCharacterTitle),
                 backgroundColor: t.signalCoral.withValues(alpha: 0.12),
                 textColor: t.signalCoral,
                 borderColor: t.signalCoral.withValues(alpha: 0.34),
@@ -228,16 +228,14 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
               TextField(
                 controller: nameCtrl,
                 decoration: InputDecoration(
-                  hintText: isTr ? 'Karakter Adı' : 'Character Name',
+                  hintText: l10n.webWorldPlaceholderCharName,
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: roleCtrl,
                 decoration: InputDecoration(
-                  hintText: isTr
-                      ? 'Rol / Arketip (Örn: Korkusuz Lider)'
-                      : 'Role / Archetype (e.g. Fearless Leader)',
+                  hintText: l10n.quizCharRoleHint,
                 ),
               ),
               const SizedBox(height: 10),
@@ -246,16 +244,14 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                 maxLines: 3,
                 maxLength: 240,
                 decoration: InputDecoration(
-                  hintText: isTr
-                      ? 'Test sonucunda okura gösterilecek kısa kişilik açıklaması...'
-                      : 'Short personality result shown to readers...',
+                  hintText: l10n.quizCharPersonalityHint,
                 ),
               ),
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
                 child: FolioTactileButton(
-                  label: isTr ? 'Karakteri Ekle' : 'Add Character',
+                  label: l10n.addCharacter,
                   variant: FolioButtonVariant.primaryCoral,
                   onPressed: () {
                     final name = nameCtrl.text.trim();
@@ -279,7 +275,8 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
     );
   }
 
-  Future<void> _saveQuiz(bool isTr) async {
+  Future<void> _saveQuiz() async {
+    final l10n = AppLocalizations.of(context)!;
     HapticFeedback.mediumImpact();
 
     final validChars = _characters
@@ -321,33 +318,28 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
 
     if (_enabled) {
       if (validChars.length < 2) {
-        _showError(isTr
-            ? 'Testi okurlara açmak için en az 2 karakter ekleyin.'
-            : 'Add at least 2 characters before opening the quiz to readers.');
+        _showError(l10n.quizNeedMin2CharsError);
         return;
       }
       if (validQuestions.isEmpty) {
-        _showError(isTr
-            ? 'Testi okurlara açmak için en az 1 soru ekleyin.'
-            : 'Add at least 1 question before opening the quiz to readers.');
+        _showError(l10n.quizNeedMin1QuestionError);
         return;
       }
       for (final q in validQuestions) {
         final stem = (q['question'] as String).trim();
         final opts = q['options'] as List;
         if (stem.isEmpty || opts.length < 2) {
-          _showError(isTr
-              ? 'Her soruda soru metni ve en az 2 dolu seçenek bulunmalıdır.'
-              : 'Every question needs text and at least 2 filled options.');
+          _showError(l10n.quizInvalidQuestionError);
           return;
         }
       }
     }
 
-    // Strip internal validation key
+    // Strip internal validation key & save both 'question' and 'stem' for Mobile + Web parity
     final cleanQuestions = validQuestions
         .map((q) => {
               'question': q['question'],
+              'stem': q['question'],
               'options': q['options'],
             })
         .toList();
@@ -372,19 +364,13 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
           behavior: SnackBarBehavior.floating,
           backgroundColor: t.statusSuccess,
           content: Text(
-            _enabled
-                ? (isTr
-                    ? 'Karakter testi kaydedildi ve okurlara açıldı!'
-                    : 'Character quiz saved and opened to readers!')
-                : (isTr
-                    ? 'Karakter testi taslak olarak kaydedildi.'
-                    : 'Character quiz saved as draft.'),
+            _enabled ? l10n.quizSavedOpenMsg : l10n.quizSavedDraftMsg,
           ),
         ),
       );
       Navigator.pop(context, true);
     } catch (e) {
-      _showError('${isTr ? 'Kayıt hatası' : 'Save error'}: $e');
+      _showError(l10n.quizSaveError(e.toString()));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -406,7 +392,6 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
   Widget build(BuildContext context) {
     final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
-    final isTr = Localizations.localeOf(context).languageCode == 'tr';
 
     if (_isLoading) {
       return Scaffold(
@@ -469,8 +454,8 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                       label: folioUpper(
                         context,
                         _enabled
-                            ? (isTr ? 'Okurlara Açık' : 'Open to Readers')
-                            : (isTr ? 'Okurlara Kapalı' : 'Hidden from Readers'),
+                            ? l10n.quizOpenToReaders
+                            : l10n.quizHiddenFromReaders,
                       ),
                       icon: _enabled
                           ? Icons.visibility_rounded
@@ -491,9 +476,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  isTr
-                      ? 'Testi yalnızca siz oluşturup bu anahtarı açtığınızda hikaye detayında okurlara görünür.'
-                      : 'The quiz stays hidden on the story page until you create questions and enable this switch.',
+                  l10n.quizVisibilityHint,
                   style: FolioTypography.body(fontSize: 13, color: t.inkSecondary),
                 ),
               ],
@@ -504,9 +487,9 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
 
           // Section 1: Quiz Character Outcomes
           FolioSectionHeader(
-            title: isTr ? 'Test Karakterleri' : 'Quiz Characters',
-            actionLabel: isTr ? '+ Ekle' : '+ Add',
-            onActionTap: () => _addCharacterDialog(isTr),
+            title: l10n.quizCharactersSectionTitle,
+            actionLabel: l10n.quizAddPlusBtn,
+            onActionTap: _addCharacterDialog,
             padding: EdgeInsets.zero,
             accentColor: t.petrolTeal,
           ),
@@ -514,16 +497,14 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
           if (_characters.isEmpty)
             FolioBentoCard(
               padding: const EdgeInsets.all(16),
-              onTap: () => _addCharacterDialog(isTr),
+              onTap: _addCharacterDialog,
               child: Row(
                 children: [
                   Icon(Icons.person_add_alt_1_rounded, color: t.petrolTeal),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      isTr
-                          ? 'Soruların puan vereceği karakterleri ekleyin.'
-                          : 'Add at least 2 characters for quiz outcomes.',
+                      l10n.quizAddCharsPrompt,
                       style: FolioTypography.body(
                           fontSize: 13.5, color: t.inkSecondary),
                     ),
@@ -547,7 +528,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                           FolioMonoBadge(
                             label: folioUpper(
                               context,
-                              '${isTr ? 'Karakter' : 'Character'} ${idx + 1}',
+                              l10n.quizCharacterNumbered('${idx + 1}'),
                             ),
                             backgroundColor:
                                 t.petrolTeal.withValues(alpha: 0.12),
@@ -576,7 +557,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                         controller: ch.nameController,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
-                          hintText: isTr ? 'Karakter adı' : 'Character name',
+                          hintText: l10n.webWorldPlaceholderCharName,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -585,9 +566,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                         maxLines: 2,
                         maxLength: 240,
                         decoration: InputDecoration(
-                          hintText: isTr
-                              ? 'Sonuç açıklaması (Örn: Soğukkanlı stratejist...)'
-                              : 'Result bio shown to matching readers...',
+                          hintText: l10n.quizResultBioHint,
                         ),
                       ),
                     ],
@@ -600,8 +579,8 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
 
           // Section 2: Questions
           FolioSectionHeader(
-            title: isTr ? 'Test Soruları' : 'Quiz Questions',
-            actionLabel: isTr ? '+ Soru Ekle' : '+ Add Question',
+            title: l10n.quizQuestionsSectionTitle,
+            actionLabel: l10n.quizAddQuestionPlusBtn,
             onActionTap: () {
               setState(() => _questions.add(_newQuestionTemplate()));
             },
@@ -625,7 +604,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                         FolioMonoBadge(
                           label: folioUpper(
                             context,
-                            '${isTr ? 'Soru' : 'Question'} ${qi + 1}',
+                            l10n.quizQuestionNumbered('${qi + 1}'),
                           ),
                           backgroundColor:
                               t.signalCoral.withValues(alpha: 0.12),
@@ -653,9 +632,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                       controller: q.questionController,
                       maxLines: 2,
                       decoration: InputDecoration(
-                        hintText: isTr
-                            ? 'Okura sorulacak soruyu yazın...'
-                            : 'Write the question for your readers...',
+                        hintText: l10n.quizWriteQuestionHint,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -670,9 +647,6 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                               : (_characters.isNotEmpty
                                   ? _characters.first.id
                                   : null);
-                      if (dropdownValue != null && opt.characterId != dropdownValue) {
-                        opt.characterId = dropdownValue;
-                      }
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(10),
@@ -691,7 +665,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                             Row(
                               children: [
                                 FolioMonoBadge(
-                                  label: '${isTr ? 'SEÇENEK' : 'OPTION'} $letter',
+                                  label: l10n.quizOptionLetter(letter),
                                   backgroundColor: t.contrastBlock,
                                   textColor: t.contrastInk,
                                   fontSize: 9.5,
@@ -712,9 +686,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: t.surfaceCard,
-                                hintText: isTr
-                                    ? 'Cevap metni...'
-                                    : 'Answer option...',
+                                hintText: l10n.quizAnswerOptionHint,
                               ),
                             ),
                             if (_characters.isNotEmpty) ...[
@@ -739,8 +711,8 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                                     value: ch.id,
                                     child: Text(
                                       cName.isEmpty
-                                          ? (isTr ? 'İsimsiz' : 'Unnamed')
-                                          : '${isTr ? 'Puan:' : 'Match:'} $cName',
+                                          ? l10n.unnamed
+                                          : l10n.quizMatchCharPrefix(cName),
                                       overflow: TextOverflow.ellipsis,
                                       style: FolioTypography.body(
                                           fontSize: 13, color: t.inkPrimary),
@@ -783,7 +755,7 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
                           icon: Icon(Icons.add_rounded,
                               size: 18, color: t.petrolTeal),
                           label: Text(
-                            isTr ? 'Seçenek Ekle' : 'Add Option',
+                            l10n.addOption,
                             style: FolioTypography.body(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -809,12 +781,10 @@ class _StoryQuizEditorScreenState extends State<StoryQuizEditorScreen> {
             ),
           ),
           child: FolioTactileButton(
-            label: _isSaving
-                ? (isTr ? 'Kaydediliyor...' : 'Saving...')
-                : (isTr ? 'Testi Kaydet' : 'Save Quiz'),
+            label: _isSaving ? l10n.quizSavingBtn : l10n.webSaveQuizBtn,
             leadingIcon: Icons.check_circle_outline_rounded,
             variant: FolioButtonVariant.primaryCoral,
-            onPressed: _isSaving ? null : () => _saveQuiz(isTr),
+            onPressed: _isSaving ? null : _saveQuiz,
           ),
         ),
       ),

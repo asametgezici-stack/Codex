@@ -11,12 +11,15 @@ import '../../screens/help_support_screen.dart';
 import '../../screens/leaderboard_screen.dart';
 import '../../screens/library_screen.dart';
 import '../../screens/profile_screen.dart';
+import '../../screens/quote_studio_screen.dart';
 import '../../screens/saved_teasers_screen.dart';
 import '../../services/user_session_stream.dart';
 import '../../theme/mobile_folio_theme.dart';
 import '../../widgets/auth/login_dialog.dart';
 import '../../widgets/common/codex_cached_image.dart';
 import '../mobile/folio_bento.dart';
+import '../common/app_version_badge.dart';
+import '../../utils/codex_links.dart';
 
 /// Kinetic Folio Bento drawer preserving every existing library, saved-teaser,
 /// monetization, leaderboard, theme picker, support, and share workflow.
@@ -204,6 +207,23 @@ class MainDrawer extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
 
+                  // Quote Studio Row (accessible to all readers & writers)
+                  _DrawerRowTile(
+                    icon: Icons.format_quote_rounded,
+                    accent: t.signalCoral,
+                    title: l10n.quoteStudioTitle,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const QuoteStudioScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+
                   // Leaderboard Row
                   _DrawerRowTile(
                     icon: Icons.emoji_events_rounded,
@@ -245,9 +265,7 @@ class MainDrawer extends ConsumerWidget {
                               label: folioUpper(
                                 context,
                                 themeMode == ThemeMode.system
-                                    ? (l10n.localeName == 'tr'
-                                        ? 'Sistem'
-                                        : 'System')
+                                    ? l10n.system
                                     : (themeMode == ThemeMode.dark
                                         ? l10n.nightMode
                                         : l10n.dayMode),
@@ -261,9 +279,7 @@ class MainDrawer extends ConsumerWidget {
                           children: [
                             _themeChip(
                               t: t,
-                              label: l10n.localeName == 'tr'
-                                  ? 'Sistem'
-                                  : 'System',
+                              label: l10n.system,
                               icon: Icons.brightness_auto_rounded,
                               selected: themeMode == ThemeMode.system,
                               onTap: () => ref
@@ -322,6 +338,93 @@ class MainDrawer extends ConsumerWidget {
                         ShareParams(text: l10n.shareAppText),
                       );
                     },
+                  ),
+                  const SizedBox(height: 12),
+                  // Codex Web Portal Promo Card (codexstories.com)
+                  FolioBentoCard(
+                    onTap: () {
+                      Navigator.pop(context);
+                      CodexLinks.openExternal(CodexLinks.baseUrl);
+                    },
+                    backgroundColor: t.contrastBlock,
+                    borderColor: t.signalCoral.withValues(alpha: 0.35),
+                    borderRadius: FolioMetrics.midRadius,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: t.signalCoral.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.language_rounded,
+                            color: t.signalCoral,
+                            size: 19,
+                          ),
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.codexWebPromoTitle,
+                                style: FolioTypography.display(
+                                  fontSize: 12.5,
+                                  color: t.contrastInk,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                CodexLinks.domain,
+                                style: FolioTypography.mono(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.signalCoral,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.open_in_new_rounded,
+                          size: 16,
+                          color: t.contrastInk.withValues(alpha: 0.7),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              CodexLinks.openExternal(CodexLinks.baseUrl),
+                          child: Text(
+                            CodexLinks.domain,
+                            style: FolioTypography.mono(
+                              fontSize: 9.5,
+                              letterSpacing: 0.8,
+                              color: t.inkMuted.withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ),
+                        const AppVersionBadge(
+                          alignment: Alignment.centerRight,
+                          padding: EdgeInsets.zero,
+                          fontSize: 10,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -471,8 +574,7 @@ class MainDrawer extends ConsumerWidget {
                           if (streak > 0) ...[
                             const SizedBox(width: 8),
                             FolioMonoBadge(
-                              label:
-                                  '$streak${l10n.localeName == 'tr' ? 'G' : 'D'}',
+                              label: l10n.streakDayShort(streak.toString()),
                               icon: Icons.local_fire_department_rounded,
                               textColor: t.signalCoral,
                               fontSize: 9.5,

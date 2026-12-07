@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class _CinematicHomeSliderState extends ConsumerState<CinematicHomeSlider> {
 
     return langAsync.when(
       data: (language) => SizedBox(
-        height: 292,
+        height: 318,
         child: StreamBuilder<DocumentSnapshot>(
           stream: FirebaseFirestore.instance
               .collection('app_config')
@@ -214,17 +215,26 @@ class _FolioHeroStageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.folio;
     final data = story.data() as Map<String, dynamic>;
     final coverUrl = (data['coverUrl'] ?? '').toString();
     final title = (data['title'] ?? '').toString();
     final author = (data['authorName'] ?? '').toString();
     final synopsis = (data['summary'] ?? data['synopsis'] ?? '').toString();
+    final stats = data['stats'] as Map<String, dynamic>? ?? {};
+    final views = (stats['views'] as num?)?.toInt() ?? 0;
+    final chapters =
+        (stats['chapters'] as num?)?.toInt() ?? (data['chapterCount'] as num?)?.toInt() ?? 0;
+    final rating = (stats['rating'] as num?)?.toDouble() ??
+        (data['rating'] as num?)?.toDouble() ??
+        0.0;
+    final hasAudio = data['hasAudio'] == true ||
+        (data['podcast'] is Map && data['podcast']['isEnabled'] == true);
+    final isInteractive = data['storyFormat'] == 'interactive';
 
     return RepaintBoundary(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-        child: FolioBentoCard(
+        child: GestureDetector(
           onTap: () {
             HapticFeedback.selectionClick();
             Navigator.push(
@@ -238,157 +248,318 @@ class _FolioHeroStageCard extends StatelessWidget {
               ),
             );
           },
-          backgroundColor: t.surfaceCard,
-          borderColor: t.borderSubtle,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              // Split stage Left: Crisp 6dp-edged Cover Book Frame
-              Hero(
-                tag: 'hero_premium_${story.id}',
-                child: Container(
-                  width: 126,
-                  height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: t.surfaceElevated,
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    border: Border.all(
-                      color: t.borderSubtle,
-                      width: FolioMetrics.hairline,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        CodexCachedImage(
-                          imageUrl: coverUrl,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 320,
-                          memCacheHeight: 480,
-                          errorWidget: Container(
-                            color: t.surfaceElevated,
-                            child: Icon(
-                              Icons.auto_stories_rounded,
-                              color: t.inkMuted,
-                              size: 30,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: FolioMonoBadge(
-                            label: '#$indexNumber',
-                            backgroundColor: t.contrastBlock,
-                            textColor: t.contrastInk,
-                            borderColor: Colors.transparent,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF101218),
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius + 2),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.14),
+                width: 1.0,
               ),
-              const SizedBox(width: 16),
-
-              // Split stage Right: Swiss Editorial Typography & Tactile CTA
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FolioMonoBadge(
-                          label: folioUpper(context, l10n.editorsChoice),
-                          icon: Icons.star_rounded,
-                          backgroundColor:
-                              t.signalCoral.withValues(alpha: 0.14),
-                          textColor: t.signalCoral,
-                          borderColor: t.signalCoral.withValues(alpha: 0.35),
-                          fontSize: 9,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: FolioTypography.display(
-                            color: t.inkPrimary,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                            height: 1.15,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(FolioMetrics.outerRadius + 2),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Cover-derived blurred ambient backdrop
+                  if (coverUrl.isNotEmpty)
+                    Positioned.fill(
+                      child: Opacity(
+                        opacity: 0.36,
+                        child: ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                          child: CodexCachedImage(
+                            imageUrl: coverUrl,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 180,
+                            memCacheHeight: 260,
                           ),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          'BY ${author.toUpperCase()}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: FolioTypography.mono(
-                            color: t.inkSecondary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          synopsis,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: FolioTypography.body(
-                            color: t.inkMuted,
-                            fontSize: 12,
-                            height: 1.38,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // High-contrast CTA block
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
                       ),
+                    ),
+                  // Deep cinematic obsidian gradient scrim
+                  Positioned.fill(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: t.signalCoral,
-                        borderRadius:
-                            BorderRadius.circular(FolioMetrics.innerRadius + 2),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.startReading,
-                            style: FolioTypography.display(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.1,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            color: Colors.white,
-                            size: 14,
-                          ),
-                        ],
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            const Color(0xFF0E1016).withValues(alpha: 0.88),
+                            const Color(0xFF151822).withValues(alpha: 0.82),
+                            const Color(0xFF1E1315).withValues(alpha: 0.92),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  // Content Stage
+                  Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        // 3D Shadowed Cover Bookplate
+                        Hero(
+                          tag: 'hero_premium_${story.id}',
+                          child: Container(
+                            width: 132,
+                            height: double.infinity,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1B1E26),
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.midRadius),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                width: 1.0,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.55),
+                                  blurRadius: 16,
+                                  offset: const Offset(-4, 8),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.midRadius),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  CodexCachedImage(
+                                    imageUrl: coverUrl,
+                                    fit: BoxFit.cover,
+                                    memCacheWidth: 320,
+                                    memCacheHeight: 480,
+                                    errorWidget: Container(
+                                      color: const Color(0xFF1B1E26),
+                                      child: const Icon(
+                                        Icons.auto_stories_rounded,
+                                        color: Color(0xFFFF623D),
+                                        size: 30,
+                                      ),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    top: 8,
+                                    left: 8,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(alpha: 0.78),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.22),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '#$indexNumber',
+                                        style: FolioTypography.mono(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (hasAudio || isInteractive)
+                                    Positioned(
+                                      bottom: 8,
+                                      left: 8,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4.5),
+                                        decoration: BoxDecoration(
+                                          color: hasAudio
+                                              ? const Color(0xFF0E4D64)
+                                              : const Color(0xFF6D28D9),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Icon(
+                                          hasAudio
+                                              ? Icons.headphones_rounded
+                                              : Icons.alt_route_rounded,
+                                          color: Colors.white,
+                                          size: 13,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 15),
+
+                        // Editorial Typography, Metadata Pills & High-Contrast CTA
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FolioMonoBadge(
+                                    label: folioUpper(context, l10n.editorsChoice),
+                                    icon: Icons.auto_awesome_rounded,
+                                    backgroundColor: const Color(0xFFFF623D),
+                                    textColor: Colors.white,
+                                    borderColor: Colors.transparent,
+                                    fontSize: 9,
+                                  ),
+                                  const SizedBox(height: 9),
+                                  Text(
+                                    title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FolioTypography.display(
+                                      color: Colors.white,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.45,
+                                      height: 1.14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    author.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: FolioTypography.mono(
+                                      color: Colors.white.withValues(alpha: 0.72),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: [
+                                      if (chapters > 0)
+                                        _heroMiniStat(
+                                          Icons.menu_book_rounded,
+                                          l10n.homeChaptersShort(chapters),
+                                          const Color(0xFF3FA7B8),
+                                        ),
+                                      if (views > 0)
+                                        _heroMiniStat(
+                                          Icons.visibility_rounded,
+                                          _formatCompact(views),
+                                          Colors.white70,
+                                        ),
+                                      if (rating > 0)
+                                        _heroMiniStat(
+                                          Icons.star_rounded,
+                                          rating.toStringAsFixed(1),
+                                          const Color(0xFFFBBF24),
+                                        ),
+                                    ],
+                                  ),
+                                  if (synopsis.isNotEmpty) ...[
+                                    const SizedBox(height: 7),
+                                    Text(
+                                      synopsis,
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FolioTypography.body(
+                                        color: Colors.white.withValues(alpha: 0.76),
+                                        fontSize: 11.5,
+                                        height: 1.36,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+
+                              // High-contrast Coral CTA
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFF623D),
+                                  borderRadius: BorderRadius.circular(
+                                    FolioMetrics.innerRadius + 3,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFFF623D)
+                                          .withValues(alpha: 0.35),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      l10n.startReading,
+                                      style: FolioTypography.display(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.1,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _heroMiniStat(IconData icon, String label, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 11, color: color),
+        const SizedBox(width: 3),
+        Text(
+          label,
+          style: FolioTypography.mono(
+            color: Colors.white.withValues(alpha: 0.85),
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _formatCompact(int n) {
+    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return '$n';
   }
 }

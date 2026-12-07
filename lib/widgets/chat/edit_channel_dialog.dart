@@ -88,8 +88,9 @@ class _EditChannelDialogState extends State<EditChannelDialog> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Error: $e")));
+            .showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

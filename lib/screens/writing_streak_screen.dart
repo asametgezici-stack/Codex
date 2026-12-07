@@ -94,7 +94,6 @@ class _WritingStreakScreenState extends State<WritingStreakScreen> {
   Widget _buildStreakHeader(AppLocalizations l10n) {
     final t = context.folio;
     final bool hasStreak = _streak.currentStreak > 0;
-    final bool isTr = l10n.localeName == 'tr';
     return FolioBentoCard(
       backgroundColor: hasStreak ? t.contrastBlock : t.surfaceCard,
       borderColor: hasStreak ? t.contrastBlock : t.borderSubtle,
@@ -107,7 +106,7 @@ class _WritingStreakScreenState extends State<WritingStreakScreen> {
               FolioMonoBadge(
                 label: hasStreak
                     ? folioUpper(context, l10n.streak)
-                    : folioUpper(context, isTr ? 'Mola' : 'Resting'),
+                    : folioUpper(context, l10n.streakStatusResting),
                 backgroundColor: hasStreak ? t.signalCoral : t.surfaceElevated,
                 textColor: hasStreak ? Colors.white : t.inkMuted,
                 borderColor: hasStreak ? t.signalCoral : t.borderSubtle,

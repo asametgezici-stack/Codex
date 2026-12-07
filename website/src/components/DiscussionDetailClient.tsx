@@ -29,8 +29,10 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useI18n } from "./LocaleProvider";
 import { DiscussionPostActions } from "./DiscussionPostActions";
 import { SafeImg } from "./SafeImg";
+import { WriterSubscriberBadge } from "./WriterSubscriberBadge";
 import { formatRelativeTr } from "@/lib/content-parser";
 import { db } from "@/lib/firebase-client";
 import { DiscussionComment } from "@/lib/types";
@@ -76,6 +78,7 @@ export function DiscussionDetailClient({
 }: DiscussionDetailClientProps) {
   const router = useRouter();
   const { user, profile } = useAuth();
+  const { t, locale } = useI18n();
   const [comments, setComments] = useState<DiscussionComment[]>(initialComments);
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -277,29 +280,38 @@ export function DiscussionDetailClient({
 
   const handleDeleteDiscussion = async () => {
     if (!canModeratePost) return;
-    if (!confirm("Bu tartışmayı ve tüm yorumlarını kalıcı olarak silmek istiyor musun?")) {
+    if (
+      !confirm(
+        t(
+          "webConfirmDeleteDiscussion",
+          "Do you want to permanently delete this discussion and all its comments?"
+        )
+      )
+    ) {
       return;
     }
     try {
       await deleteDoc(doc(db, "discussions", postId));
       router.push("/discussions");
     } catch {
-      alert("Tartışma silinemedi.");
+      alert(t("webDeleteDiscussionError", "Discussion could not be deleted."));
     }
   };
 
   const handleDeleteComment = async (commentId: string) => {
-    if (!user || !confirm("Bu yorumu silmek istiyor musun?")) return;
+    if (!user || !confirm(t("confirmDeleteComment", "Do you want to delete this comment?")))
+      return;
     try {
       await deleteDoc(doc(db, "discussions", postId, "comments", commentId));
       setComments((prev) => prev.filter((item) => item.id !== commentId));
     } catch {
-      alert("Yorum silinemedi.");
+      alert(t("webCommentDeleteError", "Comment could not be deleted."));
     }
   };
 
   const handleDeleteReply = async (commentId: string, replyId: string) => {
-    if (!user || !confirm("Bu yanıtı silmek istiyor musun?")) return;
+    if (!user || !confirm(t("webConfirmDeleteReply", "Do you want to delete this reply?")))
+      return;
     try {
       await deleteDoc(
         doc(db, "discussions", postId, "comments", commentId, "replies", replyId)
@@ -340,7 +352,7 @@ export function DiscussionDetailClient({
             className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs !text-[var(--status-danger)] !border-[var(--status-danger)]/40"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Tartışmayı Sil</span>
+            <span>{t("webDeleteDiscussionBtn", "Delete Discussion")}</span>
           </button>
         )}
       </div>
@@ -350,7 +362,7 @@ export function DiscussionDetailClient({
           <div className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4 text-coral" />
             <h2 className="folio-display text-lg font-bold">
-              Yanıtlar ve Yorumlar
+              {t("webRepliesAndComments", "Replies & Comments")}
             </h2>
           </div>
           <span className="folio-badge">{comments.length}</span>
@@ -362,7 +374,9 @@ export function DiscussionDetailClient({
               <div className="flex items-center justify-between rounded-[10px] border border-coral/40 bg-[var(--signal-coral)]/8 px-3 py-2 text-xs">
                 <span className="font-semibold text-coral inline-flex items-center gap-1.5">
                   <CornerDownRight className="h-3.5 w-3.5" />
-                  {replyTarget.authorName} adlı kişiye yanıt veriliyor
+                  {t("webReplyingToAuthor", "Replying to {name}", {
+                    name: replyTarget.authorName,
+                  })}
                 </span>
                 <button
                   type="button"
@@ -379,8 +393,10 @@ export function DiscussionDetailClient({
               rows={3}
               placeholder={
                 replyTarget
-                  ? `${replyTarget.authorName} için yanıtını yaz...`
-                  : "Tartışmaya görüşünü ekle..."
+                  ? t("webWriteReplyFor", "Write your reply for {name}...", {
+                      name: replyTarget.authorName,
+                    })
+                  : t("webAddDiscussionOpinion", "Add your thoughts to the discussion...")
               }
               className="w-full rounded-[14px] border border-border-subtle bg-canvas p-3 text-sm focus:border-coral focus:outline-none"
             />
@@ -393,10 +409,10 @@ export function DiscussionDetailClient({
                 <Send className="h-4 w-4" />
                 <span>
                   {submitting
-                    ? "Gönderiliyor..."
+                    ? t("webSending", "Sending...")
                     : replyTarget
-                      ? "Yanıtı Gönder"
-                      : "Yorum Gönder"}
+                      ? t("webSendReply", "Send Reply")
+                      : t("webPostComment", "Post Comment")}
                 </span>
               </button>
             </div>
@@ -404,13 +420,13 @@ export function DiscussionDetailClient({
         ) : (
           <div className="folio-bento-elevated p-4 flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm text-ink-secondary">
-              Bu tartışmaya yanıt vermek için giriş yap.
+              {t("webLoginToReplyDiscussion", "Log in to reply to this discussion.")}
             </span>
             <Link
               href={`/login?next=${encodeURIComponent(`/discussion/${postId}`)}`}
               className="folio-btn folio-btn-coral !py-2 !px-4"
             >
-              Giriş Yap
+              {t("login", "Log In")}
             </Link>
           </div>
         )}
@@ -433,25 +449,28 @@ export function DiscussionDetailClient({
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      {c.authorId ? (
-                        <Link
-                          href={`/user/${c.authorId}`}
-                          className="text-sm font-bold text-ink-primary hover:text-coral truncate"
-                        >
-                          {c.authorName}
-                        </Link>
-                      ) : (
-                        <span className="text-sm font-bold">{c.authorName}</span>
-                      )}
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {c.authorId ? (
+                          <Link
+                            href={`/user/${c.authorId}`}
+                            className="text-sm font-bold text-ink-primary hover:text-coral truncate"
+                          >
+                            {c.authorName}
+                          </Link>
+                        ) : (
+                          <span className="text-sm font-bold">{c.authorName}</span>
+                        )}
+                        <WriterSubscriberBadge targetUserId={c.authorId} size="xs" />
+                      </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span className="folio-mono text-[11px] text-ink-muted">
-                          {formatRelativeTr(c.timestamp)}
+                          {formatRelativeTr(c.timestamp, t, locale)}
                         </span>
                         {user && (c.authorId === user.uid || canModeratePost) && (
                           <button
                             type="button"
                             onClick={() => handleDeleteComment(c.id)}
-                            title="Yorumu Sil"
+                            title={t("webDeleteComment", "Delete Comment")}
                             className="text-ink-muted hover:text-[var(--status-danger)] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -482,7 +501,7 @@ export function DiscussionDetailClient({
                           className="inline-flex items-center gap-1 hover:text-ink-primary cursor-pointer"
                         >
                           <CornerDownRight className="h-3.5 w-3.5" />
-                          <span>Yanıtla</span>
+                          <span>{t("webReplyAction", "Reply")}</span>
                         </button>
                       )}
                       {c.replyCount > 0 && (
@@ -498,8 +517,10 @@ export function DiscussionDetailClient({
                           )}
                           <span>
                             {showReplies
-                              ? "Yanıtları Gizle"
-                              : `${c.replyCount} Yanıtı Gör`}
+                              ? t("webHideReplies", "Hide Replies")
+                              : t("webViewRepliesCount", "View {count} Replies", {
+                                  count: c.replyCount,
+                                })}
                           </span>
                         </button>
                       )}
@@ -522,15 +543,18 @@ export function DiscussionDetailClient({
                           </div>
                           <div className="flex-1 min-w-0 space-y-0.5">
                             <div className="flex items-center justify-between gap-2">
-                              <Link
-                                href={`/user/${r.authorId}`}
-                                className="text-xs font-bold hover:text-coral truncate"
-                              >
-                                {r.authorName}
-                              </Link>
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <Link
+                                  href={`/user/${r.authorId}`}
+                                  className="text-xs font-bold hover:text-coral truncate"
+                                >
+                                  {r.authorName}
+                                </Link>
+                                <WriterSubscriberBadge targetUserId={r.authorId} size="xs" />
+                              </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <span className="folio-mono text-[10px] text-ink-muted">
-                                  {formatRelativeTr(r.timestamp)}
+                                  {formatRelativeTr(r.timestamp, t, locale)}
                                 </span>
                                 {user && (r.authorId === user.uid || canModeratePost) && (
                                   <button

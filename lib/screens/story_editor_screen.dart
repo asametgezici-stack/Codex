@@ -10,14 +10,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:codex_app/services/voice_note_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/common/codex_cached_image.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 import '../widgets/skeleton/skeleton_loaders.dart';
 import '../services/hive_cache_service.dart';
+import '../utils/co_author_helper.dart';
 import '../services/chapter_version_service.dart';
-import '../services/chapter_summary_service.dart';
 import '../widgets/story/version_history_sheet.dart';
 
 class StoryEditorScreen extends StatefulWidget {
@@ -53,6 +54,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   String? _authorVoiceNotePath;
   String? _existingVoiceNoteUrl;
   bool _isRecording = false;
+  int _recordingSeconds = 0;
+  Timer? _recordingTimer;
   bool _isPremiumOnly = false;
   bool _hasPoll = false;
   late TextEditingController _pollQuestionController;
@@ -290,10 +293,14 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     String? contentJson = widget.chapterData["content"];
     _editorState = createEditorStateFromContent(contentJson);
 
-    // Automatically apply co-author color if needed
-    if (_isCoAuthorRole && _editorState != null) {
-      _editorState!.updateToggledStyle(
-          AppFlowyRichTextKeys.textColor, "#2196F3"); // Blue color
+    // Automatically apply author's deterministic color on co-authored stories
+    if (CoAuthorHelper.isCoAuthored(widget.storyData) &&
+        _editorState != null &&
+        currentUserId != null) {
+      final assignedHex =
+          CoAuthorHelper.getAuthorColorHex(currentUserId!, widget.storyData);
+      _editorState!
+          .updateToggledStyle(AppFlowyRichTextKeys.textColor, assignedHex);
     }
 
     _editorSubscription?.cancel();
@@ -344,8 +351,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     _editorSubscription?.cancel();
     _autoSaveTimer?.cancel();
     _wordCountTimer?.cancel();
+    _recordingTimer?.cancel();
     _syncTimer?.cancel();
     _docSubscription?.cancel();
+    _voiceNoteService.dispose();
     _titleController.dispose();
     _editorState?.dispose();
     _pollQuestionController.dispose();
@@ -461,42 +470,134 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     if (currentContent == _lastSavedContent) return;
 
     try {
+      final prevContent = _lastSavedContent ?? '';
       _lastSavedContent = currentContent;
 
-      await FirebaseFirestore.instance
+      final chapterRef = FirebaseFirestore.instance
           .collection('stories')
           .doc(widget.storyId)
           .collection('chapters')
-          .doc(widget.chapterId)
-          .update({
-        'content': currentContent,
-        'updatedAt': FieldValue.serverTimestamp(),
-        'lastEditedBy': currentUserId,
-      });
+          .doc(widget.chapterId);
+      final bool isProtectedPaid =
+          widget.chapterData['hasPrivateContent'] == true ||
+              widget.chapterData['isPaidLocked'] == true;
+
+      final prevAuthors = widget.chapterData['paragraphAuthors'] is List
+          ? List<String>.from((widget.chapterData['paragraphAuthors'] as List)
+              .map((e) => e.toString()))
+          : <String>[];
+      final computedAuthors = CoAuthorHelper.computeParagraphAuthors(
+        prevParagraphs: CoAuthorHelper.extractParagraphTexts(prevContent),
+        prevAuthors: prevAuthors,
+        nextParagraphs: CoAuthorHelper.extractParagraphTexts(currentContent),
+        editorUid: currentUserId ?? '',
+        fallbackAuthorUid:
+            (widget.chapterData['authorId'] ?? widget.storyData['authorId'] ?? '')
+                .toString(),
+      );
+      widget.chapterData['paragraphAuthors'] = computedAuthors;
+
+      if (isProtectedPaid) {
+        await chapterRef.collection('private').doc('content').set({
+          'content': currentContent,
+          'paragraphAuthors': computedAuthors,
+          'updatedAt': FieldValue.serverTimestamp(),
+          'lastEditedBy': currentUserId,
+        }, SetOptions(merge: true));
+      } else {
+        await chapterRef.update({
+          'content': currentContent,
+          'paragraphAuthors': computedAuthors,
+          'updatedAt': FieldValue.serverTimestamp(),
+          'lastEditedBy': currentUserId,
+        });
+      }
     } catch (e) {
       debugPrint("Sync error: $e");
     }
   }
   // ------------------------------------
 
+  String _formatRecordingDuration(int seconds) {
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
   Future<void> _toggleRecording() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_isRecording) {
+      _recordingTimer?.cancel();
+      _recordingTimer = null;
+      final durationLabel = _formatRecordingDuration(_recordingSeconds);
       final path = await _voiceNoteService.stopRecording();
-      if (mounted) {
-        setState(() {
-          _isRecording = false;
+      if (!mounted) return;
+      setState(() {
+        _isRecording = false;
+        if (path != null && path.isNotEmpty) {
           _authorVoiceNotePath = path;
-        });
+        }
+      });
+      if (path != null && path.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.voiceNote} ($durationLabel)'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.voiceNoteUploadError),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
       }
     } else {
+      await _voiceNoteService.stopPlayback();
       final success = await _voiceNoteService.startRecording();
+      if (!mounted) return;
       if (success) {
-        if (mounted) setState(() => _isRecording = true);
+        setState(() {
+          _isRecording = true;
+          _recordingSeconds = 0;
+        });
+        _recordingTimer?.cancel();
+        _recordingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          if (!mounted || !_isRecording) {
+            timer.cancel();
+            return;
+          }
+          setState(() => _recordingSeconds++);
+          if (_recordingSeconds >= 180) {
+            _toggleRecording();
+          }
+        });
+      } else {
+        final permanentlyDenied = _voiceNoteService.permissionPermanentlyDenied;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              permanentlyDenied
+                  ? l10n.webMicPermissionDenied
+                  : l10n.micPermissionRequired,
+            ),
+            backgroundColor: Colors.redAccent,
+            action: permanentlyDenied
+                ? SnackBarAction(
+                    label: l10n.webSettings,
+                    textColor: Colors.white,
+                    onPressed: () => openAppSettings(),
+                  )
+                : null,
+          ),
+        );
       }
     }
   }
 
   void _deleteVoiceNote() {
+    _voiceNoteService.stopPlayback();
     setState(() {
       _authorVoiceNotePath = null;
       _existingVoiceNoteUrl = null;
@@ -505,6 +606,21 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   void _saveAndExit(String status, [DateTime? publishAt]) async {
     if (!mounted || _editorState == null) return;
+    if (_isRecording) {
+      _recordingTimer?.cancel();
+      _recordingTimer = null;
+      final recordedPath = await _voiceNoteService.stopRecording();
+      if (mounted) {
+        setState(() {
+          _isRecording = false;
+          if (recordedPath != null && recordedPath.isNotEmpty) {
+            _authorVoiceNotePath = recordedPath;
+          }
+        });
+      }
+    }
+    await _voiceNoteService.stopPlayback();
+    if (!mounted) return;
     setState(() => _isSaving = true);
 
     final l10n = AppLocalizations.of(context)!;
@@ -648,18 +764,14 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                         child: SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            l10n.localeName == 'tr'
-                                ? 'Sadece Aboneler İçin'
-                                : 'Premium Only',
+                            l10n.sadeceAbonelerIcin,
                             style: FolioTypography.body(
                               fontWeight: FontWeight.w700,
                               color: t.inkPrimary,
                             ),
                           ),
                           subtitle: Text(
-                            l10n.localeName == 'tr'
-                                ? 'Bu bölümü sadece abonelerinize özel yapın.'
-                                : 'Make this chapter exclusive to your subscribers.',
+                            l10n.buBolumuSadeceAbonelerinize,
                             style: FolioTypography.body(
                               fontSize: 12,
                               color: t.inkMuted,
@@ -1209,7 +1321,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                 children: [
                                   FolioMonoBadge(
                                     label:
-                                        '$_wordCount ${l10n.localeName == "tr" ? "KELİME" : "WORDS"}',
+                                        '$_wordCount ${folioUpper(context, l10n.words)}',
                                     backgroundColor:
                                         t.signalCoral.withValues(alpha: 0.12),
                                     textColor: t.signalCoral,
@@ -1225,9 +1337,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    l10n.localeName == "tr"
-                                        ? "Kaydedildi"
-                                        : "Saved",
+                                    l10n.saved,
                                     style: FolioTypography.mono(
                                       fontSize: 10.5,
                                       color: t.inkMuted,
@@ -1400,6 +1510,40 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (_isRecording)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            color: t.statusDanger.withValues(alpha: 0.12),
+                            child: Row(
+                              children: [
+                                Icon(Icons.fiber_manual_record_rounded,
+                                    color: t.statusDanger, size: 14),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '${l10n.studioRecording} · ${_formatRecordingDuration(_recordingSeconds)}',
+                                    style: FolioTypography.body(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: t.statusDanger,
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: _toggleRecording,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: t.statusDanger,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  icon: const Icon(Icons.stop_circle_rounded,
+                                      size: 18),
+                                  label: Text(l10n.studioStop),
+                                ),
+                              ],
+                            ),
+                          ),
                         MobileToolbar(
                           editorState: _editorState!,
                           toolbarItems: [
@@ -1428,12 +1572,6 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                   ],
                                   const SizedBox(width: 10),
                                   _extraActionIcon(
-                                    Icons.auto_awesome_rounded,
-                                    _showChapterSummaryModal,
-                                    color: t.petrolTeal,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  _extraActionIcon(
                                     Icons.fullscreen_rounded,
                                     () => setState(() => _isZenMode = !_isZenMode),
                                   ),
@@ -1460,7 +1598,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 right: 16,
                 bottom: 16,
                 child: FolioTactileButton(
-                  label: l10n.localeName == 'tr' ? 'Odak Modundan Çık' : 'Exit Zen',
+                  label: l10n.storyEditorExitZen,
                   leadingIcon: Icons.fullscreen_exit_rounded,
                   variant: FolioButtonVariant.contrastSolid,
                   height: 42,
@@ -1522,150 +1660,6 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     ));
   }
 
-  // --- Chapter AI/Smart Summarizer ---
-  void _showChapterSummaryModal() {
-    if (_editorState == null) return;
-    final l10n = AppLocalizations.of(context)!;
-    final content = jsonEncode(_editorState!.document.toJson());
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final t = ctx.folio;
-        return Container(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
-          decoration: BoxDecoration(
-            color: t.surfaceCard,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(FolioMetrics.outerRadius),
-            ),
-            border: Border.all(
-              color: t.borderSubtle,
-              width: FolioMetrics.hairline,
-            ),
-          ),
-          child: FutureBuilder<ChapterSummaryResult>(
-            future: ChapterSummaryService.instance.summarizeChapter(
-              storyId: widget.storyId ?? 'temp',
-              chapterId: widget.chapterId ?? 'temp',
-              content: content,
-            ),
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 16),
-                    CircularProgressIndicator(color: t.petrolTeal),
-                    const SizedBox(height: 18),
-                    Text(
-                      l10n.summarizingChapter,
-                      style: FolioTypography.display(
-                        fontSize: 16,
-                        color: t.inkPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.localAiAnalyzing,
-                      style: FolioTypography.body(
-                        fontSize: 12.5,
-                        color: t.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                );
-              }
-
-              final res = snap.data;
-              final isAi = res?.isAiGenerated == true;
-              final summary = res?.summary.isNotEmpty == true
-                  ? res!.summary
-                  : l10n.summaryFailed;
-
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: t.inkMuted.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Icon(
-                        isAi ? Icons.auto_awesome_rounded : Icons.menu_book_rounded,
-                        color: isAi ? t.petrolTeal : t.signalCoral,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          isAi
-                              ? l10n.chapterSummaryAiTitle
-                              : l10n.chapterSummaryTitle,
-                          style: FolioTypography.display(
-                            fontSize: 18,
-                            color: t.inkPrimary,
-                          ),
-                        ),
-                      ),
-                      FolioIconButton(
-                        icon: Icons.close_rounded,
-                        size: 36,
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  FolioBentoCard(
-                    backgroundColor: t.surfaceElevated,
-                    borderColor: isAi
-                        ? t.petrolTeal.withValues(alpha: 0.35)
-                        : t.borderSubtle,
-                    borderRadius: FolioMetrics.midRadius,
-                    padding: const EdgeInsets.all(14),
-                    child: SelectableText(
-                      summary,
-                      style: GoogleFonts.merriweather(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: t.inkPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FolioTactileButton(
-                    label: l10n.copySummary,
-                    leadingIcon: Icons.copy_rounded,
-                    variant: FolioButtonVariant.petrolSecondary,
-                    expanded: true,
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: summary));
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.summaryCopied)),
-                      );
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
   Widget _voiceNoteIcon() {
     final t = context.folio;
     return _extraActionIcon(
@@ -1685,16 +1679,53 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   void _handleVoiceNotePress() {
     final l10n = AppLocalizations.of(context)!;
-    if (_authorVoiceNotePath != null || _existingVoiceNoteUrl != null) {
+    if (_isRecording) {
+      _toggleRecording();
+      return;
+    }
+    final activeAudio = _authorVoiceNotePath ?? _existingVoiceNoteUrl;
+    if (activeAudio != null && activeAudio.isNotEmpty) {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
           ),
-          title: Text(l10n.voiceNote),
-          content: Text(l10n.voiceNoteManagementDesc),
+          title: Text(l10n.authorVoiceNote),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.voiceNoteManagementDesc),
+              const SizedBox(height: 14),
+              ValueListenableBuilder<bool>(
+                valueListenable: _voiceNoteService.isPlayingNotifier,
+                builder: (_, isPlaying, __) => OutlinedButton.icon(
+                  onPressed: () {
+                    _voiceNoteService.playVoiceNote(
+                      'editor_author_note_preview',
+                      activeAudio,
+                    );
+                  },
+                  icon: Icon(isPlaying
+                      ? Icons.stop_rounded
+                      : Icons.play_arrow_rounded),
+                  label: Text(
+                    isPlaying ? l10n.studioStop : l10n.reviewRecording,
+                  ),
+                ),
+              ),
+            ],
+          ),
           actions: [
+            TextButton(
+              onPressed: () {
+                _deleteVoiceNote();
+                Navigator.pop(ctx);
+                _toggleRecording();
+              },
+              child: Text(l10n.rerecord),
+            ),
             TextButton(
               onPressed: () {
                 _deleteVoiceNote();
@@ -1703,12 +1734,15 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
             ),
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: () {
+                _voiceNoteService.stopPlayback();
+                Navigator.pop(ctx);
+              },
               child: Text(l10n.close),
             ),
           ],
         ),
-      );
+      ).then((_) => _voiceNoteService.stopPlayback());
     } else {
       _toggleRecording();
     }

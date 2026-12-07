@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { buildStoryMetadata, StoryDetailView } from "@/components/StoryDetailView";
 import { getStoryHref } from "@/lib/content-parser";
+import { createServerTranslator, getRequestLocaleAndDict } from "@/lib/i18n/server";
 import { getStoryBundle } from "@/lib/public-data";
 
 export const revalidate = 120;
@@ -22,8 +23,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const storyId = extractStoryId(slug);
   if (!storyId) {
+    const { dict } = await getRequestLocaleAndDict();
+    const t = createServerTranslator(dict);
     return {
-      title: "Hikaye Bulunamadı",
+      title: t("webStoryNotFound", "Story Not Found"),
       robots: { index: false, follow: false },
     };
   }
@@ -41,11 +44,16 @@ export default async function StoryCatchAllPage({
     notFound();
   }
 
-  // Redirect legacy /story/<storyId> cleanly to /story/<username>/<storyId>
-  if (slug.length === 1) {
-    const bundle = await getStoryBundle(storyId);
-    if (bundle?.story?.authorUsername) {
-      permanentRedirect(getStoryHref(bundle.story));
+  // Redirect legacy /story/<id> or stale /story/<oldUsername>/<id> cleanly (308) to canonical URL
+  const bundle = await getStoryBundle(storyId);
+  if (bundle?.story) {
+    const canonicalHref = getStoryHref(bundle.story);
+    const currentHref =
+      slug.length === 2
+        ? `/story/${decodeURIComponent(slug[0])}/${decodeURIComponent(slug[1])}`
+        : `/story/${decodeURIComponent(slug[0])}`;
+    if (canonicalHref !== currentHref && bundle.story.authorUsername) {
+      permanentRedirect(canonicalHref);
     }
   }
 

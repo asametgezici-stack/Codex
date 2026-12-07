@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/notification_service.dart';
 import '../services/recommendation_engine.dart';
+import '../widgets/user_badge_widget.dart';
 
 class DiscussionService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -120,7 +121,7 @@ class DiscussionService {
       'authorImage': authorImage,
       'isVerified': userData['isVerified'] ?? false,
       'isFounder': userData['isFounder'] ?? false,
-      'isPremium': userData['isPremium'] ?? false,
+      'isPremium': UserBadgeWidget.isActivePremium(userData),
       'content': content,
       'timestamp': FieldValue.serverTimestamp(),
       'likes': [],
@@ -357,8 +358,8 @@ class DiscussionService {
           final data = doc.data() as Map<String, dynamic>;
           return {
             'id': doc.id,
-            'title': data['title'] ?? 'İsimsiz Eser',
-            'author': data['authorName'] ?? 'Bilinmeyen Yazar',
+            'title': data['title'] ?? 'Untitled',
+            'author': data['authorName'] ?? 'Codex Author',
             'coverUrl': data['coverUrl'] ?? data['imageUrl'] ?? '',
           };
         }).toList();
@@ -380,8 +381,8 @@ class DiscussionService {
         final data = doc.data() as Map<String, dynamic>;
         return {
           'id': doc.id,
-          'title': data['title'] ?? 'İsimsiz Eser',
-          'author': data['authorName'] ?? 'Bilinmeyen Yazar',
+          'title': data['title'] ?? 'Untitled',
+          'author': data['authorName'] ?? 'Codex Author',
           'coverUrl': data['coverUrl'] ?? data['imageUrl'] ?? '',
         };
       }).toList();
@@ -577,9 +578,9 @@ class DiscussionService {
     if (originalPostData['authorId'] != user.uid) {
       NotificationService.sendInAppNotification(
         targetUserId: originalPostData['authorId'],
-        title: notificationTitle ?? "Alıntılandı",
+        title: notificationTitle ?? "Quoted",
         body: notificationBody ??
-            "$authorName gönderini alıntıladı: $content",
+            "$authorName quoted your post: $content",
         type: 'social_interaction',
         senderName: authorName,
         senderImg: authorImage,
@@ -734,9 +735,9 @@ class DiscussionService {
         final resolved = _resolveCurrentUserIdentity(userData, user);
         NotificationService.sendInAppNotification(
             targetUserId: postOwnerId,
-            title: notificationTitle ?? "Beğeni",
+            title: notificationTitle ?? "Like",
             body: notificationBody ??
-                "${resolved['name']} paylaştığın bir şeyi beğendi.",
+                "${resolved['name']} liked your post.",
             type: 'social_interaction',
             senderName: resolved['name'],
             senderImg: resolved['image'],
@@ -779,9 +780,9 @@ class DiscussionService {
         final resolved = _resolveCurrentUserIdentity(userData, user);
         NotificationService.sendInAppNotification(
           targetUserId: postOwnerId,
-          title: notificationTitle ?? "Yeniden Paylaşıldı",
+          title: notificationTitle ?? "Reposted",
           body: notificationBody ??
-              "${resolved['name']} gönderini yeniden paylaştı.",
+              "${resolved['name']} reposted your post.",
           type: 'social_interaction',
           senderName: resolved['name'],
           senderImg: resolved['image'],
@@ -849,9 +850,9 @@ class DiscussionService {
     if (postOwnerId != user.uid) {
       NotificationService.sendInAppNotification(
           targetUserId: postOwnerId,
-          title: notificationTitle ?? "Yeni Yorum",
+          title: notificationTitle ?? "New Comment",
           body: notificationBody ??
-              "$authorName paylaşımına yorum yaptı: $commentText",
+              "$authorName commented on your post: $commentText",
           type: 'social_reply',
           senderName: authorName,
           senderImg: authorImage,
@@ -897,8 +898,8 @@ class DiscussionService {
         final resolved = _resolveCurrentUserIdentity(userData, user);
         NotificationService.sendInAppNotification(
             targetUserId: commentOwnerId,
-            title: notificationTitle ?? "Yorum Beğenisi",
-            body: notificationBody ?? "${resolved['name']} yorumunu beğendi.",
+            title: notificationTitle ?? "Comment Like",
+            body: notificationBody ?? "${resolved['name']} liked your comment.",
             type: 'like_comment',
             senderName: resolved['name'],
             senderImg: resolved['image'],
@@ -968,8 +969,8 @@ class DiscussionService {
     if (parentOwnerId != user.uid) {
       NotificationService.sendInAppNotification(
           targetUserId: parentOwnerId,
-          title: notificationTitle ?? "Yeni Yanıt",
-          body: notificationBody ?? "$authorName yorumuna yanıt verdi: $content",
+          title: notificationTitle ?? "New Reply",
+          body: notificationBody ?? "$authorName replied to your comment: $content",
           type: 'social_reply',
           senderName: authorName,
           senderImg: authorImage,
@@ -991,7 +992,7 @@ class DiscussionService {
       final data = doc.data();
       return {
         'uid': doc.id,
-        'name': data['userName'] ?? 'Bilinmeyen Kullanıcı',
+        'name': data['userName'] ?? 'Unknown User',
         'profilePic': data['profilePic'] ?? '',
         'username': '', // Username subcollectionda yoksa boş kalsın
       };

@@ -182,7 +182,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
           side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         title: Text(
-          l10n.localeName == 'tr' ? "Odayı Yeniden Adlandır" : "Rename Room",
+          l10n.odayiYenidenAdlandir,
           style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
         ),
         content: TextField(
@@ -244,7 +244,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
           side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         title: Text(
-          l10n.localeName == 'tr' ? "Kategoriyi Yeniden Adlandır" : "Rename Category",
+          l10n.kategoriyiYenidenAdlandir,
           style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
         ),
         content: TextField(
@@ -306,7 +306,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
           side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
         ),
         title: Text(
-          l10n.localeName == 'tr' ? "Kategori Oluştur" : "Create Category",
+          l10n.kategoriOlustur,
           style: FolioTypography.display(color: t.inkPrimary, fontSize: 17),
         ),
         content: TextField(
@@ -424,9 +424,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                               Icon(Icons.folder_outlined, color: t.inkSecondary, size: 18),
                               const SizedBox(width: 12),
                               Text(
-                                l10n.localeName == 'tr'
-                                    ? "Kategori Oluştur"
-                                    : "Create Category",
+                                l10n.kategoriOlustur,
                                 style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                               ),
                             ],
@@ -510,9 +508,7 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                       if (uncategorizedRooms.isNotEmpty &&
                           categories.isNotEmpty) {
                         listItems.add(_buildCategoryHeader(
-                            l10n.localeName == 'tr'
-                                ? "Kategorisiz"
-                                : "Uncategorized",
+                            l10n.kategorisiz,
                             null));
                       }
                       for (var roomDoc in uncategorizedRooms) {
@@ -649,8 +645,8 @@ class _ChannelDrawerState extends State<ChannelDrawer> {
                     if (maxCapacity > 0 || membersCount > 0)
                       Text(
                         isFull
-                            ? "FULL ($serverCountText)"
-                            : "$serverCountText members",
+                            ? AppLocalizations.of(context)!.channelFullCount(serverCountText)
+                            : AppLocalizations.of(context)!.channelMembersCountLabel(serverCountText),
                         style: FolioTypography.mono(
                           color: isFull ? t.statusDanger : t.inkMuted,
                           fontSize: 10,

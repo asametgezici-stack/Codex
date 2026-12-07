@@ -63,7 +63,7 @@ class SmartNotificationTranslations {
       whisperBody: "A spine-chilling thriller is waiting to keep you on the edge of your seat tonight.",
       coffeeTitle: "☕ A warm cup and a great story...",
       coffeeBody: "Unwind from the day with a captivating story handpicked just for you.",
-      debateTitle: "💬 Heated debate in Münakaşa! 🔥",
+      debateTitle: "💬 Heated debate in Discussions! 🔥",
       debateBody: "Readers are divided: \"Love or loyalty?\" What do you think?",
     ),
     "de": SmartNotificationLanguagePack(
@@ -77,7 +77,7 @@ class SmartNotificationTranslations {
       whisperBody: "Ein fesselnder Thriller wartet heute Abend auf dich.",
       coffeeTitle: "☕ Eine Tasse Kaffee und eine gute Geschichte...",
       coffeeBody: "Lass den Tag mit einer fesselnden Geschichte hinter dir, die für dich ausgewählt wurde.",
-      debateTitle: "💬 Heiße Debatte in Münakaşa! 🔥",
+      debateTitle: "💬 Heiße Debatte in Diskussionen! 🔥",
       debateBody: "Die Leser sind gespalten: \"Liebe oder Loyalität?\" Was denkst du?",
     ),
     "fr": SmartNotificationLanguagePack(
@@ -91,7 +91,7 @@ class SmartNotificationTranslations {
       whisperBody: "Un thriller captivant vous attend pour vous tenir en haleine ce soir.",
       coffeeTitle: "☕ Une tasse de café et une belle histoire...",
       coffeeBody: "Détendez-vous après une longue journée avec une histoire captivante choisie pour vous.",
-      debateTitle: "💬 Débat enflammé dans Münakaşa ! 🔥",
+      debateTitle: "💬 Débat enflammé dans Des discussions ! 🔥",
       debateBody: "Les lecteurs sont partagés : \"Amour ou loyauté ?\" Qu'en pensez-vous ?",
     ),
     "es": SmartNotificationLanguagePack(
@@ -105,7 +105,7 @@ class SmartNotificationTranslations {
       whisperBody: "Un thriller electrizante te espera esta noche para mantenerte en vilo.",
       coffeeTitle: "☕ Una taza de café y una gran historia...",
       coffeeBody: "Desconecta del día con una historia cautivadora seleccionada para ti.",
-      debateTitle: "💬 ¡Debate ardiente en Münakaşa! 🔥",
+      debateTitle: "💬 ¡Debate ardiente en Discuencias! 🔥",
       debateBody: "Los lectores están divididos: \"¿Amor o lealtad?\" ¿Tú qué opinas?",
     ),
     "it": SmartNotificationLanguagePack(
@@ -119,7 +119,7 @@ class SmartNotificationTranslations {
       whisperBody: "Un thriller mozzafiato ti aspetta stasera per tenerti con il fiato sospeso.",
       coffeeTitle: "☕ Una tazza di caffè e una bella storia...",
       coffeeBody: "Rilassati dopo una lunga giornata con una storia avvincente scelta per te.",
-      debateTitle: "💬 Dibattito acceso su Münakaşa! 🔥",
+      debateTitle: "💬 Dibattito acceso su Discussioni! 🔥",
       debateBody: "I lettori sono divisi: \"Amore o lealtà?\" Tu cosa ne pensi?",
     ),
     "pt": SmartNotificationLanguagePack(
@@ -133,7 +133,7 @@ class SmartNotificationTranslations {
       whisperBody: "Um thriller arrepiante está à sua espera esta noite.",
       coffeeTitle: "☕ Uma chávena de café e uma boa história...",
       coffeeBody: "Relaxe após um longo dia com uma história cativante escolhida para si.",
-      debateTitle: "💬 Debate acalorado no Münakaşa! 🔥",
+      debateTitle: "💬 Debate acalorado no Discussions! 🔥",
       debateBody: "Os leitores estão divididos: \"Amor ou lealdade?\" O que você acha?",
     ),
     "ru": SmartNotificationLanguagePack(
@@ -147,7 +147,7 @@ class SmartNotificationTranslations {
       whisperBody: "Захватывающий триллер ждет вас сегодня вечером.",
       coffeeTitle: "☕ Чашка кофе и хорошая история...",
       coffeeBody: "Отдохните после долгого дня с увлекательной историей, подобранной для вас.",
-      debateTitle: "💬 Жаркие дебаты в Münakaşa! 🔥",
+      debateTitle: "💬 Жаркие дебаты в Дискуссии! 🔥",
       debateBody: "Читатели разделились: «Любовь или верность?» А что думаете вы?",
     ),
     "zh": SmartNotificationLanguagePack(
@@ -161,7 +161,7 @@ class SmartNotificationTranslations {
       whisperBody: "今晚有一部扣人心弦的惊悚故事正等着你。",
       coffeeTitle: "☕ 一杯热饮，一段好故事...",
       coffeeBody: "在漫长的一天后，用专为你精选的精彩故事放松身心。",
-      debateTitle: "💬 Münakaşa 上的激烈辩论！🔥",
+      debateTitle: "💬 讨论 上的激烈辩论！🔥",
       debateBody: "读者们各执一词：“爱还是忠诚？” 你怎么看？",
     ),
     "hi": SmartNotificationLanguagePack(
@@ -175,7 +175,7 @@ class SmartNotificationTranslations {
       whisperBody: "एक रोंगटे खड़े कर देने वाला थ्रिलर आज रात आपका इंतज़ार कर रहा है।",
       coffeeTitle: "☕ एक कप चाय और एक बेहतरीन कहानी...",
       coffeeBody: "दिन भर की थकान के बाद आपके लिए चुनी गई दिलचस्प कहानी का आनंद लें।",
-      debateTitle: "💬 Münakaşa में छिड़ी गरमा-गरम बहस! 🔥",
+      debateTitle: "💬 चर्चाएं में छिड़ी गरमा-गरम बहस! 🔥",
       debateBody: "पाठक बंटे हुए हैं: \"प्यार या वफ़ादारी?\" आपकी क्या राय है?",
     ),
     "ja": SmartNotificationLanguagePack(
@@ -189,7 +189,7 @@ class SmartNotificationTranslations {
       whisperBody: "今夜あなたを釘付けにするスリラーが待っています。",
       coffeeTitle: "☕ 一杯のコーヒーと素敵な物語...",
       coffeeBody: "一日の終わりに、あなたのために選ばれた魅惑的なストーリーでリラックス。",
-      debateTitle: "💬 Münakaşa で熱い議論が勃発！🔥",
+      debateTitle: "💬 ディスカッション で熱い議論が勃発！🔥",
       debateBody: "読者の意見は真っ二つ：「愛か忠誠か？」 あなたはどう思いますか？",
     ),
     "ko": SmartNotificationLanguagePack(
@@ -203,7 +203,7 @@ class SmartNotificationTranslations {
       whisperBody: "오늘 밤 손에 땀을 쥐게 할 스릴러가 기다리고 있습니다.",
       coffeeTitle: "☕ 따뜻한 음료 한 잔과 좋은 이야기...",
       coffeeBody: "긴 하루의 끝, 당신만을 위해 선정된 매혹적인 이야기로 휴식을 취하세요.",
-      debateTitle: "💬 Münakaşa에서 펼쳐지는 뜨거운 토론! 🔥",
+      debateTitle: "💬 토론이에서 펼쳐지는 뜨거운 토론! 🔥",
       debateBody: "독자들의 의견이 팽팽합니다: \"사랑인가, 충성인가?\" 당신의 생각은?",
     ),
     "ar": SmartNotificationLanguagePack(
@@ -217,7 +217,7 @@ class SmartNotificationTranslations {
       whisperBody: "قصة إثارة مشوقة بانتظارك الليلة لتحبس أنفاسك.",
       coffeeTitle: "☕ فنجان قهوة وقصة رائعة...",
       coffeeBody: "استرخِ بعد يوم طويل مع قصة آسرة تم اختيارها لك خصيصاً.",
-      debateTitle: "💬 نقاش حامي في Münakaşa! 🔥",
+      debateTitle: "💬 نقاش حامي في المناقشات! 🔥",
       debateBody: "انقسم القراء: \"الحب أم الوفاء؟\" ما رأيك أنت؟",
     ),
     "id": SmartNotificationLanguagePack(
@@ -231,7 +231,7 @@ class SmartNotificationTranslations {
       whisperBody: "Kisah thriller mendebarkan menantimu malam ini.",
       coffeeTitle: "☕ Secangkir kopi dan kisah yang memikat...",
       coffeeBody: "Lepaskan lelah hari ini dengan cerita menarik yang dipilih khusus untukmu.",
-      debateTitle: "💬 Perdebatan hangat di Münakaşa! 🔥",
+      debateTitle: "💬 Perdebatan hangat di Diskusi! 🔥",
       debateBody: "Pembaca terbagi dua: \"Cinta atau kesetiaan?\" Bagaimana menurutmu?",
     ),
     "fil": SmartNotificationLanguagePack(
@@ -245,7 +245,7 @@ class SmartNotificationTranslations {
       whisperBody: "Isang nakakapanabik na thriller ang naghihintay sa iyo ngayong gabi.",
       coffeeTitle: "☕ Isang tasa ng kape at isang magandang kwento...",
       coffeeBody: "Magpahinga pagkatapos ng mahabang araw kasama ang kwentong pinili para sa iyo.",
-      debateTitle: "💬 Mainit na talakayan sa Münakaşa! 🔥",
+      debateTitle: "💬 Mainit na talakayan sa Discussions! 🔥",
       debateBody: "Hati ang mga mambabasa: \"Pag-ibig o katapatan?\" Ano sa palagay mo?",
     ),
     "vi": SmartNotificationLanguagePack(
@@ -259,7 +259,7 @@ class SmartNotificationTranslations {
       whisperBody: "Một cuốn tiểu thuyết hồi hộp rùng rợn đang chờ bạn tối nay.",
       coffeeTitle: "☕ Một tách cà phê và một câu chuyện hay...",
       coffeeBody: "Thư giãn sau ngày dài với câu chuyện lôi cuốn được chọn riêng cho bạn.",
-      debateTitle: "💬 Tranh luận sôi nổi trên Münakaşa! 🔥",
+      debateTitle: "💬 Tranh luận sôi nổi trên Các cuộc thảo luận! 🔥",
       debateBody: "Độc giả đang chia rẽ: \"Tình yêu hay lòng trung thành?\" Bạn nghĩ sao?",
     ),
     "th": SmartNotificationLanguagePack(
@@ -273,7 +273,7 @@ class SmartNotificationTranslations {
       whisperBody: "เรื่องระทึกขวัญชวนขนลุกกำลังรอคุณอยู่ในคืนนี้",
       coffeeTitle: "☕ กาแฟอุ่นๆ กับเรื่องราวดีๆ สักเรื่อง...",
       coffeeBody: "ผ่อนคลายหลังจากวันอันยาวนานด้วยเรื่องราวอันน่าหลงใหลที่คัดสรรมาเพื่อคุณ",
-      debateTitle: "💬 การถกเถียงอันดุเดือดใน Münakaşa! 🔥",
+      debateTitle: "💬 การถกเถียงอันดุเดือดใน การเจรจา! 🔥",
       debateBody: "ผู้อ่านเสียงแตก: \"ความรักหรือความภักดี?\" คุณคิดอย่างไร?",
     ),
     "ms": SmartNotificationLanguagePack(
@@ -287,7 +287,7 @@ class SmartNotificationTranslations {
       whisperBody: "Kisah ngeri mendebarkan menanti anda malam ini.",
       coffeeTitle: "☕ Secawan kopi dan cerita yang hebat...",
       coffeeBody: "Rehatkan diri selepas hari yang panjang dengan cerita menawan pilihan khas untuk anda.",
-      debateTitle: "💬 Perdebatan hangat di Münakaşa! 🔥",
+      debateTitle: "💬 Perdebatan hangat di Perbincangan! 🔥",
       debateBody: "Pembaca berbelah bahagi: \"Cinta atau kesetiaan?\" Apa pendapat anda?",
     ),
     "az": SmartNotificationLanguagePack(
@@ -301,7 +301,7 @@ class SmartNotificationTranslations {
       whisperBody: "Bu gecə sizi həyəcanlandıracaq gərgin bir hekayə gözləyir.",
       coffeeTitle: "☕ Bir fincan qəhvə və gözəl bir hekayə...",
       coffeeBody: "Günün yorğunluğunu sizin üçün seçilmiş maraqlı bir hekayə ilə unudun.",
-      debateTitle: "💬 Münakaşa-da qızğın müzakirə! 🔥",
+      debateTitle: "💬 Müzakirələr-da qızğın müzakirə! 🔥",
       debateBody: "Oxucular bölündü: \"Sevgi yoxsa sədaqət?\" Siz nə düşünürsünüz?",
     ),
     "uz": SmartNotificationLanguagePack(
@@ -315,7 +315,7 @@ class SmartNotificationTranslations {
       whisperBody: "Bugun kechasi sizni hayajonga soluvchi triller kutmoqda.",
       coffeeTitle: "☕ Bir piyola qahva va ajoyib hikoya...",
       coffeeBody: "Kun charchog'ini siz uchun tanlangan qiziqarli asar bilan chiqaring.",
-      debateTitle: "💬 Münakaşa-da qizg'in bahs! 🔥",
+      debateTitle: "💬 Muzokaralar-da qizg'in bahs! 🔥",
       debateBody: "Kitobxonlar ikkiga bo'lindi: \"Sevgi yoki sadoqat?\" Sizningcha-chi?",
     ),
     "kk": SmartNotificationLanguagePack(
@@ -329,7 +329,7 @@ class SmartNotificationTranslations {
       whisperBody: "Бүгін түнде сізді қызықты триллер күтіп тұр.",
       coffeeTitle: "☕ Бір шыны кофе және тамаша хикая...",
       coffeeBody: "Күннің шаршауын сіз үшін таңдалған қызықты хикаямен басыңыз.",
-      debateTitle: "💬 Münakaşa-да қызу пікірталас! 🔥",
+      debateTitle: "💬 Дискуссиялар-да қызу пікірталас! 🔥",
       debateBody: "Оқырмандар екіге бөлінді: «Махаббат па, әлде адалдық па?» Сіз қалай ойлайсыз?",
     ),
     "ky": SmartNotificationLanguagePack(
@@ -343,7 +343,7 @@ class SmartNotificationTranslations {
       whisperBody: "Бүгүн түнү сизди кызыктуу триллер күтүп турат.",
       coffeeTitle: "☕ Бир чыны кофе жана сонун чыгарма...",
       coffeeBody: "Күндүн чарчоосун сиз үчүн тандалган кызыктуу чыгарма менен чыгарыңыз.",
-      debateTitle: "💬 Münakaşa'да кызуу талаш! 🔥",
+      debateTitle: "💬 Талкуулар'да кызуу талаш! 🔥",
       debateBody: "Окурмандар экиге бөлүндү: «Сүйүүбү же берилгендикпи?» Сиз кандай ойлойсуз?",
     ),
     "tk": SmartNotificationLanguagePack(
@@ -357,7 +357,7 @@ class SmartNotificationTranslations {
       whisperBody: "Şu gije sizi tolgundyryjy triller garaşýar.",
       coffeeTitle: "☕ Bir käse kofe we ajaýyp hekaýa...",
       coffeeBody: "Günüň ýadawlygyny siziň üçin saýlanan gyzykly hekaýa bilen aýyryň.",
-      debateTitle: "💬 Münakaşa-da gyzgyn jedel! 🔥",
+      debateTitle: "💬 Diskusiýalar-da gyzgyn jedel! 🔥",
       debateBody: "Okyjylar ikä bölündi: \"Söýgimi ýa-da wepalylykmy?\" Siz nähili pikir edýärsiňiz?",
     ),
     "ka": SmartNotificationLanguagePack(
@@ -371,7 +371,7 @@ class SmartNotificationTranslations {
       whisperBody: "დაძაბული თრილერი გელოდებათ ამაღამ.",
       coffeeTitle: "☕ ერთი ფინჯანი ყავა და კარგი ამბავი...",
       coffeeBody: "დაისვენეთ დღის შემდეგ საინტერესო ისტორიით, რომელიც თქვენთვის შეირჩა.",
-      debateTitle: "💬 ცხარე დებატები Münakaşa-ში! 🔥",
+      debateTitle: "💬 ცხარე დებატები დისკუსიები-ში! 🔥",
       debateBody: "მკითხველები გაიყვნენ: \"სიყვარული თუ ერთგულება?\" რას ფიქრობთ?",
     ),
     "pl": SmartNotificationLanguagePack(
@@ -385,7 +385,7 @@ class SmartNotificationTranslations {
       whisperBody: "Mrożący krew w żyłach thriller czeka na Ciebie dziś wieczorem.",
       coffeeTitle: "☕ Filiżanka kawy i wspaniała historia...",
       coffeeBody: "Zrelaksuj się po długim dniu przy wciągającej opowieści wybranej dla Ciebie.",
-      debateTitle: "💬 Gorąca dyskusja w Münakaşa! 🔥",
+      debateTitle: "💬 Gorąca dyskusja w Discussions! 🔥",
       debateBody: "Czytelnicy są podzieleni: \"Miłość czy lojalność?\" Co o tym sądzisz?",
     ),
     "nl": SmartNotificationLanguagePack(
@@ -399,7 +399,7 @@ class SmartNotificationTranslations {
       whisperBody: "Een zinderende thriller wacht vanavond op je om je op het puntje van je stoel te houden.",
       coffeeTitle: "☕ Een warme kop koffie en een goed verhaal...",
       coffeeBody: "Ontspan na een lange dag met een meeslepend verhaal, speciaal voor jou gekozen.",
-      debateTitle: "💬 Verhit debat in Münakaşa! 🔥",
+      debateTitle: "💬 Verhit debat in Discussions! 🔥",
       debateBody: "Lezers zijn verdeeld: \"Liefde of loyaliteit?\" Wat denk jij?",
     ),
     "sv": SmartNotificationLanguagePack(
@@ -413,7 +413,7 @@ class SmartNotificationTranslations {
       whisperBody: "En hårresande thriller väntar på dig ikväll.",
       coffeeTitle: "☕ En kopp kaffe och en bra berättelse...",
       coffeeBody: "Koppla av efter en lång dag med en fängslande berättelse vald för dig.",
-      debateTitle: "💬 Het debatt i Münakaşa! 🔥",
+      debateTitle: "💬 Het debatt i Diskussioner! 🔥",
       debateBody: "Läsarna är delade: \"Kärlek eller lojalitet?\" Vad tycker du?",
     ),
     "nb": SmartNotificationLanguagePack(
@@ -427,7 +427,7 @@ class SmartNotificationTranslations {
       whisperBody: "En nervepirrende thriller venter på deg i kveld.",
       coffeeTitle: "☕ En kopp kaffe og en god historie...",
       coffeeBody: "Slapp av etter en lang dag med en fengslende historie håndplukket for deg.",
-      debateTitle: "💬 Het debatt i Münakaşa! 🔥",
+      debateTitle: "💬 Het debatt i Diskusjoner! 🔥",
       debateBody: "Leserne er delt: \"Kjærlighet eller lojalitet?\" Hva synes du?",
     ),
     "da": SmartNotificationLanguagePack(
@@ -441,7 +441,7 @@ class SmartNotificationTranslations {
       whisperBody: "En nervepirrende thriller venter på dig i aften.",
       coffeeTitle: "☕ En kop kaffe og en god historie...",
       coffeeBody: "Slap af efter en lang dag med en fængslende historie udvalgt til dig.",
-      debateTitle: "💬 Hed debat i Münakaşa! 🔥",
+      debateTitle: "💬 Hed debat i Diskussioner! 🔥",
       debateBody: "Læserne er splittede: \"Kærlighed eller loyalitet?\" Hvad mener du?",
     ),
     "fi": SmartNotificationLanguagePack(
@@ -455,7 +455,7 @@ class SmartNotificationTranslations {
       whisperBody: "Kiehtova jännäri odottaa sinua tänä iltana.",
       coffeeTitle: "☕ Kuppi kahvia ja hyvä tarina...",
       coffeeBody: "Rentoudu pitkän päivän jälkeen sinulle valitun kiehtovan tarinan parissa.",
-      debateTitle: "💬 Kuumaa keskustelua Münakaşassa! 🔥",
+      debateTitle: "💬 Kuumaa keskustelua Keskustelujassa! 🔥",
       debateBody: "Lukijat ovat jakautuneet: \"Rakkaus vai uskollisuus?\" Mitä mieltä olet?",
     ),
     "cs": SmartNotificationLanguagePack(
@@ -469,7 +469,7 @@ class SmartNotificationTranslations {
       whisperBody: "Dnes večer na vás čeká mrazivý thriller.",
       coffeeTitle: "☕ Šálek kávy a skvělý příběh...",
       coffeeBody: "Odpočiňte si po dlouhém dni u poutavého příběhu vybraného pro vás.",
-      debateTitle: "💬 Žhavá debata v Münakaşa! 🔥",
+      debateTitle: "💬 Žhavá debata v Diskuse! 🔥",
       debateBody: "Čtenáři jsou rozděleni: \"Láska, nebo věrnost?\" Co si myslíte vy?",
     ),
     "ro": SmartNotificationLanguagePack(
@@ -483,7 +483,7 @@ class SmartNotificationTranslations {
       whisperBody: "Un thriller captivant te așteaptă în această seară.",
       coffeeTitle: "☕ O ceașcă de cafea și o poveste minunată...",
       coffeeBody: "Relaxează-te după o zi lungă cu o poveste captivantă aleasă special pentru tine.",
-      debateTitle: "💬 Dezbatere aprinsă în Münakaşa! 🔥",
+      debateTitle: "💬 Dezbatere aprinsă în Discuţii! 🔥",
       debateBody: "Cititorii sunt împărțiți: \"Dragoste sau loialitate?\" Tu ce crezi?",
     ),
     "hu": SmartNotificationLanguagePack(
@@ -511,7 +511,7 @@ class SmartNotificationTranslations {
       whisperBody: "Ένα συναρπαστικό θρίλερ σας περιμένει απόψε.",
       coffeeTitle: "☕ Ένα φλιτζάνι καφέ και μια υπέροχη ιστορία...",
       coffeeBody: "Χαλαρώστε μετά από μια κουραστική μέρα με μια καθηλωτική ιστορία επιλεγμένη για εσάς.",
-      debateTitle: "💬 Έντονη συζήτηση στο Münakaşa! 🔥",
+      debateTitle: "💬 Έντονη συζήτηση στο Συζητήσεις! 🔥",
       debateBody: "Οι αναγνώστες είναι διχασμένοι: \"Αγάπη ή πίστη;\" Εσείς τι πιστεύετε;",
     ),
     "he": SmartNotificationLanguagePack(
@@ -525,7 +525,7 @@ class SmartNotificationTranslations {
       whisperBody: "מותחן עוצר נשימה מחכה לך הלילה.",
       coffeeTitle: "☕ כוס קפה חמה וסיפור נהדר...",
       coffeeBody: "הירגע אחרי יום ארוך עם סיפור שובה לב שנבחר במיוחד עבורך.",
-      debateTitle: "💬 דיון סוער ב-Münakaşa! 🔥",
+      debateTitle: "💬 דיון סוער ב-דיונים! 🔥",
       debateBody: "הקוראים חלוקים: \"אהבה או נאמנות?\" מה אתה חושב?",
     ),
     "bn": SmartNotificationLanguagePack(
@@ -539,7 +539,7 @@ class SmartNotificationTranslations {
       whisperBody: "আজ রাতে আপনার জন্য অপেক্ষা করছে একটি রোমহর্ষক থ্রিলার।",
       coffeeTitle: "☕ এক কাপ কফি এবং একটি দারুণ গল্প...",
       coffeeBody: "সারাদিনের ক্লান্তি দূর করতে আপনার জন্য বাছাই করা মনমুগ্ধকর গল্পটি পড়ুন।",
-      debateTitle: "💬 Münakaşa-তে তুমুল বিতর্ক! 🔥",
+      debateTitle: "💬 Discussions-তে তুমুল বিতর্ক! 🔥",
       debateBody: "পাঠকরা বিভক্ত: \"ভালোবাসা নাকি আনুগত্য?\" আপনি কী ভাবেন?",
     ),
     "ur": SmartNotificationLanguagePack(
@@ -553,7 +553,7 @@ class SmartNotificationTranslations {
       whisperBody: "آج رات ایک سنسنی خیز کہانی آپ کا انتظار کر رہی ہے۔",
       coffeeTitle: "☕ چائے کا ایک کپ اور ایک شاندار کہانی...",
       coffeeBody: "دن بھر کی تھکن دور کرنے کے لیے خاص طور پر منتخب کی گئی دلکش کہانی پڑھیں۔",
-      debateTitle: "💬 Münakaşa میں گرما گرم بحث! 🔥",
+      debateTitle: "💬 مباحثہ میں گرما گرم بحث! 🔥",
       debateBody: "قارئین تقسیم ہیں: \"محبت یا وفاداری؟\" آپ کا کیا خیال ہے؟",
     ),
     "fa": SmartNotificationLanguagePack(
@@ -567,7 +567,7 @@ class SmartNotificationTranslations {
       whisperBody: "یک داستان هیجان‌انگیز امشب در انتظار شماست.",
       coffeeTitle: "☕ یک فنجان قهوه و یک داستان عالی...",
       coffeeBody: "پس از یک روز طولانی با داستانی جذاب که برای شما انتخاب شده است استراحت کنید.",
-      debateTitle: "💬 بحث داغ در Münakaşa! 🔥",
+      debateTitle: "💬 بحث داغ در بحث ها! 🔥",
       debateBody: "خوانندگان دودل هستند: \"عشق یا وفاداری؟\" نظر شما چیست؟",
     ),
     "uk": SmartNotificationLanguagePack(
@@ -581,7 +581,7 @@ class SmartNotificationTranslations {
       whisperBody: "Захоплюючий трилер чекає на вас сьогодні ввечері.",
       coffeeTitle: "☕ Горнятко кави та чудова історія...",
       coffeeBody: "Відпочиньте після довгого дня із захоплюючою історією, підібраною для вас.",
-      debateTitle: "💬 Гарячі дебати в Münakaşa! 🔥",
+      debateTitle: "💬 Гарячі дебати в Дискусії! 🔥",
       debateBody: "Читачі розділилися: «Кохання чи вірність?» А як думаєте ви?",
     ),
     "my": SmartNotificationLanguagePack(
@@ -595,7 +595,7 @@ class SmartNotificationTranslations {
       whisperBody: "ရင်ခုန်စိတ်လှုပ်ရှားဖွယ် ဇာတ်လမ်းတစ်ပုဒ် ယနေ့ည သင့်ကိုစောင့်ကြိုနေပါသည်။",
       coffeeTitle: "☕ ကော်ဖီတစ်ခွက်နှင့် ကောင်းမွန်သောဇာတ်လမ်းတစ်ပုဒ်...",
       coffeeBody: "ပင်ပန်းသောနေ့တစ်နေ့အပြီးတွင် သင့်အတွက်ရွေးချယ်ထားသော စာအုပ်ဖြင့် အနားယူပါ။",
-      debateTitle: "💬 Münakaşa တွင် အပြင်းအထန်ဆွေးနွေးမှုများ! 🔥",
+      debateTitle: "💬 Discussions ဆွေးနွေးချက်များ တွင် အပြင်းအထန်ဆွေးနွေးမှုများ! 🔥",
       debateBody: "စာဖတ်သူများ သဘောထားကွဲလွဲနေကြသည်: \"အချစ်လား သစ္စာတရားလား?\" သင်ဘယ်လိုထင်လဲ?",
     ),
     "km": SmartNotificationLanguagePack(
@@ -609,7 +609,7 @@ class SmartNotificationTranslations {
       whisperBody: "រឿងរន្ធត់ដ៏រំភើបកំពុងរង់ចាំអ្នកនៅយប់នេះ។",
       coffeeTitle: "☕ កាហ្វេមួយពែង និងរឿងដ៏អស្ចារ្យមួយ...",
       coffeeBody: "សម្រាកបន្ទាប់ពីថ្ងៃដ៏យូរជាមួយនឹងរឿងដ៏ជក់ចិត្តដែលបានជ្រើសរើសសម្រាប់អ្នក។",
-      debateTitle: "💬 ការជជែកដេញដោលគ្នាយ៉ាងក្តៅគគុកនៅ Münakaşa! 🔥",
+      debateTitle: "💬 ការជជែកដេញដោលគ្នាយ៉ាងក្តៅគគុកនៅ ការពិភាក្សា! 🔥",
       debateBody: "អ្នកអានបានបែកចែកជាពីរ: \"សេចក្តីស្រឡាញ់ ឬភាពស្មោះត្រង់?\" តើអ្នកគិតយ៉ាងណាដែរ?",
     ),
     "pa": SmartNotificationLanguagePack(
@@ -623,7 +623,7 @@ class SmartNotificationTranslations {
       whisperBody: "ਇੱਕ ਦਿਲ ਦਹਿਲਾ ਦੇਣ ਵਾਲੀ ਥ੍ਰਿਲਰ ਕਹਾਣੀ ਅੱਜ ਰਾਤ ਤੁਹਾਡੀ ਉਡੀਕ ਕਰ ਰਹੀ ਹੈ।",
       coffeeTitle: "☕ ਕੌਫੀ ਦਾ ਇੱਕ ਕੱਪ ਅਤੇ ਇੱਕ ਸ਼ਾਨਦਾਰ ਕਹਾਣੀ...",
       coffeeBody: "ਦਿਨ ਭਰ ਦੀ ਥਕਾਵਟ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੇ ਲਈ ਚੁਣੀ ਗਈ ਦਿਲਚਸਪ ਕਹਾਣੀ ਨਾਲ ਆਰਾਮ ਕਰੋ।",
-      debateTitle: "💬 Münakaşa ਵਿੱਚ ਗਰਮਾ-ਗਰਮ ਬਹਿਸ! 🔥",
+      debateTitle: "💬 ਚਰਚਾਵਾਂ ਵਿੱਚ ਗਰਮਾ-ਗਰਮ ਬਹਿਸ! 🔥",
       debateBody: "ਪਾਠਕ ਵੰਡੇ ਹੋਏ ਹਨ: \"ਪਿਆਰ ਜਾਂ ਵਫ਼ਾਦਾਰੀ?\" ਤੁਹਾਡਾ ਕੀ ਖਿਆਲ ਹੈ?",
     ),
     "mr": SmartNotificationLanguagePack(
@@ -637,7 +637,7 @@ class SmartNotificationTranslations {
       whisperBody: "एक थरारक कथा आज रात्री तुमची वाट पाहत आहे.",
       coffeeTitle: "☕ कॉफीचा एक कप आणि एक सुंदर कथा...",
       coffeeBody: "दिवसभराच्या कामानंतर तुमच्यासाठी निवडलेल्या उत्कृष्ट कथेचा आनंद घ्या.",
-      debateTitle: "💬 Münakaşa मध्ये रंगलेली चर्चा! 🔥",
+      debateTitle: "💬 चर्चा मध्ये रंगलेली चर्चा! 🔥",
       debateBody: "वाचक द्विधा मनस्थितीत आहेत: \"प्रेम की निष्ठा?\" तुम्हाला काय वाटते?",
     ),
     "te": SmartNotificationLanguagePack(
@@ -651,7 +651,7 @@ class SmartNotificationTranslations {
       whisperBody: "ఒళ్లు గగుర్పొడిచే థ్రిల్లర్ కథ ఈ రాత్రి మీ కోసం వేచి ఉంది.",
       coffeeTitle: "☕ ఒక కప్పు కాఫీ మరియు ఒక గొప్ప కథ...",
       coffeeBody: "మీ కోసం ప్రత్యేకంగా ఎంపిక చేసిన ఆకర్షణీయమైన కథతో రోజంతా ఉన్న అలసటను మరచిపోండి.",
-      debateTitle: "💬 Münakaşa లో వేడి చర్చ! 🔥",
+      debateTitle: "💬 చర్చలు లో వేడి చర్చ! 🔥",
       debateBody: "పాఠకులు విడిపోయారు: \"ప్రేమ లేదా విధేయత?\" మీరేమనుకుంటున్నారు?",
     ),
     "ta": SmartNotificationLanguagePack(
@@ -665,7 +665,7 @@ class SmartNotificationTranslations {
       whisperBody: "பரபரப்பான த்ரில்லர் கதை இன்று இரவு உங்களுக்காகக் காத்திருக்கிறது.",
       coffeeTitle: "☕ ஒரு கப் காபி மற்றும் ஒரு சிறந்த கதை...",
       coffeeBody: "ஒரு நீண்ட நாளுக்குப் பிறகு உங்களுக்காகத் தேர்ந்தெடுக்கப்பட்ட கதையுடன் ஓய்வெடுங்கள்.",
-      debateTitle: "💬 Münakaşa-வில் அனல் பறக்கும் விவாதம்! 🔥",
+      debateTitle: "💬 விவாதங்கள்-வில் அனல் பறக்கும் விவாதம்! 🔥",
       debateBody: "வாசகர்கள் பிளவுபட்டுள்ளனர்: \"அன்பா அல்லது விசுவாசமா?\" உங்கள் கருத்து என்ன?",
     ),
     "gu": SmartNotificationLanguagePack(
@@ -679,7 +679,7 @@ class SmartNotificationTranslations {
       whisperBody: "એક રોમાંચક થ્રિલર વાર્તા આજે રાત્રે તમારી રાહ જોઈ રહી છે.",
       coffeeTitle: "☕ એક કપ કોફી અને એક સરસ વાર્તા...",
       coffeeBody: "દિવસભરના થાક પછી તમારા માટે ખાસ પસંદ કરેલી વાર્તા સાથે આરામ કરો.",
-      debateTitle: "💬 Münakaşa માં ગરમાગરમ ચર્ચા! 🔥",
+      debateTitle: "💬 ચર્ચાઓ માં ગરમાગરમ ચર્ચા! 🔥",
       debateBody: "વાચકો વિભાજિત છે: \"પ્રેમ કે વફાદારી?\" તમારો શું અભિપ્રાય છે?",
     ),
     "kn": SmartNotificationLanguagePack(
@@ -693,7 +693,7 @@ class SmartNotificationTranslations {
       whisperBody: "ರೋಮಾಂಚಕ ಕಥೆಯೊಂದು ಇಂದು ರಾತ್ರಿ ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ.",
       coffeeTitle: "☕ ಒಂದು ಕಪ್ ಕಾಫಿ ಮತ್ತು ಒಂದು ಅದ್ಭುತ ಕಥೆ...",
       coffeeBody: "ದಿನದ ದಣಿವನ್ನು ನಿಮಗಾಗಿ ಆಯ್ಕೆ ಮಾಡಿದ ಆಕರ್ಷಕ ಕಥೆಯೊಂದಿಗೆ ಮರೆಯಿರಿ.",
-      debateTitle: "💬 Münakaşa ದಲ್ಲಿ ಬಿಸಿಬಿಸಿ ಚರ್ಚೆ! 🔥",
+      debateTitle: "💬 ಚರ್ಚೆಗಳು ದಲ್ಲಿ ಬಿಸಿಬಿಸಿ ಚರ್ಚೆ! 🔥",
       debateBody: "ಓದುಗರು ವಿಭಜನೆಗೊಂಡಿದ್ದಾರೆ: \"ಪ್ರೀತಿಯೇ ಅಥವಾ ನಿಷ್ಠೆಯೇ?\" ನಿಮ್ಮ ಅನಿಸಿಕೆಯೇನು?",
     ),
     "ml": SmartNotificationLanguagePack(
@@ -707,7 +707,7 @@ class SmartNotificationTranslations {
       whisperBody: "നിങ്ങളെ മുൾമുനയിൽ നിർത്തുന്ന ഒരു ത്രില്ലർ കഥ ഇന്ന് കാത്തിരിക്കുന്നു.",
       coffeeTitle: "☕ ഒരു കപ്പ് കാപ്പിയും ഒരു നല്ല കഥയും...",
       coffeeBody: "ഒരു നീണ്ട ദിവസത്തിന് ശേഷം നിങ്ങൾക്കായി തിരഞ്ഞെടുത്ത കഥ വായിച്ച് വിശ്രമിക്കൂ.",
-      debateTitle: "💬 Münakaşa-യിൽ ചൂടേറിയ ചർച്ച! 🔥",
+      debateTitle: "💬 ചർച്ചകൾ-യിൽ ചൂടേറിയ ചർച്ച! 🔥",
       debateBody: "വായനക്കാർ വിഭജിക്കപ്പെട്ടിരിക്കുന്നു: \"സ്നേഹമോ വിശ്വസ്തതയോ?\" നിങ്ങളുടെ അഭിപ്രായമെന്ത്?",
     ),
     "sw": SmartNotificationLanguagePack(
@@ -721,7 +721,7 @@ class SmartNotificationTranslations {
       whisperBody: "Hadithi ya kusisimua inakungoja usiku wa leo.",
       coffeeTitle: "☕ Kikombe cha kahawa na hadithi nzuri...",
       coffeeBody: "Pumzika baada ya siku ndefu na hadithi nzuri iliyochaguliwa kwa ajili yako.",
-      debateTitle: "💬 Mjadala mkali katika Münakaşa! 🔥",
+      debateTitle: "💬 Mjadala mkali katika Majadiliano! 🔥",
       debateBody: "Wasomaji wamegawanyika: \"Upendo au uaminifu?\" Una maoni gani?",
     ),
     "ha": SmartNotificationLanguagePack(
@@ -735,7 +735,7 @@ class SmartNotificationTranslations {
       whisperBody: "Wani labari mai ban tsoro da ban sha'awa yana jiran ku a daren yau.",
       coffeeTitle: "☕ Kofin kofi da labari mai daɗi...",
       coffeeBody: "Huta bayan dogon yini tare da labari mai jan hankali da aka zaɓa muku.",
-      debateTitle: "💬 Muhawara mai zafi a Münakaşa! 🔥",
+      debateTitle: "💬 Muhawara mai zafi a Tattaunawa! 🔥",
       debateBody: "Masu karatu sun rabu: \"Soyayya ko aminci?\" Menene ra'ayinku?",
     ),
     "yo": SmartNotificationLanguagePack(
@@ -749,7 +749,7 @@ class SmartNotificationTranslations {
       whisperBody: "Itan moriwu ti o nfa ọkan soke n duro de ọ ni alẹ oni.",
       coffeeTitle: "☕ Ago kọfi kan ati itan nla kan...",
       coffeeBody: "Sinmi lẹhin ọjọ pipẹ pẹlu itan iyanu ti a yan fun ọ.",
-      debateTitle: "💬 Ariyanjiyan gbigbona ni Münakaşa! 🔥",
+      debateTitle: "💬 Ariyanjiyan gbigbona ni Àwọn ìjíròrò! 🔥",
       debateBody: "Awọn oluka pin: \"Ifẹ tabi iṣotitọ?\" Kini ero rẹ?",
     ),
     "am": SmartNotificationLanguagePack(
@@ -763,7 +763,7 @@ class SmartNotificationTranslations {
       whisperBody: "አስደሳች እና ልብ አንጠልጣይ ታሪክ ዛሬ ማታ ይጠብቅዎታል።",
       coffeeTitle: "☕ አንድ ሲኒ ቡና እና ምርጥ ታሪክ...",
       coffeeBody: "ረጅም ቀን ካሳለፉ በኋላ ለእርስዎ በተመረጠ ድንቅ ታሪክ ዘና ይበሉ።",
-      debateTitle: "💬 በMünakaşa ላይ የጦፈ ክርክር! 🔥",
+      debateTitle: "💬 በውይይቶች ላይ የጦፈ ክርክር! 🔥",
       debateBody: "አንባቢዎች ተከፋፍለዋል: \"ፍቅር ወይስ ታማኝነት?\" የእርስዎ አስተያየት ምንድን ነው?",
     ),
     "af": SmartNotificationLanguagePack(
@@ -777,7 +777,7 @@ class SmartNotificationTranslations {
       whisperBody: "'n Naelbytende riller wag vanaand op jou.",
       coffeeTitle: "☕ 'n Koppie koffie en 'n wonderlike storie...",
       coffeeBody: "Ontspan na 'n lang dag met 'n boeiende storie wat spesiaal vir jou gekies is.",
-      debateTitle: "💬 Warm debat in Münakaşa! 🔥",
+      debateTitle: "💬 Warm debat in Discussions! 🔥",
       debateBody: "Lesers is verdeeld: \"Liefde of lojaliteit?\" Wat dink jy?",
     ),
     "sr": SmartNotificationLanguagePack(
@@ -791,7 +791,7 @@ class SmartNotificationTranslations {
       whisperBody: "Узбудљив трилер те чека вечерас.",
       coffeeTitle: "☕ Шољица кафе и добра прича...",
       coffeeBody: "Опусти се после дугог дана уз занимљиву причу одабрану за тебе.",
-      debateTitle: "💬 Бурна дебата у Münakaşa! 🔥",
+      debateTitle: "💬 Бурна дебата у Дискусије! 🔥",
       debateBody: "Читаоци су подељени: „Љубав или оданост?” Шта ти мислиш?",
     ),
     "hr": SmartNotificationLanguagePack(
@@ -805,7 +805,7 @@ class SmartNotificationTranslations {
       whisperBody: "Napeti triler čeka te večeras.",
       coffeeTitle: "☕ Šalica kave i sjajna priča...",
       coffeeBody: "Opusti se nakon dugog dana uz uzbudljivu priču odabranu za tebe.",
-      debateTitle: "💬 Žustra rasprava u Münakaşa! 🔥",
+      debateTitle: "💬 Žustra rasprava u Razgovori! 🔥",
       debateBody: "Čitatelji su podijeljeni: \"Ljubav ili odanost?\" Što ti misliš?",
     ),
     "bs": SmartNotificationLanguagePack(
@@ -819,7 +819,7 @@ class SmartNotificationTranslations {
       whisperBody: "Napeti triler čeka te večeras.",
       coffeeTitle: "☕ Šolja kafe i odlična priča...",
       coffeeBody: "Opusti se nakon napornog dana uz zanimljivu priču odabranu za tebe.",
-      debateTitle: "💬 Žustra rasprava u Münakaşa! 🔥",
+      debateTitle: "💬 Žustra rasprava u Diskusije! 🔥",
       debateBody: "Čitaoci su podijeljeni: \"Ljubav ili odanost?\" Šta ti misliš?",
     ),
     "bg": SmartNotificationLanguagePack(
@@ -833,7 +833,7 @@ class SmartNotificationTranslations {
       whisperBody: "Завладяващ трилър ви очаква тази вечер.",
       coffeeTitle: "☕ Чаша кафе и страхотна история...",
       coffeeBody: "Отпуснете се след дългия ден с пленителна история, избрана за вас.",
-      debateTitle: "💬 Горещ дебат в Münakaşa! 🔥",
+      debateTitle: "💬 Горещ дебат в Дискусии! 🔥",
       debateBody: "Читателите са разделени: „Любов или лоялност?“ Какво мислите вие?",
     ),
     "sq": SmartNotificationLanguagePack(
@@ -847,7 +847,7 @@ class SmartNotificationTranslations {
       whisperBody: "Një triller drithërues po ju pret sonte.",
       coffeeTitle: "☕ Një filxhan kafe dhe një histori e shkëlqyer...",
       coffeeBody: "Relaksohuni pas një dite të gjatë me një histori tërheqëse të zgjedhur për ju.",
-      debateTitle: "💬 Debat i nxehtë në Münakaşa! 🔥",
+      debateTitle: "💬 Debat i nxehtë në Diskutimet! 🔥",
       debateBody: "Lexuesit janë të ndarë: \"Dashuri apo besnikëri?\" Çfarë mendoni ju?",
     ),
     "sk": SmartNotificationLanguagePack(
@@ -861,7 +861,7 @@ class SmartNotificationTranslations {
       whisperBody: "Mrazivý thriller vás čaká dnes večer.",
       coffeeTitle: "☕ Šálka kávy a skvelý príbeh...",
       coffeeBody: "Oddýchnite si po dlhom dni pri pútavom príbehu vybranom pre vás.",
-      debateTitle: "💬 Horúca debata v Münakaşa! 🔥",
+      debateTitle: "💬 Horúca debata v Diskusia! 🔥",
       debateBody: "Čitatelia sú rozdelení: \"Láska alebo vernosť?\" Čo si myslíte vy?",
     ),
     "sl": SmartNotificationLanguagePack(
@@ -875,7 +875,7 @@ class SmartNotificationTranslations {
       whisperBody: "Napet triler vas čaka nocoj.",
       coffeeTitle: "☕ Skodelica kave in čudovita zgodba...",
       coffeeBody: "Sprostite se po dolgem dnevu z očarljivo zgodbo, izbrano prav za vas.",
-      debateTitle: "💬 Vroča razprava v Münakaşa! 🔥",
+      debateTitle: "💬 Vroča razprava v Razprave! 🔥",
       debateBody: "Bralci so razdeljeni: \"Ljubezen ali zvestoba?\" Kaj menite vi?",
     ),
   };

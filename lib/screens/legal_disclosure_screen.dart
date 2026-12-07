@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import '../theme/mobile_folio_theme.dart';
+import '../utils/codex_links.dart';
 import '../widgets/mobile/folio_bento.dart';
 import '../widgets/mobile/folio_buttons.dart';
 
@@ -324,6 +325,38 @@ class LegalDisclosureScreen extends StatelessWidget {
             backgroundColor: t.surfaceCard,
             textColor: t.inkMuted,
             borderColor: t.borderSubtle,
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FolioTactileButton(
+                label: l10n.privacyPolicyTitle,
+                leadingIcon: Icons.open_in_new_rounded,
+                variant: FolioButtonVariant.outlineHairline,
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () => CodexLinks.openExternal(CodexLinks.privacyUrl),
+              ),
+              FolioTactileButton(
+                label: l10n.termsOfUseTitle,
+                leadingIcon: Icons.open_in_new_rounded,
+                variant: FolioButtonVariant.outlineHairline,
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () => CodexLinks.openExternal(CodexLinks.termsUrl),
+              ),
+              FolioTactileButton(
+                label: CodexLinks.domain,
+                leadingIcon: Icons.language_rounded,
+                variant: FolioButtonVariant.primaryCoral,
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                onPressed: () => CodexLinks.openExternal(CodexLinks.baseUrl),
+              ),
+            ],
           ),
         ],
       ),

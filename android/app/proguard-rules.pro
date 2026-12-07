@@ -71,16 +71,9 @@
 -keep class com.cloudwebrtc.webrtc.** { *; }
 -dontwarn org.webrtc.**
 
-# MediaPipe GenAI / LLM Inference (JNI + protobuf)
--keep class com.google.mediapipe.** { *; }
--dontwarn com.google.mediapipe.**
--dontwarn com.google.protobuf.**
-
 # Image Cropper / UCrop
 -dontwarn com.yalantis.ucrop.**
 
 # Eksik opsiyonel bağımlılık uyarıları
--dontwarn okhttp3.**
--dontwarn okio.**
 -dontwarn kotlinx.coroutines.**
 -dontwarn kotlin.**

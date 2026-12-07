@@ -19,6 +19,7 @@ import {
 } from "firebase/firestore";
 import { BookOpen, Plus, Users, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useI18n } from "@/components/LocaleProvider";
 import { db } from "@/lib/firebase-client";
 
 interface BookClub {
@@ -36,6 +37,7 @@ interface BookClub {
 export default function BookClubsPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useI18n();
   const [tab, setTab] = useState<"all" | "mine">("all");
   const [clubs, setClubs] = useState<BookClub[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ export default function BookClubsPage() {
           const data = d.data();
           return {
             id: d.id,
-            name: String(data.name || "Kitap Kulübü"),
+            name: String(data.name || t("kitapKulubu", "Book Club")),
             description: String(data.description || ""),
             storyId: String(data.storyId || ""),
             storyTitle: String(data.storyTitle || ""),
@@ -148,10 +150,17 @@ export default function BookClubsPage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div className="folio-bento p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="folio-badge folio-badge-petrol">TOPLULUK</span>
-          <h1 className="folio-display text-3xl font-bold">Kitap Kulüpleri</h1>
+          <span className="folio-badge folio-badge-petrol uppercase">
+            {t("webCommunityUpper", "COMMUNITY")}
+          </span>
+          <h1 className="folio-display text-3xl font-bold">
+            {t("webBookClubs", "Book Clubs")}
+          </h1>
           <p className="text-sm text-ink-secondary">
-            Okurlarla birlikte haftanın kitabını seç, kulüplere katıl ve birlikte oku.
+            {t(
+              "webClubsSubtitle",
+              "Pick the book of the week, join clubs and read together with other readers."
+            )}
           </p>
         </div>
 
@@ -163,7 +172,7 @@ export default function BookClubsPage() {
               tab === "all" ? "folio-btn-coral" : "folio-btn-outline"
             }`}
           >
-            Kulüpleri Keşfet
+            {t("webDiscoverClubs", "Discover Clubs")}
           </button>
           <button
             type="button"
@@ -172,7 +181,7 @@ export default function BookClubsPage() {
               tab === "mine" ? "folio-btn-coral" : "folio-btn-outline"
             }`}
           >
-            Üye Olduklarım
+            {t("webJoinedClubs", "Joined Clubs")}
           </button>
           <button
             type="button"
@@ -186,7 +195,7 @@ export default function BookClubsPage() {
             className="folio-btn folio-btn-contrast !py-2 !px-4 !text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Kulüp Kur</span>
+            <span>{t("webCreateClub", "Create Club")}</span>
           </button>
         </div>
       </div>
@@ -199,7 +208,7 @@ export default function BookClubsPage() {
         </div>
       ) : visible.length === 0 ? (
         <div className="folio-bento p-12 text-center text-sm text-ink-muted">
-          Henüz kulüp bulunmuyor. İlk kitap kulübünü kurabilirsin!
+          {t("webNoClubsYet", "No clubs found yet. Be the first to create a book club!")}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -209,15 +218,20 @@ export default function BookClubsPage() {
               <div key={club.id} className="folio-bento p-5 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="folio-badge folio-badge-coral">
-                      HAFTA {club.currentWeek}
+                    <span className="folio-badge folio-badge-coral uppercase">
+                      {t("webWeekNumberUpper", "WEEK {week}", { week: club.currentWeek })}
                     </span>
                     <span className="folio-mono text-xs text-ink-muted inline-flex items-center gap-1">
                       <Users className="h-3.5 w-3.5" />
                       {club.members.length}
                     </span>
                   </div>
-                  <h2 className="folio-display text-lg font-bold">{club.name}</h2>
+                  <Link
+                    href={`/clubs/${club.id}`}
+                    className="folio-display text-lg font-bold hover:text-coral transition-colors block"
+                  >
+                    {club.name}
+                  </Link>
                   {club.description && (
                     <p className="text-sm text-ink-secondary line-clamp-3">
                       {club.description}
@@ -234,15 +248,25 @@ export default function BookClubsPage() {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleJoin(club)}
-                  className={`folio-btn w-full !py-2 !text-xs ${
-                    joined ? "folio-btn-outline" : "folio-btn-coral"
-                  }`}
-                >
-                  {joined ? "Kulüpten Ayrıl" : "Kulübe Katıl"}
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/clubs/${club.id}`}
+                    className="folio-btn folio-btn-outline !py-2 !px-3 !text-xs text-center"
+                  >
+                    {t("webOpenClubRoom", "Club Room")}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => toggleJoin(club)}
+                    className={`folio-btn !py-2 !px-3 !text-xs cursor-pointer ${
+                      joined ? "folio-btn-outline" : "folio-btn-coral"
+                    }`}
+                  >
+                    {joined
+                      ? t("webLeaveClub", "Leave")
+                      : t("webJoinClub", "Join")}
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -253,7 +277,9 @@ export default function BookClubsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <form onSubmit={handleCreate} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">Yeni Kitap Kulübü Kur</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("webCreateNewClubTitle", "Create New Book Club")}
+              </h3>
               <button type="button" onClick={() => setCreateOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -263,14 +289,14 @@ export default function BookClubsPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Kulüp adı"
+              placeholder={t("webClubNameHint", "Club name")}
               className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
             />
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Kulüp amacı ve okuma planı..."
+              placeholder={t("webClubGoalHint", "Club purpose & reading plan...")}
               className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <select
@@ -278,7 +304,9 @@ export default function BookClubsPage() {
               onChange={(e) => setSelectedStoryId(e.target.value)}
               className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
             >
-              <option value="">Haftanın Kitabını Seç (Opsiyonel)</option>
+              <option value="">
+                {t("webSelectBookOfWeekOptional", "Select Book of the Week (Optional)")}
+              </option>
               {stories.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.title}
@@ -287,10 +315,10 @@ export default function BookClubsPage() {
             </select>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setCreateOpen(false)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" className="folio-btn folio-btn-coral">
-                Oluştur
+                {t("create", "Create")}
               </button>
             </div>
           </form>

@@ -34,6 +34,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { SafeImg } from "@/components/SafeImg";
 import { useI18n } from "@/components/LocaleProvider";
 import { db } from "@/lib/firebase-client";
+import { resolveIntlLocale } from "@/lib/i18n/helpers";
 import { uploadCompressedWebImage } from "@/lib/image-compression";
 
 interface ChatSummaryItem {
@@ -64,7 +65,7 @@ interface MessageDoc {
 
 export default function MessagesPage() {
   const { user, profile, loading } = useAuth();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   const [mode, setMode] = useState<"dm" | "channels">("dm");
   const [chats, setChats] = useState<ChatSummaryItem[]>([]);
@@ -109,12 +110,12 @@ export default function MessagesPage() {
               ? data.participants.map(String)
               : [];
             const otherId = parts.find((p) => p !== user.uid) || user.uid;
-            let otherName = "Kullanıcı";
+            let otherName = "";
             let otherPic = "";
             try {
               const uSnap = await getDoc(doc(db, "users", otherId));
               if (uSnap.exists()) {
-                otherName = String(uSnap.data().name || uSnap.data().username || "Kullanıcı");
+                otherName = String(uSnap.data().name || uSnap.data().username || "");
                 otherPic = String(uSnap.data().profilePic || "");
               }
             } catch {}
@@ -137,7 +138,7 @@ export default function MessagesPage() {
         setChannels(
           snap.docs.map((d) => ({
             id: d.id,
-            name: String(d.data().name || "Kanal"),
+            name: String(d.data().name || ""),
             description: String(d.data().description || ""),
             imageUrl: String(d.data().imageUrl || ""),
             membersCount: Number(d.data().membersCount || 1),
@@ -176,12 +177,12 @@ export default function MessagesPage() {
                 senderId: String(d.data().senderId || ""),
                 senderName:
                   d.data().senderId === user.uid
-                    ? profile?.name || "Sen"
+                    ? profile?.name || ""
                     : activeChat.otherName,
                 content: String(d.data().content || ""),
                 type: String(d.data().type || "text"),
                 timestamp: d.data().timestamp?.toDate?.()
-                  ? d.data().timestamp.toDate().toLocaleTimeString([], {
+                  ? d.data().timestamp.toDate().toLocaleTimeString(resolveIntlLocale(locale), {
                       hour: "2-digit",
                       minute: "2-digit",
                     })
@@ -205,11 +206,11 @@ export default function MessagesPage() {
             snap.docs.map((d) => ({
               id: d.id,
               senderId: String(d.data().senderId || ""),
-              senderName: String(d.data().senderName || "Üye"),
+              senderName: String(d.data().senderName || ""),
               content: String(d.data().content || ""),
               type: String(d.data().type || "text"),
               timestamp: d.data().timestamp?.toDate?.()
-                ? d.data().timestamp.toDate().toLocaleTimeString([], {
+                ? d.data().timestamp.toDate().toLocaleTimeString(resolveIntlLocale(locale), {
                     hour: "2-digit",
                     minute: "2-digit",
                   })
@@ -220,7 +221,7 @@ export default function MessagesPage() {
         }
       );
     }
-  }, [user, mode, activeChat, activeChannel, profile?.name]);
+  }, [user, mode, activeChat, activeChannel, profile?.name, locale]);
 
   const handleSearchUsers = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -241,7 +242,7 @@ export default function MessagesPage() {
         .filter((d) => d.id !== user?.uid)
         .map((d) => ({
           uid: d.id,
-          name: String(d.data().name || d.data().username || "Kullanıcı"),
+          name: String(d.data().name || d.data().username || ""),
           profilePic: String(d.data().profilePic || ""),
         }))
     );
@@ -306,7 +307,7 @@ export default function MessagesPage() {
           isDeleted: false,
         });
         await updateDoc(doc(db, "chats", activeChat.chatId), {
-          lastMessage: overrideType === "image" ? "📷 Fotoğraf" : text,
+          lastMessage: overrideType === "image" ? `📷 ${t("webPhotoLabel", "Photo")}` : text,
           lastMessageTimestamp: serverTimestamp(),
           lastSenderId: user.uid,
         });
@@ -316,7 +317,7 @@ export default function MessagesPage() {
         }
         await addDoc(collection(db, "channels", activeChannel.id, "messages"), {
           senderId: user.uid,
-          senderName: profile?.name || user.displayName || "Üye",
+          senderName: profile?.name || user.displayName || t("webMemberDefault", "Member"),
           senderImage: profile?.profilePic || user.photoURL || "",
           content: text,
           type: overrideType,
@@ -412,10 +413,13 @@ export default function MessagesPage() {
             {t("messages", "Mesajlar & Kanallar")}
           </h1>
           <p className="text-sm text-ink-secondary">
-            Okurlarla ve yazarlarla mesajlaşmak, kanallara katılmak için giriş yap.
+            {t(
+              "webMessagesLoginPrompt",
+              "Sign in to chat with readers and writers and join channels."
+            )}
           </p>
           <Link href="/login?next=%2Fmessages" className="folio-btn folio-btn-coral">
-            {t("login", "Giriş Yap")}
+            {t("login", "Login")}
           </Link>
         </div>
       </div>
@@ -437,7 +441,7 @@ export default function MessagesPage() {
                 }`}
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>Direkt</span>
+                <span>{t("webDirectTab", "Direct")}</span>
               </button>
               <button
                 type="button"
@@ -447,7 +451,7 @@ export default function MessagesPage() {
                 }`}
               >
                 <Hash className="h-3.5 w-3.5" />
-                <span>Kanallar</span>
+                <span>{t("channels", "Channels")}</span>
               </button>
             </div>
 
@@ -458,7 +462,7 @@ export default function MessagesPage() {
                   type="search"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  placeholder="Kullanıcı ara & yaz..."
+                  placeholder={t("webSearchUserHint", "Search & message user...")}
                   className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas pl-9 pr-3 text-xs"
                 />
               </form>
@@ -469,7 +473,7 @@ export default function MessagesPage() {
                 className="folio-btn folio-btn-contrast w-full !py-2 !text-xs"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Yeni Kanal Oluştur</span>
+                <span>{t("createChannel", "Create New Channel")}</span>
               </button>
             )}
           </div>
@@ -485,12 +489,14 @@ export default function MessagesPage() {
                     className="w-full p-3 flex items-center gap-3 text-left bg-[var(--signal-coral)]/5 hover:bg-elevated cursor-pointer"
                   >
                     <UserIcon className="h-5 w-5 text-coral shrink-0" />
-                    <div className="text-xs font-bold">{u.name} (Sohbet Başlat)</div>
+                    <div className="text-xs font-bold">
+                      {u.name || t("webUserDefault", "User")} ({t("webStartChatAction", "Start Chat")})
+                    </div>
                   </button>
                 ))}
                 {chats.length === 0 ? (
                   <p className="p-6 text-center text-xs text-ink-muted">
-                    {t("noMessagesYet", "Henüz sohbetin yok.")}
+                    {t("noMessagesYet", "No messages yet.")}
                   </p>
                 ) : (
                   chats.map((c) => (
@@ -513,9 +519,11 @@ export default function MessagesPage() {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-bold truncate">{c.otherName}</div>
+                        <div className="text-sm font-bold truncate">
+                          {c.otherName || t("webUserDefault", "User")}
+                        </div>
                         <div className="text-xs text-ink-muted truncate">
-                          {c.lastMessage || "Sohbete başla..."}
+                          {c.lastMessage || t("webStartConversationHint", "Start chatting...")}
                         </div>
                       </div>
                     </button>
@@ -523,7 +531,9 @@ export default function MessagesPage() {
                 )}
               </>
             ) : channels.length === 0 ? (
-              <p className="p-6 text-center text-xs text-ink-muted">Henüz kanal yok.</p>
+              <p className="p-6 text-center text-xs text-ink-muted">
+                {t("noChannels", "No channels yet.")}
+              </p>
             ) : (
               channels.map((ch) => (
                 <button
@@ -539,13 +549,15 @@ export default function MessagesPage() {
                   <div className="h-10 w-10 rounded-[10px] border border-border-subtle bg-elevated overflow-hidden shrink-0 flex items-center justify-center">
                     <SafeImg
                       src={ch.imageUrl}
-                      alt={ch.name}
+                      alt={ch.name || t("webChannelDefault", "Channel")}
                       className="h-full w-full object-cover"
                       fallback={<Hash className="h-4 w-4 text-coral" />}
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-bold truncate">{ch.name}</div>
+                    <div className="text-sm font-bold truncate">
+                      {ch.name || t("webChannelDefault", "Channel")}
+                    </div>
                     <div className="folio-mono text-[11px] text-ink-muted flex items-center gap-1">
                       <Users className="h-3 w-3" /> {ch.membersCount}
                     </div>
@@ -563,7 +575,9 @@ export default function MessagesPage() {
               <div className="p-4 border-b border-border-subtle flex items-center justify-between">
                 <div>
                   <h2 className="folio-display text-lg font-bold">
-                    {mode === "dm" ? activeChat?.otherName : `# ${activeChannel?.name}`}
+                    {mode === "dm"
+                      ? activeChat?.otherName || t("webUserDefault", "User")
+                      : `# ${activeChannel?.name || t("webChannelDefault", "Channel")}`}
                   </h2>
                   {mode === "channels" && activeChannel?.description && (
                     <p className="text-xs text-ink-secondary">{activeChannel.description}</p>
@@ -578,7 +592,7 @@ export default function MessagesPage() {
                       onClick={() => joinChannel(activeChannel)}
                       className="folio-btn folio-btn-coral !py-1.5 !px-3 !text-xs"
                     >
-                      Kanala Katıl
+                      {t("joinChannel", "Join Channel")}
                     </button>
                   )}
               </div>
@@ -592,7 +606,11 @@ export default function MessagesPage() {
                       className={`flex flex-col ${mine ? "items-end" : "items-start"}`}
                     >
                       <div className="text-[11px] text-ink-muted mb-0.5 px-1">
-                        {m.senderName} · {m.timestamp}
+                        {m.senderName ||
+                          (m.senderId === user?.uid
+                            ? t("webYouLabel", "You")
+                            : t("webMemberDefault", "Member"))}{" "}
+                        · {m.timestamp}
                       </div>
                       <div
                         className={`max-w-[75%] rounded-[16px] px-4 py-2.5 text-sm ${
@@ -604,10 +622,12 @@ export default function MessagesPage() {
                         {m.type === "image" ? (
                           <SafeImg
                             src={m.content}
-                            alt="Görsel"
+                            alt={t("webImageAlt", "Image")}
                             className="max-h-64 rounded-[10px]"
                             fallback={
-                              <span className="text-xs opacity-70">Görsel yüklenemedi</span>
+                              <span className="text-xs opacity-70">
+                                {t("webImageLoadError", "Image failed to load")}
+                              </span>
                             }
                           />
                         ) : (
@@ -637,7 +657,7 @@ export default function MessagesPage() {
                   type="text"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={t("writeMessage", "Mesajını yaz...")}
+                  placeholder={t("writeMessage", "Write message...")}
                   className="h-10 flex-1 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm focus:border-coral focus:outline-none"
                 />
                 <button
@@ -653,7 +673,7 @@ export default function MessagesPage() {
             <div className="flex-1 flex flex-col items-center justify-center p-10 text-center text-ink-muted space-y-2">
               <MessageCircle className="h-10 w-10 text-coral opacity-60" />
               <p className="font-semibold text-sm">
-                Sol listeden bir sohbet veya kanal seç.
+                {t("webSelectChatOrChannel", "Select a chat or channel from the left list.")}
               </p>
             </div>
           )}
@@ -664,7 +684,9 @@ export default function MessagesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <form onSubmit={handleCreateChannel} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">Yeni Topluluk Kanalı</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("createChannelTitle", "New Community Channel")}
+              </h3>
               <button type="button" onClick={() => setCreateChOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -674,19 +696,23 @@ export default function MessagesPage() {
               required
               value={chName}
               onChange={(e) => setChName(e.target.value)}
-              placeholder="Kanal adı"
+              placeholder={t("channelName", "Channel name")}
               className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
             />
             <textarea
               rows={3}
               value={chDesc}
               onChange={(e) => setChDesc(e.target.value)}
-              placeholder="Açıklama..."
+              placeholder={t("channelDesc", "Description...")}
               className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
             />
             <label className="folio-btn folio-btn-outline w-full cursor-pointer">
               <ImageIcon className="h-4 w-4" />
-              <span>{chImgFile ? "Kanal Görseli Seçildi" : "Kanal Resmi Yükle"}</span>
+              <span>
+                {chImgFile
+                  ? t("webChannelImageSelected", "Channel Image Selected")
+                  : t("webUploadChannelImage", "Upload Channel Image")}
+              </span>
               <input
                 type="file"
                 accept="image/*"
@@ -696,10 +722,10 @@ export default function MessagesPage() {
             </label>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setCreateChOpen(false)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" className="folio-btn folio-btn-coral">
-                Oluştur
+                {t("create", "Create")}
               </button>
             </div>
           </form>

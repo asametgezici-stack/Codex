@@ -13,23 +13,18 @@ import {
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import {
+  ArrowLeft,
   Award,
-  BookOpen,
-  Clock,
-  Compass,
+  Check,
   Crown,
   Gift,
   HelpCircle,
-  MapPin,
-  MessageCircle,
   RotateCcw,
-  Send,
-  Shield,
-  Sparkles,
-  Users,
+  Share2,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
 import { db, functions } from "@/lib/firebase-client";
 
@@ -79,6 +74,7 @@ export function StoryExtrasPanel({
 }: Props) {
   const router = useRouter();
   const { user, profile } = useAuth();
+  const { t } = useI18n();
 
   // Patronage & Tip
   const [patrons, setPatrons] = useState<PatronItem[]>([]);
@@ -97,36 +93,22 @@ export function StoryExtrasPanel({
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizStep, setQuizStep] = useState(0);
+  const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
   const [quizScores, setQuizScores] = useState<Record<string, number>>({});
   const [quizResult, setQuizResult] = useState<QuizCharacter | null>(null);
+  const [quizCopied, setQuizCopied] = useState(false);
 
-  // Story World & Character Chat
+  // Story World characters (used to enrich Quiz outcome portraits)
   const [worldChars, setWorldChars] = useState<WorldCharacter[]>([]);
-  const [glossary, setGlossary] = useState<Array<{ id: string; term: string; definition: string }>>([]);
-  const [timeline, setTimeline] = useState<Array<{ id: string; title: string; date: string; description: string }>>([]);
-  const [factions, setFactions] = useState<Array<{ id: string; name: string; motto: string; description: string }>>([]);
-  const [mapPins, setMapPins] = useState<Array<{ id: string; title: string; description: string }>>([]);
-  const [worldTab, setWorldTab] = useState<"characters" | "glossary" | "timeline" | "factions" | "map">("characters");
-
-  // Character RP Chat
-  const [chatChar, setChatChar] = useState<WorldCharacter | null>(null);
-  const [chatMessages, setChatMessages] = useState<Array<{ from: "user" | "char"; text: string }>>([]);
-  const [chatInput, setChatInput] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([
       getDoc(doc(db, "stories", storyId)),
       getDocs(query(collection(db, "stories", storyId, "patrons"), orderBy("coins", "desc"), limit(12))),
-      getDocs(query(collection(db, "stories", storyId, "characters"), limit(20))),
-      getDocs(query(collection(db, "stories", storyId, "glossary"), limit(25))),
-      getDocs(query(collection(db, "stories", storyId, "timeline"), orderBy("order"), limit(25))).catch(() =>
-        getDocs(query(collection(db, "stories", storyId, "timeline"), limit(25)))
-      ),
-      getDocs(query(collection(db, "stories", storyId, "factions"), limit(20))),
-      getDocs(query(collection(db, "stories", storyId, "map_pins"), limit(20))),
+      getDocs(query(collection(db, "stories", storyId, "characters"), limit(40))),
     ])
-      .then(([sSnap, pSnap, cSnap, gSnap, tSnap, fSnap, mSnap]) => {
+      .then(async ([sSnap, pSnap, cSnap]) => {
         if (cancelled) return;
         const sData = sSnap.data() || {};
         setPatronPool(Number(sData.patronagePool || 0));
@@ -134,26 +116,33 @@ export function StoryExtrasPanel({
         const rawQuiz = sData.characterQuiz as Record<string, unknown> | undefined;
         if (rawQuiz && rawQuiz.enabled === true) {
           setQuizEnabled(true);
-          if (Array.isArray(rawQuiz.characters)) {
-            setQuizChars(
-              rawQuiz.characters.map((c: Record<string, unknown>, idx: number) => ({
+          const parsedChars: QuizCharacter[] = Array.isArray(rawQuiz.characters)
+            ? rawQuiz.characters.map((c: Record<string, unknown>, idx: number) => ({
                 id: String(c.id || `char_${idx}`),
-                name: String(c.name || "Karakter"),
+                name: String(c.name || t("character", "Character")),
                 role: c.role ? String(c.role) : "",
                 description: c.description ? String(c.description) : "",
                 imageUrl: c.imageUrl ? String(c.imageUrl) : "",
               }))
-            );
-          }
+            : [];
+          setQuizChars(parsedChars);
           if (Array.isArray(rawQuiz.questions)) {
             setQuizQuestions(
               rawQuiz.questions.map((q: Record<string, unknown>) => ({
                 stem: String(q.stem || q.question || ""),
                 options: Array.isArray(q.options)
-                  ? q.options.map((o: Record<string, unknown>) => ({
-                      text: String(o.text || ""),
-                      characterId: String(o.characterId || ""),
-                    }))
+                  ? q.options.map((o: Record<string, unknown>) => {
+                      const rawCid = String(o.characterId || "");
+                      const byName = o.characterName
+                        ? parsedChars.find(
+                            (pc) => pc.name.toLowerCase() === String(o.characterName).toLowerCase()
+                          )?.id
+                        : undefined;
+                      return {
+                        text: String(o.text || ""),
+                        characterId: rawCid || byName || String(o.characterName || ""),
+                      };
+                    })
                   : [],
               }))
             );
@@ -163,7 +152,7 @@ export function StoryExtrasPanel({
         setPatrons(
           pSnap.docs.map((d) => ({
             id: d.id,
-            userName: String(d.data().userName || "Destekçi"),
+            userName: String(d.data().userName || t("supporter", "Supporter")),
             userAvatar: String(d.data().userAvatar || ""),
             tier: String(d.data().tier || "silver"),
             coins: Number(d.data().coins || 0),
@@ -172,40 +161,10 @@ export function StoryExtrasPanel({
         setWorldChars(
           cSnap.docs.map((d) => ({
             id: d.id,
-            name: String(d.data().name || "Karakter"),
+            name: String(d.data().name || t("character", "Character")),
             role: String(d.data().role || ""),
             description: String(d.data().description || d.data().bio || ""),
             imageUrl: String(d.data().imageUrl || ""),
-          }))
-        );
-        setGlossary(
-          gSnap.docs.map((d) => ({
-            id: d.id,
-            term: String(d.data().term || ""),
-            definition: String(d.data().definition || ""),
-          }))
-        );
-        setTimeline(
-          tSnap.docs.map((d) => ({
-            id: d.id,
-            title: String(d.data().title || ""),
-            date: String(d.data().date || ""),
-            description: String(d.data().description || ""),
-          }))
-        );
-        setFactions(
-          fSnap.docs.map((d) => ({
-            id: d.id,
-            name: String(d.data().name || ""),
-            motto: String(d.data().motto || ""),
-            description: String(d.data().description || ""),
-          }))
-        );
-        setMapPins(
-          mSnap.docs.map((d) => ({
-            id: d.id,
-            title: String(d.data().title || ""),
-            description: String(d.data().description || ""),
           }))
         );
       })
@@ -239,8 +198,11 @@ export function StoryExtrasPanel({
       if (!res.data.success) {
         setStatusBanner(
           res.data.error === "INSUFFICIENT_FUNDS"
-            ? "Yetersiz Codex Coin bakiyesi. Mobil uygulamadan Coin yükleyebilirsin."
-            : "Destek işlemi tamamlanamadı."
+            ? t(
+                "webInsufficientCoinsTopUp",
+                "Insufficient Codex Coin balance. You can add Coins from the store or app."
+              )
+            : t("angelInvestorFailed", "Support action could not be completed.")
         );
         return;
       }
@@ -249,7 +211,7 @@ export function StoryExtrasPanel({
         const existingIdx = prev.findIndex((p) => p.id === user.uid);
         const updated: PatronItem = {
           id: user.uid,
-          userName: profile?.name || user.displayName || "Destekçi",
+          userName: profile?.name || user.displayName || t("supporter", "Supporter"),
           userAvatar: profile?.profilePic || user.photoURL || "",
           tier: selectedTier,
           coins: (existingIdx >= 0 ? prev[existingIdx].coins : 0) + tierCoins,
@@ -262,9 +224,13 @@ export function StoryExtrasPanel({
         return [updated, ...prev];
       });
       setPatronModalOpen(false);
-      setStatusBanner(`"${storyTitle}" için destekçi rozetin eklendi!`);
+      setStatusBanner(
+        t("angelInvestorSuccess", "Congratulations! You became an Angel Investor of {title}!", {
+          title: storyTitle,
+        })
+      );
     } catch {
-      setStatusBanner("Destek gönderilirken bir hata oluştu.");
+      setStatusBanner(t("angelInvestorFailed", "An error occurred while sending support."));
     } finally {
       setPatronLoading(false);
     }
@@ -288,20 +254,25 @@ export function StoryExtrasPanel({
         authorId,
         amount: tipAmount,
         storyTitle,
-        chapterTitle: "Hikaye Desteği",
+        chapterTitle: t("storySupport", "Story Support"),
       });
       if (!res.data.success) {
         setStatusBanner(
           res.data.error === "INSUFFICIENT_FUNDS"
-            ? "Yetersiz Codex Coin bakiyesi."
-            : "Bahşiş gönderilemedi."
+            ? t("yetersizBakiyeHata", "Insufficient balance.")
+            : t("tipFailed", "Tip could not be sent.")
         );
         return;
       }
       setTipModalOpen(false);
-      setStatusBanner(`${authorName} yazarına ${tipAmount} Coin bahşiş gönderildi!`);
+      setStatusBanner(
+        t("webTipSentAuthor", "Sent {amount} Coin tip to {author}!", {
+          author: authorName,
+          amount: tipAmount,
+        })
+      );
     } catch {
-      setStatusBanner("Bahşiş gönderilirken hata oluştu.");
+      setStatusBanner(t("tipFailed", "Tip could not be sent."));
     } finally {
       setTipSending(false);
     }
@@ -309,16 +280,35 @@ export function StoryExtrasPanel({
 
   const startQuiz = () => {
     setQuizStep(0);
+    setQuizAnswers([]);
     setQuizScores({});
     setQuizResult(null);
+    setQuizCopied(false);
     setQuizOpen(true);
   };
 
-  const answerQuiz = (characterId: string) => {
-    const nextScores = {
-      ...quizScores,
-      [characterId]: (quizScores[characterId] || 0) + 1,
+  const enrichCharacter = (char: QuizCharacter): QuizCharacter => {
+    const worldMatch = worldChars.find(
+      (wc) =>
+        wc.id === char.id ||
+        wc.name.trim().toLowerCase() === char.name.trim().toLowerCase()
+    );
+    if (!worldMatch) return char;
+    return {
+      ...char,
+      imageUrl: char.imageUrl || worldMatch.imageUrl,
+      role: char.role || worldMatch.role,
+      description: char.description || worldMatch.description,
     };
+  };
+
+  const answerQuiz = (characterId: string) => {
+    const nextAnswers = [...quizAnswers.slice(0, quizStep), characterId];
+    setQuizAnswers(nextAnswers);
+    const nextScores: Record<string, number> = {};
+    for (const cid of nextAnswers) {
+      nextScores[cid] = (nextScores[cid] || 0) + 1;
+    }
     setQuizScores(nextScores);
     if (quizStep + 1 < quizQuestions.length) {
       setQuizStep(quizStep + 1);
@@ -332,58 +322,38 @@ export function StoryExtrasPanel({
         bestId = cid;
       }
     }
-    const found =
+    const rawFound =
       quizChars.find((c) => c.id === bestId) || quizChars[0] || {
         id: bestId,
-        name: "Gizemli Kahraman",
+        name: t("quizMysteriousCharacter", "Mysterious Character"),
         description: storySummary,
       };
-    setQuizResult(found);
+    setQuizResult(enrichCharacter(rawFound));
   };
 
-  const openCharacterChat = (c: WorldCharacter) => {
-    setChatChar(c);
-    setChatMessages([
-      {
-        from: "char",
-        text: `Merhaba! Ben ${c.name}${c.role ? ` (${c.role})` : ""}. "${storyTitle}" dünyası hakkında bana ne sormak istersin?`,
-      },
-    ]);
-    setChatInput("");
+  const handlePrevQuizStep = () => {
+    if (quizStep > 0) setQuizStep((s) => s - 1);
   };
 
-  const sendCharacterMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chatChar || !chatInput.trim()) return;
-    const msg = chatInput.trim();
-    const lower = msg.toLowerCase();
-    let reply = "";
-    if (lower.includes("kim") || lower.includes("rol") || lower.includes("sen")) {
-      reply = `${chatChar.name} olarak bu hikayedeki yerim: ${chatChar.role || "hikayenin kilit karakterlerinden biri"}. ${chatChar.description || storySummary.slice(0, 140)}`;
-    } else if (lower.includes("hikaye") || lower.includes("dünya") || lower.includes("ne oldu")) {
-      reply = `"${storyTitle}" evreninde her seçim önemlidir. ${storySummary.slice(0, 180) || "Bölümleri okudukça sırlar açığa çıkacak."}`;
-    } else {
-      const loreHit = glossary.find(
-        (g) => lower.includes(g.term.toLowerCase()) || g.definition.toLowerCase().includes(lower)
-      );
-      reply = loreHit
-        ? `${loreHit.term} hakkında bildiğim şu: ${loreHit.definition}`
-        : `${chatChar.description ? `${chatChar.description.slice(0, 130)} ` : ""}Bu soruyu yanıtlamak için hikayenin derinliklerine biraz daha bakmak gerekir — bölümlerde ipuçları saklı!`;
-    }
-    setChatMessages((prev) => [
-      ...prev,
-      { from: "user", text: msg },
-      { from: "char", text: reply },
-    ]);
-    setChatInput("");
+  const handleShareQuizResult = async () => {
+    if (!quizResult) return;
+    const shareText = `${t(
+      "quizShareResultWithStory",
+      'I got {character} in the "{story}" character quiz! Which character are you?',
+      { character: quizResult.name, story: storyTitle }
+    )} https://codexstories.com/story/${storyId}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: storyTitle, text: shareText });
+        return;
+      }
+    } catch {}
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setQuizCopied(true);
+      setTimeout(() => setQuizCopied(false), 2200);
+    } catch {}
   };
-
-  const hasWorldContent =
-    worldChars.length > 0 ||
-    glossary.length > 0 ||
-    timeline.length > 0 ||
-    factions.length > 0 ||
-    mapPins.length > 0;
 
   return (
     <div className="space-y-6">
@@ -400,14 +370,20 @@ export function StoryExtrasPanel({
       <section className="folio-bento p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="folio-badge folio-badge-coral">DESTEK & ETKİLEŞİM</span>
+            <span className="folio-badge folio-badge-coral uppercase">
+              {t("webSupportInteractionUpper", "SUPPORT & INTERACTION")}
+            </span>
             <h2 className="folio-display text-lg font-bold mt-1">
-              Yazarı Destekle ve Evrene Katıl
+              {t("webSupportAuthorJoinWorld", "Support the Author & Join the World")}
             </h2>
           </div>
           {patronPool > 0 && (
             <span className="folio-badge folio-badge-petrol">
-              <Crown className="h-3.5 w-3.5" /> {patronPool} Coin Havuzu ({patrons.length} Destekçi)
+              <Crown className="h-3.5 w-3.5" />{" "}
+              {t("webCoinPoolSupporters", "{pool} Coin Pool ({count} Supporters)", {
+                pool: patronPool,
+                count: patrons.length,
+              })}
             </span>
           )}
         </div>
@@ -419,7 +395,7 @@ export function StoryExtrasPanel({
             className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs"
           >
             <Crown className="h-4 w-4" />
-            <span>Melek Yatırımcı Ol</span>
+            <span>{t("becomeAngelInvestor", "Become Angel Investor")}</span>
           </button>
 
           {(!user || user.uid !== authorId) && authorId && (
@@ -429,7 +405,7 @@ export function StoryExtrasPanel({
               className="folio-btn folio-btn-outline !py-2 !px-4 !text-xs"
             >
               <Gift className="h-4 w-4 text-coral" />
-              <span>Yazara Bahşiş Gönder</span>
+              <span>{t("webSendTipAuthor", "Send Tip to Author")}</span>
             </button>
           )}
 
@@ -440,7 +416,7 @@ export function StoryExtrasPanel({
               className="folio-btn folio-btn-contrast !py-2 !px-4 !text-xs"
             >
               <HelpCircle className="h-4 w-4" />
-              <span>Hangi Karaktersin? Testi Çöz</span>
+              <span>{t("webTakeCharacterQuiz", "Which Character Are You? Take Quiz")}</span>
             </button>
           )}
         </div>
@@ -448,7 +424,7 @@ export function StoryExtrasPanel({
         {patrons.length > 0 && (
           <div className="pt-2 border-t border-border-subtle">
             <div className="folio-mono text-[10px] font-bold text-ink-muted mb-2 uppercase">
-              DESTEKÇİ VİTRİNİ
+              {t("webSupporterShowcaseUpper", "SUPPORTER SHOWCASE")}
             </div>
             <div className="flex flex-wrap gap-2">
               {patrons.map((p) => (
@@ -470,177 +446,29 @@ export function StoryExtrasPanel({
         )}
       </section>
 
-      {/* Story World Lore Explorer */}
-      {hasWorldContent && (
-        <section className="folio-bento p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-petrol" />
-              <h2 className="folio-display text-lg font-bold">Hikaye Evreni & Ansiklopedi</h2>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {worldChars.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWorldTab("characters")}
-                  className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                    worldTab === "characters" ? "folio-btn-coral" : "folio-btn-outline"
-                  }`}
-                >
-                  <Users className="h-3.5 w-3.5" /> Karakterler ({worldChars.length})
-                </button>
-              )}
-              {glossary.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWorldTab("glossary")}
-                  className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                    worldTab === "glossary" ? "folio-btn-coral" : "folio-btn-outline"
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" /> Sözlük ({glossary.length})
-                </button>
-              )}
-              {timeline.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWorldTab("timeline")}
-                  className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                    worldTab === "timeline" ? "folio-btn-coral" : "folio-btn-outline"
-                  }`}
-                >
-                  <Clock className="h-3.5 w-3.5" /> Zaman Çizelgesi ({timeline.length})
-                </button>
-              )}
-              {factions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWorldTab("factions")}
-                  className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                    worldTab === "factions" ? "folio-btn-coral" : "folio-btn-outline"
-                  }`}
-                >
-                  <Shield className="h-3.5 w-3.5" /> Gruplar ({factions.length})
-                </button>
-              )}
-              {mapPins.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWorldTab("map")}
-                  className={`folio-btn !py-1.5 !px-3 !text-xs ${
-                    worldTab === "map" ? "folio-btn-coral" : "folio-btn-outline"
-                  }`}
-                >
-                  <MapPin className="h-3.5 w-3.5" /> Mekanlar ({mapPins.length})
-                </button>
-              )}
-            </div>
-          </div>
-
-          {worldTab === "characters" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {worldChars.map((c) => (
-                <div key={c.id} className="folio-bento-elevated p-4 flex flex-col justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="h-11 w-11 rounded-[10px] bg-card border border-border-subtle overflow-hidden shrink-0 flex items-center justify-center">
-                      <SafeImg
-                        src={c.imageUrl}
-                        alt={c.name}
-                        className="h-full w-full object-cover"
-                        fallback={<Sparkles className="h-4 w-4 text-coral" />}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-bold text-sm truncate">{c.name}</div>
-                      {c.role && <div className="folio-mono text-[10px] text-coral uppercase">{c.role}</div>}
-                      {c.description && (
-                        <p className="text-xs text-ink-secondary mt-1 line-clamp-3">{c.description}</p>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openCharacterChat(c)}
-                    className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs w-full"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5 text-coral" />
-                    <span>Karakterle Sohbet Et</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {worldTab === "glossary" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {glossary.map((g) => (
-                <div key={g.id} className="folio-bento-elevated p-3.5 space-y-1">
-                  <div className="font-bold text-sm">{g.term}</div>
-                  <p className="text-xs text-ink-secondary">{g.definition}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {worldTab === "timeline" && (
-            <div className="space-y-2.5 border-l-2 border-coral/40 pl-4">
-              {timeline.map((ev) => (
-                <div key={ev.id} className="folio-bento-elevated p-3 space-y-0.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm">{ev.title}</span>
-                    {ev.date && <span className="folio-mono text-[10px] text-coral">{ev.date}</span>}
-                  </div>
-                  {ev.description && <p className="text-xs text-ink-secondary">{ev.description}</p>}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {worldTab === "factions" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {factions.map((f) => (
-                <div key={f.id} className="folio-bento-elevated p-3.5 space-y-1">
-                  <div className="font-bold text-sm">{f.name}</div>
-                  {f.motto && <div className="text-[11px] italic text-coral">“{f.motto}”</div>}
-                  {f.description && <p className="text-xs text-ink-secondary">{f.description}</p>}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {worldTab === "map" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {mapPins.map((pin) => (
-                <div key={pin.id} className="folio-bento-elevated p-3.5 space-y-1">
-                  <div className="font-bold text-sm inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-coral" /> {pin.title}
-                  </div>
-                  {pin.description && <p className="text-xs text-ink-secondary">{pin.description}</p>}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Patronage Modal */}
       {patronModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">Hikayeye Melek Yatırımcı Ol</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("yazarinMelekYatirimcisiOl", "Become an Angel Investor")}
+              </h3>
               <button type="button" onClick={() => setPatronModalOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <p className="text-xs text-ink-secondary">
-              Seçtiğin paket ile yazarı destekleyip hikayenin destekçi vitrininde kalıcı rozet kazanırsın.
+              {t(
+                "hikayeyiErkenAsamadaDestekle",
+                "Support the story early with your chosen package and earn a permanent badge in the supporter showcase."
+              )}
             </p>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { k: "silver" as const, label: "Gümüş", coins: 100 },
-                { k: "gold" as const, label: "Altın", coins: 250 },
-                { k: "diamond" as const, label: "Elmas", coins: 500 },
+                { k: "silver" as const, label: t("silver1", "Silver"), coins: 100 },
+                { k: "gold" as const, label: t("tierGold", "Gold"), coins: 250 },
+                { k: "diamond" as const, label: t("tierDiamond", "Diamond"), coins: 500 },
               ].map((tItem) => (
                 <button
                   key={tItem.k}
@@ -654,7 +482,9 @@ export function StoryExtrasPanel({
                 >
                   <Award className="h-5 w-5 text-coral mx-auto mb-1" />
                   <div className="text-xs font-bold">{tItem.label}</div>
-                  <div className="folio-mono text-[11px] text-ink-muted">{tItem.coins} Coin</div>
+                  <div className="folio-mono text-[11px] text-ink-muted">
+                    {tItem.coins} {t("coin", "Coin")}
+                  </div>
                 </button>
               ))}
             </div>
@@ -664,7 +494,11 @@ export function StoryExtrasPanel({
               disabled={patronLoading}
               className="folio-btn folio-btn-coral w-full"
             >
-              {patronLoading ? "İşleniyor..." : `${tierCoins} Codex Coin ile Destekle`}
+              {patronLoading
+                ? t("webProcessing", "Processing...")
+                : t("webSupportWithCoins", "Support with {coins} Codex Coins", {
+                    coins: tierCoins,
+                  })}
             </button>
           </div>
         </div>
@@ -675,7 +509,9 @@ export function StoryExtrasPanel({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <form onSubmit={handleTipSubmit} className="folio-bento w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">{authorName} Yazarına Bahşiş</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("webTipAuthorTitle", "Tip {author}", { author: authorName })}
+              </h3>
               <button type="button" onClick={() => setTipModalOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -690,12 +526,14 @@ export function StoryExtrasPanel({
                     tipAmount === amt ? "folio-btn-coral" : "folio-btn-outline"
                   }`}
                 >
-                  {amt} Coin
+                  {amt} {t("coin", "Coin")}
                 </button>
               ))}
             </div>
             <button type="submit" disabled={tipSending} className="folio-btn folio-btn-coral w-full">
-              {tipSending ? "Gönderiliyor..." : `${tipAmount} Coin Bahşiş Gönder`}
+              {tipSending
+                ? t("webSending", "Sending...")
+                : t("webSendTipAmount", "Send {amount} Coin Tip", { amount: tipAmount })}
             </button>
           </form>
         </div>
@@ -706,7 +544,9 @@ export function StoryExtrasPanel({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="folio-bento w-full max-w-lg p-6 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="folio-badge folio-badge-coral">HANGİ KARAKTERSİN?</span>
+              <span className="folio-badge folio-badge-coral uppercase">
+                {t("webQuizBadge", "WHICH CHARACTER ARE YOU?")}
+              </span>
               <button type="button" onClick={() => setQuizOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -714,27 +554,104 @@ export function StoryExtrasPanel({
 
             {quizResult ? (
               <div className="text-center space-y-4 py-2">
-                {quizResult.imageUrl && (
-                  <div className="h-24 w-24 rounded-[18px] border-2 border-coral mx-auto overflow-hidden">
-                    <SafeImg src={quizResult.imageUrl} alt={quizResult.name} className="h-full w-full object-cover" />
-                  </div>
-                )}
+                <div className="h-24 w-24 rounded-[18px] border-2 border-coral mx-auto overflow-hidden bg-gradient-to-br from-[#141413] to-[#E84A27] flex items-center justify-center text-white text-3xl font-bold">
+                  <SafeImg
+                    src={quizResult.imageUrl}
+                    alt={quizResult.name}
+                    className="h-full w-full object-cover"
+                    fallback={quizResult.name.slice(0, 1).toUpperCase()}
+                  />
+                </div>
                 <div className="space-y-1">
-                  <div className="folio-mono text-xs text-coral uppercase">SENİN EŞLEŞMEN</div>
+                  <div className="folio-mono text-xs text-coral uppercase">
+                    {t("webYourMatchUpper", "YOUR MATCH")}
+                  </div>
                   <h3 className="folio-display text-2xl font-bold">{quizResult.name}</h3>
                   {quizResult.role && <div className="text-xs font-semibold text-ink-muted">{quizResult.role}</div>}
                 </div>
                 {quizResult.description && (
                   <p className="text-sm text-ink-secondary leading-relaxed">{quizResult.description}</p>
                 )}
-                <button type="button" onClick={startQuiz} className="folio-btn folio-btn-outline">
-                  <RotateCcw className="h-4 w-4" /> Testi Tekrarla
-                </button>
+
+                {Object.keys(quizScores).length > 0 && (
+                  <div className="rounded-[14px] border border-border-subtle bg-canvas p-3.5 text-left space-y-2">
+                    <div className="folio-mono text-[10px] font-bold uppercase text-ink-muted">
+                      {t("quizMatchBreakdownUpper", "MATCH BREAKDOWN")}
+                    </div>
+                    {Object.entries(quizScores)
+                      .sort((a, b) => b[1] - a[1])
+                      .slice(0, 4)
+                      .map(([cid, count]) => {
+                        const ch = quizChars.find((c) => c.id === cid);
+                        const totalAns = Math.max(1, quizAnswers.length);
+                        const pct = Math.round((count / totalAns) * 100);
+                        return (
+                          <div key={cid} className="space-y-1">
+                            <div className="flex justify-between text-xs font-semibold">
+                              <span>{ch?.name || cid}</span>
+                              <span className="folio-mono text-coral">{pct}%</span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-elevated overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[var(--signal-coral)]"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleShareQuizResult}
+                    className="folio-btn folio-btn-coral !text-xs cursor-pointer"
+                  >
+                    {quizCopied ? (
+                      <>
+                        <Check className="h-4 w-4" />
+                        <span>{t("quizCopiedShort", "Copied!")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-4 w-4" />
+                        <span>{t("quizShareResultBtn", "Share Result")}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startQuiz}
+                    className="folio-btn folio-btn-outline !text-xs cursor-pointer"
+                  >
+                    <RotateCcw className="h-4 w-4" /> {t("webRetakeQuiz", "Retake Quiz")}
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="folio-mono text-xs text-ink-muted">
-                  Soru {quizStep + 1} / {quizQuestions.length}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between folio-mono text-xs text-ink-muted">
+                    <span>
+                      {t("webQuestionProgress", "Question {current} / {total}", {
+                        current: quizStep + 1,
+                        total: quizQuestions.length,
+                      })}
+                    </span>
+                    <span>
+                      {Math.round(((quizStep + 1) / Math.max(1, quizQuestions.length)) * 100)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-elevated overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[var(--signal-coral)] transition-all duration-300"
+                      style={{
+                        width: `${Math.round(((quizStep + 1) / Math.max(1, quizQuestions.length)) * 100)}%`,
+                      }}
+                    />
+                  </div>
                 </div>
                 <h3 className="folio-display text-xl font-bold">{quizQuestions[quizStep]?.stem}</h3>
                 <div className="space-y-2.5">
@@ -749,60 +666,18 @@ export function StoryExtrasPanel({
                     </button>
                   ))}
                 </div>
+                {quizStep > 0 && (
+                  <button
+                    type="button"
+                    onClick={handlePrevQuizStep}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted hover:text-coral cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{t("quizPreviousQuestion", "Previous Question")}</span>
+                  </button>
+                )}
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Character Chat Drawer */}
-      {chatChar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="folio-bento w-full max-w-md h-[75vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border-subtle px-5 py-3.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-9 w-9 rounded-full bg-elevated overflow-hidden shrink-0">
-                  <SafeImg src={chatChar.imageUrl} alt={chatChar.name} className="h-full w-full object-cover" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-bold truncate">{chatChar.name}</div>
-                  <div className="text-[11px] text-ink-muted truncate">{chatChar.role || storyTitle}</div>
-                </div>
-              </div>
-              <button type="button" onClick={() => setChatChar(null)} className="cursor-pointer">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {chatMessages.map((m, idx) => (
-                <div
-                  key={idx}
-                  className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-[82%] rounded-[14px] px-3.5 py-2.5 text-sm ${
-                      m.from === "user"
-                        ? "bg-[var(--signal-coral)] text-white"
-                        : "bg-elevated text-ink-primary"
-                    }`}
-                  >
-                    {m.text}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <form onSubmit={sendCharacterMessage} className="border-t border-border-subtle p-3 flex gap-2">
-              <input
-                type="text"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder={`${chatChar.name} karakterine sor...`}
-                className="h-10 flex-1 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
-              />
-              <button type="submit" className="folio-btn folio-btn-coral !px-3">
-                <Send className="h-4 w-4" />
-              </button>
-            </form>
           </div>
         </div>
       )}

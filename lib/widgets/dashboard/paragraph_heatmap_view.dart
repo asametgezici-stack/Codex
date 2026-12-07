@@ -39,7 +39,6 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bool isTr = l10n.localeName == 'tr';
 
     if (widget.chapters.isEmpty) {
       if (!kIsWeb) {
@@ -121,7 +120,7 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
                 ),
                 items: widget.chapters.map((doc) {
                   final data = doc.data() as Map<String, dynamic>?;
-                  final title = data?['title'] ?? "Bölüm ${doc.id}";
+                  final title = data?['title'] ?? "${l10n.chapter} ${doc.id}";
                   return DropdownMenuItem<String>(
                     value: doc.id,
                     child: Text(
@@ -157,13 +156,13 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildLegendPill("✨ Climax / Zirve", const Color(0xFFFFD700), isDark),
+                _buildLegendPill(l10n.heatmapClimaxLegend, const Color(0xFFFFD700), isDark),
                 const SizedBox(width: 8),
-                _buildLegendPill("🔴 Terk Noktası", const Color(0xFFFF4D4D), isDark),
+                _buildLegendPill(l10n.terkNoktasi, const Color(0xFFFF4D4D), isDark),
                 const SizedBox(width: 8),
-                _buildLegendPill("⚡ Hızlı Atlanan", const Color(0xFFFFA500), isDark),
+                _buildLegendPill(l10n.hizliAtlanan, const Color(0xFFFFA500), isDark),
                 const SizedBox(width: 8),
-                _buildLegendPill("🟢 Dengeli Akış", const Color(0xFF4CAF50), isDark),
+                _buildLegendPill(l10n.dengeliAkis, const Color(0xFF4CAF50), isDark),
               ],
             ),
           ),
@@ -192,9 +191,7 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          isTr
-                              ? 'Bu bölüm için henüz paragraf okuma verisi yok'
-                              : 'No paragraph reading analytics recorded for this chapter yet',
+                          l10n.heatmapNoData,
                           textAlign: TextAlign.center,
                           style: GoogleFonts.outfit(
                             fontSize: 13,
@@ -265,22 +262,22 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
     switch (metric.category) {
       case HeatmapCategory.climax:
         accentColor = const Color(0xFFFFD700);
-        badgeText = "ZİRVE ODAK (CLIMAX)";
+        badgeText = l10n.zirveOdakClimax;
         badgeIcon = Icons.auto_awesome;
         break;
       case HeatmapCategory.dropOff:
         accentColor = const Color(0xFFFF4D4D);
-        badgeText = "RİSKLİ TERK NOKTASI";
+        badgeText = l10n.riskliTerkNoktasi;
         badgeIcon = Icons.warning_amber_rounded;
         break;
       case HeatmapCategory.fastSkimmed:
         accentColor = const Color(0xFFFFA500);
-        badgeText = "HIZLI GEÇİLDİ";
+        badgeText = l10n.hizliGecildi;
         badgeIcon = Icons.speed_rounded;
         break;
       case HeatmapCategory.normal:
         accentColor = const Color(0xFF4CAF50);
-        badgeText = "DENGELİ OKUMA";
+        badgeText = l10n.dengeliOkuma;
         badgeIcon = Icons.check_circle_outline;
         break;
     }
@@ -315,11 +312,11 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStatMini("Görüntülenme", "${metric.viewCount}", isDark),
-                _buildStatMini("Ort. Süre",
+                _buildStatMini(l10n.goruntulenmeStat, "${metric.viewCount}", isDark),
+                _buildStatMini(l10n.heatmapAvgDurationShort,
                     "${metric.averageDwellSeconds.toStringAsFixed(1)}s", isDark),
-                _buildStatMini("Terk", "${metric.dropOffCount}", isDark),
-                _buildStatMini("Alıntı", "${metric.highlightCount}", isDark),
+                _buildStatMini(l10n.heatmapDropOffShort, "${metric.dropOffCount}", isDark),
+                _buildStatMini(l10n.alinti, "${metric.highlightCount}", isDark),
               ],
             ),
           ],
@@ -382,10 +379,10 @@ class _ParagraphHeatmapViewState extends State<ParagraphHeatmapView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatMini("Görüntülenme", "${metric.viewCount}", isDark),
-              _buildStatMini("Ort. Kalma Süresi", "${metric.averageDwellSeconds.toStringAsFixed(1)}s", isDark),
-              _buildStatMini("Terk Sayısı", "${metric.dropOffCount}", isDark),
-              _buildStatMini("Alıntı / Beğeni", "${metric.highlightCount}", isDark),
+              _buildStatMini(l10n.goruntulenmeStat, "${metric.viewCount}", isDark),
+              _buildStatMini(l10n.ortKalmaSuresi, "${metric.averageDwellSeconds.toStringAsFixed(1)}s", isDark),
+              _buildStatMini(l10n.terkSayisi, "${metric.dropOffCount}", isDark),
+              _buildStatMini(l10n.alintiBegeni, "${metric.highlightCount}", isDark),
             ],
           ),
         ],

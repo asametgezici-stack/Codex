@@ -67,62 +67,62 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
     _currentFontSize = widget.fontSize;
   }
 
-  static const List<Map<String, dynamic>> _aestheticThemes = [
-    {
-      'id': 'sakura',
-      'name': '🌸 Sakura',
-      'bg': Color(0xFFFFF0F5),
-      'text': Color(0xFF4A2A32),
-    },
-    {
-      'id': 'lavender',
-      'name': '🪻 Lavanta',
-      'bg': Color(0xFFF5F0FF),
-      'text': Color(0xFF36284F),
-    },
-    {
-      'id': 'mint',
-      'name': '🍵 Nane',
-      'bg': Color(0xFFF0F7F4),
-      'text': Color(0xFF1D382B),
-    },
-    {
-      'id': 'peach',
-      'name': '🍑 Şeftali',
-      'bg': Color(0xFFFFF5EE),
-      'text': Color(0xFF4D3628),
-    },
-    {
-      'id': 'berry',
-      'name': '🌙 Mürdüm',
-      'bg': Color(0xFF1E1424),
-      'text': Color(0xFFEBDDF5),
-    },
-    {
-      'id': 'sepia',
-      'name': '📜 Sepya',
-      'bg': Color(0xFFF4ECD8),
-      'text': Color(0xFF5B4636),
-    },
-    {
-      'id': 'paper',
-      'name': '📄 Kağıt',
-      'bg': Color(0xFFF8F5F2),
-      'text': Color(0xFF2C2C2C),
-    },
-    {
-      'id': 'light',
-      'name': '☀️ Parlak',
-      'bg': Color(0xFFFFFFFF),
-      'text': Color(0xFF1A1A1A),
-    },
-    {
-      'id': 'dark',
-      'name': '🖤 Gece',
-      'bg': Color(0xFF0F0F0F),
-      'text': Color(0xFFE0E0E0),
-    },
-  ];
+  List<Map<String, dynamic>> _buildAestheticThemes(AppLocalizations l10n) => [
+        {
+          'id': 'sakura',
+          'name': l10n.appearanceThemeSakura,
+          'bg': const Color(0xFFFFF0F5),
+          'text': const Color(0xFF4A2A32),
+        },
+        {
+          'id': 'lavender',
+          'name': l10n.appearanceThemeLavender,
+          'bg': const Color(0xFFF5F0FF),
+          'text': const Color(0xFF36284F),
+        },
+        {
+          'id': 'mint',
+          'name': l10n.appearanceThemeMint,
+          'bg': const Color(0xFFF0F7F4),
+          'text': const Color(0xFF1D382B),
+        },
+        {
+          'id': 'peach',
+          'name': l10n.seftali,
+          'bg': const Color(0xFFFFF5EE),
+          'text': const Color(0xFF4D3628),
+        },
+        {
+          'id': 'berry',
+          'name': l10n.murdum,
+          'bg': const Color(0xFF1E1424),
+          'text': const Color(0xFFEBDDF5),
+        },
+        {
+          'id': 'sepia',
+          'name': l10n.appearanceThemeSepia,
+          'bg': const Color(0xFFF4ECD8),
+          'text': const Color(0xFF5B4636),
+        },
+        {
+          'id': 'paper',
+          'name': l10n.kagit,
+          'bg': const Color(0xFFF8F5F2),
+          'text': const Color(0xFF2C2C2C),
+        },
+        {
+          'id': 'light',
+          'name': l10n.appearanceThemeBright,
+          'bg': const Color(0xFFFFFFFF),
+          'text': const Color(0xFF1A1A1A),
+        },
+        {
+          'id': 'dark',
+          'name': '🖤 ${l10n.themeDark}',
+          'bg': const Color(0xFF0F0F0F),
+          'text': const Color(0xFFE0E0E0),
+        },
+      ];
 
   /// Safely try GoogleFonts; maps known aesthetic font names directly to GoogleFonts constructors.
   TextStyle _safeGoogleFont(
@@ -178,6 +178,7 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
   Widget build(BuildContext context) {
     final t = context.folio;
     final l10n = AppLocalizations.of(context)!;
+    final aestheticThemes = _buildAestheticThemes(l10n);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       decoration: BoxDecoration(
@@ -238,12 +239,12 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
             const SizedBox(height: 20),
 
             // Estetik Okuma Temaları
-            _sectionLabel("Estetik Okuma Temaları & Pastel Modlar"),
+            _sectionLabel(l10n.estetikOkumaTemalariPastel),
             const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _aestheticThemes.length,
+              itemCount: aestheticThemes.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 10,
@@ -251,7 +252,7 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
                 childAspectRatio: 2.25,
               ),
               itemBuilder: (context, index) {
-                final theme = _aestheticThemes[index];
+                final theme = aestheticThemes[index];
                 return _themeBtn(
                   t,
                   theme['id'] as String,
@@ -267,15 +268,11 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _sectionLabel(
-                  l10n.localeName == 'tr'
-                      ? 'Göz Dinlendirme (Mavi Işık Filtresi)'
-                      : 'Eye Comfort (Blue Light Filter)',
-                ),
+                _sectionLabel(l10n.appearanceEyeComfortLabel),
                 FolioMonoBadge(
                   label: _currentWarmth > 0
                       ? "%${(_currentWarmth * 250).toInt()}"
-                      : (l10n.localeName == 'tr' ? "KAPALI" : "OFF"),
+                      : l10n.appearanceOffUpper,
                   backgroundColor: _currentWarmth > 0
                       ? t.signalCoral.withValues(alpha: 0.14)
                       : _currentTextColor.withValues(alpha: 0.07),
@@ -369,7 +366,7 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
             const SizedBox(height: 18),
 
             // Font Family - Tüm Google Fonts seçenekleri
-            _sectionLabel("Edebi & Estetik Yazı Tipleri"),
+            _sectionLabel(l10n.edebiEstetikYaziTipleri),
             const SizedBox(height: 10),
             SizedBox(
               height: 44,
@@ -479,7 +476,7 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
 
             const SizedBox(height: 16),
             if (widget.ttsService.voices.isNotEmpty) ...[
-              _sectionLabel(l10n.localeName == 'tr' ? "Ses" : "Voice"),
+              _sectionLabel(l10n.appearanceVoiceLabel),
               const SizedBox(height: 8),
               ...() {
                 final voices = widget.ttsService.voices;
@@ -513,7 +510,7 @@ class _AppearanceSettingsSheetState extends State<AppearanceSettingsSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _sectionLabel(l10n.localeName == 'tr' ? "Okuma Hızı" : "Reading Speed"),
+                _sectionLabel(l10n.okumaHizi),
                 FolioMonoBadge(
                   label: "${(_currentSpeechRate * 2).toStringAsFixed(1)}X",
                   backgroundColor: _currentTextColor.withValues(alpha: 0.07),

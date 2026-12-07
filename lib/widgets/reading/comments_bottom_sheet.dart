@@ -613,6 +613,7 @@ class _CommentBubbleCard extends StatelessWidget {
                                 child: UserBadgeWidget(
                                   userData:
                                       snap.data!.data() as Map<String, dynamic>,
+                                  userId: userId,
                                   iconSize: 14,
                                 ),
                               );
@@ -750,6 +751,7 @@ class _InlineCommentCard extends StatelessWidget {
                                 child: UserBadgeWidget(
                                   userData:
                                       snap.data!.data() as Map<String, dynamic>,
+                                  userId: userId,
                                   iconSize: 14,
                                 ),
                               );

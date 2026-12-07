@@ -61,7 +61,7 @@
             </intent-filter>
 
             <!-- Universal / Web Deep Links for Stories, Users & Discussions -->
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -70,9 +70,19 @@
                 <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/discussion" />
                 <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/discussions" />
                 <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/read" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/listen" />
                 <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/explore" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/quote-studio" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/clubs" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/codys" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/playlist" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/privacy" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/terms" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/rules" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/help" />
+                <data android:scheme="https" android:host="codexstories.com" android:pathPrefix="/about" />
             </intent-filter>
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -104,6 +114,20 @@
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
+
+        <!-- Replace FirebaseInitProvider so Play Console language splits cannot override
+             google_api_key / google_app_id / project_id with stale legacy project strings. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            tools:node="remove" />
+
+        <provider
+            android:name=".CodexFirebaseInitProvider"
+            android:authorities="${applicationId}.codexfirebaseinitprovider"
+            android:directBootAware="true"
+            android:exported="false"
+            android:initOrder="100" />
 
         <!-- Codex Home Screen Widget -->
         <receiver

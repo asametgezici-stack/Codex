@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:codex_app/utils/co_author_helper.dart';
 
 class CachedStory extends HiveObject {
   String id;
@@ -73,8 +74,8 @@ class CachedStory extends HiveObject {
       coverUrl: data['coverUrl'] ?? '',
       authorId: data['authorId'] ?? '',
       authorName: data['authorName'] ?? '',
-      coAuthorIds: List<String>.from(data['coAuthorIds'] ?? []), // New field
-      coAuthorNames: List<String>.from(data['coAuthorNames'] ?? []),
+      coAuthorIds: CoAuthorHelper.parseCoAuthorIds(data),
+      coAuthorNames: CoAuthorHelper.parseCoAuthorNamesList(data['coAuthorNames']),
       categories: List<String>.from(data['categories'] ?? []),
       tags: List<String>.from(data['tags'] ?? []),
       language: data['language'] ?? 'tr',

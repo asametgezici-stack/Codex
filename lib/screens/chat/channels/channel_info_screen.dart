@@ -128,7 +128,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
       // Optionally refresh or remove from results
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red));
+          SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red));
     }
   }
 
@@ -186,7 +186,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                               radius: 20,
                             ),
                             title: Text(
-                              user['name'] ?? 'Unknown',
+                              user['name'] ?? AppLocalizations.of(context)!.statusUnknown,
                               style: FolioTypography.body(
                                 color: t.inkPrimary,
                                 fontSize: 14,
@@ -313,7 +313,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
               child: Text(
                 widget.description.isNotEmpty
                     ? widget.description
-                    : "No description provided.",
+                    : AppLocalizations.of(context)!.noDescriptionProvided,
                 textAlign: TextAlign.center,
                 style: FolioTypography.body(
                   color: t.inkSecondary,
@@ -375,7 +375,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                               ),
                             ),
                             content: Text(
-                              "Are you sure you want to delete #${widget.channelName}? This cannot be undone.",
+                              l10n.deleteChannelConfirm,
                               style: FolioTypography.body(
                                 color: t.inkSecondary,
                                 fontSize: 14,
@@ -440,7 +440,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                               ),
                             ),
                             content: Text(
-                              "Are you sure you want to leave #${widget.channelName}?",
+                              l10n.leaveChannelConfirm,
                               style: FolioTypography.body(
                                 color: t.inkSecondary,
                                 fontSize: 14,
@@ -547,7 +547,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                ownerData['name'] ?? 'Unknown',
+                                ownerData['name'] ?? AppLocalizations.of(context)!.statusUnknown,
                                 style: FolioTypography.body(
                                   color: t.inkPrimary,
                                   fontSize: 15.5,

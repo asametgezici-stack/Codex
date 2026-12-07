@@ -693,7 +693,11 @@ class _AdminEditorPicksTabState extends State<AdminEditorPicksTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sıralama güncellenemedi: $e')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.adminOrderUpdateFailed(e.toString()),
+            ),
+          ),
         );
       }
     }

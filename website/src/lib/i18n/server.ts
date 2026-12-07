@@ -56,7 +56,9 @@ export async function getRequestLocaleAndDict(): Promise<{
 }> {
   try {
     const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
+    const hlHeader = headerList.get("x-codex-hl");
     const cookieLocale =
+      hlHeader ||
       cookieStore.get("codex_locale")?.value ||
       cookieStore.get("__session")?.value;
     const acceptLang = headerList.get("accept-language");

@@ -13,6 +13,8 @@ import 'offline_service.dart';
 import 'hive_cache_service.dart';
 import 'chapter_version_service.dart';
 import 'community_poll_service.dart';
+import '../utils/chapter_text_utils.dart';
+import '../utils/co_author_helper.dart';
 import 'notification_service.dart';
 
 class StoryService {
@@ -151,7 +153,7 @@ class StoryService {
     final fileName =
         "story_covers/${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
     if (file == null) {
-      throw Exception("Geçerli bir görsel dosyası seçilmedi.");
+      throw Exception("No valid image file selected.");
     }
     return await ImageCompressionService.uploadImage(
       file: file,
@@ -173,6 +175,18 @@ class StoryService {
     final List<dynamic> mainChars = storyData["mainCharacters"] is List
         ? List<dynamic>.from(storyData["mainCharacters"] as List)
         : <dynamic>[];
+    final rawScheduled = storyData["scheduledPublishAt"];
+    DateTime? scheduledDate;
+    if (rawScheduled is DateTime) {
+      scheduledDate = rawScheduled;
+    } else if (rawScheduled is Timestamp) {
+      scheduledDate = rawScheduled.toDate();
+    } else if (rawScheduled is String) {
+      scheduledDate = DateTime.tryParse(rawScheduled);
+    }
+    final bool isScheduled =
+        !isPublished && storyData["isScheduled"] == true && scheduledDate != null;
+
     final createdStoryRef = await _firestore.collection('stories').add({
       "title": storyData["title"],
       "title_lowercase": storyData["title"].toString().toLowerCase(),
@@ -193,6 +207,8 @@ class StoryService {
       "stats": {"views": 0, "likes": 0, "comments": 0, "chapters": 0},
       "coverUrl": coverUrl,
       "isPublished": isPublished,
+      "isScheduled": isScheduled,
+      if (isScheduled) "scheduledPublishAt": Timestamp.fromDate(scheduledDate),
       "isCompleted": false,
       "mainCharacters": mainChars,
       "keywords": FirestoreHelper.generateKeywords(storyData["title"]),
@@ -236,9 +252,9 @@ class StoryService {
     final currentUser = _auth.currentUser;
     final currentUid = currentUser?.uid ?? '';
     final String content = (editorResult['content'] ?? '').toString();
-    final int wc = content.trim().isEmpty
-        ? 0
-        : content.trim().split(RegExp(r'\s+')).length;
+    final List<String> nextParagraphs =
+        CoAuthorHelper.extractParagraphTexts(content);
+    final int wc = ChapterTextUtils.wordCount(content);
     final chapterRef =
         _firestore.collection('stories').doc(storyId).collection('chapters');
 
@@ -247,6 +263,7 @@ class StoryService {
       'content': content,
       'wordCount': wc,
       'status': editorResult['status'],
+      if (currentUid.isNotEmpty) 'lastEditedBy': currentUid,
       if (editorResult.containsKey('audioUrl'))
         'audioUrl': editorResult['audioUrl'],
       if (editorResult.containsKey('storagePath'))
@@ -266,20 +283,56 @@ class StoryService {
 
     if (editorResult['deleteVoiceNote'] == true) {
       chapterData['authorNoteAudioUrl'] = FieldValue.delete();
-    } else if (editorResult['authorVoiceNotePath'] != null) {
+    } else if (editorResult['authorVoiceNotePath'] != null &&
+        editorResult['authorVoiceNotePath'].toString().trim().isNotEmpty) {
+      final rawPath = editorResult['authorVoiceNotePath'].toString().trim();
       try {
+        final lower = rawPath.toLowerCase();
+        final ext = kIsWeb
+            ? 'webm'
+            : (lower.endsWith('.wav')
+                ? 'wav'
+                : lower.endsWith('.mp3')
+                    ? 'mp3'
+                    : lower.endsWith('.ogg')
+                        ? 'ogg'
+                        : 'm4a');
+        final contentType = kIsWeb
+            ? 'audio/webm'
+            : (ext == 'wav'
+                ? 'audio/wav'
+                : ext == 'mp3'
+                    ? 'audio/mpeg'
+                    : ext == 'ogg'
+                        ? 'audio/ogg'
+                        : 'audio/mp4');
+        final folderChapterId =
+            (chapterId != null && chapterId.trim().isNotEmpty)
+                ? chapterId.trim()
+                : 'draft_${DateTime.now().millisecondsSinceEpoch}';
         final ref = _storage.ref().child(
-            'stories/$storyId/chapters/${chapterId ?? DateTime.now().millisecondsSinceEpoch}/author_note.m4a');
+            'stories/$storyId/chapters/$folderChapterId/author_note_${DateTime.now().millisecondsSinceEpoch}.$ext');
+        final metadata = SettableMetadata(
+          contentType: contentType,
+          cacheControl: 'public, max-age=31536000',
+        );
 
         if (kIsWeb) {
-          final xfile = XFile(editorResult['authorVoiceNotePath']);
+          final xfile = XFile(rawPath);
           final bytes = await xfile.readAsBytes();
-          await ref.putData(bytes, SettableMetadata(contentType: 'audio/m4a'));
+          if (bytes.isNotEmpty) {
+            await ref.putData(bytes, metadata);
+            chapterData['authorNoteAudioUrl'] = await ref.getDownloadURL();
+          }
         } else {
-          final file = File(editorResult['authorVoiceNotePath']);
-          await ref.putFile(file);
+          final file = File(rawPath);
+          if (await file.exists() && await file.length() > 0) {
+            await ref.putFile(file, metadata);
+            chapterData['authorNoteAudioUrl'] = await ref.getDownloadURL();
+          } else {
+            debugPrint('Sesli not dosyası boş veya bulunamadı: $rawPath');
+          }
         }
-        chapterData['authorNoteAudioUrl'] = await ref.getDownloadURL();
       } catch (e) {
         debugPrint('Sesli not yükleme hatası: $e');
       }
@@ -321,6 +374,42 @@ class StoryService {
       final oldData = old.data();
       final int diff = wc - ((oldData?['wordCount'] as num?)?.toInt() ?? 0);
 
+      String prevContent = (oldData?['content'] ?? '').toString();
+      List<String> prevAuthors = oldData?['paragraphAuthors'] is List
+          ? List<String>.from(
+              (oldData!['paragraphAuthors'] as List).map((e) => e.toString()))
+          : <String>[];
+      if ((prevContent.trim().isEmpty || prevAuthors.isEmpty) &&
+          (oldData?['hasPrivateContent'] == true || isPaidChapter)) {
+        try {
+          final prevPriv =
+              await chapterRef.doc(chapterId).collection('private').doc('content').get();
+          final pData = prevPriv.data();
+          if (prevContent.trim().isEmpty && pData?['content'] != null) {
+            prevContent = pData!['content'].toString();
+          }
+          if (prevAuthors.isEmpty && pData?['paragraphAuthors'] is List) {
+            prevAuthors = List<String>.from(
+                (pData!['paragraphAuthors'] as List).map((e) => e.toString()));
+          }
+        } catch (_) {}
+      }
+
+      final fallbackAuthor = (oldData?['authorId']?.toString().trim().isNotEmpty ?? false)
+          ? oldData!['authorId'].toString().trim()
+          : (storyData['authorId']?.toString().trim() ?? currentUid);
+      final computedAuthors = CoAuthorHelper.computeParagraphAuthors(
+        prevParagraphs: CoAuthorHelper.extractParagraphTexts(prevContent),
+        prevAuthors: prevAuthors,
+        nextParagraphs: nextParagraphs,
+        editorUid: currentUid,
+        fallbackAuthorUid: fallbackAuthor,
+      );
+      chapterData['paragraphAuthors'] = computedAuthors;
+      if (oldData?['authorId'] == null && fallbackAuthor.isNotEmpty) {
+        chapterData['authorId'] = fallbackAuthor;
+      }
+
       if (editorResult['hasPoll'] == true && oldData?['pollVotes'] == null) {
         final opts = (editorResult['pollOptions'] as List?) ?? const [];
         chapterData['pollVotes'] = {
@@ -332,6 +421,8 @@ class StoryService {
       if (isPaidChapter) {
         await chapterRef.doc(chapterId).collection('private').doc('content').set({
           'content': content,
+          'paragraphAuthors': computedAuthors,
+          'lastEditedBy': currentUid,
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
       }
@@ -345,6 +436,16 @@ class StoryService {
       chapterData['publishedDate'] = Timestamp.now();
       chapterData['likes'] = 0;
       chapterData['comments'] = 0;
+      if (currentUid.isNotEmpty) {
+        chapterData['authorId'] = currentUid;
+      }
+      final initialAuthors = List<String>.filled(
+        nextParagraphs.length,
+        currentUid.isNotEmpty
+            ? currentUid
+            : (storyData['authorId']?.toString() ?? ''),
+      );
+      chapterData['paragraphAuthors'] = initialAuthors;
 
       if (editorResult['hasPoll'] == true) {
         final opts = (editorResult['pollOptions'] as List?) ?? const [];
@@ -359,16 +460,23 @@ class StoryService {
       if (isPaidChapter) {
         await newChapterDoc.collection('private').doc('content').set({
           'content': content,
+          'paragraphAuthors': initialAuthors,
+          'authorId': currentUid,
+          'lastEditedBy': currentUid,
           'createdAt': FieldValue.serverTimestamp(),
         });
       }
 
+      final bool isPrimaryAuthor =
+          storyData['authorId']?.toString() == currentUid;
       await _firestore.collection('stories').doc(storyId).update({
         'stats.chapters': FieldValue.increment(1),
         'stats.totalWords': FieldValue.increment(wc),
         'updatedAt': FieldValue.serverTimestamp(),
-        if (isPublished) 'lastChapterAt': FieldValue.serverTimestamp(),
-        if (editorResult.containsKey('audioUrl')) 'podcast.isEnabled': true,
+        if (isPrimaryAuthor && isPublished)
+          'lastChapterAt': FieldValue.serverTimestamp(),
+        if (isPrimaryAuthor && editorResult.containsKey('audioUrl'))
+          'podcast.isEnabled': true,
       });
 
       if (currentUid.isNotEmpty) {

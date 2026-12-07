@@ -613,7 +613,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  user['name'] ?? user['username'] ?? 'Unknown',
+                  user['name'] ?? user['username'] ?? AppLocalizations.of(context)!.statusUnknown,
                   style: FolioTypography.display(color: t.inkPrimary, fontSize: 18),
                 ),
                 const SizedBox(height: 16),

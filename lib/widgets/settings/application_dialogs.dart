@@ -154,9 +154,7 @@ class SubscriptionDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final service = SettingsService();
-    final description = l10n.localeName == 'tr'
-        ? 'Yazar abonelik sistemine katılıp okuyucularınızdan destek almak için başvurunuzu gönderebilirsiniz. Başvurunuz yöneticiler tarafından incelenecektir.'
-        : 'You can submit your application to join the writer subscription system and get support from your readers. Your application will be reviewed by administrators.';
+    final description = l10n.yazarAbonelikSistemineKatilip;
 
     if (!kIsWeb) {
       final t = context.folio;

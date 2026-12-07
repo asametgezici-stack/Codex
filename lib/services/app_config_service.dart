@@ -9,10 +9,10 @@ class AppConfig {
   static String latestVersion = '0.0.0';
   static String? updateUrl;
   static bool mustUpdate = false;
-  static bool isCodexAiEnabled = true;
   static bool isAppleAuthEnabled = false;
   static bool adsEnabled = true;
-  static String? adScriptCode;
+  static bool maintenanceMode = false;
+  static String maintenanceMessage = '';
   static String? adBannerImageUrl;
   static String? adBannerTitle;
   static String? adBannerDescription;
@@ -51,16 +51,14 @@ class AppConfig {
     if (data['mustUpdate'] != null) {
       mustUpdate = data['mustUpdate'] ?? false;
     }
-    if (data['isCodexAiEnabled'] != null) {
-      isCodexAiEnabled = data['isCodexAiEnabled'] ?? true;
-    }
     if (data['isAppleAuthEnabled'] != null) {
       isAppleAuthEnabled = data['isAppleAuthEnabled'] ?? false;
     }
     if (data['adsEnabled'] != null) {
       adsEnabled = data['adsEnabled'] ?? true;
     }
-    adScriptCode = data['adScriptCode'];
+    maintenanceMode = data['maintenanceMode'] == true;
+    maintenanceMessage = (data['maintenanceMessage'] ?? '').toString().trim();
     adBannerImageUrl = data['adBannerImageUrl'];
     adBannerTitle = data['adBannerTitle'];
     adBannerDescription = data['adBannerDescription'];

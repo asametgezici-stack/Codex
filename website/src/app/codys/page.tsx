@@ -21,10 +21,14 @@ import {
 import {
   Bookmark,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Flame,
   Heart,
   Image as ImageIcon,
+  LayoutGrid,
   MessageCircle,
+  Play,
   Plus,
   Send,
   Trash2,
@@ -73,6 +77,8 @@ export default function CodysPage() {
   const { t } = useI18n();
 
   const [tab, setTab] = useState<"feed" | "saved">("feed");
+  const [viewMode, setViewMode] = useState<"grid" | "reel">("grid");
+  const [reelIdx, setReelIdx] = useState(0);
   const [teasers, setTeasers] = useState<Teaser[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
@@ -262,14 +268,14 @@ export default function CodysPage() {
     if (!user) return;
     const isAdminUser = profile?.role === "admin" || profile?.isAdmin === true;
     if (teaser.authorId !== user.uid && !isAdminUser) return;
-    if (!confirm("Bu Cody'yi kalıcı olarak silmek istiyor musun?")) return;
+    if (!confirm(t("webConfirmDeleteCody", "Do you want to permanently delete this Cody?"))) return;
     await deleteDoc(doc(db, "story_teasers", teaser.id)).catch(() => {});
     setTeasers((prev) => prev.filter((x) => x.id !== teaser.id));
   };
 
   const handleDeleteTeaserComment = async (commentId: string) => {
     if (!user || !activeCommentId) return;
-    if (!confirm("Bu yorumu silmek istiyor musun?")) return;
+    if (!confirm(t("confirmDeleteComment", "Do you want to delete this comment?"))) return;
     await deleteDoc(
       doc(db, "story_teasers", activeCommentId, "comments", commentId)
     ).catch(() => {});
@@ -294,10 +300,10 @@ export default function CodysPage() {
       await addDoc(collection(db, "story_teasers"), {
         storyId: selectedStoryId || "",
         authorId: user.uid,
-        authorName: profile?.name || user.displayName || "Yazar",
+        authorName: profile?.name || user.displayName || "Codex Author",
         authorPic: profile?.profilePic || user.photoURL || "",
         storyTitle: chosenStory?.title || "",
-        storyAuthorName: profile?.name || user.displayName || "Yazar",
+        storyAuthorName: profile?.name || user.displayName || "Codex Author",
         teaserText: quoteText.trim(),
         description: "",
         backgroundImageUrl: bgUrl,
@@ -323,13 +329,16 @@ export default function CodysPage() {
       <div className="folio-bento p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="folio-badge folio-badge-coral">
-            <Flame className="h-3.5 w-3.5" /> ALINTI & TEASER AKIŞI
+            <Flame className="h-3.5 w-3.5" /> {t("webCodysBadge", "QUOTES & TEASER FEED")}
           </span>
           <h1 className="folio-display text-3xl font-bold">
             {t("codyTitle", "Cody's")}
           </h1>
           <p className="text-sm text-ink-secondary">
-            Hikayelerden çarpıcı alıntılar, kısa tanıtımlar ve görsel kartlar.
+            {t(
+              "webCodysSubtitle",
+              "Striking quotes from stories, short teasers and visual cards."
+            )}
           </p>
         </div>
 
@@ -341,7 +350,7 @@ export default function CodysPage() {
               tab === "feed" ? "folio-btn-coral" : "folio-btn-outline"
             }`}
           >
-            Keşfet Akışı
+            {t("webExploreFeed", "Discover Feed")}
           </button>
           <button
             type="button"
@@ -355,6 +364,19 @@ export default function CodysPage() {
           <button
             type="button"
             onClick={() => {
+              setViewMode((m) => (m === "grid" ? "reel" : "grid"));
+              setReelIdx(0);
+            }}
+            className={`folio-btn !py-2 !px-3.5 !text-xs cursor-pointer ${
+              viewMode === "reel" ? "folio-btn-coral" : "folio-btn-outline"
+            }`}
+          >
+            {viewMode === "reel" ? <LayoutGrid className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <span>{viewMode === "reel" ? t("webGridView", "Grid") : t("webReelView", "Reels")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               if (!user) {
                 router.push("/login?next=%2Fcodys");
                 return;
@@ -364,7 +386,7 @@ export default function CodysPage() {
             className="folio-btn folio-btn-contrast !py-2 !px-4 !text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t("createCody", "Cody Oluştur")}</span>
+            <span>{t("createCody", "Create Cody")}</span>
           </button>
         </div>
       </div>
@@ -377,8 +399,115 @@ export default function CodysPage() {
         </div>
       ) : visibleList.length === 0 ? (
         <div className="folio-bento p-12 text-center text-sm text-ink-muted">
-          {tab === "saved" ? t("noSavedTeasers", "Kaydedilen Cody yok.") : t("codyEmpty", "Henüz Cody eklenmemiş.")}
+          {tab === "saved" ? t("noSavedTeasers", "Kaydedilen Cody yok.") : t("codyEmpty", "No Codys yet.")}
         </div>
+      ) : viewMode === "reel" ? (
+        (() => {
+          const idx = Math.min(reelIdx, Math.max(0, visibleList.length - 1));
+          const item = visibleList[idx];
+          const c1 = item.gradientColors[0] || "#141619";
+          const c2 = item.gradientColors[1] || "#E84A27";
+          const liked = likedIds.has(item.id);
+          const saved = savedIds.has(item.id);
+          return (
+            <div className="mx-auto max-w-md space-y-4">
+              <div
+                style={{ background: `linear-gradient(155deg, ${c1}, ${c2})` }}
+                className="relative h-[74vh] min-h-[500px] rounded-[28px] overflow-hidden border border-white/15 shadow-2xl flex flex-col justify-between p-6 text-white"
+              >
+                {item.backgroundImageUrl && (
+                  <>
+                    <SafeImg
+                      src={item.backgroundImageUrl}
+                      alt={item.storyTitle || item.authorName}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(to top, rgba(10,11,13,0.92), rgba(10,11,13,0.3) 55%, rgba(10,11,13,0.65))",
+                      }}
+                    />
+                  </>
+                )}
+
+                <div className="relative z-10 flex items-center justify-between text-xs">
+                  <Link href={`/user/${item.authorId}`} className="font-bold hover:underline">
+                    {item.authorName}
+                  </Link>
+                  <span className="folio-mono text-[11px] bg-black/40 px-2.5 py-1 rounded-full">
+                    {idx + 1} / {visibleList.length}
+                  </span>
+                </div>
+
+                <div className="relative z-10 my-auto pr-14">
+                  <p className="font-serif italic text-2xl sm:text-3xl leading-snug">
+                    “{item.teaserText}”
+                  </p>
+                </div>
+
+                {/* Vertical TikTok/Reels Right Action Rail */}
+                <div className="absolute right-4 bottom-24 z-10 flex flex-col items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleLike(item)}
+                    className="h-11 w-11 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center cursor-pointer"
+                  >
+                    <Heart className={`h-5 w-5 ${liked ? "fill-coral text-coral" : "text-white"}`} />
+                    <span className="folio-mono text-[9px]">{item.likesCount}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openComments(item.id)}
+                    className="h-11 w-11 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center cursor-pointer"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleSave(item)}
+                    className="h-11 w-11 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center cursor-pointer"
+                  >
+                    <Bookmark className={`h-5 w-5 ${saved ? "fill-coral text-coral" : "text-white"}`} />
+                  </button>
+                </div>
+
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  {item.storyId && item.storyTitle ? (
+                    <Link
+                      href={`/story/${item.storyId}`}
+                      className="folio-btn folio-btn-coral !py-2 !px-4 !text-xs flex-1 justify-center truncate"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span className="truncate">{item.storyTitle}</span>
+                    </Link>
+                  ) : (
+                    <div />
+                  )}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => setReelIdx((r) => Math.max(0, r - 1))}
+                      className="h-10 w-10 rounded-full bg-white/15 flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronUp className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx >= visibleList.length - 1}
+                      onClick={() => setReelIdx((r) => Math.min(visibleList.length - 1, r + 1))}
+                      className="h-10 w-10 rounded-full bg-[var(--signal-coral)] text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronDown className="h-5 w-5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {visibleList.map((item) => {
@@ -415,7 +544,7 @@ export default function CodysPage() {
                       {item.authorName}
                     </Link>
                     <span className="folio-mono text-[10px]">
-                      {formatRelativeTr(item.createdAt)}
+                      {formatRelativeTr(item.createdAt, t)}
                     </span>
                   </div>
 
@@ -452,7 +581,7 @@ export default function CodysPage() {
                       className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      <span>Yorum</span>
+                      <span>{t("comments", "Comment")}</span>
                     </button>
                   </div>
 
@@ -472,7 +601,7 @@ export default function CodysPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTeaser(item)}
-                        title="Cody'yi Sil"
+                        title={t("webDeleteCody", "Delete Cody")}
                         className="folio-btn folio-btn-outline !py-1.5 !px-2.5 !text-xs hover:!text-[var(--status-danger)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -491,7 +620,7 @@ export default function CodysPage() {
           <form onSubmit={handleCreate} className="folio-bento w-full max-w-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="folio-display text-xl font-bold">
-                {t("createCody", "Yeni Cody Oluştur")}
+                {t("createCody", "Create Cody")}
               </h2>
               <button type="button" onClick={() => setCreateOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
@@ -500,14 +629,14 @@ export default function CodysPage() {
 
             <div>
               <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                {t("selectStoryOptional", "Hikaye Seç (Opsiyonel)")}
+                {t("selectStoryOptional", "1. Select Story (Optional)")}
               </label>
               <select
                 value={selectedStoryId}
                 onChange={(e) => setSelectedStoryId(e.target.value)}
                 className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
               >
-                <option value="">{t("independentPost", "Bağımsız Paylaşım")}</option>
+                <option value="">{t("independentPost", "Independent Post")}</option>
                 {myStories.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title}
@@ -518,14 +647,14 @@ export default function CodysPage() {
 
             <div>
               <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                Alıntı Metni
+                {t("webQuoteText", "Quote Text")}
               </label>
               <textarea
                 required
                 rows={4}
                 value={quoteText}
                 onChange={(e) => setQuoteText(e.target.value)}
-                placeholder={t("quoteHint", "Çarpıcı alıntını buraya yaz...")}
+                placeholder={t("quoteHint", "Write a striking quote here...")}
                 className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm"
               />
             </div>
@@ -547,7 +676,11 @@ export default function CodysPage() {
 
               <label className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs">
                 <ImageIcon className="h-3.5 w-3.5" />
-                <span>{bgFile ? "Görsel Seçildi" : "Arka Plan Görseli"}</span>
+                <span>
+                  {bgFile
+                    ? t("webImageSelected", "Image Selected")
+                    : t("webBackgroundImage", "Background Image")}
+                </span>
                 <input
                   type="file"
                   accept="image/*"
@@ -559,10 +692,10 @@ export default function CodysPage() {
 
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setCreateOpen(false)} className="folio-btn folio-btn-outline">
-                İptal
+                {t("cancel", "Cancel")}
               </button>
               <button type="submit" disabled={creating} className="folio-btn folio-btn-coral">
-                {creating ? "Yayınlanıyor..." : t("publish", "Yayınla")}
+                {creating ? t("publishing", "Publishing...") : t("publish", "Publish")}
               </button>
             </div>
           </form>
@@ -574,14 +707,18 @@ export default function CodysPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="folio-bento w-full max-w-md p-6 space-y-4 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-lg font-bold">Cody Yorumları</h3>
+              <h3 className="folio-display text-lg font-bold">
+                {t("webCodyComments", "Cody Comments")}
+              </h3>
               <button type="button" onClick={() => setActiveCommentId(null)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
               {comments.length === 0 ? (
-                <p className="text-xs text-ink-muted py-6 text-center">Henüz yorum yok.</p>
+                <p className="text-xs text-ink-muted py-6 text-center">
+                  {t("noComments", "No comments yet.")}
+                </p>
               ) : (
                 comments.map((c) => (
                   <div key={c.id} className="py-2.5 flex items-start justify-between gap-2">
@@ -596,7 +733,7 @@ export default function CodysPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteTeaserComment(c.id)}
-                          title="Yorumu Sil"
+                          title={t("webDeleteComment", "Delete Comment")}
                           className="text-ink-muted hover:text-[var(--status-danger)] cursor-pointer shrink-0"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -612,7 +749,7 @@ export default function CodysPage() {
                   type="text"
                   value={commentDraft}
                   onChange={(e) => setCommentDraft(e.target.value)}
-                  placeholder="Yorum ekle..."
+                  placeholder={t("webAddCommentHint", "Add comment...")}
                   className="h-10 flex-1 rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm"
                 />
                 <button type="submit" className="folio-btn folio-btn-coral !px-3">

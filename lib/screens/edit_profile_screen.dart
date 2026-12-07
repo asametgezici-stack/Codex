@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_cropper/image_cropper.dart';
 import '../services/image_compression_service.dart';
+import '../services/username_service.dart';
 import '../data/global_data.dart';
 import '../theme/mobile_folio_theme.dart';
 import '../widgets/mobile/folio_bento.dart';
@@ -393,26 +394,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _selectBirthDate() async {
     DateTime? initialDate;
-    if (_birthDateController.text.isNotEmpty) {
-      final parts = _birthDateController.text.split('/');
-      if (parts.length == 3) {
-        initialDate = DateTime.tryParse(
-            "${parts[2]}-${parts[1].padLeft(2, '0')}-${parts[0].padLeft(2, '0')}");
+    final rawDate = _birthDateController.text.trim();
+    if (rawDate.isNotEmpty) {
+      initialDate = DateTime.tryParse(rawDate);
+      if (initialDate == null) {
+        final parts = rawDate.split('/');
+        if (parts.length == 3) {
+          initialDate = DateTime.tryParse(
+              "${parts[2]}-${parts[1].padLeft(2, '0')}-${parts[0].padLeft(2, '0')}");
+        }
       }
     }
 
+    final now = DateTime.now();
+    final maxBirthDate = DateTime(now.year - 13, now.month, now.day);
+    DateTime safeInitial = initialDate ?? DateTime(now.year - 20, now.month, now.day);
+    if (safeInitial.isAfter(maxBirthDate)) safeInitial = maxBirthDate;
+    if (safeInitial.isBefore(DateTime(1900))) safeInitial = DateTime(1990);
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: initialDate ??
-          DateTime.now().subtract(const Duration(days: 365 * 20)),
+      initialDate: safeInitial,
       firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      lastDate: maxBirthDate,
     );
 
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _birthDateController.text =
-            "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+            "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
       });
     }
   }
@@ -424,9 +434,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid ?? 'user';
       final fileName = "${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      final preset = folderName == 'user_avatars'
+      final preset = (folderName == 'user_avatars' ||
+              folderName == 'user_images' ||
+              folderName == 'user_profiles')
           ? ImageUploadPreset.avatar
-          : (folderName == 'user_banners'
+          : (folderName == 'user_banners' || folderName == 'user_covers'
               ? ImageUploadPreset.banner
               : ImageUploadPreset.cover);
       return await ImageCompressionService.uploadImage(
@@ -469,15 +481,57 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final data = snapshot.data() as Map<String, dynamic>?;
     final isAdmin = (data?['role'] ?? 'user') == 'admin';
 
-    final newUsername = _titleController.text.trim();
-    if (!isAdmin) {
-        final l10n = AppLocalizations.of(context)!;
-      if (newUsername.length < 4 || newUsername.contains(' ')) {
+    final oldSlug = UsernameService.normalizeSlug(widget.currentTitle);
+    final newSlug = UsernameService.normalizeSlug(_titleController.text);
+    final bool usernameChanged = newSlug.isNotEmpty && newSlug != oldSlug;
+    final String newUsername =
+        newSlug.isNotEmpty ? '@$newSlug' : widget.currentTitle;
+
+    if (usernameChanged) {
+      final l10n = AppLocalizations.of(context)!;
+      if (!isAdmin && _isUsernameCooldownActive) {
         if (mounted) {
           setState(() => _isUploading = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.usernameError),
+              content: Text(l10n.usernameCooldownError),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+      final fmt = UsernameService.validateFormat(newSlug);
+      if (!fmt.valid) {
+        if (mounted) {
+          setState(() => _isUploading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                fmt.reason == 'reserved'
+                    ? l10n.usernameReserved
+                    : l10n.usernameFormatHint,
+              ),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+      final avail = await UsernameService.instance.checkAvailability(
+        newSlug,
+        requesterUid: user.uid,
+      );
+      if (!avail.available) {
+        if (mounted) {
+          setState(() => _isUploading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                avail.reason == 'reserved'
+                    ? l10n.usernameReserved
+                    : l10n.usernameTaken,
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -897,23 +951,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         "TikTok", _tiktokController, FontAwesomeIcons.tiktok),
                     Divider(height: 30, color: t.borderSubtle),
                     _buildTextField(
-                        l10n.localeName == 'tr'
-                            ? "Özel Link Başlığı"
-                            : "Custom Link Title",
+                        l10n.ozelLinkBasligi,
                         _customUrlTitleController,
                         Icons.title,
                         maxLength: 10),
                     _buildTextField(
-                        l10n.localeName == 'tr'
-                            ? "Özel Link URL"
-                            : "Custom Link URL",
+                        l10n.ozelLinkUrl,
                         _customUrlController,
                         Icons.link),
                     Divider(height: 30, color: t.borderSubtle),
                     _buildTextField(
-                        l10n.localeName == 'tr'
-                            ? "Profildeki Kanal Adı"
-                            : "Channel Name on Profile",
+                        l10n.channelNameOnProfile,
                         _channelDisplayNameController,
                         Icons.chat_bubble_outline_rounded,
                         maxLength: 18),
@@ -1008,9 +1056,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                l10n.localeName == 'tr'
-                    ? "Kullanıcı adınızı 2 haftada bir değiştirebilirsiniz. Eski adınızı 2 hafta içinde geri alabilirsiniz."
-                    : "You can change your username every 2 weeks. You can reclaim your old name within this period.",
+                l10n.kullaniciAdinizi2Haftada,
                 style: FolioTypography.body(
                   fontSize: 12,
                   height: 1.4,
@@ -1044,9 +1090,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    l10n.localeName == 'tr'
-                        ? "Kullanıcı adı değişikliği kısıtlı. $days gün sonra yeni bir isim seçebilirsiniz."
-                        : "Username change restricted. You can pick a new name in $days days.",
+                    l10n.usernameChangeRestrictedDays(days.toString()),
                     style: FolioTypography.body(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -1059,9 +1103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (canReclaim) ...[
               const SizedBox(height: 6),
               Text(
-                l10n.localeName == 'tr'
-                    ? "Not: '${widget.reservedUsername}' ismini şu an geri alabilirsiniz."
-                    : "Note: You can still reclaim '${widget.reservedUsername}' right now.",
+                l10n.reservedUsernameReclaimNote(widget.reservedUsername!),
                 style: FolioTypography.body(
                   fontSize: 11.5,
                   color: t.inkSecondary,

@@ -41,7 +41,7 @@ class SettingsService {
       if (user.email == null) {
         throw FirebaseAuthException(
           code: 'missing-email',
-          message: 'Kullanıcı e-postası bulunamadı.',
+          message: 'User email not found.',
         );
       }
       final credential = EmailAuthProvider.credential(
@@ -76,19 +76,7 @@ class SettingsService {
     }
 
     if (providers.contains('google.com')) {
-      if (kIsWeb) {
-        await user.reauthenticateWithPopup(GoogleAuthProvider());
-        return;
-      }
-      final credential =
-          await AuthService.instance.obtainGoogleCredential(clearCachedSession: false);
-      if (credential == null) {
-        throw FirebaseAuthException(
-          code: 'cancelled-by-user',
-          message: 'Doğrulama iptal edildi.',
-        );
-      }
-      await user.reauthenticateWithCredential(credential);
+      await AuthService.instance.reauthenticateWithGoogle(user);
     }
   }
 

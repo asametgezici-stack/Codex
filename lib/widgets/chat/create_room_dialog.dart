@@ -60,8 +60,9 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Error: $e")));
+            .showSnackBar(SnackBar(content: Text(l10n.error(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -129,7 +130,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
                     DropdownMenuItem(
                       value: null,
                       child: Text(
-                        l10n.localeName == 'tr' ? "Kategori Yok" : "No Category",
+                        l10n.chatRoomNoCategory,
                       ),
                     ),
                   ];
@@ -139,7 +140,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
                       final data = doc.data() as Map<String, dynamic>;
                       return DropdownMenuItem(
                         value: doc.id,
-                        child: Text(data['name'] ?? 'Category'),
+                        child: Text(data['name'] ?? l10n.category),
                       );
                     }));
                   }
@@ -149,7 +150,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
                     dropdownColor: t.surfaceCard,
                     style: FolioTypography.body(color: t.inkPrimary),
                     decoration: deco(
-                      l10n.localeName == 'tr' ? "Kategori" : "Category",
+                      l10n.kategori,
                       Icons.category_rounded,
                     ),
                     items: categoryItems,
@@ -186,7 +187,7 @@ class _CreateRoomDialogState extends State<CreateRoomDialog> {
               const SizedBox(height: 12),
               SwitchListTile(
                 title: Text(
-                  l10n.localeName == 'tr' ? "Şifre Koru" : "Password Protect",
+                  l10n.chatRoomPasswordProtect,
                   style: FolioTypography.body(color: t.inkPrimary, fontSize: 14),
                 ),
                 value: _isPasswordProtected,

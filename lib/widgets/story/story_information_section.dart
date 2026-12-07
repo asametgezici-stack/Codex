@@ -17,7 +17,6 @@ class StoryInformationSection extends StatefulWidget {
   final String copyright;
   final String? authorNote;
   final VoidCallback onExploreWorld;
-  final Function(String charName)? onCharacterChatTap;
   final Color? dominantColor;
   final Color? vibrantColor;
 
@@ -33,7 +32,6 @@ class StoryInformationSection extends StatefulWidget {
     required this.copyright,
     this.authorNote,
     required this.onExploreWorld,
-    this.onCharacterChatTap,
     this.dominantColor,
     this.vibrantColor,
   });
@@ -299,7 +297,6 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
   void _showCharacterDetailSheet(
       BuildContext context, String charName, Color accent) {
     final l10n = AppLocalizations.of(context)!;
-    final bool isTr = l10n.localeName == 'tr';
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -374,9 +371,7 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      isTr
-                          ? '$charName hakkında daha fazla bilgi için Hikaye Evreni veya AI Karakter Sohbeti\'ni açabilirsiniz.'
-                          : 'Open Story World or AI Character Chat to explore more about $charName.',
+                      l10n.characterExploreMoreHint(charName),
                       style: FolioTypography.body(
                         color: t.inkPrimary,
                         height: 1.5,
@@ -385,19 +380,6 @@ class _StoryInformationSectionState extends State<StoryInformationSection> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              if (widget.onCharacterChatTap != null)
-                FolioTactileButton(
-                  label: "CODEX AI CHAT",
-                  leadingIcon: Icons.auto_awesome_rounded,
-                  variant: FolioButtonVariant.primaryCoral,
-                  expanded: true,
-                  trailingArrow: true,
-                  onPressed: () {
-                    Navigator.pop(sheetCtx);
-                    widget.onCharacterChatTap!(charName);
-                  },
-                ),
             ],
           ),
         );

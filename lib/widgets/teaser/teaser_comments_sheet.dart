@@ -34,6 +34,7 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
+    final unknownUser = AppLocalizations.of(context)!.bilinmeyenKullanici;
 
     final commentText = _commentController.text.trim();
     _commentController.clear();
@@ -44,7 +45,7 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
         .collection('comments')
         .add({
       'userId': user.uid,
-      'userName': user.displayName ?? "Bilinmeyen Kullanıcı",
+      'userName': user.displayName ?? unknownUser,
       'userPic': user.photoURL,
       'text': commentText,
       'createdAt': FieldValue.serverTimestamp(),
@@ -219,6 +220,7 @@ class _TeaserCommentsSheetState extends State<TeaserCommentsSheet> {
                                                   return UserBadgeWidget(
                                                     userData: snap.data!.data()
                                                         as Map<String, dynamic>,
+                                                    userId: comment['userId']?.toString(),
                                                     iconSize: 14,
                                                   );
                                                 }

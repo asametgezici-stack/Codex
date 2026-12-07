@@ -25,7 +25,9 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
+import { getTranslatedCategory } from "@/lib/i18n/helpers";
 import { sanitizeCoverUrl } from "@/lib/content-parser";
 import { db } from "@/lib/firebase-client";
 import { uploadCompressedWebImage } from "@/lib/image-compression";
@@ -50,6 +52,7 @@ export function DiscussionComposerClient({
 }) {
   const router = useRouter();
   const { user, profile } = useAuth();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(
@@ -91,9 +94,9 @@ export function DiscussionComposerClient({
       setStoryResults(
         snap.docs.map((d) => ({
           id: d.id,
-          title: String(d.data().title || "İsimsiz Eser"),
+          title: String(d.data().title || t("untitledStory", "Untitled")),
           coverUrl: sanitizeCoverUrl(d.data().coverUrl || d.data().img),
-          authorName: String(d.data().authorName || "Yazar"),
+          authorName: String(d.data().authorName || t("author", "Author")),
         }))
       );
     } finally {
@@ -118,7 +121,7 @@ export function DiscussionComposerClient({
       if (imageFile) {
         imageUrl = await uploadCompressedWebImage({
           file: imageFile,
-          storagePath: `discussion_media/${user.uid}_${Date.now()}.jpg`,
+          storagePath: `discussion_images/${user.uid}_${Date.now()}.jpg`,
           preset: "post",
         });
       }
@@ -184,7 +187,9 @@ export function DiscussionComposerClient({
       router.push(`/discussion/${ref.id}`);
       router.refresh();
     } catch {
-      setError("Tartışma oluşturulamadı. Lütfen tekrar deneyin.");
+      setError(
+        t("webDiscussionCreateError", "Could not create discussion. Please try again.")
+      );
     } finally {
       setSubmitting(false);
     }
@@ -202,7 +207,7 @@ export function DiscussionComposerClient({
     <>
       <button type="button" onClick={handleOpen} className="folio-btn folio-btn-coral w-full">
         <Plus className="h-4 w-4" />
-        <span>Yeni Tartışma Başlat</span>
+        <span>{t("yeniBirTartismaBaslat", "Start New Discussion")}</span>
       </button>
 
       {open && (
@@ -210,12 +215,17 @@ export function DiscussionComposerClient({
           <div className="folio-bento w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="folio-badge folio-badge-coral">YENİ KONU</span>
-                <h2 className="folio-display text-lg font-bold">Tartışma Başlat</h2>
+                <span className="folio-badge folio-badge-coral">
+                  {t("webNewTopicUpper", "NEW TOPIC")}
+                </span>
+                <h2 className="folio-display text-lg font-bold">
+                  {t("webStartDiscussionTitle", "Start Discussion")}
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
+                aria-label={t("close", "Close")}
                 className="rounded-lg p-1.5 text-ink-muted hover:text-ink-primary cursor-pointer"
               >
                 <X className="h-5 w-5" />
@@ -225,7 +235,7 @@ export function DiscussionComposerClient({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  Kategori
+                  {t("webCategoryLabel", "Category")}
                 </label>
                 <select
                   value={category}
@@ -234,7 +244,7 @@ export function DiscussionComposerClient({
                 >
                   {DISCUSSION_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
-                      {cat}
+                      {getTranslatedCategory(cat, t)}
                     </option>
                   ))}
                 </select>
@@ -242,34 +252,37 @@ export function DiscussionComposerClient({
 
               <div>
                 <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  Başlık (Opsiyonel)
+                  {t("webTitleOptional", "Title (Optional)")}
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Konunun dikkat çeken başlığı..."
+                  placeholder={t("webTopicHeadlineHint", "Catchy topic title...")}
                   className="h-10 w-full rounded-[12px] border border-border-subtle bg-canvas px-3 text-sm text-ink-primary focus:border-coral focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  İçerik
+                  {t("webContentLabel", "Content")}
                 </label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={5}
                   required
-                  placeholder="Düşüncelerini, teorilerini veya sorunu yaz..."
+                  placeholder={t(
+                    "dusunceleriniTopluluklaPaylas",
+                    "Share your thoughts, theories, or questions with the community..."
+                  )}
                   className="w-full rounded-[12px] border border-border-subtle bg-canvas p-3 text-sm text-ink-primary focus:border-coral focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-secondary mb-1">
-                  Bağlantı (Opsiyonel)
+                  {t("webLinkOptional", "Link (Optional)")}
                 </label>
                 <div className="relative">
                   <Link2 className="h-4 w-4 text-ink-muted absolute left-3 top-3" />
@@ -285,7 +298,11 @@ export function DiscussionComposerClient({
 
               {imagePreview && (
                 <div className="relative rounded-[12px] overflow-hidden border border-border-subtle max-h-48">
-                  <SafeImg src={imagePreview} alt="Önizleme" className="w-full h-44 object-cover" />
+                  <SafeImg
+                    src={imagePreview}
+                    alt={t("webPreviewAlt", "Preview")}
+                    className="w-full h-44 object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => {
@@ -323,7 +340,7 @@ export function DiscussionComposerClient({
               <div className="flex flex-wrap gap-2">
                 <label className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs cursor-pointer">
                   <ImageIcon className="h-3.5 w-3.5 text-coral" />
-                  <span>Görsel Ekle</span>
+                  <span>{t("webAddImage", "Add Image")}</span>
                   <input type="file" accept="image/*" onChange={handleImagePick} className="sr-only" />
                 </label>
                 <button
@@ -332,7 +349,7 @@ export function DiscussionComposerClient({
                   className="folio-btn folio-btn-outline !py-1.5 !px-3 !text-xs"
                 >
                   <BookOpen className="h-3.5 w-3.5 text-petrol" />
-                  <span>Hikaye Bağla</span>
+                  <span>{t("webLinkStory", "Link Story")}</span>
                 </button>
               </div>
 
@@ -344,7 +361,7 @@ export function DiscussionComposerClient({
                   onClick={() => setOpen(false)}
                   className="text-xs text-ink-muted hover:text-ink-primary"
                 >
-                  Vazgeç
+                  {t("cancel", "Cancel")}
                 </Link>
                 <button
                   type="submit"
@@ -352,7 +369,9 @@ export function DiscussionComposerClient({
                   className="folio-btn folio-btn-coral disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
-                  <span>{submitting ? "Paylaşılıyor..." : "Yayınla"}</span>
+                  <span>
+                    {submitting ? t("webSharing", "Sharing...") : t("publish", "Publish")}
+                  </span>
                 </button>
               </div>
             </form>
@@ -365,7 +384,9 @@ export function DiscussionComposerClient({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="folio-bento w-full max-w-md max-h-[75vh] flex flex-col p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="folio-display text-base font-bold">Hikaye Seç</h3>
+              <h3 className="folio-display text-base font-bold">
+                {t("webSelectStory", "Select Story")}
+              </h3>
               <button type="button" onClick={() => setStoryPickerOpen(false)} className="cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
@@ -376,15 +397,19 @@ export function DiscussionComposerClient({
                 type="search"
                 value={storyQuery}
                 onChange={(e) => setStoryQuery(e.target.value)}
-                placeholder="Hikaye veya yazar ara..."
+                placeholder={t("webSearchStoryOrAuthor", "Search story or author...")}
                 className="h-9 w-full rounded-[10px] border border-border-subtle bg-canvas pl-9 pr-3 text-xs"
               />
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-border-subtle">
               {searchingStories ? (
-                <p className="py-6 text-center text-xs text-ink-muted">Hikayeler yükleniyor...</p>
+                <p className="py-6 text-center text-xs text-ink-muted">
+                  {t("loading", "Loading...")}
+                </p>
               ) : filteredStories.length === 0 ? (
-                <p className="py-6 text-center text-xs text-ink-muted">Eşleşen hikaye yok.</p>
+                <p className="py-6 text-center text-xs text-ink-muted">
+                  {t("webNoMatchingStories", "No matching stories.")}
+                </p>
               ) : (
                 filteredStories.map((st) => (
                   <button

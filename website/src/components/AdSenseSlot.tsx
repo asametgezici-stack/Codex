@@ -3,7 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase-client";
+import { isActivePremiumUser } from "@/lib/auth-helpers";
+import { useAuth } from "./AuthProvider";
 import { SafeImg } from "./SafeImg";
+import { useI18n } from "./LocaleProvider";
 
 export const ADSENSE_CLIENT_ID = "ca-pub-4348464336484193";
 
@@ -53,11 +56,48 @@ interface AdSenseSlotProps {
   className?: string;
 }
 
+export function AdSenseScriptGate() {
+  const { user, profile, loading: authLoading } = useAuth();
+  const [adsEnabled, setAdsEnabled] = useState<boolean>(
+    () => cachedAdConfig?.adsEnabled !== false
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchGeneralAdConfig().then((cfg) => {
+      if (active) setAdsEnabled(cfg.adsEnabled !== false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isSubscriber = isActivePremiumUser(profile);
+  const awaitingAuthProfile = authLoading || (Boolean(user) && profile === null);
+  const shouldLoadScript = adsEnabled && !awaitingAuthProfile && !isSubscriber;
+
+  useEffect(() => {
+    if (!shouldLoadScript || typeof document === "undefined") return;
+    const scriptId = "codex-adsense-script";
+    if (document.getElementById(scriptId)) return;
+    const script = document.createElement("script");
+    script.id = scriptId;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+    document.head.appendChild(script);
+  }, [shouldLoadScript]);
+
+  return null;
+}
+
 export function AdSenseSlot({
   variant = "banner",
   slotId,
   className = "",
 }: AdSenseSlotProps) {
+  const { user, profile, loading: authLoading } = useAuth();
+  const { t } = useI18n();
   const [adConfig, setAdConfig] = useState<GeneralAdConfig>(
     () => cachedAdConfig || { adsEnabled: true }
   );
@@ -73,10 +113,17 @@ export function AdSenseSlot({
     };
   }, []);
 
-  const adsEnabled = adConfig.adsEnabled !== false;
+  const isSubscriber = isActivePremiumUser(profile);
+  const awaitingAuthProfile = authLoading || (Boolean(user) && profile === null);
+  const shouldShowAds =
+    adConfig.adsEnabled !== false && !awaitingAuthProfile && !isSubscriber;
 
   useEffect(() => {
-    if (!adsEnabled || pushedRef.current || typeof window === "undefined") {
+    if (!shouldShowAds) {
+      pushedRef.current = false;
+      return;
+    }
+    if (pushedRef.current || typeof window === "undefined") {
       return;
     }
     pushedRef.current = true;
@@ -85,9 +132,9 @@ export function AdSenseSlot({
     } catch {
       // Ignore AdSense initialization errors cleanly
     }
-  }, [adsEnabled]);
+  }, [shouldShowAds]);
 
-  if (!adsEnabled) {
+  if (!shouldShowAds) {
     return null;
   }
 
@@ -108,7 +155,7 @@ export function AdSenseSlot({
   if (variant === "card") {
     return (
       <aside
-        aria-label="Sponsorlu İçerik"
+        aria-label={t("sponsorluIcerik", "Sponsored Content")}
         className={`folio-bento p-2.5 flex flex-col justify-between gap-2 overflow-hidden h-full ${className}`}
       >
         <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-border-subtle bg-canvas/80 p-2 flex flex-col justify-center">
@@ -146,7 +193,7 @@ export function AdSenseSlot({
         </div>
         <div className="flex items-center justify-between px-0.5 pt-0.5">
           <span className="folio-mono text-[10px] tracking-wider text-ink-muted uppercase">
-            SPONSORLU
+            {t("sponsorlu", "Sponsored")}
           </span>
         </div>
       </aside>
@@ -169,12 +216,12 @@ export function AdSenseSlot({
 
   return (
     <aside
-      aria-label="Reklam Alanı"
+      aria-label={t("webAdArea", "Ad Space")}
       className={`${containerClass} flex flex-col justify-center ${className}`}
     >
       <div className="flex items-center justify-between gap-2 pb-1">
         <span className="folio-mono text-[10px] tracking-wider text-ink-muted uppercase">
-          REKLAM / SPONSORLU
+          {t("webAdSponsoredUpper", "AD / SPONSORED")}
         </span>
       </div>
 

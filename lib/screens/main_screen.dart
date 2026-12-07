@@ -199,7 +199,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                         : null;
 
                     final int coins =
-                        (data?['codexCoins'] as num?)?.toInt() ?? 0;
+                        ((data?['codexCoins'] as num?)?.toInt() ?? 0) +
+                        ((data?['bonusCoins'] as num?)?.toInt() ?? 0);
                     final int unreadMsgs =
                         _parseBadgeCount(data?['unreadMessagesCount']);
                     final int unreadNotifs =
@@ -426,7 +427,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                         AppConfig.logoUrl!.startsWith('http'))
                     ? Image.network(
                         AppConfig.logoUrl!,
-                        height: 42,
+                        height: AppConfig.logoHeight.clamp(24.0, 56.0),
                         fit: BoxFit.contain,
                         errorBuilder: (c, e, s) =>
                             Image.asset('assets/images/logo.png', height: 42),

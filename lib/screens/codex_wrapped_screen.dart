@@ -197,17 +197,17 @@ class _CodexWrappedScreenState extends State<CodexWrappedScreen> with TickerProv
                 AnimatedBuilder(
                   animation: _counterAnim,
                   builder: (ctx, _) {
-                    final num = int.tryParse(card.value.replaceAll(RegExp(r'[^0-9]'), ''));
-                    final display = num != null && num > 0
-                        ? (num * _counterAnim.value).round().toString()
+                    final pureNum = int.tryParse(card.value.trim());
+                    final display = pureNum != null && pureNum > 0
+                        ? (pureNum * _counterAnim.value).round().toString()
                         : card.value;
                     return Text(
                       display,
                       textAlign: TextAlign.center,
                       style: FolioTypography.display(
                         color: Colors.white,
-                        fontSize: num != null ? 68 : 34,
-                        letterSpacing: -1.5,
+                        fontSize: pureNum != null ? 68 : 42,
+                        letterSpacing: -1.2,
                       ),
                     );
                   },

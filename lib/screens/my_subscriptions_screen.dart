@@ -58,22 +58,19 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
     final start = subscribedAt.toDate();
     final now = DateTime.now();
     final difference = now.difference(start);
-    final bool isTr = l10n.localeName == 'tr';
 
     final int months = (difference.inDays / 30).floor();
     if (months == 0) {
       if (difference.inDays == 0) {
         return isSubscriberTab ? l10n.bugunKatildi : l10n.bugunKatildin;
       }
-      if (isTr) {
-        return '${difference.inDays} ${isSubscriberTab ? "gündür abone" : "gündür abonesin"}';
-      }
-      return '${difference.inDays} days subscribed';
+      return isSubscriberTab
+          ? l10n.daysSubscribedOther(difference.inDays.toString())
+          : l10n.daysSubscribedSelf(difference.inDays.toString());
     } else {
-      if (isTr) {
-        return '$months ${isSubscriberTab ? "aydır abone" : "aydır abonesin"}';
-      }
-      return '$months months subscribed';
+      return isSubscriberTab
+          ? l10n.monthsSubscribedOther(months.toString())
+          : l10n.monthsSubscribedSelf(months.toString());
     }
   }
 
@@ -211,7 +208,18 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
           return const SingleChildScrollView(child: SearchResultSkeleton(count: 5));
         }
 
-        final docs = snapshot.data?.docs ?? [];
+        final now = DateTime.now();
+        final docs = (snapshot.data?.docs ?? []).where((doc) {
+          final data = doc.data() as Map<String, dynamic>? ?? {};
+          final rawExp = data['expiryDate'];
+          DateTime? exp;
+          if (rawExp is Timestamp) {
+            exp = rawExp.toDate();
+          } else if (rawExp is String) {
+            exp = DateTime.tryParse(rawExp);
+          }
+          return exp != null && exp.isAfter(now);
+        }).toList();
         final dCount = docs.length;
 
         if (dCount == 0) {
@@ -252,9 +260,7 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
                     const SizedBox(height: 8),
                     Text(
                       isSubscriberTab
-                          ? (l10n.localeName == 'tr'
-                              ? 'Hikayelerinizi paylaşmaya ve daha fazla okuyucuya ulaşmaya devam edin!'
-                              : 'Keep sharing your stories and reach more readers!')
+                          ? l10n.keepSharingStoriesCta
                           : l10n.sevdiginizYazarlariDesteklemekIcin,
                       style: FolioTypography.body(
                         color: t.inkSecondary,
@@ -340,7 +346,12 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
                       ? data['readerPic']
                       : data['writerPic']) as String?;
                   final Timestamp? subscribedAt =
-                      data['subscribedAt'] as Timestamp?;
+                      (data['firstSubscribedAt'] ?? data['subscribedAt'])
+                          as Timestamp?;
+                  final Timestamp? expiryTs = data['expiryDate'] as Timestamp?;
+                  final int daysLeft = expiryTs != null
+                      ? expiryTs.toDate().difference(now).inDays.clamp(0, 365)
+                      : 99;
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -400,14 +411,22 @@ class _MySubscriptionsScreenState extends State<MySubscriptionsScreen>
                           ),
                           const SizedBox(width: 8),
                           FolioMonoBadge(
-                            label: _calculateDuration(
-                              subscribedAt,
-                              l10n,
-                              isSubscriberTab: isSubscriberTab,
-                            ),
-                            backgroundColor: t.signalCoral.withValues(alpha: 0.12),
-                            textColor: t.signalCoral,
-                            borderColor: t.signalCoral.withValues(alpha: 0.25),
+                            label: (!isSubscriberTab && daysLeft <= 3)
+                                ? l10n.subDaysLeftShort(daysLeft)
+                                : _calculateDuration(
+                                    subscribedAt,
+                                    l10n,
+                                    isSubscriberTab: isSubscriberTab,
+                                  ),
+                            backgroundColor: (!isSubscriberTab && daysLeft <= 3)
+                                ? Colors.amber.withValues(alpha: 0.16)
+                                : t.signalCoral.withValues(alpha: 0.12),
+                            textColor: (!isSubscriberTab && daysLeft <= 3)
+                                ? Colors.amber.shade800
+                                : t.signalCoral,
+                            borderColor: (!isSubscriberTab && daysLeft <= 3)
+                                ? Colors.amber.withValues(alpha: 0.4)
+                                : t.signalCoral.withValues(alpha: 0.25),
                           ),
                         ],
                       ),

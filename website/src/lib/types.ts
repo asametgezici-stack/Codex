@@ -6,6 +6,7 @@ export interface StoryStats {
   chapters: number;
   totalWords: number;
   rating?: number;
+  ratingCount?: number;
 }
 
 export interface Story {
@@ -17,9 +18,22 @@ export interface Story {
   authorName: string;
   authorUsername?: string;
   authorImage?: string;
+  authorIsVerified?: boolean;
+  authorIsFounder?: boolean;
+  authorIsPremium?: boolean;
+  authorJoinIndex?: number;
   categories: string[];
   category: string;
   tags: string[];
+  normalizedTags?: string[];
+  moods?: string[];
+  moodScores?: Record<string, number>;
+  bestTagRank?: {
+    tag: string;
+    label: string;
+    rank: number;
+    total: number;
+  };
   language: string;
   isPublished: boolean;
   isOriginal: boolean;
@@ -27,10 +41,16 @@ export interface Story {
   isCompleted: boolean;
   isMature: boolean;
   hasAudio: boolean;
+  storyFormat?: string;
   freeChapters: number;
   chapterPrice: number;
   buyAllDiscount?: number;
+  worldMapUrl?: string;
   coAuthorIds?: string[];
+  coAuthorNames?: Record<string, string>;
+  coAuthorColors?: Record<string, string>;
+  coAuthorList?: Array<{ uid: string; name: string; photoUrl?: string; color?: string }>;
+  isDuet?: boolean;
   copyright: string;
   targetAudience: string;
   mainCharacters: string[];
@@ -56,6 +76,8 @@ export interface Chapter {
   isPublished: boolean;
   hasPrivateContent: boolean;
   isPaidLocked: boolean;
+  isPremiumOnly?: boolean;
+  authorNoteAudioUrl?: string;
   isEndNode?: boolean;
   options?: ChapterOption[];
   views: number;
@@ -81,6 +103,7 @@ export interface Discussion {
   isVerified: boolean;
   isFounder: boolean;
   isPremium: boolean;
+  joinIndex?: number;
   title: string;
   content: string;
   category: string;
@@ -141,6 +164,9 @@ export interface PublicProfileBundle {
   isFounder: boolean;
   isPremium?: boolean;
   joinIndex?: number;
+  isSubscribedAuthor?: boolean;
+  subscriptionPrice?: number;
+  subscriptionBenefits?: string[];
   storiesCount: number;
   followersCount: number;
   followingCount?: number;
@@ -172,6 +198,42 @@ export const ALL_CATEGORIES: string[] = [
   "Vampir",
   "Edebi Kurgu",
   "Fan Kurgu",
+  "Dram",
+  "Fütüristik",
+  "Dünya Klasikleri",
+  "Biyografi",
+  "Felsefe",
+  "Novella",
+];
+
+/**
+ * Full canonical Firestore story category IDs matching mobile `allAppCategories`.
+ * Always render user-facing labels via `getTranslatedCategory(categoryId, t)`.
+ */
+export const ALL_STORY_CATEGORIES: string[] = [
+  "Aksiyon & Macera",
+  "Bilim Kurgu",
+  "Distopya",
+  "Edebi Kurgu",
+  "Fan Kurgu",
+  "Fantastik",
+  "Genç Kurgu",
+  "Genç Kız Edebiyatı",
+  "Gerilim",
+  "Gizem & Polisiye",
+  "Korku",
+  "Kurt Adam",
+  "Kurgu Olmayan",
+  "Mizah",
+  "Paranormal",
+  "Romantik",
+  "Spiritüel",
+  "Şiir",
+  "Tarihi Kurgu",
+  "Vampir",
+  "Genç Yetişkin",
+  "Yeni Yetişkin",
+  "Yetişkin",
   "Dram",
   "Fütüristik",
   "Dünya Klasikleri",

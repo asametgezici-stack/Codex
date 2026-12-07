@@ -33,16 +33,44 @@ export default function VerifyEmailPage() {
     return () => clearTimeout(id);
   }, [cooldown]);
 
-  if (!loading && !user) {
+  // Auto-check email verification when user returns from their inbox tab
+  useEffect(() => {
+    if (!user || loading) return;
+    const onFocus = async () => {
+      try {
+        const refreshed = await reloadAuthUser();
+        if (refreshed?.emailVerified) {
+          router.replace(needsProfileCompletion ? "/complete-profile" : "/");
+        }
+      } catch {}
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [user, loading, reloadAuthUser, router, needsProfileCompletion]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-[540px] px-4 py-14">
+        <div className="folio-bento p-8 space-y-4 animate-pulse">
+          <div className="h-14 w-14 rounded-2xl bg-elevated mx-auto" />
+          <div className="h-7 w-48 rounded-lg bg-elevated mx-auto" />
+          <div className="h-4 w-64 rounded bg-elevated mx-auto" />
+          <div className="h-11 rounded-xl bg-elevated" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
     return (
       <div className="mx-auto max-w-[540px] px-4 py-14">
         <div className="folio-bento p-8 text-center space-y-4">
           <MailCheck className="h-10 w-10 text-coral mx-auto" />
           <h1 className="folio-display text-2xl font-bold">
-            {t("loginRequired", "Lütfen Giriş Yapın")}
+            {t("loginRequired", "Please login")}
           </h1>
           <Link href="/login" className="folio-btn folio-btn-coral inline-flex">
-            {t("login", "Giriş Yap")}
+            {t("login", "Login")}
           </Link>
         </div>
       </div>
@@ -57,15 +85,18 @@ export default function VerifyEmailPage() {
     try {
       const refreshed = await reloadAuthUser();
       if (refreshed?.emailVerified) {
-        setStatusMsg("E-posta adresin başarıyla doğrulandı!");
+        setStatusMsg(t("webVerifySuccess", "Your email address has been verified!"));
         router.replace(needsProfileCompletion ? "/complete-profile" : "/");
       } else {
         setErrorMsg(
-          "E-posta henüz doğrulanmamış görünüyor. Lütfen gelen kutundaki bağlantıya tıklayıp tekrar dene."
+          t(
+            "webVerifyNotYet",
+            "Email does not appear verified yet. Please click the link in your inbox and try again."
+          )
         );
       }
     } catch {
-      setErrorMsg("Doğrulama durumu kontrol edilemedi.");
+      setErrorMsg(t("webVerifyCheckFailed", "Could not check verification status."));
     } finally {
       setChecking(false);
     }
@@ -80,9 +111,14 @@ export default function VerifyEmailPage() {
       auth.languageCode = locale || "tr";
       await sendEmailVerification(user);
       setCooldown(60);
-      setStatusMsg("Doğrulama e-postası tekrar gönderildi.");
+      setStatusMsg(t("webVerifyResent", "Verification email has been resent."));
     } catch {
-      setErrorMsg("Doğrulama e-postası gönderilemedi. Biraz bekleyip tekrar dene.");
+      setErrorMsg(
+        t(
+          "webVerifyResendFailed",
+          "Could not send verification email. Please wait a moment and try again."
+        )
+      );
     } finally {
       setResending(false);
     }
@@ -97,14 +133,16 @@ export default function VerifyEmailPage() {
     <div className="mx-auto max-w-[580px] px-4 py-12">
       <div className="folio-bento p-7 sm:p-9 space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <span className="folio-badge folio-badge-coral">DOĞRULAMA</span>
+          <span className="folio-badge folio-badge-coral">
+            {t("webVerificationBadge", "VERIFICATION")}
+          </span>
           <button
             type="button"
             onClick={handleSignOut}
             className="text-xs font-semibold text-[var(--status-danger)] inline-flex items-center gap-1.5 hover:underline cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>Farklı Hesapla Giriş Yap</span>
+            <span>{t("farkliHesaplaGirisYap", "Sign In / Out With Different Account")}</span>
           </button>
         </div>
 
@@ -113,19 +151,24 @@ export default function VerifyEmailPage() {
             <MailCheck className="h-8 w-8" />
           </div>
           <h1 className="folio-display text-2xl sm:text-3xl font-bold">
-            E-postanızı Doğrulayın
+            {t("webVerifyTitle", "Verify Your Email")}
           </h1>
           <p className="text-sm text-ink-secondary leading-relaxed">
-            <strong className="text-ink-primary">{user?.email || ""}</strong> adresine bir
-            doğrulama bağlantısı gönderdik. Gelen kutunu kontrol ederek bağlantıya tıkla.
+            {t(
+              "webVerifyDesc",
+              "We sent a verification link to {email}. Check your inbox and click the link.",
+              { email: user?.email || "" }
+            )}
           </p>
         </div>
 
         <div className="rounded-[14px] border border-coral/25 bg-[var(--signal-coral)]/8 p-4 flex items-start gap-3 text-xs text-ink-secondary leading-relaxed">
           <Info className="h-4 w-4 text-coral shrink-0 mt-0.5" />
           <span>
-            E-postayı gelen kutunda göremiyorsan lütfen <strong>Gereksiz / Spam</strong>{" "}
-            klasörünü kontrol et.
+            {t(
+              "webVerifySpamHint",
+              "If you don't see the email in your inbox, please check your Junk / Spam folder."
+            )}
           </span>
         </div>
 
@@ -149,7 +192,11 @@ export default function VerifyEmailPage() {
             className="folio-btn folio-btn-coral w-full h-11"
           >
             <CheckCircle2 className="h-4 w-4" />
-            <span>{checking ? t("loading", "Kontrol ediliyor...") : "E-postamı Doğruladım"}</span>
+            <span>
+              {checking
+                ? t("loading", "Loading...")
+                : t("webVerifyCheckBtn", "I Verified My Email")}
+            </span>
           </button>
 
           <button
@@ -161,8 +208,8 @@ export default function VerifyEmailPage() {
             <RefreshCw className="h-4 w-4" />
             <span>
               {cooldown > 0
-                ? `Tekrar Gönder (${cooldown}sn)`
-                : "Doğrulama E-postasını Tekrar Gönder"}
+                ? t("webVerifyResendSec", "Resend ({seconds}s)", { seconds: cooldown })
+                : t("webVerifyResendBtn", "Resend Verification Email")}
             </span>
           </button>
         </div>

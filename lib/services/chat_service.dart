@@ -103,8 +103,8 @@ class ChatService {
 
     await _db.collection('chats').doc(chatId).set({
       'lastMessage': type == 'image'
-          ? '📸 Fotoğraf'
-          : (type == 'teaser' ? 'Hikaye paylaştı' : content),
+          ? '📸 Photo'
+          : (type == 'teaser' ? 'Shared a story' : content),
       'lastMessageTimestamp': timestamp,
       'lastSenderId': senderId,
       'participants': [senderId, receiverId],
@@ -115,7 +115,7 @@ class ChatService {
         ? senderName.trim()
         : (FirebaseAuth.instance.currentUser?.displayName?.trim().isNotEmpty == true
             ? FirebaseAuth.instance.currentUser!.displayName!.trim()
-            : 'Yeni Mesaj');
+            : 'New Message');
 
     try {
       await _db.collection('users').doc(receiverId).update({
@@ -129,8 +129,8 @@ class ChatService {
       targetUserId: receiverId,
       title: resolvedSenderName,
       body: type == 'image'
-          ? '📸 Fotoğraf gönderdi'
-          : (type == 'teaser' ? 'Sana bir hikaye gönderdi.' : content),
+          ? '📸 Sent a photo'
+          : (type == 'teaser' ? 'Sent you a story.' : content),
       type: 'chat',
       senderName: resolvedSenderName,
       senderImg: senderImg ?? FirebaseAuth.instance.currentUser?.photoURL,

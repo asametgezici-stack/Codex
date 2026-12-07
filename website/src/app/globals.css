@@ -201,12 +201,40 @@ body {
   border-radius: 14px;
   border: 1px solid var(--border-subtle);
   background-color: var(--surface-elevated);
+  box-shadow: 0 6px 18px -8px rgba(17, 17, 16, 0.22);
 }
 
 .folio-cover-wrap::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(255, 255, 255, 0.08) 4%, transparent 10%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, rgba(255, 255, 255, 0.14) 4%, transparent 11%);
   pointer-events: none;
+}
+
+/* Cinematic dark obsidian contrast band (works in both light & dark themes) */
+.folio-dark-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #101217 0%, #151821 55%, #111319 100%);
+  color: #F5F5F0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 50px -24px rgba(10, 11, 13, 0.55);
+}
+
+.folio-petrol-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #082430 0%, #0C3546 52%, #0A1D28 100%);
+  color: #F5F5F0;
+  border: 1px solid rgba(63, 167, 184, 0.24);
+  box-shadow: 0 20px 50px -24px rgba(8, 36, 48, 0.55);
+}
+
+.folio-book-3d {
+  box-shadow:
+    -6px 10px 24px -6px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.25);
 }

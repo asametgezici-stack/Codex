@@ -21,9 +21,7 @@ class ChapterLockedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bool isTurkish = Localizations.localeOf(context).languageCode == 'tr';
-    final String buttonLabel =
-        isTurkish ? '$coinCost Coin ile Kilidi Aç' : 'Unlock with $coinCost Coins';
+    final String buttonLabel = l10n.unlockWithCoincostCoins(coinCost);
     final t = context.folio;
 
     return Scaffold(

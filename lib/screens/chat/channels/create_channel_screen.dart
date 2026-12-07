@@ -108,9 +108,8 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
           .get();
 
       if (existingChannels.docs.isNotEmpty) {
-        throw Exception(AppLocalizations.of(context)!.localeName == 'tr' 
-            ? "Zaten bir kanalınız var. Sadece bir kanal oluşturabilirsiniz." 
-            : "You already have a channel. You can only create one.");
+        if (!mounted) return;
+        throw Exception(AppLocalizations.of(context)!.zatenBirKanalinizVar);
       }
 
       // Create Channel
@@ -129,7 +128,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.error(e.toString()))),
         );
       }
     } finally {
@@ -308,7 +307,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
                         radius: 12,
                       ),
                       label: Text(
-                        user['name'] ?? 'User',
+                        user['name'] ?? AppLocalizations.of(context)!.user,
                         style: FolioTypography.body(
                           color: t.inkPrimary,
                           fontSize: 12.5,

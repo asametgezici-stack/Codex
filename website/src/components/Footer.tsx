@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useI18n } from "./LocaleProvider";
 import { SafeImg } from "./SafeImg";
+import { AppVersionBadge } from "./AppVersionBadge";
 
 export function Footer() {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-20 border-t border-border-subtle bg-card">
+    <footer className="mt-20 border-t border-border-subtle bg-card pb-24 lg:pb-0">
       <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="md:col-span-4 space-y-4">
@@ -23,19 +24,19 @@ export function Footer() {
             <p className="max-w-md text-sm leading-relaxed text-ink-secondary">
               {t(
                 "webTagline",
-                "Hikayeleri, romanları ve edebiyat tartışmalarını hızlı ve gerçek bir web deneyimiyle keşfet."
+                "Literature's Next-Generation Reading and Writing Platform — explore new worlds, authors, and genres."
               )}
             </p>
           </div>
 
           <div className="md:col-span-2 space-y-2.5">
             <div className="folio-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              {t("explore", "Keşfet")}
+              {t("explore", "Explore")}
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/explore" className="hover:text-coral transition-colors">
-                  {t("explore", "Keşfet")}
+                  {t("explore", "Explore")}
                 </Link>
               </li>
               <li>
@@ -50,7 +51,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/discussions" className="hover:text-coral transition-colors">
-                  {t("discussionTitle", "Tartışmalar")}
+                  {t("discussionTitle", "Discussions")}
                 </Link>
               </li>
             </ul>
@@ -58,17 +59,17 @@ export function Footer() {
 
           <div className="md:col-span-3 space-y-2.5">
             <div className="folio-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              {t("writerPortal", "Platform")}
+              {t("webPlatformLabel", "Platform")}
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/studio" className="hover:text-coral transition-colors">
-                  {t("webStudio", "Yazarlık Stüdyosu")}
+                  {t("webStudio", "Writer Studio")}
                 </Link>
               </li>
               <li>
                 <Link href="/clubs" className="hover:text-coral transition-colors">
-                  {t("webBookClubs", "Kitap Kulüpleri")}
+                  {t("webBookClubs", "Book Clubs")}
                 </Link>
               </li>
               <li>
@@ -78,7 +79,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/wallet" className="hover:text-coral transition-colors">
-                  {t("writerWallet", "Cüzdan")}
+                  {t("writerWallet", "Writer Wallet 💰")}
                 </Link>
               </li>
               <li>
@@ -91,32 +92,37 @@ export function Footer() {
 
           <div className="md:col-span-3 space-y-2.5">
             <div className="folio-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-              {t("helpSupport", "Kurumsal & Destek")}
+              {t("webCorporateSupportLabel", "Legal & Support")}
             </div>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/about" className="hover:text-coral transition-colors">
-                  {t("webAbout", "Hakkında")}
+                  {t("webAbout", "About")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/help" className="hover:text-coral transition-colors">
+                  {t("helpSupport", "Help & Support")}
                 </Link>
               </li>
               <li>
                 <Link href="/rules" className="hover:text-coral transition-colors">
-                  {t("webRules", "Topluluk Kuralları")}
+                  {t("webRules", "Community Guidelines")}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy" className="hover:text-coral transition-colors">
-                  {t("webPrivacy", "Gizlilik Politikası")}
+                  {t("webPrivacy", "Privacy Policy")}
                 </Link>
               </li>
               <li>
                 <Link href="/terms" className="hover:text-coral transition-colors">
-                  {t("webTerms", "Kullanım Koşulları")}
+                  {t("webTerms", "Terms of Service")}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-coral transition-colors">
-                  {t("webContact", "İletişim & Destek")}
+                  {t("webContact", "Contact & Support")}
                 </Link>
               </li>
             </ul>
@@ -127,9 +133,13 @@ export function Footer() {
           <p className="folio-mono font-semibold text-ink-secondary">
             © {new Date().getFullYear()} CODEX STORIES PLATFORM · BIYOMEDIT STUDIO
           </p>
-          <p className="folio-mono text-[11px] tracking-wider uppercase text-ink-secondary">
-            BIYOMEDIT STUDIO · CODEX
-          </p>
+          <div className="flex items-center gap-3">
+            <span className="folio-mono text-[11px] tracking-wider uppercase text-ink-secondary">
+              BIYOMEDIT STUDIO · CODEX
+            </span>
+            <span className="text-border-strong">·</span>
+            <AppVersionBadge />
+          </div>
         </div>
       </div>
     </footer>

@@ -421,9 +421,7 @@ class _BookClubScreenState extends State<BookClubScreen> with SingleTickerProvid
                       dropdownColor: t.surfaceCard,
                       style: FolioTypography.body(color: t.inkPrimary),
                       decoration: InputDecoration(
-                        labelText: l10n.localeName == 'tr'
-                            ? 'Kulüp Kitabı Seç (İsteğe bağlı)'
-                            : 'Pick Club Story (Optional)',
+                        labelText: l10n.pickClubStoryOptional,
                         labelStyle: FolioTypography.body(color: t.inkMuted),
                         filled: true,
                         fillColor: t.surfaceElevated,

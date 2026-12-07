@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 
 import '../../services/story_world_service.dart';
+import '../../utils/image_operation_helper.dart';
 import 'character_detail_sheet.dart';
 
 class CharactersTab extends StatefulWidget {
@@ -308,10 +309,32 @@ class _CharactersTabState extends State<CharactersTab> {
     final nameCtrl = TextEditingController(text: data?['name'] ?? '');
     final roleCtrl = TextEditingController(text: data?['role'] ?? '');
     final descCtrl = TextEditingController(text: data?['description'] ?? '');
+    final quoteCtrl = TextEditingController(text: data?['quote'] ?? '');
     final firstAppCtrl =
         TextEditingController(text: data?['firstAppearance'] ?? '');
-    String selectedStatus = data?['status'] ?? 'alive';
+    String selectedStatus = (data?['status'] ?? 'alive').toString();
+    String imageUrl = (data?['imageUrl'] ?? '').toString();
+    bool isHidden = data?['isHidden'] == true;
+    bool uploadingImg = false;
+    final existingTraits = data?['traits'] is Map
+        ? Map<String, dynamic>.from(data!['traits'] as Map)
+        : <String, dynamic>{};
+    final Map<String, double> traits = {
+      'strength': ((existingTraits['strength'] as num?)?.toDouble() ?? 50).clamp(0, 100),
+      'intelligence': ((existingTraits['intelligence'] as num?)?.toDouble() ?? 50).clamp(0, 100),
+      'charisma': ((existingTraits['charisma'] as num?)?.toDouble() ?? 50).clamp(0, 100),
+      'courage': ((existingTraits['courage'] as num?)?.toDouble() ?? 50).clamp(0, 100),
+      'magic': ((existingTraits['magic'] as num?)?.toDouble() ?? 50).clamp(0, 100),
+    };
+    final traitLabels = {
+      'strength': l10n.worldTraitStrength,
+      'intelligence': l10n.worldTraitIntelligence,
+      'charisma': l10n.worldTraitCharisma,
+      'courage': l10n.worldTraitCourage,
+      'magic': l10n.worldTraitMagicSkill,
+    };
     final service = StoryWorldService();
+    final imageHelper = ImageOperationHelper();
 
     showModalBottomSheet(
       context: context,
@@ -319,12 +342,17 @@ class _CharactersTabState extends State<CharactersTab> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Container(
-          height: MediaQuery.of(context).size.height * 0.7,
+          height: MediaQuery.of(context).size.height * 0.86,
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1A1A2E) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +367,7 @@ class _CharactersTabState extends State<CharactersTab> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 Text(
                   initialData == null ? l10n.addCharacter : l10n.editCharacter,
                   style: GoogleFonts.merriweather(
@@ -348,13 +376,74 @@ class _CharactersTabState extends State<CharactersTab> {
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+
+                // Portrait picker
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 32,
+                      backgroundColor: Colors.amber.withValues(alpha: 0.16),
+                      backgroundImage: imageUrl.startsWith('http')
+                          ? NetworkImage(imageUrl)
+                          : null,
+                      child: !imageUrl.startsWith('http')
+                          ? const Icon(Icons.person_rounded,
+                              size: 28, color: Colors.amber)
+                          : null,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: uploadingImg
+                            ? null
+                            : () async {
+                                final file = await imageHelper.pickImage();
+                                if (file == null) return;
+                                setSheetState(() => uploadingImg = true);
+                                try {
+                                  final uploaded = await imageHelper.uploadImage(
+                                    imageFile: file,
+                                    folderName:
+                                        'story_worlds/${widget.storyId}/characters',
+                                  );
+                                  if (uploaded != null) {
+                                    setSheetState(() => imageUrl = uploaded);
+                                  }
+                                } finally {
+                                  setSheetState(() => uploadingImg = false);
+                                }
+                              },
+                        icon: uploadingImg
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.add_a_photo_rounded, size: 16),
+                        label: Text(
+                          imageUrl.isNotEmpty
+                              ? l10n.worldChangePortrait
+                              : l10n.worldUploadPortrait,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
                 _buildTextField(nameCtrl, l10n.charNameLabel, isDark),
                 const SizedBox(height: 12),
                 _buildTextField(roleCtrl, l10n.charRoleLabel, isDark),
                 const SizedBox(height: 12),
                 _buildTextField(descCtrl, l10n.charDescLabel, isDark,
                     maxLines: 3),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  quoteCtrl,
+                  l10n.worldSignatureQuoteOptional,
+                  isDark,
+                ),
                 const SizedBox(height: 12),
                 _buildTextField(
                     firstAppCtrl, l10n.firstAppearanceHint, isDark),
@@ -393,18 +482,77 @@ class _CharactersTabState extends State<CharactersTab> {
                           ))
                       .toList(),
                 ),
+                const SizedBox(height: 16),
 
-                const SizedBox(height: 24),
+                // Character Traits (powers RadarChartWidget)
+                Text(
+                  l10n.worldTraitsRadarLabel,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white70 : Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ...traits.entries.map((entry) {
+                  return Row(
+                    children: [
+                      SizedBox(
+                        width: 108,
+                        child: Text(
+                          '${traitLabels[entry.key] ?? entry.key} (${entry.value.round()})',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            color: isDark ? Colors.white70 : Colors.black87,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Slider(
+                          value: entry.value,
+                          min: 0,
+                          max: 100,
+                          divisions: 20,
+                          activeColor: Colors.amber.shade700,
+                          onChanged: (v) =>
+                              setSheetState(() => traits[entry.key] = v),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: isHidden,
+                  title: Text(
+                    l10n.worldHideFromReadersSpoiler,
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                  onChanged: (v) => setSheetState(() => isHidden = v),
+                ),
+
+                const SizedBox(height: 18),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
+                      if (nameCtrl.text.trim().isEmpty) return;
                       final charData = {
                         'name': nameCtrl.text.trim(),
                         'role': roleCtrl.text.trim(),
                         'description': descCtrl.text.trim(),
+                        'quote': quoteCtrl.text.trim(),
                         'firstAppearance': firstAppCtrl.text.trim(),
                         'status': selectedStatus,
+                        'imageUrl': imageUrl,
+                        'isHidden': isHidden,
+                        'traits': {
+                          for (final e in traits.entries) e.key: e.value.round(),
+                        },
                       };
                       service.saveCharacter(
                           widget.storyId, docId, charData);
@@ -436,6 +584,7 @@ class _CharactersTabState extends State<CharactersTab> {
         nameCtrl.dispose();
         roleCtrl.dispose();
         descCtrl.dispose();
+        quoteCtrl.dispose();
         firstAppCtrl.dispose();
       });
     });

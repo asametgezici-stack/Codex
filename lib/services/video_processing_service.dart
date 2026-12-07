@@ -35,7 +35,7 @@ class VideoProcessingService {
       if (!await file.exists()) {
         return VideoProcessingResult(
           success: false,
-          errorMessage: "Girdi dosyası bulunamadı: $inputPath",
+          errorMessage: "Input file not found: $inputPath",
         );
       }
 
@@ -74,7 +74,7 @@ class VideoProcessingService {
         debugPrint("🟠 [VideoProcessingService] Conversion cancelled");
         return VideoProcessingResult(
           success: false,
-          errorMessage: "İşlem iptal edildi.",
+          errorMessage: "Operation cancelled.",
         );
       } else {
         final logs = await session.getLogsAsString();
@@ -82,7 +82,7 @@ class VideoProcessingService {
         debugPrint("🔴 [VideoProcessingService] Conversion failed: $logs");
         return VideoProcessingResult(
           success: false,
-          errorMessage: "Hata: $logs\n$failStackTrace",
+          errorMessage: "Error: $logs\n$failStackTrace",
         );
       }
     } catch (e) {

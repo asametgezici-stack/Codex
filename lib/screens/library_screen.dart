@@ -192,7 +192,17 @@ class _LibraryScreenState extends State<LibraryScreen>
           );
         }
 
-        final docs = snapshot.data!.docs;
+        final docs = (snapshot.data?.docs ?? []).where((d) {
+          final data = d.data() as Map<String, dynamic>? ?? {};
+          return data['isSaved'] == true ||
+              (data['isSaved'] != false && data['addedAt'] != null);
+        }).toList();
+        if (docs.isEmpty) {
+          return _buildMobileEmptyState(
+            l10n.emptyLibrary,
+            Icons.library_books_rounded,
+          );
+        }
         return GridView.builder(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.all(16),
@@ -233,7 +243,6 @@ class _LibraryScreenState extends State<LibraryScreen>
     final sizeLabel = totalBytes >= 1024 * 1024
         ? '${(totalBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
         : '${(totalBytes / 1024).ceil()} KB';
-    final isTr = l10n.localeName == 'tr';
 
     return Column(
       children: [
@@ -260,9 +269,10 @@ class _LibraryScreenState extends State<LibraryScreen>
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    isTr
-                        ? '${downloadedStories.length} indirilen • $sizeLabel'
-                        : '${downloadedStories.length} downloaded • $sizeLabel',
+                    l10n.libraryDownloadedSummary(
+                      downloadedStories.length.toString(),
+                      sizeLabel,
+                    ),
                     style: FolioTypography.mono(
                       color: t.inkPrimary,
                       fontSize: 11,
@@ -277,9 +287,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                       builder: (ctx) => AlertDialog(
                         title: Text(l10n.deleteAction),
                         content: Text(
-                          isTr
-                              ? 'Tüm çevrimdışı indirilen bölümler silinsin mi?'
-                              : 'Delete all offline downloaded chapters?',
+                          l10n.libraryDeleteAllOfflineConfirm,
                         ),
                         actions: [
                           TextButton(
@@ -473,7 +481,6 @@ class _LibraryScreenState extends State<LibraryScreen>
   Widget _buildMobileHistoryList(AppLocalizations l10n) {
     final t = context.folio;
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    final isTr = l10n.localeName == 'tr';
 
     if (currentUserId.isEmpty) {
       return _buildMobileEmptyState(l10n.loginRequired, Icons.history_rounded);
@@ -502,9 +509,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return _buildMobileEmptyState(
-            isTr
-                ? 'Henüz okuma geçmişiniz yok.\nBir hikaye okumaya başlayın!'
-                : 'No reading history yet.\nStart reading a story!',
+            l10n.henuzOkumaGecmisinizYoknbir,
             Icons.history_rounded,
           );
         }
@@ -520,7 +525,6 @@ class _LibraryScreenState extends State<LibraryScreen>
               t: t,
               data: data,
               docId: docs[index].id,
-              isTr: isTr,
               userId: currentUserId,
             );
           },
@@ -666,7 +670,15 @@ class _LibraryScreenState extends State<LibraryScreen>
 
         final screenWidth = MediaQuery.of(context).size.width;
         final crossCount = screenWidth > 1200 ? 6 : 5;
-        final docs = snapshot.data!.docs;
+        final docs = (snapshot.data?.docs ?? []).where((d) {
+          final data = d.data() as Map<String, dynamic>? ?? {};
+          return data['isSaved'] == true ||
+              (data['isSaved'] != false && data['addedAt'] != null);
+        }).toList();
+        if (docs.isEmpty) {
+          return _buildEmptyState(
+              l10n.emptyLibrary, Icons.library_books_rounded, isDark);
+        }
 
         return GridView.builder(
           physics: const BouncingScrollPhysics(),
@@ -706,7 +718,6 @@ class _LibraryScreenState extends State<LibraryScreen>
     final sizeLabel = totalBytes >= 1024 * 1024
         ? '${(totalBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
         : '${(totalBytes / 1024).ceil()} KB';
-    final isTr = l10n.localeName == 'tr';
     final screenWidth = MediaQuery.of(context).size.width;
     final crossCount = screenWidth >= 900 ? 5 : 3;
 
@@ -728,9 +739,10 @@ class _LibraryScreenState extends State<LibraryScreen>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isTr
-                        ? '${downloadedStories.length} indirilen • $sizeLabel'
-                        : '${downloadedStories.length} downloaded • $sizeLabel',
+                    l10n.libraryDownloadedSummary(
+                      downloadedStories.length.toString(),
+                      sizeLabel,
+                    ),
                     style: GoogleFonts.outfit(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -744,9 +756,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                       context: context,
                       builder: (ctx) => AlertDialog(
                         title: Text(l10n.deleteAction),
-                        content: Text(isTr
-                            ? 'Tüm çevrimdışı indirilen bölümler silinsin mi?'
-                            : 'Delete all offline downloaded chapters?'),
+                        content: Text(l10n.libraryDeleteAllOfflineConfirm),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
@@ -919,7 +929,6 @@ class _LibraryScreenState extends State<LibraryScreen>
 
   Widget _buildHistoryList(bool isDark, AppLocalizations l10n) {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
-    final isTr = l10n.localeName == 'tr';
     if (currentUserId.isEmpty) {
       return _buildEmptyState(l10n.loginRequired, Icons.history_rounded, isDark);
     }
@@ -936,7 +945,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         final docs = snapshot.data!.docs;
         if (docs.isEmpty) {
           return _buildEmptyState(
-            isTr ? 'Henüz okuma geçmişiniz yok.' : 'No reading history yet.',
+            l10n.libraryNoHistoryShort,
             Icons.history_rounded,
             isDark,
           );
@@ -950,7 +959,6 @@ class _LibraryScreenState extends State<LibraryScreen>
               t: CodexTokens.of(context).toFolioCompat(),
               data: data,
               docId: docs[index].id,
-              isTr: isTr,
               userId: currentUserId,
             );
           },
@@ -983,14 +991,12 @@ class _FolioHistoryTile extends StatelessWidget {
   final FolioTokens t;
   final Map<String, dynamic> data;
   final String docId;
-  final bool isTr;
   final String userId;
 
   const _FolioHistoryTile({
     required this.t,
     required this.data,
     required this.docId,
-    required this.isTr,
     required this.userId,
   });
 
@@ -1008,7 +1014,7 @@ class _FolioHistoryTile extends StatelessWidget {
 
     String timeText = '';
     if (lastReadTs != null) {
-      timeText = timeago.format(lastReadTs.toDate(), locale: isTr ? 'tr' : 'en');
+      timeText = timeago.format(lastReadTs.toDate(), locale: l10n.localeName);
     }
 
     return Dismissible(
@@ -1116,7 +1122,7 @@ class _FolioHistoryTile extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              '${isTr ? "Bölüm" : "Ch."} ${lastChapterIndex + 1}: $lastChapterTitle',
+                              '${l10n.libraryChapterShortPrefix} ${lastChapterIndex + 1}: $lastChapterTitle',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: FolioTypography.body(

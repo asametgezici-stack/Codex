@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:codex_app/gen_l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../utils/co_author_helper.dart';
 import '../../theme/mobile_folio_theme.dart';
 
 class StorySearchCard extends StatelessWidget {
@@ -36,14 +37,21 @@ class StorySearchCard extends StatelessWidget {
     }
     final bool isTrending =
         (stats['trendingScore'] ?? 0) > 50 || viewCount >= 1000;
-    final bool isDuet = data['coAuthorIds'] != null &&
-        data['coAuthorIds'] is List &&
-        (data['coAuthorIds'] as List).isNotEmpty;
+    final bool isDuet = CoAuthorHelper.isCoAuthored(data);
     final bool isInteractive = data['storyFormat'] == 'interactive';
     final bool hasAudio =
         (data['podcast'] is Map) ? (data['podcast']['isEnabled'] ?? false) : false;
     final List<String> coAuthorNames =
-        List<String>.from(data['coAuthorNames'] ?? []);
+        CoAuthorHelper.parseCoAuthorNamesList(data['coAuthorNames']);
+    final bestTagRank = data['bestTagRank'] is Map
+        ? Map<String, dynamic>.from(data['bestTagRank'] as Map)
+        : null;
+    final int? topRankNum = (bestTagRank?['rank'] as num?)?.toInt();
+    final String topRankLabel = (bestTagRank?['label'] ?? bestTagRank?['tag'] ?? '')
+        .toString()
+        .trim();
+    final bool showTagRank =
+        topRankNum != null && topRankNum > 0 && topRankNum <= 25 && topRankLabel.isNotEmpty;
 
     return GestureDetector(
       onTap: () {
@@ -185,6 +193,29 @@ class StorySearchCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (showTagRank) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.signalCoral.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          '#$topRankNum #$topRankLabel',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FolioTypography.mono(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                     Text(
                       title,
                       maxLines: 2,

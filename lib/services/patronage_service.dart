@@ -44,7 +44,7 @@ class StoryPatron {
     final timestamp = data['pledgedAt'] as Timestamp?;
     return StoryPatron(
       userId: data['userId'] ?? '',
-      userName: data['userName'] ?? 'Gizli Okur',
+      userName: (data['userName'] ?? '').toString(),
       userAvatar: data['userAvatar'] ?? '',
       tier: parsedTier,
       coinsContributed: (data['coins'] as num?)?.toInt() ?? 100,

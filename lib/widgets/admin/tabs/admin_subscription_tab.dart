@@ -41,13 +41,13 @@ class AdminSubscriptionTab extends StatelessWidget {
                   ListTile(
                     leading: CodexAvatar(
                       imageUrl: data['profilePic']?.toString(),
-                      name: (data['name'] ?? 'İSİMSİZ').toString(),
+                      name: (data['name'] ?? l10n.adminUnnamedUpper).toString(),
                       radius: 20,
                     ),
                     title: Row(
                       children: [
                         Flexible(
-                          child: Text(data['name'] ?? 'İSİMSİZ', 
+                          child: Text(data['name'] ?? l10n.adminUnnamedUpper, 
                               style: const TextStyle(fontWeight: FontWeight.bold),
                               overflow: TextOverflow.ellipsis),
                         ),
