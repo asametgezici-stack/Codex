@@ -20176,4 +20176,7 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Da! Otvorite Studio za citate iz navigacijskog izbornika Istraži kako biste oblikovali kartice s citatima za dijeljenje iz bilo koje objavljene priče na platformi Codex. U Studiju za pisce odaberite \'Objavi kasnije\' kako biste zakazali automatsko objavljivanje priča na željeni datum i vrijeme.';
+
+  @override
+  String get optionalFieldLabel => 'Neobavezno';
 }

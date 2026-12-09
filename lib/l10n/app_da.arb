@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Identitetstyveri og unik identitet",
   "webRule5Body": "Hvert medlem af Codex har et unikt @username. At udgive sig for andre forfattere, offentlige personer eller officielle Codex-konti (@codex, @admin, @support) medfører øjeblikkelig suspendering.",
   "webHelpFaq5Q": "Kan jeg bruge Citatstudie og planlagt udgivelse?",
-  "webHelpFaq5A": "Ja! Åbn Citatstudie fra navigationsmenuen Udforsk for at designe delbare citatkort fra enhver udgivet historie på Codex. I Forfatterstudiet skal du vælge 'Udgiv senere' for at planlægge automatisk udgivelse af historier på den valgte dato og det valgte tidspunkt."
+  "webHelpFaq5A": "Ja! Åbn Citatstudie fra navigationsmenuen Udforsk for at designe delbare citatkort fra enhver udgivet historie på Codex. I Forfatterstudiet skal du vælge 'Udgiv senere' for at planlægge automatisk udgivelse af historier på den valgte dato og det valgte tidspunkt.",
+  "optionalFieldLabel": "Valgfrit"
 }

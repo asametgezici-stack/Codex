@@ -20191,4 +20191,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'হ্যাঁ! Codex-এ প্রকাশিত যেকোনো গল্প থেকে শেয়ারযোগ্য উক্তি কার্ড ডিজাইন করতে এক্সপ্লোর নেভিগেশন মেনু থেকে Quote Studio খুলুন। রাইটার স্টুডিওতে আপনার পছন্দের তারিখ ও সময়ে স্বয়ংক্রিয়ভাবে গল্প প্রকাশের সময়সূচি নির্ধারণ করতে \'পরে প্রকাশ করুন\' বেছে নিন।';
+
+  @override
+  String get optionalFieldLabel => 'ঐচ্ছিক';
 }

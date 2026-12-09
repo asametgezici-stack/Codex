@@ -20253,4 +20253,7 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Open Citaatstudio vanuit het navigatiemenu Ontdekken om deelbare citaatkaarten te ontwerpen uit elk gepubliceerd verhaal op Codex. Kies in Schrijversstudio voor \'Later publiceren\' om verhalen automatisch te laten publiceren op de door jou gekozen datum en tijd.';
+
+  @override
+  String get optionalFieldLabel => 'Optioneel';
 }

@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Lažno predstavljanje in edinstvena identiteta",
   "webRule5Body": "Vsak član platforme Codex ima edinstveno uporabniško ime @username. Lažno predstavljanje kot drugi avtorji, javne osebe ali uradni računi Codex (@codex, @admin, @support) povzroči takojšnjo začasno ukinitev računa.",
   "webHelpFaq5Q": "Ali lahko uporabljam Studio za citate in načrtovano objavljanje?",
-  "webHelpFaq5A": "Da! Odprite Studio za citate iz navigacijskega menija Razišči in oblikujte kartice s citati za skupno rabo iz katere koli objavljene zgodbe na platformi Codex. V Studiu za pisce izberite »Objavi pozneje«, da načrtujete samodejno objavo zgodb ob izbranem datumu in uri."
+  "webHelpFaq5A": "Da! Odprite Studio za citate iz navigacijskega menija Razišči in oblikujte kartice s citati za skupno rabo iz katere koli objavljene zgodbe na platformi Codex. V Studiu za pisce izberite »Objavi pozneje«, da načrtujete samodejno objavo zgodb ob izbranem datumu in uri.",
+  "optionalFieldLabel": "Izbirno"
 }

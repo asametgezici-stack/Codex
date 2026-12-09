@@ -666,8 +666,8 @@ class AuthService {
     required String password,
     required String name,
     required String username,
-    required String gender,
-    required String birthDate,
+    String? gender,
+    String? birthDate,
     required String bio,
   }) async {
     return _runWithProfileSync(() async {
@@ -721,8 +721,8 @@ class AuthService {
     required String email,
     required String name,
     required String username,
-    required String gender,
-    required String birthDate,
+    String? gender,
+    String? birthDate,
     required String bio,
   }) async {
     await _runWithProfileSync(
@@ -743,8 +743,8 @@ class AuthService {
     required String email,
     required String name,
     required String username,
-    required String gender,
-    required String birthDate,
+    String? gender,
+    String? birthDate,
     required String bio,
   }) async {
     final userRef = _firestore.collection('users').doc(uid);
@@ -779,7 +779,10 @@ class AuthService {
       'username': '',
       'username_lowercase': '',
       'bio': bio,
-      'gender': gender,
+      if (gender != null &&
+          gender.isNotEmpty &&
+          gender != 'Belirtmek İstemiyorum')
+        'gender': gender,
       'profilePic': profilePicUrl,
       'coverPic': '',
       'location': '',

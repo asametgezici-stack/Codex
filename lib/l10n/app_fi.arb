@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Toisena henkilönä esiintyminen ja yksilöllinen identiteetti",
   "webRule5Body": "Jokaisella Codex-jäsenellä on yksilöllinen @username. Toisina kirjailijoina, julkisuuden henkilöinä tai virallisina Codex-tileinä (@codex, @admin, @support) esiintyminen johtaa välittömään tilin jäädyttämiseen.",
   "webHelpFaq5Q": "Voinko käyttää Lainausstudiota ja ajastettua julkaisua?",
-  "webHelpFaq5A": "Kyllä! Avaa Lainausstudio Tutki-navigointivalikosta luodaksesi jaettavia lainauskortteja mistä tahansa palvelussa Codex julkaistusta tarinasta. Valitse Kirjoittajan studiossa 'Julkaise myöhemmin' ajastaaksesi tarinat julkaistaviksi automaattisesti valitsemanasi päivänä ja kellonaikana."
+  "webHelpFaq5A": "Kyllä! Avaa Lainausstudio Tutki-navigointivalikosta luodaksesi jaettavia lainauskortteja mistä tahansa palvelussa Codex julkaistusta tarinasta. Valitse Kirjoittajan studiossa 'Julkaise myöhemmin' ajastaaksesi tarinat julkaistaviksi automaattisesti valitsemanasi päivänä ja kellonaikana.",
+  "optionalFieldLabel": "Valinnainen"
 }

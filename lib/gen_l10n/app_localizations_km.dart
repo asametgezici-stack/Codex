@@ -20339,4 +20339,7 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'បាទ/ចាស! បើក Quote Studio ពីម៉ឺនុយរុករក Explore ដើម្បីរចនាកាតសម្រង់សម្តីដែលអាចចែករំលែកបានពីរឿងណាមួយដែលបានបោះពុម្ពផ្សាយនៅលើ Codex។ នៅក្នុង Writer Studio សូមជ្រើសរើស \'បោះពុម្ពនៅពេលក្រោយ\' ដើម្បីកំណត់ពេលរឿងសម្រាប់ការបោះពុម្ពផ្សាយដោយស្វ័យប្រវត្តិតាមកាលបរិច្ឆេទ និងពេលវេលាដែលអ្នកបានជ្រើសរើស។';
+
+  @override
+  String get optionalFieldLabel => 'ស្រេចចិត្ត';
 }

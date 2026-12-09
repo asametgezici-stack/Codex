@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Vydávání se za jinou osobu a jedinečná identita",
   "webRule5Body": "Každý člen služby Codex má jedinečné uživatelské jméno @username. Vydávání se za jiné autory, veřejně známé osoby nebo oficiální účty Codex (@codex, @admin, @support) vede k okamžitému pozastavení účtu.",
   "webHelpFaq5Q": "Mohu používat Studio citátů a plánované publikování?",
-  "webHelpFaq5A": "Ano! Otevřete Studio citátů z navigační nabídky Prozkoumat a navrhněte si sdílené kartičky s citáty z jakéhokoli publikovaného příběhu na platformě Codex. Ve Studiu pro autory vyberte možnost „Publikovat později“ a naplánujte automatické zveřejnění příběhů na vámi zvolené datum a čas."
+  "webHelpFaq5A": "Ano! Otevřete Studio citátů z navigační nabídky Prozkoumat a navrhněte si sdílené kartičky s citáty z jakéhokoli publikovaného příběhu na platformě Codex. Ve Studiu pro autory vyberte možnost „Publikovat později“ a naplánujte automatické zveřejnění příběhů na vámi zvolené datum a čas.",
+  "optionalFieldLabel": "Nepovinné"
 }

@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Nabootsing en unieke identiteit",
   "webRule5Body": "Elke Codex-lid besit 'n unieke @username. Nabootsing van ander outeurs, openbare figure of amptelike Codex-rekeninge (@codex, @admin, @support) lei tot onmiddellike opskorting.",
   "webHelpFaq5Q": "Kan ek Aanhalingstudio en Geskeduleerde Publisering gebruik?",
-  "webHelpFaq5A": "Ja! Maak Aanhalingstudio oop vanuit die Verken-navigasiekieslys om deelbare aanhalingkaarte uit enige gepubliseerde storie op Codex te ontwerp. Kies 'Publiseer Later' in Skrywerstudio om stories te skeduleer vir outomatiese publisering op jou gekose datum en tyd."
+  "webHelpFaq5A": "Ja! Maak Aanhalingstudio oop vanuit die Verken-navigasiekieslys om deelbare aanhalingkaarte uit enige gepubliseerde storie op Codex te ontwerp. Kies 'Publiseer Later' in Skrywerstudio om stories te skeduleer vir outomatiese publisering op jou gekose datum en tyd.",
+  "optionalFieldLabel": "Opsioneel"
 }

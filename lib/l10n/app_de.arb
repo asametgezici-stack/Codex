@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Identitätsmissbrauch & eindeutige Identität",
   "webRule5Body": "Jedes Codex-Mitglied besitzt einen eindeutigen @username. Sich als andere Autoren, Personen des öffentlichen Lebens oder offizielle Codex-Konten (@codex, @admin, @support) auszugeben, führt zur sofortigen Sperrung.",
   "webHelpFaq5Q": "Kann ich das Zitat-Studio und geplante Veröffentlichungen nutzen?",
-  "webHelpFaq5A": "Ja! Öffnen Sie das Zitat-Studio über das Navigationsmenü „Entdecken“, um teilbare Zitatkarten aus jeder veröffentlichten Geschichte auf Codex zu gestalten. Wählen Sie im Autorenstudio „Später veröffentlichen“, um Geschichten für die automatische Veröffentlichung zum gewünschten Datum und Zeitpunkt zu planen."
+  "webHelpFaq5A": "Ja! Öffnen Sie das Zitat-Studio über das Navigationsmenü „Entdecken“, um teilbare Zitatkarten aus jeder veröffentlichten Geschichte auf Codex zu gestalten. Wählen Sie im Autorenstudio „Später veröffentlichen“, um Geschichten für die automatische Veröffentlichung zum gewünschten Datum und Zeitpunkt zu planen.",
+  "optionalFieldLabel": "Optional"
 }

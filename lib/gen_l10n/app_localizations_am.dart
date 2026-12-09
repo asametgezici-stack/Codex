@@ -19740,4 +19740,7 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'አዎ! Codex ላይ ከታተመ ማንኛውም ታሪክ የሚጋሩ የጥቅስ ካርዶችን ለመንደፍ ከዳስስ ምናሌው የጥቅስ ስቱዲዮን ይክፈቱ። በመረጡት ቀንና ሰዓት ታሪኮች በራስ-ሰር እንዲታተሙ ቀጠሮ ለመያዝ በደራሲ ስቱዲዮ ውስጥ \'በኋላ አትም\' የሚለውን ይምረጡ።';
+
+  @override
+  String get optionalFieldLabel => 'አማራጭ';
 }

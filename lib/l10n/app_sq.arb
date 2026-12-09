@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Imitimi dhe identiteti unik",
   "webRule5Body": "Çdo anëtar i Codex zotëron një @username unik. Imitimi i autorëve të tjerë, figurave publike ose llogarive zyrtare të Codex (@codex, @admin, @support) sjell pezullim të menjëhershëm.",
   "webHelpFaq5Q": "A mund të përdor Studion e Citimeve dhe publikimin e planifikuar?",
-  "webHelpFaq5A": "Po! Hapni Studion e Citimeve nga menyja e navigimit Eksploro për të krijuar karta citimesh të ndashme nga çdo histori e publikuar në Codex. Te Studioja e Shkrimtarit, zgjidhni 'Publiko më vonë' për të planifikuar historitë për publikim automatik në datën dhe orën e zgjedhur."
+  "webHelpFaq5A": "Po! Hapni Studion e Citimeve nga menyja e navigimit Eksploro për të krijuar karta citimesh të ndashme nga çdo histori e publikuar në Codex. Te Studioja e Shkrimtarit, zgjidhni 'Publiko më vonë' për të planifikuar historitë për publikim automatik në datën dhe orën e zgjedhur.",
+  "optionalFieldLabel": "Opsionale"
 }

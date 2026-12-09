@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Penyamar & Identiti Unik",
   "webRule5Body": "Setiap ahli Codex memiliki @username yang unik. Menyamar sebagai pengarang lain, tokoh awam atau akaun rasmi Codex (@codex, @admin, @support) akan mengakibatkan penggantungan serta-merta.",
   "webHelpFaq5Q": "Bolehkah saya menggunakan Quote Studio dan Penerbitan Berjadual?",
-  "webHelpFaq5A": "Ya! Buka Quote Studio daripada menu navigasi Teroka untuk mereka bentuk kad petikan yang boleh dikongsi daripada mana-mana cerita yang diterbitkan di Codex. Dalam Studio Penulis, pilih 'Terbitkan Kemudian' untuk menjadualkan cerita bagi penerbitan automatik pada tarikh dan masa pilihan anda."
+  "webHelpFaq5A": "Ya! Buka Quote Studio daripada menu navigasi Teroka untuk mereka bentuk kad petikan yang boleh dikongsi daripada mana-mana cerita yang diterbitkan di Codex. Dalam Studio Penulis, pilih 'Terbitkan Kemudian' untuk menjadualkan cerita bagi penerbitan automatik pada tarikh dan masa pilihan anda.",
+  "optionalFieldLabel": "Pilihan"
 }

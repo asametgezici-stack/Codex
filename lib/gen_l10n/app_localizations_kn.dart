@@ -20296,4 +20296,7 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'ಹೌದು! Codex ನಲ್ಲಿ ಪ್ರಕಟವಾದ ಯಾವುದೇ ಕಥೆಯಿಂದ ಹಂಚಿಕೊಳ್ಳಬಹುದಾದ ಉಲ್ಲೇಖ ಕಾರ್ಡ್‌ಗಳನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸಲು ಎಕ್ಸ್‌ಪ್ಲೋರ್ ನ್ಯಾವಿಗೇಷನ್ ಮೆನುವಿನಿಂದ Quote Studio ತೆರೆಯಿರಿ. ರೈಟರ್ ಸ್ಟುಡಿಯೋದಲ್ಲಿ, ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕ ಮತ್ತು ಸಮಯದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತ ಪ್ರಕಟಣೆಗಾಗಿ ಕಥೆಗಳನ್ನು ನಿಗದಿಪಡಿಸಲು \'ನಂತರ ಪ್ರಕಟಿಸಿ\' ಆಯ್ಕೆಮಾಡಿ.';
+
+  @override
+  String get optionalFieldLabel => 'ಐಚ್ಛಿಕ';
 }

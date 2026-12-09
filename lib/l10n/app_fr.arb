@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Usurpation d'identité et identité unique",
   "webRule5Body": "Chaque membre de Codex détient un @username unique. L'usurpation d'identité d'autres auteurs, de personnalités publiques ou de comptes officiels de Codex (@codex, @admin, @support) entraîne une suspension immédiate.",
   "webHelpFaq5Q": "Puis-je utiliser le Studio de Citations et la publication programmée ?",
-  "webHelpFaq5A": "Oui ! Ouvrez le Studio de Citations depuis le menu de navigation Explorer pour créer des cartes de citations partageables à partir de n'importe quelle histoire publiée sur Codex. Dans le Studio d'Écriture, choisissez « Publier plus tard » pour programmer la publication automatique de vos histoires à la date et à l'heure de votre choix."
+  "webHelpFaq5A": "Oui ! Ouvrez le Studio de Citations depuis le menu de navigation Explorer pour créer des cartes de citations partageables à partir de n'importe quelle histoire publiée sur Codex. Dans le Studio d'Écriture, choisissez « Publier plus tard » pour programmer la publication automatique de vos histoires à la date et à l'heure de votre choix.",
+  "optionalFieldLabel": "Facultatif"
 }

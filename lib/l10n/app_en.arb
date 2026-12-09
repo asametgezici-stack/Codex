@@ -9439,5 +9439,6 @@
   "webRule5Title": "5. Impersonation & Unique Identity",
   "webRule5Body": "Every Codex member holds a unique @username. Impersonating other authors, public figures, or official Codex accounts (@codex, @admin, @support) results in immediate suspension.",
   "webHelpFaq5Q": "Can I use Quote Studio and Scheduled Publishing?",
-  "webHelpFaq5A": "Yes! Open Quote Studio from the Explore navigation menu to design shareable quote cards from any published story on Codex. In Writer Studio, choose 'Publish Later' to schedule stories for automatic publication at your chosen date and time."
+  "webHelpFaq5A": "Yes! Open Quote Studio from the Explore navigation menu to design shareable quote cards from any published story on Codex. In Writer Studio, choose 'Publish Later' to schedule stories for automatic publication at your chosen date and time.",
+  "optionalFieldLabel": "Optional"
 }

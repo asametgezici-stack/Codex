@@ -99,6 +99,9 @@ export default async function HomePage() {
         t={t}
       />
 
+      {/* Banner Ad 1 — Between Freshly Updated & Book of the Week */}
+      {isSecVisible("banner_ad_1") && <AdminBannerAdSlot key="home-banner-ad-1" />}
+
       {/* 7. Book of the Week — Full-Width Editorial Magazine Spotlight */}
       <BookOfTheWeekSpotlight story={feed.bookOfTheWeek} t={t} />
 
@@ -162,11 +165,11 @@ export default async function HomePage() {
           />
         ))}
 
-      {/* 13. Quote of the Day & Banner Ad 1 */}
+      {/* 13. Quote of the Day & Banner Ad 2 */}
       {isSecVisible("daily_quote") && feed.dailyQuote && (
         <DailyQuoteInteractive quote={feed.dailyQuote} />
       )}
-      {isSecVisible("banner_ad_1") && <AdminBannerAdSlot />}
+      {isSecVisible("banner_ad_2") && <AdminBannerAdSlot key="home-banner-ad-2" />}
 
       {/* 14. Featured Curated Playlists */}
       {feed.showEditorPicks && isSecVisible("featured_playlists") && (
@@ -223,9 +226,9 @@ export default async function HomePage() {
         />
       ))}
 
-      {/* 19. Reading Streak Monolith & Banner Ad 2 */}
+      {/* 19. Reading Streak Monolith & Banner Ad 3 */}
       {isSecVisible("reading_streak") && <ReadingStreakClient />}
-      {isSecVisible("banner_ad_2") && <AdminBannerAdSlot />}
+      {isSecVisible("banner_ad_3") && <AdminBannerAdSlot key="home-banner-ad-3" />}
 
       {/* 20. Completed Stories Expanded Dual-Deck Magazine Grid (12 cards) */}
       {isSecVisible("completed_stories") && (
@@ -267,6 +270,9 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Banner Ad 4 — Between Waiting to Be Discovered & Full Catalog Explorer */}
+      {isSecVisible("banner_ad_4") && <AdminBannerAdSlot key="home-banner-ad-4" />}
 
       {/* 23. Interactive Full Catalog Explorer Grid with Genre/Sort Tabs & Load More */}
       <HomeExploreGrid

@@ -20509,4 +20509,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Oui ! Ouvrez le Studio de Citations depuis le menu de navigation Explorer pour créer des cartes de citations partageables à partir de n\'importe quelle histoire publiée sur Codex. Dans le Studio d\'Écriture, choisissez « Publier plus tard » pour programmer la publication automatique de vos histoires à la date et à l\'heure de votre choix.';
+
+  @override
+  String get optionalFieldLabel => 'Facultatif';
 }

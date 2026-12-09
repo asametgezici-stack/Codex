@@ -20237,4 +20237,7 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ya! Buka Quote Studio daripada menu navigasi Teroka untuk mereka bentuk kad petikan yang boleh dikongsi daripada mana-mana cerita yang diterbitkan di Codex. Dalam Studio Penulis, pilih \'Terbitkan Kemudian\' untuk menjadualkan cerita bagi penerbitan automatik pada tarikh dan masa pilihan anda.';
+
+  @override
+  String get optionalFieldLabel => 'Pilihan';
 }

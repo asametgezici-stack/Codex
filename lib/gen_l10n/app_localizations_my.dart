@@ -20541,4 +20541,7 @@ class AppLocalizationsMy extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'ဟုတ်ကဲ့! Codex တွင် ထုတ်ဝေပြီးသော မည်သည့်ဇာတ်လမ်းမှမဆို မျှဝေနိုင်သည့် ကိုးကားချက်ကတ်များ ဒီဇိုင်းဆွဲရန် Explore လမ်းညွှန်မီနူးမှ Quote Studio ကို ဖွင့်ပါ။ Writer Studio တွင် သင်ရွေးချယ်ထားသော နေ့ရက်နှင့် အချိန်၌ အလိုအလျောက် ထုတ်ဝေနိုင်ရန် ဇာတ်လမ်းများကို အချိန်ဇယားသတ်မှတ်ရန် \'နောက်မှ ထုတ်ဝေမည်\' ကို ရွေးချယ်ပါ။';
+
+  @override
+  String get optionalFieldLabel => 'ရွေးချယ်နိုင်သည်';
 }

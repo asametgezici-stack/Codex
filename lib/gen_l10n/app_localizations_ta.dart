@@ -20462,4 +20462,7 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'ஆம்! Codex இல் வெளியிடப்பட்ட எந்தவொரு கதையிலிருந்தும் பகிரக்கூடிய மேற்கோள் அட்டைகளை வடிவமைக்க Explore வழிசெலுத்தல் மெனுவிலிருந்து Quote Studio ஐத் திறக்கவும். Writer Studio இல், நீங்கள் தேர்ந்தெடுத்த தேதி மற்றும் நேரத்தில் தானாக வெளியிடக் கதைகளைத் திட்டமிட \'பின்னர் வெளியிடு\' என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get optionalFieldLabel => 'விருப்பத்தேர்வு';
 }

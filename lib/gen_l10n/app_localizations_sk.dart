@@ -20209,4 +20209,7 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Áno! Otvorte Štúdio citátov z navigačnej ponuky Preskúmať a navrhnite si zdieľateľné karty s citátmi z akéhokoľvek publikovaného príbehu na platforme Codex. V Štúdiu pre autorov vyberte možnosť „Publikovať neskôr“ a naplánujte automatické zverejnenie príbehov na vami zvolený dátum a čas.';
+
+  @override
+  String get optionalFieldLabel => 'Nepovinné';
 }

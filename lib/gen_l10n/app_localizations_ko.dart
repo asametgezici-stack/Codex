@@ -19557,4 +19557,7 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       '네! 탐색 메뉴에서 Quote Studio를 열어 Codex에 게시된 모든 스토리에서 공유 가능한 인용 카드를 디자인할 수 있습니다. 작가 스튜디오에서 \'나중에 발행\'을 선택하면 원하는 날짜와 시간에 스토리가 자동 게시되도록 예약할 수 있습니다.';
+
+  @override
+  String get optionalFieldLabel => '선택 사항';
 }

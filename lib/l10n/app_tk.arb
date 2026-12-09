@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Başga biriniň adyny ulanmak we ýeke-täk şahsyýet",
   "webRule5Body": "Her bir Codex agzasynyň ýeke-täk @username ady bar. Beýleki awtorlaryň, jemgyýetçilik işgärleriniň ýa-da resmi Codex hasaplarynyň (@codex, @admin, @support) adyny öýkünmek hasabyň derrew togtadylmagyna getirýär.",
   "webHelpFaq5Q": "Sitata studiýasyny we Meýilleşdirilen neşiri ulanyp bilerinmi?",
-  "webHelpFaq5A": "Hawa! Codex-de neşir edilen islendik hekaýadan paýlaşyp bolýan sitata kartalaryny taýýarlamak üçin Gözleg nawigasiýa menýusyndan Sitata studiýasyny açyň. Ýazyjy studiýasynda hekaýalary saýlan senäňizde we wagtyňyzda awtomatik neşir etmek üçin 'Soň neşir et' opsiýasyny saýlaň."
+  "webHelpFaq5A": "Hawa! Codex-de neşir edilen islendik hekaýadan paýlaşyp bolýan sitata kartalaryny taýýarlamak üçin Gözleg nawigasiýa menýusyndan Sitata studiýasyny açyň. Ýazyjy studiýasynda hekaýalary saýlan senäňizde we wagtyňyzda awtomatik neşir etmek üçin 'Soň neşir et' opsiýasyny saýlaň.",
+  "optionalFieldLabel": "Meýletin"
 }

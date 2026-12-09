@@ -20295,4 +20295,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Tak! Otwórz Studio Cytatów z menu nawigacyjnego Eksploruj, aby tworzyć karty z cytatami do udostępniania z dowolnej opublikowanej historii w Codex. W Studiu Pisarza wybierz opcję „Opublikuj później”, aby zaplanować automatyczną publikację historii w wybranym dniu i o wybranej godzinie.';
+
+  @override
+  String get optionalFieldLabel => 'Opcjonalne';
 }

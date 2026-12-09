@@ -20441,4 +20441,7 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Oo! Buksan ang Quote Studio mula sa menu ng nabigasyon ng Explore upang magdisenyo ng mga maibabahaging quote card mula sa anumang nailathalang kuwento sa Codex. Sa Writer Studio, piliin ang \'Ilathala Mamaya\' upang iiskedyul ang mga kuwento para sa awtomatikong paglalathala sa napili mong petsa at oras.';
+
+  @override
+  String get optionalFieldLabel => 'Opsyonal';
 }

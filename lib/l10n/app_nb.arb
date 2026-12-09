@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Identitetstyveri og unik identitet",
   "webRule5Body": "Hvert medlem av Codex har et unikt @username. Å utgi seg for å være andre forfattere, offentlige personer eller offisielle Codex-kontoer (@codex, @admin, @support) fører til umiddelbar utestengelse.",
   "webHelpFaq5Q": "Kan jeg bruke Sitatstudio og planlagt publisering?",
-  "webHelpFaq5A": "Ja! Åpne Sitatstudio fra navigasjonsmenyen Utforsk for å lage delbare sitatkort fra hvilken som helst publisert historie på Codex. I Skriverstudio velger du «Publiser senere» for å planlegge automatisk publisering av historier på valgt dato og klokkeslett."
+  "webHelpFaq5A": "Ja! Åpne Sitatstudio fra navigasjonsmenyen Utforsk for å lage delbare sitatkort fra hvilken som helst publisert historie på Codex. I Skriverstudio velger du «Publiser senere» for å planlegge automatisk publisering av historier på valgt dato og klokkeslett.",
+  "optionalFieldLabel": "Valgfritt"
 }

@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. 冒充行为与唯一身份",
   "webRule5Body": "每位 Codex 成员都拥有唯一的 @username。冒充其他作者、公众人物或 Codex 官方账号（@codex、@admin、@support）将导致账号被立即封禁。",
   "webHelpFaq5Q": "我可以使用 Quote Studio 和定时发布功能吗？",
-  "webHelpFaq5A": "可以！从“探索”导航菜单中打开 Quote Studio，即可为 Codex 上任意已发布的故事设计可分享的摘录卡片。在“创作者工作室”中，选择“稍后发布”即可设定日期和时间自动发布故事。"
+  "webHelpFaq5A": "可以！从“探索”导航菜单中打开 Quote Studio，即可为 Codex 上任意已发布的故事设计可分享的摘录卡片。在“创作者工作室”中，选择“稍后发布”即可设定日期和时间自动发布故事。",
+  "optionalFieldLabel": "选填"
 }

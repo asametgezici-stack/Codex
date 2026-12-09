@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Təqlid etmə və unikal şəxsiyyət",
   "webRule5Body": "Hər bir Codex üzvü unikal @username adına malikdir. Digər müəllifləri, ictimai şəxsləri və ya rəsmi Codex hesablarını (@codex, @admin, @support) təqlid etmək dərhal hesabın dayandırılması ilə nəticələnir.",
   "webHelpFaq5Q": "Sitat Studiyası və Planlaşdırılmış Nəşrdən istifadə edə bilərəm?",
-  "webHelpFaq5A": "Bəli! Codex-də dərc olunmuş istənilən hekayədən paylaşıla bilən sitat kartları hazırlamaq üçün Kəşf et naviqasiya menyusundan Sitat Studiyasını açın. Hekayələrin seçdiyiniz tarix və saatda avtomatik dərc olunmasını planlaşdırmaq üçün Yazıçı Studiyasında 'Sonra dərc et' seçimini edin."
+  "webHelpFaq5A": "Bəli! Codex-də dərc olunmuş istənilən hekayədən paylaşıla bilən sitat kartları hazırlamaq üçün Kəşf et naviqasiya menyusundan Sitat Studiyasını açın. Hekayələrin seçdiyiniz tarix və saatda avtomatik dərc olunmasını planlaşdırmaq üçün Yazıçı Studiyasında 'Sonra dərc et' seçimini edin.",
+  "optionalFieldLabel": "İstəyə bağlı"
 }

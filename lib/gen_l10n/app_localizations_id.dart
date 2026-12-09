@@ -20227,4 +20227,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ya! Buka Quote Studio dari menu navigasi Jelajahi untuk mendesain kartu kutipan yang dapat dibagikan dari cerita mana pun yang diterbitkan di Codex. Di Studio Penulis, pilih \'Terbitkan Nanti\' untuk menjadwalkan cerita agar terbit otomatis pada tanggal dan waktu pilihan Anda.';
+
+  @override
+  String get optionalFieldLabel => 'Opsional';
 }

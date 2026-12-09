@@ -19347,4 +19347,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       '可以！从“探索”导航菜单中打开 Quote Studio，即可为 Codex 上任意已发布的故事设计可分享的摘录卡片。在“创作者工作室”中，选择“稍后发布”即可设定日期和时间自动发布故事。';
+
+  @override
+  String get optionalFieldLabel => '选填';
 }

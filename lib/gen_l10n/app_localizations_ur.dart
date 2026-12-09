@@ -20188,4 +20188,7 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'جی ہاں! Codex پر شائع کسی بھی کہانی سے شیئر کیے جانے والے اقتباس کارڈز ڈیزائن کرنے کے لیے \'دریافت کریں\' نیویگیشن مینو سے کوٹ اسٹوڈیو کھولیں۔ رائٹر اسٹوڈیو میں اپنی منتخب کردہ تاریخ اور وقت پر کہانیوں کی خودکار اشاعت شیڈول کرنے کے لیے \'بعد میں شائع کریں\' منتخب کریں۔';
+
+  @override
+  String get optionalFieldLabel => 'اختیاری';
 }

@@ -20300,4 +20300,7 @@ class AppLocalizationsTk extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Hawa! Codex-de neşir edilen islendik hekaýadan paýlaşyp bolýan sitata kartalaryny taýýarlamak üçin Gözleg nawigasiýa menýusyndan Sitata studiýasyny açyň. Ýazyjy studiýasynda hekaýalary saýlan senäňizde we wagtyňyzda awtomatik neşir etmek üçin \'Soň neşir et\' opsiýasyny saýlaň.';
+
+  @override
+  String get optionalFieldLabel => 'Meýletin';
 }

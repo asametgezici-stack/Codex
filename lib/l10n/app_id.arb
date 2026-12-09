@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Peniruan Identitas & Identitas Unik",
   "webRule5Body": "Setiap anggota Codex memiliki @username yang unik. Meniru penulis lain, figur publik, atau akun resmi Codex (@codex, @admin, @support) akan mengakibatkan penangguhan seketika.",
   "webHelpFaq5Q": "Bisakah saya menggunakan Quote Studio dan Penerbitan Terjadwal?",
-  "webHelpFaq5A": "Ya! Buka Quote Studio dari menu navigasi Jelajahi untuk mendesain kartu kutipan yang dapat dibagikan dari cerita mana pun yang diterbitkan di Codex. Di Studio Penulis, pilih 'Terbitkan Nanti' untuk menjadwalkan cerita agar terbit otomatis pada tanggal dan waktu pilihan Anda."
+  "webHelpFaq5A": "Ya! Buka Quote Studio dari menu navigasi Jelajahi untuk mendesain kartu kutipan yang dapat dibagikan dari cerita mana pun yang diterbitkan di Codex. Di Studio Penulis, pilih 'Terbitkan Nanti' untuk menjadwalkan cerita agar terbit otomatis pada tanggal dan waktu pilihan Anda.",
+  "optionalFieldLabel": "Opsional"
 }

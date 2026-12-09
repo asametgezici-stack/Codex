@@ -43,7 +43,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
-  String _selectedGender = 'Belirtmek İstemiyorum';
+  String? _selectedGender;
   DateTime? _selectedBirthDate;
   String? _photoUrl;
   String? _userEmail;
@@ -217,17 +217,19 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       }
 
       final storedGender = (data['gender'] ?? '').toString().trim();
-      if (storedGender == 'Erkek' ||
-          storedGender == 'Kadın' ||
-          storedGender == 'Belirtmek İstemiyorum') {
+      if (storedGender == 'Erkek' || storedGender == 'Kadın') {
         _selectedGender = storedGender;
+      } else {
+        _selectedGender = null;
       }
 
       _selectedBirthDate =
           _parseStoredBirthDate(priv['birthDate'] ?? data['birthDate']);
 
       final storedLoc = (data['location'] ?? '').toString().trim();
-      if (storedLoc.isNotEmpty && storedLoc != 'Dünya' && storedLoc != 'World') {
+      if (storedLoc.isNotEmpty &&
+          storedLoc != 'Dünya' &&
+          storedLoc != 'World') {
         _locationController.text = storedLoc;
       }
 
@@ -374,11 +376,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       return;
     }
 
-    if (_selectedBirthDate == null) {
-      _showSnack(l10n.authBirthDateRequired);
-      return;
-    }
-    if (!_isAgeAtLeast13(_selectedBirthDate!)) {
+    if (_selectedBirthDate != null && !_isAgeAtLeast13(_selectedBirthDate!)) {
       _showSnack(l10n.ageRestrictionError);
       return;
     }
@@ -435,14 +433,13 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       }
 
       // 3. Persist private/account (`birthDate`, `email`) BEFORE setting `isProfileSetupDone: true`
-      final bd = _selectedBirthDate!;
-      final birthIso =
-          '${bd.year}-${bd.month.toString().padLeft(2, '0')}-${bd.day.toString().padLeft(2, '0')}';
+      final bd = _selectedBirthDate;
+      final birthIso = bd?.toIso8601String().substring(0, 10);
 
       final userRef =
           FirebaseFirestore.instance.collection('users').doc(user.uid);
       await userRef.collection('private').doc('account').set({
-        'birthDate': birthIso,
+        if (birthIso != null) 'birthDate': birthIso,
         if (_userEmail != null && _userEmail!.isNotEmpty) 'email': _userEmail,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -468,10 +465,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         'name': cleanName,
         'name_lowercase': cleanName.toLowerCase(),
         'keywords': FirestoreHelper.generateKeywords(cleanName),
-        'gender': _selectedGender,
-        'location': locTrimmed,
-        if (city.isNotEmpty) 'city': city,
-        if (country.isNotEmpty) 'country': country,
+        'gender': _selectedGender ?? FieldValue.delete(),
+        'location': locTrimmed.isEmpty ? FieldValue.delete() : locTrimmed,
+        'city': city.isEmpty ? FieldValue.delete() : city,
+        'country': country.isEmpty ? FieldValue.delete() : country,
         if (_photoUrl != null && _photoUrl!.isNotEmpty) 'profilePic': _photoUrl,
         'isProfileSetupDone': true,
         'updatedAt': FieldValue.serverTimestamp(),
@@ -485,7 +482,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         'name': cleanName,
         'username': claim.slug,
         'username_lowercase': claim.slug,
-        'location': locTrimmed,
+        'location': locTrimmed.isEmpty ? FieldValue.delete() : locTrimmed,
         if (_photoUrl != null && _photoUrl!.isNotEmpty) 'profilePic': _photoUrl,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true)).catchError((_) {});
@@ -532,11 +529,13 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+        borderSide:
+            BorderSide(color: borderColor, width: FolioMetrics.hairline),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+        borderSide:
+            BorderSide(color: borderColor, width: FolioMetrics.hairline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
@@ -742,22 +741,22 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                 ),
                               ),
                               child: ClipOval(
-                                child: (_photoUrl != null &&
-                                        _photoUrl!.isNotEmpty)
-                                    ? CodexCachedImage(
-                                        imageUrl: _photoUrl!,
-                                        fit: BoxFit.cover,
-                                      )
-                                    : Center(
-                                        child: Text(
-                                          initials,
-                                          style: FolioTypography.display(
-                                            fontSize: 24,
-                                            fontWeight: FontWeight.w800,
-                                            color: t.signalCoral,
+                                child:
+                                    (_photoUrl != null && _photoUrl!.isNotEmpty)
+                                        ? CodexCachedImage(
+                                            imageUrl: _photoUrl!,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Center(
+                                            child: Text(
+                                              initials,
+                                              style: FolioTypography.display(
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.w800,
+                                                color: t.signalCoral,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
                               ),
                             ),
                           ),
@@ -768,7 +767,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             controller: _nameController,
                             textCapitalization: TextCapitalization.words,
                             maxLength: 48,
-                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                            buildCounter: (_,
+                                    {required currentLength,
+                                    required isFocused,
+                                    maxLength}) =>
                                 null,
                             style: FolioTypography.body(color: t.inkPrimary),
                             decoration: _inputDecoration(
@@ -790,7 +792,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             controller: _usernameController,
                             autocorrect: false,
                             maxLength: 24,
-                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                            buildCounter: (_,
+                                    {required currentLength,
+                                    required isFocused,
+                                    maxLength}) =>
                                 null,
                             style: FolioTypography.body(color: t.inkPrimary),
                             decoration: _inputDecoration(
@@ -830,8 +835,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                   l10n.usernameChecking,
                                 _Step2UsernameState.available =>
                                   l10n.usernameAvailable,
-                                _Step2UsernameState.taken =>
-                                  l10n.usernameTaken,
+                                _Step2UsernameState.taken => l10n.usernameTaken,
                                 _Step2UsernameState.reserved =>
                                   l10n.usernameReserved,
                                 _ => l10n.usernameFormatHint,
@@ -938,15 +942,43 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                       ),
                                     ),
                                   ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: t.surfaceElevated,
+                                      borderRadius: BorderRadius.circular(
+                                        FolioMetrics.innerRadius,
+                                      ),
+                                      border: Border.all(
+                                        color: t.borderSubtle,
+                                        width: FolioMetrics.hairline,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      l10n.optionalFieldLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FolioTypography.body(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.inkMuted,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_selectedBirthDate != null)
+                                    const SizedBox(width: 6),
                                   if (_selectedBirthDate != null)
                                     FolioMonoBadge(
                                       label:
                                           '${_calculateAge(_selectedBirthDate!)}',
-                                      backgroundColor:
-                                          t.statusSuccess.withValues(alpha: 0.14),
+                                      backgroundColor: t.statusSuccess
+                                          .withValues(alpha: 0.14),
                                       textColor: t.statusSuccess,
-                                      borderColor:
-                                          t.statusSuccess.withValues(alpha: 0.35),
+                                      borderColor: t.statusSuccess
+                                          .withValues(alpha: 0.35),
                                       fontSize: 10.5,
                                     ),
                                 ],
@@ -957,8 +989,20 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           const SizedBox(height: 14),
 
                           // Canonical Gender Selector Pills
-                          Text(
-                            l10n.gender,
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: l10n.gender),
+                                TextSpan(
+                                  text: ' (${l10n.optionalFieldLabel})',
+                                  style: FolioTypography.body(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: t.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
                             style: FolioTypography.body(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -970,15 +1014,22 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             children: genderOptions.map((opt) {
                               final canonical = opt.$1;
                               final label = opt.$2;
-                              final active = _selectedGender == canonical;
+                              final active =
+                                  canonical == 'Belirtmek İstemiyorum'
+                                      ? _selectedGender == null
+                                      : _selectedGender == canonical;
                               return Expanded(
                                 child: Padding(
                                   padding: EdgeInsets.only(
                                     right: opt == genderOptions.last ? 0 : 6,
                                   ),
                                   child: GestureDetector(
-                                    onTap: () => setState(
-                                        () => _selectedGender = canonical),
+                                    onTap: () => setState(() {
+                                      _selectedGender =
+                                          canonical == 'Belirtmek İstemiyorum'
+                                              ? null
+                                              : canonical;
+                                    }),
                                     child: AnimatedContainer(
                                       duration:
                                           const Duration(milliseconds: 160),
@@ -1025,7 +1076,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           TextFormField(
                             controller: _locationController,
                             maxLength: 60,
-                            buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                            buildCounter: (_,
+                                    {required currentLength,
+                                    required isFocused,
+                                    maxLength}) =>
                                 null,
                             style: FolioTypography.body(color: t.inkPrimary),
                             decoration: _inputDecoration(
@@ -1085,8 +1139,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(9),
                                             ),
-                                            child: Icon(Icons.lock_outline_rounded,
-                                                size: 16, color: t.petrolTeal),
+                                            child: Icon(
+                                                Icons.lock_outline_rounded,
+                                                size: 16,
+                                                color: t.petrolTeal),
                                           ),
                                           const SizedBox(width: 10),
                                           Expanded(
@@ -1117,7 +1173,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                           ),
                                           Icon(
                                             _showPasswordSection
-                                                ? Icons.keyboard_arrow_up_rounded
+                                                ? Icons
+                                                    .keyboard_arrow_up_rounded
                                                 : Icons
                                                     .keyboard_arrow_down_rounded,
                                             color: t.inkMuted,
@@ -1135,7 +1192,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Divider(
-                                              color: t.borderSubtle, height: 14),
+                                              color: t.borderSubtle,
+                                              height: 14),
                                           TextFormField(
                                             controller: _passwordController,
                                             obscureText: _obscurePassword,
@@ -1165,8 +1223,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                               .text.isNotEmpty) ...[
                                             const SizedBox(height: 8),
                                             Row(
-                                              children:
-                                                  List.generate(4, (idx) {
+                                              children: List.generate(4, (idx) {
                                                 return Expanded(
                                                   child: Container(
                                                     height: 4,
@@ -1244,14 +1301,14 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                                 ? FolioButtonPhase.loading
                                 : FolioButtonPhase.idle,
                             variant: FolioButtonVariant.primaryCoral,
-                            onPressed: (_usernameState ==
-                                        _Step2UsernameState.taken ||
-                                    _usernameState ==
-                                        _Step2UsernameState.reserved ||
-                                    _usernameState ==
-                                        _Step2UsernameState.checking)
-                                ? null
-                                : _saveProfile,
+                            onPressed:
+                                (_usernameState == _Step2UsernameState.taken ||
+                                        _usernameState ==
+                                            _Step2UsernameState.reserved ||
+                                        _usernameState ==
+                                            _Step2UsernameState.checking)
+                                    ? null
+                                    : _saveProfile,
                           ),
                         ],
                       ),

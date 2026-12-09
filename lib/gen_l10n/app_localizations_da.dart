@@ -20169,4 +20169,7 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Åbn Citatstudie fra navigationsmenuen Udforsk for at designe delbare citatkort fra enhver udgivet historie på Codex. I Forfatterstudiet skal du vælge \'Udgiv senere\' for at planlægge automatisk udgivelse af historier på den valgte dato og det valgte tidspunkt.';
+
+  @override
+  String get optionalFieldLabel => 'Valgfrit';
 }

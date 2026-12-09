@@ -20372,4 +20372,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Sì! Apri lo Studio Citazioni dal menu di navigazione Esplora per creare schede con citazioni condivisibili da qualsiasi storia pubblicata su Codex. Nello Studio Scrittore, seleziona \'Pubblica più tardi\' per programmare la pubblicazione automatica delle storie nella data e nell\'ora desiderate.';
+
+  @override
+  String get optionalFieldLabel => 'Facoltativo';
 }

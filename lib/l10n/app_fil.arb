@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Pagpapanggap at Natatanging Pagkakakilanlan",
   "webRule5Body": "Bawat miyembro ng Codex ay may hawak na natatanging @username. Ang pagpapanggap bilang ibang may-akda, kilalang tao, o opisyal na Codex account (@codex, @admin, @support) ay magreresulta sa agarang suspensyon.",
   "webHelpFaq5Q": "Magagamit ko ba ang Quote Studio at Nakaiskedyul na Paglalathala?",
-  "webHelpFaq5A": "Oo! Buksan ang Quote Studio mula sa menu ng nabigasyon ng Explore upang magdisenyo ng mga maibabahaging quote card mula sa anumang nailathalang kuwento sa Codex. Sa Writer Studio, piliin ang 'Ilathala Mamaya' upang iiskedyul ang mga kuwento para sa awtomatikong paglalathala sa napili mong petsa at oras."
+  "webHelpFaq5A": "Oo! Buksan ang Quote Studio mula sa menu ng nabigasyon ng Explore upang magdisenyo ng mga maibabahaging quote card mula sa anumang nailathalang kuwento sa Codex. Sa Writer Studio, piliin ang 'Ilathala Mamaya' upang iiskedyul ang mga kuwento para sa awtomatikong paglalathala sa napili mong petsa at oras.",
+  "optionalFieldLabel": "Opsyonal"
 }

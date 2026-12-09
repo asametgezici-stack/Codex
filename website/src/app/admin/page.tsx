@@ -118,6 +118,8 @@ const HOME_SECTION_KEYS = [
   "codex_picks",
   "fresh_authors",
   "banner_ad_2",
+  "banner_ad_3",
+  "banner_ad_4",
 ];
 
 type DocRow = Record<string, unknown> & { id: string };

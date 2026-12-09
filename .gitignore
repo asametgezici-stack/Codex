@@ -73,3 +73,7 @@ firebase_public/
 functions/next-bundle/
 functions-web/next-bundle/
 functions-web/node_modules/
+
+# Local store screenshots and feature graphics (keep local only)
+store_metadata/app_store_screenshots/
+store_metadata/feature_graphics/

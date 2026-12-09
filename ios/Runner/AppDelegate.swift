@@ -5,8 +5,9 @@ import UIKit
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var attObserver: NSObjectProtocol?
+  private var attChannel: FlutterMethodChannel?
 
   deinit {
     if let observer = attObserver {
@@ -18,39 +19,32 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    if #available(iOS 10.0, *) {
-      UNUserNotificationCenter.current().delegate = self
-    }
+    UNUserNotificationCenter.current().delegate = self
     application.registerForRemoteNotifications()
-    GeneratedPluginRegistrant.register(with: self)
-    let launchResult = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let attChannel = FlutterMethodChannel(
-        name: "com.codex.story.official/att",
-        binaryMessenger: controller.binaryMessenger
-      )
-      attChannel.setMethodCallHandler { [weak self] call, result in
-        if call.method == "requestTrackingAuthorization" {
-          if #available(iOS 14, *) {
-            guard let self = self else {
-              result(0)
-              return
-            }
-            self.requestTrackingWhenActive(result: result)
-          } else {
-            result(3) // authorized on iOS < 14
-          }
-        } else {
-          result(FlutterMethodNotImplemented)
-        }
-      }
-    }
-
-    return launchResult
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  @available(iOS 14, *)
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let channel = FlutterMethodChannel(
+      name: "com.codex.story.official/att",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "requestTrackingAuthorization" {
+        guard let self = self else {
+          result(0)
+          return
+        }
+        self.requestTrackingWhenActive(result: result)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    self.attChannel = channel
+  }
+
   private func requestTrackingWhenActive(result: @escaping FlutterResult) {
     let status = ATTrackingManager.trackingAuthorizationStatus
     guard status == .notDetermined else {

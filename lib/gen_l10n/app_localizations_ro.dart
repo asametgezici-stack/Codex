@@ -20327,4 +20327,7 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Da! Deschide Studio de Citate din meniul de navigare Explorare pentru a crea carduri cu citate ușor de distribuit din orice poveste publicată pe Codex. În Studioul Scriitorului, alege „Publică mai târziu” pentru a programa poveștile pentru publicare automată la data și ora alese de tine.';
+
+  @override
+  String get optionalFieldLabel => 'Opțional';
 }

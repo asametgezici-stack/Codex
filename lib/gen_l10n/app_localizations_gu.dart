@@ -20119,4 +20119,7 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'હા! Codex પર કોઈપણ પ્રકાશિત વાર્તામાંથી શેર કરી શકાય તેવા ક્વોટ કાર્ડ ડિઝાઇન કરવા માટે એક્સપ્લોર નેવિગેશન મેનૂમાંથી Quote Studio ખોલો. રાઇટર સ્ટુડિયોમાં, તમારી પસંદ કરેલી તારીખ અને સમયે સ્વચાલિત પ્રકાશન માટે વાર્તાઓ શેડ્યૂલ કરવા માટે \'પછી પ્રકાશિત કરો\' પસંદ કરો.';
+
+  @override
+  String get optionalFieldLabel => 'વૈકલ્પિક';
 }

@@ -20193,4 +20193,7 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Öppna Citatstudio från navigeringsmenyn Utforska för att designa delbara citatkort från valfri publicerad berättelse på Codex. I Författarstudion väljer du \'Publicera senare\' för att schemalägga berättelser för automatisk publicering vid ditt valda datum och klockslag.';
+
+  @override
+  String get optionalFieldLabel => 'Valfritt';
 }

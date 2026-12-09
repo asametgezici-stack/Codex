@@ -20339,4 +20339,7 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Po! Hapni Studion e Citimeve nga menyja e navigimit Eksploro për të krijuar karta citimesh të ndashme nga çdo histori e publikuar në Codex. Te Studioja e Shkrimtarit, zgjidhni \'Publiko më vonë\' për të planifikuar historitë për publikim automatik në datën dhe orën e zgjedhur.';
+
+  @override
+  String get optionalFieldLabel => 'Opsionale';
 }

@@ -7229,5 +7229,6 @@
   "webRule5Title": "5. Kimlik Taklidi ve Benzersiz Hesap",
   "webRule5Body": "Her Codex üyesi benzersiz bir @kullaniciadi taşır. Diğer yazarları, tanınmış kişileri veya resmi Codex hesaplarını (@codex, @admin, @support) taklit etmek hesabın derhal askıya alınmasına yol açar.",
   "webHelpFaq5Q": "Alıntı Stüdyosu ve Zaman Ayarlı Yayınlama nasıl kullanılır?",
-  "webHelpFaq5A": "Evet! Keşfet menüsündeki Alıntı Stüdyosu'ndan Codex'teki herhangi bir yayınlanmış hikayeden paylaşılabilir alıntı kartı tasarlayabilirsiniz. Yazar Stüdyosu'nda 'Daha Sonra Yayımla' seçeneğiyle hikayelerinizi belirlediğiniz tarih ve saatte otomatik yayınlayabilirsiniz."
+  "webHelpFaq5A": "Evet! Keşfet menüsündeki Alıntı Stüdyosu'ndan Codex'teki herhangi bir yayınlanmış hikayeden paylaşılabilir alıntı kartı tasarlayabilirsiniz. Yazar Stüdyosu'nda 'Daha Sonra Yayımla' seçeneğiyle hikayelerinizi belirlediğiniz tarih ve saatte otomatik yayınlayabilirsiniz.",
+  "optionalFieldLabel": "İsteğe bağlı"
 }

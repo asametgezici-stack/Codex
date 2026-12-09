@@ -20277,4 +20277,7 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Có! Mở Quote Studio từ menu điều hướng Khám phá để thiết kế các thẻ trích dẫn có thể chia sẻ từ bất kỳ truyện nào đã xuất bản trên Codex. Trong Studio Tác giả, hãy chọn \'Xuất bản Sau\' để lên lịch tự động phát hành truyện vào ngày và giờ bạn chọn.';
+
+  @override
+  String get optionalFieldLabel => 'Không bắt buộc';
 }

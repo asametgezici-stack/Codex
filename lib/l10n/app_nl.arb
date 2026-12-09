@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Identiteitsfraude en unieke identiteit",
   "webRule5Body": "Elk lid van Codex heeft een unieke @username. Je voordoen als andere auteurs, publieke figuren of officiële Codex-accounts (@codex, @admin, @support) leidt tot onmiddellijke schorsing.",
   "webHelpFaq5Q": "Kan ik Citaatstudio en gepland publiceren gebruiken?",
-  "webHelpFaq5A": "Ja! Open Citaatstudio vanuit het navigatiemenu Ontdekken om deelbare citaatkaarten te ontwerpen uit elk gepubliceerd verhaal op Codex. Kies in Schrijversstudio voor 'Later publiceren' om verhalen automatisch te laten publiceren op de door jou gekozen datum en tijd."
+  "webHelpFaq5A": "Ja! Open Citaatstudio vanuit het navigatiemenu Ontdekken om deelbare citaatkaarten te ontwerpen uit elk gepubliceerd verhaal op Codex. Kies in Schrijversstudio voor 'Later publiceren' om verhalen automatisch te laten publiceren op de door jou gekozen datum en tijd.",
+  "optionalFieldLabel": "Optioneel"
 }

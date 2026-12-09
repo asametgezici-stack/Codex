@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Lažno predstavljanje i jedinstveni identitet",
   "webRule5Body": "Svaki član platforme Codex ima jedinstveni @username. Lažno predstavljanje kao drugi autori, javne osobe ili službeni Codex računi (@codex, @admin, @support) dovodi do trenutne suspenzije.",
   "webHelpFaq5Q": "Mogu li koristiti Studio za citate i zakazano objavljivanje?",
-  "webHelpFaq5A": "Da! Otvorite Studio za citate iz navigacijskog izbornika Istraži kako biste oblikovali kartice s citatima za dijeljenje iz bilo koje objavljene priče na platformi Codex. U Studiju za pisce odaberite 'Objavi kasnije' kako biste zakazali automatsko objavljivanje priča na željeni datum i vrijeme."
+  "webHelpFaq5A": "Da! Otvorite Studio za citate iz navigacijskog izbornika Istraži kako biste oblikovali kartice s citatima za dijeljenje iz bilo koje objavljene priče na platformi Codex. U Studiju za pisce odaberite 'Objavi kasnije' kako biste zakazali automatsko objavljivanje priča na željeni datum i vrijeme.",
+  "optionalFieldLabel": "Neobavezno"
 }

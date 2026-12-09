@@ -20356,4 +20356,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Sim! Abra o Estúdio de Citações a partir do menu de navegação Explorar para criar cartões de citações partilháveis a partir de qualquer história publicada no Codex. No Estúdio do Escritor, escolha \'Publicar mais tarde\' para agendar histórias para publicação automática na data e hora escolhidas.';
+
+  @override
+  String get optionalFieldLabel => 'Opcional';
 }

@@ -20241,4 +20241,7 @@ class AppLocalizationsYo extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Bẹ́ẹ̀ ni! Ṣí Ilé-iṣẹ́ Àyọlò láti inú àtòjọ ìtọ́kasí Ṣàwárí láti ṣe àwọn káàdì àyọlò tí a lè pín láti inú ìtàn èyíkéyìí tí a tẹ̀ jáde lórí Codex. Nínú Ilé-iṣẹ́ Òǹkọ̀wé, yan \'Tẹ̀ Jáde Nígbà Mìíràn\' láti ṣètò ìtẹ̀jáde àwọn ìtàn láìfọwọ́yí ní ọjọ́ àti àkókò tí o bá yàn.';
+
+  @override
+  String get optionalFieldLabel => 'Aṣayan';
 }

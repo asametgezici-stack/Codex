@@ -19917,4 +19917,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'نعم! افتح استوديو الاقتباسات من قائمة التنقل «استكشاف» لتصميم بطاقات اقتباسات قابلة للمشاركة من أي قصة منشورة على Codex. وفي استوديو الكاتب، اختر «النشر لاحقاً» لجدولة القصص للنشر التلقائي في التاريخ والوقت اللذين تحددهما.';
+
+  @override
+  String get optionalFieldLabel => 'اختياري';
 }

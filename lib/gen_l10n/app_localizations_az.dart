@@ -20180,4 +20180,7 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Bəli! Codex-də dərc olunmuş istənilən hekayədən paylaşıla bilən sitat kartları hazırlamaq üçün Kəşf et naviqasiya menyusundan Sitat Studiyasını açın. Hekayələrin seçdiyiniz tarix və saatda avtomatik dərc olunmasını planlaşdırmaq üçün Yazıçı Studiyasında \'Sonra dərc et\' seçimini edin.';
+
+  @override
+  String get optionalFieldLabel => 'İstəyə bağlı';
 }

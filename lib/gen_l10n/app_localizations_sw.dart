@@ -20254,4 +20254,7 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ndiyo! Fungua Studio ya Nukuu kutoka kwenye menyu ya urambazaji ya Gundua ili kubuni kadi za nukuu zinazoweza kushirikiwa kutoka kwa hadithi yoyote iliyochapishwa kwenye Codex. Katika Studio ya Mwandishi, chagua \'Chapisha Baadaye\' ili kupanga hadithi zichapishwe kiotomatiki katika tarehe na saa uliyochagua.';
+
+  @override
+  String get optionalFieldLabel => 'Hiari';
 }

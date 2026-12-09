@@ -20149,4 +20149,7 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'होय! Codex वर प्रकाशित कोणत्याही कथेमधून शेअर करण्यायोग्य कोट कार्ड्स डिझाइन करण्यासाठी एक्सप्लोर नेव्हिगेशन मेनूमधून Quote Studio उघडा. रायटर स्टुडिओमध्ये, तुमच्या निवडलेल्या तारखेला आणि वेळी स्वयंचलित प्रकाशनासाठी कथा शेड्यूल करण्याकरिता \'नंतर प्रकाशित करा\' निवडा.';
+
+  @override
+  String get optionalFieldLabel => 'ऐच्छिक';
 }

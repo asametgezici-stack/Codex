@@ -20072,4 +20072,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Yes! Open Quote Studio from the Explore navigation menu to design shareable quote cards from any published story on Codex. In Writer Studio, choose \'Publish Later\' to schedule stories for automatic publication at your chosen date and time.';
+
+  @override
+  String get optionalFieldLabel => 'Optional';
 }

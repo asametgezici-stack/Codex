@@ -19533,4 +19533,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'はい！探索ナビゲーションメニューから Quote Studio を開くと、Codex で公開されているあらゆるストーリーから共有可能な引用カードをデザインできます。ライティングスタジオで「後で公開」を選択すると、指定した日時にストーリーを自動公開するよう予約できます。';
+
+  @override
+  String get optionalFieldLabel => '任意';
 }

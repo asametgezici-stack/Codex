@@ -20406,4 +20406,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Öffnen Sie das Zitat-Studio über das Navigationsmenü „Entdecken“, um teilbare Zitatkarten aus jeder veröffentlichten Geschichte auf Codex zu gestalten. Wählen Sie im Autorenstudio „Später veröffentlichen“, um Geschichten für die automatische Veröffentlichung zum gewünschten Datum und Zeitpunkt zu planen.';
+
+  @override
+  String get optionalFieldLabel => 'Optional';
 }

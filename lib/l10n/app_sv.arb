@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Identitetsintrång och unik identitet",
   "webRule5Body": "Varje Codex-medlem har ett unikt @username. Att utge sig för att vara andra författare, offentliga personer eller officiella Codex-konton (@codex, @admin, @support) leder till omedelbar avstängning.",
   "webHelpFaq5Q": "Kan jag använda Citatstudio och schemalagd publicering?",
-  "webHelpFaq5A": "Ja! Öppna Citatstudio från navigeringsmenyn Utforska för att designa delbara citatkort från valfri publicerad berättelse på Codex. I Författarstudion väljer du 'Publicera senare' för att schemalägga berättelser för automatisk publicering vid ditt valda datum och klockslag."
+  "webHelpFaq5A": "Ja! Öppna Citatstudio från navigeringsmenyn Utforska för att designa delbara citatkort från valfri publicerad berättelse på Codex. I Författarstudion väljer du 'Publicera senare' för att schemalägga berättelser för automatisk publicering vid ditt valda datum och klockslag.",
+  "optionalFieldLabel": "Valfritt"
 }

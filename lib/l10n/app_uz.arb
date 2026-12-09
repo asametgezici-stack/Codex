@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Soxta shaxsiyat va yagona o‘zlik",
   "webRule5Body": "Har bir Codex a’zosi noyob @username ga ega. Boshqa mualliflar, jamoat arboblari yoki rasmiy Codex hisoblariga (@codex, @admin, @support) taqlid qilish darhol bloklanishga olib keladi.",
   "webHelpFaq5Q": "Iqtibos studiyasi va Rejalashtirilgan nashrdan foydalana olamanmi?",
-  "webHelpFaq5A": "Ha! Codex da nashr etilgan istalgan hikoyadan ulashiladigan iqtibos kartalarini yaratish uchun Kashf etish navigatsiya menyusidan Iqtibos studiyasini oching. Yozuvchi studiyasida hikoyalarni tanlangan sana va vaqtda avtomatik nashr etishni rejalashtirish uchun 'Keyinroq nashr etish' bandini tanlang."
+  "webHelpFaq5A": "Ha! Codex da nashr etilgan istalgan hikoyadan ulashiladigan iqtibos kartalarini yaratish uchun Kashf etish navigatsiya menyusidan Iqtibos studiyasini oching. Yozuvchi studiyasida hikoyalarni tanlangan sana va vaqtda avtomatik nashr etishni rejalashtirish uchun 'Keyinroq nashr etish' bandini tanlang.",
+  "optionalFieldLabel": "Ixtiyoriy"
 }

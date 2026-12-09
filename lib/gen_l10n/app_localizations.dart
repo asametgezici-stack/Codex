@@ -36072,6 +36072,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes! Open Quote Studio from the Explore navigation menu to design shareable quote cards from any published story on Codex. In Writer Studio, choose \'Publish Later\' to schedule stories for automatic publication at your chosen date and time.'**
   String get webHelpFaq5A;
+
+  /// No description provided for @optionalFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalFieldLabel;
 }
 
 class _AppLocalizationsDelegate

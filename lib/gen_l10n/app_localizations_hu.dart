@@ -20283,4 +20283,7 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Igen! Nyisd meg az Idézetstúdiót a Felfedezés navigációs menüből, hogy megosztható idézetkártyákat tervezz bármely a Codex felületén közzétett történetből. Az Írói Stúdióban válaszd a „Közzététel később” lehetőséget, hogy a történetek automatikusan megjelenjenek a kiválasztott dátumon és időpontban.';
+
+  @override
+  String get optionalFieldLabel => 'Nem kötelező';
 }

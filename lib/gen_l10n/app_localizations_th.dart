@@ -20039,4 +20039,7 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'ได้! เปิด Quote Studio จากเมนูนำทางสำรวจ เพื่อออกแบบการ์ดคำคมที่แชร์ได้จากเรื่องราวที่เผยแพร่แล้วบน Codex ในสตูดิโอนักเขียน ให้เลือก \'เผยแพร่ภายหลัง\' เพื่อตั้งเวลาให้เรื่องราวเผยแพร่โดยอัตโนมัติตามวันและเวลาที่คุณเลือก';
+
+  @override
+  String get optionalFieldLabel => 'ไม่บังคับ';
 }

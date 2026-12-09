@@ -20175,4 +20175,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Evet! Keşfet menüsündeki Alıntı Stüdyosu\'ndan Codex\'teki herhangi bir yayınlanmış hikayeden paylaşılabilir alıntı kartı tasarlayabilirsiniz. Yazar Stüdyosu\'nda \'Daha Sonra Yayımla\' seçeneğiyle hikayelerinizi belirlediğiniz tarih ve saatte otomatik yayınlayabilirsiniz.';
+
+  @override
+  String get optionalFieldLabel => 'İsteğe bağlı';
 }

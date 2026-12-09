@@ -20373,4 +20373,7 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ha! Codex da nashr etilgan istalgan hikoyadan ulashiladigan iqtibos kartalarini yaratish uchun Kashf etish navigatsiya menyusidan Iqtibos studiyasini oching. Yozuvchi studiyasida hikoyalarni tanlangan sana va vaqtda avtomatik nashr etishni rejalashtirish uchun \'Keyinroq nashr etish\' bandini tanlang.';
+
+  @override
+  String get optionalFieldLabel => 'Ixtiyoriy';
 }

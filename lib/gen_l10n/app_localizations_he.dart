@@ -19879,4 +19879,7 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'כן! פתחו את סטודיו הציטוטים מתפריט הניווט \'גלה\' כדי לעצב כרטיסי ציטוטים הניתנים לשיתוף מכל סיפור שפורסם ב-Codex. בסטודיו הכתיבה בחרו באפשרות \'פרסם מאוחר יותר\' כדי לתזמן סיפורים לפרסום אוטומטי בתאריך ובשעה שתבחרו.';
+
+  @override
+  String get optionalFieldLabel => 'לא חובה';
 }

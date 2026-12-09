@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Kujifanya Mtu Mwingine na Utambulisho wa Kipekee",
   "webRule5Body": "Kila mwanachama wa Codex ana @username ya kipekee. Kujifanya waandishi wengine, watu mashuhuri, au akaunti rasmi za Codex (@codex, @admin, @support) husababisha kusimamishwa mara moja.",
   "webHelpFaq5Q": "Je, ninaweza kutumia Studio ya Nukuu na Uchapishaji Uliopangwa?",
-  "webHelpFaq5A": "Ndiyo! Fungua Studio ya Nukuu kutoka kwenye menyu ya urambazaji ya Gundua ili kubuni kadi za nukuu zinazoweza kushirikiwa kutoka kwa hadithi yoyote iliyochapishwa kwenye Codex. Katika Studio ya Mwandishi, chagua 'Chapisha Baadaye' ili kupanga hadithi zichapishwe kiotomatiki katika tarehe na saa uliyochagua."
+  "webHelpFaq5A": "Ndiyo! Fungua Studio ya Nukuu kutoka kwenye menyu ya urambazaji ya Gundua ili kubuni kadi za nukuu zinazoweza kushirikiwa kutoka kwa hadithi yoyote iliyochapishwa kwenye Codex. Katika Studio ya Mwandishi, chagua 'Chapisha Baadaye' ili kupanga hadithi zichapishwe kiotomatiki katika tarehe na saa uliyochagua.",
+  "optionalFieldLabel": "Hiari"
 }

@@ -20168,4 +20168,7 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Åpne Sitatstudio fra navigasjonsmenyen Utforsk for å lage delbare sitatkort fra hvilken som helst publisert historie på Codex. I Skriverstudio velger du «Publiser senere» for å planlegge automatisk publisering av historier på valgt dato og klokkeslett.';
+
+  @override
+  String get optionalFieldLabel => 'Valgfritt';
 }

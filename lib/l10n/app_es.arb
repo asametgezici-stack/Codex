@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Suplantación de identidad e identidad única",
   "webRule5Body": "Cada miembro de Codex posee un @username único. Suplantar a otros autores, figuras públicas o cuentas oficiales de Codex (@codex, @admin, @support) conlleva la suspensión inmediata.",
   "webHelpFaq5Q": "¿Puedo usar Estudio de Citas y la publicación programada?",
-  "webHelpFaq5A": "¡Sí! Abre Estudio de Citas desde el menú de navegación Explorar para diseñar tarjetas de citas compartibles de cualquier historia publicada en Codex. En Estudio de Escritor, selecciona 'Publicar más tarde' para programar la publicación automática de tus historias en la fecha y hora que elijas."
+  "webHelpFaq5A": "¡Sí! Abre Estudio de Citas desde el menú de navegación Explorar para diseñar tarjetas de citas compartibles de cualquier historia publicada en Codex. En Estudio de Escritor, selecciona 'Publicar más tarde' para programar la publicación automática de tus historias en la fecha y hora que elijas.",
+  "optionalFieldLabel": "Opcional"
 }

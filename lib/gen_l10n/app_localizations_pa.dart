@@ -20164,4 +20164,7 @@ class AppLocalizationsPa extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'ਹਾਂ! Codex \'ਤੇ ਕਿਸੇ ਵੀ ਪ੍ਰਕਾਸ਼ਿਤ ਕਹਾਣੀ ਤੋਂ ਸਾਂਝਾ ਕਰਨ ਯੋਗ ਕੋਟ ਕਾਰਡ ਡਿਜ਼ਾਈਨ ਕਰਨ ਲਈ ਐਕਸਪਲੋਰ ਨੈਵੀਗੇਸ਼ਨ ਮੀਨੂ ਤੋਂ Quote Studio ਖੋਲ੍ਹੋ। ਰਾਈਟਰ ਸਟੂਡੀਓ ਵਿੱਚ, ਆਪਣੀ ਚੁਣੀ ਹੋਈ ਮਿਤੀ ਅਤੇ ਸਮੇਂ \'ਤੇ ਸਵੈਚਲਿਤ ਪ੍ਰਕਾਸ਼ਨ ਲਈ ਕਹਾਣੀਆਂ ਨੂੰ ਤਹਿ ਕਰਨ ਵਾਸਤੇ \'ਬਾਅਦ ਵਿੱਚ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ\' ਚੁਣੋ।';
+
+  @override
+  String get optionalFieldLabel => 'ਵਿਕਲਪਿਕ';
 }

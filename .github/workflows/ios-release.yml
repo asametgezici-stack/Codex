@@ -24,10 +24,20 @@ concurrency:
 
 jobs:
   ios-release:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify Xcode 27 toolchain
+        run: |
+          ls -la /Applications | grep -i xcode || true
+          XCODE27=$(ls -d /Applications/Xcode_27*.app /Applications/Xcode-27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE27" ] && [ -d "$XCODE27" ]; then
+            sudo xcode-select -s "$XCODE27/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Validate required secrets
         env:

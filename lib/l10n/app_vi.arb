@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Mạo danh & Danh tính Duy nhất",
   "webRule5Body": "Mỗi thành viên Codex sở hữu một @username duy nhất. Hành vi mạo danh tác giả khác, nhân vật công chúng hoặc các tài khoản Codex chính thức (@codex, @admin, @support) sẽ bị đình chỉ ngay lập tức.",
   "webHelpFaq5Q": "Tôi có thể sử dụng Quote Studio và Xuất bản Theo lịch không?",
-  "webHelpFaq5A": "Có! Mở Quote Studio từ menu điều hướng Khám phá để thiết kế các thẻ trích dẫn có thể chia sẻ từ bất kỳ truyện nào đã xuất bản trên Codex. Trong Studio Tác giả, hãy chọn 'Xuất bản Sau' để lên lịch tự động phát hành truyện vào ngày và giờ bạn chọn."
+  "webHelpFaq5A": "Có! Mở Quote Studio từ menu điều hướng Khám phá để thiết kế các thẻ trích dẫn có thể chia sẻ từ bất kỳ truyện nào đã xuất bản trên Codex. Trong Studio Tác giả, hãy chọn 'Xuất bản Sau' để lên lịch tự động phát hành truyện vào ngày và giờ bạn chọn.",
+  "optionalFieldLabel": "Không bắt buộc"
 }

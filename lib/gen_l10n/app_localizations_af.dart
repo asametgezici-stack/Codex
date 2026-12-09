@@ -20214,4 +20214,7 @@ class AppLocalizationsAf extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ja! Maak Aanhalingstudio oop vanuit die Verken-navigasiekieslys om deelbare aanhalingkaarte uit enige gepubliseerde storie op Codex te ontwerp. Kies \'Publiseer Later\' in Skrywerstudio om stories te skeduleer vir outomatiese publisering op jou gekose datum en tyd.';
+
+  @override
+  String get optionalFieldLabel => 'Opsioneel';
 }

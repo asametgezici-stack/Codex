@@ -20175,4 +20175,7 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Ano! Otevřete Studio citátů z navigační nabídky Prozkoumat a navrhněte si sdílené kartičky s citáty z jakéhokoli publikovaného příběhu na platformě Codex. Ve Studiu pro autory vyberte možnost „Publikovat později“ a naplánujte automatické zveřejnění příběhů na vámi zvolené datum a čas.';
+
+  @override
+  String get optionalFieldLabel => 'Nepovinné';
 }

@@ -20182,4 +20182,7 @@ class AppLocalizationsSl extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Da! Odprite Studio za citate iz navigacijskega menija Razišči in oblikujte kartice s citati za skupno rabo iz katere koli objavljene zgodbe na platformi Codex. V Studiu za pisce izberite »Objavi pozneje«, da načrtujete samodejno objavo zgodb ob izbranem datumu in uri.';
+
+  @override
+  String get optionalFieldLabel => 'Izbirno';
 }

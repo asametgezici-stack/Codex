@@ -20195,4 +20195,7 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Kyllä! Avaa Lainausstudio Tutki-navigointivalikosta luodaksesi jaettavia lainauskortteja mistä tahansa palvelussa Codex julkaistusta tarinasta. Valitse Kirjoittajan studiossa \'Julkaise myöhemmin\' ajastaaksesi tarinat julkaistaviksi automaattisesti valitsemanasi päivänä ja kellonaikana.';
+
+  @override
+  String get optionalFieldLabel => 'Valinnainen';
 }

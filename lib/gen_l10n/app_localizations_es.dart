@@ -20416,4 +20416,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       '¡Sí! Abre Estudio de Citas desde el menú de navegación Explorar para diseñar tarjetas de citas compartibles de cualquier historia publicada en Codex. En Estudio de Escritor, selecciona \'Publicar más tarde\' para programar la publicación automática de tus historias en la fecha y hora que elijas.';
+
+  @override
+  String get optionalFieldLabel => 'Opcional';
 }

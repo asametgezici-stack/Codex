@@ -44,7 +44,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  String _selectedGender = 'Belirtmek İstemiyorum';
+  String? _selectedGender;
   DateTime? _selectedBirthDate;
 
   // Live username availability
@@ -78,7 +78,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
   void _onPasswordChanged() {
     if (_isLogin) return;
-    final next = UsernameService.computePasswordStrength(_passwordController.text);
+    final next =
+        UsernameService.computePasswordStrength(_passwordController.text);
     if (next != _passwordStrength && mounted) {
       setState(() => _passwordStrength = next);
     }
@@ -153,7 +154,8 @@ class _AuthScreenState extends State<AuthScreen> {
     // Exact calendar 13-year cutoff (avoids leap-year off-by-3-days bug!)
     final maxAllowedDate = DateTime(now.year - 13, now.month, now.day);
     final minAllowedDate = DateTime(1900, 1, 1);
-    DateTime initial = _selectedBirthDate ?? DateTime(now.year - 20, now.month, now.day);
+    DateTime initial =
+        _selectedBirthDate ?? DateTime(now.year - 20, now.month, now.day);
     if (initial.isAfter(maxAllowedDate)) initial = maxAllowedDate;
     if (initial.isBefore(minAllowedDate)) initial = minAllowedDate;
 
@@ -207,7 +209,8 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
-        _showSnack(_authService.mapFirebaseError(e.code, AppLocalizations.of(context)!));
+        _showSnack(_authService.mapFirebaseError(
+            e.code, AppLocalizations.of(context)!));
       }
     } catch (_) {
       if (mounted) {
@@ -228,7 +231,8 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {
-        _showSnack(_authService.mapFirebaseError(e.code, AppLocalizations.of(context)!));
+        _showSnack(_authService.mapFirebaseError(
+            e.code, AppLocalizations.of(context)!));
       }
     } catch (_) {
       if (mounted) {
@@ -261,11 +265,7 @@ class _AuthScreenState extends State<AuthScreen> {
         _showSnack(l10n.passwordsDoNotMatch);
         return;
       }
-      if (_selectedBirthDate == null) {
-        _showSnack(l10n.authBirthDateRequired);
-        return;
-      }
-      if (!_isAgeAtLeast13(_selectedBirthDate!)) {
+      if (_selectedBirthDate != null && !_isAgeAtLeast13(_selectedBirthDate!)) {
         _showSnack(l10n.ageRestrictionError);
         return;
       }
@@ -278,9 +278,8 @@ class _AuthScreenState extends State<AuthScreen> {
         if (mounted) _navigateToWrapper();
       } else {
         final slug = UsernameService.normalizeSlug(_usernameController.text);
-        final bd = _selectedBirthDate!;
-        final birthIso =
-            '${bd.year}-${bd.month.toString().padLeft(2, '0')}-${bd.day.toString().padLeft(2, '0')}';
+        final bd = _selectedBirthDate;
+        final birthIso = bd?.toIso8601String().substring(0, 10);
 
         final cred = await _authService.registerWithEmail(
           email: email,
@@ -328,7 +327,8 @@ class _AuthScreenState extends State<AuthScreen> {
           backgroundColor: t.surfaceCard,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(FolioMetrics.outerRadius),
-            side: BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
+            side:
+                BorderSide(color: t.borderSubtle, width: FolioMetrics.hairline),
           ),
           title: Text(
             l10n.webForgotPasswordTitle,
@@ -340,7 +340,8 @@ class _AuthScreenState extends State<AuthScreen> {
             children: [
               Text(
                 l10n.authResetPasswordDesc,
-                style: FolioTypography.body(fontSize: 13, color: t.inkSecondary),
+                style:
+                    FolioTypography.body(fontSize: 13, color: t.inkSecondary),
               ),
               const SizedBox(height: 14),
               TextField(
@@ -387,7 +388,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   dialogError = null;
                 });
                 try {
-                  await FirebaseAuth.instance.sendPasswordResetEmail(email: target);
+                  await FirebaseAuth.instance
+                      .sendPasswordResetEmail(email: target);
                   if (ctx.mounted) Navigator.pop(ctx);
                   _showSnack(l10n.authResetPasswordSent, isError: false);
                 } on FirebaseAuthException catch (e) {
@@ -428,11 +430,13 @@ class _AuthScreenState extends State<AuthScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+        borderSide:
+            BorderSide(color: borderColor, width: FolioMetrics.hairline),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
-        borderSide: BorderSide(color: borderColor, width: FolioMetrics.hairline),
+        borderSide:
+            BorderSide(color: borderColor, width: FolioMetrics.hairline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(FolioMetrics.midRadius),
@@ -496,7 +500,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.14),
+                          color: Colors.black
+                              .withValues(alpha: isDark ? 0.35 : 0.14),
                           blurRadius: 28,
                           offset: const Offset(0, 12),
                         ),
@@ -534,7 +539,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                     color: Colors.white.withValues(alpha: 0.10),
                                     borderRadius: BorderRadius.circular(13),
                                     border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.16),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.16),
                                     ),
                                   ),
                                   child: Image.asset(
@@ -545,7 +551,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'CODEX',
@@ -634,7 +641,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                       style: FolioTypography.mono(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: Colors.white.withValues(alpha: 0.9),
+                                        color:
+                                            Colors.white.withValues(alpha: 0.9),
                                         letterSpacing: 0.6,
                                       ),
                                     ),
@@ -642,7 +650,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                     Icon(
                                       Icons.open_in_new_rounded,
                                       size: 11,
-                                      color: Colors.white.withValues(alpha: 0.6),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.6),
                                     ),
                                   ],
                                 ),
@@ -713,7 +722,10 @@ class _AuthScreenState extends State<AuthScreen> {
                               controller: _nameController,
                               textCapitalization: TextCapitalization.words,
                               maxLength: 48,
-                              buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                              buildCounter: (_,
+                                      {required currentLength,
+                                      required isFocused,
+                                      maxLength}) =>
                                   null,
                               style: FolioTypography.body(color: t.inkPrimary),
                               decoration: _inputDecoration(
@@ -735,7 +747,10 @@ class _AuthScreenState extends State<AuthScreen> {
                               controller: _usernameController,
                               autocorrect: false,
                               maxLength: 24,
-                              buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
+                              buildCounter: (_,
+                                      {required currentLength,
+                                      required isFocused,
+                                      maxLength}) =>
                                   null,
                               style: FolioTypography.body(color: t.inkPrimary),
                               decoration: _inputDecoration(
@@ -745,7 +760,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                 borderOverride: _usernameState ==
                                         _UsernameCheckState.available
                                     ? t.statusSuccess
-                                    : (_usernameState == _UsernameCheckState.taken ||
+                                    : (_usernameState ==
+                                                _UsernameCheckState.taken ||
                                             _usernameState ==
                                                 _UsernameCheckState.reserved ||
                                             _usernameState ==
@@ -983,8 +999,8 @@ class _AuthScreenState extends State<AuthScreen> {
                             // Birth Date Picker
                             InkWell(
                               onTap: _pickBirthDate,
-                              borderRadius: BorderRadius.circular(
-                                  FolioMetrics.midRadius),
+                              borderRadius:
+                                  BorderRadius.circular(FolioMetrics.midRadius),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
@@ -1020,15 +1036,43 @@ class _AuthScreenState extends State<AuthScreen> {
                                         ),
                                       ),
                                     ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: t.surfaceElevated,
+                                        borderRadius: BorderRadius.circular(
+                                          FolioMetrics.innerRadius,
+                                        ),
+                                        border: Border.all(
+                                          color: t.borderSubtle,
+                                          width: FolioMetrics.hairline,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        l10n.optionalFieldLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: FolioTypography.body(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: t.inkMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_selectedBirthDate != null)
+                                      const SizedBox(width: 6),
                                     if (_selectedBirthDate != null)
                                       FolioMonoBadge(
                                         label:
                                             '${_calculateAge(_selectedBirthDate!)}',
-                                        backgroundColor:
-                                            t.statusSuccess.withValues(alpha: 0.14),
+                                        backgroundColor: t.statusSuccess
+                                            .withValues(alpha: 0.14),
                                         textColor: t.statusSuccess,
-                                        borderColor:
-                                            t.statusSuccess.withValues(alpha: 0.35),
+                                        borderColor: t.statusSuccess
+                                            .withValues(alpha: 0.35),
                                         fontSize: 10.5,
                                       ),
                                   ],
@@ -1039,8 +1083,20 @@ class _AuthScreenState extends State<AuthScreen> {
                             const SizedBox(height: 14),
 
                             // Canonical Gender Pills
-                            Text(
-                              l10n.gender,
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: l10n.gender),
+                                  TextSpan(
+                                    text: ' (${l10n.optionalFieldLabel})',
+                                    style: FolioTypography.body(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: t.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
                               style: FolioTypography.body(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
@@ -1052,15 +1108,22 @@ class _AuthScreenState extends State<AuthScreen> {
                               children: genderOptions.map((opt) {
                                 final canonical = opt.$1;
                                 final label = opt.$2;
-                                final active = _selectedGender == canonical;
+                                final active =
+                                    canonical == 'Belirtmek İstemiyorum'
+                                        ? _selectedGender == null
+                                        : _selectedGender == canonical;
                                 return Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
                                       right: opt == genderOptions.last ? 0 : 6,
                                     ),
                                     child: GestureDetector(
-                                      onTap: () => setState(
-                                          () => _selectedGender = canonical),
+                                      onTap: () => setState(() {
+                                        _selectedGender =
+                                            canonical == 'Belirtmek İstemiyorum'
+                                                ? null
+                                                : canonical;
+                                      }),
                                       child: AnimatedContainer(
                                         duration:
                                             const Duration(milliseconds: 160),
@@ -1144,8 +1207,8 @@ class _AuthScreenState extends State<AuthScreen> {
                             runSpacing: 4,
                             children: [
                               GestureDetector(
-                                onTap: () =>
-                                    CodexLinks.openExternal(CodexLinks.termsUrl),
+                                onTap: () => CodexLinks.openExternal(
+                                    CodexLinks.termsUrl),
                                 child: Text(
                                   l10n.termsOfUseTitle,
                                   style: FolioTypography.body(
@@ -1156,7 +1219,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                               Text('·',
-                                  style: TextStyle(color: t.inkMuted, fontSize: 12)),
+                                  style: TextStyle(
+                                      color: t.inkMuted, fontSize: 12)),
                               GestureDetector(
                                 onTap: () => CodexLinks.openExternal(
                                     CodexLinks.privacyUrl),
@@ -1170,10 +1234,11 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                               Text('·',
-                                  style: TextStyle(color: t.inkMuted, fontSize: 12)),
+                                  style: TextStyle(
+                                      color: t.inkMuted, fontSize: 12)),
                               GestureDetector(
-                                onTap: () =>
-                                    CodexLinks.openExternal(CodexLinks.rulesUrl),
+                                onTap: () => CodexLinks.openExternal(
+                                    CodexLinks.rulesUrl),
                                 child: Text(
                                   l10n.webRules,
                                   style: FolioTypography.body(
@@ -1250,7 +1315,8 @@ class _AuthScreenState extends State<AuthScreen> {
             color: selected ? t.surfaceCard : Colors.transparent,
             borderRadius: BorderRadius.circular(FolioMetrics.midRadius - 3),
             border: selected
-                ? Border.all(color: t.borderSubtle, width: FolioMetrics.hairline)
+                ? Border.all(
+                    color: t.borderSubtle, width: FolioMetrics.hairline)
                 : null,
           ),
           child: Text(

@@ -1,0 +1,2202 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex gebruik die kamera wanneer jy kies om ’n profiel- of storiefoto te neem."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex የመገለጫ ወይም የታሪክ ፎቶ ለማንሳት ሲመርጡ ካሜራውን ይጠቀማል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Codex الكاميرا عندما تختار التقاط صورة لملفك الشخصي أو قصتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex profil və ya hekayə şəklini çəkməyi seçdiyiniz zaman kameradan istifadə edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex използва камерата, когато изберете да направите снимка за профила или историята си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি প্রোফাইল বা গল্পের ছবি তুলতে চাইলে Codex ক্যামেরা ব্যবহার করে।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi kameru kada odlučite snimiti fotografiju profila ili priče."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex použije fotoaparát, když se rozhodnete pořídit fotku profilu nebo příběhu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex bruger kameraet, når du vælger at tage et profil- eller historiebillede."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex verwendet die Kamera, wenn du ein Profil- oder Story-Foto aufnehmen möchtest."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Codex χρησιμοποιεί την κάμερα όταν επιλέγετε να τραβήξετε φωτογραφία προφίλ ή ιστορίας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uses the camera when you choose to take a profile or story photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex usa la cámara cuando eliges tomar una foto para tu perfil o historia."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex هنگامی از دوربین استفاده می‌کند که بخواهید برای نمایه یا داستان خود عکس بگیرید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex käyttää kameraa, kun haluat ottaa profiili- tai tarinakuvan."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ginagamit ng Codex ang camera kapag pinili mong kumuha ng litrato para sa profile o kuwento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex utilise l’appareil photo lorsque vous choisissez de prendre une photo de profil ou d’histoire."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે પ્રોફાઇલ અથવા વાર્તાનો ફોટો લેવાનું પસંદ કરો ત્યારે Codex કૅમેરાનો ઉપયોગ કરે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex yana amfani da kyamara idan ka zaɓi ɗaukar hoton bayanin martaba ko labari."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex משתמשת במצלמה כשתבחר לצלם תמונת פרופיל או סיפור."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप प्रोफ़ाइल या कहानी की फ़ोटो लेना चुनते हैं, तब Codex कैमरे का उपयोग करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi kameru kada odlučite snimiti fotografiju profila ili priče."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Codex akkor használja a kamerát, amikor profil- vagy történetfotót szeretnél készíteni."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menggunakan kamera saat Anda memilih untuk mengambil foto profil atau cerita."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex usa la fotocamera quando scegli di scattare una foto per il profilo o una storia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexは、プロフィールやストーリーの写真を撮影するときにカメラを使用します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex იყენებს კამერას, როდესაც პროფილის ან ამბის ფოტოს გადაღებას აირჩევთ."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex профиль немесе әңгіме фотосын түсіруді таңдағанда камераны пайдаланады."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ប្រើកាមេរ៉ា នៅពេលអ្នកជ្រើសថតរូបប្រវត្តិរូប ឬរឿង។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಪ್ರೊಫೈಲ್ ಅಥವಾ ಕಥೆಯ ಫೋಟೋ ತೆಗೆಯಲು ಆಯ್ಕೆ ಮಾಡಿದಾಗ Codex ಕ್ಯಾಮೆರಾವನ್ನು ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex는 프로필 또는 이야기 사진을 찍기로 선택할 때 카메라를 사용합니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex профиль же окуя сүрөтүн тартууну тандаганыңызда камераны колдонот."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പ്രൊഫൈൽ അല്ലെങ്കിൽ കഥയുടെ ചിത്രം എടുക്കാൻ നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ Codex ക്യാമറ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोफाइल किंवा कथेसाठी फोटो काढण्याचे तुम्ही निवडल्यावर Codex कॅमेरा वापरते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menggunakan kamera apabila anda memilih untuk mengambil foto profil atau cerita."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ပရိုဖိုင် သို့မဟုတ် ဇာတ်လမ်းဓာတ်ပုံ ရိုက်ရန် သင်ရွေးချယ်သည့်အခါ Codex က ကင်မရာကို အသုံးပြုသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex bruker kameraet når du velger å ta et profil- eller historiebilde."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex gebruikt de camera wanneer je ervoor kiest een profielfoto of verhaalafbeelding te maken."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਦੋਂ ਤੁਸੀਂ ਪ੍ਰੋਫ਼ਾਈਲ ਜਾਂ ਕਹਾਣੀ ਦੀ ਤਸਵੀਰ ਲੈਣ ਦੀ ਚੋਣ ਕਰਦੇ ਹੋ ਤਾਂ Codex ਕੈਮਰਾ ਵਰਤਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex używa aparatu, gdy wybierzesz zrobienie zdjęcia profilowego lub zdjęcia do historii."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex usa a câmara quando escolhe tirar uma fotografia de perfil ou de uma história."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex folosește camera când alegi să faci o fotografie pentru profil sau poveste."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex использует камеру, когда вы решаете сделать фото для профиля или истории."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex používa fotoaparát, keď sa rozhodnete odfotiť profil alebo príbeh."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uporabi kamero, ko izberete fotografiranje profila ali zgodbe."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex përdor kamerën kur zgjedh të bësh një foto profili ose historie."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi kameru kada izaberete da snimite fotografiju profila ili priče."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex använder kameran när du väljer att ta ett profil- eller berättelsefoto."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex hutumia kamera unapochagua kupiga picha ya wasifu au hadithi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சுயவிவரம் அல்லது கதைக்கான புகைப்படம் எடுக்க நீங்கள் தேர்ந்தெடுக்கும்போது Codex கேமராவைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రొఫైల్ లేదా కథ ఫోటో తీయాలని మీరు ఎంచుకున్నప్పుడు Codex కెమెరాను ఉపయోగిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ใช้กล้องเมื่อคุณเลือกถ่ายรูปโปรไฟล์หรือรูปประกอบเรื่อง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex profil ýa-da hekaýa suratyny düşürmegi saýlanyňyzda kamerany ulanýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, profil veya hikâye fotoğrafı çekmeyi seçtiğinizde kamerayı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex використовує камеру, коли ви вирішуєте зробити фото профілю або історії."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب آپ پروفائل یا کہانی کی تصویر لینے کا انتخاب کرتے ہیں تو Codex کیمرہ استعمال کرتا ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex profil yoki hikoya suratini olishni tanlaganingizda kameradan foydalanadi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sử dụng camera khi bạn chọn chụp ảnh hồ sơ hoặc ảnh cho truyện."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex máa ń lo kámẹ́rà nígbà tí o bá yan láti ya fọ́tò profaili tàbí ìtàn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你选择拍摄个人资料或故事照片时，Codex 会使用相机。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex kry slegs toegang tot jou foto’s wanneer jy ’n beeld vir jou profiel of storie kies."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ለመገለጫዎ ወይም ለታሪክዎ ምስል ሲመርጡ ብቻ Codex ፎቶዎችዎን ይደርሳል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يصل Codex إلى صورك إلا عندما تختار صورة لملفك الشخصي أو قصتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex şəkillərinizə yalnız profil və ya hekayə üçün şəkil seçdiyiniz zaman daxil olur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex има достъп до снимките ви само когато изберете изображение за профила или историята си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রোফাইল বা গল্পের জন্য ছবি বেছে নিলেই Codex আপনার ছবিতে প্রবেশ করে।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex pristupa vašim fotografijama samo kada odaberete sliku za profil ili priču."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex přistupuje k vašim fotkám pouze tehdy, když vyberete obrázek pro profil nebo příběh."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex åbner kun dine billeder, når du vælger et billede til din profil eller historie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex greift nur auf deine Fotos zu, wenn du ein Bild für dein Profil oder deine Story auswählst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Codex έχει πρόσβαση στις φωτογραφίες σας μόνο όταν επιλέγετε εικόνα για το προφίλ ή την ιστορία σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex accesses your photos only when you choose an image for your profile or story."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex accede a tus fotos solo cuando eliges una imagen para tu perfil o historia."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex فقط زمانی به عکس‌های شما دسترسی دارد که تصویری برای نمایه یا داستان خود انتخاب کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex käyttää kuviasi vain, kun valitset kuvan profiiliisi tai tarinaasi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ina-access lang ng Codex ang mga larawan mo kapag pumili ka ng larawan para sa profile o kuwento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex accède à vos photos uniquement lorsque vous choisissez une image pour votre profil ou votre histoire."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે પ્રોફાઇલ અથવા વાર્તા માટે છબી પસંદ કરો ત્યારે જ Codex તમારા ફોટા ઍક્સેસ કરે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex yana samun damar hotunanka ne kawai idan ka zaɓi hoto don bayanin martaba ko labarinka."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ניגשת לתמונות שלך רק כשתבחר תמונה לפרופיל או לסיפור."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex आपकी तस्वीरों को तभी एक्सेस करता है जब आप प्रोफ़ाइल या कहानी के लिए छवि चुनते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex pristupa vašim fotografijama samo kada odaberete sliku za profil ili priču."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Codex csak akkor fér hozzá a fotóidhoz, amikor képet választasz a profilodhoz vagy történetedhez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex mengakses foto hanya saat Anda memilih gambar untuk profil atau cerita."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex accede alle tue foto solo quando scegli un’immagine per il profilo o una storia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexは、プロフィールやストーリーの画像を選ぶときにのみ写真へアクセスします。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex თქვენს ფოტოებს მხოლოდ მაშინ იღებს, როდესაც პროფილისთვის ან ამბისთვის სურათს ირჩევთ."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex фотоларыңызға тек профильге немесе әңгімеге сурет таңдағанда қол жеткізеді."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ចូលប្រើរូបថតរបស់អ្នកតែនៅពេលអ្នកជ្រើសរូបភាពសម្រាប់ប្រវត្តិរូប ឬរឿងប៉ុណ្ណោះ។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರೊಫೈಲ್ ಅಥವಾ ಕಥೆಗೆ ಚಿತ್ರ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಮಾತ್ರ Codex ನಿಮ್ಮ ಫೋಟೋಗಳನ್ನು ಪ್ರವೇಶಿಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex는 프로필이나 이야기에 사용할 이미지를 선택할 때만 사진에 접근합니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex сүрөттөрүңүзгө профиль же окуя үчүн сүрөт тандаганда гана кирет."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പ്രൊഫൈലിനോ കഥയ്ക്കോ ചിത്രം തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമാണ് Codex നിങ്ങളുടെ ഫോട്ടോകൾ കാണുന്നത്."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रोफाइल किंवा कथेसाठी प्रतिमा निवडल्यावरच Codex तुमचे फोटो पाहते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex mengakses foto anda hanya apabila anda memilih imej untuk profil atau cerita."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ပရိုဖိုင် သို့မဟုတ် ဇာတ်လမ်းအတွက် ပုံရွေးချယ်သည့်အခါမှသာ Codex က သင့်ဓာတ်ပုံများကို ဝင်ရောက်ကြည့်ရှုသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex får bare tilgang til bildene dine når du velger et bilde til profilen eller historien."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex heeft alleen toegang tot je foto’s wanneer je een afbeelding voor je profiel of verhaal kiest."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਤੱਕ ਸਿਰਫ਼ ਉਦੋਂ ਪਹੁੰਚਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਪ੍ਰੋਫ਼ਾਈਲ ਜਾਂ ਕਹਾਣੀ ਲਈ ਤਸਵੀਰ ਚੁਣਦੇ ਹੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uzyskuje dostęp do zdjęć tylko wtedy, gdy wybierzesz obraz do profilu lub historii."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex acede às suas fotografias apenas quando escolhe uma imagem para o perfil ou uma história."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex accesează fotografiile doar când alegi o imagine pentru profil sau poveste."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex получает доступ к фотографиям только при выборе изображения для профиля или истории."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex pristupuje k vašim fotkám iba vtedy, keď vyberiete obrázok pre profil alebo príbeh."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex dostopa do fotografij samo, ko izberete sliko za profil ali zgodbo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex hyn te fotot vetëm kur zgjedh një imazh për profilin ose historinë."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex pristupa fotografijama samo kada izaberete sliku za profil ili priču."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex kommer bara åt dina bilder när du väljer en bild till din profil eller berättelse."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex hufikia picha zako tu unapochagua picha ya wasifu au hadithi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சுயவிவரம் அல்லது கதைக்கான படத்தைத் தேர்ந்தெடுக்கும்போது மட்டுமே Codex உங்கள் படங்களை அணுகும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రొఫైల్ లేదా కథ కోసం చిత్రాన్ని ఎంచుకున్నప్పుడు మాత్రమే Codex మీ ఫోటోలను యాక్సెస్ చేస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex เข้าถึงรูปภาพของคุณเฉพาะเมื่อคุณเลือกรูปสำหรับโปรไฟล์หรือเรื่อง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex suratlaryňyza diňe profil ýa-da hekaýa üçin surat saýlanyňyzda girýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, fotoğraflarınıza yalnızca profiliniz veya hikâyeniz için görsel seçtiğinizde erişir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex отримує доступ до ваших фото лише тоді, коли ви вибираєте зображення для профілю чи історії."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex آپ کی تصاویر تک صرف اس وقت رسائی کرتا ہے جب آپ پروفائل یا کہانی کے لیے تصویر چنتے ہیں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex rasmlaringizga faqat profil yoki hikoya uchun rasm tanlaganingizda kiradi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex chỉ truy cập ảnh khi bạn chọn hình cho hồ sơ hoặc truyện."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex máa ń wọ àwọn fọ́tò rẹ̀ nìkan nígbà tí o bá yan àwòrán fún profaili tàbí ìtàn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有当你为个人资料或故事选择图片时，Codex 才会访问你的照片。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex stoor ’n beeld in Foto’s wanneer jy Stoor kies."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoorን ሲመርጡ Codex ምስልን በፎቶዎች ውስጥ ያስቀምጣል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ Codex صورة في تطبيق الصور عندما تختار حفظ."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saxla seçdiyiniz zaman Codex şəkli Fotolarda saxlayır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex запазва изображение в Снимки, когато изберете Запазване."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি সংরক্ষণ বেছে নিলে Codex ছবিটি Photos-এ সংরক্ষণ করে।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sprema sliku u Fotografije kada odaberete Spremi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uloží obrázek do Fotek, když zvolíte Uložit."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex gemmer et billede i Fotos, når du vælger Gem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex speichert ein Bild in Fotos, wenn du „Sichern“ auswählst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Codex αποθηκεύει μια εικόνα στις Φωτογραφίες όταν επιλέξετε Αποθήκευση."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex saves an image to Photos only when you choose Save."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex guarda una imagen en Fotos solo cuando eliges Guardar."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex فقط وقتی گزینه ذخیره را انتخاب کنید، تصویر را در Photos ذخیره می‌کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex tallentaa kuvan Kuvat-appiin vain, kun valitset Tallenna."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagse-save ang Codex ng larawan sa Photos kapag pinili mo ang Save."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex enregistre une image dans Photos uniquement lorsque vous choisissez Enregistrer."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે સાચવો પસંદ કરો ત્યારે Codex ફોટામાં છબી સાચવે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex yana ajiye hoto a Photos idan ka zaɓi Ajiye."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex שומרת תמונה ב״תמונות״ כשתבחר ״שמור״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप सहेजें चुनते हैं, तब Codex फ़ोटो में छवि सहेजता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sprema sliku u Fotografije kada odaberete Spremi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Codex akkor ment képet a Fotókba, amikor a Mentés lehetőséget választod."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menyimpan gambar ke Foto saat Anda memilih Simpan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex salva un’immagine in Foto solo quando scegli Salva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexは「保存」を選んだときに画像を写真アプリへ保存します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex სურათს Photos-ში ინახავს, როდესაც შენახვას აირჩევთ."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сақтау пәрменін таңдағанда Codex суретті Photos қолданбасына сақтайды."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex រក្សាទុករូបភាពទៅក្នុង Photos នៅពេលអ្នកជ្រើសរក្សាទុក។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಉಳಿಸು ಆಯ್ಕೆ ಮಾಡಿದಾಗ Codex ಚಿತ್ರವನ್ನು Photos ಗೆ ಉಳಿಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장을 선택하면 Codex가 이미지를 사진 앱에 저장합니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сактоо баскычын тандаганда Codex сүрөттү Photos колдонмосуна сактайт."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സേവ് തിരഞ്ഞെടുക്കുമ്പോൾ Codex ചിത്രം Photos-ൽ സൂക്ഷിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही जतन करा निवडल्यावर Codex प्रतिमा Photos मध्ये जतन करते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menyimpan imej ke Foto apabila anda memilih Simpan."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "သိမ်းဆည်းရန် ရွေးချယ်သည့်အခါ Codex က ပုံကို Photos ထဲသို့ သိမ်းသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex lagrer et bilde i Bilder når du velger Lagre."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex bewaart een afbeelding in Foto’s wanneer je Bewaar kiest."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਦੋਂ ਤੁਸੀਂ ਸੰਭਾਲੋ ਚੁਣਦੇ ਹੋ ਤਾਂ Codex ਤਸਵੀਰ Photos ਵਿੱਚ ਸੰਭਾਲਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex zapisuje obraz w aplikacji Zdjęcia, gdy wybierzesz Zachowaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex guarda uma imagem em Fotografias quando escolhe Guardar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex salvează o imagine în Poze când alegi Salvează."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex сохраняет изображение в Фото, когда вы выбираете «Сохранить»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uloží obrázok do Fotiek, keď vyberiete Uložiť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex shrani sliko v Fotografije, ko izberete Shrani."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ruan një imazh te Fotografitë kur zgjedh Ruaj."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex čuva sliku u Fotografije kada izaberete Sačuvaj."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sparar en bild i Bilder när du väljer Spara."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex huhifadhi picha kwenye Picha unapochagua Hifadhi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சேமி என்பதைத் தேர்ந்தெடுக்கும்போது Codex படத்தை Photos-இல் சேமிக்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు సేవ్ ఎంచుకున్నప్పుడు Codex చిత్రాన్ని Photosలో భద్రపరుస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex บันทึกรูปไปยังแอปรูปภาพเมื่อคุณเลือกบันทึก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sakla saýlanyňyzda Codex suraty Photos-da saklaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, Kaydet’i seçtiğinizde görseli Fotoğraflar’a kaydeder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex зберігає зображення у Фото, коли ви вибираєте «Зберегти»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب آپ محفوظ کریں منتخب کریں تو Codex تصویر Photos میں محفوظ کرتا ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saqlashni tanlaganingizda Codex rasmni Photos ilovasiga saqlaydi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex lưu hình vào Ảnh khi bạn chọn Lưu."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex máa ń fi àwòrán pamọ́ sínú Photos nígbà tí o bá yan Fipamọ́."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你选择“存储”时，Codex 会将图片保存到“照片”。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex gebruik die mikrofoon wanneer jy ’n oudiostorie opneem of ’n stemklets betree."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የድምፅ ታሪክ ሲቀዱ ወይም የድምፅ ውይይት ሲቀላቀሉ Codex ማይክሮፎኑን ይጠቀማል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Codex الميكروفون عند تسجيل قصة صوتية أو الانضمام إلى دردشة صوتية."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex audio hekayə yazarkən və ya səsli söhbətə qoşularkən mikrofondan istifadə edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex използва микрофона, когато записвате аудио история или се присъединявате към гласов чат."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অডিও গল্প রেকর্ড করতে বা ভয়েস চ্যাটে যোগ দিতে Codex মাইক্রোফোন ব্যবহার করে।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi mikrofon kada snimate audio priču ili se pridružite glasovnom razgovoru."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex používá mikrofon při nahrávání zvukového příběhu nebo připojení k hlasovému chatu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex bruger mikrofonen, når du optager en lydhistorie eller deltager i en stemmechat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex verwendet das Mikrofon, wenn du eine Audio-Story aufnimmst oder einem Sprachchat beitrittst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Codex χρησιμοποιεί το μικρόφωνο όταν ηχογραφείτε μια ιστορία ή συμμετέχετε σε φωνητική συνομιλία."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uses the microphone when you record a story or join a voice chat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex usa el micrófono cuando grabas una historia de audio o te unes a un chat de voz."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex هنگام ضبط داستان صوتی یا پیوستن به گفت‌وگوی صوتی از میکروفون استفاده می‌کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex käyttää mikrofonia, kun tallennat äänitarinan tai liityt äänikeskusteluun."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ginagamit ng Codex ang mikropono kapag nagre-record ka ng audio story o sumasali sa voice chat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex utilise le microphone lorsque vous enregistrez une histoire audio ou rejoignez une discussion vocale."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે ઑડિયો વાર્તા રેકોર્ડ કરો અથવા વૉઇસ ચેટમાં જોડાઓ ત્યારે Codex માઇક્રોફોન વાપરે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex yana amfani da makirufo lokacin da kake ɗaukar labarin murya ko shiga hirar murya."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex משתמשת במיקרופון כשאתה מקליט סיפור שמע או מצטרף לצ׳אט קולי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑडियो कहानी रिकॉर्ड करने या वॉइस चैट में शामिल होने पर Codex माइक्रोफ़ोन का उपयोग करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi mikrofon kada snimate audio priču ili se pridružite glasovnom razgovoru."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Codex mikrofont használ hangos történet rögzítésekor vagy hangcsevegéshez csatlakozáskor."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menggunakan mikrofon saat Anda merekam cerita audio atau bergabung ke obrolan suara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex usa il microfono quando registri una storia audio o partecipi a una chat vocale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexは音声ストーリーの録音やボイスチャットへの参加時にマイクを使用します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex იყენებს მიკროფონს აუდიოამბის ჩაწერისას ან ხმოვან ჩატში შესვლისას."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex аудио әңгіме жазғанда немесе дауыстық чатқа қосылғанда микрофонды пайдаланады."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ប្រើមីក្រូហ្វូនពេលអ្នកថតរឿងសំឡេង ឬចូលរួមជជែកជាសំឡេង។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆಡಿಯೊ ಕಥೆ ದಾಖಲಿಸುವಾಗ ಅಥವಾ ಧ್ವನಿ ಚಾಟ್‌ಗೆ ಸೇರುವಾಗ Codex ಮೈಕ್ರೋಫೋನ್ ಬಳಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex는 오디오 이야기를 녹음하거나 음성 채팅에 참여할 때 마이크를 사용합니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex аудио окуя жазганда же үн чатына кошулганда микрофонду колдонот."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഓഡിയോ കഥ റെക്കോർഡ് ചെയ്യുമ്പോഴും വോയ്സ് ചാറ്റിൽ ചേരുമ്പോഴും Codex മൈക്രോഫോൺ ഉപയോഗിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑडिओ कथा रेकॉर्ड करताना किंवा व्हॉइस चॅटमध्ये सहभागी होताना Codex मायक्रोफोन वापरते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex menggunakan mikrofon apabila anda merakam cerita audio atau menyertai sembang suara."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "အသံဇာတ်လမ်း အသံသွင်းခြင်း သို့မဟုတ် အသံချတ်ဝင်ခြင်းတွင် Codex က မိုက်ခရိုဖုန်းကို အသုံးပြုသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex bruker mikrofonen når du spiller inn en lydhistorie eller blir med i en talechat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex gebruikt de microfoon wanneer je een audioverhaal opneemt of deelneemt aan een spraakchat."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਡੀਓ ਕਹਾਣੀ ਰਿਕਾਰਡ ਕਰਨ ਜਾਂ ਵੌਇਸ ਚੈਟ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਵੇਲੇ Codex ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex używa mikrofonu podczas nagrywania historii audio lub dołączania do czatu głosowego."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex usa o microfone quando grava uma história de áudio ou participa numa conversa por voz."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex folosește microfonul când înregistrezi o poveste audio sau intri într-un chat vocal."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex использует микрофон при записи аудиоистории или подключении к голосовому чату."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex používa mikrofón pri nahrávaní zvukového príbehu alebo pripojení k hlasovému chatu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex uporablja mikrofon pri snemanju zvočne zgodbe ali pridružitvi glasovnemu klepetu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex përdor mikrofonin kur regjistron një histori audio ose bashkohesh në bisedë zanore."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex koristi mikrofon kada snimate audio priču ili se pridružite glasovnom razgovoru."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex använder mikrofonen när du spelar in en ljudberättelse eller går med i en röstchatt."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex hutumia maikrofoni unaporekodi hadithi ya sauti au kujiunga na gumzo la sauti."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஒலிக் கதையைப் பதிவு செய்யும்போது அல்லது குரல் அரட்டையில் சேரும்போது Codex மைக்ரோஃபோனைப் பயன்படுத்துகிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆడియో కథను రికార్డ్ చేసేటప్పుడు లేదా వాయిస్ చాట్‌లో చేరేటప్పుడు Codex మైక్రోఫోన్‌ను ఉపయోగిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ใช้ไมโครโฟนเมื่อคุณบันทึกเรื่องเสียงหรือเข้าร่วมแชตเสียง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sesli hekaýa ýazga alanyňyzda ýa-da sesli söhbetdeşlige goşulanyňyzda mikrofony ulanýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex, sesli hikâye kaydederken veya sesli sohbete katılırken mikrofonu kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex використовує мікрофон під час запису аудіоісторії або приєднання до голосового чату."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آڈیو کہانی ریکارڈ کرنے یا وائس چیٹ میں شامل ہونے پر Codex مائیکروفون استعمال کرتا ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex audio hikoya yozishda yoki ovozli suhbatga qo‘shilishda mikrofondan foydalanadi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex sử dụng micrô khi bạn ghi truyện âm thanh hoặc tham gia trò chuyện thoại."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex máa ń lo gbohungbohun nígbà tí o bá ń gba ìtàn ohùn sílẹ̀ tàbí darapọ̀ mọ́ ìjíròrò ohùn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制音频故事或加入语音聊天时，Codex 会使用麦克风。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligging is opsioneel. Tik die liggingknoppie om jou profiel se stad en land in te vul."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "አካባቢ አማራጭ ነው። የመገለጫዎን ከተማና አገር ለመሙላት የአካባቢ ቁልፉን ይንኩ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموقع اختياري. اضغط زر الموقع لملء مدينة بلدك في ملفك الشخصي."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məkan istəyə bağlıdır. Profilinizdə şəhər və ölkəni doldurmaq üçün məkan düyməsinə toxunun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Местоположението е по избор. Докоснете бутона за местоположение, за да попълните града и държавата в профила си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অবস্থান ঐচ্ছিক। প্রোফাইলে শহর ও দেশ পূরণ করতে অবস্থান বোতামে চাপ দিন।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokacija nije obavezna. Dodirnite dugme za lokaciju da popunite grad i državu na profilu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poloha je volitelná. Klepnutím na tlačítko polohy vyplníte město a zemi ve svém profilu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placering er valgfri. Tryk på placeringsknappen for at udfylde din profilby og dit land."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Standort ist optional. Tippe auf die Standorttaste, um Stadt und Land in deinem Profil einzutragen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η τοποθεσία είναι προαιρετική. Πατήστε το κουμπί τοποθεσίας για να συμπληρώσετε πόλη και χώρα στο προφίλ σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location is optional. Tap the location button to fill in your profile city and country."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación es opcional. Toca el botón de ubicación para completar la ciudad y el país de tu perfil."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مکان اختیاری است. برای تکمیل شهر و کشور نمایه، دکمه مکان را لمس کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sijainti on valinnainen. Täytä profiilisi kaupunki ja maa napauttamalla sijaintipainiketta."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opsyonal ang lokasyon. Pindutin ang location button para punan ang lungsod at bansa sa profile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La localisation est facultative. Touchez le bouton de localisation pour renseigner la ville et le pays de votre profil."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સ્થાન વૈકલ્પિક છે. પ્રોફાઇલમાં શહેર અને દેશ ભરવા સ્થાન બટન દબાવો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wuri zaɓi ne. Taɓa maɓallin wuri don cike birni da ƙasa a bayanin martabarka."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המיקום הוא רשות. הקש על לחצן המיקום כדי למלא את העיר והמדינה בפרופיל."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लोकेशन वैकल्पिक है। प्रोफ़ाइल में शहर और देश भरने के लिए लोकेशन बटन दबाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokacija nije obavezna. Dodirnite gumb lokacije da biste ispunili grad i državu u profilu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A helyadat megadása nem kötelező. A hely gombbal kitöltheted a profilod városát és országát."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokasi bersifat opsional. Ketuk tombol lokasi untuk mengisi kota dan negara di profil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La posizione è facoltativa. Tocca il pulsante della posizione per inserire città e paese nel profilo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置情報は任意です。位置情報ボタンをタップするとプロフィールの市区町村と国を入力できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მდებარეობა არასავალდებულოა. მდებარეობის ღილაკზე დაჭერით პროფილში ქალაქსა და ქვეყანას შეავსებთ."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орналасу міндетті емес. Профильдегі қала мен елді толтыру үшін орналасу түймесін басыңыз."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទីតាំងមិនចាំបាច់ទេ។ ចុចប៊ូតុងទីតាំងដើម្បីបំពេញទីក្រុង និងប្រទេសក្នុងប្រវត្តិរូប។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ಥಳ ಐಚ್ಛಿಕವಾಗಿದೆ. ಪ್ರೊಫೈಲ್‌ನ ನಗರ ಮತ್ತು ದೇಶವನ್ನು ತುಂಬಲು ಸ್ಥಳ ಬಟನ್ ಒತ್ತಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치 정보는 선택 사항입니다. 위치 버튼을 눌러 프로필의 도시와 국가를 입력할 수 있습니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жайгашкан жер милдеттүү эмес. Профилдеги шаар менен өлкөнү толтуруу үчүн жайгашкан жер баскычын басыңыз."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലൊക്കേഷൻ ഐച്ഛികമാണ്. പ്രൊഫൈലിലെ നഗരവും രാജ്യവും ചേർക്കാൻ ലൊക്കേഷൻ ബട്ടൺ അമർത്തുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थान देणे ऐच्छिक आहे. प्रोफाइलमधील शहर आणि देश भरण्यासाठी स्थान बटण दाबा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokasi adalah pilihan. Ketik butang lokasi untuk mengisi bandar dan negara dalam profil anda."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "တည်နေရာသည် ရွေးချယ်နိုင်သည်။ ပရိုဖိုင်ရှိ မြို့နှင့် နိုင်ငံဖြည့်ရန် တည်နေရာခလုတ်ကို နှိပ်ပါ။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sted er valgfritt. Trykk på stedsknappen for å fylle inn by og land i profilen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locatie is optioneel. Tik op de locatieknop om je profielstad en land in te vullen."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਟਿਕਾਣਾ ਵਿਕਲਪਿਕ ਹੈ। ਪ੍ਰੋਫ਼ਾਈਲ ਵਿੱਚ ਸ਼ਹਿਰ ਅਤੇ ਦੇਸ਼ ਭਰਨ ਲਈ ਟਿਕਾਣਾ ਬਟਨ ਦਬਾਓ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalizacja jest opcjonalna. Naciśnij przycisk lokalizacji, aby uzupełnić miasto i kraj w profilu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A localização é opcional. Toque no botão de localização para preencher a cidade e o país no perfil."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locația este opțională. Atinge butonul de locație pentru a completa orașul și țara în profil."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Геоположение необязательно. Нажмите кнопку местоположения, чтобы указать город и страну в профиле."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poloha je voliteľná. Klepnutím na tlačidlo polohy vyplníte mesto a krajinu v profile."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokacija ni obvezna. Pritisnite gumb za lokacijo, da v profil vnesete mesto in državo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendndodhja është opsionale. Prek butonin e vendndodhjes për të plotësuar qytetin dhe shtetin në profil."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokacija nije obavezna. Dodirnite dugme za lokaciju da popunite grad i državu u profilu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plats är valfritt. Tryck på platsknappen för att fylla i stad och land i profilen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mahali ni hiari. Gusa kitufe cha mahali ili kujaza mji na nchi kwenye wasifu."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இருப்பிடம் விருப்பத்தேர்வு. சுயவிவரத்தில் நகரம் மற்றும் நாட்டை நிரப்ப இருப்பிடப் பொத்தானைத் தட்டவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లొకేషన్ ఐచ్ఛికం. ప్రొఫైల్‌లో నగరం, దేశం నింపడానికి లొకేషన్ బటన్‌ను నొక్కండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตำแหน่งที่ตั้งเป็นตัวเลือก แตะปุ่มตำแหน่งเพื่อกรอกเมืองและประเทศในโปรไฟล์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýerleşýän ýeriňizi bermek islege bagly. Profilde şäheri we ýurdy doldurmak üçin ýer düwmesine basyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum isteğe bağlıdır. Profilinizde şehir ve ülkeyi doldurmak için konum düğmesine dokunun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місцезнаходження необов’язкове. Натисніть кнопку місцезнаходження, щоб заповнити місто й країну профілю."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقام اختیاری ہے۔ پروفائل میں شہر اور ملک بھرنے کے لیے مقام کا بٹن دبائیں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joylashuv ixtiyoriy. Profilingizdagi shahar va mamlakatni to‘ldirish uchun joylashuv tugmasini bosing."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vị trí là tùy chọn. Chạm nút vị trí để điền thành phố và quốc gia vào hồ sơ."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ibi tí o wà kì í ṣe dandan. Fọwọ́ kan bọ́tìnì ibi láti fi ìlú àti orílẹ̀-èdè kún profaili."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置为可选项。轻点位置按钮即可填写个人资料中的城市和国家。"
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription": {
+      "comment": "Localized iOS permission explanation for Codex.",
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasporing is opsioneel. Dit help om relevante advertensies te wys en advertensieprestasie te meet."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ክትትል አማራጭ ነው። ተዛማጅ ማስታወቂያዎችን ለማሳየትና አፈጻጸማቸውን ለመለካት ይረዳል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التتبع اختياري. يساعد في عرض إعلانات ملائمة وقياس أدائها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzləmə istəyə bağlıdır. Uyğun reklamlar göstərməyə və reklam göstəricilərini ölçməyə kömək edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проследяването е по избор. То помага за показване на подходящи реклами и измерване на ефективността им."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ট্র্যাকিং ঐচ্ছিক। এটি প্রাসঙ্গিক বিজ্ঞাপন দেখাতে ও বিজ্ঞাপনের কার্যকারিতা মাপতে সাহায্য করে।"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praćenje nije obavezno. Pomaže u prikazu relevantnih oglasa i mjerenju njihove učinkovitosti."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledování je volitelné. Pomáhá zobrazovat relevantní reklamy a měřit jejich výkon."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sporing er valgfri. Det hjælper med at vise relevante annoncer og måle deres effektivitet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracking ist optional. Es hilft, relevante Werbung anzuzeigen und ihre Leistung zu messen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η παρακολούθηση είναι προαιρετική. Βοηθά στην προβολή σχετικών διαφημίσεων και στη μέτρηση της απόδοσής τους."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracking is optional. It helps show relevant ads and measure ad performance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El seguimiento es opcional. Ayuda a mostrar anuncios relevantes y medir su rendimiento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ردیابی اختیاری است و به نمایش آگهی‌های مرتبط و سنجش عملکرد آن‌ها کمک می‌کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuranta on valinnaista. Se auttaa näyttämään osuvia mainoksia ja mittaamaan niiden tehokkuutta."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opsyonal ang pagsubaybay. Nakakatulong ito sa pagpapakita ng kaugnay na ad at pagsukat ng performance."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le suivi est facultatif. Il aide à afficher des publicités pertinentes et à mesurer leurs performances."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ટ્રેકિંગ વૈકલ્પિક છે. તે સંબંધિત જાહેરાતો બતાવવા અને તેમની કામગીરી માપવામાં મદદ કરે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibiyar amfani zaɓi ne. Yana taimakawa nuna tallace-tallace masu dacewa da auna aikinsu."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מעקב הוא רשות. הוא מסייע להציג פרסומות רלוונטיות ולמדוד את הביצועים שלהן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रैकिंग वैकल्पिक है। इससे प्रासंगिक विज्ञापन दिखाने और उनके प्रदर्शन को मापने में मदद मिलती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praćenje nije obavezno. Pomaže prikazati relevantne oglase i mjeriti njihovu učinkovitost."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A követés nem kötelező. Segít releváns hirdetéseket megjeleníteni és mérni azok teljesítményét."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelacakan bersifat opsional. Ini membantu menampilkan iklan yang relevan dan mengukur kinerjanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tracciamento è facoltativo. Aiuta a mostrare annunci pertinenti e a misurarne il rendimento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラッキングは任意です。関連性の高い広告の表示と広告効果の測定に役立ちます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თვალთვალი არასავალდებულოა. ის შესაბამისი რეკლამების ჩვენებასა და მათი ეფექტიანობის გაზომვას ეხმარება."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бақылау міндетті емес. Ол сәйкес жарнамаларды көрсетуге және олардың тиімділігін өлшеуге көмектеседі."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការតាមដានមិនចាំបាច់ទេ។ វាជួយបង្ហាញការផ្សាយពាណិជ្ជកម្មដែលពាក់ព័ន្ធ និងវាស់ប្រសិទ្ធភាព។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಟ್ರ್ಯಾಕಿಂಗ್ ಐಚ್ಛಿಕವಾಗಿದೆ. ಸಂಬಂಧಿತ ಜಾಹೀರಾತುಗಳನ್ನು ತೋರಿಸಲು ಮತ್ತು ಅವುಗಳ ಕಾರ್ಯಕ್ಷಮತೆ ಅಳೆಯಲು ಇದು ಸಹಾಯ ಮಾಡುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추적은 선택 사항이며 관련 광고를 표시하고 광고 성과를 측정하는 데 도움이 됩니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көзөмөлдөө милдеттүү эмес. Ал ылайыктуу жарнамаларды көрсөтүүгө жана алардын натыйжасын өлчөөгө жардам берет."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ട്രാക്കിംഗ് ഐച്ഛികമാണ്. പ്രസക്തമായ പരസ്യങ്ങൾ കാണിക്കാനും അവയുടെ പ്രകടനം അളക്കാനും ഇത് സഹായിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ट्रॅकिंग ऐच्छिक आहे. संबंधित जाहिराती दाखवण्यास आणि त्यांची कामगिरी मोजण्यास ते मदत करते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penjejakan adalah pilihan. Ia membantu memaparkan iklan yang relevan dan mengukur prestasinya."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ခြေရာခံခြင်းသည် ရွေးချယ်နိုင်သည်။ သက်ဆိုင်ရာကြော်ငြာများပြသရန်နှင့် စွမ်းဆောင်ရည်တိုင်းတာရန် ကူညီသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sporing er valgfritt. Det bidrar til relevante annonser og måling av annonseeffekt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracking is optioneel. Het helpt relevante advertenties te tonen en de prestaties ervan te meten."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਟ੍ਰੈਕਿੰਗ ਵਿਕਲਪਿਕ ਹੈ। ਇਹ ਸੰਬੰਧਿਤ ਵਿਗਿਆਪਨ ਦਿਖਾਉਣ ਅਤੇ ਉਨ੍ਹਾਂ ਦੀ ਕਾਰਗੁਜ਼ਾਰੀ ਮਾਪਣ ਵਿੱਚ ਮਦਦ ਕਰਦੀ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Śledzenie jest opcjonalne. Pomaga wyświetlać trafne reklamy i mierzyć ich skuteczność."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seguimento é opcional. Ajuda a apresentar anúncios relevantes e a medir o seu desempenho."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urmărirea este opțională. Ajută la afișarea reclamelor relevante și la măsurarea performanței."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отслеживание необязательно. Оно помогает показывать подходящую рекламу и измерять её эффективность."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledovanie je voliteľné. Pomáha zobrazovať relevantné reklamy a merať ich výkon."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledenje ni obvezno. Pomaga prikazovati ustrezne oglase in meriti njihovo učinkovitost."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjurmimi është opsional. Ndihmon të shfaqen reklama të përshtatshme dhe të matet performanca e tyre."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praćenje nije obavezno. Pomaže u prikazu relevantnih oglasa i merenju njihove uspešnosti."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spårning är valfritt. Det hjälper till att visa relevanta annonser och mäta deras resultat."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ufuatiliaji ni hiari. Husaidia kuonyesha matangazo yanayofaa na kupima utendaji wake."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கண்காணிப்பு விருப்பத்தேர்வு. தொடர்புடைய விளம்பரங்களைக் காட்டவும் அவற்றின் செயல்திறனை அளவிடவும் உதவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ట్రాకింగ్ ఐచ్ఛికం. సంబంధిత ప్రకటనలను చూపడానికి, వాటి పనితీరును కొలవడానికి సహాయపడుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การติดตามเป็นตัวเลือก ช่วยแสดงโฆษณาที่เกี่ยวข้องและวัดประสิทธิภาพ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yzarlaýyş islege bagly. Degişli mahabatlary görkezmäge we netijeliligini ölçemäge kömek edýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takip izni isteğe bağlıdır. İlgili reklamlar göstermek ve reklam performansını ölçmek için kullanılır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відстеження необов’язкове. Воно допомагає показувати доречну рекламу та вимірювати її ефективність."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹریکنگ اختیاری ہے۔ یہ متعلقہ اشتہارات دکھانے اور ان کی کارکردگی ناپنے میں مدد دیتی ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuzatuv ixtiyoriy. U mos reklamalarni ko‘rsatish va samaradorligini o‘lchashga yordam beradi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo dõi là tùy chọn. Tính năng này giúp hiển thị quảng cáo phù hợp và đo lường hiệu quả."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Títọpinpin kì í ṣe dandan. Ó ń ran lọ́wọ́ láti fi ìpolówó tó yẹ hàn àti láti wọn bí wọ́n ṣe ń ṣiṣẹ́."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟踪为可选项。它有助于展示相关广告并衡量广告效果。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -5971,5 +5971,6 @@
   "webRule5Title": "5. Podszywanie się i unikalna tożsamość",
   "webRule5Body": "Każdy członek Codex posiada unikalną nazwę @username. Podszywanie się pod innych autorów, osoby publiczne lub oficjalne konta Codex (@codex, @admin, @support) skutkuje natychmiastowym zawieszeniem konta.",
   "webHelpFaq5Q": "Czy mogę korzystać ze Studia Cytatów i planowanej publikacji?",
-  "webHelpFaq5A": "Tak! Otwórz Studio Cytatów z menu nawigacyjnego Eksploruj, aby tworzyć karty z cytatami do udostępniania z dowolnej opublikowanej historii w Codex. W Studiu Pisarza wybierz opcję „Opublikuj później”, aby zaplanować automatyczną publikację historii w wybranym dniu i o wybranej godzinie."
+  "webHelpFaq5A": "Tak! Otwórz Studio Cytatów z menu nawigacyjnego Eksploruj, aby tworzyć karty z cytatami do udostępniania z dowolnej opublikowanej historii w Codex. W Studiu Pisarza wybierz opcję „Opublikuj później”, aby zaplanować automatyczną publikację historii w wybranym dniu i o wybranej godzinie.",
+  "optionalFieldLabel": "Opcjonalne"
 }

@@ -20257,4 +20257,7 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'అవును! Codex లో ప్రచురించబడిన ఏదైనా కథ నుండి భాగస్వామ్యం చేయదగిన కోట్ కార్డులను రూపొందించడానికి ఎక్స్‌ప్లోర్ నావిగేషన్ మెనూ నుండి Quote Studio ను తెరవండి. రైటర్ స్టూడియోలో, మీరు ఎంచుకున్న తేదీ మరియు సమయంలో స్వయంచాలక ప్రచురణ కోసం కథలను షెడ్యూల్ చేయడానికి \'తర్వాత ప్రచురించండి\' ఎంచుకోండి.';
+
+  @override
+  String get optionalFieldLabel => 'ఐచ్ఛికం';
 }

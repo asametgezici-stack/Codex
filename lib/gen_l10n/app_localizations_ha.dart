@@ -20282,4 +20282,7 @@ class AppLocalizationsHa extends AppLocalizations {
   @override
   String get webHelpFaq5A =>
       'Eh! Buɗe Ɗakin Zantuka daga menu na bincike na Bincika don tsara katunan zance masu rabawa daga kowane labari da aka wallafa a Codex. A cikin Ɗakin Marubuci, zaɓi \'Wallafa Daga Baya\' don tsara wallafa labarai ta atomatik a rana da lokacin da ka zaɓa.';
+
+  @override
+  String get optionalFieldLabel => 'Na zaɓi';
 }
